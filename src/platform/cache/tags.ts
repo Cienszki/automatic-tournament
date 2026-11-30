@@ -20,6 +20,14 @@ function part(what: string, value: string): string {
   return value;
 }
 
+// A hostname: lower case, dots allowed. Capped so that `host:` plus the name stays under Next's limit.
+const HOSTNAME = /^[a-z0-9](?:[a-z0-9.-]{0,198}[a-z0-9])?$/;
+
+function hostname(value: string): string {
+  if (!HOSTNAME.test(value)) throw new Error(`cache tag: hostname ${JSON.stringify(value)} is not valid`);
+  return value;
+}
+
 const kindTag = (kind: TagKind) => (tournamentId: string): string => `t:${part('tournament id', tournamentId)}:${kind}`;
 
 export const tags = {
@@ -37,6 +45,8 @@ export const tags = {
   fantasy: kindTag('fantasy'),
   /** Which tournament a slug names. Invalidated when a tournament is created, renamed or removed. */
   slug: (slug: string): string => `slug:${part('slug', slug)}`,
+  /** Which tournament an organizer's own domain serves. Invalidated when a domain is added, verified or removed. */
+  host: (name: string): string => `host:${hostname(name)}`,
 } as const;
 
 /** The tags of a query that reads the given kinds of one tournament's data. */
