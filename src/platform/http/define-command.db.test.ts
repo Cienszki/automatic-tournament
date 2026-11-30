@@ -13,7 +13,7 @@ import { tags } from '@/platform/cache/tags';
 import { auditLog, jobs, scoped, teams, type Db } from '@/platform/db';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { configureErrorReporting, resetErrorReporting, type ErrorReport } from '@/platform/errors/error-reporting';
-import { defineCommand, type CommandDeps, type JobRequest } from './define-command';
+import { defineCommand, type CommandDeps, type CommandOutcome, type JobRequest } from './define-command';
 
 let t: TestDb;
 beforeAll(async () => {
@@ -35,7 +35,7 @@ const renameTeam = defineCommand({
     claimActor: z.boolean().optional(),
   }),
   scope: (input) => ({ kind: 'team', tournamentId: input.tournamentId, teamId: input.teamId }),
-  async handler({ tx, input }) {
+  async handler({ tx, input }): Promise<CommandOutcome<{ teamId: string; name: string }>> {
     const [before] = await scoped(tx, input.tournamentId).select({ name: teams.name }).from(teams, eq(teams.id, input.teamId));
     await scoped(tx, input.tournamentId).update(teams, { name: input.name }, eq(teams.id, input.teamId));
     if (input.failAfterWrite) throw new Error('the handler failed after writing');
