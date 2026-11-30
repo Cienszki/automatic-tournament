@@ -12,6 +12,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint src",
+    "ratchet": "node scripts/tools/ratchet.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

@@ -44,6 +44,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # Old folders only shrink: files, lines, any, "use client" and lint warnings (scripts/tools/ratchet.json).
+      - name: Ratchet
+        run: npm run ratchet
 
   unit:
     runs-on: ubuntu-latest
