@@ -9,7 +9,7 @@
 // a network call per request; tokens live one hour.
 
 import { createRemoteJWKSet, errors, jwtVerify, type JWTVerifyGetKey } from 'jose';
-import { Unauthenticated } from '@/platform/errors/app-errors';
+import { Unauthenticated, Unavailable } from '@/platform/errors/app-errors';
 
 /** Google's public keys for Firebase ID tokens. */
 export const FIREBASE_JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -35,10 +35,29 @@ export interface TokenVerifierOptions {
 
 const toSeconds = (date: Date) => Math.floor(date.getTime() / 1000);
 
+/** Errors of a key set that say something about the token, not about reaching Google's keys. */
+const TOKEN_ERRORS = [errors.JWKSNoMatchingKey, errors.JWKSMultipleMatchingKeys, errors.JOSENotSupported, errors.JOSEAlgNotAllowed];
+
+/**
+ * The key set, with a failure to fetch Google's keys (timeout, network, a bad answer) turned into
+ * `Unavailable`. Answering it as an invalid token would tell clients to sign the user out during an
+ * outage of Google's key endpoint.
+ */
+function guarded(keys: JWTVerifyGetKey): JWTVerifyGetKey {
+  return async (header, token) => {
+    try {
+      return await keys(header, token);
+    } catch (error) {
+      if (TOKEN_ERRORS.some((kind) => error instanceof kind)) throw error;
+      throw new Unavailable('sign_in_keys');
+    }
+  };
+}
+
 export function createTokenVerifier(options: TokenVerifierOptions): TokenVerifier {
   const { projectId } = options;
   if (!/^[a-z0-9-]{4,40}$/.test(projectId)) throw new Error('token verifier: the Firebase project id is malformed');
-  const keys = options.keys ?? createRemoteJWKSet(new URL(FIREBASE_JWKS_URL));
+  const keys = guarded(options.keys ?? createRemoteJWKSet(new URL(FIREBASE_JWKS_URL), { timeoutDuration: 5000 }));
   const now = options.now ?? (() => new Date());
 
   return async (token) => {
@@ -54,6 +73,7 @@ export function createTokenVerifier(options: TokenVerifierOptions): TokenVerifie
         requiredClaims: ['exp', 'iat', 'sub', 'auth_time'],
       }));
     } catch (error) {
+      if (error instanceof Unavailable) throw error;
       if (error instanceof errors.JWTExpired) throw new Unauthenticated('expired');
       if (error instanceof errors.JOSEError) throw new Unauthenticated('invalid');
       throw error;
@@ -69,8 +89,8 @@ export function createTokenVerifier(options: TokenVerifierOptions): TokenVerifie
 
 /** The Firebase project whose tokens this deployment accepts. */
 export function firebaseProjectId(env: Record<string, string | undefined> = process.env): string | null {
-  const value = (env.FIREBASE_PROJECT_ID ?? env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? '').trim();
-  return value || null;
+  // `||`, not `??`: a variable set but blank (as .env files leave them) falls back to the next.
+  return env.FIREBASE_PROJECT_ID?.trim() || env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim() || null;
 }
 
 let defaultVerifier: TokenVerifier | undefined;

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { Conflict, Forbidden, Invalid, NotFound, toErrorResponse, Unauthenticated } from '@/platform/errors/app-errors';
+import { Conflict, Forbidden, Invalid, NotFound, toErrorResponse, Unauthenticated, Unavailable } from '@/platform/errors/app-errors';
 import { errorJson, MAX_BODY_BYTES, parseInput, readJsonBody } from './respond';
 
 const post = (body: string) => new Request('https://x.test/a', { method: 'POST', body });
@@ -13,6 +13,7 @@ describe('typed errors as answers', () => {
     [new NotFound('match', { id: 'm1' }), 404, { code: 'not_found', params: { kind: 'match', id: 'm1' } }],
     [new Invalid('name', 'too_long', { max: 40 }), 400, { code: 'invalid', params: { field: 'name', reason: 'too_long', max: 40 } }],
     [new Conflict('match_completed', { matchId: 'm1' }), 409, { code: 'conflict', params: { reason: 'match_completed', matchId: 'm1' } }],
+    [new Unavailable('sign_in_keys'), 503, { code: 'unavailable', params: { service: 'sign_in_keys' } }],
   ])('%s → %i with a code and parameters', (error, status, body) => {
     expect(toErrorResponse(error)).toEqual({ status, body: { error: body } });
   });

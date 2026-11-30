@@ -2,7 +2,7 @@
 // Firebase ID token verification with a key pair made here: the verifier is given the public half
 // as its key set, so nothing reaches Google (or any network).
 import { beforeAll, describe, expect, it } from 'vitest';
-import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWK, type KeyLike } from 'jose';
+import { createLocalJWKSet, errors, exportJWK, generateKeyPair, SignJWT, type JWK, type KeyLike } from 'jose';
 import { AppError } from '@/platform/errors/app-errors';
 import { createTokenVerifier, firebaseProjectId } from './token';
 import { getActor } from './get-actor';
@@ -95,10 +95,24 @@ describe('Firebase ID token verification', () => {
     expect(() => createTokenVerifier({ projectId: 'Bad Project!' })).toThrow(/malformed/);
   });
 
-  it('takes the project from FIREBASE_PROJECT_ID, else the public client variable', () => {
+  it('takes the project from FIREBASE_PROJECT_ID, else the public client variable, also when the first is blank', () => {
     expect(firebaseProjectId({ FIREBASE_PROJECT_ID: 'a-b', NEXT_PUBLIC_FIREBASE_PROJECT_ID: 'c-d' })).toBe('a-b');
     expect(firebaseProjectId({ NEXT_PUBLIC_FIREBASE_PROJECT_ID: 'c-d' })).toBe('c-d');
+    expect(firebaseProjectId({ FIREBASE_PROJECT_ID: '', NEXT_PUBLIC_FIREBASE_PROJECT_ID: 'c-d' })).toBe('c-d');
+    expect(firebaseProjectId({ FIREBASE_PROJECT_ID: '  ', NEXT_PUBLIC_FIREBASE_PROJECT_ID: '' })).toBeNull();
     expect(firebaseProjectId({})).toBeNull();
+  });
+
+  it("answers a failure to fetch Google's keys as unavailable, never as an invalid token", async () => {
+    const token = await sign();
+    const timeout = createTokenVerifier({ projectId: PROJECT, now: () => NOW, keys: async () => { throw new errors.JWKSTimeout(); } });
+    await expect(timeout(token)).rejects.toMatchObject({ code: 'unavailable', params: { service: 'sign_in_keys' } });
+    const network = createTokenVerifier({ projectId: PROJECT, now: () => NOW, keys: async () => { throw new TypeError('fetch failed'); } });
+    await expect(network(token)).rejects.toMatchObject({ code: 'unavailable' });
+    const badAnswer = createTokenVerifier({
+      projectId: PROJECT, now: () => NOW, keys: async () => { throw new errors.JOSEError('Expected 200 OK from the JSON Web Key Set HTTP response'); },
+    });
+    await expect(badAnswer(token)).rejects.toMatchObject({ code: 'unavailable' });
   });
 });
 

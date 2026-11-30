@@ -13,7 +13,7 @@
 export type ErrorParam = string | number | boolean | null | readonly ErrorParam[] | { readonly [key: string]: ErrorParam };
 export type ErrorParams = Readonly<Record<string, ErrorParam>>;
 
-export const ERROR_CODES = ['unauthenticated', 'forbidden', 'not_found', 'invalid', 'conflict', 'internal'] as const;
+export const ERROR_CODES = ['unauthenticated', 'forbidden', 'not_found', 'invalid', 'conflict', 'unavailable', 'internal'] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
 export const HTTP_STATUS: Readonly<Record<ErrorCode, number>> = {
@@ -22,6 +22,7 @@ export const HTTP_STATUS: Readonly<Record<ErrorCode, number>> = {
   not_found: 404,
   invalid: 400,
   conflict: 409,
+  unavailable: 503,
   internal: 500,
 };
 
@@ -86,6 +87,17 @@ export class Conflict extends AppError {
   constructor(reason: string, params: ErrorParams = {}) {
     super('conflict', { reason, ...params });
     this.name = 'Conflict';
+  }
+}
+
+/**
+ * A service the request depends on does not answer (`service` names it, e.g. `sign_in_keys`). The
+ * caller may try again later; nothing about the request or the credential is wrong.
+ */
+export class Unavailable extends AppError {
+  constructor(service: string) {
+    super('unavailable', { service });
+    this.name = 'Unavailable';
   }
 }
 

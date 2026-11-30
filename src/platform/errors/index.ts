@@ -19,6 +19,6 @@ export type { ErrorContext } from './context';
 export { initSentry, buildSentryOptions, parseSampleRate } from './sentry';
 export type { SentryRuntime, SentrySettings } from './sentry';
 export {
-  AppError, Conflict, Forbidden, Invalid, NotFound, Unauthenticated, ERROR_CODES, HTTP_STATUS, toErrorResponse,
+  AppError, Conflict, Forbidden, Invalid, NotFound, Unauthenticated, Unavailable, ERROR_CODES, HTTP_STATUS, toErrorResponse,
 } from './app-errors';
 export type { ErrorBody, ErrorCode, ErrorParam, ErrorParams } from './app-errors';
