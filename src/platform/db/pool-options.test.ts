@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { poolOptions } from './pool-options';
+import { poolOptions, scriptPoolOptions } from './pool-options';
 
 describe('poolOptions', () => {
   it('never pipelines and never prepares, because the transaction pooler loses both', () => {
@@ -15,5 +15,12 @@ describe('poolOptions', () => {
   it('takes the pool size from DATABASE_POOL_MAX, 5 by default', () => {
     expect(poolOptions().max).toBe(5);
     expect(poolOptions({ DATABASE_POOL_MAX: '2' }).max).toBe(2);
+  });
+  it('keeps scripts on one connection without pipelining, even when asked otherwise', () => {
+    expect(scriptPoolOptions()).toMatchObject({ max: 1, max_pipeline: 1, prepare: false });
+    expect(scriptPoolOptions({ connect_timeout: 15, max_pipeline: 100, prepare: true })).toMatchObject({
+      connect_timeout: 15, max_pipeline: 1, prepare: false,
+    });
+    expect(scriptPoolOptions().query_timeout).toBeUndefined();
   });
 });

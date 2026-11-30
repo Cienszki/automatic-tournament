@@ -37,6 +37,7 @@ export interface MatchScreenProps extends MatchOptions { onRematch: () => void; 
 
 const TOP = 64; const BOTTOM = 214;
 
+// eslint-disable-next-line max-lines-per-function -- the card game's match screen, moved as it is before WP-07's size rule; split when WP-40 moves the game (S3 parked)
 export function MatchScreen({ seed, cast, jump, step, onRematch, onNew, onExit }: MatchScreenProps) {
   const m = useMatch({ seed, cast, jump, step });
   const fit = useFitScale();

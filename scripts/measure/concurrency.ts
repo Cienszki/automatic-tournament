@@ -2,13 +2,16 @@
 // connection hold, and how long does a read take from inside a function under that load?
 //
 //   npx tsx scripts/measure/concurrency.ts --base https://<address> --slug pdl-s2 [--n 200]
-//       [--secret <PLATFORM_TRIAL_SECRET>] [--path /api/platform/trial/db?slug=pdl-s2] [--json out.json]
+//       [--secret <PLATFORM_OPS_SECRET>] [--path /api/platform/ops/probe?slug=pdl-s2] [--json out.json]
 //
-// The default target is the trial's database probe, which is never cached and reports how long
-// `select 1`, the slug lookup and the team list took on the server. With --path, any URL is used
-// (its times are then only the client's).
+// The default target is the ops database probe (src/platform/ops/probe.ts), which is never cached
+// and reports how long `select 1`, the slug lookup and a three-statement tournament read took on
+// the server. It needs the deployment's PLATFORM_OPS_SECRET (--secret, or the variable); without
+// one it answers 404. With --path, any URL is used (its times are then only the client's).
 
-import { baseUrl, formatSummary, numberOption, option, parseOptions, round, run, summarize, trialSecret, useExtraHeaders, writeJson } from './lib';
+import {
+  baseUrl, formatSummary, numberOption, OPS_PROBE_PATH, opsSecret, option, parseOptions, round, run, summarize, useExtraHeaders, writeJson,
+} from './lib';
 
 interface Outcome { status: number; ms: number; error?: string; server?: Record<string, number> }
 
@@ -17,8 +20,8 @@ run(async () => {
   const base = baseUrl(o);
   const n = numberOption(o, 'n', 200);
   const slug = option(o, 'slug', 'pdl-s2');
-  const path = option(o, 'path', `/api/platform/trial/db?slug=${encodeURIComponent(slug)}`);
-  const secret = trialSecret(o);
+  const path = option(o, 'path', `${OPS_PROBE_PATH}?slug=${encodeURIComponent(slug)}`);
+  const secret = opsSecret(o);
   const headers: Record<string, string> = { ...useExtraHeaders(o), ...(secret ? { Authorization: `Bearer ${secret}` } : {}) };
 
   const start = performance.now();
@@ -45,7 +48,7 @@ run(async () => {
   console.log(`  statuses: ${[...statuses].map(([s, c]) => `${s || 'network error'} ×${c}`).join(', ')}`);
   console.log(`  client time: ${formatSummary(summarize(outcomes.map((x) => x.ms)))}`);
   const ok = outcomes.filter((x) => x.server);
-  for (const key of ['selectOneMs', 'slugLookupMs', 'teamListMs']) {
+  for (const key of ['selectOneMs', 'slugLookupMs', 'tournamentReadMs']) {
     const values = ok.map((x) => x.server?.[key]).filter((v): v is number => typeof v === 'number');
     if (values.length) console.log(`  server ${key}: ${formatSummary(summarize(values))}`);
   }

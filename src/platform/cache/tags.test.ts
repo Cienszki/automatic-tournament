@@ -35,3 +35,12 @@ describe('cache tags', () => {
     expect(tags.slug('seed-liga')).toBe('slug:seed-liga');
   });
 });
+
+describe('host tags', () => {
+  it('spells a hostname as it is, in lower case only', () => {
+    expect(tags.host('liga.example.com')).toBe('host:liga.example.com');
+    expect(() => tags.host('Liga.example.com')).toThrow(/not valid/);
+    expect(() => tags.host('a b.com')).toThrow(/not valid/);
+    expect(() => tags.host(`${'a'.repeat(201)}.pl`)).toThrow(/not valid/);
+  });
+});
