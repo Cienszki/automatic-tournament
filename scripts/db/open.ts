@@ -12,6 +12,7 @@ import { sql } from 'drizzle-orm';
 import postgres from 'postgres';
 import * as schema from '../../src/platform/db/schema';
 import { MIGRATIONS_FOLDER } from '../../src/platform/db/migrations';
+import { scriptPoolOptions } from '../../src/platform/db/pool-options';
 import type { Db } from '../../src/platform/db/types';
 import type { DatabaseTarget } from './target';
 
@@ -73,7 +74,7 @@ export async function openDatabase(target: DatabaseTarget): Promise<OpenDatabase
       throw e;
     }
   }
-  const client = postgres(target.url, { max: 1, max_pipeline: 1, prepare: false, onnotice: () => {}, connect_timeout: 15 });
+  const client = postgres(target.url, scriptPoolOptions({ connect_timeout: 15 }));
   const db = drizzlePostgres(client, { schema }) as unknown as Db;
   return {
     db,

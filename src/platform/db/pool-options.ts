@@ -32,3 +32,13 @@ export function poolOptions(env: { DATABASE_POOL_MAX?: string } = {}): Options<R
     queue_timeout: QUEUE_TIMEOUT_S,
   };
 }
+
+/**
+ * A one-connection client for migrations, scripts and tests. It keeps the two settings the pooler
+ * needs (no pipelining, no prepared statements), since a script may run against the same pooler,
+ * but sets no statement timeout: a migration or an import may take longer than any page's query.
+ * `extra` adds to it (a connect timeout); it cannot switch pipelining back on.
+ */
+export function scriptPoolOptions(extra: Options<Record<string, never>> = {}): Options<Record<string, never>> {
+  return { max: 1, onnotice: () => {}, ...extra, max_pipeline: 1, prepare: false };
+}

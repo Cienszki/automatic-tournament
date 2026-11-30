@@ -4,6 +4,7 @@
 import { randomBytes } from 'crypto';
 import postgres from 'postgres';
 import { migrateDatabase } from '../migrations';
+import { scriptPoolOptions } from '../pool-options';
 import { createTestDb, realPostgresUrl } from '../testing';
 
 export interface RawDb {
@@ -22,12 +23,12 @@ async function pglite(): Promise<RawDb> {
 /** A new database on the real server, migrated; dropped again by `close`. */
 async function realServer(url: string): Promise<RawDb> {
   const name = `wp32_${randomBytes(6).toString('hex')}`;
-  const admin = postgres(url, { max: 1, onnotice: () => {} });
+  const admin = postgres(url, scriptPoolOptions());
   await admin.unsafe(`create database ${name}`);
   const dbUrl = new URL(url);
   dbUrl.pathname = `/${name}`;
   await migrateDatabase(dbUrl.toString());
-  const sql = postgres(dbUrl.toString(), { max: 1, onnotice: () => {} });
+  const sql = postgres(dbUrl.toString(), scriptPoolOptions());
   return {
     query: async <T>(text: string) => (await sql.unsafe(text)) as unknown as T[],
     close: async () => {
