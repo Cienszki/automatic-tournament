@@ -9,18 +9,20 @@
 //   - `restricted`: authenticate, then `authorize(actor, action, scope)` before the query runs. The
 //     answer is never stored by a cache.
 //
-//   export const GET = defineQueryRoute({
+//   const statsDataset = defineQueryRoute({
 //     name: 'stats.dataset',
 //     input: z.object({ tournamentId: z.string().regex(ID) }),
 //     access: { kind: 'public', cdn: { sMaxAge: 300, staleWhileRevalidate: 600 } },
-//     query: async ({ input }) => (await getCachedDataset(input.tournamentId)) ?? notFound('tournament'),
-//   }).handle;
+//     async query({ input }) {
+//       const dataset = await getCachedDataset(input.tournamentId);
+//       if (!dataset) throw new NotFound('tournament', { id: input.tournamentId });
+//       return dataset;
+//     },
+//   });
+//   export const GET = (request: Request) => statsDataset.handle(request);
 
 import type { z } from 'zod';
-import type { Actor } from '@/platform/auth/actor';
-import { authorize } from '@/platform/auth/authorize';
-import { getActor } from '@/platform/auth/get-actor';
-import type { Action, Scope } from '@/platform/auth/permissions';
+import { authorize, getActor, type Action, type Actor, type Scope } from '@/platform/auth';
 import { getDb, type Db } from '@/platform/db';
 import { publicJson, type CdnCache } from './public-json';
 import { errorJson, parseInput, privateJson, searchParamsInput } from './respond';

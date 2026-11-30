@@ -9,7 +9,7 @@
 
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { opsActor } from '@/platform/auth/ops-credential';
+import { opsActor } from '@/platform/auth';
 import { tagsForChange, tagsForSlugChange, TOURNAMENT_CHANGES, type TournamentChange } from '@/platform/cache/changes';
 import { tournaments, type Db } from '@/platform/db';
 import { NotFound } from '@/platform/errors/app-errors';

@@ -9,7 +9,7 @@
 
 import { isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { opsActor } from '@/platform/auth/ops-credential';
+import { opsActor } from '@/platform/auth';
 import { matches, scoped, teamMembers, teams, type Db } from '@/platform/db';
 import { NotFound } from '@/platform/errors/app-errors';
 import { defineQueryRoute } from '@/platform/http/define-query-route';

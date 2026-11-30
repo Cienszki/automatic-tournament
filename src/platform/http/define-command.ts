@@ -27,10 +27,7 @@
 //   export const POST = (request: Request) => renameTeam.handle(request);
 
 import type { z } from 'zod';
-import { actorLabel, actorUserId, type Actor } from '@/platform/auth/actor';
-import { authorize, type Authorization } from '@/platform/auth/authorize';
-import { getActor } from '@/platform/auth/get-actor';
-import type { Action, Scope } from '@/platform/auth/permissions';
+import { actorLabel, actorUserId, authorize, getActor, type Action, type Actor, type Authorization, type Scope } from '@/platform/auth';
 import { invalidate as invalidateTags } from '@/platform/cache/invalidate';
 import { auditLog, getDb, jobs, type Db } from '@/platform/db';
 import type { JsonObject } from '@/platform/db/schema/json/common';
