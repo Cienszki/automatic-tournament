@@ -27,6 +27,7 @@ function bootPlan(stage: Stage, plan?: Plan): PlanState {
   return plan.reduce((p, a) => reducePlan(p, { type: 'drop', refs: [a.kind === 'play' ? { kind: 'card', id: a.card } : { kind: 'unit', uid: a.unit }], to: a.to, replace: a.kind === 'play' ? a.replace : undefined }, s, ME), EMPTY_PLAN);
 }
 
+// eslint-disable-next-line max-lines-per-function -- the card game's match screen, moved as it is before WP-07's size rule; split when WP-40 moves the game (S3 parked)
 export function useMatch(o: MatchOptions) {
   const [boot] = useState(() => startAt(o.seed, o.cast, o.jump));
   const se = useRef(boot.session);

@@ -16,6 +16,7 @@ import { useCarry, type DropAt } from './useCarry';
 const refOf = (u: UnitModel): Ref => (u.planned === 'play' ? { kind: 'card', id: u.card.id } : { kind: 'unit', uid: u.uid });
 const keyOf = (r: Ref) => (r.kind === 'card' ? `card:${r.id}` : `unit:${r.uid}`);
 
+// eslint-disable-next-line max-lines-per-function -- the card game's match screen, moved as it is before WP-07's size rule; split when WP-40 moves the game (S3 parked)
 export function useInput(m: MatchApi, board: HTMLElement | null, fit: number, unitW: number) {
   const [held, setHeld] = useState<string | null>(null);
   const [over, setOver] = useState<DropAt>(null);
