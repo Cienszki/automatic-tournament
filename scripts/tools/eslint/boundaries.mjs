@@ -35,6 +35,17 @@ const isDatabaseClient = (t) =>
 const isNextOrReact = (t) => pkg('next')(t) || pkg('react')(t) || pkg('react-dom')(t);
 /** Kernel modules that run on the server with the database, the cache or Next. */
 const isServerKernel = (t) => /^src\/platform\/(cache|http|auth|tenancy|files|ops|alerts)(\/|$)/.test(t);
+/**
+ * What a pure domain module may not reach besides the database, Firebase, Next and React: the rest
+ * of the kernel except the typed errors (logging, alerts, origins, routing all read the
+ * environment or the network), old server code, and the old Firebase and admin modules in src/lib.
+ * Old pure helpers there (`@/lib/plural`, `@/lib/card-lab/*`, `@/lib/stats-lab/*`) stay allowed.
+ */
+const isImpureForDomain = (t) =>
+  /^src\/platform\/(log|alerts|origins|routing)(\/|$)/.test(t)
+  || (/^src\/platform\/errors(\/|$)/.test(t) && t !== 'src/platform/errors/app-errors')
+  || /^src\/server(\/|$)/.test(t)
+  || /^src\/lib\/(.*\/)?[^/]*(firebase|admin)[^/]*$/.test(t);
 const isOutsideKernel = (t) => /^src\/(features|lib|components|server|hooks|context|app)(\/|$)/.test(t);
 
 /**
@@ -81,7 +92,7 @@ export const BOUNDARIES = {
   'domain-is-pure': {
     applies: (f) => /^src\/features\/[^/]+\/domain\//.test(f),
     forbids: (t) => isDatabaseClient(t) || isDriver(t) || isFirebaseDataSdk(t) || isFirebaseAdmin(t) || pkg('firebase')(t)
-      || isNextOrReact(t) || isServerKernel(t),
+      || isNextOrReact(t) || isServerKernel(t) || isImpureForDomain(t),
     allowTypeOnly: true,
     message: 'domain/ is pure logic: no database, Firebase, Next, React or server kernel module',
   },
@@ -124,6 +135,12 @@ function makeRule(id, boundary) {
         ExportNamedDeclaration: (node) => check(node, node.source, isTypeOnly(node)),
         ExportAllDeclaration: (node) => check(node, node.source, isTypeOnly(node)),
         ImportExpression: (node) => check(node, node.source, false),
+        // `import pg = require('postgres')` (TypeScript's form of require).
+        TSImportEqualsDeclaration: (node) => {
+          if (node.moduleReference.type === 'TSExternalModuleReference') {
+            check(node, node.moduleReference.expression, node.importKind === 'type');
+          }
+        },
         CallExpression: (node) => {
           if (node.callee.type === 'Identifier' && node.callee.name === 'require') check(node, node.arguments[0], false);
         },
