@@ -35,6 +35,13 @@
       "any": 1,
       "useClient": 5,
       "lintWarnings": 0
+    },
+    "src/app": {
+      "files": 168,
+      "lines": 35235,
+      "any": 71,
+      "useClient": 71,
+      "lintWarnings": 26
     }
   }
 }

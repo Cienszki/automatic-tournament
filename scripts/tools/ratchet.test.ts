@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { countLines, increases, scanSource } from './ratchet.mjs';
+import path from 'node:path';
+import { countLines, increases, isNewInsideOld, scanSource } from './ratchet.mjs';
 
 describe('the ratchet', () => {
   it('counts any types from the syntax tree, comments and strings aside', () => {
@@ -29,5 +30,14 @@ describe('the ratchet', () => {
     expect(increases(recorded, { 'src/server': { files: 1, lines: 1, any: 0, useClient: 0, lintWarnings: 0 } })).toEqual([
       'src/server files: 0 -> 1', 'src/server lines: 0 -> 1',
     ]);
+  });
+
+  it("counts src/app without the new platform's routes and pages", () => {
+    const root = path.resolve(__dirname, '../..');
+    expect(isNewInsideOld(path.join(root, 'src/app/api/v1/stats/dataset/route.ts'))).toBe(true);
+    expect(isNewInsideOld(path.join(root, 'src/app/api/platform'))).toBe(true);
+    expect(isNewInsideOld(path.join(root, 'src/app/platform/x/teams/page.tsx'))).toBe(true);
+    expect(isNewInsideOld(path.join(root, 'src/app/api/v10/x.ts'))).toBe(false);
+    expect(isNewInsideOld(path.join(root, 'src/app/[tournamentSlug]/teams/page.tsx'))).toBe(false);
   });
 });

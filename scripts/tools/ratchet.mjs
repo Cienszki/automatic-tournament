@@ -1,4 +1,5 @@
-// The ratchet (CONVENTIONS.md section 12): old code only shrinks. For each old folder it counts
+// The ratchet (CONVENTIONS.md section 12): old code only shrinks. For each old folder (src/app
+// without the new platform's routes and pages) it counts
 // files, lines, `any` types, files that start with "use client", and lint warnings, compares them
 // with scripts/tools/ratchet.json, and fails when any count went up. New code belongs in
 // src/features, src/platform and src/ui, where the lint itself is strict.
@@ -17,14 +18,22 @@ import { ESLint } from 'eslint';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const NUMBERS_FILE = path.join(ROOT, 'scripts/tools/ratchet.json');
-export const OLD_FOLDERS = ['src/lib', 'src/components', 'src/server', 'src/hooks', 'src/context'];
+export const OLD_FOLDERS = ['src/lib', 'src/components', 'src/server', 'src/hooks', 'src/context', 'src/app'];
+/** New code inside an old folder: the new platform's routes and pages under src/app. */
+export const NEW_INSIDE_OLD = ['src/app/api/v1', 'src/app/api/platform', 'src/app/platform'];
 export const METRICS = ['files', 'lines', 'any', 'useClient', 'lintWarnings'];
 const SOURCE = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
+
+export const isNewInsideOld = (full) => {
+  const rel = path.relative(ROOT, full).split(path.sep).join('/');
+  return NEW_INSIDE_OLD.some((folder) => rel === folder || rel.startsWith(`${folder}/`));
+};
 
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
+    if (isNewInsideOld(full)) continue;
     if (entry.isDirectory()) walk(full, out);
     else if (SOURCE.test(entry.name)) out.push(full);
   }
