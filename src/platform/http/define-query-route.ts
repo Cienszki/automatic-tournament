@@ -24,6 +24,7 @@
 import type { z } from 'zod';
 import { authorize, getActor, type Action, type Actor, type Scope } from '@/platform/auth';
 import { getDb, type Db } from '@/platform/db';
+import { Unauthenticated } from '@/platform/errors/app-errors';
 import { publicJson, type CdnCache } from './public-json';
 import { errorJson, parseInput, privateJson, searchParamsInput } from './respond';
 
@@ -70,6 +71,8 @@ export function defineQueryRoute<S extends z.ZodTypeAny, R>(definition: QueryRou
   const { access } = definition;
 
   async function run(actor: Actor, rawInput: unknown, deps: Partial<QueryDeps>): Promise<R> {
+    // A restricted read needs a role: an anonymous caller is refused before the database is touched.
+    if (access.kind === 'restricted' && actor.kind === 'anonymous') throw new Unauthenticated('missing');
     const input = parseInput(definition.input, rawInput);
     const db = deps.db ?? getDb();
     if (access.kind === 'restricted') await authorize(actor, access.action, await access.scope(input, db), db);

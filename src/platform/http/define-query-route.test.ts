@@ -58,10 +58,12 @@ describe('a restricted query route', () => {
     expect(query).toHaveBeenCalledTimes(1);
   });
 
-  it('asks an anonymous caller to sign in, without running the query', async () => {
+  it('asks an anonymous caller to sign in, without touching the database or running the query', async () => {
     query.mockClear();
-    const res = await route.handle(get(''), as({ kind: 'anonymous' }));
+    const untouchable = new Proxy({}, { get() { throw new Error('the database must not be touched'); } }) as Db;
+    const res = await route.handle(get(''), { db: untouchable, authenticate: async () => ({ kind: 'anonymous' }) });
     expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: { code: 'unauthenticated', params: { reason: 'missing' } } });
     expect(query).not.toHaveBeenCalled();
   });
 });

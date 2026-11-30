@@ -4,7 +4,7 @@
 // tournament and an anonymous caller are refused without a write; a failure anywhere before the
 // commit leaves no trace, the audit row included; tags are invalidated only after the commit.
 import { and, eq } from 'drizzle-orm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { ANONYMOUS, type Actor } from '@/platform/auth/actor';
 import { insertPermissionWorld } from '@/platform/auth/testing';
@@ -12,6 +12,7 @@ import { tagsForChange } from '@/platform/cache/changes';
 import { tags } from '@/platform/cache/tags';
 import { auditLog, jobs, scoped, teams, type Db } from '@/platform/db';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
+import { configureErrorReporting, resetErrorReporting, type ErrorReport } from '@/platform/errors/error-reporting';
 import { defineCommand, type CommandDeps, type JobRequest } from './define-command';
 
 let t: TestDb;
@@ -31,12 +32,16 @@ const renameTeam = defineCommand({
     /** Test switches: fail after the write, or enqueue a job that cannot be stored. */
     failAfterWrite: z.boolean().optional(),
     badJob: z.boolean().optional(),
+    claimActor: z.boolean().optional(),
   }),
   scope: (input) => ({ kind: 'team', tournamentId: input.tournamentId, teamId: input.teamId }),
   async handler({ tx, input }) {
     const [before] = await scoped(tx, input.tournamentId).select({ name: teams.name }).from(teams, eq(teams.id, input.teamId));
     await scoped(tx, input.tournamentId).update(teams, { name: input.name }, eq(teams.id, input.teamId));
     if (input.failAfterWrite) throw new Error('the handler failed after writing');
+    if (input.claimActor) {
+      return { result: { teamId: input.teamId, name: input.name }, audit: { targetKind: 'team', targetId: input.teamId, data: { actor: 'system:ops' } } };
+    }
     const queued: JobRequest[] = [{ type: 'team.renamed', payload: { teamId: input.teamId }, dedupeKey: `team-renamed:${input.teamId}` }];
     // A BigInt cannot be written as JSON: the insert fails after the audit row is written.
     if (input.badJob) queued.push({ type: 'broken', payload: { n: BigInt(1) as unknown as number } });
@@ -190,5 +195,44 @@ describe('defineCommand', () => {
     });
     await expect(renameTeam.execute({ kind: 'user', userId: 'nobody' }, { tournamentId: 't-one', teamId: 'team-a', name: 'Nie' }, deps))
       .rejects.toMatchObject({ code: 'forbidden' });
+  });
+
+  it('refuses an anonymous caller before opening the database or resolving the scope', async () => {
+    const scope = vi.fn(() => ({ kind: 'tournament' as const, tournamentId: 't-one' }));
+    const command = defineCommand({
+      name: 'test.touch', action: 'tournament.edit', input: z.object({}), scope,
+      handler: async () => ({ result: {}, audit: { targetKind: 'tournament', targetId: 't-one' } }),
+    });
+    const untouchable = new Proxy({}, { get() { throw new Error('the database must not be touched'); } }) as Db;
+    const res = await command.handle(post({}), { db: untouchable, authenticate: async () => ANONYMOUS });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: { code: 'unauthenticated', params: { reason: 'missing' } } });
+    await expect(command.execute(ANONYMOUS, {}, { db: untouchable })).rejects.toMatchObject({ code: 'unauthenticated' });
+    expect(scope).not.toHaveBeenCalled();
+  });
+
+  it('records the actor itself, whatever the handler puts under `actor`', async () => {
+    const { deps } = watched(t.db);
+    await renameTeam.handle(post({ tournamentId: 't-one', teamId: 'team-a', name: 'Podszyty', claimActor: true }, 'captain-a'), deps);
+    const [row] = await auditRows();
+    expect(row.data).toEqual({ actor: 'user' });
+    expect(row.actorUserId).toBe('captain-a');
+  });
+});
+
+describe('a failing invalidation after the commit', () => {
+  const reports: ErrorReport[] = [];
+  beforeEach(() => { configureErrorReporting((report) => reports.push(report)); });
+  afterEach(() => { resetErrorReporting(); reports.length = 0; });
+
+  it('keeps the committed answer and reports the failure with the tags', async () => {
+    const { deps } = watched(t.db);
+    const failing = { ...deps, invalidate: () => { throw new Error('revalidateTag failed'); } };
+    const res = await renameTeam.handle(post({ tournamentId: 't-one', teamId: 'team-a', name: 'Zapisana' }, 'captain-a'), failing);
+    expect(res.status).toBe(200);
+    expect(await teamName('t-one', 'team-a')).toBe('Zapisana');
+    expect(await auditRows()).toHaveLength(1);
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatchObject({ message: 'revalidateTag failed', context: { command: 'team.rename', tags: [tags.teams('t-one')] } });
   });
 });

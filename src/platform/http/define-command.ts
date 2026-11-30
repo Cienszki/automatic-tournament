@@ -31,10 +31,17 @@ import { actorLabel, actorUserId, authorize, getActor, type Action, type Actor, 
 import { invalidate as invalidateTags } from '@/platform/cache/invalidate';
 import { auditLog, getDb, jobs, type Db } from '@/platform/db';
 import type { JsonObject } from '@/platform/db/schema/json/common';
+import { Unauthenticated } from '@/platform/errors/app-errors';
+import { reportError } from '@/platform/errors/error-reporting';
 import { log } from '@/platform/log';
 import { errorJson, parseInput, privateJson, readJsonBody } from './respond';
 
-/** A job for the queue (ADR-09), inserted in the command's transaction so it exists only if the change does. */
+/**
+ * A job for the queue (ADR-09), inserted in the command's transaction so it exists only if the change
+ * does. A job reads the data it works on when it runs, never from its payload: with a dedupe key, a
+ * second request while the first still waits is dropped and the first payload is kept, so the
+ * payload names what to work on (ids), not the state to apply.
+ */
 export interface JobRequest {
   type: string;
   /** Defaults to the scope's tournament. */
@@ -121,6 +128,8 @@ export function defineCommand<S extends z.ZodTypeAny, R>(definition: CommandDefi
   });
 
   async function run(actor: Actor, rawInput: unknown, deps: CommandDeps): Promise<R> {
+    // Every action needs a role, so an anonymous caller is refused before the database is touched.
+    if (actor.kind === 'anonymous') throw new Unauthenticated('missing');
     const input = parseInput(definition.input, rawInput);
     const start = performance.now();
     const db = deps.db ?? getDb();
@@ -136,13 +145,22 @@ export function defineCommand<S extends z.ZodTypeAny, R>(definition: CommandDefi
         targetKind: outcome.audit.targetKind,
         targetId: outcome.audit.targetId,
         reason: outcome.audit.reason ?? null,
-        data: { actor: actorLabel(actor), ...outcome.audit.data },
+        // The actor is the helper's to record: a handler's `actor` key never replaces it.
+        data: { ...outcome.audit.data, actor: actorLabel(actor) },
       });
       // A waiting job with the same dedupe key already exists: nothing to add (jobs_waiting_dedupe_unique).
       if (outcome.jobs?.length) await tx.insert(jobs).values(outcome.jobs.map((job) => jobRow(job, authorization))).onConflictDoNothing();
       return { outcome, authorization };
     });
-    if (outcome.invalidate?.length) deps.invalidate(outcome.invalidate);
+    if (outcome.invalidate?.length) {
+      // The write is committed: a failing invalidation is reported, never turned into an error
+      // answer that would make the caller retry a change that already happened.
+      try {
+        deps.invalidate(outcome.invalidate);
+      } catch (error) {
+        reportError(error, { command: definition.name, tags: [...outcome.invalidate] });
+      }
+    }
     log.info('command.done', {
       command: definition.name, tournamentId: authorization.tournamentId, actor: actorLabel(actor),
       ms: Math.round(performance.now() - start),
