@@ -43,7 +43,9 @@ Phases are `registration`, `mid-season`, `playoffs` (group stage with playoffs o
 | `LEGACY_ORIGIN` | the old site's address; unset means nothing is forwarded | unset | the old site's hosting address |
 | `LEGACY_SLUGS` | comma-separated slugs the old site still serves; they are forwarded whole | unset | every captured slug that is not imported into staging |
 
-The hosting trial's endpoints under `/api/platform/trial/` (behind `PLATFORM_TRIAL_SECRET`) were removed after the trial on 2026-11-24; its steps and results are in `docs/overhaul/spikes/WP-06.md`. The measuring scripts that invalidate a tournament or probe the database (`ttfb.ts`, `invalidation.ts`, `concurrency.ts`) need an equivalent endpoint again, from WP-07's commands.
+**The ops endpoints** (WP-07, `src/platform/ops/`). `PLATFORM_OPS_SECRET` switches on two endpoints for the measuring scripts and operators: `POST /api/platform/ops/invalidate` (body `{"slug": "pdl-s2"}` for the whole tournament, or with `"change": "teams"` for one kind; an audited command) and `GET /api/platform/ops/probe?slug=pdl-s2` (timed database reads, never cached). Callers send `Authorization: Bearer <secret>`. Without the variable, or with a value shorter than 32 characters, both answer 404; a wrong secret gets 401. The secret gives a system actor that may only invalidate caches and read the probe. Make one with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` and give the same value to the scripts (`--secret`, or `PLATFORM_OPS_SECRET` in their environment): `ttfb.ts --slug`, `invalidation.ts` and `concurrency.ts` use them. They replace the hosting trial's endpoints under `/api/platform/trial/` (behind `PLATFORM_TRIAL_SECRET`), removed on 2026-11-24.
+
+**Sign-in for the new platform's routes.** Commands verify the Firebase ID token against the project in `FIREBASE_PROJECT_ID`, else `NEXT_PUBLIC_FIREBASE_PROJECT_ID` (`src/platform/auth/token.ts`); without either, a request that carries a token fails with 500 and anonymous requests still work.
 
 **A local PostgreSQL instead of PGlite.** Any PostgreSQL 15 or later on this machine works; give its address:
 

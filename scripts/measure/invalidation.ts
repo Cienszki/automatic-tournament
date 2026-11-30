@@ -5,8 +5,10 @@
 // Then puts the old name back and invalidates again.
 //
 //   MEASURE_DATABASE_URL=<url> npx tsx scripts/measure/invalidation.ts --base https://<address> --slug pdl-s2
-//       [--secret <PLATFORM_TRIAL_SECRET>] [--rounds 3] [--json out.json]
+//       [--secret <PLATFORM_OPS_SECRET>] [--rounds 3] [--json out.json]
 //
+// The invalidation goes through the ops endpoint (/api/platform/ops/invalidate, the change `teams`);
+// the secret comes from --secret or PLATFORM_OPS_SECRET and must match the deployment's.
 // The database URL comes from MEASURE_DATABASE_URL (or --database-url), never from a .env file. The
 // database must say what it is in app.platform_settings: "local" or "staging" on this machine,
 // "staging" anywhere else (target.ts). Production, and a database that says nothing, are refused.
@@ -15,7 +17,7 @@
 import { sql } from 'drizzle-orm';
 import { openDatabase, readEnvironment } from '../db/open';
 import { parseDatabaseUrl } from '../db/target';
-import { baseUrl, cacheStatus, invalidate, numberOption, option, parseOptions, round, run, sleep, timedFetch, trialSecret, useExtraHeaders, writeJson } from './lib';
+import { baseUrl, cacheStatus, invalidate, numberOption, option, parseOptions, round, run, sleep, timedFetch, opsSecret, useExtraHeaders, writeJson } from './lib';
 import { assertMayRename } from './target';
 
 type Row = Record<string, unknown>;
@@ -85,8 +87,8 @@ run(async () => {
   const base = baseUrl(o);
   useExtraHeaders(o);
   const slug = option(o, 'slug', 'pdl-s2');
-  const secret = trialSecret(o);
-  if (!secret) throw new Error('--secret or PLATFORM_TRIAL_SECRET is required (the trial invalidation endpoint)');
+  const secret = opsSecret(o);
+  if (!secret) throw new Error('--secret or PLATFORM_OPS_SECRET is required (the ops invalidation endpoint)');
   const rounds = numberOption(o, 'rounds', 3);
   const target = parseDatabaseUrl(option(o, 'database-url', process.env.MEASURE_DATABASE_URL));
   if (target.kind === 'pglite') assertMayRename(target, null);

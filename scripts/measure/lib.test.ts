@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { cacheStatus, cacheVerdict, extraHeaders, parseOptions, percentile, sharedCacheable, summarize } from './lib';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  cacheStatus, cacheVerdict, extraHeaders, invalidate, opsSecret, parseOptions, percentile, sharedCacheable, summarize,
+} from './lib';
 
 describe('parseOptions', () => {
   it('collects repeated options and bare flags', () => {
@@ -44,5 +46,36 @@ describe('extraHeaders', () => {
   it('sends the protection bypass and any header given', () => {
     expect(extraHeaders(parseOptions(['--bypass', 'abc', '--header', 'x-a: 1']))).toEqual({ 'x-vercel-protection-bypass': 'abc', 'x-a': '1' });
     expect(() => extraHeaders(parseOptions(['--header', 'nocolon']))).toThrow(/name: value/);
+  });
+});
+
+describe('the ops endpoints', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('takes the secret from --secret, else PLATFORM_OPS_SECRET', () => {
+    vi.stubEnv('PLATFORM_OPS_SECRET', 'from-env');
+    expect(opsSecret({ secret: ['given'] })).toBe('given');
+    expect(opsSecret({})).toBe('from-env');
+    vi.stubEnv('PLATFORM_OPS_SECRET', '');
+    expect(opsSecret({ secret: ['true'] })).toBeUndefined();
+  });
+
+  it('invalidates with a JSON POST to the ops endpoint, with the bearer secret', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await invalidate('http://localhost:3101', 'pdl-s2', 's3cret', 'teams');
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:3101/api/platform/ops/invalidate', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer s3cret', 'Content-Type': 'application/json' },
+      body: '{"slug":"pdl-s2","change":"teams"}',
+    });
+  });
+
+  it('fails loudly when the endpoint refuses', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"error":{"code":"not_found"}}', { status: 404 })));
+    await expect(invalidate('http://localhost:3101', 'pdl-s2', 's')).rejects.toThrow(/invalidation failed: 404/);
   });
 });

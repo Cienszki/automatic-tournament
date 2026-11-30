@@ -1,17 +1,18 @@
 // Time to first byte of pages, cold and warm, for the HTML and the client-navigation payload (WP-06).
 //
 //   npx tsx scripts/measure/ttfb.ts --base https://<address> --path /pdl-s2/teams [--path ...]
-//       [--rounds 5] [--warm 5] [--slug pdl-s2 --secret <PLATFORM_TRIAL_SECRET>] [--json out.json]
+//       [--rounds 5] [--warm 5] [--slug pdl-s2 --secret <PLATFORM_OPS_SECRET>] [--json out.json]
 //
 // Each round makes one cold request and `--warm` warm ones, for the HTML and then for the RSC
 // payload. Cold means: just after an invalidation of the tournament (with --slug and --secret, the
-// trial endpoint), so the server renders and the CDN fetches; without them only the very first
+// ops endpoint /api/platform/ops/invalidate; the secret may also come from PLATFORM_OPS_SECRET), so
+// the server renders and the CDN fetches; without them only the very first
 // request is cold. Every sample is also labelled by the cache header the response carries
 // (`cdn:HIT`, `next:MISS`...), which is what the result should be read by.
 
 import {
   baseUrl, cacheStatus, formatSummary, invalidate, numberOption, option, parseOptions, RSC_HEADERS, run, sleep,
-  summarize, timedFetch, trialSecret, useExtraHeaders, writeJson, type Timed,
+  summarize, timedFetch, opsSecret, useExtraHeaders, writeJson, type Timed,
 } from './lib';
 
 interface Sample { path: string; kind: 'html' | 'rsc'; phase: 'cold' | 'warm'; status: number; cache: string; ttfbMs: number; totalMs: number; bytes: number }
@@ -27,7 +28,7 @@ run(async () => {
   const paths = o.path ?? ['/pdl-s2/teams'];
   const rounds = numberOption(o, 'rounds', 5);
   const warm = numberOption(o, 'warm', 5);
-  const secret = trialSecret(o);
+  const secret = opsSecret(o);
   const slug = o.slug ? option(o, 'slug') : undefined;
   const samples: Sample[] = [];
 

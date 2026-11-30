@@ -155,23 +155,27 @@ export function writeJson(o: Options, result: unknown): void {
   if (file && file !== 'true') fs.writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
 }
 
-/** The trial endpoints' bearer token, from --secret or PLATFORM_TRIAL_SECRET. */
-export function trialSecret(o: Options): string | undefined {
-  const v = o.secret?.at(-1) ?? process.env.PLATFORM_TRIAL_SECRET;
+/** The ops endpoints' bearer token (src/platform/ops), from --secret or PLATFORM_OPS_SECRET. */
+export function opsSecret(o: Options): string | undefined {
+  const v = o.secret?.at(-1) ?? process.env.PLATFORM_OPS_SECRET;
   return v && v !== 'true' ? v : undefined;
 }
 
+/** Where the ops endpoints live under a base URL. */
+export const OPS_INVALIDATE_PATH = '/api/platform/ops/invalidate';
+export const OPS_PROBE_PATH = '/api/platform/ops/probe';
+
 /**
- * Calls the hosting trial's invalidation endpoint. That endpoint and the trial's database probe
- * (concurrency.ts) were removed after WP-06 (2026-11-24); ttfb.ts, invalidation.ts and
- * concurrency.ts need an equivalent again, which WP-07's commands provide. Until then they only
- * run against a build of the trial branch's history.
+ * Invalidates a tournament's cache through the ops endpoint (an audited command): the whole
+ * tournament, or what one kind of change makes stale (`change`: teams, results...). The deployment
+ * must have PLATFORM_OPS_SECRET set to the same value; without it the endpoint answers 404.
  */
-export async function invalidate(base: string, slug: string, secret: string, kind?: string): Promise<number> {
-  const query = new URLSearchParams({ slug, ...(kind ? { kind } : {}) });
+export async function invalidate(base: string, slug: string, secret: string, change?: string): Promise<number> {
   const start = performance.now();
-  const res = await fetch(`${base}/api/platform/trial/revalidate?${query}`, {
-    method: 'POST', headers: { ...EXTRA, Authorization: `Bearer ${secret}` },
+  const res = await fetch(`${base}${OPS_INVALIDATE_PATH}`, {
+    method: 'POST',
+    headers: { ...EXTRA, Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slug, ...(change ? { change } : {}) }),
   });
   if (!res.ok) throw new Error(`invalidation failed: ${res.status} ${await res.text()}`);
   await res.arrayBuffer();
