@@ -6,7 +6,6 @@ import type { MetadataRoute } from 'next';
 import { unstable_cache } from 'next/cache';
 import { sitemapEntries } from '@/features/tournaments';
 import { listListedTournaments } from '@/features/tournaments/queries';
-import { getDb } from '@/platform/db';
 import { log } from '@/platform/log';
 import { siteUrl } from '@/platform/origins';
 
@@ -15,7 +14,7 @@ export const dynamic = 'force-dynamic';
 const ONE_HOUR = 3600;
 
 const cachedEntries = unstable_cache(
-  async (baseUrl: string) => sitemapEntries(baseUrl, await listListedTournaments(getDb()), new Date()),
+  async (baseUrl: string) => sitemapEntries(baseUrl, await listListedTournaments(), new Date()),
   ['sitemap-entries'],
   { revalidate: ONE_HOUR, tags: ['sitemap'] },
 );

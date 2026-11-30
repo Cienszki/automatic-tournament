@@ -1,0 +1,12 @@
+// platform/tenancy: which tournament a request is for (ADR-05, ADR-08).
+// Owns: the slug lookup (`getTournamentBySlug`, `resolveTournamentSlug`), the lookup by an
+// organizer's own hostname (`getTournamentByHost`), both cached and public-only, and the uncached
+// lookups commands use (`findTournamentBySlug` includes drafts). Does not own: what a tournament
+// page shows (features/tournaments) or domain verification (WP-31).
+
+import 'server-only';
+
+export { getTournamentByHost, getTournamentBySlug, resolveTournamentSlug } from './cached';
+export {
+  findPublicTournamentByHost, findPublicTournamentId, findTournamentBySlug, normalizeHostname, type TournamentRef,
+} from './lookups';
