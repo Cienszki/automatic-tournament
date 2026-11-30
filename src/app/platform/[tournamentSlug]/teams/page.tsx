@@ -7,9 +7,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { TeamsView } from '@/features/teams';
-import { getTeamList } from '@/features/teams/queries';
 import { TournamentTheme } from '@/features/tournaments';
-import { getTournamentFrame, resolveTournamentSlug } from '@/features/tournaments/queries';
+import { loadTeamsPage as load } from './load';
 
 // Rendered on the first request for each tournament, then served from the cache until a tag of
 // its data is invalidated. Nothing is rendered at build time: a build reads no database.
@@ -23,17 +22,6 @@ export function generateStaticParams(): { tournamentSlug: string }[] {
 }
 
 type Props = { params: Promise<{ tournamentSlug: string }> };
-
-// The slug rule of app.tournaments; anything else cannot be a tournament.
-const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
-
-async function load(slug: string) {
-  if (!SLUG.test(slug)) return null;
-  const id = await resolveTournamentSlug(slug);
-  if (!id) return null;
-  const [frame, teams] = await Promise.all([getTournamentFrame(id), getTeamList(id)]);
-  return frame ? { frame, teams } : null;
-}
 
 // Known gap: an unknown slug answers with the not-found page and `noindex`, but status 200, because
 // the root loading.tsx puts the page inside a Suspense boundary and the status is sent first.

@@ -3,7 +3,7 @@
 // key), so each lookup is one statement. These take the database handle; pages use the cached
 // reads in ./cached.ts.
 
-import { and, eq, ne } from 'drizzle-orm';
+import { and, eq, isNotNull, ne } from 'drizzle-orm';
 import { domains, tournaments, type Db } from '@/platform/db';
 
 export interface TournamentRef {
@@ -42,13 +42,36 @@ export async function findTournamentBySlug(db: Db, slug: string): Promise<Tourna
   return row ?? null;
 }
 
-/** The public tournament an organizer's verified domain serves, or null. */
-export async function findPublicTournamentByHost(db: Db, hostname: string): Promise<TournamentRef | null> {
+/**
+ * The tournament an organizer's verified domain serves, whatever its status, or null. Whether it is
+ * public is decided on data tagged with the tournament (`readTournamentRef`), so that unpublishing
+ * it, which invalidates `tags.tournament(id)`, takes it down at once.
+ */
+export async function findTournamentIdByHost(db: Db, hostname: string): Promise<string | null> {
   const [row] = await db
-    .select({ id: tournaments.id, slug: tournaments.slug })
+    .select({ id: domains.tournamentId })
     .from(domains)
-    .innerJoin(tournaments, eq(tournaments.id, domains.tournamentId))
-    .where(and(eq(domains.hostname, hostname), eq(domains.status, 'verified'), ne(tournaments.status, 'draft')))
+    .where(and(eq(domains.hostname, hostname), eq(domains.status, 'verified'), isNotNull(domains.tournamentId)))
     .limit(1);
-  return row ?? null;
+  return row?.id ?? null;
+}
+
+/** The id of the tournament at this slug, whatever its status, or null. */
+export async function findTournamentIdBySlug(db: Db, slug: string): Promise<string | null> {
+  return (await findTournamentBySlug(db, slug))?.id ?? null;
+}
+
+export interface TournamentState extends TournamentRef {
+  /** Public pages and routes show it: anything but a draft (WP-08 adds preview access). */
+  isPublic: boolean;
+}
+
+/** A tournament's slug and whether it is public, or null when there is no such tournament. */
+export async function readTournamentState(db: Db, tournamentId: string): Promise<TournamentState | null> {
+  const [row] = await db
+    .select({ id: tournaments.id, slug: tournaments.slug, status: tournaments.status })
+    .from(tournaments)
+    .where(eq(tournaments.id, tournamentId))
+    .limit(1);
+  return row ? { id: row.id, slug: row.slug, isPublic: row.status !== 'draft' } : null;
 }

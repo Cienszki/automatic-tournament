@@ -4,7 +4,9 @@ import { domains, tournaments } from '@/platform/db';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { aTournament } from '../../../scripts/seed';
 import { insertPermissionWorld } from '@/platform/auth/testing';
-import { findPublicTournamentByHost, findPublicTournamentId, findTournamentBySlug, normalizeHostname } from './lookups';
+import {
+  findPublicTournamentId, findTournamentBySlug, findTournamentIdByHost, normalizeHostname, readTournamentState,
+} from './lookups';
 
 let t: TestDb;
 beforeAll(async () => {
@@ -28,11 +30,18 @@ describe('tenancy lookups', () => {
     expect(await findTournamentBySlug(t.db, 'nope')).toBeNull();
   });
 
-  it('finds the tournament a verified domain serves, and nothing for the rest', async () => {
-    expect(await findPublicTournamentByHost(t.db, 'liga.example.com')).toEqual({ id: 't-one', slug: 't-one' });
-    for (const host of ['czeka.example.com', 'szkic.example.com', 'org.example.com', 'nope.example.com']) {
-      expect(await findPublicTournamentByHost(t.db, host)).toBeNull();
+  it('finds the tournament a verified domain serves, whatever its status, and nothing for the rest', async () => {
+    expect(await findTournamentIdByHost(t.db, 'liga.example.com')).toBe('t-one');
+    expect(await findTournamentIdByHost(t.db, 'szkic.example.com')).toBe('t-draft');
+    for (const host of ['czeka.example.com', 'org.example.com', 'nope.example.com']) {
+      expect(await findTournamentIdByHost(t.db, host)).toBeNull();
     }
+  });
+
+  it('reads whether a tournament is public', async () => {
+    expect(await readTournamentState(t.db, 't-one')).toEqual({ id: 't-one', slug: 't-one', isPublic: true });
+    expect(await readTournamentState(t.db, 't-draft')).toEqual({ id: 't-draft', slug: 't-draft', isPublic: false });
+    expect(await readTournamentState(t.db, 'nope')).toBeNull();
   });
 });
 
