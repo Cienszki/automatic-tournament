@@ -73,7 +73,7 @@ export const safeFamily = (family: string): string | null => {
 /**
  * The `font-family` value for a theme's font: a built-in key or one of the theme's custom fonts by
  * id; anything else is the site's default sans-serif. That includes a value that is CSS already
- * (`var(--font-neon-bines)`, as the imported Letnia theme has): the old pages turned such values
+ * (`var(--font-neon-bines)`, as one imported theme has): the old pages turned such values
  * into the default too, so a page looks as it does on the old site. WP-27 decides what a theme
  * may name.
  */
