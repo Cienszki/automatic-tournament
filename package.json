@@ -23,6 +23,7 @@
     "db:seed": "tsx scripts/seed/cli.ts",
     "dev:local": "tsx scripts/db/dev-local.ts",
     "smoke": "playwright test -c scripts/smoke/playwright.config.ts",
+    "flow:shell": "playwright test -c scripts/smoke/shell.config.ts",
     "serve": "npm run build && firebase emulators:start --only functions,hosting,firestore",
     "deploy": "firebase deploy --only hosting"
   },

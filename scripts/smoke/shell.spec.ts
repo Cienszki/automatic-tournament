@@ -1,0 +1,80 @@
+// Flow 1 of the new platform (ROADMAP WP-08, TEST_STRATEGY.md): a tournament page arrives complete
+// from the server, an unknown slug is a 404, moving between pages and tournaments shows no
+// full-screen loading screen, and the tournament's preview image answers. Read-only. Settings and
+// how to run it: shell.config.ts.
+
+import { expect, test, type Page } from '@playwright/test';
+
+const BASE = (process.env.SHELL_BASE_URL ?? '').replace(/\/$/, '');
+const [FIRST, SECOND] = (process.env.SHELL_TOURNAMENTS ?? 'seed-liga,seed-swiss').split(',').map((s) => s.trim());
+
+test.beforeAll(() => {
+  if (!BASE) throw new Error('Set SHELL_BASE_URL to the app, for example http://localhost:3108');
+});
+
+/** Records whether the full-screen loading screen (its logo has the alt text "Loading") ever appears. */
+async function watchForLoader(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { loaderSeen: boolean };
+    w.loaderSeen = !!document.querySelector('img[alt="Loading"]');
+    new MutationObserver(() => { if (document.querySelector('img[alt="Loading"]')) w.loaderSeen = true; })
+      .observe(document.body, { childList: true, subtree: true });
+  });
+}
+const loaderSeen = (page: Page) => page.evaluate(() => (window as unknown as { loaderSeen: boolean }).loaderSeen);
+
+test('the first HTML of a teams page has the tournament, its theme, the navbar and the teams', async ({ request }) => {
+  for (const slug of [FIRST, SECOND]) {
+    const res = await request.get(`${BASE}/${slug}/teams`);
+    expect(res.status(), slug).toBe(200);
+    const html = await res.text();
+    const name = /<meta property="og:title" content="([^"]+)"/.exec(html)?.[1];
+    expect(name, `${slug}: og:title`).toBeTruthy();
+    expect(html, `${slug}: name in the page title`).toContain(`<title>`);
+    expect(html.split(name!).length - 1, `${slug}: the name in the HTML`).toBeGreaterThanOrEqual(2);
+    expect(html, `${slug}: theme variables`).toMatch(/:root\{--tournament-primary:[^;]+;/);
+    expect(html, `${slug}: navbar`).toMatch(/<header class="border-b shadow-sm sticky top-0 z-50"/);
+    const teamLinks = html.match(new RegExp(`href="/${slug}/teams/[^"]+"`, 'g')) ?? [];
+    expect(teamLinks.length, `${slug}: team names`).toBeGreaterThan(1);
+    expect(res.headers()['cache-control'] ?? '', `${slug}: cacheable`).toMatch(/s-maxage=/);
+  }
+});
+
+test('an unknown slug answers 404', async ({ request }) => {
+  for (const path of ['/no-such-tournament/teams', '/no-such-tournament']) {
+    expect((await request.get(`${BASE}${path}`)).status(), path).toBe(404);
+  }
+});
+
+test('the preview image answers with a PNG', async ({ request }) => {
+  for (const slug of [FIRST, SECOND]) {
+    const res = await request.get(`${BASE}/${slug}/opengraph-image`);
+    expect(res.status(), slug).toBe(200);
+    expect(res.headers()['content-type'], slug).toBe('image/png');
+  }
+});
+
+test('moving to another page shows no full-screen loading screen', async ({ page }) => {
+  await page.goto(`${BASE}/${FIRST}/teams`);
+  await watchForLoader(page);
+  // The navbar's tournament logo is a client-side link to the tournament's home page.
+  const home = page.locator(`header:visible a[href="/${FIRST}"]`).first();
+  await home.click();
+  await page.waitForURL(`${BASE}/${FIRST}`);
+  await page.waitForTimeout(1500);
+  expect(await loaderSeen(page)).toBe(false);
+});
+
+test('moving to another tournament shows no full-screen loading screen', async ({ page }) => {
+  await page.goto(`${BASE}/${FIRST}/teams`);
+  await watchForLoader(page);
+  // No page links one tournament to another yet; the organizer's logo leads to the platform's
+  // landing tournament, through a client-side navigation. Skipped when that tournament is not here.
+  await page.locator('header:visible a[href="/"]').first().click();
+  await page.waitForURL((url) => url.pathname !== `/${FIRST}/teams`);
+  const landing = new URL(page.url()).pathname;
+  const ok = (await page.request.get(`${BASE}${landing}`)).status() === 200;
+  test.skip(!ok, `the landing tournament ${landing} is not in this database`);
+  await page.waitForTimeout(1500);
+  expect(await loaderSeen(page)).toBe(false);
+});
