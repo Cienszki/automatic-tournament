@@ -534,6 +534,9 @@ export interface TournamentConfig {
 
   /** Prizes page and its navbar link (admin: Nagrody tab). Off unless the organiser switches it on. */
   prizesEnabled?: boolean;
+  /** How the prizes page shows the prizes: the list, or one image (`prizesImageUrl`). */
+  prizesDisplayMode?: 'list' | 'image';
+  prizesImageUrl?: string;
   
   // Metadata
   createdAt: string;

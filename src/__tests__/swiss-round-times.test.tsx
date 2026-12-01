@@ -46,7 +46,7 @@ const THU = ['22.10.2026', '20:00'] as const;
 const dayOf = (iso: string) => new Date(iso).getDate();
 
 async function renderTab() {
-  const { SwissTab } = await import('@/app/[tournamentSlug]/admin/tabs/SwissTab');
+  const { SwissTab } = await import('@/app/[tournamentSlug]/(legacy)/admin/tabs/SwissTab');
   render(<SwissTab />);
   await screen.findByText('Zaznacz wszystkie');
 }

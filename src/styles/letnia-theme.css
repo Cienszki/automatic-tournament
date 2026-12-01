@@ -1,7 +1,7 @@
 /* Letnia Batalia Theme CSS Variables */
 /* Neon Cyberpunk 80s Aesthetic */
 
-:root[data-tournament="letnia"],
+:root:has([data-tournament="letnia"]),
 .theme-letnia {
   /* Primary - Hot pink (neon) */
   --primary: 330 100% 54%;

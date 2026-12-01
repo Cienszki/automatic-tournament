@@ -19,6 +19,8 @@ vi.mock('@/platform/cache', async () => {
   state.cache = cache;
   return { ...actual, cachedQuery: cache.cachedQuery, invalidate: cache.invalidate };
 });
+// React's per-request cache exists only inside Next's server; the loader is the same without it.
+vi.mock('../load-shell', async () => ({ loadShell: (await import('@/features/tournaments/queries')).getPublicTournamentShell }));
 
 const { tagsForChange } = await import('@/platform/cache/changes');
 const { insertPermissionWorld } = await import('@/platform/auth/testing');

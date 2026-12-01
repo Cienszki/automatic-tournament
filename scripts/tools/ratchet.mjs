@@ -15,19 +15,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { ESLint } from 'eslint';
+import { NEW_INSIDE_OLD, isNewInsideOldPath } from './new-code-paths.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const NUMBERS_FILE = path.join(ROOT, 'scripts/tools/ratchet.json');
 export const OLD_FOLDERS = ['src/lib', 'src/components', 'src/server', 'src/hooks', 'src/context', 'src/app'];
-/** New code inside an old folder: the new platform's routes and pages under src/app. */
-export const NEW_INSIDE_OLD = ['src/app/api/v1', 'src/app/api/platform', 'src/app/platform'];
+/** New code inside an old folder: the new platform's routes and pages under src/app (new-code-paths.mjs). */
+export { NEW_INSIDE_OLD };
 export const METRICS = ['files', 'lines', 'any', 'useClient', 'lintWarnings'];
 const SOURCE = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
 
-export const isNewInsideOld = (full) => {
-  const rel = path.relative(ROOT, full).split(path.sep).join('/');
-  return NEW_INSIDE_OLD.some((folder) => rel === folder || rel.startsWith(`${folder}/`));
-};
+export const isNewInsideOld = (full) => isNewInsideOldPath(path.relative(ROOT, full).split(path.sep).join('/'));
 
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) return out;

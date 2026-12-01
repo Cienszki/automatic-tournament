@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { AccountMergeDialog } from '@/components/auth/AccountMergeDialog';
 
-vi.mock('@/lib/firebase', () => ({ auth: { currentUser: { getIdToken: async () => 'token' } }, db: {}, storage: {} }));
+vi.mock('@/features/accounts', () => ({ browserAuth: () => ({ currentUser: { getIdToken: async () => 'token' } }) }));
 const toast = vi.fn();
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast }) }));
 

@@ -1,13 +1,15 @@
-"use client";
-
+// The not-found page, rendered on the server: a made-up address gets a real 404 status (the
+// tournament layout calls notFound() before anything is sent) with no client messages.
 import Link from 'next/link';
 import { Home, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useTranslations } from 'next-intl';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { defaultLocale } from '@/i18n/config';
 
-export default function NotFound() {
-  const t = useTranslations('errorPages.notFound');
+export default async function NotFound() {
+  setRequestLocale(defaultLocale);
+  const t = await getTranslations('errorPages.notFound');
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 px-4">

@@ -1,19 +1,14 @@
-// src/i18n/request.ts
+// The language of a request for next-intl's server functions. It comes from the page, never from a
+// cookie or a header, so that pages stay static: a tournament's layout and pages call
+// `setRequestLocale(tournament.locale)` (ADR-08), and everything else gets the platform's default.
 import { getRequestConfig } from 'next-intl/server';
-import { cookies } from 'next/headers';
 import { defaultLocale, locales, type Locale } from './config';
 
-export default getRequestConfig(async () => {
-  // Get locale from cookie or use default
-  const cookieStore = await cookies();
-  const localeCookie = cookieStore.get('NEXT_LOCALE')?.value;
-  
-  let locale: Locale = defaultLocale;
-  
-  if (localeCookie && locales.includes(localeCookie as Locale)) {
-    locale = localeCookie as Locale;
-  }
+const isLocale = (value: string | undefined): value is Locale => !!value && (locales as readonly string[]).includes(value);
 
+export default getRequestConfig(async ({ requestLocale }) => {
+  const requested = await requestLocale;
+  const locale: Locale = isLocale(requested) ? requested : defaultLocale;
   return {
     locale,
     messages: (await import(`../../messages/${locale}.json`)).default,

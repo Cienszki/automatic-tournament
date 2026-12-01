@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { aTournament, buildSeed, insertWorld } from '../../../scripts/seed';
-import { findPublicTournamentId, getTournamentFrameRow, listListedTournaments } from './queries';
+import { findPublicTournamentId, getTournamentShellRow, listListedTournaments } from './queries';
 
 describe('listListedTournaments', () => {
   let t: TestDb;
@@ -23,7 +23,7 @@ describe('listListedTournaments', () => {
   });
 });
 
-describe('findPublicTournamentId and getTournamentFrameRow', () => {
+describe('findPublicTournamentId and getTournamentShellRow', () => {
   let t: TestDb;
   beforeAll(async () => {
     t = await createTestDb();
@@ -42,11 +42,31 @@ describe('findPublicTournamentId and getTournamentFrameRow', () => {
     expect(await findPublicTournamentId(t.db, 'nope')).toBeNull();
   });
 
-  it('reads the frame a page needs, with the theme, as plain JSON', async () => {
-    const frame = await getTournamentFrameRow(t.db, 'seed-liga');
-    expect(frame).toMatchObject({ id: 'seed-liga', slug: 'seed-liga', status: 'active', locale: 'pl' });
-    expect(frame?.theme.colors.primary).toMatch(/^#/);
-    expect(JSON.parse(JSON.stringify(frame))).toEqual(frame);
-    expect(await getTournamentFrameRow(t.db, 'nope')).toBeNull();
+  it('reads the shell a page needs, with the theme, as plain JSON', async () => {
+    const shell = await getTournamentShellRow(t.db, 'seed-liga');
+    expect(shell).toMatchObject({ id: 'seed-liga', slug: 'seed-liga', status: 'active', locale: 'pl', redirectToSlug: null });
+    expect(shell?.theme.colors.primary).toMatch(/^#/);
+    expect(JSON.parse(JSON.stringify(shell))).toEqual(shell);
+    expect(await getTournamentShellRow(t.db, 'nope')).toBeNull();
+  });
+
+  it('carries the stages in order with their groups, without the Swiss rounds', async () => {
+    const liga = await getTournamentShellRow(t.db, 'seed-liga');
+    expect(liga?.stages.length).toBeGreaterThan(0);
+    expect(liga?.stages[0].groups.map((g) => g.name).length).toBeGreaterThan(1);
+    const swiss = await getTournamentShellRow(t.db, 'seed-swiss');
+    const stage = swiss?.stages.find((s) => s.kind === 'swiss');
+    expect(stage?.groups).toHaveLength(1);
+    expect(stage?.state).not.toHaveProperty('rounds');
+    expect(stage?.state).not.toHaveProperty('tieDecisions');
+  });
+
+  it('names the slug a tournament sends its visitors to', async () => {
+    await t.client.query(`update app.tournaments set redirect_to_tournament_id = 'seed-swiss' where id = 'seed-liga'`);
+    try {
+      expect((await getTournamentShellRow(t.db, 'seed-liga'))?.redirectToSlug).toBe('seed-swiss');
+    } finally {
+      await t.client.query(`update app.tournaments set redirect_to_tournament_id = null where id = 'seed-liga'`);
+    }
   });
 });

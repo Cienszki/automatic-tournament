@@ -15,9 +15,9 @@ const RSC_SUFFIX = /(\.prefetch)?\.rsc$/;
 // claims every /api/admin* path on dota2inhouse.pl, so nothing of ours may live there.
 const CLOSED_PREFIX = '/api/admin';
 
-// The new platform's pages before WP-08 live under /platform/<slug>/...; visitors reach them only
-// through the config rewrites of src/platform/routing/rules.mjs, which do not run the middleware
-// again. From outside the address does not exist, whether the routing is on or not.
+// /platform was the internal address of the new platform's pages until WP-08 moved them under
+// src/app/[tournamentSlug] at their public addresses. The word stays reserved (it is never a
+// tournament, and never forwarded), and the address answers 404 without touching the database.
 const PLATFORM_PREFIX = '/platform';
 
 // Set by next.config.mjs when the app is built (PLATFORM_ROUTING=on), so that it always agrees with

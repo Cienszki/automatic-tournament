@@ -14,7 +14,7 @@ import {
   GoogleAuthProvider,
   type User,
 } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { browserAuth } from "@/features/accounts";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { setErrorContext } from "@/platform/errors/context";
@@ -64,13 +64,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [mergeTicket, setMergeTicket] = useState<string | null>(null);
   const { toast } = useToast();
 
-  useEffect(() => onAuthStateChanged(auth, u => { setUser(u); setLoading(false); setErrorContext({ userId: u?.uid ?? null }); }), []);
+  useEffect(() => onAuthStateChanged(browserAuth(), u => { setUser(u); setLoading(false); setErrorContext({ userId: u?.uid ?? null }); }), []);
   useEffect(() => { fetch("/api/login/providers").then(r => r.json()).then(p => setDiscordOn(!!p.discord)).catch(() => setDiscordOn(false)); }, []);
-
-  const startSession = async (u: User) => {
-    const idToken = await u.getIdToken();
-    await fetch("/api/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken }) });
-  };
 
   // Back from Discord / Steam: finish the sign-in, or say what happened
   useEffect(() => {
@@ -89,8 +84,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       clean();
       // Only a sign-in this browser started (stops someone signing you into their account)
       if (!expected || expected !== hash.get("n")) { toast({ title: "Logowanie przerwane", description: "Spróbuj zalogować się jeszcze raz.", variant: "destructive" }); return; }
-      signInWithCustomToken(auth, token)
-        .then(r => startSession(r.user))
+      signInWithCustomToken(browserAuth(), token)
         .then(() => toast({ title: "Zalogowano przez Discord" }))
         .catch(() => toast({ title: "Nie udało się zalogować", description: "Spróbuj jeszcze raz.", variant: "destructive" }));
       return;
@@ -109,8 +103,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const google = useCallback(async () => {
     setChoosing(false);
     try {
-      const result = await signInWithPopup(auth, new GoogleAuthProvider());
-      if (result?.user) { await startSession(result.user); toast({ title: "Zalogowano" }); }
+      const result = await signInWithPopup(browserAuth(), new GoogleAuthProvider());
+      if (result?.user) toast({ title: "Zalogowano" });
     } catch (error: any) {
       if (error.code !== "auth/popup-closed-by-user") toast({ title: "Nie udało się zalogować", description: "Spróbuj jeszcze raz.", variant: "destructive" });
     }
@@ -119,7 +113,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   /** Starts a Discord / Steam round trip that comes back to this page */
   const goTo = useCallback(async (path: string, body: object, withToken: boolean) => {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (withToken) headers.Authorization = `Bearer ${await auth.currentUser!.getIdToken()}`;
+    if (withToken) headers.Authorization = `Bearer ${await browserAuth().currentUser!.getIdToken()}`;
     const r = await fetch(path, { method: "POST", headers, body: JSON.stringify({ origin: window.location.origin, next: window.location.pathname + window.location.search, ...body }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.url) { toast({ title: "Nie udało się", description: j.error ?? "Spróbuj jeszcze raz.", variant: "destructive" }); return; }
@@ -138,8 +132,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const signOut = async () => {
     try {
-      await firebaseSignOut(auth);
-      await fetch("/api/session", { method: "DELETE" });
+      await firebaseSignOut(browserAuth());
       toast({ title: "Wylogowano" });
     } catch {
       toast({ title: "Nie udało się wylogować", variant: "destructive" });

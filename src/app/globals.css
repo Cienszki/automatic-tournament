@@ -392,17 +392,6 @@ body {
     @apply bg-background text-foreground;
   }
 
-  /* When a tournament theme is active, use its background colour / gradient.
-     The inline blocking <script> in layout.tsx sets --tournament-background and
-     --tournament-bg-gradient from sessionStorage BEFORE the browser paints,
-     so these vars are always ready on repeat visits / refreshes. */
-  html[data-tournament] {
-    background: var(--tournament-bg-gradient, var(--tournament-background, hsl(var(--background))));
-  }
-  html[data-tournament] body {
-    background: transparent;
-  }
-
   /* Hide number input arrows */
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button {
@@ -417,6 +406,11 @@ body {
 }
 
 /* Animation keyframes */
+/* The home page's loading screen ends at its cap even before JavaScript runs (HeroGate). */
+@keyframes hero-gate-out {
+  to { opacity: 0; visibility: hidden; }
+}
+
 @keyframes shimmer {
   0% {
     background-position: 200% 0;

@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
+import { LegacyAdminNotice } from '@/features/tournaments';
 import { 
   Settings, 
   Shield,
@@ -56,7 +57,18 @@ import { TournamentLaunchCard } from '@/components/admin/TournamentLaunchCard';
  * Admin Panel - Tournament Administration
  * Modern, ultra-clean design matching the rest of the platform
  */
+// The old panel writes the tournament's Firestore document from the tournament this app read from
+// PostgreSQL (imported tournaments keep their Firestore ids), so a save here could overwrite the
+// old site's data with the adapter's values. Where this app renders the panel (the routing off, or
+// on without the old site's address), it shows a notice instead; with the old site's address set,
+// /<slug>/admin is forwarded there and never reaches this file. WP-18 replaces the panel.
+const SAVES_ALLOWED_HERE = false;
+
 export default function AdminPage() {
+  return SAVES_ALLOWED_HERE ? <AdminPanel /> : <LegacyAdminNotice />;
+}
+
+function AdminPanel() {
   const { tournament, theme } = useTournament();
   const { isLeague } = useTournamentType();
   const { user, signInWithGoogle } = useAuth();

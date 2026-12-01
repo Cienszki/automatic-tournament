@@ -3,9 +3,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
-import { collection, getDocs, query, where } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import {
   Shield,
   CalendarDays,
@@ -21,7 +18,6 @@ import {
   ChevronDown,
   Layers,
   Menu,
-  Loader2,
   Gift,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -155,46 +151,9 @@ export function TournamentNavbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { tournament, getTournamentPath, theme } = useTournament();
-  const [divisions, setDivisions] = useState<any[]>([]);
-
-  // Load divisions from Firestore for all tournament types
-  useEffect(() => {
-    if (!tournament?.id) {
-      setDivisions([]);
-      return;
-    }
-
-    let isMounted = true;
-
-    const loadDivisions = async () => {
-      try {
-        const divisionsRef = collection(db, 'tournaments', tournament.id, 'divisions');
-        const snapshot = await getDocs(divisionsRef);
-        
-        if (!isMounted) return;
-        
-        const divisionsData = snapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        })) as Array<{ id: string; tier?: number; [key: string]: unknown }>;
-        
-        // Sort by tier on client side
-        divisionsData.sort((a, b) => (a.tier || 999) - (b.tier || 999));
-        setDivisions(divisionsData);
-      } catch (error) {
-        console.error('Error loading divisions:', error);
-        if (isMounted) {
-          setDivisions([]);
-        }
-      }
-    };
-
-    loadDivisions();
-    
-    return () => {
-      isMounted = false;
-    };
-  }, [tournament?.id, tournament?.type]);
+  // The groups or divisions come with the tournament from the server (they used to be read from
+  // Firestore after the page loaded).
+  const divisions = tournament?.divisions ?? [];
 
   // Check if playoffs should be visible — driven by admin toggle on tournament config
   const playoffsStarted = !!(tournament?.playoffs?.enabled && tournament?.playoffs?.playoffsVisible);
@@ -205,7 +164,6 @@ export function TournamentNavbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [hasMounted, setHasMounted] = React.useState(false);
   const [isAdmin, setIsAdmin] = React.useState(false);
-  const [hasTeam, setHasTeam] = React.useState(false);
   const [organizerLogoError, setOrganizerLogoError] = React.useState(false);
   const [inlineLogoError, setInlineLogoError] = React.useState(false);
   const { goToHomeSection, isHomeActive, goToGroup, setSection1View, setStatsView } = useHomeNavigation();
@@ -230,28 +188,6 @@ export function TournamentNavbar() {
     }
     verifyAdmin();
   }, [user, tournament?.id]);
-
-  // Check if the current user is a team captain
-  React.useEffect(() => {
-    async function checkCaptain() {
-      if (!user || !tournament?.id) { setHasTeam(false); return; }
-      try {
-        // Only the legacy MMR-limited tournament (Letnia) keeps its teams in the
-        // root `teams` collection. Every other type is tournament-scoped, so this
-        // must test for 'mmr-limited' positively — inverting it on 'league' would
-        // send Swiss lookups to the root collection and my-team would never resolve.
-        const teamsRef = tournament.type === 'mmr-limited'
-          ? collection(db, 'teams')
-          : collection(db, 'tournaments', tournament.id, 'teams');
-        const q = query(teamsRef, where('captainId', '==', user.uid));
-        const snap = await getDocs(q);
-        setHasTeam(!snap.empty);
-      } catch {
-        setHasTeam(false);
-      }
-    }
-    checkCaptain();
-  }, [user, tournament?.id, tournament?.type]);
 
   if (!tournament) {
     return null;
@@ -389,7 +325,9 @@ export function TournamentNavbar() {
   const LogoWithSwitcher = () => (
     <div className="flex items-center gap-1.5 shrink-0">
       {/* PD2IH / organizer Logo link to landing page */}
-      <Link href="/" className="self-stretch flex items-center">
+      {/* No prefetch: these pages are not on the new platform yet, and with the routing on they are
+          the old site's, so a prefetch would only fetch a page that is then loaded in full. */}
+      <Link href="/" prefetch={false} className="self-stretch flex items-center">
         <Image
           src={organizerLogoUrl || '/logos/pd2ih/pd2ih-logo.png'}
           alt="PD2IH"
@@ -409,6 +347,7 @@ export function TournamentNavbar() {
       {/* Tournament Inline Logo — a real link so middle/ctrl-click opens a new tab */}
       <Link
         href={getTournamentPath('')}
+        prefetch={false}
         onClick={(e) => {
           // Plain left-click on the homepage scrolls back to the top section
           // instead of reloading; modified clicks keep the browser default.
@@ -440,27 +379,12 @@ export function TournamentNavbar() {
     </div>
   );
 
-  // Initial render before hydration
-  if (!hasMounted) {
-    return (
-      <header
-        className="border-b shadow-sm sticky top-0 z-50"
-        style={{
-          ...navbarStyleAttr,
-          borderColor: theme.borderColor,
-        }}
-      >
-        <div className="site-container flex items-stretch justify-between h-14">
-          <LogoWithSwitcher />
-          <div className="h-10 w-10" />
-        </div>
-      </header>
-    );
-  }
+  // Both layouts are in the server's HTML and CSS shows the one that fits the screen (the
+  // breakpoint of useIsMobile), so the navbar is complete before any script runs. The bell, which
+  // polls per visitor, is mounted once, in the layout on screen.
+  const bell = (mobile: boolean) => (hasMounted && isMobile === mobile ? <NotificationBell color={navTextColor} /> : null);
 
-  // Mobile navigation
-  if (isMobile) {
-    return (
+  const mobileHeader = (
       <header
         className="border-b shadow-sm sticky top-0 z-50"
         style={{
@@ -470,7 +394,7 @@ export function TournamentNavbar() {
       >
         <div className="site-container flex items-stretch justify-between h-14">
           <LogoWithSwitcher />
-          <div className="flex items-stretch ml-auto"><NotificationBell color={navTextColor} /></div>
+          <div className="flex items-stretch ml-auto">{bell(true)}</div>
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="self-stretch h-auto w-14 rounded-none">
@@ -611,11 +535,9 @@ export function TournamentNavbar() {
           </Sheet>
         </div>
       </header>
-    );
-  }
+  );
 
-  // Desktop navigation
-  return (
+  const desktopHeader = (
     <header
       className="border-b shadow-sm sticky top-0 z-50"
       style={{
@@ -664,7 +586,7 @@ export function TournamentNavbar() {
                   </button>
 
                   {/* Chevron part — opens dropdown. Swiss has a single table, nothing to pick. */}
-                  {!isSwiss && (
+                  {!isSwiss && divisions.length > 0 && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <button
@@ -689,12 +611,11 @@ export function TournamentNavbar() {
                         color: navTextColor || undefined,
                       }}
                     >
-                      {divisions.length > 0 ? (
-                        divisions.map(division => (
+                      {divisions.map(division => (
                           <DropdownMenuItem
                             key={division.id}
                             className="cursor-pointer focus:bg-white/10 flex items-center gap-2"
-                            style={{ color: (division as any).color || navTextColor || undefined }}
+                            style={{ color: division.color || navTextColor || undefined }}
                             onSelect={() => {
                               handleGroupNavigation(division.id);
                               setIsMobileMenuOpen(false);
@@ -703,13 +624,7 @@ export function TournamentNavbar() {
                             <Layers className="h-4 w-4" />
                             {division.name}
                           </DropdownMenuItem>
-                        ))
-                      ) : (
-                        <DropdownMenuItem disabled style={{ color: navTextColor || undefined }}>
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                          Ładowanie...
-                        </DropdownMenuItem>
-                      )}
+                      ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
                   )}
@@ -949,7 +864,7 @@ export function TournamentNavbar() {
 
           </nav>
         </div>
-        <NotificationBell color={navTextColor} />
+        {bell(false)}
         {/* Admin button on the right - only shown if user is admin */}
         {isAdmin && (
           <Button
@@ -1000,5 +915,12 @@ export function TournamentNavbar() {
         })()}
       </div>
     </header>
+  );
+
+  return (
+    <>
+      <div className="contents lg:hidden">{mobileHeader}</div>
+      <div className="hidden lg:contents">{desktopHeader}</div>
+    </>
   );
 }

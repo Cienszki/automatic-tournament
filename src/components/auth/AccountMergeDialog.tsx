@@ -5,7 +5,7 @@
 // accounts have cards for the same tournament, the person picks which collection stays.
 
 import { useEffect, useState } from "react";
-import { auth } from "@/lib/firebase";
+import { browserAuth } from "@/features/accounts";
 import { useToast } from "@/hooks/use-toast";
 import { count } from "@/lib/plural";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -25,7 +25,7 @@ const describe = (p: Pile) => [
 ].join(" · ");
 
 async function call(method: "GET" | "POST", id: string, body?: object) {
-  const token = await auth.currentUser!.getIdToken();
+  const token = await browserAuth().currentUser!.getIdToken();
   const r = await fetch(method === "GET" ? `/api/account/merge?id=${encodeURIComponent(id)}` : "/api/account/merge", {
     method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: body ? JSON.stringify({ id, ...body }) : undefined,

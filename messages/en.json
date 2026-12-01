@@ -1091,5 +1091,13 @@
     "title": "Privacy Policy",
     "lastUpdated": "Last updated",
     "backToTournament": "Back to tournament"
+  },
+  "tournamentShell": {
+    "description": "{name}: teams, schedule, results and stats."
+  },
+  "legacyAdmin": {
+    "title": "The admin panel is on the old site",
+    "body": "This version of the site does not save changes to the tournament.",
+    "open": "Open the panel on the old site"
   }
 }

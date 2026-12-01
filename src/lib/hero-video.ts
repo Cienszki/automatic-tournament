@@ -17,13 +17,6 @@ export const HERO_VIDEO_SOFT_MAX_SECONDS = 30;
 export const HERO_VIDEO_SOFT_MAX_WIDTH = 1920;
 const UPLOAD_EXTENSIONS = ['mp4', 'm4v', 'mov', 'webm', 'mkv', 'avi'];
 
-/**
- * How long the loading screen may wait for the hero videos to paint their first
- * frames. Past this the page reveals anyway — over the posters — so a slow or
- * broken video never holds the site hostage.
- */
-export const HERO_VIDEO_GATE_TIMEOUT_MS = 1500;
-
 type HeroFields = Pick<TournamentConfig, 'heroLayout' | 'heroMedia'>;
 type HeroMedia = Partial<Record<HeroMediaSlot, HeroSlotMedia>>;
 

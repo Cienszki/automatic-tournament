@@ -8,8 +8,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Bell, BellOff, ChevronLeft } from 'lucide-react';
-import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { NavLogin } from '@/components/auth/NavLogin';
 import { useTournament } from '@/context/TournamentContext';
@@ -75,25 +73,29 @@ export function NotificationBell({ color }: { color?: string }) {
     return j;
   }, [user]);
 
-  // Poll while the tab is visible
+  // Poll while the tab is visible. A newer item than the last poll's is announced to the rest of
+  // the page (the card game refreshes its challenges on a 'duel' one). The bell no longer listens to
+  // Firestore: the shell of every page reads no database in the browser (WP-08).
   useEffect(() => {
     if (!user) { setBox(null); return; }
     let stop = false;
-    const load = () => { if (document.visibilityState === 'visible') call('GET').then(b => { if (!stop) setBox(b); }).catch(() => {}); };
+    let newest: string | null | undefined;
+    const load = () => {
+      if (document.visibilityState !== 'visible') return;
+      call('GET').then(b => {
+        if (stop) return;
+        setBox(b);
+        const top = b.items[0];
+        if (newest !== undefined && top && top.id !== newest) {
+          window.dispatchEvent(new CustomEvent('inbox:new', { detail: { type: top.type, href: top.href } }));
+        }
+        newest = top?.id ?? null;
+      }).catch(() => {});
+    };
     load();
     const t = setInterval(load, POLL_MS);
     document.addEventListener('visibilitychange', load);
-    // Something new arrives → at once (the poll above is only the fallback). Others on the page hear
-    // about it too: the card game refreshes its challenges on a 'duel' one.
-    let first = true;
-    const unsub = onSnapshot(query(collection(db, 'accounts', user.uid, 'inbox'), orderBy('createdAt', 'desc'), limit(1)), snap => {
-      if (first) { first = false; return; }
-      const d = snap.docs[0]?.data();
-      if (!d) return;
-      call('GET').then(b => { if (!stop) setBox(b); }).catch(() => {});
-      window.dispatchEvent(new CustomEvent('inbox:new', { detail: { type: d.type, href: d.href } }));
-    }, () => { /* rules not deployed yet, or offline: the poll still works */ });
-    return () => { stop = true; clearInterval(t); document.removeEventListener('visibilitychange', load); unsub(); };
+    return () => { stop = true; clearInterval(t); document.removeEventListener('visibilitychange', load); };
   }, [user, call]);
 
   const onOpen = (o: boolean) => {
