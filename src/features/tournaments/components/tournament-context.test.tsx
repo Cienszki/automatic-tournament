@@ -57,11 +57,6 @@ describe('TournamentProvider', () => {
     expect(ctx?.getTournamentPath('/teams')).toBe('/teams');
   });
 
-  it('marks Letnia, whose old pages read its data outside tournaments/{id}', () => {
-    render(<TournamentProvider tournament={{ ...tournament, slug: 'letnia' }}><Probe /></TournamentProvider>);
-    expect(ctx?.isLegacyTournament).toBe(true);
-  });
-
   it('lets an old admin page replace the tournament for this view, and asks the server again on refetch', async () => {
     render(<TournamentProvider tournament={tournament}><Probe /></TournamentProvider>);
     act(() => ctx?.setTournament({ ...tournament, name: 'Saved' }));

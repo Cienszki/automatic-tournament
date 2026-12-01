@@ -6,6 +6,9 @@ export default {
 	"./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
 	"./src/components/**/*.{js,ts,jsx,tsx,mdx}",
 	"./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+	// The new platform's components (WP-08 found the classes used only there missing from the CSS).
+	"./src/features/**/*.{js,ts,jsx,tsx,mdx}",
+	"./src/ui/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
 	screens: {
