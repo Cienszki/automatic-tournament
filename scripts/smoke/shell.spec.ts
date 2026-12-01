@@ -82,12 +82,16 @@ test('moving to another page shows no full-screen loading screen', async ({ page
 test('moving to another tournament shows no full-screen loading screen', async ({ page }) => {
   await page.goto(`${BASE}/${FIRST}/teams`);
   await watchForLoaders(page);
-  // No page links one tournament to another yet; the organizer's logo leads to the platform's
-  // landing tournament, through a client-side navigation. Skipped when that tournament is not here.
-  await page.locator('header:visible a[href="/"]').first().click();
-  await page.waitForURL((url) => url.pathname !== `/${FIRST}/teams`);
-  const landing = new URL(page.url()).pathname;
-  const ok = (await page.request.get(`${BASE}${landing}`)).status() === 200;
-  test.skip(!ok, `the landing tournament ${landing} is not in this database`);
+  // No page links one tournament to another yet, so the move is the client-side router's own push
+  // (the App Router exposes it as window.next.router in production builds too).
+  await page.evaluate((path) => {
+    const next = (window as unknown as { next?: { router?: { push: (href: string) => void } } }).next;
+    if (!next?.router) throw new Error('window.next.router is missing');
+    next.router.push(path);
+  }, `/${SECOND}/teams`);
+  await page.waitForURL(`${BASE}/${SECOND}/teams`);
+  // A client-side move keeps the document: the watcher installed above is still there.
+  expect(await page.evaluate(() => 'loaders' in window)).toBe(true);
+  await expect(page.locator('header:visible').first()).toBeVisible();
   await expectNoShellLoader(page);
 });
