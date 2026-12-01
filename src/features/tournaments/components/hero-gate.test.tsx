@@ -52,6 +52,17 @@ describe('HeroGate', () => {
     expect(loader()).toBeNull();
   });
 
+  it('stays hidden when a video signals after the cap', async () => {
+    const { HeroGate, HERO_GATE_MAX_MS, Video } = await load();
+    const { container } = render(<HeroGate videos={['late.mp4']}><Video src="late.mp4" /></HeroGate>);
+    act(() => { vi.advanceTimersByTime(HERO_GATE_MAX_MS + 100); });
+    act(() => screen.getByText('late.mp4').click());
+    // The cap's animation (which hides it in a browser) is still on, so the gate does not reappear.
+    expect(container.querySelector('[style*="hero-gate-out"]')).not.toBeNull();
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(loader()).toBeNull();
+  });
+
   it('does not come back on a later page of the same visit', async () => {
     const { HeroGate, Video } = await load();
     const first = render(<HeroGate videos={[]}><p>teams</p></HeroGate>);

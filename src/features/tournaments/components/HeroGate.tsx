@@ -33,13 +33,14 @@ export function HeroGate({ videos, children }: { videos: string[]; children: Rea
     return () => clearTimeout(timer);
   }, [gated, leaving]);
 
-  // Without JavaScript the animation alone ends the gate at the cap.
+  // The animation ends the gate at the cap even without JavaScript. It stays on when the videos are
+  // ready, so a signal that comes after the cap cannot bring a hidden gate back for its fade.
   const capped: CSSProperties = { animation: `hero-gate-out ${FADE_MS}ms ease ${HERO_GATE_MAX_MS}ms forwards` };
   return (
     <HeroMediaGateProvider value={signal}>
       {children}
       {!gone && (
-        <div style={leaving ? undefined : capped} className="relative z-[60]">
+        <div style={capped} className="relative z-[60]" onAnimationEnd={() => setGone(true)}>
           <LoadingScreen isLeaving={leaving} />
         </div>
       )}
