@@ -71,7 +71,7 @@ const MyTeamView = dynamic(
 );
 
 const PickemPage = dynamic(
-  () => import('@/app/[tournamentSlug]/pickem/page'),
+  () => import('@/app/[tournamentSlug]/(legacy)/pickem/page'),
   {
     ssr: false,
     loading: () => (

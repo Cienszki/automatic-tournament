@@ -1192,5 +1192,8 @@
     "title": "Polityka prywatności",
     "lastUpdated": "Ostatnia aktualizacja",
     "backToTournament": "Powrót do turnieju"
+  },
+  "tournamentShell": {
+    "description": "{name}: drużyny, terminarz, wyniki i statystyki."
   }
 }

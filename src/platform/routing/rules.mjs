@@ -22,13 +22,18 @@
 
 import { toOrigin } from '../origins/config.mjs';
 
-/** Where the moved pages live inside the app; never addressed from outside (src/middleware.ts). */
-export const PLATFORM_PREFIX = '/platform';
+/**
+ * Tournament pages the new platform renders, as the path after the slug: the moved pages in
+ * src/app/[tournamentSlug] (outside its `(legacy)` group) and the tournament's preview image.
+ * WP-09 and WP-10 add each page they move. A moved page keeps its address; it is simply not
+ * forwarded.
+ */
+export const PLATFORM_PAGES = ['/teams', '/opengraph-image'];
 
-/** Tournament pages the new platform renders, as the path after the slug. WP-09 adds the rest. */
-export const PLATFORM_PAGES = ['/teams'];
-
-/** First path parts that are never a tournament (also reserved in src/lib/reserved-slugs.ts). */
+/**
+ * First path parts that are never a tournament (also reserved in src/lib/reserved-slugs.ts).
+ * `platform` stays reserved although nothing lives under /platform since WP-08.
+ */
 export const NOT_SLUGS = ['api', 'platform', 'prototype', '_next'];
 
 /** The slug rule of app.tournaments. */
@@ -70,35 +75,42 @@ export function readRoutingConfig(env) {
   return { enabled, legacyOrigin, legacySlugs };
 }
 
-/**
- * The source patterns of the moved pages: /<slug>/<page>, with and without the `.rsc` suffix that
- * client navigations carry when they come through the community site, for every slug that is not
- * on the old-site list and is not a word that is never a tournament.
- * @param {RoutingConfig} config
- */
-function platformSources(config) {
+/** The slug parameter of a moved page: not a reserved word and not on the old-site list. */
+function newSlug(config) {
   const excluded = [...NOT_SLUGS, ...config.legacySlugs].join('|');
   // "Not one of these words, unless more slug characters follow": `$` would mean the end of the
   // whole path here, not of the slug, since the page follows the parameter.
-  const slug = `:tournamentSlug((?!(?:${excluded})(?![a-z0-9-]))${SLUG_PATTERN})`;
-  return PLATFORM_PAGES.flatMap((page) => ['\\.prefetch\\.rsc', '\\.rsc', ''].map((suffix) => ({
-    source: `/${slug}${page}${suffix}`,
-    destination: `${PLATFORM_PREFIX}/:tournamentSlug${page}`,
+  return `(?!(?:${excluded})(?![a-z0-9-]))${SLUG_PATTERN}`;
+}
+
+const RSC_SUFFIXES = ['\\.prefetch\\.rsc', '\\.rsc', ''];
+
+/**
+ * The source patterns of the moved pages: /<slug>/<page>, with and without the `.rsc` suffix that
+ * client navigations carry when they come through the community site.
+ * @param {RoutingConfig} config
+ */
+function platformSources(config) {
+  return PLATFORM_PAGES.flatMap((page) => RSC_SUFFIXES.map((suffix) => ({
+    source: `/:tournamentSlug(${newSlug(config)})${page}${suffix}`,
   })));
 }
 
-/** Everything that is not the new app's own and not one of its files. */
-const FORWARDED_PATH = `/:path((?!(?:${OWN.join('|')})(?:/|$))(?!.*\\.(?:${FILE_EXTENSIONS})$).+)`;
+/** Everything that is not the new app's own, not one of its files and not a moved page. */
+function forwardedPath(config) {
+  const moved = `(?!${newSlug(config)}(?:${PLATFORM_PAGES.join('|')})(?:\\.prefetch\\.rsc|\\.rsc)?$)`;
+  return `/:path((?!(?:${OWN.join('|')})(?:/|$))${moved}(?!.*\\.(?:${FILE_EXTENSIONS})$).+)`;
+}
 
 /**
  * The rewrites run before the app's own pages (`beforeFiles`), in this order, empty when routing
- * is off. Next applies them one after another to the rewritten path, so a moved page, once it is
- * /platform/..., is not caught by the forward that follows.
- *   1. The moved pages of new tournaments to /platform/<slug>/<page>.
- *   2. With LEGACY_ORIGIN: the home page and every other path that is not the new app's own and not
- *      a file to the old site, with its query. That is old-site tournaments, pages not moved yet,
- *      the old /api/ routes. A client navigation keeps its `.rsc` suffix, which the old site strips.
- *   3. The `.rsc` suffix off every path left, as src/middleware.ts does with routing off.
+ * is off. Next applies every one that matches, one after another, to the rewritten path.
+ *   1. With LEGACY_ORIGIN: the home page and every other path that is not the new app's own, not a
+ *      file and not a moved page of a tournament off the old-site list, to the old site, with its
+ *      query. That is old-site tournaments, pages not moved yet, the old /api/ routes. A client
+ *      navigation keeps its `.rsc` suffix, which the old site strips.
+ *   2. The `.rsc` suffix off every path left, as src/middleware.ts does with routing off. A moved
+ *      page is then served by src/app/[tournamentSlug] at its own address.
  * @param {RoutingConfig} config
  * @returns {Rewrite[]}
  */
@@ -107,11 +119,10 @@ export function platformRewrites(config) {
   const forward = config.legacyOrigin
     ? [
       { source: '/', destination: `${config.legacyOrigin}/` },
-      { source: FORWARDED_PATH, destination: `${config.legacyOrigin}/:path` },
+      { source: forwardedPath(config), destination: `${config.legacyOrigin}/:path` },
     ]
     : [];
   return [
-    ...platformSources(config),
     ...forward,
     { source: '/:path(.+)\\.prefetch\\.rsc', destination: '/:path' },
     { source: '/:path(.+)\\.rsc', destination: '/:path' },
@@ -138,5 +149,5 @@ export function legacyFallbackRewrites(config) {
  */
 export function routingHeaders(config) {
   if (!config.enabled) return [];
-  return platformSources(config).map((r) => ({ source: r.source, headers: [{ key: 'x-platform-route', value: 'platform' }] }));
+  return platformSources(config).map(({ source }) => ({ source, headers: [{ key: 'x-platform-route', value: 'platform' }] }));
 }

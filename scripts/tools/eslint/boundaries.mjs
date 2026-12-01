@@ -12,10 +12,10 @@
 // stays as written (`firebase/firestore`, `postgres`).
 
 import path from 'node:path';
+import { isNewInsideOldPath } from '../new-code-paths.mjs';
 
 /** Folders of the new platform, where the stricter rules apply. Old code (src/lib...) is exempt. */
-export const isNewCode = (file) =>
-  /^src\/(features|platform|ui)\//.test(file) || /^src\/app\/(api\/v1|api\/platform|platform)\//.test(file);
+export const isNewCode = (file) => /^src\/(features|platform|ui)\//.test(file) || isNewInsideOldPath(file);
 
 const isTest = (file) => /\.test\.tsx?$/.test(file) || /(^|\/)(testing|__tests__)(\/|\.tsx?$)/.test(file);
 const isFeatureDataFile = (file) => /^src\/features\/[^/]+\/((queries|commands|jobs)\.ts$|jobs\/)/.test(file);

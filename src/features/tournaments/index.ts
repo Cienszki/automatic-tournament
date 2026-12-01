@@ -5,7 +5,7 @@
 // and `tournamentHref`. Does not own a tournament's own pages (each feature reads its part) or
 // creating and editing tournaments (WP-43, WP-18a).
 // Entry points: sitemapEntries, themeStyle, themeCssVariables, fontFamily, toTournamentConfig,
-// tournamentHref (pure), TournamentTheme (component); the server reads are in queries.ts.
+// tournamentHref (pure), TournamentChrome (the client part of the layout); the server reads are in queries.ts.
 
 export { sitemapEntries, type ListedTournament, type SitemapEntry } from './domain/sitemap';
 export { themeCssVariables, type CssVariables } from './domain/theme';
@@ -13,4 +13,4 @@ export { themeStyle, type ThemeStyle } from './domain/theme-style';
 export { BUILT_IN_LOCAL_FONT_IDS, OXANIUM_FONT_OPTIONS, fontFamily, type CustomFont } from './domain/fonts';
 export { legacyTheme, toTournamentConfig, type ShellStage, type TournamentShellRow } from './domain/legacy-config';
 export { tournamentHref, type Linkable } from './domain/links';
-export { TournamentTheme } from './components/TournamentTheme';
+export { TournamentChrome } from './components/TournamentChrome';

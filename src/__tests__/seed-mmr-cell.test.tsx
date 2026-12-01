@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { SeedMmrCell, type Team } from '@/app/[tournamentSlug]/admin/tabs/TeamsTab';
+import { SeedMmrCell, type Team } from '@/app/[tournamentSlug]/(legacy)/admin/tabs/TeamsTab';
 
 vi.mock('@/lib/firebase', () => ({ db: {}, auth: {} }));
 

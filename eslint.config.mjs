@@ -2,15 +2,14 @@ import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { FlatCompat } from '@eslint/eslintrc';
 import { boundariesPlugin, boundaryRules } from './scripts/tools/eslint/boundaries.mjs';
+import { newInsideOldGlobs } from './scripts/tools/new-code-paths.mjs';
 
 const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
 
 // The new platform's folders (ADR-14). Old code (src/lib, src/components, src/server, the old pages)
 // is exempt from the stricter rules below and only shrinks; the ratchet (scripts/tools/ratchet.mjs)
 // keeps its counts from growing.
-const NEW_CODE = [
-  'src/features/**', 'src/platform/**', 'src/ui/**', 'src/app/api/v1/**', 'src/app/api/platform/**', 'src/app/platform/**',
-];
+const NEW_CODE = ['src/features/**', 'src/platform/**', 'src/ui/**', ...newInsideOldGlobs()];
 const KERNEL_AND_FEATURES = ['src/features/**', 'src/platform/**'];
 const TESTS = ['**/*.test.ts', '**/*.test.tsx'];
 

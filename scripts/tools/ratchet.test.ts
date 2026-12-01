@@ -36,8 +36,10 @@ describe('the ratchet', () => {
     const root = path.resolve(__dirname, '../..');
     expect(isNewInsideOld(path.join(root, 'src/app/api/v1/stats/dataset/route.ts'))).toBe(true);
     expect(isNewInsideOld(path.join(root, 'src/app/api/platform'))).toBe(true);
-    expect(isNewInsideOld(path.join(root, 'src/app/platform/x/teams/page.tsx'))).toBe(true);
+    expect(isNewInsideOld(path.join(root, 'src/app/[tournamentSlug]/teams/page.tsx'))).toBe(true);
+    expect(isNewInsideOld(path.join(root, 'src/app/[tournamentSlug]/layout.tsx'))).toBe(true);
     expect(isNewInsideOld(path.join(root, 'src/app/api/v10/x.ts'))).toBe(false);
-    expect(isNewInsideOld(path.join(root, 'src/app/[tournamentSlug]/teams/page.tsx'))).toBe(false);
+    expect(isNewInsideOld(path.join(root, 'src/app/[tournamentSlug]/(legacy)/schedule/page.tsx'))).toBe(false);
+    expect(isNewInsideOld(path.join(root, 'src/app/[tournamentSlug]/layout.tsx.bak'))).toBe(false);
   });
 });
