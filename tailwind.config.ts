@@ -9,6 +9,10 @@ export default {
 	// The new platform's components (WP-08 found the classes used only there missing from the CSS).
 	"./src/features/**/*.{js,ts,jsx,tsx,mdx}",
 	"./src/ui/**/*.{js,ts,jsx,tsx,mdx}",
+	// Except the card game: its match screen was designed while its own classes were missing, and
+	// generating them changes its look (the card borders and the confirm button). WP-40 or WP-55
+	// fixes those classes and removes this line.
+	"!./src/features/cards/**",
   ],
   theme: {
 	screens: {
