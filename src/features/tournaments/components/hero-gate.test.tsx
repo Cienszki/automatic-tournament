@@ -1,0 +1,62 @@
+// The home page's loading screen (HeroGate): only over hero videos, only on the first page of a
+// visit, gone when every video signals, and never past its cap.
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('next/image', () => ({ default: (props: { alt: string }) => <span role="img" aria-label={props.alt} /> }));
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+/**
+ * Fresh modules each time: "first page of the visit" is module state, as in a browser tab. The
+ * stand-in video signals through the same fresh context module the gate provides.
+ */
+async function load() {
+  vi.resetModules();
+  const { HeroGate, HERO_GATE_MAX_MS } = await import('./HeroGate');
+  const { useSignalHeroMediaReady } = await import('@/context/HeroMediaGateContext');
+  function Video({ src }: { src: string }) {
+    const signal = useSignalHeroMediaReady();
+    return <button onClick={() => signal(src)}>{src}</button>;
+  }
+  return { HeroGate, HERO_GATE_MAX_MS, Video };
+}
+
+const loader = () => screen.queryByLabelText('Loading');
+
+describe('HeroGate', () => {
+  it('shows nothing over content when the hero has no video', async () => {
+    const { HeroGate } = await load();
+    render(<HeroGate videos={[]}><p>content</p></HeroGate>);
+    expect(screen.getByText('content')).toBeTruthy();
+    expect(loader()).toBeNull();
+  });
+
+  it('covers the hero until every video signals, then fades out', async () => {
+    const { HeroGate, Video } = await load();
+    render(<HeroGate videos={['a.mp4', 'b.mp4']}><Video src="a.mp4" /><Video src="b.mp4" /></HeroGate>);
+    expect(loader()).not.toBeNull();
+    act(() => screen.getByText('a.mp4').click());
+    expect(loader()).not.toBeNull();
+    act(() => screen.getByText('b.mp4').click());
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(loader()).toBeNull();
+  });
+
+  it('never stays past the cap, and the cap is also a CSS animation for before JavaScript runs', async () => {
+    const { HeroGate, HERO_GATE_MAX_MS, Video } = await load();
+    const { container } = render(<HeroGate videos={['slow.mp4']}><Video src="slow.mp4" /></HeroGate>);
+    expect((container.querySelector('[style*="hero-gate-out"]') as HTMLElement).style.animation).toContain(`${HERO_GATE_MAX_MS}ms`);
+    act(() => { vi.advanceTimersByTime(HERO_GATE_MAX_MS + 400); });
+    expect(loader()).toBeNull();
+  });
+
+  it('does not come back on a later page of the same visit', async () => {
+    const { HeroGate, Video } = await load();
+    const first = render(<HeroGate videos={[]}><p>teams</p></HeroGate>);
+    first.unmount();
+    render(<HeroGate videos={['a.mp4']}><Video src="a.mp4" /></HeroGate>);
+    expect(loader()).toBeNull();
+  });
+});
