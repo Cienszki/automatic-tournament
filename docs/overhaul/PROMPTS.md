@@ -109,23 +109,76 @@ End as in PROMPTS.md.
 
 ---
 
-## S11 to S16: the rest of stage 2
-
-Each is one package, run the same way. Paste the block and replace `<WP>` with the step's package from this table.
-
-| Step | `<WP>` | What the reviewer must check besides the acceptance criteria |
-|---|---|---|
-| S11 | WP-08 | No new code assumes Polish: text from messages, dates and numbers through the locale formatters, no fixed widths around text (decision 18, `CONVENTIONS.md` section 14); no page reads Firestore in the browser; the loading gate and the whole-collection read are gone, and moving between pages of a tournament and between tournaments shows no loading screen (the owner sees it on every move today, WP-06 step 11); an unknown slug answers 404 (WP-06 found it answers 200); the 44 kB of translations is no longer on every page; the root layout no longer preloads 16 font files on every page (WP-06 measured 51 CDN requests per cold view; `COSTS.md`); old tournaments still work through the forwarding; the shell finds the tournament only through WP-07's `platform/tenancy` (`getTournamentBySlug`, which refuses drafts) and a draft is never served publicly; any write goes through `defineCommand`; new pages under `src/app/[tournamentSlug]` are added to `NEW_INSIDE_OLD` in `scripts/tools/ratchet.mjs` (or the change removes more old code than it adds) and `npm run ratchet` passes |
-| S12 | WP-09a | Teams and schedule equal the old pages for all four imported tournaments, field by field |
-| S13 | WP-09b | Standings and brackets equal the published ones for every division, group and bracket |
-| S14 | WP-09c | Rules, news, prizes and the static pages are complete in the first response |
-| S15 | WP-10 | The home page keeps its design; deep links open the right section with no redirect; the stats hub and the rankings page (`RankingsView`) read WP-15's cached read `getCachedDataset` (`/api/v1/stats/dataset`) and `computeTournament` and show the same numbers as the old pages; the old Firestore `src/lib/stats-lab/build-dataset.ts` and `/api/stats/dataset` lose their last users on the new platform |
-| S16 | WP-11 | The budgets fail CI when exceeded (show it), including a budget for requests per cold page view (WP-06 measured 51; target about 30, `COSTS.md`); no page ships the Firebase data SDK |
+## S11 WP-08: the server-rendered shell
 
 ```text
-Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section <WP>. You are running the step of PROMPTS.md whose package is <WP>.
-1. Implementer agent on the branch STATUS.md names for <WP>, from overhaul.
-2. Opus reviewer with the acceptance criteria and the checks PROMPTS.md lists for this step.
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-08. You are running step S11: WP-08.
+1. Implementer agent on branch wp/08-server-shell from overhaul.
+2. Opus reviewer (standing in for the Fable review) with this list besides the acceptance criteria: no new code assumes Polish: text from messages, dates and numbers through the locale formatters, no fixed widths around text (decision 18, CONVENTIONS.md section 14); no page reads Firestore in the browser; the loading gate and the whole-collection read are gone, and moving between pages of a tournament and between tournaments shows no loading screen (the owner sees it on every move today, WP-06 step 11); an unknown slug answers 404 (WP-06 found it answers 200); the 44 kB of translations is no longer on every page; the root layout no longer preloads 16 font files on every page (WP-06 measured 51 CDN requests per cold view; COSTS.md); old tournaments still work through the forwarding; the shell finds the tournament only through WP-07's platform/tenancy (getTournamentBySlug, which refuses drafts) and a draft is never served publicly; any write goes through defineCommand; new pages under src/app/[tournamentSlug] are added to NEW_INSIDE_OLD in scripts/tools/ratchet.mjs (or the change removes more old code than it adds) and npm run ratchet passes.
+3. Fixes, merge with --no-ff, full checks.
+End as in PROMPTS.md.
+```
+
+---
+
+## S12 WP-09a: teams and schedule
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-09 (part 09a). You are running step S12: WP-09a.
+1. Implementer agent on branch wp/09a-teams-schedule from overhaul.
+2. Opus reviewer with this list besides the acceptance criteria: teams and schedule equal the old pages for all four imported tournaments, field by field; the trial page /platform/[tournamentSlug]/teams is replaced and deleted; pages that move into src/app/[tournamentSlug] find the tournament only through WP-07's platform/tenancy (getTournamentBySlug, which refuses drafts), so a draft is never served publicly; any write goes through defineCommand; the moved pages are added to NEW_INSIDE_OLD in scripts/tools/ratchet.mjs (or the change removes more old code than it adds) and npm run ratchet passes.
+3. Fixes, merge with --no-ff, full checks.
+End as in PROMPTS.md.
+```
+
+---
+
+## S13 WP-09b: standings and playoffs
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-09 (part 09b). You are running step S13: WP-09b.
+1. Implementer agent on branch wp/09b-standings-playoffs from overhaul.
+2. Opus reviewer (standing in for the Fable review) with this list besides the acceptance criteria: standings and brackets equal the published ones for every division, group and bracket; the ranking comes from WP-13a's computeStandings, not a second implementation; pages that move into src/app/[tournamentSlug] find the tournament only through WP-07's platform/tenancy (getTournamentBySlug, which refuses drafts), so a draft is never served publicly; any write goes through defineCommand; the moved pages are added to NEW_INSIDE_OLD in scripts/tools/ratchet.mjs (or the change removes more old code than it adds) and npm run ratchet passes.
+3. Fixes, merge with --no-ff, full checks.
+End as in PROMPTS.md.
+```
+
+---
+
+## S14 WP-09c: content pages
+
+Can run beside S13 (after S12), in its own worktree.
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-09 (part 09c). You are running step S14: WP-09c.
+1. Implementer agent on branch wp/09c-content from overhaul.
+2. Opus reviewer with this list besides the acceptance criteria: rules, news, prizes and the static pages are complete in the first response; pages that move into src/app/[tournamentSlug] find the tournament only through WP-07's platform/tenancy (getTournamentBySlug, which refuses drafts), so a draft is never served publicly; any write goes through defineCommand; the moved pages are added to NEW_INSIDE_OLD in scripts/tools/ratchet.mjs (or the change removes more old code than it adds) and npm run ratchet passes.
+3. Fixes, merge with --no-ff, full checks.
+End as in PROMPTS.md.
+```
+
+---
+
+## S15 WP-10: home page and deep links
+
+After S13, S14 and S8.
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-10. You are running step S15: WP-10.
+1. Implementer agent on branch wp/10-home-server-data from overhaul.
+2. Opus reviewer (standing in for the Fable review) with this list besides the acceptance criteria: the home page keeps its design; deep links open the right section with no redirect; the stats hub and the rankings page (RankingsView) read WP-15's cached read getCachedDataset (/api/v1/stats/dataset) and computeTournament and show the same numbers as the old pages; the old Firestore src/lib/stats-lab/build-dataset.ts and /api/stats/dataset lose their last users on the new platform; pages that move into src/app/[tournamentSlug] find the tournament only through WP-07's platform/tenancy (getTournamentBySlug, which refuses drafts), so a draft is never served publicly; any write goes through defineCommand; the moved pages are added to NEW_INSIDE_OLD in scripts/tools/ratchet.mjs (or the change removes more old code than it adds) and npm run ratchet passes.
+3. Fixes, merge with --no-ff, full checks.
+End as in PROMPTS.md.
+```
+
+---
+
+## S16 WP-11: speed budgets and a lighter bundle
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-11. You are running step S16: WP-11.
+1. Implementer agent on branch wp/11-perf-budgets from overhaul.
+2. Opus reviewer with this list besides the acceptance criteria: the budgets fail CI when exceeded (show it), including a budget for requests per cold page view (WP-06 measured 51; target about 30, COSTS.md); no page ships the Firebase data SDK; npm run ratchet passes.
 3. Fixes, merge with --no-ff, full checks.
 End as in PROMPTS.md.
 ```
