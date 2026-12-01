@@ -185,6 +185,8 @@ export function toTournamentConfig(row: TournamentShellRow): TournamentConfig {
     customFonts: row.theme.fonts.custom,
     theme: legacyTheme(row.theme),
     prizesEnabled: row.features.prizes.enabled,
+    prizesDisplayMode: row.presentation.prizesPage.displayMode === 'image' ? 'image' : row.presentation.prizesPage.displayMode ? 'list' : undefined,
+    prizesImageUrl: row.presentation.prizesPage.imageUrl,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   });

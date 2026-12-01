@@ -115,6 +115,14 @@ describe('toTournamentConfig', () => {
     expect(config.swiss).toBeUndefined();
   });
 
+  it('gives the prizes page its display mode and image', () => {
+    const imaged = row({ presentation: { ...row().presentation, prizesPage: { displayMode: 'image', imageUrl: 'https://example.com/prizes.png' } } });
+    expect(toTournamentConfig(imaged)).toMatchObject({ prizesDisplayMode: 'image', prizesImageUrl: 'https://example.com/prizes.png' });
+    const plain = toTournamentConfig(row());
+    expect(plain).not.toHaveProperty('prizesDisplayMode');
+    expect(plain).not.toHaveProperty('prizesImageUrl');
+  });
+
   it('never puts the preview token into the public page, and is plain JSON', () => {
     const config = toTournamentConfig(row());
     expect(config).not.toHaveProperty('previewToken');
