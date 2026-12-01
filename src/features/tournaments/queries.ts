@@ -1,15 +1,21 @@
 // Reads about tournaments as a whole (server only).
 
 import 'server-only';
-import { asc, eq, ne } from 'drizzle-orm';
+import { asc, eq, ne, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
 import { getDb, tournaments, type Db } from '@/platform/db';
+import { getTournamentBySlug } from '@/platform/tenancy';
 import type { Theme } from '@/platform/db/schema/json';
+import type { ShellStage, TournamentShellRow } from './domain/legacy-config';
 import type { ListedTournament } from './domain/sitemap';
 
 // The slug lookup moved to the kernel (platform/tenancy), which every feature may use; these names
 // stay so that existing callers keep working.
 export { findPublicTournamentId, resolveTournamentSlug } from '@/platform/tenancy';
+
+/** The slug rule of app.tournaments; anything else cannot be a tournament and is not looked up. */
+const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
 
 /**
  * Every tournament that is not a draft, by slug: what the sitemap lists. A statement across
@@ -33,19 +39,71 @@ export interface TournamentFrame {
   theme: Theme;
 }
 
-export async function getTournamentFrameRow(db: Db, tournamentId: string): Promise<TournamentFrame | null> {
+const target = alias(tournaments, 'redirect_target');
+const iso = (d: Date | null) => (d ? d.toISOString() : null);
+
+// The stages and their groups as JSON inside the tournament's own statement, so the shell is one
+// statement. The Swiss rounds and the tie decisions are left out: they can be large, and the shell
+// does not show them.
+const stagesJson = sql<ShellStage[]>`coalesce((
+  select json_agg(json_build_object(
+    'id', s.id, 'kind', s.kind, 'defaultBestOf', s.default_best_of, 'settings', s.settings,
+    'state', s.state - 'rounds' - 'tieDecisions',
+    'groups', coalesce((
+      select json_agg(json_build_object('id', g.id, 'name', g.name, 'tier', g.tier, 'color', g.color) order by g.position)
+      from app.groups g where g.tournament_id = s.tournament_id and g.stage_id = s.id
+    ), '[]'::json)
+  ) order by s.position)
+  from app.stages s where s.tournament_id = ${tournaments.id}
+), '[]'::json)`;
+
+/**
+ * Everything a tournament's pages show around their content and the old pages read through
+ * `useTournament()`, in one statement: the tournament, the slug it redirects to, its stages and
+ * groups. Null when there is no such tournament; a draft is returned (pages check the status).
+ */
+export async function getTournamentShellRow(db: Db, tournamentId: string): Promise<TournamentShellRow | null> {
   const [row] = await db
     .select({
-      id: tournaments.id, slug: tournaments.slug, name: tournaments.name, status: tournaments.status,
-      locale: tournaments.locale, theme: tournaments.theme,
+      id: tournaments.id, organizationId: tournaments.organizationId, slug: tournaments.slug, name: tournaments.name,
+      shortName: tournaments.shortName, description: tournaments.description, formatPreset: tournaments.formatPreset,
+      status: tournaments.status, visibility: tournaments.visibility, locale: tournaments.locale, timeZone: tournaments.timeZone,
+      leagueId: tournaments.leagueId, startsAt: tournaments.startsAt, endsAt: tournaments.endsAt, redirectToSlug: target.slug,
+      theme: tournaments.theme, presentation: tournaments.presentation, settings: tournaments.settings, features: tournaments.features,
+      createdAt: tournaments.createdAt, updatedAt: tournaments.updatedAt, stages: stagesJson,
     })
     .from(tournaments)
+    .leftJoin(target, eq(target.id, tournaments.redirectToTournamentId))
     .where(eq(tournaments.id, tournamentId))
     .limit(1);
-  return row ?? null;
+  if (!row) return null;
+  return {
+    ...row,
+    startsAt: iso(row.startsAt), endsAt: iso(row.endsAt), createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(),
+  };
 }
 
-export const getTournamentFrame = cachedQuery(
-  (tournamentId: string) => getTournamentFrameRow(getDb(), tournamentId),
-  { name: 'tournaments.frame', tags: (tournamentId) => tournamentTags(tournamentId, 'core') },
+/** The shell, cached with the tournament's `core` tag: a theme, status or format change refreshes it. */
+export const getTournamentShell = cachedQuery(
+  (tournamentId: string) => getTournamentShellRow(getDb(), tournamentId),
+  { name: 'tournaments.shell', tags: (tournamentId) => tournamentTags(tournamentId, 'core'), cacheNull: false },
 );
+
+export const frameOf = (shell: TournamentShellRow): TournamentFrame => ({
+  id: shell.id, slug: shell.slug, name: shell.name, status: shell.status, locale: shell.locale, theme: shell.theme,
+});
+
+/**
+ * The shell of the public tournament at this slug, or null: unknown, not a slug, or a draft. The
+ * tournament is found only through platform/tenancy, which takes a draft down as soon as its
+ * status change is invalidated; the status is checked again here so a page never shows a draft.
+ * Statements on a cache miss: the slug lookup (only when the slug itself is not cached), whether
+ * the tournament is public, and the shell.
+ */
+export async function getPublicTournamentShell(slug: string): Promise<TournamentShellRow | null> {
+  if (!SLUG.test(slug)) return null;
+  const ref = await getTournamentBySlug(slug);
+  if (!ref) return null;
+  const shell = await getTournamentShell(ref.id);
+  return shell && shell.status !== 'draft' ? shell : null;
+}

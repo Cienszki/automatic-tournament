@@ -42,9 +42,16 @@ describe('themeCssVariables', () => {
     expect(vars['--tournament-glow']).toBeUndefined();
   });
 
-  it('passes fonts that are CSS variables and leaves named fonts to the default', () => {
+  it('maps named fonts to their families and passes fonts that are CSS variables', () => {
     const vars = themeCssVariables(theme({}, { header: 'local-oxanium-extrabold', body: 'var(--font-geist-sans)' }));
-    expect(vars['--tournament-header-font']).toBeUndefined();
+    expect(vars['--tournament-header-font']).toBe("'Oxanium ExtraBold', sans-serif");
     expect(vars['--tournament-body-font']).toBe('var(--font-geist-sans)');
+  });
+
+  it('keeps hsl() colours, with spaces or commas, and trims stray whitespace from imported values', () => {
+    const vars = themeCssVariables(theme({ primary: 'hsl(330, 100%, 54%)', background: '\thsl(30 15% 92%)', border: 'hsla(240 16% 20% / 0.5)' }));
+    expect(vars['--tournament-primary']).toBe('hsl(330, 100%, 54%)');
+    expect(vars['--tournament-background']).toBe('hsl(30 15% 92%)');
+    expect(vars['--tournament-border']).toBe('hsla(240 16% 20% / 0.5)');
   });
 });

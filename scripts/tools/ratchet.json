@@ -3,7 +3,7 @@
   "folders": {
     "src/lib": {
       "files": 115,
-      "lines": 30095,
+      "lines": 30028,
       "any": 300,
       "useClient": 3,
       "lintWarnings": 1

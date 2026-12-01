@@ -1,12 +1,11 @@
 // A tournament's theme as CSS custom properties, rendered by the server into the page's HTML
 // (ADR-08), so the first paint already has the tournament's colours and no script applies them.
-// The names are the ones the old TournamentContext sets on <html>, so view components that read
-// `var(--tournament-primary)` work unchanged on both sides. Pure: no React, no database.
-//
-// WP-08 extends this to every token (fonts from the custom font list, navbar, background image)
-// and WP-27 adds the guard rails (contrast, sizes). Here: colours, and fonts given as `var(--…)`.
+// The names are the ones the old TournamentContext set on <html>, so view components that read
+// `var(--tournament-primary)` work unchanged. Fonts are mapped from the theme's keys to real
+// families (./fonts). WP-27 adds the guard rails (contrast, sizes). Pure: no React, no database.
 
 import type { Theme } from '@/platform/db/schema/json';
+import { fontFamily } from './fonts';
 
 export type CssVariables = Record<`--${string}`, string>;
 
@@ -19,11 +18,9 @@ const safe = (value: string | undefined): string | undefined => {
   return v && v.length <= 200 && !UNSAFE.test(v) ? v : undefined;
 };
 
-/** Only fonts that are already CSS (`var(--font-x)`); named custom fonts wait for WP-08. */
-const cssFont = (value: string | undefined): string | undefined => {
-  const v = safe(value);
-  return v && /^var\(--[a-z0-9-]+\)$/i.test(v) ? v : undefined;
-};
+/** A font of the theme as a `font-family` value; an empty role stays unset. */
+const cssFont = (theme: Theme, value: string | undefined): string | undefined =>
+  (value?.trim() ? fontFamily(value, theme.fonts.custom) : undefined);
 
 export function themeCssVariables(theme: Theme): CssVariables {
   const c = theme.colors;
@@ -44,8 +41,8 @@ export function themeCssVariables(theme: Theme): CssVariables {
     ['--tournament-primary-text', safe(c.primaryText) ?? text],
     ['--tournament-secondary-text', safe(c.secondaryText) ?? safe(c.mutedText)],
     ['--tournament-glow', safe(c.glow) ?? safe(c.primary)],
-    ['--tournament-header-font', cssFont(theme.fonts.header)],
-    ['--tournament-body-font', cssFont(theme.fonts.body)],
+    ['--tournament-header-font', cssFont(theme, theme.fonts.header)],
+    ['--tournament-body-font', cssFont(theme, theme.fonts.text) ?? cssFont(theme, theme.fonts.body)],
   ];
   return Object.fromEntries(entries.filter((e): e is [`--${string}`, string] => e[1] !== undefined)) as CssVariables;
 }
