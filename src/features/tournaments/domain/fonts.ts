@@ -61,8 +61,6 @@ const BUILT_IN: Readonly<Record<string, string>> = {
 };
 
 const FALLBACK = 'var(--font-geist-sans)';
-/** A font that is CSS already: one of the site's next/font variables. */
-const CSS_VARIABLE = /^var\(--font-[a-z0-9-]+\)$/i;
 /** A family name an organizer typed: letters of any script, digits, spaces, hyphens, underscores. */
 const FAMILY_NAME = /^[\p{L}\p{N} _-]{1,80}$/u;
 
@@ -73,8 +71,11 @@ export const safeFamily = (family: string): string | null => {
 };
 
 /**
- * The `font-family` value for a theme's font: a built-in key, one of the theme's custom fonts by
- * id, or a `var(--font-*)` value; anything else is the site's default sans-serif.
+ * The `font-family` value for a theme's font: a built-in key or one of the theme's custom fonts by
+ * id; anything else is the site's default sans-serif. That includes a value that is CSS already
+ * (`var(--font-neon-bines)`, as the imported Letnia theme has): the old pages turned such values
+ * into the default too, so a page looks as it does on the old site. WP-27 decides what a theme
+ * may name.
  */
 export function fontFamily(font: string, customFonts: readonly Pick<CustomFont, 'id' | 'family'>[] = []): string {
   const key = font.trim();
@@ -82,5 +83,5 @@ export function fontFamily(font: string, customFonts: readonly Pick<CustomFont, 
   const custom = customFonts.find((f) => f.id === key);
   const family = custom ? safeFamily(custom.family) : null;
   if (family) return `'${family}', ${FALLBACK}, sans-serif`;
-  return CSS_VARIABLE.test(key) ? key : FALLBACK;
+  return FALLBACK;
 }

@@ -17,8 +17,8 @@ describe('fontFamily', () => {
     expect(fontFamily('google-montserrat', custom)).toBe("'Montserrat', var(--font-geist-sans), sans-serif");
   });
 
-  it('passes a next/font variable and falls back to the default sans-serif for anything else', () => {
-    expect(fontFamily('var(--font-neon-bines)')).toBe('var(--font-neon-bines)');
+  it('gives anything else the default sans-serif, a CSS value too, as the old pages did', () => {
+    expect(fontFamily('var(--font-neon-bines)')).toBe('var(--font-geist-sans)');
     expect(fontFamily('var(--font-geist-sans)')).toBe('var(--font-geist-sans)');
     expect(fontFamily('Comic Sans')).toBe('var(--font-geist-sans)');
     expect(fontFamily('var(--x); color: red')).toBe('var(--font-geist-sans)');
