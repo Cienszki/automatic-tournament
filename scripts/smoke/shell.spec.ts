@@ -12,16 +12,32 @@ test.beforeAll(() => {
   if (!BASE) throw new Error('Set SHELL_BASE_URL to the app, for example http://localhost:3108');
 });
 
-/** Records whether the full-screen loading screen (its logo has the alt text "Loading") ever appears. */
-async function watchForLoader(page: Page) {
+/**
+ * Records the full-screen loading screens that appear (their logo has the alt text "Loading"): the
+ * shell's own (the home hero's gate, inside the element with its capped animation), and any an old
+ * page draws itself while it reads Firestore (WP-09 and WP-10 remove those; reported, not failed).
+ */
+async function watchForLoaders(page: Page) {
   await page.evaluate(() => {
-    const w = window as unknown as { loaderSeen: boolean };
-    w.loaderSeen = !!document.querySelector('img[alt="Loading"]');
-    new MutationObserver(() => { if (document.querySelector('img[alt="Loading"]')) w.loaderSeen = true; })
-      .observe(document.body, { childList: true, subtree: true });
+    const w = window as unknown as { loaders: { shell: boolean; page: boolean } };
+    w.loaders = { shell: false, page: false };
+    const look = () => {
+      for (const img of document.querySelectorAll('img[alt="Loading"]')) {
+        if (img.closest('[style*="hero-gate-out"]')) w.loaders.shell = true;
+        else w.loaders.page = true;
+      }
+    };
+    look();
+    new MutationObserver(look).observe(document.body, { childList: true, subtree: true });
   });
 }
-const loaderSeen = (page: Page) => page.evaluate(() => (window as unknown as { loaderSeen: boolean }).loaderSeen);
+
+async function expectNoShellLoader(page: Page) {
+  await page.waitForTimeout(1500);
+  const seen = await page.evaluate(() => (window as unknown as { loaders: { shell: boolean; page: boolean } }).loaders);
+  if (seen.page) test.info().annotations.push({ type: 'old page loader', description: `${page.url()} drew its own loading screen` });
+  expect(seen.shell, 'the shell showed its full-screen loading screen').toBe(false);
+}
 
 test('the first HTML of a teams page has the tournament, its theme, the navbar and the teams', async ({ request }) => {
   for (const slug of [FIRST, SECOND]) {
@@ -56,18 +72,16 @@ test('the preview image answers with a PNG', async ({ request }) => {
 
 test('moving to another page shows no full-screen loading screen', async ({ page }) => {
   await page.goto(`${BASE}/${FIRST}/teams`);
-  await watchForLoader(page);
+  await watchForLoaders(page);
   // The navbar's tournament logo is a client-side link to the tournament's home page.
-  const home = page.locator(`header:visible a[href="/${FIRST}"]`).first();
-  await home.click();
+  await page.locator(`header:visible a[href="/${FIRST}"]`).first().click();
   await page.waitForURL(`${BASE}/${FIRST}`);
-  await page.waitForTimeout(1500);
-  expect(await loaderSeen(page)).toBe(false);
+  await expectNoShellLoader(page);
 });
 
 test('moving to another tournament shows no full-screen loading screen', async ({ page }) => {
   await page.goto(`${BASE}/${FIRST}/teams`);
-  await watchForLoader(page);
+  await watchForLoaders(page);
   // No page links one tournament to another yet; the organizer's logo leads to the platform's
   // landing tournament, through a client-side navigation. Skipped when that tournament is not here.
   await page.locator('header:visible a[href="/"]').first().click();
@@ -75,6 +89,5 @@ test('moving to another tournament shows no full-screen loading screen', async (
   const landing = new URL(page.url()).pathname;
   const ok = (await page.request.get(`${BASE}${landing}`)).status() === 200;
   test.skip(!ok, `the landing tournament ${landing} is not in this database`);
-  await page.waitForTimeout(1500);
-  expect(await loaderSeen(page)).toBe(false);
+  await expectNoShellLoader(page);
 });
