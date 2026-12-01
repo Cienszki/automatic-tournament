@@ -10,7 +10,7 @@ import type { Metadata, ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { TournamentProvider } from '@/context/TournamentContext';
-import { TournamentChrome, themeStyle, toTournamentConfig } from '@/features/tournaments';
+import { TournamentChrome, openGraphLocale, themeStyle, toTournamentConfig } from '@/features/tournaments';
 import { loadShell } from './load-shell';
 
 // A page that waits on the database fails in seconds instead of holding a function for minutes
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>, parent
   return {
     title: { absolute: template.replace('%s', shell.name), template },
     description,
-    openGraph: { type: 'website', title: shell.name, description, locale: shell.locale },
+    openGraph: { type: 'website', title: shell.name, description, locale: openGraphLocale(shell.locale) },
     twitter: { card: 'summary_large_image', title: shell.name, description },
     ...(favicon ? { icons: { icon: favicon } } : {}),
   };
@@ -47,9 +47,13 @@ export default async function TournamentLayout({ children, params }: Props) {
       {/* The theme as CSS, in the HTML: the first paint has the tournament's colours and fonts. */}
       <style dangerouslySetInnerHTML={{ __html: style.css }} />
       {style.googleFontUrls.map((href) => <link key={href} rel="stylesheet" href={href} />)}
-      <TournamentProvider tournament={toTournamentConfig(shell)}>
-        <TournamentChrome>{children}</TournamentChrome>
-      </TournamentProvider>
+      {/* The tournament's language for everything inside (<html lang> stays the platform's until WP-29),
+          and its slug for the old per-tournament style sheets (src/styles), which match it with :has(). */}
+      <div lang={shell.locale} data-tournament={shell.slug} className={`contents theme-${shell.slug}`}>
+        <TournamentProvider tournament={toTournamentConfig(shell)}>
+          <TournamentChrome>{children}</TournamentChrome>
+        </TournamentProvider>
+      </div>
     </>
   );
 }

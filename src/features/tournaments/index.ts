@@ -13,4 +13,5 @@ export { themeStyle, type ThemeStyle } from './domain/theme-style';
 export { BUILT_IN_LOCAL_FONT_IDS, OXANIUM_FONTS, fontFamily, type CustomFont } from './domain/fonts';
 export { legacyTheme, toTournamentConfig, type ShellStage, type TournamentShellRow } from './domain/legacy-config';
 export { tournamentHref, type Linkable } from './domain/links';
+export { openGraphLocale } from './domain/locale';
 export { TournamentChrome } from './components/TournamentChrome';

@@ -1,7 +1,7 @@
 /* PDL Theme CSS Variables */
 /* Polish Dota League - Professional Esports Theme */
 
-:root[data-tournament="pdl"],
+:root:has([data-tournament="pdl"]),
 .theme-pdl {
   /* Primary - Deep crimson/maroon (from logo shield) */
   --primary: 345 75% 31%;
