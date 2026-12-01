@@ -9,8 +9,10 @@ import { TeamsView } from '@/features/teams';
 import { loadTeamsPage as load } from './load';
 
 // Rendered on the first request for each tournament, then served from the cache until a tag of
-// its data is invalidated. Nothing is rendered at build time: a build reads no database. Not
-// `force-static`: an unknown slug must be able to opt out of the cache (../load-shell.ts).
+// its data is invalidated. Nothing is rendered at build time: a build reads no database.
+// `force-static` keeps it static whatever a server function below reads (a header, a cookie).
+// Known cost: the 404 of a made-up slug is stored like a page (docs/overhaul/spikes/WP-08.md).
+export const dynamic = 'force-static';
 export const revalidate = false;
 export const dynamicParams = true;
 export function generateStaticParams(): { tournamentSlug: string }[] {

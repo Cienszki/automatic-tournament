@@ -10,7 +10,7 @@
 export { sitemapEntries, type ListedTournament, type SitemapEntry } from './domain/sitemap';
 export { themeCssVariables, type CssVariables } from './domain/theme';
 export { themeStyle, type ThemeStyle } from './domain/theme-style';
-export { BUILT_IN_LOCAL_FONT_IDS, OXANIUM_FONT_OPTIONS, fontFamily, type CustomFont } from './domain/fonts';
+export { BUILT_IN_LOCAL_FONT_IDS, OXANIUM_FONTS, fontFamily, type CustomFont } from './domain/fonts';
 export { legacyTheme, toTournamentConfig, type ShellStage, type TournamentShellRow } from './domain/legacy-config';
 export { tournamentHref, type Linkable } from './domain/links';
 export { TournamentChrome } from './components/TournamentChrome';

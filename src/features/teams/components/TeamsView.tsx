@@ -11,7 +11,7 @@ const HIDDEN_STATUSES = new Set(['verified', 'eliminated']);
 export async function TeamsView({ tournament, teams }: { tournament: Linkable; teams: TeamListItem[] }) {
   const t = await getTranslations('teams');
   return (
-    <div className="relative mx-auto max-w-[1800px] px-6 py-8 lg:px-12">
+    <div className="relative mx-auto max-w-[1800px] px-6 py-8 text-[var(--tournament-text)] lg:px-12">
       <header className="py-8 text-center">
         <h1 className="font-logik-wide-black text-6xl uppercase tracking-tighter text-[var(--tournament-title)] md:text-7xl 2xl:text-9xl">
           {t('title')}

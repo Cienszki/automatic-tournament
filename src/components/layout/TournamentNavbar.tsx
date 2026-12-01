@@ -325,7 +325,9 @@ export function TournamentNavbar() {
   const LogoWithSwitcher = () => (
     <div className="flex items-center gap-1.5 shrink-0">
       {/* PD2IH / organizer Logo link to landing page */}
-      <Link href="/" className="self-stretch flex items-center">
+      {/* No prefetch: these pages are not on the new platform yet, and with the routing on they are
+          the old site's, so a prefetch would only fetch a page that is then loaded in full. */}
+      <Link href="/" prefetch={false} className="self-stretch flex items-center">
         <Image
           src={organizerLogoUrl || '/logos/pd2ih/pd2ih-logo.png'}
           alt="PD2IH"
@@ -345,6 +347,7 @@ export function TournamentNavbar() {
       {/* Tournament Inline Logo — a real link so middle/ctrl-click opens a new tab */}
       <Link
         href={getTournamentPath('')}
+        prefetch={false}
         onClick={(e) => {
           // Plain left-click on the homepage scrolls back to the top section
           // instead of reloading; modified clicks keep the browser default.

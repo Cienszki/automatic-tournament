@@ -14,19 +14,22 @@ export interface CustomFont {
   path?: string;
 }
 
-/** Oxanium (public/fonts/oxanium), offered as built-in fonts in the admin font pickers. */
-export const OXANIUM_FONT_OPTIONS = [
-  { id: 'local-oxanium', label: 'Oxanium (automatyczna grubość)', family: 'Oxanium' },
-  { id: 'local-oxanium-extralight', label: 'Oxanium ExtraLight', family: 'Oxanium ExtraLight' },
-  { id: 'local-oxanium-light', label: 'Oxanium Light', family: 'Oxanium Light' },
-  { id: 'local-oxanium-regular', label: 'Oxanium Regular', family: 'Oxanium Regular' },
-  { id: 'local-oxanium-medium', label: 'Oxanium Medium', family: 'Oxanium Medium' },
-  { id: 'local-oxanium-semibold', label: 'Oxanium SemiBold', family: 'Oxanium SemiBold' },
-  { id: 'local-oxanium-bold', label: 'Oxanium Bold', family: 'Oxanium Bold' },
-  { id: 'local-oxanium-extrabold', label: 'Oxanium ExtraBold', family: 'Oxanium ExtraBold' },
+/**
+ * Oxanium (public/fonts/oxanium), built-in fonts of the admin font pickers. "Oxanium" picks the
+ * file of each element's weight; the others pin one file whatever the weight.
+ */
+export const OXANIUM_FONTS = [
+  { id: 'local-oxanium', family: 'Oxanium' },
+  { id: 'local-oxanium-extralight', family: 'Oxanium ExtraLight' },
+  { id: 'local-oxanium-light', family: 'Oxanium Light' },
+  { id: 'local-oxanium-regular', family: 'Oxanium Regular' },
+  { id: 'local-oxanium-medium', family: 'Oxanium Medium' },
+  { id: 'local-oxanium-semibold', family: 'Oxanium SemiBold' },
+  { id: 'local-oxanium-bold', family: 'Oxanium Bold' },
+  { id: 'local-oxanium-extrabold', family: 'Oxanium ExtraBold' },
 ] as const;
 
-export const BUILT_IN_LOCAL_FONT_IDS: ReadonlySet<string> = new Set(OXANIUM_FONT_OPTIONS.map((option) => option.id));
+export const BUILT_IN_LOCAL_FONT_IDS: ReadonlySet<string> = new Set(OXANIUM_FONTS.map((font) => font.id));
 
 /** The site's own fonts by key. Names with spaces or digits are quoted, as CSS needs. */
 const BUILT_IN: Readonly<Record<string, string>> = {
@@ -52,7 +55,7 @@ const BUILT_IN: Readonly<Record<string, string>> = {
   'local-logik-wide-black': "'Logik Wide Black', sans-serif",
   'local-mitchell': "'Mitchell', cursive",
   'local-neonderthaw': "'Neonderthaw', cursive",
-  ...Object.fromEntries(OXANIUM_FONT_OPTIONS.map((option) => [option.id, `'${option.family}', sans-serif`])),
+  ...Object.fromEntries(OXANIUM_FONTS.map((font) => [font.id, `'${font.family}', sans-serif`])),
   'local-space-mono': "'Space Mono', monospace",
   'local-tilt-neon': "'Tilt Neon', sans-serif",
 };
