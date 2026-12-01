@@ -43,6 +43,12 @@ export function createTenancy(cachedQuery: typeof nextCachedQuery, getDb: () => 
 
   return {
     getTournamentBySlug,
+    /**
+     * The id of the tournament at this slug whatever its status, or null; cached by the slug. For a
+     * caller that reads the tournament's own row next (tagged with the tournament) and checks the
+     * status there itself, as the page shell does: one statement fewer than getTournamentBySlug.
+     */
+    getTournamentIdBySlug: (slug: string): Promise<string | null> => slugToId(slug),
     /** The id of the public tournament at this slug, or null. */
     resolveTournamentSlug: async (slug: string): Promise<string | null> => (await getTournamentBySlug(slug))?.id ?? null,
     /**
@@ -57,4 +63,4 @@ export function createTenancy(cachedQuery: typeof nextCachedQuery, getDb: () => 
   };
 }
 
-export const { getTournamentBySlug, getTournamentByHost, resolveTournamentSlug } = createTenancy(nextCachedQuery);
+export const { getTournamentBySlug, getTournamentIdBySlug, getTournamentByHost, resolveTournamentSlug } = createTenancy(nextCachedQuery);

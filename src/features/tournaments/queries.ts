@@ -5,7 +5,7 @@ import { asc, eq, ne, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
 import { getDb, tournaments, type Db } from '@/platform/db';
-import { getTournamentBySlug } from '@/platform/tenancy';
+import { getTournamentIdBySlug } from '@/platform/tenancy';
 import type { Theme } from '@/platform/db/schema/json';
 import type { ShellStage, TournamentShellRow } from './domain/legacy-config';
 import type { ListedTournament } from './domain/sitemap';
@@ -94,16 +94,16 @@ export const frameOf = (shell: TournamentShellRow): TournamentFrame => ({
 });
 
 /**
- * The shell of the public tournament at this slug, or null: unknown, not a slug, or a draft. The
- * tournament is found only through platform/tenancy, which takes a draft down as soon as its
- * status change is invalidated; the status is checked again here so a page never shows a draft.
- * Statements on a cache miss: the slug lookup (only when the slug itself is not cached), whether
- * the tournament is public, and the shell.
+ * The shell of the public tournament at this slug, or null: unknown, not a slug, a draft, or a slug
+ * the tournament no longer has. The slug becomes an id through platform/tenancy (cached by the
+ * slug); whether the tournament is public is decided here, on the shell, which is tagged with the
+ * tournament, so unpublishing it (`tagsForChange(id, 'status')`) takes every page down at once.
+ * Statements on a cache miss: the slug lookup (only when the slug itself is not cached) and the shell.
  */
 export async function getPublicTournamentShell(slug: string): Promise<TournamentShellRow | null> {
   if (!SLUG.test(slug)) return null;
-  const ref = await getTournamentBySlug(slug);
-  if (!ref) return null;
-  const shell = await getTournamentShell(ref.id);
-  return shell && shell.status !== 'draft' ? shell : null;
+  const id = await getTournamentIdBySlug(slug);
+  if (!id) return null;
+  const shell = await getTournamentShell(id);
+  return shell && shell.status !== 'draft' && shell.slug === slug ? shell : null;
 }

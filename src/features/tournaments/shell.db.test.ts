@@ -47,12 +47,12 @@ async function statements(call: () => Promise<unknown>): Promise<number> {
 describe('the tournament layout on a cache miss', () => {
   beforeEach(() => cache().invalidate(['slug:t-one', 't:t-one']));
 
-  it('runs two statements after the tournament changed, three when even the slug is new, none when warm', async () => {
-    expect(await statements(() => getPublicTournamentShell('t-one'))).toBe(3);
+  it('runs two statements cold, one after the tournament changed, none when warm', async () => {
+    expect(await statements(() => getPublicTournamentShell('t-one'))).toBe(2);
     expect(await statements(() => getPublicTournamentShell('t-one'))).toBe(0);
     // A theme, status or format change invalidates the tournament's tag; the slug stays cached.
     cache().invalidate(tagsForChange('t-one', 'theme'));
-    expect(await statements(() => getPublicTournamentShell('t-one'))).toBe(2);
+    expect(await statements(() => getPublicTournamentShell('t-one'))).toBe(1);
   });
 
   it('looks up an unknown slug once per request and stores nothing for it', async () => {
@@ -74,6 +74,19 @@ describe('draft access', () => {
       cache().invalidate(tagsForChange('t-one', 'status'));
     }
     expect((await getPublicTournamentShell('t-one'))?.id).toBe('t-one');
+  });
+
+  it('does not serve a tournament under a slug it no longer has', async () => {
+    expect((await getPublicTournamentShell('t-one'))?.id).toBe('t-one');
+    await t.client.query(`update app.tournaments set slug = 't-renamed' where id = 't-one'`);
+    try {
+      // The rename invalidates the tournament; the old slug's own cache entry still names the id.
+      cache().invalidate(tagsForChange('t-one', 'settings'));
+      expect(await getPublicTournamentShell('t-one')).toBeNull();
+    } finally {
+      await t.client.query(`update app.tournaments set slug = 't-one' where id = 't-one'`);
+      cache().invalidate(tagsForChange('t-one', 'settings'));
+    }
   });
 
   it('does not serve a tournament created as a draft', async () => {
