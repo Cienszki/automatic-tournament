@@ -35,4 +35,9 @@ describe('tournamentImage', () => {
     const odd = theme({ backgroundGradient: 'conic-gradient(from 1turn, nonsense)', background: 'not-a-colour(1)' });
     expect(await png(await tournamentImage('Liga', odd, null))).toEqual(PNG);
   }, 30_000);
+
+  it('leaves out a logo the renderer refuses', async () => {
+    const broken = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><g').toString('base64')}`;
+    expect(await png(await tournamentImage('Liga', theme(), broken))).toEqual(PNG);
+  }, 30_000);
 });

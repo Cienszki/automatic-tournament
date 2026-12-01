@@ -63,7 +63,8 @@ export async function tournamentImage(name: string, theme: Theme, logo: string |
   try {
     body = await render(themed);
   } catch {
-    body = await render({ name, logo, background: FALLBACK_BACKGROUND, text: '#ffffff' });
+    // Without the logo too: a logo the renderer refuses (a malformed SVG) must not fail the image.
+    body = await render({ name, logo: null, background: FALLBACK_BACKGROUND, text: '#ffffff' });
   }
   return new Response(body, { headers: { 'content-type': 'image/png' } });
 }
