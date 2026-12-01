@@ -46,3 +46,32 @@ export function themeCssVariables(theme: Theme): CssVariables {
   ];
   return Object.fromEntries(entries.filter((e): e is [`--${string}`, string] => e[1] !== undefined)) as CssVariables;
 }
+
+/** The old flat theme (`TournamentTheme` of src/types/tournament.ts), as far as the variables need it. */
+export interface FlatTheme {
+  primaryColor: string; secondaryColor: string; accentColor: string; backgroundColor: string; backgroundGradient?: string;
+  cardColor: string; textColor: string; mutedTextColor: string; borderColor: string; headingColor?: string; titleColor?: string;
+  sectionHeaderColor?: string; primaryTextColor?: string; secondaryTextColor?: string; glowColor?: string;
+}
+
+/**
+ * The variables the old TournamentContext set on <html> for a flat theme, with its fallbacks. The
+ * root layout declares them for the default theme, as the old provider did on every page, so that
+ * components outside a tournament (the card game's prototypes) keep `var(--tournament-primary)`;
+ * a tournament's layout declares its own after them.
+ */
+export function flatThemeCssVariables(t: FlatTheme): CssVariables {
+  const entries: [`--${string}`, string | undefined][] = [
+    ['--tournament-primary', t.primaryColor], ['--tournament-secondary', t.secondaryColor], ['--tournament-accent', t.accentColor],
+    ['--tournament-background', t.backgroundColor], ['--tournament-card', t.cardColor], ['--tournament-text', t.textColor],
+    ['--tournament-muted', t.mutedTextColor], ['--tournament-border', t.borderColor],
+    ['--tournament-heading', t.headingColor || t.textColor || '#ffffff'],
+    ['--tournament-title', t.titleColor || t.textColor || '#ffffff'],
+    ['--tournament-section-header', t.sectionHeaderColor || t.textColor || '#ffffff'],
+    ['--tournament-primary-text', t.primaryTextColor || t.textColor || '#ffffff'],
+    ['--tournament-secondary-text', t.secondaryTextColor || t.mutedTextColor || 'rgba(255,255,255,0.6)'],
+    ['--tournament-glow', t.glowColor || t.primaryColor],
+    ['--tournament-bg-gradient', t.backgroundGradient],
+  ];
+  return Object.fromEntries(entries.map(([k, v]) => [k, safe(v)]).filter((e): e is [`--${string}`, string] => e[1] !== undefined)) as CssVariables;
+}

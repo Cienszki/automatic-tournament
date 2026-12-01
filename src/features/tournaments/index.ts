@@ -8,7 +8,7 @@
 // tournamentHref (pure), TournamentChrome (the client part of the layout); the server reads are in queries.ts.
 
 export { sitemapEntries, type ListedTournament, type SitemapEntry } from './domain/sitemap';
-export { themeCssVariables, type CssVariables } from './domain/theme';
+export { flatThemeCssVariables, themeCssVariables, type CssVariables } from './domain/theme';
 export { themeStyle, type ThemeStyle } from './domain/theme-style';
 export { BUILT_IN_LOCAL_FONT_IDS, OXANIUM_FONTS, fontFamily, type CustomFont } from './domain/fonts';
 export { legacyTheme, toTournamentConfig, type ShellStage, type TournamentShellRow } from './domain/legacy-config';

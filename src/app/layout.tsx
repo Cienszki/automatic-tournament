@@ -10,6 +10,8 @@ import { TimeProvider } from '@/context/TimeContext';
 import { TournamentProvider } from '@/context/TournamentContext';
 import { neonBines, logik, logikExtendedBold, logikWideBlack, logikExtended8, logik3, logik4 } from '@/app/fonts';
 import { defaultLocale } from '@/i18n/config';
+import { flatThemeCssVariables } from '@/features/tournaments';
+import { LETNIA_THEME } from '@/lib/themes';
 
 // Served from our own files, not next/font/google, so a build downloads nothing (WP-03). The
 // files are public/fonts/space-mono cut to Latin and Latin Extended, which covers Polish.
@@ -25,6 +27,8 @@ const spaceMono = localFont({
   fallback: ['ui-monospace', 'monospace'],
   adjustFontFallback: false,
 });
+
+const defaultThemeVariables = Object.entries(flatThemeCssVariables(LETNIA_THEME)).map(([k, v]) => `${k}:${v}`).join(';');
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -71,6 +75,9 @@ export default async function RootLayout({
     <html lang={defaultLocale} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
+        {/* The default theme's variables, which the old provider set on every page: pages outside a
+            tournament (the card game's prototypes) use them. A tournament's layout overrides them. */}
+        <style dangerouslySetInnerHTML={{ __html: `:root{${defaultThemeVariables}}` }} />
       </head>
       <body
         className={`${spaceMono.variable} ${neonBines.variable} ${logik.variable} ${logikExtendedBold.variable} ${logikWideBlack.variable} ${logikExtended8.variable} ${logik3.variable} ${logik4.variable} ${GeistSans.variable} antialiased font-sans`}
