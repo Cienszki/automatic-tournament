@@ -40,7 +40,7 @@ export function HeroGate({ videos, children }: { videos: string[]; children: Rea
     <HeroMediaGateProvider value={signal}>
       {children}
       {!gone && (
-        <div style={capped} className="relative z-[60]" onAnimationEnd={() => setGone(true)}>
+        <div style={capped} className="relative z-[60]" onAnimationEnd={(e) => e.target === e.currentTarget && setGone(true)}>
           <LoadingScreen isLeaving={leaving} />
         </div>
       )}

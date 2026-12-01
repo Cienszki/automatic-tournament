@@ -1,6 +1,6 @@
 // The home page's loading screen (HeroGate): only over hero videos, only on the first page of a
 // visit, gone when every video signals, and never past its cap.
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/image', () => ({ default: (props: { alt: string }) => <span role="img" aria-label={props.alt} /> }));
@@ -60,6 +60,18 @@ describe('HeroGate', () => {
     // The cap's animation (which hides it in a browser) is still on, so the gate does not reappear.
     expect(container.querySelector('[style*="hero-gate-out"]')).not.toBeNull();
     act(() => { vi.advanceTimersByTime(400); });
+    expect(loader()).toBeNull();
+  });
+
+  it('ends only with its own cap animation, not one that bubbles up from inside', async () => {
+    const { HeroGate, Video } = await load();
+    const { container } = render(<HeroGate videos={['a.mp4']}><Video src="a.mp4" /></HeroGate>);
+    const gate = container.querySelector('[style*="hero-gate-out"]') as HTMLElement;
+    // React listens under the name the environment supports; jsdom has no AnimationEvent.
+    const end = (el: Element) => act(() => { for (const type of ['animationend', 'webkitAnimationEnd']) fireEvent(el, new Event(type, { bubbles: true })); });
+    end(gate.querySelector('div') as HTMLElement);
+    expect(loader()).not.toBeNull();
+    end(gate);
     expect(loader()).toBeNull();
   });
 
