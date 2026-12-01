@@ -152,7 +152,8 @@ const buildConfig = (phase) => {
         return routingHeaders(ROUTING);
     },
     // The middleware's copy of the switch, fixed at build time like the rewrites above.
-    env: { PLATFORM_ROUTING_AT_BUILD: ROUTING.enabled ? 'on' : 'off' },
+    // LEGACY_ORIGIN_AT_BUILD: where the old admin panel lives, for the notice that replaces it here.
+    env: { PLATFORM_ROUTING_AT_BUILD: ROUTING.enabled ? 'on' : 'off', LEGACY_ORIGIN_AT_BUILD: ROUTING.legacyOrigin ?? '' },
     async redirects() {
         return [
             // Creator shorthand

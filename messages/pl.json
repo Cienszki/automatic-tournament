@@ -1195,5 +1195,10 @@
   },
   "tournamentShell": {
     "description": "{name}: drużyny, terminarz, wyniki i statystyki."
+  },
+  "legacyAdmin": {
+    "title": "Panel administracyjny jest na starej stronie",
+    "body": "Ta wersja strony nie zapisuje zmian w turnieju.",
+    "open": "Otwórz panel na starej stronie"
   }
 }

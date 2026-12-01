@@ -15,3 +15,4 @@ export { legacyTheme, toTournamentConfig, type ShellStage, type TournamentShellR
 export { tournamentHref, type Linkable } from './domain/links';
 export { openGraphLocale } from './domain/locale';
 export { TournamentChrome } from './components/TournamentChrome';
+export { LegacyAdminNotice } from './components/LegacyAdminNotice';

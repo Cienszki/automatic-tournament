@@ -38,7 +38,7 @@
     },
     "src/app": {
       "files": 164,
-      "lines": 34695,
+      "lines": 34707,
       "any": 65,
       "useClient": 68,
       "lintWarnings": 26
