@@ -139,6 +139,10 @@ describe('the calendar', () => {
     expect(columns[0].cards.map((c) => c.time)).toEqual(Array(5).fill('19:00'));
   });
 
+  it('labels a column by the days of the tournament’s zone', () => {
+    expect(calendar({ matches: [match({ scheduledAt: '2026-11-05T23:30:00.000Z' })] })[0].label).toBe('6 lis');
+  });
+
   it('keeps matches at the same time in the order of their ids', () => {
     const [x, y] = [match(), match()];
     expect(calendar({ matches: [y, x] })[0].cards.map((c) => c.id)).toEqual([x.id, y.id]);
