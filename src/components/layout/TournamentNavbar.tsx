@@ -1,7 +1,6 @@
 "use client";
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Shield,
@@ -36,6 +35,7 @@ import { useAuth } from '@/context/AuthContext';
 import { NotificationBell } from '@/components/notify/NotificationBell';
 import { checkIfAdmin } from '@/lib/auth';
 import { getFontFamily } from '@/lib/dynamic-fonts';
+import { NavbarLogos, type NavbarLogoImages } from '@/features/tournaments/components/NavbarLogos';
 import { useHomeNavigation, getHomeSectionIndex, STATS_VIEW_KEYS } from '@/context/HomeNavigationContext';
 import React from 'react';
 
@@ -147,7 +147,7 @@ interface NavItem {
   showFor?: 'all' | TournamentType[];
 }
 
-export function TournamentNavbar() {
+export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
   const pathname = usePathname();
   const router = useRouter();
   const { tournament, getTournamentPath, theme } = useTournament();
@@ -164,14 +164,7 @@ export function TournamentNavbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [hasMounted, setHasMounted] = React.useState(false);
   const [isAdmin, setIsAdmin] = React.useState(false);
-  const [organizerLogoError, setOrganizerLogoError] = React.useState(false);
-  const [inlineLogoError, setInlineLogoError] = React.useState(false);
   const { goToHomeSection, isHomeActive, goToGroup, setSection1View, setStatsView } = useHomeNavigation();
-
-  // Reset inline logo error whenever the URL changes (e.g. after Firestore loads the real theme)
-  React.useEffect(() => {
-    setInlineLogoError(false);
-  }, [theme.inlineLogoUrl]);
 
   React.useEffect(() => {
     setHasMounted(true);
@@ -320,64 +313,11 @@ export function TournamentNavbar() {
     fontFamily: navbarFontFamily,
   };
 
-  // Logo component
-  const organizerLogoUrl = !organizerLogoError ? theme?.organizerLogoUrl : undefined;
-  const LogoWithSwitcher = () => (
-    <div className="flex items-center gap-1.5 shrink-0">
-      {/* PD2IH / organizer Logo link to landing page */}
-      {/* No prefetch: these pages are not on the new platform yet, and with the routing on they are
-          the old site's, so a prefetch would only fetch a page that is then loaded in full. */}
-      <Link href="/" prefetch={false} className="self-stretch flex items-center">
-        <Image
-          src={organizerLogoUrl || '/logos/pd2ih/pd2ih-logo.png'}
-          alt="PD2IH"
-          width={40}
-          height={40}
-          priority
-          unoptimized
-          onError={() => setOrganizerLogoError(true)}
-          // The default PD2IH file is 3:2 with the circle centred (it doubles as
-          // the OG image), so crop it to a square here instead of letterboxing.
-          className={organizerLogoUrl
-            ? 'h-10 w-auto max-w-[68px] object-contain'
-            : 'h-10 w-10 object-cover'}
-        />
-      </Link>
+  // A theme with a text font gives it to the navbar's labels too (its rule for `span` wins), so the
+  // bar itself takes it as well: otherwise the browser downloads the navbar's font for no text.
+  const headerStyle: React.CSSProperties = { ...navbarStyleAttr, fontFamily: `var(--tournament-body-font, ${navbarFontFamily})` };
 
-      {/* Tournament Inline Logo — a real link so middle/ctrl-click opens a new tab */}
-      <Link
-        href={getTournamentPath('')}
-        prefetch={false}
-        onClick={(e) => {
-          // Plain left-click on the homepage scrolls back to the top section
-          // instead of reloading; modified clicks keep the browser default.
-          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-          if (isHomeActive()) {
-            e.preventDefault();
-            goToHomeSection(0);
-          }
-        }}
-        className="flex items-center self-stretch"
-      >
-        {theme.inlineLogoUrl && !inlineLogoError ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={theme.inlineLogoUrl}
-            alt={tournament?.name || 'Tournament'}
-            onError={() => setInlineLogoError(true)}
-            // Wide wordmarks are capped by width, not height — these caps are
-            // what decide how big they look. lg is tight because the nav labels
-            // appear there.
-            className="h-10 w-auto max-w-[220px] lg:max-w-[180px] xl:max-w-[240px] 2xl:max-w-[300px] object-contain"
-          />
-        ) : (
-          <span className="font-bold text-sm" style={{ fontFamily: navbarFontFamily, color: navTextColor }}>
-            {tournament?.name || 'Tournament'}
-          </span>
-        )}
-      </Link>
-    </div>
-  );
+  const logos = <NavbarLogos images={images} fontFamily={navbarFontFamily} color={navTextColor} />;
 
   // Both layouts are in the server's HTML and CSS shows the one that fits the screen (the
   // breakpoint of useIsMobile), so the navbar is complete before any script runs. The bell, which
@@ -388,12 +328,12 @@ export function TournamentNavbar() {
       <header
         className="border-b shadow-sm sticky top-0 z-50"
         style={{
-          ...navbarStyleAttr,
+          ...headerStyle,
           borderColor: theme.borderColor,
         }}
       >
         <div className="site-container flex items-stretch justify-between h-14">
-          <LogoWithSwitcher />
+          {logos}
           <div className="flex items-stretch ml-auto">{bell(true)}</div>
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
@@ -409,7 +349,7 @@ export function TournamentNavbar() {
             >
               <SheetHeader className="p-4 border-b" style={{ borderColor: theme.borderColor }}>
                 <SheetTitle className="flex items-center">
-                  <LogoWithSwitcher />
+                  {logos}
                 </SheetTitle>
               </SheetHeader>
               <nav className="flex flex-col space-y-1 p-4">
@@ -541,12 +481,12 @@ export function TournamentNavbar() {
     <header
       className="border-b shadow-sm sticky top-0 z-50"
       style={{
-        ...navbarStyleAttr,
+        ...headerStyle,
         borderColor: theme.borderColor,
       }}
     >
       <div className="site-container flex items-stretch h-14">
-        <LogoWithSwitcher />
+        {logos}
         <div className="flex-1 flex justify-center">
           <nav className="flex items-stretch space-x-0.5">
 

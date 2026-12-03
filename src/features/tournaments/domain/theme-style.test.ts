@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Theme } from '@/platform/db/schema/json';
+import { FOREIGN_FONT_DISPLAY } from './font-files';
 import { themeStyle } from './theme-style';
 
 const theme = (fonts: Partial<Theme['fonts']> = {}, colors: Partial<Theme['colors']> = {}): Theme => ({
@@ -25,10 +26,10 @@ describe('themeStyle', () => {
     const { css } = themeStyle(theme({
       header: 'local-oxanium-extrabold', body: 'var(--font-geist-sans)', text: 'local-oxanium', readable: 'local-logik-6', rulesContent: 'local-logik-6',
     }));
-    expect(css).toMatch(/h1,h2,h3,h4,h5,h6,\.font-heading,[^{]*\{font-family:'Oxanium ExtraBold', sans-serif!important\}/);
-    expect(css).toMatch(/body,body p,body span,[^{]*\{font-family:'Oxanium', sans-serif!important\}/);
-    expect(css).toMatch(/\.player-name,[^{]*\{font-family:'Logik 6', sans-serif!important\}/);
-    expect(css).toMatch(/\.font-rules-content,[^{]*\{font-family:'Logik 6', sans-serif!important\}/);
+    expect(css).toMatch(/h1,h2,h3,h4,h5,h6,\.font-heading,[^{]*\{font-family:'Oxanium ExtraBold', 'Oxanium ExtraBold Fallback', sans-serif!important\}/);
+    expect(css).toMatch(/body,body p,body span,[^{]*\{font-family:'Oxanium', 'Oxanium Fallback', sans-serif!important\}/);
+    expect(css).toMatch(/\.player-name,[^{]*\{font-family:'Logik 6', 'Logik 6 Fallback', sans-serif!important\}/);
+    expect(css).toMatch(/\.font-rules-content,[^{]*\{font-family:'Logik 6', 'Logik 6 Fallback', sans-serif!important\}/);
     expect(css).toContain('h1 span,');
   });
 
@@ -45,7 +46,7 @@ describe('themeStyle', () => {
         { id: 'plain', family: 'Plain', type: 'local', variants: ['400'], category: 'display', path: 'http://x.example.com/a.ttf' },
       ],
     }));
-    expect(css).toContain(`@font-face{font-family:'Uploaded';src:url("https://cdn.example.com/f/Uploaded.woff2") format('woff2');font-display:swap}`);
+    expect(css).toContain(`@font-face{font-family:'Uploaded';src:url("https://cdn.example.com/f/Uploaded.woff2") format('woff2');font-display:${FOREIGN_FONT_DISPLAY}}`);
     expect(css).not.toContain('display:none');
     expect(css).not.toContain('http://x.example.com');
     expect(css).toContain(".font-uploaded{font-family:'Uploaded',var(--font-geist-sans),sans-serif}");
@@ -55,7 +56,7 @@ describe('themeStyle', () => {
     const montserrat = { id: 'google-montserrat', family: 'Montserrat', type: 'google' as const, variants: ['400', '700', 'italic'], category: 'sans-serif' };
     expect(themeStyle(theme({ custom: [montserrat] })).googleFontUrls).toEqual([]);
     expect(themeStyle(theme({ navbar: 'google-montserrat', custom: [montserrat] })).googleFontUrls)
-      .toEqual(['https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap']);
+      .toEqual(['https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=' + FOREIGN_FONT_DISPLAY]);
   });
 
   it('never lets a value close the style element', () => {

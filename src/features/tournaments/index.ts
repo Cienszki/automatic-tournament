@@ -4,15 +4,17 @@
 // tournament, its theme as a style sheet, its fonts), the adapter to the old `TournamentConfig`
 // and `tournamentHref`. Does not own a tournament's own pages (each feature reads its part) or
 // creating and editing tournaments (WP-43, WP-18a).
-// Entry points: sitemapEntries, themeStyle, themeCssVariables, fontFamily, toTournamentConfig,
+// Entry points: sitemapEntries, themeStyle, firstScreen (what to preload), themeCssVariables, fontFamily, toTournamentConfig,
 // tournamentHref (pure), TournamentChrome (the client part of the layout); the server reads are in queries.ts.
 
 export { sitemapEntries, type ListedTournament, type SitemapEntry } from './domain/sitemap';
 export { flatThemeCssVariables, themeCssVariables, type CssVariables } from './domain/theme';
+export { firstScreen, type FirstScreen } from './domain/first-screen';
 export { themeStyle, type ThemeStyle } from './domain/theme-style';
 export { BUILT_IN_LOCAL_FONT_IDS, OXANIUM_FONTS, fontFamily, type CustomFont } from './domain/fonts';
 export { legacyTheme, toTournamentConfig, type ShellStage, type TournamentShellRow } from './domain/legacy-config';
 export { tournamentHref, type Linkable } from './domain/links';
 export { openGraphLocale } from './domain/locale';
+export { chromeImages, type ChromeImages } from './components/chrome-images';
 export { TournamentChrome } from './components/TournamentChrome';
 export { LegacyAdminNotice } from './components/LegacyAdminNotice';

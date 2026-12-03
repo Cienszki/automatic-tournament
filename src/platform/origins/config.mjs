@@ -77,3 +77,16 @@ export function resolveStorageHosts(env) {
   const bucket = (env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || '').trim().toLowerCase();
   return /^[a-z0-9-]+\.firebasestorage\.app$/.test(bucket) ? [bucket] : [];
 }
+
+/** Where every Firebase Storage bucket is served from, whatever its own hostname. */
+export const FIREBASE_STORAGE_HOST = 'firebasestorage.googleapis.com';
+
+/**
+ * Hosts of organizers' uploads that the image optimizer may resize (next.config.mjs allows exactly
+ * these, next to the fixed ones).
+ * @param {Env} env
+ * @returns {string[]}
+ */
+export function resolveUploadHosts(env) {
+  return [FIREBASE_STORAGE_HOST, ...resolveStorageHosts(env)];
+}

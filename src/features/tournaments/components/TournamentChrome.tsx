@@ -16,39 +16,14 @@ import { TournamentRedirect } from '@/components/tournament/TournamentRedirect';
 import { HomeNavigationProvider } from '@/context/HomeNavigationContext';
 import { useTournament } from '@/context/TournamentContext';
 import { heroVideoUrls } from '@/lib/hero-video';
-import type { TournamentTheme } from '@/types/tournament';
+import type { ChromeImages } from './chrome-images';
 import { HeroGate } from './HeroGate';
+import { TournamentBackground } from './TournamentBackground';
 
 /** Pages whose banner spans the whole window: they lay out their own width. */
 const FULL_BLEED = ['/account', '/caster'];
 
-function BackgroundImage({ theme }: { theme: TournamentTheme }) {
-  if (!theme.backgroundImageUrl) return null;
-  return (
-    <>
-      <div
-        className="fixed inset-0 bg-no-repeat pointer-events-none z-0"
-        style={{
-          backgroundImage: `url(${JSON.stringify(theme.backgroundImageUrl)})`,
-          backgroundSize: theme.backgroundSize || 'cover',
-          backgroundPosition: theme.backgroundPosition || 'center center',
-          filter: theme.backgroundBlur ? `blur(${theme.backgroundBlur}px)` : undefined,
-        }}
-        aria-hidden="true"
-      />
-      <div
-        className="fixed inset-0 pointer-events-none z-0"
-        style={{
-          backgroundColor: theme.backgroundOverlayColor || 'rgba(0,0,0,0.7)',
-          opacity: (theme.backgroundOverlayOpacity ?? 90) / 100,
-        }}
-        aria-hidden="true"
-      />
-    </>
-  );
-}
-
-export function TournamentChrome({ children }: { children: ReactNode }) {
+export function TournamentChrome({ images, children }: { images: ChromeImages; children: ReactNode }) {
   const pathname = usePathname();
   const { tournament, theme, getTournamentPath } = useTournament();
   if (!tournament) return null;
@@ -62,12 +37,12 @@ export function TournamentChrome({ children }: { children: ReactNode }) {
         className="flex flex-col min-h-screen text-foreground relative"
         style={{ background: theme.backgroundGradient || theme.backgroundColor }}
       >
-        <BackgroundImage theme={theme} />
+        <TournamentBackground theme={theme} image={images.background} />
         {isHomePage ? (
           // On the home page the navbar floats over the snap-scroll sections, so it does not offset them.
-          <div className="fixed top-0 left-0 right-0 z-50"><TournamentNavbar /></div>
+          <div className="fixed top-0 left-0 right-0 z-50"><TournamentNavbar images={images} /></div>
         ) : (
-          <TournamentNavbar />
+          <TournamentNavbar images={images} />
         )}
         <PackFinder />
         <main className={isHomePage ? 'relative z-10' : isFullBleed ? 'flex-grow relative z-10' : 'flex-grow container mx-auto px-4 py-8 relative z-10'}>

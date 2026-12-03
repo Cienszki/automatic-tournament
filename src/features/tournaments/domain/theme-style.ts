@@ -6,6 +6,7 @@
 // has the tournament's look and no script runs for it. Pure: no React, no database.
 
 import type { Theme } from '@/platform/db/schema/json';
+import { FOREIGN_FONT_DISPLAY } from './font-files';
 import { fontFamily, safeFamily, type CustomFont } from './fonts';
 import { themeCssVariables } from './theme';
 
@@ -50,7 +51,7 @@ function fontRules(theme: Theme): string[] {
 }
 
 /** An uploaded font file's address, or null when it is not a plain https address. */
-function fontFileUrl(path: string | undefined): string | null {
+export function fontFileUrl(path: string | undefined): string | null {
   if (!path || !/^https:\/\//.test(path) || /["'()\\\s<>]/.test(path)) return null;
   try {
     return new URL(path).href;
@@ -70,7 +71,7 @@ function customFontRules(custom: readonly CustomFont[]): string[] {
     const url = fontFileUrl(font.path);
     if (url) {
       const ext = new URL(url).pathname.split('.').pop()?.toLowerCase() ?? '';
-      out.push(`@font-face{font-family:'${family}';src:url("${url}") format('${FORMATS[ext] ?? 'truetype'}');font-display:swap}`);
+      out.push(`@font-face{font-family:'${family}';src:url("${url}") format('${FORMATS[ext] ?? 'truetype'}');font-display:${FOREIGN_FONT_DISPLAY}}`);
     }
     out.push(`.font-${family.toLowerCase().replace(/\s+/g, '-')}{font-family:'${family}',var(--font-geist-sans),sans-serif}`);
   }
@@ -78,7 +79,7 @@ function customFontRules(custom: readonly CustomFont[]): string[] {
 }
 
 /** Google fonts that a role of the theme uses; an unused one would cost a request for nothing. */
-function googleFontUrls(theme: Theme): string[] {
+export function googleFontUrls(theme: Theme): string[] {
   const f = theme.fonts;
   const used = new Set([f.header, f.body, f.text, f.readable, f.rulesContent, f.navbar].map((x) => x?.trim()).filter(Boolean));
   return f.custom
@@ -86,7 +87,7 @@ function googleFontUrls(theme: Theme): string[] {
     .map((font) => {
       const weights = font.variants.filter((v) => /^\d{3}$/.test(v));
       const family = font.family.trim().replace(/ /g, '+');
-      return `https://fonts.googleapis.com/css2?family=${encodeURI(family)}:wght@${(weights.length ? weights : ['400']).join(';')}&display=swap`;
+      return `https://fonts.googleapis.com/css2?family=${encodeURI(family)}:wght@${(weights.length ? weights : ['400']).join(';')}&display=${FOREIGN_FONT_DISPLAY}`;
     });
 }
 

@@ -1,9 +1,11 @@
 // The fonts a theme names, as CSS. A theme stores a font as a key ("local-oxanium-extrabold",
 // "logik", the id of one of its custom fonts) or as a CSS value already ("var(--font-geist-sans)").
-// This turns either into a `font-family` value. The families of the `local-*` keys are declared
-// with @font-face in src/app/globals.css (files in public/fonts) and the `var(--font-*)` ones by
-// next/font in src/app/fonts.ts; a browser downloads a file only when text uses its family.
+// This turns either into a `font-family` value. The families and the `var(--font-*)` variables are
+// declared in src/app/fonts.css (files in public/fonts, table in ./font-files); a browser downloads
+// a file only when text uses its family.
 // Pure: no React, no database. src/lib/dynamic-fonts.ts re-exports these for the old pages.
+
+import { FONT_VARIABLES, familyStack } from './font-files';
 
 /** One of the theme's own fonts (`theme.fonts.custom`). */
 export interface CustomFont {
@@ -42,25 +44,26 @@ const BUILT_IN: Readonly<Record<string, string>> = {
   'logik-3': 'var(--font-logik-3)',
   'logik-4': 'var(--font-logik-4)',
   'logik-readable': 'var(--font-logik-4)',
-  'local-logik': "'Logik', sans-serif",
-  'local-logik-2': "'Logik 2', sans-serif",
-  'local-logik-3': "'Logik 3', sans-serif",
-  'local-logik-4': "'Logik 4', sans-serif",
-  'local-logik-6': "'Logik 6', sans-serif",
-  'local-logik-extended-6': "'Logik Extended 6', sans-serif",
-  'local-logik-extended-7': "'Logik Extended 7', sans-serif",
-  'local-logik-extended-8': "'Logik Extended 8', sans-serif",
-  'local-logik-extended-9': "'Logik Extended 9', sans-serif",
-  'local-logik-extended-bold': "'Logik Extended Bold', sans-serif",
-  'local-logik-wide-black': "'Logik Wide Black', sans-serif",
-  'local-mitchell': "'Mitchell', cursive",
-  'local-neonderthaw': "'Neonderthaw', cursive",
-  ...Object.fromEntries(OXANIUM_FONTS.map((font) => [font.id, `'${font.family}', sans-serif`])),
-  'local-space-mono': "'Space Mono', monospace",
-  'local-tilt-neon': "'Tilt Neon', sans-serif",
+  'local-logik': `${familyStack('Logik')}, sans-serif`,
+  'local-logik-2': `${familyStack('Logik 2')}, sans-serif`,
+  'local-logik-3': `${familyStack('Logik 3')}, sans-serif`,
+  'local-logik-4': `${familyStack('Logik 4')}, sans-serif`,
+  'local-logik-6': `${familyStack('Logik 6')}, sans-serif`,
+  'local-logik-extended-6': `${familyStack('Logik Extended 6')}, sans-serif`,
+  'local-logik-extended-7': `${familyStack('Logik Extended 7')}, sans-serif`,
+  'local-logik-extended-8': `${familyStack('Logik Extended 8')}, sans-serif`,
+  'local-logik-extended-9': `${familyStack('Logik Extended 9')}, sans-serif`,
+  'local-logik-extended-bold': `${familyStack('Logik Extended Bold')}, sans-serif`,
+  'local-logik-wide-black': `${familyStack('Logik Wide Black')}, sans-serif`,
+  'local-mitchell': `${familyStack('Mitchell')}, cursive`,
+  'local-neonderthaw': `${familyStack('Neonderthaw')}, cursive`,
+  ...Object.fromEntries(OXANIUM_FONTS.map((font) => [font.id, `${familyStack(font.family)}, sans-serif`])),
+  'local-space-mono': `${familyStack('Space Mono')}, monospace`,
+  'local-tilt-neon': `${familyStack('Tilt Neon')}, sans-serif`,
 };
 
-const FALLBACK = 'var(--font-geist-sans)';
+/** The site's default sans-serif, which text without a font of its own uses too. */
+export const DEFAULT_FONT = 'var(--font-geist-sans)';
 /** A family name an organizer typed: letters of any script, digits, spaces, hyphens, underscores. */
 const FAMILY_NAME = /^[\p{L}\p{N} _-]{1,80}$/u;
 
@@ -82,6 +85,13 @@ export function fontFamily(font: string, customFonts: readonly Pick<CustomFont, 
   if (BUILT_IN[key]) return BUILT_IN[key];
   const custom = customFonts.find((f) => f.id === key);
   const family = custom ? safeFamily(custom.family) : null;
-  if (family) return `'${family}', ${FALLBACK}, sans-serif`;
-  return FALLBACK;
+  if (family) return `'${family}', ${DEFAULT_FONT}, sans-serif`;
+  return DEFAULT_FONT;
+}
+
+/** The first family of a `font-family` value: the one whose file the browser loads. */
+export function primaryFamily(css: string): string | null {
+  const variable = /^var\((--[\w-]+)\)/.exec(css);
+  if (variable) return FONT_VARIABLES[variable[1] as `--${string}`] ?? null;
+  return /^'([^']+)'/.exec(css)?.[1] ?? null;
 }
