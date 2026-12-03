@@ -11,6 +11,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Every caster of a tournament is told about new and moved match times ("Mecze do castowania"), not only the casters already assigned to the match.
 - Every notification can turn its kind off: a "Wyłącz takie powiadomienia" button in Discord messages, and a bell-off button on each item in the bell. Turned-off kinds are listed in the bell's settings with "Włącz".
 
+### Changed
+
+- New platform (not deployed): teams, schedule and the match dialog come from PostgreSQL in the first response and keep the old pages' look; team names fit their cards at every width.
+- New platform (not deployed): a tournament's fonts and background are there in the first paint, without a loading screen; team logos are loaded at the size shown.
+
 ### Fixed
 
 - Linking a Discord that already has its own account (made by "Zaloguj przez Discord", with cards but no team or role) offers to merge that account instead of refusing: its cards, card-game ranking, Steam account and inbox move over, and where both accounts have cards for the same tournament the player chooses which collection stays.

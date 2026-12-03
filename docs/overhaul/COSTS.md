@@ -49,7 +49,8 @@ What to watch in this phase, because a free plan stops instead of billing:
 
 | Limit | Free allowance | Estimated use | What happens at the limit |
 |---|---|---|---|
-| Vercel CDN requests | 1,000,000 a month | measured in WP-06 (2026-11-24): 51 per cold page view, because the root layout preloads 16 font files on every page; so about 127,000 per active tournament at 2,500 views, about 7 to 8 tournaments. Back to about 75,000 (10 to 15 tournaments) once WP-08 or WP-11 drops the font preloads | the site is paused until 30 days have passed |
+| Vercel image transformations | 5,000 a month (Hobby) | 12 to 30 per active tournament (one per team, 4 background, 4 navbar), so about 165 tournaments (WP-09a, estimate) | new images answer 402 and the site shows the originals |
+| Vercel CDN requests | 1,000,000 a month | measured in WP-06 (2026-11-24): 51 per cold page view, because the root layout preloads 16 font files on every page; so about 127,000 per active tournament at 2,500 views, about 7 to 8 tournaments. Back to about 75,000 (10 to 15 tournaments) once WP-08 or WP-11 drops the font preloads. WP-09a (2026-12-03): font preloads are 2 to 4 files; team logos now come from Vercel instead of Firebase, 5 to 22 extra requests per cold teams view and 10 to 11 per schedule view, kept by the browser for 31 days; the review counted 38 to 64 site requests per cold view | the site is paused until 30 days have passed |
 | Vercel data transfer | 100 GB a month | well under, with cached pages | same |
 | Supabase database size | 500 MB | 100 or more tournaments | writes are refused |
 | Supabase backups | none | | a nightly dump from CI replaces them (WP-36) |
