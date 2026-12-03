@@ -1,0 +1,181 @@
+{
+ "path": "/pdl-s2/teams",
+ "label": "after-fine",
+ "at": "2026-12-03T02:17:22.288Z",
+ "results": [
+  {
+   "fcpMs": 872,
+   "lcpMs": 872,
+   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 915,
+   "fontFaces": [
+    {
+     "t": 915,
+     "faces": [
+      "Oxanium 500",
+      "Oxanium ExtraBold 100 900",
+      "Oxanium 400"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Regular.woff2?v=3",
+     "kB": 12.2,
+     "startMs": 197,
+     "endMs": 650,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Medium.woff2?v=3",
+     "kB": 12.4,
+     "startMs": 198,
+     "endMs": 653,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-ExtraBold.woff2?v=3",
+     "kB": 12.3,
+     "startMs": 199,
+     "endMs": 665,
+     "priority": "High"
+    }
+   ],
+   "images": [],
+   "backgroundUrls": [],
+   "backgroundMs": [],
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 871,
+     "changedPct": 98.8
+    },
+    {
+     "t": 3134,
+     "changedPct": 0.9
+    }
+   ],
+   "requests": 37,
+   "transferKB": 380,
+   "minRequestMs": 267
+  },
+  {
+   "fcpMs": 900,
+   "lcpMs": 900,
+   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 938,
+   "fontFaces": [
+    {
+     "t": 938,
+     "faces": [
+      "Oxanium 500",
+      "Oxanium ExtraBold 100 900",
+      "Oxanium 400"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Regular.woff2?v=3",
+     "kB": 12.2,
+     "startMs": 201,
+     "endMs": 654,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Medium.woff2?v=3",
+     "kB": 12.4,
+     "startMs": 202,
+     "endMs": 669,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-ExtraBold.woff2?v=3",
+     "kB": 12.3,
+     "startMs": 203,
+     "endMs": 654,
+     "priority": "High"
+    }
+   ],
+   "images": [],
+   "backgroundUrls": [],
+   "backgroundMs": [],
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 899,
+     "changedPct": 98.8
+    },
+    {
+     "t": 3169,
+     "changedPct": 0.9
+    }
+   ],
+   "requests": 37,
+   "transferKB": 380,
+   "minRequestMs": 264
+  },
+  {
+   "fcpMs": 916,
+   "lcpMs": 916,
+   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 956,
+   "fontFaces": [
+    {
+     "t": 956,
+     "faces": [
+      "Oxanium 500",
+      "Oxanium ExtraBold 100 900",
+      "Oxanium 400"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Regular.woff2?v=3",
+     "kB": 12.2,
+     "startMs": 200,
+     "endMs": 641,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Medium.woff2?v=3",
+     "kB": 12.4,
+     "startMs": 201,
+     "endMs": 672,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-ExtraBold.woff2?v=3",
+     "kB": 12.3,
+     "startMs": 201,
+     "endMs": 657,
+     "priority": "High"
+    }
+   ],
+   "images": [],
+   "backgroundUrls": [],
+   "backgroundMs": [],
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 907,
+     "changedPct": 98.8
+    },
+    {
+     "t": 3185,
+     "changedPct": 0.8
+    }
+   ],
+   "requests": 37,
+   "transferKB": 380,
+   "minRequestMs": 269
+  }
+ ]
+}

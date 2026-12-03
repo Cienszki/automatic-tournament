@@ -1,0 +1,218 @@
+{
+ "path": "/wiosenna/teams",
+ "label": "after-fine",
+ "at": "2026-12-03T02:17:11.907Z",
+ "results": [
+  {
+   "fcpMs": 1512,
+   "lcpMs": 1720,
+   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 1558,
+   "fontFaces": [
+    {
+     "t": 1558,
+     "faces": [
+      "Logik 6 400",
+      "Logik Extended Bold Fallback 700",
+      "Logik Extended Bold 700"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/logik/logik-6.woff2?v=3",
+     "kB": 26.1,
+     "startMs": 206,
+     "endMs": 952,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/logik/Logik-ExtendedBold.woff2?v=3",
+     "kB": 43.6,
+     "startMs": 207,
+     "endMs": 1358,
+     "priority": "High"
+    }
+   ],
+   "images": [
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
+     "kB": 6,
+     "startMs": 207,
+     "endMs": 548,
+     "priority": "High"
+    }
+   ],
+   "backgroundUrls": [
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=2048&q=75"
+   ],
+   "backgroundMs": [
+    548,
+    null
+   ],
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1266,
+     "changedPct": 74.2
+    },
+    {
+     "t": 1620,
+     "changedPct": 10.1
+    },
+    {
+     "t": 2988,
+     "changedPct": 0.5
+    }
+   ],
+   "requests": 26,
+   "transferKB": 350,
+   "minRequestMs": 279
+  },
+  {
+   "fcpMs": 1216,
+   "lcpMs": 1360,
+   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 1352,
+   "fontFaces": [
+    {
+     "t": 1352,
+     "faces": [
+      "Logik 6 400",
+      "Logik Extended Bold Fallback 700",
+      "Logik Extended Bold 700"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/logik/logik-6.woff2?v=3",
+     "kB": 26.1,
+     "startMs": 195,
+     "endMs": 945,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/logik/Logik-ExtendedBold.woff2?v=3",
+     "kB": 43.6,
+     "startMs": 196,
+     "endMs": 1316,
+     "priority": "High"
+    }
+   ],
+   "images": [
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
+     "kB": 6,
+     "startMs": 197,
+     "endMs": 527,
+     "priority": "High"
+    }
+   ],
+   "backgroundUrls": [
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=2048&q=75"
+   ],
+   "backgroundMs": [
+    527,
+    null
+   ],
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1200,
+     "changedPct": 74.2
+    },
+    {
+     "t": 1255,
+     "changedPct": 1.3
+    },
+    {
+     "t": 1352,
+     "changedPct": 8.9
+    },
+    {
+     "t": 3151,
+     "changedPct": 0.5
+    }
+   ],
+   "requests": 23,
+   "transferKB": 332,
+   "minRequestMs": 268
+  },
+  {
+   "fcpMs": 1272,
+   "lcpMs": 1388,
+   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 1374,
+   "fontFaces": [
+    {
+     "t": 1374,
+     "faces": [
+      "Logik 6 400",
+      "Logik Extended Bold Fallback 700",
+      "Logik Extended Bold 700"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/logik/logik-6.woff2?v=3",
+     "kB": 26.1,
+     "startMs": 197,
+     "endMs": 945,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/logik/Logik-ExtendedBold.woff2?v=3",
+     "kB": 43.6,
+     "startMs": 198,
+     "endMs": 1337,
+     "priority": "High"
+    }
+   ],
+   "images": [
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
+     "kB": 6,
+     "startMs": 198,
+     "endMs": 558,
+     "priority": "High"
+    }
+   ],
+   "backgroundUrls": [
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=2048&q=75"
+   ],
+   "backgroundMs": [
+    558,
+    null
+   ],
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1262,
+     "changedPct": 74.2
+    },
+    {
+     "t": 1325,
+     "changedPct": 1.3
+    },
+    {
+     "t": 1380,
+     "changedPct": 8.9
+    }
+   ],
+   "requests": 27,
+   "transferKB": 355,
+   "minRequestMs": 297
+  }
+ ]
+}
