@@ -144,7 +144,7 @@ for (const path of ['teams', 'schedule']) {
       expect(await page.evaluate(() => (window as unknown as { loaders: { page: boolean } }).loaders.page), `${slug}: the page's own loading screen`).toBe(false);
       expect(seen.firestore, slug).toEqual([]);
       expect(seen.errors, slug).toEqual([]);
-      const overflow = await page.evaluate(() => [...document.querySelectorAll('main h1, main h2, main h3, main button[data-match]')]
+      const overflow = await page.evaluate(() => [...document.querySelectorAll('main h1:not(.sr-only), main h2, main h3, main button[data-match]')]
         .filter((el) => (el as HTMLElement).offsetParent !== null && el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent));
       expect(overflow, `${slug}: text wider than its box`).toEqual([]);
     }
@@ -164,9 +164,10 @@ test('a team named in the address keeps its glow, and the HTML is the same for e
 
 test('the match dialog opens with the games of the match and closes again', async ({ page }) => {
   const seen = watchPage(page);
-  await page.goto(`${BASE}/${FIRST}/schedule`);
+  // The second tournament is the finished one: its open round has results.
+  await page.goto(`${BASE}/${SECOND}/schedule`);
   const answer = page.waitForResponse((r) => r.url().includes('/api/v1/matches/detail'));
-  await page.locator('[data-match]:visible').filter({ has: page.locator('[data-score]') }).first().click();
+  await page.locator('[data-match]:visible:not([inert] *)').filter({ has: page.locator('[data-score]') }).first().click();
   expect((await answer).status()).toBe(200);
   const dialog = page.locator('dialog[open]');
   await expect(dialog.locator('[data-game="1"]')).toBeVisible();

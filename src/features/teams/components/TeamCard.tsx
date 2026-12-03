@@ -54,7 +54,10 @@ export function TeamCard({ team, href, league }: TeamCardProps) {
                 <h3 className={`mb-2 font-logik-extended-bold leading-tight text-[var(--tournament-title)] drop-shadow-md [overflow-wrap:anywhere] ${styles.name}`}>
                   {team.name}
                 </h3>
-                {team.group && <GroupBadge group={team.group} className={tier.badge} />}
+                <div className="flex flex-wrap gap-2">
+                  {team.group && <GroupBadge group={team.group} className={tier.badge} />}
+                  <StatusBadge status={team.status} />
+                </div>
               </div>
             </div>
             <div className="relative mt-2 flex items-start justify-between gap-4">
@@ -64,7 +67,6 @@ export function TeamCard({ team, href, league }: TeamCardProps) {
               </div>
               {team.form.length > 0 && <Form results={team.form} />}
             </div>
-            <StatusBadge status={team.status} />
           </div>
         </div>
       </a>
@@ -124,7 +126,7 @@ function StatusBadge({ status }: { status: TeamStatus }) {
   if (!badge) return null;
   const Icon = badge.icon;
   return (
-    <span className={`absolute right-3 top-3 z-30 inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-logik-extended-bold text-[10px] uppercase tracking-wider ${badge.className}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-logik-extended-bold text-[10px] uppercase tracking-wider ${badge.className}`}>
       <Icon className="h-3 w-3" />
       {t(status)}
     </span>

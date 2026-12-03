@@ -5,7 +5,7 @@
 // starts are CSS (schedule.module.css), so the server's HTML is in place before any script runs.
 
 import { useTranslations } from 'next-intl';
-import { useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties, type HTMLAttributes } from 'react';
 import type { CalendarColumn } from '../domain/schedule';
 import { calendarStart, firstFrom, firstUnfinished } from '../domain/select';
 import { Arrow, useBrowserLayoutEffect } from './carousel-parts';
@@ -15,14 +15,19 @@ import styles from './schedule.module.css';
 /** Columns a 1080p screen shows; the browser's own number replaces it as soon as it is known. */
 const COMMON_COLUMNS = 3;
 
+/** Keeps the keyboard and screen readers out of the columns moved out of sight. React 18 has no `inert` property yet. */
+const INERT = { inert: '' } as unknown as HTMLAttributes<HTMLElement>;
+
 export function CalendarCarousel({ columns }: { columns: CalendarColumn[] }) {
   const t = useTranslations('schedulePage');
   const box = useRef<HTMLDivElement>(null);
   const [center, setCenter] = useState(() => firstUnfinished(columns.map((c) => c.cards)));
-  const [visible, setVisible] = useState(COMMON_COLUMNS);
+  /** How many columns fit; null until measured. */
+  const [measured, setMeasured] = useState<number | null>(null);
+  const visible = measured ?? COMMON_COLUMNS;
   const [moved, setMoved] = useState(false);
   useBrowserLayoutEffect(() => {
-    const measure = () => setVisible(Number(getComputedStyle(box.current!).getPropertyValue('--cols')) || COMMON_COLUMNS);
+    const measure = () => setMeasured(Number(getComputedStyle(box.current!).getPropertyValue('--cols')) || COMMON_COLUMNS);
     measure();
     setCenter(firstFrom(columns.map((c) => c.cards), Date.now()));
     window.addEventListener('resize', measure);
@@ -60,7 +65,7 @@ export function CalendarCarousel({ columns }: { columns: CalendarColumn[] }) {
       <div className="relative overflow-hidden">
         <div className={`${styles.track} ${moved ? styles.moving : ''}`}>
           {columns.map((column, i) => (
-            <section key={i} className={`relative overflow-hidden rounded-2xl border border-white/5 bg-white/[0.02] transition-colors duration-500 hover:bg-white/[0.04] md:rounded-3xl ${styles.column}`}>
+            <section key={i} {...(measured !== null && (i < start || i >= start + visible) ? INERT : {})} className={`relative overflow-hidden rounded-2xl border border-white/5 bg-white/[0.02] transition-colors duration-500 hover:bg-white/[0.04] md:rounded-3xl ${styles.column}`}>
               <div className="flex min-w-0 items-center gap-3 border-b border-white/5 p-4 pb-3 md:gap-4 md:p-6 md:pb-4">
                 <span className="h-7 w-1.5 shrink-0 rounded-full bg-[var(--tournament-primary)] shadow-[0_0_15px_color-mix(in_srgb,var(--tournament-primary)_31%,transparent)] md:h-8" />
                 <h2 className="min-w-0 truncate font-logik-extended-bold text-sm uppercase tracking-wider text-[var(--tournament-primary)] md:text-base" title={column.label}>{column.label}</h2>
