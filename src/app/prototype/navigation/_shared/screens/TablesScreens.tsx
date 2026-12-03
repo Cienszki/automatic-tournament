@@ -4,7 +4,6 @@
 
 import React, { useRef } from 'react';
 import { FormatFlow } from '@/components/format-preview/FormatFlow';
-import { records } from '@/components/format-preview/model';
 import { cn } from '@/lib/utils';
 import { useMyTeam, useSeason } from '../context';
 import { PlaceLink, useNav } from '../nav';
@@ -63,32 +62,29 @@ export function TablesScreen(props: ScreenProps & { views?: boolean }) {
   );
 }
 
-/** The qualifier's order, as the live table draws it, each team a link. */
+/** The qualifier's order, as the live table draws it: places that are certain, then the other teams by their record so far. */
 function LanTable() {
   const season = useSeason();
   const mine = useMyTeam()?.id;
   if (!season.lan) return null;
   const { sim, after } = season.lan;
-  const rec = records(sim.matches, after);
+  const certain = sim.placements.flatMap((p) => { const team = p.round <= after ? season.team(p.teamId) : null; return team ? [{ team, label: p.label, lan: p.lan }] : []; });
+  const done = new Set(certain.map((x) => x.team.id));
+  const record = (id: string) => { const r = season.matchesOf(id).filter((m) => m.stageKind === 'swiss' && m.status === 'done'); const w = r.filter((m) => m.winnerId === id).length; return { w, l: r.length - w }; };
+  const open = season.world.teams.filter((x) => x.group && !done.has(x.id)).map((team) => ({ team, ...record(team.id) })).sort((x, y) => y.w - x.w || x.l - y.l || x.team.name.localeCompare(y.team.name, 'pl'));
+  const rows = [...certain.map((x) => ({ ...x, ...record(x.team.id) })), ...open.map((x) => ({ ...x, label: '', lan: false }))];
   return (
     <ol className="w-full max-w-3xl">
-      {sim.placements.map((p) => {
-        const team = p.round <= after ? season.team(p.teamId) : null;
-        const r = team ? rec[p.teamId] : undefined;
-        const row = (
-          <span className="flex items-center gap-3 px-2 min-h-[46px]">
-            <span className="w-14 shrink-0 font-logik-extended-bold tabular-nums text-lg" style={{ color: p.lan ? 'var(--win)' : 'var(--ink-muted)' }}>{p.label}</span>
-            {team ? <><TeamCrest team={team} size={30} /><span className="flex-1 min-w-0 text-base sm:text-lg [overflow-wrap:anywhere]">{team.name}</span></> : <span className="flex-1" style={{ color: 'var(--ink-muted)' }}>{t('common.tbd')}</span>}
-            {p.lan && <span className="font-logik-extended-bold text-xs tracking-widest" style={{ color: 'var(--win)' }}>LAN</span>}
-            <span className="w-14 text-right font-logik-extended-bold tabular-nums text-lg" style={{ color: 'var(--ink-title)' }}>{r ? `${r[0]}\u2013${r[1]}` : ''}</span>
-          </span>
-        );
-        return (
-          <li key={p.place} style={{ borderBottom: '1px solid var(--line)', background: team && team.id === mine ? 'var(--accent-wash)' : undefined }}>
-            {team ? <PlaceLink to={team.place} className="block hover:bg-[var(--wash)]">{row}</PlaceLink> : row}
-          </li>
-        );
-      })}
+      {rows.map(({ team, label, lan, w, l }) => (
+        <li key={team.id} style={{ borderBottom: '1px solid var(--line)', background: team.id === mine ? 'var(--accent-wash)' : undefined }}>
+          <PlaceLink to={team.place} className="flex items-center gap-3 px-2 min-h-[46px] hover:bg-[var(--wash)]">
+            {certain.length > 0 && <span className="w-14 shrink-0 font-logik-extended-bold tabular-nums text-lg" style={{ color: lan ? 'var(--win)' : 'var(--ink-muted)' }}>{label}</span>}
+            <TeamCrest team={team} size={30} /><span className="flex-1 min-w-0 text-base sm:text-lg [overflow-wrap:anywhere]">{team.name}</span>
+            {lan && <span className="font-logik-extended-bold text-xs tracking-widest" style={{ color: 'var(--win)' }}>LAN</span>}
+            <span className="w-14 text-right font-logik-extended-bold tabular-nums text-lg" style={{ color: 'var(--ink-title)' }}>{w}–{l}</span>
+          </PlaceLink>
+        </li>
+      ))}
     </ol>
   );
 }

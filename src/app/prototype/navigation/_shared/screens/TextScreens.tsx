@@ -50,7 +50,7 @@ function Ask() {
     <div className="mx-auto max-w-3xl mb-9">
       <form onSubmit={(e) => { e.preventDefault(); setAsked(text); }} className="flex items-center gap-3 border-b" style={{ borderColor: 'var(--line-strong)' }}>
         <Search className="w-5 h-5 shrink-0" style={{ color: 'var(--ink-muted)' }} aria-hidden />
-        <input value={text} onChange={(e) => setText(e.target.value)} aria-label={t('rules.ask')} placeholder={t('rules.placeholder')} className="flex-1 min-w-0 h-12 bg-transparent text-[17px] outline-none placeholder:opacity-60" style={{ color: 'var(--ink)' }} />
+        <input value={text} onChange={(e) => setText(e.target.value)} aria-label={t('rules.ask')} placeholder={t('rules.placeholder')} className="flex-1 min-w-0 h-12 bg-transparent text-[17px] outline-none placeholder:text-[color:var(--ink-muted)]" style={{ color: 'var(--ink)' }} />
         <button type="submit" className="px-2 py-3 font-bold" style={{ color: 'var(--ink-heading)' }}>{t('rules.ask')}</button>
       </form>
       {asked && (

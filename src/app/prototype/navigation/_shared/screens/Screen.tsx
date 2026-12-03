@@ -14,22 +14,24 @@ export interface ScreenProps {
 }
 
 interface Props extends ScreenProps {
-  heading?: React.ReactNode;
+  heading?: string | null;
   /** Beside or under the heading: a switch, a subtitle. */
   under?: React.ReactNode;
   /** The body scrolls inside the pane. False for screens that fit themselves to their height. */
   scroll?: boolean;
+  /** Fits itself to its pane, so a very wide pane does not enlarge it. */
+  fit?: boolean;
   /** Keeps the site's side gutter. */
   gutter?: boolean;
   className?: string;
   children: React.ReactNode;
 }
 
-export function Screen({ title = true, density = 'normal', heading, under, scroll = true, gutter = true, className, children }: Props) {
+export function Screen({ title = true, density = 'normal', heading, under, scroll = true, gutter = true, fit = !scroll, className, children }: Props) {
   const compact = density === 'compact';
   return (
     <Pane className="flex flex-col">
-      <div className="flex-1 min-h-0 flex flex-col nav-in" style={{ color: 'var(--ink)' }}>
+      <div className={cn('flex-1 min-h-0 flex flex-col nav-in', fit && 'pane-fit')} style={{ color: 'var(--ink)' }}>
         {(title && heading) || under ? (
           <header className={cn('shrink-0 site-gutter', compact ? 'pt-3 pb-2' : 'pt-5 pb-3')}>
             {title && heading && <ScreenTitle small={compact}>{heading}</ScreenTitle>}

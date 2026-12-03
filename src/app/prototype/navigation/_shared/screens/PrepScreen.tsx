@@ -126,7 +126,7 @@ export function VersusBand({ a, b }: { a: Team; b: Team }) {
   };
   return (
     <section className="relative text-white site-gutter py-6" style={{ background: 'linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, #0b0b10), #0b0b10 45%, #0b0b10 60%, color-mix(in srgb, var(--tournament-secondary, var(--accent)) 35%, #0b0b10))' }}>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(90px,220px)_minmax(0,1fr)] items-center gap-3 sm:gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_220px_minmax(0,1fr)] items-center gap-3 sm:gap-6">
         {side(a)}
         <div className="text-center">
           {season.hasStats ? <><div className="flex justify-between text-[14px] font-bold tabular-nums"><span>{p}%</span><span className="font-normal text-white/60">Elo</span><span>{100 - p}%</span></div><div className="mt-1 h-1.5 flex bg-white/25"><span className="h-full" style={{ width: `${p}%`, background: 'var(--accent)' }} /></div></> : t('common.vs')}

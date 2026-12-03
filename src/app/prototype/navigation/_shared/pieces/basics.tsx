@@ -35,13 +35,17 @@ export function useBox<T extends HTMLElement>(): [React.RefObject<T>, { w: numbe
 }
 
 /** A screen's heading, in the site's way. The focus lands here after a move. */
-export function ScreenTitle({ children, className, small }: { children: React.ReactNode; className?: string; small?: boolean }) {
+export function ScreenTitle({ children, className, small }: { children: string; className?: string; small?: boolean }) {
+  const [ref, box] = useBox<HTMLDivElement>();
+  const max = small || (box.w > 0 && box.w < 480) ? 30 : box.w > 0 && box.w < 760 ? 40 : 58;
   return (
+    <div ref={ref} className={className}>
     <h1 data-screen-title tabIndex={-1}
-      className={cn('font-logik-extended-bold uppercase tracking-tight text-center leading-[1.02] [overflow-wrap:anywhere]', small ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl md:text-6xl', className)}
+      className={cn('font-logik-extended-bold uppercase tracking-tight text-center leading-[1.02]', small ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl md:text-6xl')}
       style={{ color: 'var(--ink-title)' }}>
-      {children}
+      <FitText text={children} max={max} min={16} lines={2} />
     </h1>
+    </div>
   );
 }
 

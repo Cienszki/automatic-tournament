@@ -78,7 +78,7 @@ export const pl = {
   },
   cards: {
     collect: 'Zbieraj.', build: 'Układaj.', win: 'Wygrywaj.', pitch: 'Zdobądź najlepszą talię i rzuć wyzwanie znajomym. Mecze zajmują ok. 5 minut.', deck: 'Talia', collection: 'Kolekcja {n} / {all}', ranking: 'Ranking', duels: 'Pojedynki',
-    level: 'Poziom komputera', levels: { easy: 'Łatwy', medium: 'Średni', hard: 'Trudny' }, play: 'Graj', empty: 'Karty powstaną z pierwszych rozegranych serii.', leave: 'Wyjdź z gry',
+    level: 'Poziom komputera', levels: { easy: 'Łatwy', medium: 'Średni', hard: 'Trudny' }, play: 'Graj', empty: 'Karty powstaną z pierwszych rozegranych serii.',
   },
   pickem: {
     join: 'Wytypuj końcowe miejsca drużyn.', until: 'Typy do {date}, {time}', locked: 'Typy zamknięte {date}, {time}', place: 'Miejsce {n}', places: 'Miejsca {from}–{to}', remove: 'Usuń', reset: 'Wyczyść', send: 'Wyślij typy', sent: 'Typy wysłane',

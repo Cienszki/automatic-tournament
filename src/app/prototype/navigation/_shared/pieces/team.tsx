@@ -58,7 +58,7 @@ export function CrestWall({ selected, maxHeight = 260, names = true, className }
         return (
           <li key={x.id} className="min-w-0">
             <PlaceLink to={x.place} title={x.name} aria-label={names ? undefined : x.name}
-              className={cn('flex flex-col items-center min-w-0 py-1 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 outline-none focus-visible:ring-2 ring-[var(--accent)]', on || !selected ? 'opacity-100' : 'opacity-50')}>
+              className={cn('flex flex-col items-center min-w-0 py-1 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 outline-none focus-visible:ring-2 ring-[var(--accent)]', on || !selected ? 'opacity-100' : 'opacity-60')}>
               <span className="relative flex items-center justify-center" style={{ width: layout.logo, height: layout.logo }}>
                 {on && <span className="absolute inset-[-12%] rounded-full" style={{ background: 'radial-gradient(circle, color-mix(in srgb, var(--team, var(--accent)) 45%, transparent), transparent 70%)' }} />}
                 <TeamCrest team={x} size={layout.logo} className="relative" />
@@ -75,8 +75,8 @@ export function CrestWall({ selected, maxHeight = 260, names = true, className }
 
 function Big({ k, v, color }: { k: string; v: string; color?: string }) {
   return (
-    <span className="flex flex-col pr-4 mr-4 border-r last:border-r-0 last:mr-0 border-white/15">
-      <span className="font-logik-extended-bold tabular-nums leading-none text-[22px] sm:text-[26px] whitespace-nowrap" style={{ color }}>{v}</span>
+    <span className="flex flex-col pr-3 mr-3 sm:pr-4 sm:mr-4 border-r last:border-r-0 last:mr-0 border-white/15">
+      <span className="font-logik-extended-bold tabular-nums leading-none text-[19px] lg:text-[26px] whitespace-nowrap" style={{ color }}>{v}</span>
       <span className="mt-1 text-[12px] text-white/65">{k}</span>
     </span>
   );
@@ -238,7 +238,7 @@ function Numbers({ items }: { items: { k: string; v: string; color?: string }[] 
     <div className="grid" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
       {items.map((x, i) => (
         <span key={x.k} className={cn('flex flex-col min-w-0', i > 0 && 'pl-3 border-l')} style={{ borderColor: 'var(--line)' }}>
-          <FitText text={x.v} max={21} min={12} className="font-logik-extended-bold tabular-nums" style={{ color: x.color ?? 'var(--ink-heading)' }} />
+          <FitText text={x.v} max={21} min={8} className="font-logik-extended-bold tabular-nums whitespace-nowrap" style={{ color: x.color ?? 'var(--ink-heading)' }} />
           <span className="text-[12px] truncate" style={{ color: 'var(--ink-muted)' }}>{x.k}</span>
         </span>
       ))}

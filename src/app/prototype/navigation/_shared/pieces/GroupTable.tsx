@@ -85,7 +85,7 @@ export function FullTable({ table, mine }: { table: Table; mine?: string | null 
           return (
             <tr key={r.team.id} onClick={(e) => { if (!(e.target as HTMLElement).closest('a')) nav.go(r.team.place); }} className="cursor-pointer hover:bg-[var(--wash)]"
               style={{ borderBottom: '1px solid var(--line)', background: mine === r.team.id ? 'var(--accent-wash)' : undefined, boxShadow: mark ? `inset 3px 0 0 ${mark}` : undefined }}>
-              <td className="text-right pr-3 tabular-nums text-[14px]" style={{ color: 'var(--ink-muted)' }}>{r.place}</td>
+              <td className="text-right pl-2 pr-3 tabular-nums text-[14px]" style={{ color: 'var(--ink-muted)' }}>{r.place}</td>
               <td className="py-1.5 max-w-0 w-full">
                 <PlaceLink to={r.team.place} className="flex items-center gap-3 min-w-0">
                   <TeamCrest team={r.team} size={30} />

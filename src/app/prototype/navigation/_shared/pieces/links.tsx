@@ -93,7 +93,7 @@ export function Sponsors({ className, height = 28 }: { className?: string; heigh
   if (!slides.length) return null;
   const at = i % slides.length;
   return (
-    <a href={s?.url} target="_blank" rel="noopener noreferrer sponsored" aria-label={t('start.sponsor')} className={cn('relative inline-grid place-items-center', className)} style={{ height, width: Math.min(s?.widthPx ?? 200, 240) }}>
+    <a href={s?.url} target="_blank" rel="noopener noreferrer sponsored" aria-label={t('start.sponsor')} className={cn('relative inline-grid grid-rows-[100%] place-items-center overflow-hidden', className)} style={{ height, width: Math.min(s?.widthPx ?? 200, 240) }}>
       {slides.map((x, n) => (
         <span key={x.id} className="col-start-1 row-start-1 flex items-center justify-center w-full h-full transition-opacity duration-500" style={{ opacity: n === at ? 1 : 0 }} aria-hidden={n !== at}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

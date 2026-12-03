@@ -3,7 +3,6 @@
 // The card game: its landing for a guest, the lobby for a signed-in visitor, and the game itself
 // without a frame, on cards made from this tournament's own players. The computer plays; no server.
 
-import { X } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import React, { useMemo, useState } from 'react';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
@@ -16,7 +15,7 @@ import { cn } from '@/lib/utils';
 import { useTournament } from '@/context/TournamentContext';
 import { usePersona, useSeason } from '../context';
 import { PlaceLink, useNav } from '../nav';
-import { Empty, Label, Pane, PlayerAvatar, useBox } from '../pieces/basics';
+import { Empty, Label, Pane, PlayerAvatar, ScreenTitle, useBox } from '../pieces/basics';
 import { PrimaryLink } from '../pieces/links';
 import type { Season } from '../season/season';
 import { t } from '../text';
@@ -41,7 +40,7 @@ function decksOf(season: Season): [GCard[], GCard[]] | null {
   const half = (n: number) => ROLE_KEYS.flatMap((r) => cards.filter((c) => c.role === r).filter((_, i) => i % 2 === n));
   const mine = autoDeck(half(0), DEFAULT_RULES);
   const theirs = autoDeck(half(1), DEFAULT_RULES);
-  return mine && theirs ? [mine, theirs] : null;
+  return mine && theirs ? [[...mine].sort(byStrength), [...theirs].sort(byStrength)] : null;
 }
 
 function Wall({ cards }: { cards: GCard[] }) {
@@ -64,7 +63,7 @@ function Landing({ cards }: { cards: GCard[] }) {
     <div className="relative h-full min-h-[480px] overflow-hidden text-white" style={{ background: '#08090d' }}>
       <div className="absolute inset-y-0 right-0 w-full md:w-[64%] max-md:opacity-40"><Wall cards={cards} /></div>
       <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, #08090d 0%, rgba(8,9,13,.92) 38%, rgba(8,9,13,.6) 60%, rgba(8,9,13,.15))' }} />
-      <div className="relative h-full site-gutter py-8 flex flex-col justify-center gap-6 max-w-[860px]">
+      <div className="relative h-full site-gutter py-8 flex flex-col justify-center gap-6 [&>*]:max-w-[780px]">
         <p className="text-[14px] text-white/65">{tournament?.name}</p>
         <h1 data-screen-title tabIndex={-1} className="font-logik-extended-bold uppercase leading-[0.9]" style={{ fontSize: 'clamp(40px, 8.5cqi, 116px)' }}>{lines.map(([text, color]) => <span key={text} className="block" style={{ color }}>{text}</span>)}</h1>
         <p className="text-base sm:text-lg text-white/80 max-w-[560px]">{t('cards.pitch')}</p>
@@ -116,7 +115,7 @@ export function CardsScreen(_: ScreenProps) {
   return (
     <TooltipPrimitive.Provider>
       <Pane className="flex flex-col"><div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden nav-scroll nav-in">
-        {!cards.length ? <><h1 data-screen-title tabIndex={-1} className="sr-only">{t('places.cards')}</h1><Empty>{t('cards.empty')}</Empty></> : persona.key === 'guest' ? <Landing cards={cards} /> : <Lobby season={season} cards={cards} />}
+        {!cards.length ? <><ScreenTitle className="site-gutter pt-5">{t('places.cards')}</ScreenTitle><Empty>{t('cards.empty')}</Empty></> : persona.key === 'guest' ? <Landing cards={cards} /> : <Lobby season={season} cards={cards} />}
       </div></Pane>
     </TooltipPrimitive.Provider>
   );
@@ -124,7 +123,7 @@ export function CardsScreen(_: ScreenProps) {
 
 const Game = dynamic(() => import('./CardGame'), { ssr: false });
 
-/** The game: the whole window, no frame. Escape and the cross lead back to the lobby. */
+/** The game: the whole window, no frame. Its own button leads back to the lobby. */
 export function CardGameScreen() {
   const season = useSeason();
   const nav = useNav();
@@ -136,7 +135,6 @@ export function CardGameScreen() {
     <div className="fixed inset-0 z-[60]" style={{ background: '#0b0c11' }}>
       <h1 data-screen-title tabIndex={-1} className="sr-only">{t('places.cards')}</h1>
       {decks ? <Game decks={decks} pool={cardsOf(season)} level={level} onExit={leave} /> : <div className="h-full grid place-items-center text-white"><div className="text-center"><p className="mb-4">{t('cards.empty')}</p><PrimaryLink to={{ kind: 'cards' }}>{t('common.back')}</PrimaryLink></div></div>}
-      <button type="button" onClick={leave} aria-label={t('cards.leave')} title={t('cards.leave')} className="absolute top-2 left-2 z-[70] w-11 h-11 grid place-items-center text-white/70 hover:text-white bg-black/30"><X className="w-5 h-5" aria-hidden /></button>
     </div>
   );
 }

@@ -38,7 +38,7 @@ export function HeroMedia({ className, mediaOnly }: HeroMediaProps) {
 
   if (layout === 'video') {
     return (
-      <div className={cn('relative h-full w-full min-h-0 overflow-hidden', className)}>
+      <div className={cn('relative w-full min-h-0 overflow-hidden max-lg:aspect-[4/3] max-lg:max-h-[440px] lg:h-full', className)}>
         {video('full', undefined, 'absolute inset-0')}
         {!mediaOnly && <div className="absolute inset-0 grid place-items-center p-[6%]">{logo}</div>}
       </div>
@@ -51,18 +51,18 @@ export function HeroMedia({ className, mediaOnly }: HeroMediaProps) {
       </div>
     );
     return (
-      <div className={cn('relative h-full w-full min-h-0 overflow-hidden', className)}>
+      <div className={cn('relative w-full min-h-0 overflow-hidden max-lg:aspect-[4/3] max-lg:max-h-[440px] lg:h-full', className)}>
         {half('left', tournament?.heroLeftImageUrl)}
         {half('right', tournament?.heroRightImageUrl)}
-        {!mediaOnly && <div className="absolute inset-0 grid place-items-center p-[4%]"><div className="h-full w-full max-w-[min(48cqi,820px)] grid place-items-center">{video('logo', undefined, 'aspect-video w-full') ?? logo}</div></div>}
+        {!mediaOnly && <div className="absolute inset-0 grid place-items-center p-[4%]"><div className="h-full w-full max-w-[86cqi] lg:max-w-[min(48cqi,820px)] grid place-items-center">{video('logo', undefined, 'aspect-video w-full') ?? logo}</div></div>}
       </div>
     );
   }
   const promoMedia = video('promo', promo, 'aspect-video w-full') ?? (promo ? <img src={promo} alt="" className="max-h-full max-w-full object-contain" /> : null);
   if (mediaOnly) return <div className={cn('h-full w-full min-h-0 grid place-items-center', className)}>{promoMedia ?? logo}</div>;
   return (
-    <div className={cn('h-full w-full min-h-0 flex flex-col md:flex-row items-center justify-center gap-6 lg:gap-12', className)}>
-      <div className={cn('min-h-0 min-w-0 flex-1 basis-0 w-full h-full grid place-items-center', promoMedia && 'md:justify-items-start')}>
+    <div className={cn('lg:h-full w-full min-h-0 flex flex-col md:flex-row items-center justify-center gap-6 lg:gap-12', className)}>
+      <div className={cn('min-h-0 min-w-0 w-full md:flex-1 md:basis-0 lg:h-full max-lg:[&_img]:max-h-[250px] grid place-items-center', promoMedia && 'md:justify-items-start')}>
         {video('logo', undefined, 'aspect-video w-full') ?? logo}
       </div>
       {promoMedia && <div className="min-w-0 w-full md:flex-1 md:basis-0 grid place-items-center md:justify-items-end max-h-full">{promoMedia}</div>}

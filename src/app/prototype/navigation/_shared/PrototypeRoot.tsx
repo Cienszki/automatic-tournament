@@ -5,7 +5,7 @@
 
 import { NextIntlClientProvider, useMessages } from 'next-intl';
 import React, { useEffect } from 'react';
-import { TournamentProvider } from '@/context/TournamentContext';
+import { TournamentProvider, useTournament } from '@/context/TournamentContext';
 import type { ChromeImages } from '@/features/tournaments';
 import { DESIGN_COMPONENTS } from '../_designs/load';
 import { useSeason, WorldProvider } from './context';
@@ -37,6 +37,13 @@ function Title() {
   return null;
 }
 
+/** `--mark`: the colour of winners and lit things, the theme's heading colour or its primary lifted toward the text. */
+function Marked({ children }: { children: React.ReactNode }) {
+  const { theme } = useTournament();
+  const mark = theme.headingColor || 'color-mix(in srgb, var(--tournament-primary) 68%, var(--ink))';
+  return <div className="relative z-[1] text-foreground" style={{ ['--mark' as string]: mark }}>{children}</div>;
+}
+
 function Design() {
   const { choice } = useNav();
   const Component = DESIGN_COMPONENTS[choice.v] ?? DESIGN_COMPONENTS[0];
@@ -52,7 +59,7 @@ export function PrototypeRoot({ bundle, images, path, search }: { bundle: Bundle
             <ShortcutProvider>
               <PickerCornerProvider>
                 <BackgroundLayer />
-                <div className="relative z-[1] text-foreground"><Design /></div>
+                <Marked><Design /></Marked>
                 <Picker />
                 <ShortcutSheet />
                 <Title />

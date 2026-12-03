@@ -62,10 +62,10 @@ function Side({ m, side, right, size, nameSize, record }: { m: SeasonMatch; side
   const lost = done && m.winnerId !== null && m.winnerId !== id;
   return (
     <span className={cn('min-w-0 flex items-center gap-2.5 self-stretch px-2', right && 'flex-row-reverse text-right')}
-      style={{ opacity: lost ? 0.5 : 1, background: won ? `linear-gradient(to ${right ? 'left' : 'right'}, color-mix(in srgb, var(--ink-heading) 14%, transparent), transparent)` : undefined }}>
+      style={{ opacity: lost ? 0.5 : 1, background: won ? `linear-gradient(to ${right ? 'left' : 'right'}, color-mix(in srgb, var(--mark) 16%, transparent), transparent)` : undefined }}>
       <TeamCrest team={team} size={size} />
       <span className="flex-1 min-w-0">
-        <FitText text={text} max={nameSize} min={10} lines={2} className="font-logik-extended-bold uppercase" style={{ color: won ? 'var(--ink-heading)' : team ? 'var(--ink)' : 'var(--ink-muted)' }} />
+        <FitText text={text} max={nameSize} min={10} lines={2} className="font-logik-extended-bold uppercase" style={{ color: won ? 'var(--mark)' : team ? 'var(--ink)' : 'var(--ink-muted)' }} />
         {record && <span className="block text-[11px] tabular-nums leading-tight" style={{ color: 'var(--ink-muted)' }}>{record}</span>}
       </span>
     </span>
@@ -74,7 +74,7 @@ function Side({ m, side, right, size, nameSize, record }: { m: SeasonMatch; side
 
 function Score({ m, size }: { m: SeasonMatch; size: number }) {
   if (m.scoreA === null || m.scoreB === null) return <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: 'var(--ink-muted)' }}>{t('common.bo', { n: m.bestOf })}</span>;
-  const color = (id: string | null) => (m.status === 'done' && m.winnerId === id && id ? 'var(--ink-heading)' : m.status === 'live' ? 'var(--ink)' : 'var(--ink-muted)');
+  const color = (id: string | null) => (m.status === 'done' && m.winnerId === id && id ? 'var(--mark)' : m.status === 'live' ? 'var(--ink)' : 'var(--ink-muted)');
   return (
     <span className="font-logik-extended-bold tabular-nums leading-none whitespace-nowrap" style={{ fontSize: size }}>
       <span style={{ color: color(m.a) }}>{m.scoreA}</span><span className="mx-1" style={{ color: 'var(--ink-muted)' }}>:</span><span style={{ color: color(m.b) }}>{m.scoreB}</span>
@@ -127,9 +127,9 @@ export function MatchRow({ match: m, tag, showDay = true, records, className }: 
         {/* Narrow: one team above the other, each with its score. */}
         <span className="min-[480px]:hidden flex flex-col">
           {(['a', 'b'] as const).map((s) => (
-            <span key={s} className="grid grid-cols-[minmax(0,1fr)_auto] items-center min-h-[30px]">
+            <span key={s} className="grid grid-cols-[minmax(0,1fr)_auto] items-center min-h-[34px]">
               <Side m={m} side={s} size={22} nameSize={13} />
-              <span className="pr-2 font-logik-extended-bold tabular-nums text-[15px]" style={{ color: m.winnerId && m.winnerId === m[s] ? 'var(--ink-heading)' : 'var(--ink-muted)' }}>
+              <span className="pr-2 font-logik-extended-bold tabular-nums text-[15px]" style={{ color: m.winnerId && m.winnerId === m[s] ? 'var(--mark)' : 'var(--ink-muted)' }}>
                 {s === 'a' && m.scoreA === null ? t('common.bo', { n: m.bestOf }) : (s === 'a' ? m.scoreA : m.scoreB) ?? ''}
               </span>
             </span>

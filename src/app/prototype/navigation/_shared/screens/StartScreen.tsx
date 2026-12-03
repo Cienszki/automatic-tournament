@@ -39,7 +39,7 @@ export function StartScreen(_: ScreenProps) {
     <Pane className="flex flex-col">
       <h1 data-screen-title tabIndex={-1} className="sr-only">{t('places.start')}</h1>
       <div className="flex-1 min-h-0 flex flex-col nav-in overflow-y-auto nav-scroll">
-        <div className="flex-[7_1_0] min-h-[200px] sm:min-h-[260px] lg:min-h-0 p-4 sm:px-8 lg:px-12"><HeroMedia /></div>
+        <div className="max-lg:flex-[1_0_auto] max-lg:grid max-lg:items-center lg:flex-[7_1_0] lg:min-h-[260px] py-4 lg:py-6 px-4 sm:px-8 lg:px-12"><HeroMedia /></div>
         <div className="shrink-0 site-gutter pb-5 pt-2"><StartCopy /></div>
         <div className="shrink-0 site-gutter pb-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
           <SocialLinks />
