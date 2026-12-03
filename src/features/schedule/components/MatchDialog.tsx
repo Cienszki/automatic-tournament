@@ -34,7 +34,7 @@ export default function MatchDialog({ match, onClose }: { match: OpenMatch; onCl
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       aria-label={t('title')}
       style={{ '--accent': match.accent ?? 'var(--tournament-primary)' } as CSSProperties}
-      className={`m-auto w-[calc(100%-2rem)] max-w-[1100px] overflow-hidden rounded-lg border border-white/10 bg-black/25 p-0 text-[var(--tournament-primary-text)] shadow-2xl backdrop-blur-xl ${styles.dialog}`}
+      className={`!m-auto w-[calc(100%-2rem)] max-w-[1100px] overflow-hidden rounded-lg border border-white/10 bg-black/25 p-0 text-[var(--tournament-primary-text)] shadow-2xl backdrop-blur-xl ${styles.dialog}`}
     >
       <div className="relative max-h-[85vh] overflow-y-auto p-5 sm:p-8 md:p-10">
         <div className="pointer-events-none absolute left-0 right-0 top-0 h-32 bg-gradient-to-b from-white/5 to-transparent" />
