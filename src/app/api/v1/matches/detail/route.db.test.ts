@@ -38,7 +38,7 @@ describe('GET /api/v1/matches/detail', () => {
   it('serves the match, for the CDN to keep a minute', async () => {
     const res = await call(PDL, matchId);
     expect(res.status).toBe(200);
-    expect(res.headers.get('Cache-Control')).toBe('public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=0, s-maxage=60, stale-while-revalidate=0');
     expect(await res.json()).toEqual(await readMatchDetail(t.db, PDL, matchId));
     expect(state.entries.at(-1)).toEqual({
       key: ['v1', 'schedule.matchDetail', JSON.stringify([PDL, matchId])], tags: [`t:${PDL}`, `t:${PDL}:matches`, `t:${PDL}:teams`, `t:${PDL}:stats`],
