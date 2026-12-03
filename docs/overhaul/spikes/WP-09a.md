@@ -99,6 +99,7 @@ So about 165 active tournaments with backgrounds (about 190 without) before the 
 
 - **Letnia's team logos**: 26 imported addresses that no longer answer (letters are shown, as before); each visitor asks for a copy and then the original for nothing. The import should drop or replace them.
 - **Logos elsewhere** (groups, home page, stats: the old components) still load the originals; they take `TeamLogo` as their pages move.
+- **The first visitor after a theme is saved, or after 31 days without one,** finds the optimizer without the background's copies and gets the preview late: 2.7 s measured with the 23.8 MB original. The command that saves a theme (WP-18) should ask for the preview and the three widths once, so that no visitor is the first.
 - **Uploads** (WP-18, `platform/files`): make the copies and a preview once, at upload, and cap the size; then neither the optimizer nor its limit matters.
 - A language written in another script also needs its part of Geist preloaded (`Geist-Variable-other`); the locale is known in the layout.
 - The white page before the first paint is the browser's; nothing can be drawn until the style sheet (28 kB gzipped) is there. WP-11 owns its size.

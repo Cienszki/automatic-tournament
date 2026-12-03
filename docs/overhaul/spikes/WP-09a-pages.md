@@ -55,7 +55,7 @@ Compared: 84 teams (name, logo, players and roles in order, Discord name, status
 **Teams page**
 
 1. **Order.** PDL S1: by division (Elite, Challenger, Adept), then name; the old page shows names only, because its order compares division ids with the words `elite`, `challenger`, `adept` and the ids are generated. Letnia: by name; the old page shows the collection in document-id order. PDL S2 and Wiosenna: the same. Wiosenna's groups have tiers 1 and 2 in the data, but only a league's groups are divisions.
-2. **Group badge with the place.** Never shown by the old page (it needs `team.division`, which no team document has). Now: "#2 Elite". In a league it has the division's colour.
+2. **Group badge with the place.** Never shown by the old page (it needs `team.division`, which no team document has). Now: "#2 Elite". In a league it has the division's colour. A stage's only group (PDL S2's Swiss field) is no badge.
 3. **Place.** The old number (points, then name) was computed but never visible. The new one is the table's.
 4. **Form.** PDL S1 and PDL S2: the same as the stored one for every team. Letnia and Wiosenna: the old site never stored any, so the old cards show none; the new ones are computed.
 5. **Roster.** PDL S1, Bociarnia Junior: Przepraszam (Kildren) left the team (owner correction), so four players are listed.
@@ -79,14 +79,14 @@ Compared: 84 teams (name, logo, players and roles in order, Discord name, status
 17. **Kildren** for Przepraszam (PDL S1, Kotwica Gaming, 6, 13, 19, 25 and 31 March 2026), with the stand-in lines of the owner's corrections.
 18. **Stand-ins from the requests**, not from the copy on the match: PDL S1, Elite, matchday 2, 2 March 2026, Dream Stack vs Chief Industries, 0:2: Dassem; Letnia: 31 matches. Two requests for the same stand-in and player are one line.
 19. **MMR.** By account instead of by nickname (Wiosenna, the players of point 16). In 24 player lines of 7 Wiosenna matches (QW 4070 → 4073 and Zabila 1870 → 1866 of Samci Savci, telefraudpl 770 → 873) the roster document wins over the copy on the team, as in the import.
-20. **Games without hero data** (Letnia, four games): nothing instead of "Hero 0". Sides and one winner the import placed by the rosters: Letnia, Grupa Afterowa, 22 August 2025, Pora na Przygode vs CINCO PERROS, 0:2, game 2; Grupa Foczek, 25 August 2025, Ja w sprawie pumy vs Kępski Kryształ, 2:0, game 2 (the winner now agrees with the score).
+20. **Games without hero data** (Letnia, four games): nothing instead of "Hero 0". Sides and one winner the import placed by the rosters: Letnia, Grupa Afterowa, 22 August 2025, Pora na Przygode vs CINCO PERROS, 0:2, game 2; Grupa Foczek, 25 August 2025, Ja w sprawie pumy vs Kępski Kryształ, 2:0, game 2 (the winner now agrees with the score). Two of these games show incomplete sides because the capture lacks the players, not because any is dropped (the test holds that every captured player is shown): Letnia, Grupa Foczek, 7 September 2025, Meld z Zaskoczenia vs Ja w sprawie pumy, 0:2, game 1, and Grupa Afterowa, 22 August 2025, Pora na Przygode vs CINCO PERROS, 0:2, game 2.
 21. **Forfeited games** stand at their number and have no OpenDota link (the old link led to a page that does not exist; the old order put them first).
 22. **A stand-in without a Steam id** (Wiosenna, Grupa A, 29 June 2026, HoundGaming vs Gramy Dla Wujka, 1:1: demnogonis) is named in the stand-in list but cannot be tied to a player line, on both sites.
 
 **Both pages**
 
 23. **Dates** read "środa, 1 kwi" and "9–12 lip" (Intl) instead of "środa 1. kwi." and "9 lip – 12 lip" (hand-written patterns, CONVENTIONS section 14), in the tournament's zone instead of the visitor's. The calendar link names a moment in UTC; the old one gave the visitor's local time without a zone.
-24. **Content fits its container.** The teams heading follows its container (Wiosenna's ran out of a 390 px screen). A card's padding, logo and name follow the card's width (the old page cut long names off at 1280 px). The last lines leave the form room. The status badge stands beside the group instead of over the name. The dots of a long calendar wrap instead of running under the arrows. The dialog's sides stack on a phone (the old one ran out of it).
+24. **Content fits its container.** The teams heading is smaller only where it would run out (Wiosenna at 390 px: 47 px instead of 60; every other title and width as before). A team's name keeps 24 px wherever its longest word fits before the card's edge, and shrinks where the old page cut it off (table in "The review's fixes"); it never breaks inside a word. Padding and logo are the old ones from a card width of 332 px, a little less below (a logo of 90 px at 390 px, 78 px at 1280 px). The last lines leave the form room. The status badge stands beside the group instead of over the name. The dots of a long calendar wrap instead of running under the arrows. The dialog's sides stack on a phone (the old one ran out of it).
 25. **Muted text** is the theme's secondary text variable everywhere. Where a theme leaves it unset (PDL S1, Letnia), the old schedule used white at 20 to 40%, now the theme's muted colour: a little brighter.
 26. **Animations** are CSS: the cards no longer fade in on load, a round slides in from its side, the tilt and the sheen of a team card stay.
 27. A logo that fails to load shows the team's first letter on the schedule too (Letnia: broken images before).
@@ -111,21 +111,21 @@ Local production build, seed and the four imported tournaments, Edge.
 | `/schedule` | 357 kB | 313 kB | 9 kB, plus 6 kB when a match is opened |
 | `/teams/[teamId]`, player | 243 kB, and a full-screen loader | 305 kB if rendered; the address answers 307 without a page | 0.5 kB (Next's own) |
 
-Next's own table prints 305 and 134 kB for the first two: it leaves the tournament layout's chunks out of the schedule's number. The layouts are 304 kB of every number above (WP-11's budget).
+Next's own table prints 307 and 313 kB for the first two. The layouts are 304 kB of every number above (WP-11's budget).
 
 **Response** (second request, `x-nextjs-cache: HIT`, `Cache-Control: s-maxage=31536000`):
 
 | Page | HTML | gzipped | client navigation |
 |---|---|---|---|
-| `/pdl-s2/teams` | 260 kB | 23.4 kB | 134 kB |
-| `/wiosenna/teams` | 456 kB | 31.9 kB | 233 kB |
-| `/pdl-s2/schedule` | 119 kB | 18.2 kB | 34 kB |
-| `/pdl/schedule` | 374 kB | 37.2 kB | 52 kB |
-| `/wiosenna/schedule` | 416 kB | 33.3 kB | 55 kB |
+| `/pdl-s2/teams` | 182 kB | 22.2 kB | 92 kB |
+| `/wiosenna/teams` | 321 kB | 30.7 kB | 160 kB |
+| `/pdl-s2/schedule` | 139 kB | 19.2 kB | 39 kB |
+| `/pdl/schedule` | 428 kB | 40.8 kB | 56 kB |
+| `/wiosenna/schedule` | 481 kB | 36.7 kB | 62 kB |
 
-The teams page is server components, so its icons and classes were in the payload twice; compressed it is 23 to 32 kB. Since then (first paint, [WP-09a.md](WP-09a.md)) the icons are drawn once per page and the roster's styles are in the style sheet: Wiosenna's teams page is 318 kB (30 kB gzipped) and its payload 160 kB (16.5 kB gzipped), pdl-s2's 188 and 96 kB, pixel-identical. Rendering the cards on the client from their data would cut the payload further for about 3 kB of JavaScript; not done, the default is server components. Team logos now come as small copies (there too).
+These are the numbers of the final branch. The teams page is server components; its icons are drawn once per page and the roster's styles are in the style sheet ([WP-09a.md](WP-09a.md)), so its payload is a third smaller than when it was first built. The schedule's images became small copies, whose addresses are longer. Rendering the team cards on the client would cut the payload further for about 3 kB of JavaScript; not done, the default is server components.
 
-**Flow 1** (`npm run flow:shell`): 24 of 24 on the seed at 390 and 1280 px; also run on Wiosenna, Letnia and PDL S2. It checks on both pages: content in the first HTML and the open round without JavaScript, `s-maxage`, no Firestore request, no hydration error, no loading screen, nothing wider than its box, the dialog with its games, the 404s, and the team and player addresses. No Firestore request on any page; 40 to 66 requests per cold view in all, logos included.
+**Flow 1** (`npm run flow:shell`): 24 of 24 on the seed at 390 and 1280 px; and 24 of 24 on PDL S2 with Wiosenna. It checks on both pages: content in the first HTML and the open round without JavaScript, `s-maxage`, no Firestore request, no hydration error, no loading screen, nothing wider than its box, the dialog with its games, the 404s, and the team and player addresses. No Firestore request on any page; 40 to 66 requests per cold view in all, logos included.
 
 ## For the owner
 
@@ -137,3 +137,47 @@ The teams page is server components, so its icons and classes were in the payloa
 - The home page's schedule section can use `getSchedule` and `buildSchedule`; its own model (`src/components/schedule/schedule-model.ts`) and `MatchDetailModal` go when it does, with `getMatchPlayersData`.
 - `teamSectionHref` (`src/app/[tournamentSlug]/teams/team-address.ts`) is the one place that decides where a team's address leads.
 - `HomeViewRedirect` is still used by `/stats` and `/rankings`.
+
+## For WP-34 (several stages)
+
+- A schedule merges the rounds of all its group stages by number: round 1 of a second group stage stands with round 1 of the first. No tournament has two today.
+- A league match of no known division stands in a column without a name (the old page dropped it).
+
+## For WP-38 (accounts)
+
+A caster's nickname, picture and stream are shown in the match dialog. The command that saves a profile must invalidate `schedule` for every tournament the user casts in (`src/platform/cache/changes.ts`). Until it does, a match's details are refreshed once a day.
+
+## The review's fixes (2026-12-03)
+
+An Opus review asked for small fixes before merging. Each is its own commit.
+
+| Finding | What changed |
+|---|---|
+| F1: closing the dialog with X or the backdrop lost the focus | Every way out closes the element, whose `close` event ends the dialog, so the focus returns to the card (also in Safari, which does not focus a clicked button). Held by the component test and flow 1. |
+| F2: the teams page was smaller than it had to be | The server measures a heading's longest word with the font files' own widths (`font-widths.ts`, written by `scripts/tools/fonts/build.ts`; Geist's bold letters measured in Edge) and passes it as `--longest`; title and names take their full size where it fits. No word breaks. Names below 24 px now: see the table. A stage's only group is no badge. The letter of a logo that did not load is dimmed as before. |
+| F3: a postponed match held the stored page back | Without a clock, a league or a calendar opens on the first set with something left to play from the last played one on (`inProgress`). The browser's rule and the Swiss rule are unchanged. |
+| F4: the menu jumped when the wordmark came | The wordmark takes the width of its cap until its file says otherwise (`aspect-ratio: auto 7.5`), and is preloaded at high priority from 1024 px, where the menu stands beside it. The sign-in button's place is kept until the visitor is known. Cold views at 1280 px on slow 4G, copies made: layout shift 0 to 0.0008 (was 0.0105 to 0.0117), the menu moves at most 10 px. What remains: a wordmark narrower than the cap moves the menu left once, because an organizer's image has no stored size; WP-18 can store it at upload. |
+| F5: some parity causes proved too little | A name, a replaced player and a stand-in role are checked for that account; every captured player of a game is shown; winners of forfeited games, the words of dates and times and the calendar's labels and columns are compared. The reviewer's mutations each fail: wrong guest name, a side missing in games without heroes, a flipped forfeit, UTC times, cancelled matches shown (`schedule.test.ts`; the old site has no cancelled match, it deletes one). No captured match is played past midnight in Poland, so the zone of dates and labels is held by `schedule.test.ts`. |
+| F6: the image optimizer took any Firebase bucket | Only our bucket and those in `NEXT_PUBLIC_UPLOAD_BUCKETS`, under both names of a bucket, on the default port, in `next.config.mjs` and in `src/ui/image-copies.ts` alike; anything else shows the original. All 943 uploads of the four captures are on one bucket, `tournament-tracker-f35tb.firebasestorage.app`, through `firebasestorage.googleapis.com`. **Staging and any site that shows imported tournaments must set the variable** (docs/DEV_SETUP.md). |
+| F7 | Written down in [WP-09a.md](WP-09a.md). |
+| F8: a caster's links | `http` and `https` only. |
+| F9: profile changes | "For WP-38" above, a comment in `changes.ts`, and `revalidate` of a day. |
+| F10 | `stale-while-revalidate=0`: an answer is at most a minute old. |
+| F11 | The admin's font list names the woff2 files. |
+| F12 | "For WP-34" above; the unnamed column is done. |
+| F13 | The numbers above and the teams screenshots are of the final branch. |
+| F14 | "Zarejestruj drużynę"; a draft penalty says its seconds once. |
+| F15 (optional) | Not done: a team's card keeps the team's own address, which WP-10 decides about in one place. |
+
+Names below 24 px, of all (in brackets: cut off by the old page):
+
+| Width | PDL S2 (12) | PDL S1 (24) | Letnia (26) | Wiosenna (22) |
+|---|---|---|---|---|
+| 390 px | 1 (1) | 0 (1) | 0 (2) | 5 (7) |
+| 768 px | 1 (1) | 0 (0) | 1 (0) | 5 (5) |
+| 1280 px | 1 (6) | 1 (9) | 3 (14) | 7 (14) |
+| 1920 px | 0 (0) | 0 (0) | 0 (0) | 0 (0) |
+
+Measured on one machine on the same day, 390 px on slow 4G, first contentful paint (medians of 3 cold views): pdl-s2 teams 1,072 ms before the fixes (814c99c), 980 ms after; Wiosenna teams 1,728 and 1,548 ms; layout shift 0 to 0.0002. The difference is mostly the machine's; nothing got slower.
+
+A trap met on the way: on Windows, a build started from a path with a lower-case drive letter (`c:\...`) loads Next twice and every page ends in "invariant expected app router to be mounted". The build log says "modules with names that only differ in casing". Start it from `C:\...`.
