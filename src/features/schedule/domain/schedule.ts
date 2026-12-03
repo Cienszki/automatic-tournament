@@ -130,7 +130,13 @@ function leagueRounds(matches: ScheduleMatch[], groups: readonly ScheduleGroup[]
   const columnsOf = (list: ScheduleMatch[]): DivisionColumn[] => {
     if (!divisions.length) return [{ id: 'all', name: null, tier: null, color: null, cards: cards(list) }];
     const by = groupBy(list, (m) => m.groupId);
-    return divisions.map(({ id, name, tier, color }) => ({ id, name, tier, color, cards: cards(by.get(id) ?? []) }));
+    const known = new Set<string | null>(divisions.map((d) => d.id));
+    // A match of no division (or of one that is gone) stands in a column without a name.
+    const others = list.filter((m) => !known.has(m.groupId));
+    return [
+      ...divisions.map(({ id, name, tier, color }) => ({ id, name, tier, color, cards: cards(by.get(id) ?? []) })),
+      ...(others.length ? [{ id: 'other', name: null, tier: null, color: null, cards: cards(others) }] : []),
+    ];
   };
   const rounds = ascending(groupBy(matches.filter((m) => !isPlayoff(m)), (m) => m.round)).map(([number, list]): LeagueRound => ({
     number,

@@ -76,6 +76,11 @@ describe('a league', () => {
     expect(rounds[0].matchdays[0].columns.map((c) => [c.name, c.cards.length])).toEqual([['Elite', 0], ['Challenger', 1]]);
   });
 
+  it('keeps a match of no known division in a column of its own', () => {
+    const [round] = league({ groups, matches: [match(), match({ groupId: null }), match({ groupId: 'gone' })] });
+    expect(round.matchdays[0].columns.map((c) => [c.name, c.cards.length])).toEqual([['Elite', 1], ['Challenger', 0], [null, 2]]);
+  });
+
   it('puts live matches first, then by time', () => {
     const late = match({ scheduledAt: '2026-11-07T18:00:00.000Z' });
     const early = match({ scheduledAt: '2026-11-06T18:00:00.000Z' });
