@@ -4,7 +4,7 @@
 // inlines only literal `process.env.NEXT_PUBLIC_*` reads.
 
 import {
-  resolveAllowedOrigins, resolveAssetOrigin, resolveSiteUrl, resolveStorageHosts,
+  resolveAllowedOrigins, resolveAssetOrigin, resolveSiteUrl, resolveStorageHosts, resolveUploadHosts,
 } from './config.mjs';
 
 /** The public address of the site, e.g. `https://example.org`, without a trailing slash. */
@@ -22,3 +22,6 @@ export const assetOrigin = (): string | undefined => resolveAssetOrigin(process.
 
 /** The Firebase Storage bucket's hostname, when it has one of its own. */
 export const storageHosts = (): string[] => resolveStorageHosts(process.env);
+
+/** Hosts of organizers' uploads that the image optimizer may resize. */
+export const uploadHosts = (): string[] => resolveUploadHosts(process.env);
