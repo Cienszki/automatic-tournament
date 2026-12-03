@@ -9,6 +9,12 @@ import { getCachedDataset } from '@/features/stats/queries';
 import { readContent, readEditions, readMatches, readPeople, readStructure } from './queries';
 import { TOURNAMENTS, type Bundle, type TournamentSlug } from './types';
 
+/**
+ * Letnia's team logos are gone from the upload bucket (every one answers 404): without an address
+ * the crests show the team's letters and the browser asks for nothing.
+ */
+const NO_LOGOS: readonly TournamentSlug[] = ['letnia'];
+
 export const loadBundle = cache(async (slug: TournamentSlug) => {
   const shell = await getPublicTournamentShell(slug);
   if (!shell) return null;
@@ -16,9 +22,11 @@ export const loadBundle = cache(async (slug: TournamentSlug) => {
   const [people, matches, content, editions, dataset] = [
     await readPeople(shell.id), await readMatches(shell.id, pairings), await readContent(shell.id), await readEditions(TOURNAMENTS), await getCachedDataset(shell.id),
   ];
+  const logos = !NO_LOGOS.includes(slug);
   const bundle: Bundle = {
     slug, id: shell.id, config: toTournamentConfig(shell), timeZone: shell.timeZone, ...structure, ...people, matches, ...content, editions,
-    dataset: JSON.stringify(dataset),
+    teams: logos ? people.teams : people.teams.map((x) => ({ ...x, logoUrl: null })),
+    dataset: JSON.stringify(dataset && !logos ? { ...dataset, teams: dataset.teams.map((x) => ({ ...x, logoUrl: undefined })) } : dataset),
   };
   return { shell, bundle };
 });

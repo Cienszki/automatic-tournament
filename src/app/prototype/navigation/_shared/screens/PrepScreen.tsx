@@ -129,7 +129,7 @@ export function VersusBand({ a, b }: { a: Team; b: Team }) {
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_220px_minmax(0,1fr)] items-center gap-3 sm:gap-6">
         {side(a)}
         <div className="text-center">
-          {season.hasStats ? <><div className="flex justify-between text-[14px] font-bold tabular-nums"><span>{p}%</span><span className="font-normal text-white/60">Elo</span><span>{100 - p}%</span></div><div className="mt-1 h-1.5 flex bg-white/25"><span className="h-full" style={{ width: `${p}%`, background: 'var(--accent)' }} /></div></> : t('common.vs')}
+          {season.hasStats ? <><div className="flex justify-between text-[14px] font-bold tabular-nums"><span>{p}%</span><span className="font-normal text-white/60 max-sm:hidden">Elo</span><span>{100 - p}%</span></div><div className="mt-1 h-1.5 flex bg-white/25"><span className="h-full" style={{ width: `${p}%`, background: 'var(--accent)' }} /></div></> : t('common.vs')}
         </div>
         {side(b, true)}
       </div>

@@ -9,6 +9,7 @@ import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
 import { usePersona, useSeason } from '../context';
 import { PlaceLink, useNav } from '../nav';
+import { BackgroundLayer } from '../pieces/BackgroundLayer';
 import { Empty, Pane, TeamCrest } from '../pieces/basics';
 import { PrimaryLink, TournamentLogo, TwitchIcon } from '../pieces/links';
 import { LiveScore } from '../pieces/matches';
@@ -62,8 +63,9 @@ export function CasterScreen() {
   const a = season.team(m?.a);
   const b = season.team(m?.b);
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col" style={{ background: 'var(--tournament-bg-gradient, var(--surface))', color: 'var(--ink)' }}>
-      <Pane className="flex flex-col">
+    <div className="fixed inset-0 z-[60]" style={{ background: 'var(--surface)', color: 'var(--ink)' }}>
+      <BackgroundLayer lights={false} />
+      <Pane className="relative z-[1] flex flex-col">
         <header className="shrink-0 site-gutter h-14 flex items-center gap-5" style={{ borderBottom: '1px solid var(--line)' }}>
           <PlaceLink to={{ kind: 'start' }} aria-label={t('places.start')} className="inline-flex items-center gap-3 py-2"><ArrowLeft className="w-4 h-4" aria-hidden /><TournamentLogo height={22} className="max-sm:max-w-[130px]" /></PlaceLink>
           <h1 data-screen-title tabIndex={-1} className="ml-auto font-logik-extended-bold text-[15px] whitespace-nowrap">{t('places.caster')}</h1>

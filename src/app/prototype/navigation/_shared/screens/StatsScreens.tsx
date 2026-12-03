@@ -57,7 +57,7 @@ export function StatsScreen(props: ScreenProps) {
   const season = useSeason();
   return (
     <Screen {...props} heading={t('places.stats')} scroll={false} gutter={false} className="!pb-0">
-      {season.hasStats ? <StatsStage view="przeglad"><Stage narrow={1560}><Overview /></Stage></StatsStage> : <NoGames />}
+      {season.hasStats ? <StatsStage view="przeglad"><Stage narrow={1720}><Overview /></Stage></StatsStage> : <NoGames />}
     </Screen>
   );
 }

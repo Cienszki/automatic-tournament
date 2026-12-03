@@ -37,11 +37,16 @@ function Title() {
   return null;
 }
 
-/** `--mark`: the colour of winners and lit things, the theme's heading colour or its primary lifted toward the text. */
+/**
+ * Two variables the theme does not name. `--mark`: the colour of winners and lit things, the theme's
+ * heading colour or its primary lifted toward the text. `--surface`: an opaque panel under `--ink`
+ * (Wiosenna's background colour is dark, but its picture, and so its text, is for a light page).
+ */
 function Marked({ children }: { children: React.ReactNode }) {
   const { theme } = useTournament();
   const mark = theme.headingColor || 'color-mix(in srgb, var(--tournament-primary) 68%, var(--ink))';
-  return <div className="relative z-[1] text-foreground" style={{ ['--mark' as string]: mark }}>{children}</div>;
+  const surface = theme.themeStyle === 'light' ? 'color-mix(in srgb, var(--tournament-primary) 5%, #f0edeb)' : 'var(--tournament-background, #0b0b10)';
+  return <div className="contents" style={{ ['--mark' as string]: mark, ['--surface' as string]: surface }}>{children}</div>;
 }
 
 function Design() {
@@ -59,9 +64,11 @@ export function PrototypeRoot({ bundle, images, path, search }: { bundle: Bundle
             <ShortcutProvider>
               <PickerCornerProvider>
                 <BackgroundLayer />
-                <Marked><Design /></Marked>
+                <Marked>
+                  <div className="relative z-[1] text-foreground"><Design /></div>
+                  <ShortcutSheet />
+                </Marked>
                 <Picker />
-                <ShortcutSheet />
                 <Title />
                 <StatsPreload />
               </PickerCornerProvider>

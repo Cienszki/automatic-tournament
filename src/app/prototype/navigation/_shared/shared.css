@@ -50,4 +50,4 @@
 .nav-privacy a { color: var(--ink-heading) !important; }
 
 /* The live overview's spotlight has no height once its column stacks. */
-@container pane (max-width: 1023px) { .pane [role="button"][class*="max-lg:h-"] { flex: none; } }
+@container pane (max-width: 1023px) { .pane [role="button"][class*="max-lg:h-"] { flex: none; height: 520px; } }

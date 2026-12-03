@@ -26,8 +26,9 @@ function NowLine() {
   if (live.length) {
     return (
       <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[14px]">
-        {live.slice(0, 3).map((m) => <span key={m.id} className="inline-flex flex-wrap items-center justify-center gap-x-3"><LiveScore match={m} /><MatchLine match={m} className="font-bold" /></span>)}
-        {live.length > 3 && <LiveBadge>+{live.length - 3}</LiveBadge>}
+        {live.slice(0, 3).map((m, i) => <span key={m.id} className={cn(i > 0 && 'max-md:!hidden', 'inline-flex flex-wrap items-center justify-center gap-x-3')}><LiveScore match={m} /><MatchLine match={m} className="font-bold" /></span>)}
+        {live.length > 3 && <LiveBadge className="max-md:hidden">+{live.length - 3}</LiveBadge>}
+        {live.length > 1 && <LiveBadge className="md:hidden">+{live.length - 1}</LiveBadge>}
       </div>
     );
   }
