@@ -1,6 +1,6 @@
 // What the browser works out from the schedule's content: who won a match, and which round, matchday
 // or column the schedule opens on. The page's HTML does not depend on the time (it is stored
-// until its data changes), so it opens on the first one with something left to play; the browser then
+// until its data changes), so it opens on the one being played, as the results tell; the browser then
 // looks at the clock. Both end on the last one when everything is over. Pure.
 
 import type { Card, LeagueRound, Matchday, ScheduleLayout } from './schedule';
@@ -19,8 +19,22 @@ function firstOrLast(sets: readonly (readonly Card[])[], isOpen: (card: Card) =>
   return i !== -1 ? i : Math.max(0, sets.length - 1);
 }
 
-/** The first set with a match not finished yet; the last when there is none. */
+/**
+ * The first set with a match not finished yet; the last when there is none. For Swiss rounds, which
+ * are paired only when the one before is over.
+ */
 export const firstUnfinished = (sets: readonly (readonly Card[])[]): number => firstOrLast(sets, (c) => c.status !== 'completed');
+
+/**
+ * The set being played, without a clock: the first with something left to play, from the last set
+ * with a finished or live match on. A match postponed in an earlier set does not hold the schedule
+ * there. Otherwise the set after the last played one, or the last.
+ */
+export function inProgress(sets: readonly (readonly Card[])[]): number {
+  const played = Math.max(0, sets.findLastIndex((cards) => cards.some((c) => c.status !== 'scheduled')));
+  const open = sets.findIndex((cards, i) => i >= played && cards.some((c) => c.status !== 'completed'));
+  return open !== -1 ? open : Math.max(0, Math.min(played + 1, sets.length - 1));
+}
 
 /** The first set with a match at or after this moment; the last when there is none. */
 export const firstFrom = (sets: readonly (readonly Card[])[], from: number): number => firstOrLast(sets, (c) => c.at !== null && c.at >= from);
@@ -35,11 +49,11 @@ export function openMatchday(rounds: readonly LeagueRound[], pick: (sets: Card[]
 function openingCards(layout: ScheduleLayout): Card[] {
   switch (layout.format) {
     case 'league': {
-      const { round, day } = openMatchday(layout.rounds, firstUnfinished);
+      const { round, day } = openMatchday(layout.rounds, inProgress);
       return layout.rounds[round]?.matchdays[day] ? cardsOfMatchday(layout.rounds[round].matchdays[day]) : [];
     }
     case 'swiss': return layout.rounds[firstUnfinished(layout.rounds.map((r) => r.cards))]?.cards ?? [];
-    case 'mmr-limited': return layout.columns[firstUnfinished(layout.columns.map((c) => c.cards))]?.cards ?? [];
+    case 'mmr-limited': return layout.columns[inProgress(layout.columns.map((c) => c.cards))]?.cards ?? [];
   }
 }
 

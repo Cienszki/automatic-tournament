@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Card, LeagueRound } from './schedule';
-import { calendarStart, firstFrom, firstUnfinished, openMatchday, opensWithBoldText, startOfDay, winnerSide } from './select';
+import { calendarStart, firstFrom, firstUnfinished, inProgress, openMatchday, opensWithBoldText, startOfDay, winnerSide } from './select';
 
 const card = (at: string | null, status: Card['status'] = 'completed', scoreA = 2, scoreB = 0): Card => ({
   id: `${at}-${status}`, a: 'a', b: 'b', status, scoreA, scoreB, bestOf: 2, at: at ? Date.parse(at) : null, date: null, time: null,
@@ -24,6 +24,18 @@ describe('which set is open', () => {
     expect(firstUnfinished([])).toBe(0);
   });
 
+  it('in a league or a calendar, without a clock: the set being played, not the one a match was postponed in', () => {
+    const done = (day: number) => card(`2026-11-0${day}T18:00:00Z`);
+    const open = (day: number) => card(`2026-11-0${day}T18:00:00Z`, 'scheduled');
+    expect(inProgress([[done(1)], [done(2)], [done(3), open(3)], [done(4)], [done(5), open(5)], [open(6)]])).toBe(4);
+    expect(inProgress([[done(1), open(1)], [done(2)], [open(3)]])).toBe(2);
+    expect(inProgress([[done(1), open(1)], [card('2026-11-02T18:00:00Z', 'live')], [open(3)]])).toBe(1);
+    expect(inProgress([[done(1)], [done(2)], []])).toBe(2);
+    expect(inProgress([[done(1), open(1)], [done(2)]])).toBe(1);
+    expect(inProgress([[open(1)], [open(2)]])).toBe(0);
+    expect(inProgress([])).toBe(0);
+  });
+
   it('with a clock: the first with a match at or after the moment, else the last', () => {
     expect(firstFrom(sets, Date.parse('2026-11-01T18:00:00Z'))).toBe(0);
     expect(firstFrom(sets, Date.parse('2026-11-09T00:00:00Z'))).toBe(2);
@@ -41,7 +53,7 @@ describe('which set is open', () => {
     expect(on('2026-11-02T00:00:00Z')).toEqual({ round: 0, day: 1 });
     expect(on('2026-11-16T00:00:00Z')).toEqual({ round: 1, day: 1 });
     expect(on('2027-01-01T00:00:00Z')).toEqual({ round: 1, day: 1 });
-    expect(openMatchday([], firstUnfinished)).toEqual({ round: 0, day: 0 });
+    expect(openMatchday([], inProgress)).toEqual({ round: 0, day: 0 });
   });
 });
 
@@ -73,5 +85,8 @@ describe('opensWithBoldText', () => {
     const columns = [{ id: 'g', name: 'G', tier: 1, color: null, cards: [toCome] }];
     expect(opensWithBoldText({ format: 'league', rounds: [{ number: 1, matchdays: [{ number: 1, columns }] }] })).toBe(true);
     expect(opensWithBoldText({ format: 'league', rounds: [] })).toBe(false);
+    // A match postponed in the first matchday is not on the first screen; the second is.
+    const day = (number: number, ...cards: Card[]) => ({ number, columns: [{ id: 'g', name: 'G', tier: 1, color: null, cards }] });
+    expect(opensWithBoldText({ format: 'league', rounds: [{ number: 1, matchdays: [day(1, toCome), day(2, done)] }] })).toBe(false);
   });
 });

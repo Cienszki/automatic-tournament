@@ -6,7 +6,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { DivisionColumn, LeagueRound, Matchday } from '../domain/schedule';
-import { cardsOfMatchday, firstFrom, firstUnfinished, openMatchday, startOfDay } from '../domain/select';
+import { cardsOfMatchday, firstFrom, inProgress, openMatchday, startOfDay } from '../domain/select';
 import { Arrow, Dots, EmptySet, NoMatches, Slide, SlideTitle, useBrowserLayoutEffect } from './carousel-parts';
 import { MatchCard } from './MatchCard';
 import { RoundSelect } from './RoundSelect';
@@ -28,7 +28,7 @@ const MANY = 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4';
 
 export function MatchdayCarousel({ rounds }: { rounds: LeagueRound[] }) {
   const t = useTranslations('schedulePage');
-  const [at, setAt] = useState(() => openMatchday(rounds, firstUnfinished));
+  const [at, setAt] = useState(() => openMatchday(rounds, inProgress));
   const [direction, setDirection] = useState(0);
   // Once the clock is known: the first matchday with a match today or later.
   useBrowserLayoutEffect(() => setAt(openMatchday(rounds, (sets) => firstFrom(sets, startOfDay(Date.now())))), [rounds]);

@@ -7,7 +7,7 @@
 import { useTranslations } from 'next-intl';
 import { useRef, useState, type CSSProperties, type HTMLAttributes } from 'react';
 import type { CalendarColumn } from '../domain/schedule';
-import { calendarStart, firstFrom, firstUnfinished } from '../domain/select';
+import { calendarStart, firstFrom, inProgress } from '../domain/select';
 import { Arrow, useBrowserLayoutEffect } from './carousel-parts';
 import { MatchCard } from './MatchCard';
 import styles from './schedule.module.css';
@@ -21,7 +21,7 @@ const INERT = { inert: '' } as unknown as HTMLAttributes<HTMLElement>;
 export function CalendarCarousel({ columns }: { columns: CalendarColumn[] }) {
   const t = useTranslations('schedulePage');
   const box = useRef<HTMLDivElement>(null);
-  const [center, setCenter] = useState(() => firstUnfinished(columns.map((c) => c.cards)));
+  const [center, setCenter] = useState(() => inProgress(columns.map((c) => c.cards)));
   /** How many columns fit; null until measured. */
   const [measured, setMeasured] = useState<number | null>(null);
   const visible = measured ?? COMMON_COLUMNS;
