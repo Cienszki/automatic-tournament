@@ -83,7 +83,7 @@ describe('TeamsView', () => {
   it('invites to register an empty tournament only while registration is open', () => {
     const { unmount } = show([], { status: 'registration' });
     expect(screen.getByText('Brak zarejestrowanych drużyn. Bądź pierwszy!')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Zarejestruj Drużynę' })).toHaveAttribute('href', '/liga/register');
+    expect(screen.getByRole('link', { name: 'Zarejestruj drużynę' })).toHaveAttribute('href', '/liga/register');
     unmount();
     show([], { locale: 'en' });
     expect(screen.getByText('No teams in this tournament.')).toBeInTheDocument();

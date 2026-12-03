@@ -1149,7 +1149,7 @@
     "coCaster": "co-caster",
     "bestOf": "Best of {games}",
     "penalties": "Draft penalties",
-    "penalty": "{team} — draft penalty −{seconds}s (Level {level} (−{seconds}s)) for {scope, select, series {the whole series} other {games {games}}}.",
+    "penalty": "{team} — draft penalty −{seconds}s (Level {level}) for {scope, select, series {the whole series} other {games {games}}}.",
     "penaltyReason": "Reason: {reason}",
     "loading": "Loading statistics…",
     "failed": "The match details could not be loaded.",

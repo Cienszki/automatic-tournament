@@ -1204,7 +1204,7 @@
   "teamsPage": {
     "empty": "Brak drużyn w tym turnieju.",
     "emptyRegistration": "Brak zarejestrowanych drużyn. Bądź pierwszy!",
-    "register": "Zarejestruj Drużynę",
+    "register": "Zarejestruj drużynę",
     "form": "Form",
     "discord": "DISCORD",
     "status": {
@@ -1250,7 +1250,7 @@
     "coCaster": "co-caster",
     "bestOf": "Best of {games}",
     "penalties": "Kary draftu",
-    "penalty": "{team} — kara draftu −{seconds}s (Poziom {level} (−{seconds}s)) na {scope, select, series {całą serię} other {gry {games}}}.",
+    "penalty": "{team} — kara draftu −{seconds}s (Poziom {level}) na {scope, select, series {całą serię} other {gry {games}}}.",
     "penaltyReason": "Powód: {reason}",
     "loading": "Ładowanie statystyk…",
     "failed": "Nie udało się wczytać szczegółów meczu.",

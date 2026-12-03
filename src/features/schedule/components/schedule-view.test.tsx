@@ -149,7 +149,7 @@ describe('MatchDialog', () => {
     for (const text of ['Axe', '(5000)', '500g · 600x', 'Nieznany (ID: 2)', 'Walkover', 'Powód: spóźnienie', 'Zastępca', 'za Ann', '(Gra 1)', '(cała seria)', 'Brak danych']) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
-    expect(screen.getByText('Aniołki — kara draftu −70s (Poziom 2 (−70s)) na gry 1, 2.')).toBeInTheDocument();
+    expect(screen.getByText('Aniołki — kara draftu −70s (Poziom 2) na gry 1, 2.')).toBeInTheDocument();
     expect(container.querySelectorAll('[data-game]')).toHaveLength(2);
     expect([...container.querySelectorAll('a')].map((a) => a.href)).toEqual(['https://www.opendota.com/matches/8000']);
   });
