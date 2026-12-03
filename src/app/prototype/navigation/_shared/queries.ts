@@ -1,3 +1,4 @@
+/* eslint-disable boundaries/database-client-only-in-queries-and-commands -- a throw-away prototype keeps its few reads beside itself instead of adding queries to the features (WP-69) */
 // The prototype's own reads (server only): the few things of a tournament the platform has no
 // query for yet. Every statement goes through `scoped`, reads only, and selects no private column
 // (no e-mail, no user id).

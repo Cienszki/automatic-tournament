@@ -3,7 +3,7 @@
 
 import type { UserKey } from '../types';
 import type { Player, Team, World, WorldMatch } from '../season/world';
-import { momentOf } from './moments';
+import { momentOf } from './momentsOfWorld';
 
 export interface Persona {
   key: UserKey;
