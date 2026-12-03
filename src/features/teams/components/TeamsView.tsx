@@ -2,15 +2,18 @@
 // loading screen. Colours and fonts come from the tournament's CSS variables (the tournament layout).
 
 import { Users } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { tournamentHref } from '@/features/tournaments';
+import { useLocale, useTranslations } from 'next-intl';
+import type { CSSProperties } from 'react';
+import { longestPiece, tournamentHref } from '@/features/tournaments';
+import type { Theme } from '@/platform/db/schema/json';
 import { PageAtmosphere } from '@/ui/PageAtmosphere';
 import type { TeamListItem } from '../domain/team-list';
 import { TeamCard, TeamCardIcons } from './TeamCard';
 import { TeamsGrid } from './TeamsGrid';
+import styles from './teams.module.css';
 
 interface TeamsViewProps {
-  tournament: { slug: string; status: string };
+  tournament: { slug: string; status: string; theme: Theme };
   /** In the order of the page (`orderTeams`). */
   teams: TeamListItem[];
   league: boolean;
@@ -22,11 +25,17 @@ export function TeamsView({ tournament, teams, league }: TeamsViewProps) {
       <PageAtmosphere secondary="var(--tournament-secondary)" />
       {teams.length > 0 && <TeamCardIcons />}
       <div className="relative z-10 mx-auto max-w-[1800px] space-y-12 px-6 py-8 lg:px-12">
-        <Heading />
+        <Heading theme={tournament.theme} />
         {teams.length === 0 ? <NoTeams tournament={tournament} /> : (
           <TeamsGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {teams.map((team) => (
-              <TeamCard key={team.id} team={team} href={tournamentHref(tournament, `/teams/${team.id}`)} league={league} />
+              <TeamCard
+                key={team.id}
+                team={team}
+                href={tournamentHref(tournament, `/teams/${team.id}`)}
+                longest={longestPiece(tournament.theme, 'name', team.name)}
+                league={league}
+              />
             ))}
           </TeamsGrid>
         )}
@@ -35,14 +44,21 @@ export function TeamsView({ tournament, teams, league }: TeamsViewProps) {
   );
 }
 
-function Heading() {
-  const t = useTranslations('teams');
+/** `tracking-tighter`, in ems. */
+const TITLE_SPACING = -0.05;
+
+function Heading({ theme }: { theme: Theme }) {
+  const title = useTranslations('teams')('title');
+  const longest = longestPiece(theme, 'title', title.toLocaleUpperCase(useLocale()), TITLE_SPACING);
   return (
-    // The heading's size follows its container (cqi), so a wide theme font fits a phone too.
+    // The title is smaller only where it would run out of its container (cqi): a wide font on a phone.
     <header className="relative space-y-4 py-8 text-center [container-type:inline-size]">
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-32 w-1/3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--tournament-primary)] opacity-5 blur-[100px]" />
-      <h1 className="relative z-10 font-logik-wide-black text-[length:clamp(1.5rem,12.5cqi,3.75rem)] uppercase leading-none tracking-tighter text-[var(--tournament-title)] drop-shadow-2xl [overflow-wrap:anywhere] md:text-[length:clamp(2rem,12.5cqi,4.5rem)] 2xl:text-[length:clamp(2rem,12.5cqi,8rem)]">
-        {t('title')}
+      <h1
+        className={`relative z-10 font-logik-wide-black uppercase leading-none tracking-tighter text-[var(--tournament-title)] drop-shadow-2xl [overflow-wrap:break-word] ${styles.title}`}
+        style={{ '--longest': longest.toFixed(2) } as CSSProperties}
+      >
+        {title}
       </h1>
       <div className="flex items-center justify-center gap-4 opacity-60">
         <div className="h-px w-12 bg-gradient-to-r from-transparent to-[var(--tournament-primary)]" />

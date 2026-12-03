@@ -44,10 +44,11 @@ export async function listTeams(db: Db, tournamentId: string): Promise<TeamListI
   ]);
   const stagePosition = new Map(stageRows.map((s) => [s.id, s.position]));
   const groupById = new Map(groupRows.map((g) => [g.id, g]));
+  const onlyGroup = (stageId: string) => groupRows.filter((g) => g.stageId === stageId).length === 1;
   const membership = groupTeamRows.flatMap(({ teamId, groupId }): GroupRow[] => {
     const g = groupById.get(groupId);
     if (!g) return [];
-    return [{ teamId, groupId, groupName: g.name, tier: g.tier, stagePosition: stagePosition.get(g.stageId) ?? 0, groupPosition: g.position }];
+    return [{ teamId, groupId, groupName: g.name, tier: g.tier, stagePosition: stagePosition.get(g.stageId) ?? 0, groupPosition: g.position, onlyGroup: onlyGroup(g.stageId) }];
   });
   const formMatches = matchRows.map((m): FormMatch => ({ ...m, scheduledAt: iso(m.scheduledAt), completedAt: iso(m.completedAt) }));
   return buildTeamList({

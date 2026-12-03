@@ -26,7 +26,7 @@ export interface TeamListItem {
   status: TeamStatus;
   /** The Discord name the captain gave at registration. */
   captainDiscord: string | null;
-  /** The team's group in the earliest stage that has groups, or null. */
+  /** The team's group in the earliest stage that has groups; null without one, or when it is the stage's only group. */
   group: TeamListGroup | null;
   /** The first five of the roster in role order; a coach is not listed. */
   players: TeamListPlayer[];
@@ -36,7 +36,7 @@ export interface TeamListItem {
 
 export interface TeamRow { id: string; name: string; logoUrl: string | null; status: TeamStatus; captainDiscord: string | null }
 export interface MemberRow { teamId: string; nickname: string; kind: MemberKind; position: Position | null }
-export interface GroupRow { teamId: string; groupId: string; groupName: string; tier: number | null; stagePosition: number; groupPosition: number }
+export interface GroupRow { teamId: string; groupId: string; groupName: string; tier: number | null; stagePosition: number; groupPosition: number; onlyGroup: boolean }
 
 export interface TeamListRows {
   teams: readonly TeamRow[];
@@ -78,7 +78,9 @@ export function buildTeamList({ teams, members, groups, places, form }: TeamList
     rosters.set(m.teamId, [...(rosters.get(m.teamId) ?? []), m]);
   }
   return teams.map((team) => {
-    const group = groupOf.get(team.id);
+    const found = groupOf.get(team.id);
+    // A group every team is in (a Swiss field) says nothing about a team.
+    const group = found && !found.onlyGroup ? found : undefined;
     return {
       ...team,
       captainDiscord: team.captainDiscord?.trim() || null,

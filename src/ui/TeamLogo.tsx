@@ -23,7 +23,7 @@ const initial = (name: string) => [...name.trim()][0] ?? '?';
 export function TeamLogo({ name, src, className = 'object-contain', fallbackClassName = '' }: TeamLogoProps) {
   const [failed, setFailed] = useState<string | null>(null);
   if (!src || failed === src) {
-    return <span aria-hidden className={`flex h-full w-full items-center justify-center ${fallbackClassName}`}>{initial(name)}</span>;
+    return <span aria-hidden data-failed={src ? '' : undefined} className={`flex h-full w-full items-center justify-center ${fallbackClassName}`}>{initial(name)}</span>;
   }
   return (
     // The name stands next to the logo, so the picture has no text.

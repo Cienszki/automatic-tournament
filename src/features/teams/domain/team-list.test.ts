@@ -4,7 +4,7 @@ import { buildTeamList, orderTeams, type GroupRow, type MemberRow, type TeamList
 const team = (id: string, name: string, status: TeamRow['status'] = 'verified', captainDiscord: string | null = null): TeamRow =>
   ({ id, name, logoUrl: null, status, captainDiscord });
 const group = (teamId: string, groupName: string, o: Partial<GroupRow> = {}): GroupRow =>
-  ({ teamId, groupId: groupName, groupName, tier: null, stagePosition: 1, groupPosition: 1, ...o });
+  ({ teamId, groupId: groupName, groupName, tier: null, stagePosition: 1, groupPosition: 1, onlyGroup: false, ...o });
 const build = (rows: Partial<TeamListRows>) => buildTeamList({ teams: [], members: [], groups: [], places: new Map(), form: new Map(), ...rows });
 
 describe('buildTeamList', () => {
@@ -20,6 +20,10 @@ describe('buildTeamList', () => {
   it('shows no place before the group has a table', () => {
     const [t] = build({ teams: [team('a', 'A')], groups: [group('a', 'Grupa A')] });
     expect(t.group).toEqual({ name: 'Grupa A', tier: null, place: null });
+  });
+
+  it('shows no group that is the only one of its stage', () => {
+    expect(build({ teams: [team('a', 'A')], groups: [group('a', 'Swiss', { onlyGroup: true })], places: new Map([['Swiss', new Map([['a', 7]])]]) })[0].group).toBeNull();
   });
 
   it('lists the first five players in role order, substitutes after players, without coaches', () => {

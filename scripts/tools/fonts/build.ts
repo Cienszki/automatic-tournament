@@ -1,8 +1,10 @@
 // Writes src/app/fonts.css: the @font-face rules of the site's own fonts and, for each, a fallback
-// font with the same size, so that text does not move when the file arrives.
+// font with the same size, so that text does not move when the file arrives. And
+// src/features/tournaments/domain/font-widths.ts: how wide each file's characters are, so that the
+// server can tell whether a name fits its box.
 //
-//   npx tsx scripts/tools/fonts/build.ts           writes the file
-//   npx tsx scripts/tools/fonts/build.ts --check   exits with 1 when the file is out of date
+//   npx tsx scripts/tools/fonts/build.ts           writes both files
+//   npx tsx scripts/tools/fonts/build.ts --check   exits with 1 when one is out of date
 //
 // The table of families and files is src/features/tournaments/domain/font-files.ts; the numbers
 // come from the files themselves (./metrics). Run it after either changes; a test checks it.
@@ -24,6 +26,7 @@ import { readMetrics, type FontMetrics } from './metrics';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 export const CSS_FILE = path.join(ROOT, 'src', 'app', 'fonts.css');
+export const WIDTHS_FILE = path.join(ROOT, 'src', 'features', 'tournaments', 'domain', 'font-widths.ts');
 
 /**
  * The fonts the fallbacks are made of: names to try (Windows and macOS, then Android, then Linux)
@@ -97,16 +100,42 @@ export function fontsCss(): string {
   return `${lines.join('\n')}\n`;
 }
 
+/** The characters whose widths are kept: printable ASCII and the Polish letters. */
+const MEASURED = `${Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('')}ĄĆĘŁŃÓŚŹŻąćęłńóśźż`;
+
+export function fontWidths(): string {
+  const files = [...new Set(FONT_FAMILIES.flatMap((f) => f.faces.filter((x) => x.part !== 'rest').map((x) => x.file)))];
+  const lines = files.map((file) => {
+    const m = readMetrics(fs.readFileSync(path.join(ROOT, 'public', 'fonts', file)));
+    const widths = [...MEASURED].map((c) => {
+      const units = m.advance(c.codePointAt(0) ?? 0);
+      return units === null ? '' : Math.round((units / m.unitsPerEm) * 1000);
+    });
+    return `  '${file}': '${widths.join(',')}',`;
+  });
+  return [
+    '// Written by scripts/tools/fonts/build.ts from ./font-files and the files themselves. Do not edit.',
+    '',
+    "/** The characters, in the order of each file's widths. */",
+    `export const MEASURED = ${JSON.stringify(MEASURED)};`,
+    '',
+    '/** By file: the width of each character in thousandths of the font size, empty when the file has none. */',
+    'export const FONT_WIDTHS: Readonly<Record<string, string>> = {',
+    ...lines,
+    '};',
+    '',
+  ].join('\n');
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const css = fontsCss();
-  if (process.argv.includes('--check')) {
-    const current = fs.existsSync(CSS_FILE) ? fs.readFileSync(CSS_FILE, 'utf8').replace(/\r\n/g, '\n') : '';
-    if (current !== css) {
-      console.error('src/app/fonts.css is out of date: run npx tsx scripts/tools/fonts/build.ts');
-      process.exit(1);
+  for (const [file, text] of [[CSS_FILE, fontsCss()], [WIDTHS_FILE, fontWidths()]]) {
+    const name = path.relative(ROOT, file);
+    if (!process.argv.includes('--check')) {
+      fs.writeFileSync(file, text);
+      console.log(`wrote ${name}`);
+    } else if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') !== text) {
+      console.error(`${name} is out of date: run npx tsx scripts/tools/fonts/build.ts`);
+      process.exitCode = 1;
     }
-  } else {
-    fs.writeFileSync(CSS_FILE, css);
-    console.log(`wrote ${path.relative(ROOT, CSS_FILE)}`);
   }
 }

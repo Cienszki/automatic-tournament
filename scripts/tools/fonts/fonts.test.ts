@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FONT_FAMILIES, fontFileHref } from '../../../src/features/tournaments/domain/font-files';
-import { CSS_FILE, fontsCss, unicodeRange } from './build';
+import { CSS_FILE, WIDTHS_FILE, fontsCss, fontWidths, unicodeRange } from './build';
 import { readMetrics } from './metrics';
 
 const FONTS = path.resolve(__dirname, '..', '..', '..', 'public', 'fonts');
@@ -14,6 +14,7 @@ const INCOMPLETE = new Set(['mitchell/Mitchell.otf']);
 describe('the font files', () => {
   it('are described by a style sheet that is up to date (npx tsx scripts/tools/fonts/build.ts)', () => {
     expect(fs.readFileSync(CSS_FILE, 'utf8').replace(/\r\n/g, '\n')).toBe(fontsCss());
+    expect(fs.readFileSync(WIDTHS_FILE, 'utf8').replace(/\r\n/g, '\n')).toBe(fontWidths());
   });
 
   it('are named in the style sheet by the address a preload uses', () => {

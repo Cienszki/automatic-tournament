@@ -87,8 +87,12 @@ function parity(slugs: string[], root: string, source: () => string[], published
   it.each(slugs)('%s: the place on a team card is the stats feature’s own', async (slug) => {
     const { id, teams } = await newPages(t, slug);
     const input = (await loadTournamentInput(id, t.db))!;
-    const places = standingsPerGroup(input).flatMap((g) => g.standings.rows.map((r) => [r.teamId, g.groupName, r.place]));
-    expect(teams.map((x) => [x.id, x.group?.name, x.group?.place]).sort()).toEqual(places.sort());
+    const tables = standingsPerGroup(input);
+    // A stage's only group (a Swiss field) is not shown on a card.
+    const shown = tables.filter((g) => tables.some((other) => other.stageId === g.stageId && other.groupId !== g.groupId));
+    const places = shown.flatMap((g) => g.standings.rows.map((r) => [r.teamId, g.groupName, r.place]));
+    expect(teams.filter((x) => x.group).map((x) => [x.id, x.group?.name, x.group?.place]).sort()).toEqual(places.sort());
+    expect(places.length).toBe(slug === 'pdl-s2' ? 0 : teams.length);
   });
 }
 

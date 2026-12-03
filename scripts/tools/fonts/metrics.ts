@@ -13,6 +13,8 @@ export interface FontMetrics {
   averageWidth: number;
   /** Whether the font has a glyph for a character. */
   has: (code: number) => boolean;
+  /** A character's advance in font units, or null when the font does not have it. */
+  advance: (code: number) => number | null;
 }
 
 /** woff2's numbering of the known tables, as far as they are needed. */
@@ -125,5 +127,6 @@ export function readMetrics(file: Buffer): FontMetrics {
     ascent: hhea.readInt16BE(4), descent: hhea.readInt16BE(6), lineGap: hhea.readInt16BE(8),
     averageWidth: sum / weights,
     has: (code) => glyph(code) !== 0,
+    advance: (code) => (glyph(code) === 0 ? null : advance(glyph(code))),
   };
 }

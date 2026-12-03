@@ -14,18 +14,35 @@
   transition: transform 0.2s ease-out, background-color 0.3s;
 }
 
-/* Everything inside is sized by the card's own width, so a name never runs out of a narrow card. */
+/* A card is laid out by its own width: the full padding and logo from 332 px up, less below. A name
+   has its full size wherever its longest word fits beside the logo (--longest: that word's width in
+   ems, from the server), and is as large as fits where it does not. */
 .item { container-type: inline-size; }
 
-.content { padding: clamp(0px, calc(100cqi - 300px), 24px); }
+.content {
+  --inset: clamp(0px, calc((100cqi - 300px) * 0.75), 24px);
+  --logo: clamp(72px, 28.92cqi, 96px);
+  padding: var(--inset);
+}
 
 .logo {
-  width: clamp(72px, 28cqi, 96px);
-  height: clamp(72px, 28cqi, 96px);
+  width: var(--logo);
+  height: var(--logo);
   transition: transform 0.3s, border-color 0.3s;
 }
 
-.name { font-size: clamp(0.9rem, 5.6cqi, 1.5rem); }
+.name {
+  /* The card's width less its own padding (2 x 24 px), the inset, the logo and the gap (20 px). */
+  font-size: clamp(0.75rem, calc((100cqi - 68px - 2 * var(--inset) - var(--logo)) / var(--longest)), 1.5rem);
+}
+
+/* As large as before wherever the longest word fits. */
+.title { font-size: clamp(1.5rem, calc(100cqi / var(--longest)), 3.75rem); }
+@media (min-width: 768px) { .title { font-size: clamp(1.5rem, calc(100cqi / var(--longest)), 4.5rem); } }
+@media (min-width: 1536px) { .title { font-size: clamp(1.5rem, calc(100cqi / var(--longest)), 8rem); } }
+
+/* The letter of a logo that did not load stood behind the box's darkening. */
+.logo [data-failed] { opacity: 0.6; }
 
 /* A roster's line. Its styles are here and not utility classes, because a page repeats it a hundred
    times, in the HTML and again in the data of a client-side move. */
