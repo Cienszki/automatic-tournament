@@ -1,0 +1,397 @@
+{
+ "path": "/pdl-s2/teams",
+ "label": "before",
+ "at": "2026-12-03T01:08:17.141Z",
+ "results": [
+  {
+   "fcpMs": 1184,
+   "lcpMs": 1184,
+   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "cls": 0.0024,
+   "shifts": [
+    {
+     "t": 1854,
+     "value": 0.002,
+     "sources": [
+      "#text 40,140 314x60 -> 40,153 310x60"
+     ]
+    },
+    {
+     "t": 4464,
+     "value": 0.0004,
+     "sources": [
+      "button.inline-flex.items-center.justify-center 318,0 56x56 -> 350,0 24x56"
+     ]
+    }
+   ],
+   "fontsDoneMs": 3119,
+   "fontFaces": [
+    {
+     "t": 3119,
+     "faces": [
+      "logik Fallback normal",
+      "Oxanium 500",
+      "Oxanium ExtraBold 100 900",
+      "Oxanium 400",
+      "logik 400"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Medium.ttf?v=2",
+     "kB": 16.9,
+     "startMs": 963,
+     "endMs": 1701,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-ExtraBold.ttf?v=2",
+     "kB": 16.7,
+     "startMs": 963,
+     "endMs": 1838,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Regular.ttf?v=2",
+     "kB": 16.6,
+     "startMs": 963,
+     "endMs": 2007,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/_next/static/media/b88e553800b6da7f-s.ttf",
+     "kB": 38.5,
+     "startMs": 1056,
+     "endMs": 3112,
+     "priority": "VeryHigh"
+    }
+   ],
+   "images": [
+    {
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png?alt=media&token=2ce38892-a20e-45c4-83f3-b842c4168593",
+     "kB": 0,
+     "startMs": 1081,
+     "endMs": 4439,
+     "priority": "Low"
+    },
+    {
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fsparta-orzechowo-logo-7987c42f-eca4-4081-85a6-4463bec206fc.png?alt=media&token=8527be60-e03c-43f2-8f8c-e33966bfcae6",
+     "kB": 0,
+     "startMs": 1084,
+     "endMs": 3030,
+     "priority": "Low"
+    }
+   ],
+   "backgroundUrl": null,
+   "backgroundMs": null,
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1058,
+     "changedPct": 98.3
+    },
+    {
+     "t": 1857,
+     "changedPct": 5.4
+    },
+    {
+     "t": 2031,
+     "changedPct": 2
+    },
+    {
+     "t": 3482,
+     "changedPct": 0.6
+    },
+    {
+     "t": 3683,
+     "changedPct": 0.6
+    },
+    {
+     "t": 4468,
+     "changedPct": 0.7
+    },
+    {
+     "t": 4496,
+     "changedPct": 0.3
+    },
+    {
+     "t": 5496,
+     "changedPct": 0.3
+    },
+    {
+     "t": 5968,
+     "changedPct": 0.3
+    },
+    {
+     "t": 6558,
+     "changedPct": 0.3
+    }
+   ],
+   "requests": 42,
+   "transferKB": 439,
+   "minRequestMs": 177
+  },
+  {
+   "fcpMs": 1104,
+   "lcpMs": 1104,
+   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "cls": 0.0024,
+   "shifts": [
+    {
+     "t": 2537,
+     "value": 0.002,
+     "sources": [
+      "#text 40,140 314x60 -> 40,153 310x60"
+     ]
+    },
+    {
+     "t": 5292,
+     "value": 0.0004,
+     "sources": [
+      "button.inline-flex.items-center.justify-center 318,0 56x56 -> 350,0 24x56"
+     ]
+    }
+   ],
+   "fontsDoneMs": 4256,
+   "fontFaces": [
+    {
+     "t": 4256,
+     "faces": [
+      "logik Fallback normal",
+      "Oxanium 500",
+      "Oxanium ExtraBold 100 900",
+      "Oxanium 400",
+      "logik 400"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Medium.ttf?v=2",
+     "kB": 16.9,
+     "startMs": 1002,
+     "endMs": 2223,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-ExtraBold.ttf?v=2",
+     "kB": 16.7,
+     "startMs": 1003,
+     "endMs": 2516,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Regular.ttf?v=2",
+     "kB": 16.6,
+     "startMs": 1003,
+     "endMs": 2658,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/_next/static/media/b88e553800b6da7f-s.ttf",
+     "kB": 38.5,
+     "startMs": 1105,
+     "endMs": 4248,
+     "priority": "VeryHigh"
+    }
+   ],
+   "images": [
+    {
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png?alt=media&token=2ce38892-a20e-45c4-83f3-b842c4168593",
+     "kB": 0,
+     "startMs": 1128,
+     "endMs": 4493,
+     "priority": "Low"
+    },
+    {
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fsparta-orzechowo-logo-7987c42f-eca4-4081-85a6-4463bec206fc.png?alt=media&token=8527be60-e03c-43f2-8f8c-e33966bfcae6",
+     "kB": 0,
+     "startMs": 1130,
+     "endMs": 2666,
+     "priority": "Low"
+    }
+   ],
+   "backgroundUrl": null,
+   "backgroundMs": null,
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1094,
+     "changedPct": 98.3
+    },
+    {
+     "t": 2156,
+     "changedPct": 0.6
+    },
+    {
+     "t": 2545,
+     "changedPct": 5.4
+    },
+    {
+     "t": 2684,
+     "changedPct": 2
+    },
+    {
+     "t": 3163,
+     "changedPct": 0.3
+    },
+    {
+     "t": 3427,
+     "changedPct": 0.6
+    },
+    {
+     "t": 4427,
+     "changedPct": 0.4
+    },
+    {
+     "t": 5170,
+     "changedPct": 0.4
+    },
+    {
+     "t": 6441,
+     "changedPct": 0.3
+    }
+   ],
+   "requests": 42,
+   "transferKB": 439,
+   "minRequestMs": 171
+  },
+  {
+   "fcpMs": 1072,
+   "lcpMs": 1072,
+   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "cls": 0.0033,
+   "shifts": [
+    {
+     "t": 1704,
+     "value": 0.001,
+     "sources": [
+      "a.flex.items-center.self-stretch 62,0 220x56 -> 82,0 220x56"
+     ]
+    },
+    {
+     "t": 2025,
+     "value": 0.002,
+     "sources": [
+      "#text 40,140 314x60 -> 40,153 310x60"
+     ]
+    },
+    {
+     "t": 4931,
+     "value": 0.0004,
+     "sources": [
+      "button.inline-flex.items-center.justify-center 318,0 56x56 -> 350,0 24x56"
+     ]
+    }
+   ],
+   "fontsDoneMs": 3940,
+   "fontFaces": [
+    {
+     "t": 3940,
+     "faces": [
+      "logik Fallback normal",
+      "Oxanium 500",
+      "Oxanium ExtraBold 100 900",
+      "Oxanium 400",
+      "logik 400"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Medium.ttf?v=2",
+     "kB": 16.9,
+     "startMs": 976,
+     "endMs": 1808,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-ExtraBold.ttf?v=2",
+     "kB": 16.7,
+     "startMs": 976,
+     "endMs": 2009,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Regular.ttf?v=2",
+     "kB": 16.6,
+     "startMs": 977,
+     "endMs": 2294,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/_next/static/media/b88e553800b6da7f-s.ttf",
+     "kB": 38.5,
+     "startMs": 1077,
+     "endMs": 3933,
+     "priority": "VeryHigh"
+    }
+   ],
+   "images": [
+    {
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png?alt=media&token=2ce38892-a20e-45c4-83f3-b842c4168593",
+     "kB": 0,
+     "startMs": 1098,
+     "endMs": 3794,
+     "priority": "Low"
+    },
+    {
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fsparta-orzechowo-logo-7987c42f-eca4-4081-85a6-4463bec206fc.png?alt=media&token=8527be60-e03c-43f2-8f8c-e33966bfcae6",
+     "kB": 0,
+     "startMs": 1100,
+     "endMs": 3221,
+     "priority": "Low"
+    }
+   ],
+   "backgroundUrl": null,
+   "backgroundMs": null,
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1070,
+     "changedPct": 98.3
+    },
+    {
+     "t": 2029,
+     "changedPct": 5.4
+    },
+    {
+     "t": 2140,
+     "changedPct": 0.6
+    },
+    {
+     "t": 2314,
+     "changedPct": 2
+    },
+    {
+     "t": 2973,
+     "changedPct": 0.7
+    },
+    {
+     "t": 3140,
+     "changedPct": 0.4
+    },
+    {
+     "t": 3800,
+     "changedPct": 0.5
+    },
+    {
+     "t": 4140,
+     "changedPct": 0.3
+    },
+    {
+     "t": 4827,
+     "changedPct": 0.3
+    },
+    {
+     "t": 6237,
+     "changedPct": 0.3
+    }
+   ],
+   "requests": 42,
+   "transferKB": 439,
+   "minRequestMs": 174
+  }
+ ]
+}
