@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Card, LeagueRound } from './schedule';
-import { calendarStart, firstFrom, firstUnfinished, openMatchday, startOfDay, winnerSide } from './select';
+import { calendarStart, firstFrom, firstUnfinished, openMatchday, opensWithBoldText, startOfDay, winnerSide } from './select';
 
 const card = (at: string | null, status: Card['status'] = 'completed', scoreA = 2, scoreB = 0): Card => ({
   id: `${at}-${status}`, a: 'a', b: 'b', status, scoreA, scoreB, bestOf: 2, at: at ? Date.parse(at) : null, date: null, time: null,
@@ -59,5 +59,19 @@ describe('calendarStart', () => {
     expect(calendarStart(9, 3, 10)).toBe(7);
     expect(calendarStart(1, 3, 2)).toBe(0);
     expect(calendarStart(4, 1, 10)).toBe(4);
+  });
+});
+
+describe('opensWithBoldText', () => {
+  const done = card('2026-11-01T18:00:00Z', 'completed');
+  const toCome = card('2026-12-01T18:00:00Z', 'scheduled');
+
+  it('looks at the matches the schedule opens on', () => {
+    expect(opensWithBoldText({ format: 'swiss', rounds: [{ number: 1, cards: [done], byeTeams: [] }, { number: 2, cards: [done, toCome], byeTeams: [] }] })).toBe(true);
+    expect(opensWithBoldText({ format: 'swiss', rounds: [{ number: 1, cards: [{ ...done, playoff: 'GF' }], byeTeams: [] }, { number: 2, cards: [done], byeTeams: [] }] })).toBe(false);
+    expect(opensWithBoldText({ format: 'mmr-limited', columns: [{ label: 'a', cards: [done] }, { label: 'b', cards: [{ ...done, playoff: 'GF' }] }] })).toBe(true);
+    const columns = [{ id: 'g', name: 'G', tier: 1, color: null, cards: [toCome] }];
+    expect(opensWithBoldText({ format: 'league', rounds: [{ number: 1, matchdays: [{ number: 1, columns }] }] })).toBe(true);
+    expect(opensWithBoldText({ format: 'league', rounds: [] })).toBe(false);
   });
 });

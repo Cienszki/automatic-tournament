@@ -27,6 +27,8 @@ const TITLE_WEIGHTS = [900];
 const MIME: Readonly<Record<string, string>> = { woff2: 'font/woff2', woff: 'font/woff', otf: 'font/otf', ttf: 'font/ttf' };
 const extension = (href: string): string => new URL(href, 'https://localhost').pathname.split('.').pop()?.toLowerCase() ?? '';
 
+const named = (font: string | undefined): string | null => (font?.trim() ? font : null);
+
 /** The files one role's text loads; nothing for a Google font (its style sheet names the files). */
 function filesOf(theme: Theme, font: string, weights: readonly number[], assetOrigin: string): string[] {
   const custom = theme.fonts.custom.find((f) => f.id === font.trim());
@@ -42,7 +44,15 @@ function filesOf(theme: Theme, font: string, weights: readonly number[], assetOr
   });
 }
 
-const named = (font: string | undefined): string | null => (font?.trim() ? font : null);
+const preloads = (hrefs: readonly string[]): FontPreload[] => [...new Set(hrefs)].map((href) => {
+  const type = MIME[extension(href)];
+  return type ? { href, type } : { href };
+});
+
+/** The files a page's own first screen needs besides: its text at weights other pages do not start with. */
+export function textFonts(theme: Theme, weights: readonly number[], assetOrigin = ''): FontPreload[] {
+  return preloads(filesOf(theme, named(theme.fonts.text) ?? named(theme.fonts.body) ?? DEFAULT_FONT, weights, assetOrigin));
+}
 
 /**
  * `assetOrigin`: the origin /_next is served from, when it is not the page's own; the style sheet
@@ -57,13 +67,9 @@ export function firstScreen(theme: Theme, assetOrigin = ''): FirstScreen {
     // The navbar has its own font only when the theme gives text none (theme-style's text rule wins).
     ...(body ? [] : filesOf(theme, named(theme.fonts.navbar) ?? 'logik', [500], assetOrigin)),
   ];
-  const fonts = [...new Set(hrefs)].map((href) => {
-    const type = MIME[extension(href)];
-    return type ? { href, type } : { href };
-  });
   const google = googleFontUrls(theme).length > 0;
   return {
-    fonts,
+    fonts: preloads(hrefs),
     preconnect: google ? [{ href: 'https://fonts.googleapis.com', cors: false }, { href: 'https://fonts.gstatic.com', cors: true }] : [],
   };
 }

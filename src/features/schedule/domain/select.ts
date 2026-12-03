@@ -3,7 +3,7 @@
 // until its data changes), so it opens on the first one with something left to play; the browser then
 // looks at the clock. Both end on the last one when everything is over. Pure.
 
-import type { Card, LeagueRound, Matchday } from './schedule';
+import type { Card, LeagueRound, Matchday, ScheduleLayout } from './schedule';
 
 /** The winner of a finished match; null for a draw or a match not finished. */
 export function winnerSide(card: Pick<Card, 'status' | 'scoreA' | 'scoreB'>): 'a' | 'b' | null {
@@ -30,6 +30,22 @@ export function openMatchday(rounds: readonly LeagueRound[], pick: (sets: Card[]
   const round = pick(rounds.map(cardsOfRound));
   return { round, day: rounds[round] ? pick(rounds[round].matchdays.map(cardsOfMatchday)) : 0 };
 }
+
+/** The matches in front when the schedule opens (in the calendar, its middle column). */
+function openingCards(layout: ScheduleLayout): Card[] {
+  switch (layout.format) {
+    case 'league': {
+      const { round, day } = openMatchday(layout.rounds, firstUnfinished);
+      return layout.rounds[round]?.matchdays[day] ? cardsOfMatchday(layout.rounds[round].matchdays[day]) : [];
+    }
+    case 'swiss': return layout.rounds[firstUnfinished(layout.rounds.map((r) => r.cards))]?.cards ?? [];
+    case 'mmr-limited': return layout.columns[firstUnfinished(layout.columns.map((c) => c.cards))]?.cards ?? [];
+  }
+}
+
+/** Whether the first screen has bold text: the series length of a match to come, a live or playoff badge. */
+export const opensWithBoldText = (layout: ScheduleLayout): boolean =>
+  openingCards(layout).some((c) => c.status !== 'completed' || c.playoff !== undefined);
 
 /** Midnight before this moment, in the visitor's own zone. */
 export function startOfDay(now: number): number {

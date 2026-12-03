@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Theme } from '@/platform/db/schema/json';
-import { firstScreen } from './first-screen';
+import { firstScreen, textFonts } from './first-screen';
 import { themeStyle } from './theme-style';
 
 const theme = (fonts: Partial<Theme['fonts']> = {}): Theme => ({
@@ -58,6 +58,11 @@ describe('firstScreen', () => {
       preconnect: [{ href: 'https://fonts.googleapis.com', cors: false }, { href: 'https://fonts.gstatic.com', cors: true }],
     });
     expect(firstScreen(theme({ text: 'geist', custom })).preconnect).toEqual([]);
+  });
+
+  it('names the text’s file of another weight for a page that starts with it', () => {
+    expect(textFonts(theme({ text: 'local-oxanium', header: 'local-oxanium-extrabold' }), [700]).map((f) => f.href)).toEqual([expect.stringContaining('oxanium/Oxanium-Bold.woff2')]);
+    expect(textFonts(theme(), [700])).toEqual(firstScreen(theme({ body: 'geist' })).fonts);
   });
 
   it('treats a custom entry that names one of the site’s fonts as that font', () => {

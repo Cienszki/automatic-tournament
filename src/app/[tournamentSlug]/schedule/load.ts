@@ -9,5 +9,5 @@ export async function loadSchedulePage(slug: string) {
   const shell = await loadShell(slug);
   if (!shell) return null;
   const { id, name, locale, timeZone, formatPreset: format } = shell;
-  return { tournament: { id, name, locale, timeZone }, schedule: buildSchedule(await getSchedule(id), { format, locale, timeZone }) };
+  return { tournament: { id, name, locale, timeZone }, theme: shell.theme, schedule: buildSchedule(await getSchedule(id), { format, locale, timeZone }) };
 }
