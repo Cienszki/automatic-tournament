@@ -30,6 +30,9 @@ const CHANGE_TAGS = {
   // A player's nickname or picture: shown in rosters and in the stats. The job that refreshes a
   // player's profile calls this for every tournament the player is in.
   players: ['teams', 'stats'],
+  // A user's public profile (nickname, picture, stream) belongs to no tournament, but a match's dialog
+  // shows its casters by it: the command that saves a profile (WP-38) must call `schedule` for every
+  // tournament the user casts in. Until it does, the match's details are refreshed once a day.
   // A corrected performance: the stats and the fantasy points computed from it.
   stats: ['stats', 'fantasy'],
   content: ['content'],

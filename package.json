@@ -64,7 +64,6 @@
     "firebase": "^11.7.3",
     "firebase-admin": "^13.5.0",
     "framer-motion": "^12.26.1",
-    "geist": "^1.5.1",
     "genkit": "^1.8.0",
     "html-to-image": "^1.11.13",
     "jose": "^4.15.9",

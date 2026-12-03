@@ -44,7 +44,7 @@ describe('themeCssVariables', () => {
 
   it('maps named fonts to their families and passes fonts that are CSS variables', () => {
     const vars = themeCssVariables(theme({}, { header: 'local-oxanium-extrabold', body: 'var(--font-geist-sans)' }));
-    expect(vars['--tournament-header-font']).toBe("'Oxanium ExtraBold', sans-serif");
+    expect(vars['--tournament-header-font']).toBe("'Oxanium ExtraBold', 'Oxanium ExtraBold Fallback', sans-serif");
     expect(vars['--tournament-body-font']).toBe('var(--font-geist-sans)');
   });
 

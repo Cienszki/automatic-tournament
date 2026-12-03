@@ -1,0 +1,253 @@
+{
+ "path": "/wiosenna/teams",
+ "label": "before",
+ "at": "2026-12-03T01:08:39.737Z",
+ "results": [
+  {
+   "fcpMs": 1188,
+   "lcpMs": 1188,
+   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 5762,
+   "fontFaces": [
+    {
+     "t": 5762,
+     "faces": [
+      "logik Fallback normal",
+      "Logik 6 400",
+      "logik 400",
+      "Logik Extended Bold 700"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/logik/logik-6.ttf?v=2",
+     "kB": 38.7,
+     "startMs": 990,
+     "endMs": 3378,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/fonts/logik/Logik-ExtendedBold.ttf?v=2",
+     "kB": 65.3,
+     "startMs": 990,
+     "endMs": 5726,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/_next/static/media/b88e553800b6da7f-s.ttf",
+     "kB": 38.5,
+     "startMs": 1105,
+     "endMs": 4276,
+     "priority": "VeryHigh"
+    }
+   ],
+   "images": [
+    {
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=…",
+     "kB": 0,
+     "startMs": 1139,
+     "endMs": 5696,
+     "priority": "Low"
+    },
+    {
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=…",
+     "kB": 0,
+     "startMs": 1139,
+     "endMs": 6253,
+     "priority": "Low"
+    }
+   ],
+   "backgroundUrl": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/tournament-assets%2Fwiosenna%2Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png?alt=media&token=…",
+   "backgroundMs": null,
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1096,
+     "changedPct": 100
+    },
+    {
+     "t": 3409,
+     "changedPct": 1.6
+    },
+    {
+     "t": 3791,
+     "changedPct": 0.5
+    },
+    {
+     "t": 5763,
+     "changedPct": 3.4
+    }
+   ],
+   "requests": 39,
+   "transferKB": 493,
+   "minRequestMs": 173
+  },
+  {
+   "fcpMs": 1116,
+   "lcpMs": 1116,
+   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 6359,
+   "fontFaces": [
+    {
+     "t": 6359,
+     "faces": [
+      "logik Fallback normal",
+      "Logik 6 400",
+      "logik 400",
+      "Logik Extended Bold 700"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/logik/logik-6.ttf?v=2",
+     "kB": 38.7,
+     "startMs": 997,
+     "endMs": 4257,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/fonts/logik/Logik-ExtendedBold.ttf?v=2",
+     "kB": 65.3,
+     "startMs": 997,
+     "endMs": 6279,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/_next/static/media/b88e553800b6da7f-s.ttf",
+     "kB": 38.5,
+     "startMs": 1116,
+     "endMs": 4689,
+     "priority": "VeryHigh"
+    }
+   ],
+   "images": [
+    {
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=…",
+     "kB": 0,
+     "startMs": 1148,
+     "endMs": 4750,
+     "priority": "Low"
+    },
+    {
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=…",
+     "kB": 0,
+     "startMs": 1148,
+     "endMs": 5952,
+     "priority": "Low"
+    }
+   ],
+   "backgroundUrl": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/tournament-assets%2Fwiosenna%2Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png?alt=media&token=…",
+   "backgroundMs": null,
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1105,
+     "changedPct": 100
+    },
+    {
+     "t": 2820,
+     "changedPct": 0.5
+    },
+    {
+     "t": 4293,
+     "changedPct": 1.6
+    },
+    {
+     "t": 6320,
+     "changedPct": 3.4
+    }
+   ],
+   "requests": 39,
+   "transferKB": 493,
+   "minRequestMs": 175
+  },
+  {
+   "fcpMs": 1080,
+   "lcpMs": 1080,
+   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 5296,
+   "fontFaces": [
+    {
+     "t": 5296,
+     "faces": [
+      "logik Fallback normal",
+      "Logik 6 400",
+      "logik 400",
+      "Logik Extended Bold 700"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/logik/logik-6.ttf?v=2",
+     "kB": 38.7,
+     "startMs": 966,
+     "endMs": 2740,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/fonts/logik/Logik-ExtendedBold.ttf?v=2",
+     "kB": 65.3,
+     "startMs": 966,
+     "endMs": 5172,
+     "priority": "VeryHigh"
+    },
+    {
+     "url": "http://localhost:3210/_next/static/media/b88e553800b6da7f-s.ttf",
+     "kB": 38.5,
+     "startMs": 1079,
+     "endMs": 3519,
+     "priority": "VeryHigh"
+    }
+   ],
+   "images": [
+    {
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=…",
+     "kB": 0,
+     "startMs": 1113,
+     "endMs": 5539,
+     "priority": "Low"
+    },
+    {
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=…",
+     "kB": 0,
+     "startMs": 1114,
+     "endMs": 5892,
+     "priority": "Low"
+    }
+   ],
+   "backgroundUrl": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/tournament-assets%2Fwiosenna%2Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png?alt=media&token=…",
+   "backgroundMs": null,
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1070,
+     "changedPct": 100
+    },
+    {
+     "t": 2834,
+     "changedPct": 1.6
+    },
+    {
+     "t": 3904,
+     "changedPct": 0.5
+    },
+    {
+     "t": 5272,
+     "changedPct": 3.4
+    }
+   ],
+   "requests": 39,
+   "transferKB": 493,
+   "minRequestMs": 174
+  }
+ ]
+}

@@ -9,8 +9,12 @@
 import type { Metadata, ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { preconnect, preload } from 'react-dom';
 import { TournamentProvider } from '@/context/TournamentContext';
-import { TournamentChrome, openGraphLocale, themeStyle, toTournamentConfig } from '@/features/tournaments';
+import {
+  TournamentChrome, chromeImages, firstScreen, openGraphLocale, themeStyle, toTournamentConfig,
+} from '@/features/tournaments';
+import { assetOrigin } from '@/platform/origins';
 import { loadShell } from './load-shell';
 
 // A page that waits on the database fails in seconds instead of holding a function for minutes
@@ -42,16 +46,27 @@ export default async function TournamentLayout({ children, params }: Props) {
   if (!shell) notFound();
   setRequestLocale(shell.locale);
   const style = themeStyle(shell.theme);
+  // Asked for with the HTML, not after the style sheet and the layout: the first paint has them.
+  const needs = firstScreen(shell.theme, assetOrigin());
+  for (const { href, cors } of needs.preconnect) preconnect(href, cors ? { crossOrigin: 'anonymous' } : undefined);
+  const images = chromeImages(shell.theme);
+  if (images.background?.preload) preload(images.background.preload, { as: 'image', fetchPriority: 'high' });
+  for (const { href, type } of needs.fonts) preload(href, { as: 'font', type, crossOrigin: 'anonymous' });
   return (
     <>
       {/* The theme as CSS, in the HTML: the first paint has the tournament's colours and fonts. */}
       <style dangerouslySetInnerHTML={{ __html: style.css }} />
       {style.googleFontUrls.map((href) => <link key={href} rel="stylesheet" href={href} />)}
+      {/* Beside the menu, so on a wide screen the menu's place depends on it. On a phone it can wait
+          for the fonts. */}
+      {images.inlineLogo && (
+        <link rel="preload" as="image" href={images.inlineLogo.src} imageSrcSet={images.inlineLogo.srcSet} media="(min-width: 1024px)" fetchPriority="high" />
+      )}
       {/* The tournament's language for everything inside (<html lang> stays the platform's until WP-29),
           and its slug for the old per-tournament style sheets (src/styles), which match it with :has(). */}
       <div lang={shell.locale} data-tournament={shell.slug} className={`contents theme-${shell.slug}`}>
         <TournamentProvider tournament={toTournamentConfig(shell)}>
-          <TournamentChrome>{children}</TournamentChrome>
+          <TournamentChrome images={images}>{children}</TournamentChrome>
         </TournamentProvider>
       </div>
     </>

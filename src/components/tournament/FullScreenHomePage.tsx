@@ -21,9 +21,6 @@ import { organizationConfig } from '@/config/organization';
 // Components
 import { DivisionTable } from '@/components/pdl/DivisionTable';
 import { InlineDivisionView } from '@/components/divisions/InlineDivisionView';
-import { MatchdayCarousel } from '@/components/schedule/MatchdayCarousel';
-import { ChronologicalCarousel } from '@/components/schedule/ChronologicalCarousel';
-import { SwissRoundCarousel } from '@/components/schedule/SwissRoundCarousel';
 import { MirroredPlayoffBracket } from '@/components/playoffs/MirroredPlayoffBracket';
 import { SeasonPointsTable } from '@/components/playoffs/SeasonPointsTable';
 import { HeroVideo, type HeroVideoEdge } from '@/components/tournament/HeroVideo';

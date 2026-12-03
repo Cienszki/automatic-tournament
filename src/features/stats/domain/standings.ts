@@ -5,7 +5,7 @@ import {
   computeStandings, defaultRankingRules, parseRankingRules, type RankingRules, type Standings, type StandingsMatch,
   type StandingsTeam,
 } from '@/features/formats';
-import type { InputStage, TournamentInput } from './input';
+import type { InputGroup, InputGroupTeam, InputMatch, InputMember, InputStage, InputTeam } from './input';
 
 export interface GroupStandings {
   stageId: string;
@@ -15,13 +15,23 @@ export interface GroupStandings {
   standings: Standings;
 }
 
-function rulesOf(stage: InputStage): RankingRules {
+/** The rows a table is computed from: a subset of TournamentInput, so a page that shows only places reads no games. */
+export interface StandingsRows {
+  stages: readonly Pick<InputStage, 'id' | 'position' | 'kind' | 'ranking'>[];
+  groups: readonly Pick<InputGroup, 'id' | 'stageId' | 'name' | 'position'>[];
+  groupTeams: readonly InputGroupTeam[];
+  teams: readonly Pick<InputTeam, 'id' | 'name'>[];
+  members: readonly Pick<InputMember, 'teamId' | 'kind' | 'leftAt' | 'mmr'>[];
+  matches: readonly Pick<InputMatch, 'id' | 'groupId' | 'round' | 'kind' | 'replacesMatchId' | 'teamAId' | 'teamBId' | 'status' | 'scoreA' | 'scoreB'>[];
+}
+
+function rulesOf(stage: StandingsRows['stages'][number]): RankingRules {
   if (stage.kind === 'bracket') throw new Error('rulesOf: a bracket stage has no ranking');
   return stage.ranking ? parseRankingRules(stage.ranking) : defaultRankingRules(stage.kind);
 }
 
 /** Total MMR of each team's current players, for `lower_mmr`. Unknown MMR is left out, not 0. */
-function rosterMmr(input: TournamentInput): Map<string, number> {
+function rosterMmr(input: StandingsRows): Map<string, number> {
   const mmr = new Map<string, number>();
   for (const m of input.members) {
     if (m.leftAt || m.kind === 'coach' || !m.mmr || m.mmr <= 0) continue;
@@ -30,7 +40,7 @@ function rosterMmr(input: TournamentInput): Map<string, number> {
   return mmr;
 }
 
-export function standingsPerGroup(input: TournamentInput): GroupStandings[] {
+export function standingsPerGroup(input: StandingsRows): GroupStandings[] {
   const teamById = new Map(input.teams.map((t) => [t.id, t]));
   const mmr = rosterMmr(input);
   const replaced = new Set(input.matches.map((m) => m.replacesMatchId).filter(Boolean));

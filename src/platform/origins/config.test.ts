@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { hasRemoteMatch } from 'next/dist/shared/lib/match-remote-pattern';
 import {
-  resolveAllowedOrigins, resolveAssetOrigin, resolveServerActionHosts, resolveSiteUrl, resolveStorageHosts, toOrigin,
+  isUploadAddress, resolveAllowedOrigins, resolveAssetOrigin, resolveServerActionHosts, resolveSiteUrl, resolveStorageHosts, resolveUploadBuckets,
+  resolveUploadPatterns, toOrigin,
 } from './config.mjs';
 
 describe('toOrigin', () => {
@@ -44,6 +46,29 @@ describe('resolveAssetOrigin', () => {
   it('is undefined unless set, so assets stay relative', () => {
     expect(resolveAssetOrigin({})).toBeUndefined();
     expect(resolveAssetOrigin({ NEXT_PUBLIC_ASSET_ORIGIN: 'https://app.example.net/' })).toBe('https://app.example.net');
+  });
+});
+
+describe('the buckets whose images may be resized', () => {
+  const env = { NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: 'Staging-1.appspot.com', NEXT_PUBLIC_UPLOAD_BUCKETS: ' old-site.firebasestorage.app, not a bucket,,x.example' };
+  const on = (bucket: string, host = 'firebasestorage.googleapis.com') => `https://${host}/v0/b/${bucket}/o/team-logos%2Fa.png?alt=media&token=t`;
+
+  it('are ours and the ones named, each under both its names; anything else is no bucket', () => {
+    expect(resolveUploadBuckets(env)).toEqual(['staging-1.firebasestorage.app', 'staging-1.appspot.com', 'old-site.firebasestorage.app', 'old-site.appspot.com']);
+    expect(resolveUploadBuckets({})).toEqual([]);
+    expect(resolveUploadPatterns({})).toEqual([]);
+  });
+
+  it('decide the same for next.config.mjs and for the code that offers the copies', () => {
+    const allowed = [on('staging-1.appspot.com'), on('old-site.firebasestorage.app'), on('old-site.firebasestorage.app', 'old-site.firebasestorage.app')];
+    const refused = [
+      on('someone-else.appspot.com'), on('staging-1.appspot.com', 'firebasestorage.googleapis.com:8443'), on('staging-1.appspot.com').replace('https', 'http'),
+      on('staging-1.appspot.com.evil.com'), 'https://firebasestorage.googleapis.com/a.png',
+      on('staging-1.appspot.com', 'firebasestorage.googleapis.com.evil.com'), 'https://firebasestorage.googleapis.com/v0/b/staging-1.appspot.com/o/../../other.appspot.com/o/a.png',
+      'https://someone-else.firebasestorage.app/o/a.png',
+    ];
+    for (const address of allowed) expect([isUploadAddress(address, env), hasRemoteMatch([], resolveUploadPatterns(env), new URL(address))], address).toEqual([true, true]);
+    for (const address of refused) expect([isUploadAddress(address, env), hasRemoteMatch([], resolveUploadPatterns(env), new URL(address))], address).toEqual([false, false]);
   });
 });
 

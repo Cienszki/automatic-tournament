@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { teamMembers } from '@/platform/db';
 import { aMember, aTeam, buildSeed, insertWorld } from '../../../scripts/seed';
-import { listTeams } from './queries';
+import { listTeams, TEAM_LIST_READS, teamExists } from './queries';
 
 describe('listTeams', () => {
   let t: TestDb;
@@ -35,17 +35,38 @@ describe('listTeams', () => {
     const list = await listTeams(t.db, 'seed-liga');
     for (const team of list.filter((x) => x.id !== 'no-group')) {
       expect(team.group).toBeTruthy();
-      expect(team.members.filter((m) => m.kind === 'player').length).toBeGreaterThanOrEqual(5);
+      expect(team.players.map((p) => p.position)).toEqual(['carry', 'mid', 'offlane', 'soft_support', 'hard_support']);
     }
-    const nicknames = list.flatMap((team) => team.members.map((m) => m.nickname));
+    const nicknames = list.flatMap((team) => team.players.map((p) => p.nickname));
     expect(nicknames).not.toContain('Gone');
-    const withCoach = list.find((team) => team.members.some((m) => m.nickname === 'Trener'))!;
-    expect(withCoach.members.at(-1)).toEqual({ nickname: 'Trener', kind: 'coach', position: null });
+    expect(nicknames).not.toContain('Trener');
+    expect(list.find((x) => x.id === 'no-group')).toMatchObject({ group: null, players: [], form: [] });
   });
 
-  it('puts a team in no group after the grouped ones', async () => {
+  // That the places are the standings' own is checked on the imported tournaments
+  // (src/app/[tournamentSlug]/parity.db.test.ts).
+  it('gives each team its place in its group and its latest results', async () => {
     const list = await listTeams(t.db, 'seed-liga');
-    expect(list.at(-1)).toMatchObject({ id: 'no-group', group: null, members: [] });
+    const byGroup = new Map<string, number[]>();
+    for (const x of list) if (x.group) byGroup.set(x.group.name, [...(byGroup.get(x.group.name) ?? []), x.group.place!]);
+    expect(byGroup.size).toBeGreaterThan(1);
+    for (const places of byGroup.values()) {
+      expect(Math.min(...places)).toBe(1);
+      expect(Math.max(...places)).toBeLessThanOrEqual(places.length);
+    }
+    expect(list.filter((x) => x.group).every((x) => x.form.length > 1 && x.form.length <= 5)).toBe(true);
+  });
+
+  it('shows no place before the first result', async () => {
+    const world = buildSeed({ now: new Date('2026-11-20T12:00:00.000Z'), phases: { 'seed-liga': 'registration' }, only: ['seed-liga'] });
+    const fresh = await createTestDb();
+    try {
+      await insertWorld(fresh.db, world);
+      const list = await listTeams(fresh.db, 'seed-liga');
+      expect(list.every((x) => !x.group || x.group.place === null)).toBe(true);
+    } finally {
+      await fresh.close();
+    }
   });
 
   it('returns plain JSON, as the data cache stores it', async () => {
@@ -53,7 +74,7 @@ describe('listTeams', () => {
     expect(JSON.parse(JSON.stringify(list))).toEqual(list);
   });
 
-  it('runs three statements whatever the number of teams', async () => {
+  it('runs the same number of statements whatever the number of teams', async () => {
     const spy = vi.spyOn(t.client, 'query');
     await listTeams(t.db, 'seed-liga');
     const big = spy.mock.calls.length;
@@ -61,8 +82,18 @@ describe('listTeams', () => {
     await listTeams(t.db, 'seed-swiss');
     const small = spy.mock.calls.length;
     spy.mockRestore();
-    expect(big).toBe(3);
-    expect(small).toBe(3);
+    expect(big).toBe(TEAM_LIST_READS);
+    expect(small).toBe(TEAM_LIST_READS);
+  });
+
+  it('finds a team only in its own tournament, in one statement', async () => {
+    const [own] = await listTeams(t.db, 'seed-swiss');
+    const spy = vi.spyOn(t.client, 'query');
+    expect(await teamExists(t.db, 'seed-swiss', own.id)).toBe(true);
+    expect(spy.mock.calls.length).toBe(1);
+    spy.mockRestore();
+    expect(await teamExists(t.db, 'seed-liga', own.id)).toBe(false);
+    expect(await teamExists(t.db, 'seed-swiss', 'nope')).toBe(false);
   });
 
   it('returns an empty list for a tournament that does not exist', async () => {

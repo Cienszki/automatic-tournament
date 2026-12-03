@@ -70,6 +70,8 @@ You created the project. It needs four things switched on. Open the [Firebase co
 | `messagingSenderId` | `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` |
 | `appId` | `NEXT_PUBLIC_FIREBASE_APP_ID` |
 
+One more line: `NEXT_PUBLIC_UPLOAD_BUCKETS=tournament-tracker-f35tb.firebasestorage.app`, also in the Vercel project's preview variables (for the build and at run time). It names the old site's bucket, where the images of imported tournaments are. Without it they load as originals (23.8 MB for Wiosenna's background).
+
 If you prefer the terminal, the same values come from two commands (replace the project id with yours):
 
 ```

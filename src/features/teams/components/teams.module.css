@@ -1,0 +1,107 @@
+/* The team card's interaction: it lifts and tilts towards the pointer, its glow and sheen appear on
+   hover, and the card named in the address (?team=) keeps the glow. No script runs for any of it
+   except the two tilt variables TeamsGrid sets. */
+
+.lift {
+  perspective: 1000px;
+  transition: transform 0.3s ease-out;
+}
+
+.card {
+  --glow: rgba(128, 128, 128, 0.4);
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.2s ease-out, background-color 0.3s;
+}
+
+/* A card is laid out by its own width: the full padding and logo from 332 px up, less below. A name
+   has its full size wherever its longest word fits beside the logo (--longest: that word's width in
+   ems, from the server), and is as large as fits where it does not. */
+.item { container-type: inline-size; }
+
+.content {
+  --inset: clamp(0px, calc((100cqi - 300px) * 0.75), 24px);
+  --logo: clamp(72px, 28.92cqi, 96px);
+  padding: var(--inset);
+}
+
+.logo {
+  width: var(--logo);
+  height: var(--logo);
+  transition: transform 0.3s, border-color 0.3s;
+}
+
+.name {
+  /* From the logo (after the card's padding of 24 px, the inset and a gap of 20 px) to 4 px before the
+     card's edge: a long word may stand in the padding on its right, as it always did. A word too long
+     even at the smallest size breaks. */
+  overflow-wrap: break-word;
+  font-size: clamp(0.8rem, calc((100cqi - 48px - var(--inset) - var(--logo)) / var(--longest)), 1.5rem);
+}
+
+/* As large as before wherever the longest word fits. */
+.title { font-size: clamp(1.5rem, calc(100cqi / var(--longest)), 3.75rem); }
+@media (min-width: 768px) { .title { font-size: clamp(1.5rem, calc(100cqi / var(--longest)), 4.5rem); } }
+@media (min-width: 1536px) { .title { font-size: clamp(1.5rem, calc(100cqi / var(--longest)), 8rem); } }
+
+/* The letter of a logo that did not load stood behind the box's darkening. */
+.logo [data-failed] { opacity: 0.6; }
+
+/* A roster's line. Its styles are here and not utility classes, because a page repeats it a hundred
+   times, in the HTML and again in the data of a client-side move. */
+.player { display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem; }
+.role { width: 0.875rem; height: 0.875rem; flex-shrink: 0; color: var(--tournament-secondary-text); }
+.nickname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: var(--tournament-primary-text);
+}
+
+/* The results stand in the corner; the last lines leave them room. */
+.beside:nth-last-child(-n + 3) { max-width: calc(100% - 5.5rem); }
+
+.noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.glow {
+  opacity: 0;
+  border: 1px solid var(--glow);
+  box-shadow: inset 0 0 60px var(--glow), 0 0 20px -5px var(--glow);
+  transition: opacity 0.5s;
+}
+
+.sheen {
+  opacity: 0;
+  background: linear-gradient(to top right, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transform: translateX(-100%);
+}
+
+.gold { --glow: rgba(255, 215, 0, 0.4); }
+.silver { --glow: rgba(192, 192, 192, 0.4); }
+.bronze { --glow: rgba(205, 127, 50, 0.4); }
+
+.item[data-highlighted] .glow {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .lift:hover { transform: translateY(-8px); }
+  .lift:hover .card { background-color: rgba(0, 0, 0, 0.2); backdrop-filter: blur(12px); }
+  .lift:hover .glow { opacity: 1; }
+  .lift:hover .logo { transform: scale(1.05) rotate(3deg); border-color: rgba(255, 255, 255, 0.4); }
+  .lift:hover .sheen { opacity: 1; transform: translateX(100%); transition: transform 1s ease-out, opacity 0.2s; }
+}
+
+.lift:focus-visible .glow { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lift, .card, .logo, .sheen { transition: none; }
+  .lift:hover, .lift:hover .card, .lift:hover .logo { transform: none; }
+}

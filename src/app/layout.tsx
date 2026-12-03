@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import { GeistSans } from 'geist/font/sans';
 import { NextIntlClientProvider } from 'next-intl';
 import './globals.css';
 import { siteUrl } from '@/platform/origins';
@@ -8,7 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from '@/context/AuthContext';
 import { TimeProvider } from '@/context/TimeContext';
 import { TournamentProvider } from '@/context/TournamentContext';
-import { neonBines, logik, logikExtendedBold, logikWideBlack, logikExtended8, logik3, logik4 } from '@/app/fonts';
+import { neonBines } from '@/app/fonts';
 import { defaultLocale } from '@/i18n/config';
 import { flatThemeCssVariables } from '@/features/tournaments';
 import { LETNIA_THEME } from '@/lib/themes';
@@ -80,7 +79,7 @@ export default async function RootLayout({
         <style dangerouslySetInnerHTML={{ __html: `:root{${defaultThemeVariables}}` }} />
       </head>
       <body
-        className={`${spaceMono.variable} ${neonBines.variable} ${logik.variable} ${logikExtendedBold.variable} ${logikWideBlack.variable} ${logikExtended8.variable} ${logik3.variable} ${logik4.variable} ${GeistSans.variable} antialiased font-sans`}
+        className={`${spaceMono.variable} ${neonBines.variable} antialiased font-sans`}
         suppressHydrationWarning={true}
       >
         <NextIntlClientProvider locale={defaultLocale} messages={{ errorPages: { error: errorPages.error } }}>

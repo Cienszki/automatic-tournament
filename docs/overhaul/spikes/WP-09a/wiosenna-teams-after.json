@@ -1,0 +1,582 @@
+{
+ "path": "/wiosenna/teams",
+ "label": "after",
+ "at": "2026-12-03T10:44:36.921Z",
+ "results": [
+  {
+   "fcpMs": 1424,
+   "lcpMs": 1592,
+   "lcpElement": "h1.relative.z-10.font-logik-wide-black",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 1582,
+   "fontFaces": [
+    {
+     "t": 1582,
+     "faces": [
+      "Logik 6 400",
+      "Logik Extended Bold Fallback 700",
+      "Logik Extended Bold 700"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/logik/logik-6.woff2?v=3",
+     "kB": 26.1,
+     "startMs": 225,
+     "endMs": 948,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/logik/Logik-ExtendedBold.woff2?v=3",
+     "kB": 43.6,
+     "startMs": 227,
+     "endMs": 1365,
+     "priority": "High"
+    }
+   ],
+   "images": [
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+     "kB": 6,
+     "startMs": 227,
+     "endMs": 575,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75",
+     "kB": 325.8,
+     "startMs": 1475,
+     "endMs": 4974,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fada%25C5%259B-ile-za-robot%25C4%2599-logo-480bb2e6-ba0a-455f-99b9-705d616b996e.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 12.3,
+     "startMs": 1475,
+     "endMs": 3666,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fagresywny-pilates-logo-5e7dae7c-5541-44a3-bac7-2327240190da.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 19.3,
+     "startMs": 1475,
+     "endMs": 3834,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-junior-logo-a33b463c-9897-45aa-9094-c91b82c19e1a.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.2,
+     "startMs": 1476,
+     "endMs": 3626,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252F-bubliny-team-logo-248179e9-29f7-4167-9439-9a80966d4cd3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 17.3,
+     "startMs": 1476,
+     "endMs": 3864,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fchrupek-zamknij-si%25C4%2599-logo-73197bb8-37f7-481d-adae-25a0b513bed3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 11.3,
+     "startMs": 1476,
+     "endMs": 3776,
+     "priority": "Low"
+    }
+   ],
+   "backgroundUrls": [
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75"
+   ],
+   "backgroundMs": [
+    575,
+    4974
+   ],
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1375,
+     "changedPct": 100
+    },
+    {
+     "t": 1583,
+     "changedPct": 5.5
+    },
+    {
+     "t": 3694,
+     "changedPct": 2.1
+    },
+    {
+     "t": 3847,
+     "changedPct": 2.2
+    }
+   ],
+   "requests": 45,
+   "transferKB": 854,
+   "minRequestMs": 171
+  },
+  {
+   "fcpMs": 1380,
+   "lcpMs": 1592,
+   "lcpElement": "h1.relative.z-10.font-logik-wide-black",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 1569,
+   "fontFaces": [
+    {
+     "t": 1569,
+     "faces": [
+      "Logik 6 400",
+      "Logik Extended Bold Fallback 700",
+      "Logik Extended Bold 700"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/logik/logik-6.woff2?v=3",
+     "kB": 26.1,
+     "startMs": 230,
+     "endMs": 980,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/logik/Logik-ExtendedBold.woff2?v=3",
+     "kB": 43.6,
+     "startMs": 231,
+     "endMs": 1332,
+     "priority": "High"
+    }
+   ],
+   "images": [
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+     "kB": 6,
+     "startMs": 231,
+     "endMs": 581,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75",
+     "kB": 325.8,
+     "startMs": 1460,
+     "endMs": 4986,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fada%25C5%259B-ile-za-robot%25C4%2599-logo-480bb2e6-ba0a-455f-99b9-705d616b996e.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 12.3,
+     "startMs": 1461,
+     "endMs": 3666,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fagresywny-pilates-logo-5e7dae7c-5541-44a3-bac7-2327240190da.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 19.3,
+     "startMs": 1461,
+     "endMs": 3841,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-junior-logo-a33b463c-9897-45aa-9094-c91b82c19e1a.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.2,
+     "startMs": 1461,
+     "endMs": 3609,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252F-bubliny-team-logo-248179e9-29f7-4167-9439-9a80966d4cd3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 17.3,
+     "startMs": 1461,
+     "endMs": 3872,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fchrupek-zamknij-si%25C4%2599-logo-73197bb8-37f7-481d-adae-25a0b513bed3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 11.3,
+     "startMs": 1462,
+     "endMs": 3779,
+     "priority": "Low"
+    }
+   ],
+   "backgroundUrls": [
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75"
+   ],
+   "backgroundMs": [
+    581,
+    4986
+   ],
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1369,
+     "changedPct": 100
+    },
+    {
+     "t": 1570,
+     "changedPct": 4.3
+    },
+    {
+     "t": 3682,
+     "changedPct": 2.1
+    },
+    {
+     "t": 3855,
+     "changedPct": 2.2
+    }
+   ],
+   "requests": 45,
+   "transferKB": 854,
+   "minRequestMs": 169
+  },
+  {
+   "fcpMs": 1316,
+   "lcpMs": 1528,
+   "lcpElement": "h1.relative.z-10.font-logik-wide-black",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 1521,
+   "fontFaces": [
+    {
+     "t": 1521,
+     "faces": [
+      "Logik 6 400",
+      "Logik Extended Bold Fallback 700",
+      "Logik Extended Bold 700"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/logik/logik-6.woff2?v=3",
+     "kB": 26.1,
+     "startMs": 206,
+     "endMs": 966,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/logik/Logik-ExtendedBold.woff2?v=3",
+     "kB": 43.6,
+     "startMs": 207,
+     "endMs": 1261,
+     "priority": "High"
+    }
+   ],
+   "images": [
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+     "kB": 6,
+     "startMs": 208,
+     "endMs": 532,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75",
+     "kB": 325.8,
+     "startMs": 1416,
+     "endMs": 4948,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fada%25C5%259B-ile-za-robot%25C4%2599-logo-480bb2e6-ba0a-455f-99b9-705d616b996e.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 12.3,
+     "startMs": 1416,
+     "endMs": 3632,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fagresywny-pilates-logo-5e7dae7c-5541-44a3-bac7-2327240190da.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 19.3,
+     "startMs": 1417,
+     "endMs": 3800,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-junior-logo-a33b463c-9897-45aa-9094-c91b82c19e1a.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.2,
+     "startMs": 1417,
+     "endMs": 3600,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252F-bubliny-team-logo-248179e9-29f7-4167-9439-9a80966d4cd3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 17.3,
+     "startMs": 1417,
+     "endMs": 3832,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fchrupek-zamknij-si%25C4%2599-logo-73197bb8-37f7-481d-adae-25a0b513bed3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 11.3,
+     "startMs": 1417,
+     "endMs": 3755,
+     "priority": "Low"
+    }
+   ],
+   "backgroundUrls": [
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75"
+   ],
+   "backgroundMs": [
+    532,
+    4948
+   ],
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1302,
+     "changedPct": 100
+    },
+    {
+     "t": 1524,
+     "changedPct": 4.3
+    },
+    {
+     "t": 3656,
+     "changedPct": 2.1
+    },
+    {
+     "t": 3816,
+     "changedPct": 2.2
+    }
+   ],
+   "requests": 45,
+   "transferKB": 854,
+   "minRequestMs": 168
+  },
+  {
+   "fcpMs": 1472,
+   "lcpMs": 1472,
+   "lcpElement": "h1.relative.z-10.font-logik-wide-black",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 1576,
+   "fontFaces": [
+    {
+     "t": 1576,
+     "faces": [
+      "Logik 6 400",
+      "Logik Extended Bold Fallback 700",
+      "Logik Extended Bold 700"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/logik/logik-6.woff2?v=3",
+     "kB": 26.1,
+     "startMs": 216,
+     "endMs": 937,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/logik/Logik-ExtendedBold.woff2?v=3",
+     "kB": 43.6,
+     "startMs": 217,
+     "endMs": 1328,
+     "priority": "High"
+    }
+   ],
+   "images": [
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+     "kB": 6,
+     "startMs": 218,
+     "endMs": 552,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75",
+     "kB": 325.8,
+     "startMs": 1562,
+     "endMs": 5031,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fada%25C5%259B-ile-za-robot%25C4%2599-logo-480bb2e6-ba0a-455f-99b9-705d616b996e.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 12.3,
+     "startMs": 1562,
+     "endMs": 3352,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fagresywny-pilates-logo-5e7dae7c-5541-44a3-bac7-2327240190da.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 19.3,
+     "startMs": 1563,
+     "endMs": 3475,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-junior-logo-a33b463c-9897-45aa-9094-c91b82c19e1a.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.2,
+     "startMs": 1563,
+     "endMs": 3152,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252F-bubliny-team-logo-248179e9-29f7-4167-9439-9a80966d4cd3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 17.3,
+     "startMs": 1563,
+     "endMs": 3459,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fchrupek-zamknij-si%25C4%2599-logo-73197bb8-37f7-481d-adae-25a0b513bed3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 11.3,
+     "startMs": 1564,
+     "endMs": 3384,
+     "priority": "Low"
+    }
+   ],
+   "backgroundUrls": [
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75"
+   ],
+   "backgroundMs": [
+    552,
+    5031
+   ],
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1462,
+     "changedPct": 100
+    },
+    {
+     "t": 1580,
+     "changedPct": 1.2
+    },
+    {
+     "t": 3365,
+     "changedPct": 2.1
+    },
+    {
+     "t": 3483,
+     "changedPct": 2.2
+    }
+   ],
+   "requests": 45,
+   "transferKB": 854,
+   "minRequestMs": 196
+  },
+  {
+   "fcpMs": 1448,
+   "lcpMs": 1448,
+   "lcpElement": "h1.relative.z-10.font-logik-wide-black",
+   "cls": 0,
+   "shifts": [],
+   "fontsDoneMs": 1549,
+   "fontFaces": [
+    {
+     "t": 1549,
+     "faces": [
+      "Logik 6 400",
+      "Logik Extended Bold Fallback 700",
+      "Logik Extended Bold 700"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/logik/logik-6.woff2?v=3",
+     "kB": 26.1,
+     "startMs": 208,
+     "endMs": 903,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/logik/Logik-ExtendedBold.woff2?v=3",
+     "kB": 43.6,
+     "startMs": 209,
+     "endMs": 1306,
+     "priority": "High"
+    }
+   ],
+   "images": [
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+     "kB": 6,
+     "startMs": 209,
+     "endMs": 547,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75",
+     "kB": 325.8,
+     "startMs": 1536,
+     "endMs": 4992,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fada%25C5%259B-ile-za-robot%25C4%2599-logo-480bb2e6-ba0a-455f-99b9-705d616b996e.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 12.3,
+     "startMs": 1537,
+     "endMs": 3205,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fagresywny-pilates-logo-5e7dae7c-5541-44a3-bac7-2327240190da.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 19.3,
+     "startMs": 1537,
+     "endMs": 3421,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-junior-logo-a33b463c-9897-45aa-9094-c91b82c19e1a.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.2,
+     "startMs": 1538,
+     "endMs": 3158,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252F-bubliny-team-logo-248179e9-29f7-4167-9439-9a80966d4cd3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 17.3,
+     "startMs": 1538,
+     "endMs": 3436,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fchrupek-zamknij-si%25C4%2599-logo-73197bb8-37f7-481d-adae-25a0b513bed3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 11.3,
+     "startMs": 1538,
+     "endMs": 3359,
+     "priority": "Low"
+    }
+   ],
+   "backgroundUrls": [
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75"
+   ],
+   "backgroundMs": [
+    547,
+    4992
+   ],
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 1430,
+     "changedPct": 100
+    },
+    {
+     "t": 1555,
+     "changedPct": 1.2
+    },
+    {
+     "t": 3222,
+     "changedPct": 2.1
+    },
+    {
+     "t": 3430,
+     "changedPct": 2.2
+    }
+   ],
+   "requests": 45,
+   "transferKB": 854,
+   "minRequestMs": 179
+  }
+ ]
+}

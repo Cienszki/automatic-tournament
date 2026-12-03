@@ -15,6 +15,10 @@ const ENTRIES = [
   'src/app/[tournamentSlug]/layout.tsx',
   'src/app/[tournamentSlug]/opengraph-image.tsx',
   'src/app/[tournamentSlug]/teams/page.tsx',
+  'src/app/[tournamentSlug]/teams/[teamId]/page.tsx',
+  'src/app/[tournamentSlug]/teams/[teamId]/players/[playerId]/page.tsx',
+  'src/app/[tournamentSlug]/schedule/page.tsx',
+  'src/app/api/v1/matches/detail/route.ts',
 ];
 const DATA_SDK = /^(firebase|@firebase)\/(firestore|storage|functions|database)(\/|$)/;
 
@@ -58,6 +62,8 @@ describe('the shell of every tournament page', () => {
     expect(rel).toEqual(expect.arrayContaining([
       'src/components/layout/TournamentNavbar.tsx', 'src/components/notify/NotificationBell.tsx', 'src/context/AuthContext.tsx',
     ]));
+    // And the parts of a moved page that load on demand: the match dialog.
+    expect(rel).toEqual(expect.arrayContaining(['src/features/schedule/components/MatchDialog.tsx', 'src/features/teams/components/TeamCard.tsx']));
     expect(rel).not.toContain('src/lib/firebase.ts');
     expect(rel).not.toContain('src/lib/api/tournaments.ts');
   });

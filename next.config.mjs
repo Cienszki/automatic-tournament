@@ -1,7 +1,7 @@
 import { withSentryConfig } from '@sentry/nextjs/config';
 import createNextIntlPlugin from 'next-intl/plugin';
 import {
-  resolveAssetOrigin, resolveServerActionHosts, resolveStorageHosts,
+  resolveAssetOrigin, resolveServerActionHosts, resolveUploadPatterns,
 } from './src/platform/origins/config.mjs';
 import {
   legacyFallbackRewrites, platformRewrites, readRoutingConfig, routingHeaders,
@@ -103,6 +103,12 @@ const buildConfig = (phase) => {
         // Enable Next.js image optimization for better performance
         unoptimized: false,
         formats: ['image/avif', 'image/webp'],
+        // 75 is next/image's own; 60 is the preview of a tournament's background.
+        qualities: [60, 75],
+        // A resized image is kept for 31 days. Firebase Storage answers `private, max-age=0`, so with
+        // Next's default (60 seconds) every image would be resized again every minute it is seen,
+        // and the free plan counts each time. A new upload gets a new address.
+        minimumCacheTTL: 31 * 24 * 60 * 60,
         // With NEXT_PUBLIC_ASSET_ORIGIN set, serve the image optimizer from that origin by absolute URL.
         // Why not the obvious alternatives:
         //   - assetPrefix does NOT cover /_next/image (only basePath does), so it
@@ -118,25 +124,26 @@ const buildConfig = (phase) => {
             {
                 protocol: 'https',
                 hostname: 'steamcdn-a.akamaihd.net',
+                port: '',
             },
             {
                 protocol: 'https',
                 hostname: 'cdn.steamusercontent.com',
+                port: '',
             },
-            {
-                protocol: 'https',
-                hostname: 'firebasestorage.googleapis.com',
-            },
-            // The Firebase Storage bucket's own hostname, from NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET.
-            ...resolveStorageHosts(process.env).map((hostname) => ({ protocol: 'https', hostname })),
+            // Organizers' uploads: our own Firebase Storage bucket (NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET)
+            // and those of NEXT_PUBLIC_UPLOAD_BUCKETS, no one else's: the free plan counts every image.
+            ...resolveUploadPatterns(process.env),
             {
                 protocol: 'https',
                 hostname: 'avatars.steamstatic.com',
+                port: '',
             },
             {
                 // Dota 2 hero art (full-body renders are 0.5–1.5 MB; served resized via the optimizer)
                 protocol: 'https',
                 hostname: 'cdn.cloudflare.steamstatic.com',
+                port: '',
                 pathname: '/apps/dota2/**',
             },
         ],
@@ -149,7 +156,15 @@ const buildConfig = (phase) => {
         return { beforeFiles: platformRewrites(ROUTING), afterFiles: [], fallback: legacyFallbackRewrites(ROUTING) };
     },
     async headers() {
-        return routingHeaders(ROUTING);
+        return [...routingHeaders(ROUTING), {
+            // The site's fonts (src/app/fonts.css): their addresses carry a version, so they are kept
+            // for a year; with an asset origin they are loaded from another site, hence the CORS header.
+            source: '/fonts/:path*',
+            headers: [
+                { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+                { key: 'Access-Control-Allow-Origin', value: '*' },
+            ],
+        }];
     },
     // The middleware's copy of the switch, fixed at build time like the rewrites above.
     // LEGACY_ORIGIN_AT_BUILD: where the old admin panel lives, for the notice that replaces it here.
