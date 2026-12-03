@@ -35,6 +35,8 @@ Phases are `registration`, `mid-season`, `playoffs` (group stage with playoffs o
 
 **The real tournaments locally.** The import tool writes the four captured tournaments into the same folder (stop `dev:local` first): `npx tsx scripts/import/index.ts --from ../overhaul/data-exports --db .local/pglite`.
 
+Their images are on the old site's bucket, so a build shows the originals (a background of 23.8 MB among them) unless `NEXT_PUBLIC_UPLOAD_BUCKETS=tournament-tracker-f35tb.firebasestorage.app` is set for the build and for `dev:local`: then the image optimizer makes small copies, as it does in production. Staging sets it among the Vercel project's variables for the same reason.
+
 **New pages against old pages.** `npx vitest run _parity` compares the teams page, the schedule and the match dialog with what the old pages showed, field by field: on the two fixtures always, and on the four full captures when `data-exports/` is at hand (next to this worktree's `overhaul`, or in `IMPORT_DATA_EXPORTS`). `PARITY_REPORT=<file>` also writes every difference with its cause; that file holds real data, so it is never committed.
 
 **The new platform in front of the old site** (ADR-15, `src/platform/routing/rules.mjs`). Three variables, read by `next.config.mjs` when the app is built (`next dev` reads them when it starts), never at run time: a change needs a new build or deployment, and a malformed value fails the build:

@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { chromeImages } from './chrome-images';
+
+// Read when the module loads, as a build inlines it.
+vi.hoisted(() => { process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET = 'b.appspot.com'; });
 
 const STORAGE = 'https://firebasestorage.googleapis.com/v0/b/b.appspot.com/o/';
 const background = (imageUrl: string | undefined, size?: string) => chromeImages({ background: { imageUrl, size }, logos: {} }).background;
@@ -17,7 +20,7 @@ describe('chromeImages', () => {
 
   it('shows an image from elsewhere, an SVG, an animation or a broken address as it is', () => {
     for (const src of [
-      'https://elsewhere.example/a.png', 'http://firebasestorage.googleapis.com/a.png', '/local/a.png', 'not an address',
+      'https://firebasestorage.googleapis.com/v0/b/other.appspot.com/o/a.png', 'https://elsewhere.example/a.png', 'http://firebasestorage.googleapis.com/a.png', '/local/a.png', 'not an address',
       `${STORAGE}bg%2Fa.svg?alt=media`, `${STORAGE}bg%2FA.GIF?alt=media`, `${STORAGE}bg%E0%A4%A.png`, 'https://firebasestorage.googleapis.com.evil.example/a.png',
     ]) expect(background(src), src).toEqual({ src, fit: 'cover' });
   });

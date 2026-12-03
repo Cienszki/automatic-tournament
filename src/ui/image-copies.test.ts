@@ -1,9 +1,24 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { imageCopies, isResizable, teamLogoSource } from './image-copies';
+
+// Read when the module loads, as a build inlines it.
+vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET = 'b.appspot.com';
+  process.env.NEXT_PUBLIC_UPLOAD_BUCKETS = 'old-site.firebasestorage.app';
+});
 
 const STORAGE = 'https://firebasestorage.googleapis.com/v0/b/b.appspot.com/o/';
 
 describe('image copies', () => {
+  it('resizes uploads of our buckets, under either of a bucket’s names', () => {
+    for (const bucket of ['b.appspot.com', 'b.firebasestorage.app', 'old-site.firebasestorage.app', 'old-site.appspot.com']) {
+      expect(isResizable(`https://firebasestorage.googleapis.com/v0/b/${bucket}/o/a.png`), bucket).toBe(true);
+    }
+    for (const bucket of ['someone-else.appspot.com', 'b.appspot.com.evil', 'xb.appspot.com', '']) {
+      expect(isResizable(`https://firebasestorage.googleapis.com/v0/b/${bucket}/o/a.png`), bucket).toBe(false);
+    }
+  });
+
   it('resizes uploads only: not another host, not an SVG or an animation, not a broken address', () => {
     expect(isResizable(`${STORAGE}a%2Fb.png?alt=media&token=t`)).toBe(true);
     for (const src of [

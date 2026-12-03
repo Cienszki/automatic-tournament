@@ -1,7 +1,7 @@
 import { withSentryConfig } from '@sentry/nextjs/config';
 import createNextIntlPlugin from 'next-intl/plugin';
 import {
-  resolveAssetOrigin, resolveServerActionHosts, resolveUploadHosts,
+  resolveAssetOrigin, resolveServerActionHosts, resolveUploadPatterns,
 } from './src/platform/origins/config.mjs';
 import {
   legacyFallbackRewrites, platformRewrites, readRoutingConfig, routingHeaders,
@@ -124,22 +124,26 @@ const buildConfig = (phase) => {
             {
                 protocol: 'https',
                 hostname: 'steamcdn-a.akamaihd.net',
+                port: '',
             },
             {
                 protocol: 'https',
                 hostname: 'cdn.steamusercontent.com',
+                port: '',
             },
-            // Organizers' uploads: Firebase Storage, and the bucket's own hostname, from
-            // NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET.
-            ...resolveUploadHosts(process.env).map((hostname) => ({ protocol: 'https', hostname })),
+            // Organizers' uploads: our own Firebase Storage bucket (NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET)
+            // and those of NEXT_PUBLIC_UPLOAD_BUCKETS, no one else's: the free plan counts every image.
+            ...resolveUploadPatterns(process.env),
             {
                 protocol: 'https',
                 hostname: 'avatars.steamstatic.com',
+                port: '',
             },
             {
                 // Dota 2 hero art (full-body renders are 0.5–1.5 MB; served resized via the optimizer)
                 protocol: 'https',
                 hostname: 'cdn.cloudflare.steamstatic.com',
+                port: '',
                 pathname: '/apps/dota2/**',
             },
         ],

@@ -7,6 +7,8 @@
 //                         the hosting provider's own address. The site's origin is always allowed.
 //   NEXT_PUBLIC_ASSET_ORIGIN  absolute origin for /_next assets and the image optimizer, when a proxy
 //                         in front of us owns /_next. Blank: relative paths.
+//   NEXT_PUBLIC_UPLOAD_BUCKETS  more Firebase Storage buckets (comma-separated) whose images may be
+//                         resized: the old site's, where tournaments imported from it are shown.
 //
 // Every function takes the environment as an argument, so tests pass their own.
 
@@ -79,14 +81,47 @@ export function resolveStorageHosts(env) {
 }
 
 /** Where every Firebase Storage bucket is served from, whatever its own hostname. */
-export const FIREBASE_STORAGE_HOST = 'firebasestorage.googleapis.com';
+const FIREBASE_STORAGE_HOST = 'firebasestorage.googleapis.com';
+/** A default bucket has one of two names, by the project's age; an address may carry either. */
+const BUCKET = /^([a-z0-9-]+)\.(appspot\.com|firebasestorage\.app)$/;
 
 /**
- * Hosts of organizers' uploads that the image optimizer may resize (next.config.mjs allows exactly
- * these, next to the fixed ones).
+ * The buckets whose images the optimizer may resize: ours, and those of NEXT_PUBLIC_UPLOAD_BUCKETS
+ * (comma-separated; a site that shows tournaments imported from another one names that one's bucket).
  * @param {Env} env
  * @returns {string[]}
  */
-export function resolveUploadHosts(env) {
-  return [FIREBASE_STORAGE_HOST, ...resolveStorageHosts(env)];
+export function resolveUploadBuckets(env) {
+  const named = [env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET, ...(env.NEXT_PUBLIC_UPLOAD_BUCKETS || '').split(',')];
+  const buckets = named.flatMap((name) => {
+    const project = BUCKET.exec((name || '').trim().toLowerCase())?.[1];
+    return project ? [`${project}.firebasestorage.app`, `${project}.appspot.com`] : [];
+  });
+  return [...new Set(buckets)];
+}
+
+/**
+ * Those buckets' addresses as next.config.mjs's `remotePatterns`: a bucket on the shared host, and
+ * on its own hostname where it has one; the default port only.
+ * @param {Env} env
+ * @returns {{ protocol: 'https', hostname: string, port: '', pathname: string }[]}
+ */
+export function resolveUploadPatterns(env) {
+  return resolveUploadBuckets(env).flatMap((bucket) => [
+    { protocol: /** @type {const} */ ('https'), hostname: FIREBASE_STORAGE_HOST, port: /** @type {const} */ (''), pathname: `/v0/b/${bucket}/o/**` },
+    ...(bucket.endsWith('.firebasestorage.app')
+      ? [{ protocol: /** @type {const} */ ('https'), hostname: bucket, port: /** @type {const} */ (''), pathname: '/**' }] : []),
+  ]);
+}
+
+/**
+ * Whether an address is one of those; the same answer as the patterns give, for the code that offers
+ * the copies. Throws for text that is no address.
+ * @param {string} address
+ * @param {Env} env
+ */
+export function isUploadAddress(address, env) {
+  const url = new URL(address);
+  return url.protocol === 'https:' && url.port === '' && resolveUploadPatterns(env).some(({ hostname, pathname }) =>
+    url.hostname === hostname && url.pathname.startsWith(pathname.slice(0, -2)));
 }
