@@ -2,7 +2,7 @@
 // pages read them in the browser. The capture is read as it is, without the import tool's adapters, so
 // that a mistake in the import shows up as a difference.
 
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { readManifest } from '../../../../scripts/tools/capture/lib/format';
 import { readCaptureKinds, type Doc } from '../../../../scripts/import/source';
@@ -19,6 +19,8 @@ export interface OldCapture {
   docs: (kind: string) => { id: string; path: string; parent: string; data: Data }[];
   /** The global `players` collection, empty when the capture is not at hand. */
   globalPlayers: { id: string; data: Data }[];
+  /** The team documents of the other tournaments captured with it: a guest may be on one of their rosters. */
+  otherTeams: Data[];
 }
 
 const byPath = (a: Doc, b: Doc) => (a.path < b.path ? -1 : 1);
@@ -32,8 +34,10 @@ export function readOldCapture(root: string, slug: string): OldCapture {
   const globalDir = join(root, '_global');
   const globalPlayers = existsSync(join(globalDir, 'manifest.json'))
     ? (readCaptureKinds(globalDir, readManifest(globalDir)).get('players') ?? []).map((d) => ({ id: d.id, data: d.data as Data })) : [];
+  const otherTeams = readdirSync(root).filter((name) => name !== slug && existsSync(join(root, name, 'teams.jsonl')))
+    .flatMap((name) => (readCaptureKinds(join(root, name), readManifest(join(root, name))).get('teams') ?? []).map((d) => d.data as Data));
   const legacy = manifest.layout === 'legacy-root';
-  return { slug, legacy, type: legacy ? 'mmr-limited' : docs('tournaments')[0].data.type, docs, globalPlayers };
+  return { slug, legacy, type: legacy ? 'mmr-limited' : docs('tournaments')[0].data.type, docs, globalPlayers, otherTeams };
 }
 
 /** What `new Date(value)` meant on the old page, for a visitor in Poland: a time without a zone is local. */

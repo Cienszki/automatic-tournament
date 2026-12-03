@@ -44,6 +44,12 @@ describe('what a schedule shows', () => {
     expect(round.byeTeams).toEqual(['Team a']);
   });
 
+  // The old site has no cancelled match (one is deleted), so its page never had one to show.
+  it('never shows a cancelled match, played or not, in any format', () => {
+    const cancelled = [match({ status: 'void' }), match({ status: 'void', stageKind: 'bracket' }), match({ status: 'void', scoreA: 2, scoreB: 0 })];
+    for (const format of ['league', 'swiss', 'mmr-limited'] as const) expect(build(format, { matches: cancelled, groups })).toMatchObject({ matches: 0, teams: {} });
+  });
+
   it('shows a proposed date, as the old page does', () => {
     expect(build('mmr-limited', { matches: [match({ scheduleState: 'proposed' })] }).matches).toBe(1);
   });

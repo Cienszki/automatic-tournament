@@ -2,6 +2,7 @@
 // differences. Each has a kind; the test says which kinds are allowed and proves their causes.
 
 import { describeMatch } from './describe-match';
+import { calendarLabel, shownDate, shownTime } from './expected-dates';
 import type { OldCapture } from './old-capture';
 import { oldDialog, type OldDialog, type OldGame, type OldPlayer } from './old-dialog';
 import { oldSchedulePage, type OldCard, type OldSet } from './old-schedule';
@@ -62,10 +63,19 @@ export function newSets(schedule: Schedule): { key: string; cards: Card[]; byeTe
   return layout.columns.map((c, i) => ({ key: String(i), cards: c.cards }));
 }
 
+/** The label above each calendar column, for a visitor in Poland. */
+function compareLabels(schedule: Schedule): Difference[] {
+  if (schedule.layout.format !== 'mmr-limited') return [];
+  return schedule.layout.columns.flatMap((c, i) => {
+    const expected = calendarLabel(c.cards[0].at!, c.cards[c.cards.length - 1].at!);
+    return expected === c.label ? [] : [{ kind: 'column label', what: `column ${i + 1}`, id: String(i), old: expected, now: c.label }];
+  });
+}
+
 const tie = (card: { at: number | null; id: string }) => [card.at, card.id].join();
 
 export function compareSchedule(capture: OldCapture, schedule: Schedule): Difference[] {
-  const out: Difference[] = [];
+  const out: Difference[] = compareLabels(schedule);
   const old = oldSchedulePage(capture);
   const now = newSets(schedule);
   const cards = new Map(now.flatMap((s) => s.cards).map((c) => [c.id, c]));
@@ -99,6 +109,9 @@ function compareCard(card: OldCard, n: Card | undefined, schedule: Schedule, pus
   push('match score', card, card.score, n.status === 'scheduled' ? null : [n.scoreA, n.scoreB]);
   push('match length', card, card.bestOf, n.status === 'scheduled' ? n.bestOf : null);
   push('match date', card, card.at, n.at);
+  // The words on the card are its moment in Polish time, however the date itself compares.
+  push('match shown date', card, n.at === null ? null : shownDate(n.at), n.date);
+  push('match shown time', card, n.at === null ? null : shownTime(n.at), n.time);
   push('match playoff badge', card, card.playoff, n.playoff ?? null);
 }
 
@@ -126,13 +139,17 @@ export function compareDialog(capture: OldCapture, card: OldCard, n: Card, detai
   const real = (list: OldGame[]) => list.filter((g) => !g.forfeit).map((g) => g.id).sort();
   const mine = detail.games.filter((g) => !g.forfeit);
   push('dialog games', real(old.games), mine.map((g) => String(g.dotaMatchId)).sort());
-  push('dialog forfeited games', old.games.filter((g) => g.forfeit).length, detail.games.filter((g) => g.forfeit).length);
+  const winners = (list: ('a' | 'b' | null)[]) => [...list].sort();
+  const sideOf = (teamId: string | null) => (teamId === null ? null : teamId === n.a ? 'a' as const : teamId === n.b ? 'b' as const : null);
+  push('dialog forfeited games', winners(old.games.filter((g) => g.forfeit).map((g) => (g.winnerIsA ? 'a' : 'b'))), winners(detail.games.filter((g) => g.forfeit).map((g) => sideOf(g.winnerTeamId))));
   for (const g of old.games.filter((x) => !x.forfeit)) {
     const m = mine.find((x) => String(x.dotaMatchId) === g.id);
     if (!m) continue;
     const suffix = `, game ${m.number} (${g.id})`;
     push('game length', g.duration, m.durationSeconds ?? 0, suffix);
-    push('game winner', g.winnerIsA ? 'a' : 'b', m.winnerTeamId === n.a ? 'a' : m.winnerTeamId === n.b ? 'b' : null, suffix);
+    // Nobody who played is missing, whatever side the old documents put them on.
+    push('game players captured', g.captured, [...m.a, ...m.b].map((p) => `${p.kills}/${p.deaths}/${p.assists}`).sort(), suffix);
+    push('game winner', g.winnerIsA ? 'a' : 'b', sideOf(m.winnerTeamId), suffix);
     for (const side of ['a', 'b'] as const) {
       const [o, p] = [g[side], m[side].map(newLine)];
       push('game lines', sortedLines(o.map(played)), sortedLines(p.map(played)), suffix);

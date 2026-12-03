@@ -17,7 +17,7 @@ export interface OldPlayer {
   perMinute: string | null;
 }
 
-export interface OldGame { id: string; forfeit: boolean; duration: number; winnerIsA: boolean; a: OldPlayer[]; b: OldPlayer[] }
+export interface OldGame { id: string; forfeit: boolean; duration: number; winnerIsA: boolean; a: OldPlayer[]; b: OldPlayer[]; /** K/D/A of every captured performance, sorted. */ captured: string[] }
 
 export interface OldDialog {
   bestOf: number;
@@ -129,6 +129,7 @@ function games(capture: OldCapture, card: OldCard, who: Map<string, Who>): OldGa
       return {
         id, forfeit, duration: data.duration || 0, winnerIsA: winner === card.teams[0],
         a: forfeit ? [] : side(card.teams[0]), b: forfeit ? [] : side(card.teams[1]),
+        captured: performances.filter((p) => p.path.includes(`matches/${card.id}/games/${id}/`)).map(({ data: p }) => `${p.kills}/${p.deaths}/${p.assists}`).sort(),
       };
     });
 }

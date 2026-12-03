@@ -5,6 +5,7 @@
 import { OWNER_CORRECTIONS } from '../../../../scripts/import/corrections';
 import type { Difference } from './compare';
 import { oldTime, type Data, type OldCapture } from './old-capture';
+import { oldSchedulePage } from './old-schedule';
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const list = (x: unknown) => x as unknown[];
@@ -75,10 +76,19 @@ function scheduleCause(d: Difference, capture: OldCapture): Cause | null {
     case 'match playoff badge':
       return capture.legacy && doc.playoff_match_id && doc.isPlayoff === undefined && d.old === null && typeof d.now === 'string' ? 'letniaPlayoffs' : null;
     // The set keys and the matches as a whole are the same (no "schedule sets", "match missing" or "match added").
-    case 'set content': return capture.legacy ? 'playedTime' : null;
+    case 'set content': return capture.legacy && same(list(d.now), playedColumns(capture)[Number(d.id)]) ? 'playedTime' : null;
     case 'set order': return capture.legacy ? null : orderCause(d, capture);
     default: return null;
   }
+}
+
+/** Letnia's shown matches by the time they were played, in fives, as "time,id". */
+function playedColumns(capture: OldCapture): string[][] {
+  const shown = oldSchedulePage(capture).flatMap((s) => s.cards).map((c) => {
+    const { data } = capture.docs('matches').find((m) => m.id === c.id)!;
+    return { id: c.id, at: oldTime(data.dateTime) ?? oldTime(data.scheduled_for) ?? 0 };
+  }).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  return Array.from({ length: Math.ceil(shown.length / 5) }, (_, i) => shown.slice(i * 5, i * 5 + 5).map((c) => `${c.at},${c.id}`));
 }
 
 /** Both orders are given as "time,id" of each card. */
@@ -105,8 +115,8 @@ function dialogCause(d: Difference, capture: OldCapture): Cause | null {
     case 'game lines': return linesCause(d, capture);
     case 'game winner': return winnerCause(d, capture);
     case 'game player name': return nameCause(d, capture);
-    case 'game player role': return d.old === 'unknown' && d.now === 'standin' && hasRequest(d.id, capture) ? 'standinRequest' : null;
-    case 'game player replaced': return d.old === null && hasRequest(d.id, capture) ? 'standinRequest' : null;
+    case 'game player role': return d.old === 'unknown' && d.now === 'standin' && requestsOf(d, capture).length ? 'standinRequest' : null;
+    case 'game player replaced': return d.old === null && requestsOf(d, capture).some((r) => r.replaces.includes(d.now as string)) ? 'standinRequest' : null;
     case 'game player MMR':
       if (d.old === null) return rosterValues(capture, d, 'mmr').includes(d.now) ? 'mmrByAccount' : null;
       return rosterValues(capture, d, 'mmr', 'copy').includes(d.old) && rosterValues(capture, d, 'mmr', 'document').includes(d.now) ? 'rosterDocument' : null;
@@ -114,10 +124,40 @@ function dialogCause(d: Difference, capture: OldCapture): Cause | null {
   }
 }
 
-/** Every stand-in request of a match, the owner's included. */
-const hasRequest = (matchId: string, capture: OldCapture) =>
-  capture.docs('standinRequests').some((r) => r.data.matchId === matchId && approved(r.data))
-  || correctionOf(capture, (c) => c.kind === 'standin' && c.matchId === matchId);
+const STEAM_BASE = BigInt('76561197960265728');
+const steam64 = (x: unknown) => (/^\d{17}$/.test(String(x ?? '')) ? String(x) : /^\d{1,10}$/.test(String(x ?? '')) ? String(BigInt(String(x)) + STEAM_BASE) : null);
+const accountOf = (data: Data) => [data.steamId64, data.steamId, data.steamId32, data.standinSteamId32].map(steam64).find(Boolean)
+  ?? /\/profiles\/(\d{17})/.exec(String(data.standinSteamProfileUrl ?? data.steamProfileUrl ?? ''))?.[1] ?? null;
+const nicknameOfMember = (capture: OldCapture, id: string) => capture.docs('teams.players').find((p) => p.id === id)?.data.nickname as string | undefined;
+
+/** The approved stand-in requests of the match for one account, the owner's included: who they say is replaced. */
+function requestsOf(d: Difference, capture: OldCapture): { replaces: string[] }[] {
+  const pool = new Map(capture.docs('standins').map((s) => [s.id, accountOf(s.data)]));
+  const captured = capture.docs('standinRequests').filter((r) => r.data.matchId === d.id && approved(r.data)).flatMap(({ id, data: r }) => {
+    const copy = capture.docs('matches').find((m) => m.id === d.id)?.data.approvedStandins?.[id] as Data | undefined;
+    // Letnia's requests list members of the stand-in pool and the players who cannot play.
+    const accounts = [accountOf(r), copy ? accountOf(copy) : null, ...(r.requestedStandins ?? []).map((x: string) => pool.get(x) ?? null)];
+    if (!accounts.includes(d.player!)) return [];
+    return [{ replaces: [r.replacedPlayerNickname, ...(r.unavailablePlayers ?? []).map((x: string) => nicknameOfMember(capture, x))].filter(Boolean) as string[] }];
+  });
+  const owner = OWNER_CORRECTIONS.flatMap((c) => (c.kind === 'standin' && c.tournament === capture.slug && c.matchId === d.id && c.steamId64 === d.player
+    ? [{ replaces: [nicknameOfMember(capture, c.replacedMemberId ?? '') ?? ''] }] : []));
+  return [...captured, ...owner];
+}
+
+/** Every nickname the capture has for an account: rosters, requests, the stand-in pool, global profiles, and the owner's names. */
+function knownNames(capture: OldCapture, player: string): unknown[] {
+  const copies = capture.docs('matches').flatMap((m) => Object.values((m.data.approvedStandins ?? {}) as Record<string, Data>));
+  return [
+    ...capture.docs('teams.players').filter((p) => p.id === player || accountOf(p.data) === player).flatMap((p) => [p.data.nickname, p.data.personaname]),
+    ...[...capture.docs('teams').map((t) => t.data), ...capture.otherTeams].flatMap((t) => Object.entries((t.roster ?? {}) as Record<string, Data>)).filter(([id]) => id === player).map(([, p]) => p.nickname),
+    ...capture.docs('standinRequests').filter((r) => accountOf(r.data) === player).map((r) => r.data.standinNickname),
+    ...copies.filter((c) => accountOf(c) === player).map((c) => c.nickname),
+    ...capture.docs('standins').filter((s) => accountOf(s.data) === player).map((s) => s.data.nickname),
+    ...capture.globalPlayers.filter((p) => p.id === player).flatMap((p) => [p.data.nickname, p.data.personaname]),
+    ...OWNER_CORRECTIONS.flatMap((c) => ((c.kind === 'player' || c.kind === 'standin') && c.steamId64 === player ? [c.nickname] : [])),
+  ].filter(Boolean);
+}
 
 function standinCause(d: Difference, capture: OldCapture): Cause | null {
   const nickname = (line: unknown) => (line as string).split('|')[1];
@@ -142,8 +182,11 @@ function linesCause(d: Difference, capture: OldCapture): Cause | null {
   const withoutHero = (l: Line) => ({ ...l, hero: /^Hero (0|null|undefined)$/.test(l.hero ?? '') ? null : l.hero });
   if (same(parse(d.old).map(withoutHero).map((x) => JSON.stringify(x)).sort(), parse(d.now).map((x) => JSON.stringify(x)).sort())) return 'noHero';
   // The sides were placed by the import: every line of the new dialog is a captured performance of the match.
+  // That they are all there is compared too ("game players captured").
   const captured = capture.docs('matches.games.performances').filter((p) => p.path.includes(`matches/${d.id}/`)).map((p) => `${p.data.kills}/${p.data.deaths}/${p.data.assists}`);
-  return capture.legacy && parse(d.now).every((l) => captured.includes(l.line)) ? 'gameTeams' : null;
+  const [before, after] = [parse(d.old), parse(d.now)].map((lines) => lines.map((l) => l.line));
+  const keepsAll = before.every((l) => after.includes(l));
+  return capture.legacy && after.length > before.length && keepsAll && after.every((l) => captured.includes(l)) ? 'gameTeams' : null;
 }
 
 /** The winner follows the series score of the match document. */
@@ -154,7 +197,7 @@ function winnerCause(d: Difference, capture: OldCapture): Cause | null {
 }
 
 function nameCause(d: Difference, capture: OldCapture): Cause | null {
-  if (d.old === null) return 'unknownPlayer';
+  if (d.old === null) return knownNames(capture, d.player!).includes(d.now) ? 'unknownPlayer' : null;
   if (correctionOf(capture, (c) => c.kind === 'player' && c.nickname === d.now && !!c.aliases?.includes(d.old as string))) return 'ownerCorrection';
   return rosterValues(capture, d, 'nickname').includes(d.now) ? 'rosterName' : null;
 }
