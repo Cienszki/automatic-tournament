@@ -109,6 +109,8 @@ export function createMatchDetailQuery(cached: typeof cachedQuery): (tournamentI
     name: 'schedule.matchDetail',
     tags: (tournamentId) => tournamentTags(tournamentId, 'matches', 'teams', 'stats'),
     cacheNull: false,
+    // Bounds what no tag covers: a caster's own profile (platform/cache/changes.ts).
+    revalidate: 24 * 60 * 60,
   });
 }
 

@@ -8,12 +8,12 @@ import { importedDb, TOURNAMENT_ID } from '@/features/stats/testing/imported';
 import { matches, tournaments } from '@/platform/db';
 import type { TestDb } from '@/platform/db/testing';
 
-const state = vi.hoisted(() => ({ db: null as unknown, entries: [] as { key: string[]; tags: string[] }[] }));
+const state = vi.hoisted(() => ({ db: null as unknown, entries: [] as { key: string[]; tags: string[]; revalidate: unknown }[] }));
 vi.mock('@/platform/db/client', () => ({ getDb: () => state.db }));
 // Next's data cache does not run outside a Next server: this one stores nothing and records its keys.
 vi.mock('next/cache', () => ({
-  unstable_cache: (cb: () => Promise<unknown>, key: string[], options: { tags: string[] }) => {
-    state.entries.push({ key, tags: options.tags });
+  unstable_cache: (cb: () => Promise<unknown>, key: string[], options: { tags: string[]; revalidate: unknown }) => {
+    state.entries.push({ key, tags: options.tags, revalidate: options.revalidate });
     return cb;
   },
   revalidateTag: () => {},
@@ -41,7 +41,7 @@ describe('GET /api/v1/matches/detail', () => {
     expect(res.headers.get('Cache-Control')).toBe('public, max-age=0, s-maxage=60, stale-while-revalidate=0');
     expect(await res.json()).toEqual(await readMatchDetail(t.db, PDL, matchId));
     expect(state.entries.at(-1)).toEqual({
-      key: ['v1', 'schedule.matchDetail', JSON.stringify([PDL, matchId])], tags: [`t:${PDL}`, `t:${PDL}:matches`, `t:${PDL}:teams`, `t:${PDL}:stats`],
+      key: ['v1', 'schedule.matchDetail', JSON.stringify([PDL, matchId])], tags: [`t:${PDL}`, `t:${PDL}:matches`, `t:${PDL}:teams`, `t:${PDL}:stats`], revalidate: 86_400,
     });
   });
 
