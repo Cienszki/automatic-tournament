@@ -57,6 +57,11 @@ export default async function TournamentLayout({ children, params }: Props) {
       {/* The theme as CSS, in the HTML: the first paint has the tournament's colours and fonts. */}
       <style dangerouslySetInnerHTML={{ __html: style.css }} />
       {style.googleFontUrls.map((href) => <link key={href} rel="stylesheet" href={href} />)}
+      {/* Beside the menu, so on a wide screen the menu's place depends on it. On a phone it can wait
+          for the fonts. */}
+      {images.inlineLogo && (
+        <link rel="preload" as="image" href={images.inlineLogo.src} imageSrcSet={images.inlineLogo.srcSet} media="(min-width: 1024px)" fetchPriority="high" />
+      )}
       {/* The tournament's language for everything inside (<html lang> stays the platform's until WP-29),
           and its slug for the old per-tournament style sheets (src/styles), which match it with :has(). */}
       <div lang={shell.locale} data-tournament={shell.slug} className={`contents theme-${shell.slug}`}>

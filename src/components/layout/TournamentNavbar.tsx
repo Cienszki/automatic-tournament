@@ -36,6 +36,7 @@ import { NotificationBell } from '@/components/notify/NotificationBell';
 import { checkIfAdmin } from '@/lib/auth';
 import { getFontFamily } from '@/lib/dynamic-fonts';
 import { NavbarLogos, type NavbarLogoImages } from '@/features/tournaments/components/NavbarLogos';
+import { SignInSpace } from '@/features/tournaments/components/SignInSpace';
 import { useHomeNavigation, getHomeSectionIndex, STATS_VIEW_KEYS } from '@/context/HomeNavigationContext';
 import React from 'react';
 
@@ -160,7 +161,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
 
   const { isMmrLimited, isSwiss } = useTournamentType();
   const isMobile = useIsMobile();
-  const { user } = useAuth();
+  const { user, loading: userUnknown } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [hasMounted, setHasMounted] = React.useState(false);
   const [isAdmin, setIsAdmin] = React.useState(false);
@@ -319,10 +320,9 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
 
   const logos = <NavbarLogos images={images} fontFamily={navbarFontFamily} color={navTextColor} />;
 
-  // Both layouts are in the server's HTML and CSS shows the one that fits the screen (the
-  // breakpoint of useIsMobile), so the navbar is complete before any script runs. The bell, which
-  // polls per visitor, is mounted once, in the layout on screen.
-  const bell = (mobile: boolean) => (hasMounted && isMobile === mobile ? <NotificationBell color={navTextColor} /> : null);
+  // Both layouts are in the server's HTML and CSS shows the one that fits (useIsMobile's breakpoint), so
+  // the navbar is complete before any script runs. The bell polls per visitor: mounted once, on screen.
+  const bell = (mobile: boolean) => (!hasMounted || userUnknown ? <SignInSpace label="Zaloguj" /> : isMobile === mobile ? <NotificationBell color={navTextColor} /> : null);
 
   const mobileHeader = (
       <header

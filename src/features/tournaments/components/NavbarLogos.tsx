@@ -89,7 +89,9 @@ export function NavbarLogos({ images, fontFamily, color }: Props) {
             // Wide wordmarks are capped by width, not height — these caps are
             // what decide how big they look. lg is tight because the nav labels
             // appear there.
-            className="h-10 w-auto max-w-[220px] lg:max-w-[180px] xl:max-w-[240px] 2xl:max-w-[300px] object-contain"
+            // Until the file says how wide it is, it takes the cap's width (the aspect ratio below is
+            // a wordmark's, and `auto` gives way to the file's own), so the menu beside it stays put.
+            className="h-10 w-auto max-w-[220px] lg:max-w-[180px] xl:max-w-[240px] 2xl:max-w-[300px] object-contain [aspect-ratio:auto_7.5]"
           />
         ) : (
           <span className="font-bold text-sm" style={{ fontFamily, color }}>{tournament?.name || 'Tournament'}</span>
