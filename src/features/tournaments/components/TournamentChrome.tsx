@@ -82,7 +82,7 @@ export function TournamentChrome({ children }: { children: ReactNode }) {
   );
 
   // The redirect to a newer edition reads the query (`?noredirect=1`), which a static page only
-  // knows in the browser; the page itself is in the HTML meanwhile. Most tournaments have none.
+  // knows in the browser. It renders nothing, so the page is in the HTML and is mounted once.
   if (!tournament.redirectToSlug) return page;
-  return <Suspense fallback={page}><TournamentRedirect>{page}</TournamentRedirect></Suspense>;
+  return <><Suspense fallback={null}><TournamentRedirect /></Suspense>{page}</>;
 }

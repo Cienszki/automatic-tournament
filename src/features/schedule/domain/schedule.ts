@@ -48,7 +48,7 @@ export interface Card {
   /** The date and time in the tournament's language and zone; null without a date. */
   date: string | null;
   time: string | null;
-  /** Set on a playoff match: its bracket code, or an empty string. */
+  /** Set on a playoff match: the bracket code people use, or an empty string. */
   playoff?: string;
 }
 
@@ -73,6 +73,9 @@ export interface Schedule {
 
 /** Matches stacked in one column of the calendar. */
 export const MATCHES_PER_COLUMN = 5;
+
+/** A bracket code people use (`U1A`, `GF`); a code like `lb-r1-m3` is a name for programs and is not shown. */
+const DISPLAY_CODE = /^[A-Z0-9]{1,6}$/;
 
 const isPlayoff = (m: ScheduleMatch) => m.stageKind === 'bracket';
 const text = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
@@ -109,7 +112,7 @@ function toCard(m: ScheduleMatch, dates: DateContext): Card {
     at: at ? Date.parse(at) : null,
     date: at ? formatDate(at, 'weekday', dates) : null,
     time: at ? formatDate(at, 'time', dates) : null,
-    ...(isPlayoff(m) ? { playoff: m.code ?? '' } : {}),
+    ...(isPlayoff(m) ? { playoff: m.code && DISPLAY_CODE.test(m.code) ? m.code : '' } : {}),
   };
 }
 

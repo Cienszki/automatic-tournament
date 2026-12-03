@@ -24,7 +24,7 @@ const TIERS: Record<number, { glow: string; badge: string }> = {
   2: { glow: styles.silver, badge: 'text-division-challenger border-division-challenger/40' },
   3: { glow: styles.bronze, badge: 'text-division-adept border-division-adept/40' },
 };
-const NO_TIER = { glow: '', badge: 'text-gray-400 border-gray-500/40' };
+const NO_TIER = { glow: '', badge: 'border-[var(--tournament-border)] text-[var(--tournament-secondary-text)]' };
 
 const BARS: Record<RecentResult, string> = { W: 'bg-green-500 h-full', D: 'bg-yellow-500 h-8', L: 'bg-red-500 h-5' };
 
@@ -36,6 +36,7 @@ interface TeamCardProps {
 }
 
 export function TeamCard({ team, href, league }: TeamCardProps) {
+  const beside = team.form.length > 0 ? styles.beside : '';
   const tier = (league && team.group?.tier && TIERS[team.group.tier]) || NO_TIER;
   return (
     <li id={`team-card-${team.id}`} className={styles.item}>
@@ -44,13 +45,13 @@ export function TeamCard({ team, href, league }: TeamCardProps) {
           <div className={`pointer-events-none absolute inset-0 opacity-[0.03] mix-blend-overlay ${styles.noise}`} />
           <div className={`pointer-events-none absolute inset-0 rounded-2xl ${styles.glow}`} />
           <div className={`pointer-events-none absolute inset-0 z-10 ${styles.sheen}`} />
-          <div className="relative z-20 flex h-full flex-col p-6">
+          <div className={`relative z-20 flex h-full flex-col ${styles.content}`}>
             <div className="mb-4 flex items-start gap-5">
-              <div className={`h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-black/40 shadow-xl ${styles.logo}`}>
+              <div className={`shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-black/40 shadow-xl ${styles.logo}`}>
                 <TeamLogo name={team.name} src={team.logoUrl} className="object-cover" fallbackClassName="font-logik-extended-bold text-4xl text-[var(--tournament-title)]" />
               </div>
               <div className="min-w-0 flex-1 pt-2">
-                <h3 className="mb-2 font-logik-extended-bold text-2xl leading-tight text-[var(--tournament-title)] drop-shadow-md [overflow-wrap:anywhere]">
+                <h3 className={`mb-2 font-logik-extended-bold leading-tight text-[var(--tournament-title)] drop-shadow-md [overflow-wrap:anywhere] ${styles.name}`}>
                   {team.name}
                 </h3>
                 {team.group && <GroupBadge group={team.group} className={tier.badge} />}
@@ -58,8 +59,8 @@ export function TeamCard({ team, href, league }: TeamCardProps) {
             </div>
             <div className="relative mt-2 flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1 space-y-1">
-                {team.players.map((player, i) => <PlayerLine key={i} player={player} />)}
-                {team.captainDiscord && <CaptainDiscord name={team.captainDiscord} />}
+                {team.players.map((player, i) => <PlayerLine key={i} player={player} className={beside} />)}
+                {team.captainDiscord && <CaptainDiscord name={team.captainDiscord} className={beside} />}
               </div>
               {team.form.length > 0 && <Form results={team.form} />}
             </div>
@@ -73,17 +74,17 @@ export function TeamCard({ team, href, league }: TeamCardProps) {
 
 function GroupBadge({ group, className }: { group: TeamListGroup; className: string }) {
   return (
-    <span className={`inline-flex w-fit items-center rounded-full border bg-white/5 px-2 py-0.5 font-logik text-xs font-semibold ${className}`}>
+    <span className={`flex w-fit max-w-full items-center rounded-full border bg-white/5 px-2 py-0.5 font-logik text-xs font-semibold ${className}`}>
       {group.place !== null && <span className="mr-1 opacity-75">#{group.place}</span>}
-      {group.name}
+      <span className="truncate" title={group.name}>{group.name}</span>
     </span>
   );
 }
 
-function PlayerLine({ player }: { player: TeamListPlayer }) {
+function PlayerLine({ player, className }: { player: TeamListPlayer; className: string }) {
   const Icon = player.position ? ROLE_ICONS[player.position] : null;
   return (
-    <div className="flex items-center gap-3 p-1">
+    <div className={`flex items-center gap-3 p-1 ${className}`}>
       <span className="h-3.5 w-3.5 shrink-0 text-[var(--tournament-secondary-text)]">{Icon && <Icon className="h-3.5 w-3.5" />}</span>
       <p className="player-nickname truncate text-xs font-medium uppercase tracking-wide text-[var(--tournament-primary-text)]" title={player.nickname}>
         {player.nickname}
@@ -92,10 +93,10 @@ function PlayerLine({ player }: { player: TeamListPlayer }) {
   );
 }
 
-function CaptainDiscord({ name }: { name: string }) {
+function CaptainDiscord({ name, className }: { name: string; className: string }) {
   const t = useTranslations('teamsPage');
   return (
-    <div className="mt-2 w-fit max-w-full border-t border-[var(--tournament-border,rgba(255,255,255,0.1))] pt-2">
+    <div className={`mt-2 w-fit max-w-full border-t border-[var(--tournament-border,rgba(255,255,255,0.1))] pt-2 ${className}`}>
       <div className="flex items-center gap-2 text-[10px] font-medium text-[var(--tournament-secondary-text)]">
         <MessageSquare className="h-3 w-3 shrink-0" />
         <span className="font-logik-readable uppercase tracking-wide">{t('discord')}</span>

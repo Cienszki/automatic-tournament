@@ -92,6 +92,11 @@ describe('a league', () => {
     expect(rounds[1].matchdays[0].columns[0].cards[0].playoff).toBe('U1');
   });
 
+  it('shows only a bracket code people use', () => {
+    const code = (c: string | null) => calendar({ matches: [match({ stageKind: 'bracket', code: c })] })[0].cards[0].playoff;
+    expect([code('U1A'), code('GF'), code('lb-r1-m3'), code(null)]).toEqual(['U1A', 'GF', '', '']);
+  });
+
   it('shows one column when the league has no divisions', () => {
     const [round] = league({ matches: [match({ groupId: null, matchday: null })] });
     expect(round.matchdays[0]).toMatchObject({ number: 1, columns: [{ name: null, cards: [{ bestOf: 2 }] }] });

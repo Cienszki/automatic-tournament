@@ -14,6 +14,22 @@
   transition: transform 0.2s ease-out, background-color 0.3s;
 }
 
+/* Everything inside is sized by the card's own width, so a name never runs out of a narrow card. */
+.item { container-type: inline-size; }
+
+.content { padding: clamp(0px, calc(100cqi - 300px), 24px); }
+
+.logo {
+  width: clamp(72px, 28cqi, 96px);
+  height: clamp(72px, 28cqi, 96px);
+  transition: transform 0.3s, border-color 0.3s;
+}
+
+.name { font-size: clamp(1rem, 6.5cqi, 1.5rem); }
+
+/* The results stand in the corner; the last lines leave them room. */
+.beside:nth-last-child(-n + 3) { max-width: calc(100% - 5.5rem); }
+
 .noise {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -29,10 +45,6 @@
   opacity: 0;
   background: linear-gradient(to top right, transparent, rgba(255, 255, 255, 0.1), transparent);
   transform: translateX(-100%);
-}
-
-.logo {
-  transition: transform 0.3s, border-color 0.3s;
 }
 
 .gold { --glow: rgba(255, 215, 0, 0.4); }

@@ -12,17 +12,19 @@
 //  3. Single hop only. The target's own redirect is not chased, so a cycle
 //     cannot be built by accident.
 //
-// Known limitation: this is a client-side redirect, so it costs a brief render
-// and passes no 301 to search engines. Doing it properly needs middleware with a
-// slug lookup on every request; not worth that cost until the redirects matter
-// for SEO rather than convenience.
+// It renders no page: the page is in the server's HTML (TournamentChrome) and stays
+// until the successor's arrives, so the old season is there for search engines and
+// with `?noredirect=1` nothing is rendered twice.
+//
+// Known limitation: this is a client-side redirect and passes no 301 to search
+// engines. Doing it properly needs middleware with a slug lookup on every request;
+// not worth that cost until the redirects matter for SEO rather than convenience.
 
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTournament } from '@/context/TournamentContext';
-import { Loader2 } from 'lucide-react';
 
-export function TournamentRedirect({ children }: { children: React.ReactNode }) {
+export function TournamentRedirect() {
   const { tournament, tournamentSlug } = useTournament();
   const router = useRouter();
   const pathname = usePathname();
@@ -40,11 +42,7 @@ export function TournamentRedirect({ children }: { children: React.ReactNode }) 
   // visitors to "/pdl-s2-s2" -> "Tournament not found".
   const underPath = (slug: string | null | undefined) =>
     !!slug && !!pathname && (pathname === `/${slug}` || pathname.startsWith(`/${slug}/`));
-  const onOldTournament = underPath(tournamentSlug);
-  // Redirect already issued; the new tournament is still loading into the context.
-  const handingOver = redirectable && underPath(target);
-
-  const shouldRedirect = redirectable && onOldTournament;
+  const shouldRedirect = redirectable && underPath(tournamentSlug);
   const redirectedFor = useRef<string | null>(null);
 
   useEffect(() => {
@@ -59,27 +57,12 @@ export function TournamentRedirect({ children }: { children: React.ReactNode }) 
     router.replace(`/${target}${rest}${query ? `?${query}` : ''}`);
   }, [shouldRedirect, target, tournamentSlug, pathname, searchParams, router]);
 
-  if (shouldRedirect || handingOver) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex items-center gap-3 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" />
-          <span>Ten turniej ma nowszą edycję — przenosimy Cię...</span>
-        </div>
-      </div>
-    );
-  }
-
+  if (!target || !isAdminRoute) return null;
+  // On /admin we suppress the redirect, so say why the public page differs.
   return (
-    <>
-      {/* On /admin we suppress the redirect, so say why the public page differs. */}
-      {target && isAdminRoute && (
-        <div className="bg-sky-500/90 text-white text-sm px-4 py-1.5 text-center">
-          Ten turniej przekierowuje odwiedzających na <strong>/{target}</strong>.
-          Panel administracyjny działa normalnie.
-        </div>
-      )}
-      {children}
-    </>
+    <div className="bg-sky-500/90 text-white text-sm px-4 py-1.5 text-center">
+      Ten turniej przekierowuje odwiedzających na <strong>/{target}</strong>.
+      Panel administracyjny działa normalnie.
+    </div>
   );
 }

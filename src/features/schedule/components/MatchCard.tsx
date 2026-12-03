@@ -40,7 +40,7 @@ function When({ card, live }: { card: Card; live: boolean }) {
   return (
     // Dimmed until hover, except while the match is live.
     <span className={`mb-2 flex items-center justify-between gap-2 text-[var(--tournament-secondary-text)] transition-opacity duration-300 ${live ? '' : 'opacity-40 group-hover:opacity-100 group-focus-visible:opacity-100'}`}>
-      <span className="flex min-w-0 flex-wrap items-center gap-2">
+      <span className="flex min-w-0 items-center gap-2">
         {live ? (
           <span className="flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-red-400">
             <Zap className="h-3 w-3 animate-pulse text-red-500" />{t('live')}

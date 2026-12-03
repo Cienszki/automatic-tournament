@@ -16,8 +16,8 @@ export async function ScheduleView({ tournament, schedule }: { tournament: Sched
   return (
     <div className="relative min-h-screen overflow-x-hidden text-white">
       <PageAtmosphere secondary="#dc2626" />
+      <h1 className="sr-only">{t('title')}</h1>
       <div className="relative z-10 mx-auto max-w-[1800px] space-y-4 px-2 py-4 sm:px-3 sm:py-6 md:space-y-6 lg:px-4">
-        <h1 className="sr-only">{t('title')}</h1>
         <div className="text-center">
           <p className="text-xs uppercase tracking-[0.3em] text-[var(--tournament-secondary-text)] md:text-sm">{tournament.name}</p>
           <div className="mx-auto mt-2 h-px w-20 rounded-full bg-gradient-to-r from-transparent via-[color-mix(in_srgb,var(--tournament-primary)_50%,transparent)] to-transparent" />
