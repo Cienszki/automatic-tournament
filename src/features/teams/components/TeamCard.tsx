@@ -12,6 +12,23 @@ const ROLE_ICONS: Record<Position, LucideIcon> = {
   carry: Swords, mid: Sparkles, offlane: Shield, soft_support: HandHelping, hard_support: Eye,
 };
 
+/** The icons every card repeats, drawn once per page and shown with `<Icon name>`. */
+const SYMBOLS: Record<Position | 'discord', LucideIcon> = { ...ROLE_ICONS, discord: MessageSquare };
+
+export function TeamCardIcons() {
+  return (
+    <svg aria-hidden className="absolute h-0 w-0">
+      {Object.entries(SYMBOLS).map(([name, Drawing]) => (
+        <symbol key={name} id={`team-icon-${name}`} viewBox="0 0 24 24"><Drawing /></symbol>
+      ))}
+    </svg>
+  );
+}
+
+const Icon = ({ name, className }: { name: keyof typeof SYMBOLS; className: string }) => (
+  <svg aria-hidden className={className}><use href={`#team-icon-${name}`} /></svg>
+);
+
 const STATUS_BADGES: Partial<Record<TeamStatus, { icon: LucideIcon; className: string }>> = {
   pending: { icon: Clock, className: 'border-yellow-500/40 bg-yellow-500/10 text-yellow-400' },
   rejected: { icon: XCircle, className: 'border-red-500/40 bg-red-500/10 text-red-400' },
@@ -84,13 +101,10 @@ function GroupBadge({ group, className }: { group: TeamListGroup; className: str
 }
 
 function PlayerLine({ player, className }: { player: TeamListPlayer; className: string }) {
-  const Icon = player.position ? ROLE_ICONS[player.position] : null;
   return (
-    <div className={`flex items-center gap-3 p-1 ${className}`}>
-      <span className="h-3.5 w-3.5 shrink-0 text-[var(--tournament-secondary-text)]">{Icon && <Icon className="h-3.5 w-3.5" />}</span>
-      <p className="player-nickname truncate text-xs font-medium uppercase tracking-wide text-[var(--tournament-primary-text)]" title={player.nickname}>
-        {player.nickname}
-      </p>
+    <div className={`${styles.player} ${className}`}>
+      {player.position ? <Icon name={player.position} className={styles.role} /> : <span className={styles.role} />}
+      <p className={`player-nickname ${styles.nickname}`} title={player.nickname}>{player.nickname}</p>
     </div>
   );
 }
@@ -100,7 +114,7 @@ function CaptainDiscord({ name, className }: { name: string; className: string }
   return (
     <div className={`mt-2 w-fit max-w-full border-t border-[var(--tournament-border,rgba(255,255,255,0.1))] pt-2 ${className}`}>
       <div className="flex items-center gap-2 text-[10px] font-medium text-[var(--tournament-secondary-text)]">
-        <MessageSquare className="h-3 w-3 shrink-0" />
+        <Icon name="discord" className="h-3 w-3 shrink-0" />
         <span className="font-logik-readable uppercase tracking-wide">{t('discord')}</span>
         <span className="truncate font-logik-readable" title={name}>{name}</span>
       </div>
@@ -124,10 +138,10 @@ function StatusBadge({ status }: { status: TeamStatus }) {
   const t = useTranslations('teamsPage.status');
   const badge = STATUS_BADGES[status];
   if (!badge) return null;
-  const Icon = badge.icon;
+  const Badge = badge.icon;
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-logik-extended-bold text-[10px] uppercase tracking-wider ${badge.className}`}>
-      <Icon className="h-3 w-3" />
+      <Badge className="h-3 w-3" />
       {t(status)}
     </span>
   );

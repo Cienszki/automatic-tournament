@@ -27,6 +27,22 @@
 
 .name { font-size: clamp(0.9rem, 5.6cqi, 1.5rem); }
 
+/* A roster's line. Its styles are here and not utility classes, because a page repeats it a hundred
+   times, in the HTML and again in the data of a client-side move. */
+.player { display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem; }
+.role { width: 0.875rem; height: 0.875rem; flex-shrink: 0; color: var(--tournament-secondary-text); }
+.nickname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: var(--tournament-primary-text);
+}
+
 /* The results stand in the corner; the last lines leave them room. */
 .beside:nth-last-child(-n + 3) { max-width: calc(100% - 5.5rem); }
 

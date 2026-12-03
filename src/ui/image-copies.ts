@@ -1,0 +1,47 @@
+// Smaller copies of organizers' uploads, made by Next's image optimizer. Organizers upload what they
+// have (one imported background is a 23.8 MB PNG, one page's team logos 23 MB), so the site shows
+// copies of the size it needs; an image from any other host is loaded as it is. The addresses come
+// from next/image, so they are always ones the optimizer answers. Works on the server and in the
+// browser: the same copies on both, or the page would not hydrate.
+
+import { getImageProps } from 'next/image';
+import { resolveUploadHosts } from '@/platform/origins/config.mjs';
+import type { ImageSource } from './resized-image';
+
+// Written out because Next puts only literal NEXT_PUBLIC_* reads into the browser's code.
+const UPLOAD_HOSTS = resolveUploadHosts({ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET });
+/** Formats the optimizer does not resize (SVG) or keeps at full size (an animation). */
+const NOT_RESIZED = /\.(svg|gif)$/i;
+
+/** Whether the optimizer may resize an image; Firebase Storage encodes the file's path in the address. */
+export function isResizable(src: string): boolean {
+  try {
+    const url = new URL(src);
+    return url.protocol === 'https:' && UPLOAD_HOSTS.includes(url.hostname) && !NOT_RESIZED.test(decodeURIComponent(url.pathname));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Copies of an image as `<address> <width>w`, of the widths asked for. The widths are next/image's
+ * own (its default `deviceSizes` and `imageSizes`); the optimizer answers no other. `quality` is one
+ * of next.config.mjs's.
+ */
+export function imageCopies(src: string, widths: readonly number[], quality = 75): string[] {
+  // A `sizes` this small makes next/image list every width it has.
+  const all = getImageProps({ src, alt: '', fill: true, sizes: '1vw', quality }).props.srcSet ?? '';
+  return all.split(', ').filter((copy) => widths.some((w) => copy.endsWith(` ${w}w`)));
+}
+
+/**
+ * The one width every team logo is asked for, wherever it stands: no box is wider than 96 px, and
+ * twice that for a dense screen fits in it. One width means one copy per team on the whole site,
+ * which the next page finds in the browser's cache, and one transformation per team a month.
+ */
+const TEAM_LOGO_WIDTH = 256;
+
+export function teamLogoSource(src: string): ImageSource {
+  const copy = isResizable(src) ? imageCopies(src, [TEAM_LOGO_WIDTH])[0]?.split(' ')[0] : undefined;
+  return copy ? { src, srcSet: copy } : { src };
+}

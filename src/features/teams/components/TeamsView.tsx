@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { tournamentHref } from '@/features/tournaments';
 import { PageAtmosphere } from '@/ui/PageAtmosphere';
 import type { TeamListItem } from '../domain/team-list';
-import { TeamCard } from './TeamCard';
+import { TeamCard, TeamCardIcons } from './TeamCard';
 import { TeamsGrid } from './TeamsGrid';
 
 interface TeamsViewProps {
@@ -20,6 +20,7 @@ export function TeamsView({ tournament, teams, league }: TeamsViewProps) {
   return (
     <div className="relative min-h-screen overflow-x-hidden text-white">
       <PageAtmosphere secondary="var(--tournament-secondary)" />
+      {teams.length > 0 && <TeamCardIcons />}
       <div className="relative z-10 mx-auto max-w-[1800px] space-y-12 px-6 py-8 lg:px-12">
         <Heading />
         {teams.length === 0 ? <NoTeams tournament={tournament} /> : (

@@ -4,7 +4,7 @@
 // (a format it does not know, the hosting plan's limit); then the original is shown instead, and
 // only when that fails too is the caller told.
 
-import { useCallback, useState, type ComponentPropsWithoutRef } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentPropsWithoutRef } from 'react';
 
 export interface ImageSource {
   src: string;
@@ -12,13 +12,19 @@ export interface ImageSource {
   srcSet?: string;
 }
 
-type Props = Omit<ComponentPropsWithoutRef<'img'>, 'src' | 'srcSet'> & { source: ImageSource };
+type Props = Omit<ComponentPropsWithoutRef<'img'>, 'src' | 'srcSet' | 'onError'> & { source: ImageSource; onError?: () => void };
 
 function Attempt({ source, onError, sizes, alt = '', ...rest }: Props) {
   const [resized, setResized] = useState(Boolean(source.srcSet));
-  // An error from before the page's script ran fired no handler; a broken image has no size.
+  const failed = () => (resized ? setResized(false) : onError?.());
+  const latest = useRef(failed);
+  useEffect(() => { latest.current = failed; });
+  // An error from before the page's script ran fired no handler; a broken image has no size. Nor has
+  // one that loads lazily and has not started: `decode` tells them apart, it fails for a broken one.
   const check = useCallback((el: HTMLImageElement | null) => {
-    if (el?.complete && el.naturalWidth === 0) setResized(false);
+    if (!el?.complete || el.naturalWidth > 0) return;
+    if (el.decode) el.decode().catch(() => latest.current());
+    else latest.current();
   }, []);
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -30,7 +36,7 @@ function Attempt({ source, onError, sizes, alt = '', ...rest }: Props) {
       srcSet={resized ? source.srcSet : undefined}
       sizes={resized ? sizes : undefined}
       src={source.src}
-      onError={(e) => (resized ? setResized(false) : onError?.(e))}
+      onError={failed}
     />
   );
 }

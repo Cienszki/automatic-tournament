@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { imageCopies, isResizable, teamLogoSource } from './image-copies';
+
+const STORAGE = 'https://firebasestorage.googleapis.com/v0/b/b.appspot.com/o/';
+
+describe('image copies', () => {
+  it('resizes uploads only: not another host, not an SVG or an animation, not a broken address', () => {
+    expect(isResizable(`${STORAGE}a%2Fb.png?alt=media&token=t`)).toBe(true);
+    for (const src of [
+      'https://elsewhere.example/a.png', 'http://firebasestorage.googleapis.com/a.png', '/local/a.png', 'not an address', '',
+      `${STORAGE}bg%2Fa.svg?alt=media`, `${STORAGE}bg%2FA.GIF?alt=media`, `${STORAGE}bg%E0%A4%A.png`, 'https://firebasestorage.googleapis.com.evil.example/a.png',
+    ]) expect(isResizable(src), src).toBe(false);
+  });
+
+  it('lists the widths asked for, small ones too, and no other', () => {
+    expect(imageCopies(`${STORAGE}a.png`, [256, 1200, 2048, 5000]).map((c) => c.split(' ')[1])).toEqual(['256w', '1200w', '2048w']);
+    expect(imageCopies(`${STORAGE}a.png`, [640], 60)[0]).toMatch(/w=640&q=60 640w$/);
+  });
+
+  it('gives a team logo one copy, the same everywhere, and leaves a logo from elsewhere alone', () => {
+    expect(teamLogoSource(`${STORAGE}l.png`)).toEqual({ src: `${STORAGE}l.png`, srcSet: `/_next/image?url=${encodeURIComponent(`${STORAGE}l.png`)}&w=256&q=75` });
+    expect(teamLogoSource('https://elsewhere.example/l.png')).toEqual({ src: 'https://elsewhere.example/l.png' });
+  });
+});
