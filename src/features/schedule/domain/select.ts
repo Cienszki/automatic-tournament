@@ -25,13 +25,27 @@ function firstOrLast(sets: readonly (readonly Card[])[], isOpen: (card: Card) =>
  */
 export const firstUnfinished = (sets: readonly (readonly Card[])[]): number => firstOrLast(sets, (c) => c.status !== 'completed');
 
+/** The set of the match played last (finished or live), by its date; among undated ones, by its place. */
+function lastPlayed(sets: readonly (readonly Card[])[]): number {
+  let set = 0;
+  let latest = -Infinity;
+  sets.forEach((cards, i) => {
+    for (const c of cards) {
+      const at = c.at ?? -Infinity;
+      if (c.status !== 'scheduled' && at >= latest) [set, latest] = [i, at];
+    }
+  });
+  return set;
+}
+
 /**
- * The set being played, without a clock: the first with something left to play, from the last set
- * with a finished or live match on. A match postponed in an earlier set does not hold the schedule
- * there. Otherwise the set after the last played one, or the last.
+ * The set being played, without a clock: the first with something left to play, from the set of the
+ * match played last on. A match postponed in an earlier set does not hold the schedule there, and
+ * one played early in a later set only until the next match is played. Otherwise the set after it,
+ * or the last.
  */
 export function inProgress(sets: readonly (readonly Card[])[]): number {
-  const played = Math.max(0, sets.findLastIndex((cards) => cards.some((c) => c.status !== 'scheduled')));
+  const played = lastPlayed(sets);
   const open = sets.findIndex((cards, i) => i >= played && cards.some((c) => c.status !== 'completed'));
   return open !== -1 ? open : Math.max(0, Math.min(played + 1, sets.length - 1));
 }

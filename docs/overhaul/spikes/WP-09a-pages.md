@@ -167,6 +167,9 @@ An Opus review asked for small fixes before merging. Each is its own commit.
 | F12 | "For WP-34" above; the unnamed column is done. |
 | F13 | The numbers above and the teams screenshots are of the final branch. |
 | F14 | "Zarejestruj drużynę"; a draft penalty says its seconds once. |
+| Second pass (verdict: merge), N1: a very long name without spaces was 8 px and still cut off | Smallest size 12.8 px, and only there a word breaks. |
+| N2: a match played early held the stored page ahead | The match played last is found by its date, not by its set's place. |
+| N3: the bucket variable was missing from the staging steps | Added to `SETUP_STAGING.md`. |
 | F15 (optional) | Not done: a team's card keeps the team's own address, which WP-10 decides about in one place. |
 
 Names below 24 px, of all (in brackets: cut off by the old page):

@@ -31,6 +31,8 @@ describe('which set is open', () => {
     expect(inProgress([[done(1), open(1)], [done(2)], [open(3)]])).toBe(2);
     expect(inProgress([[done(1), open(1)], [card('2026-11-02T18:00:00Z', 'live')], [open(3)]])).toBe(1);
     expect(inProgress([[done(1)], [done(2)], []])).toBe(2);
+    // One match of a later set played early (on day 2), the current set played since (day 3).
+    expect(inProgress([[done(1)], [done(3), open(4)], [done(2), open(5)]])).toBe(1);
     expect(inProgress([[done(1), open(1)], [done(2)]])).toBe(1);
     expect(inProgress([[open(1)], [open(2)]])).toBe(0);
     expect(inProgress([])).toBe(0);

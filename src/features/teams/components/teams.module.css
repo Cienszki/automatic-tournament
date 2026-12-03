@@ -33,8 +33,10 @@
 
 .name {
   /* From the logo (after the card's padding of 24 px, the inset and a gap of 20 px) to 4 px before the
-     card's edge: a long word may stand in the padding on its right, as it always did. */
-  font-size: clamp(0.5rem, calc((100cqi - 48px - var(--inset) - var(--logo)) / var(--longest)), 1.5rem);
+     card's edge: a long word may stand in the padding on its right, as it always did. A word too long
+     even at the smallest size breaks. */
+  overflow-wrap: break-word;
+  font-size: clamp(0.8rem, calc((100cqi - 48px - var(--inset) - var(--logo)) / var(--longest)), 1.5rem);
 }
 
 /* As large as before wherever the longest word fits. */
