@@ -67,6 +67,9 @@ async function record(cdp: CDPSession): Promise<{ frames: { at: number; data: Bu
   return { frames, stop: async () => { await cdp.send('Page.stopScreencast'); } };
 }
 
+/** Download tokens of uploads stay out of the files this writes. */
+const withoutToken = (url: string): string => url.replace(/(token(?:=|%3D))[0-9a-f-]+/gi, '$1…');
+
 const priorities = (cdp: CDPSession): Map<string, string> => {
   const out = new Map<string, string>();
   cdp.on('Network.requestWillBeSent', (e) => out.set(e.request.url, e.request.initialPriority));
@@ -88,7 +91,7 @@ async function collect(page: Page, priority: Map<string, string>) {
     res: { url: string; kind: string; size: number; start: number; end: number }[];
   };
   const loaded = (r: (typeof raw.res)[number]): Loaded => ({
-    url: r.url, kB: round(r.size / 1024), startMs: round(r.start, 0), endMs: round(r.end, 0), priority: priority.get(r.url) ?? '?',
+    url: withoutToken(r.url), kB: round(r.size / 1024), startMs: round(r.start, 0), endMs: round(r.end, 0), priority: priority.get(r.url) ?? '?',
   });
   return { raw, fonts: raw.res.filter((r) => FONT_FILE.test(r.url)).map(loaded), images: raw.res.filter((r) => /img|css/.test(r.kind) && !FONT_FILE.test(r.url) || raw.bg.includes(r.url)).map(loaded) };
 }
@@ -119,7 +122,7 @@ async function oneRun(browser: Browser, url: string, o: Options): Promise<{ resu
         fcpMs: round(raw.fcp, 0), lcpMs: round(raw.fp.lcp[0], 0), lcpElement: raw.fp.lcp[1],
         cls: round(raw.fp.shifts.reduce((s, e) => s + e.value, 0), 4), shifts: raw.fp.shifts.map((s) => ({ ...s, t: round(s.t, 0), value: round(s.value, 4) })),
         fontsDoneMs: round(Math.max(0, ...raw.fp.faces.map((f) => f.t)), 0), fontFaces: raw.fp.faces.map((f) => ({ ...f, t: round(f.t, 0) })),
-        fonts, images, backgroundUrls: raw.bg,
+        fonts, images, backgroundUrls: raw.bg.map(withoutToken),
         backgroundMs: raw.bg.map(arrival).map((t) => (t === undefined ? null : round(t, 0))),
         preloadWarnings: warnings, visible: await visibleChanges(frames),
         requests: raw.res.length, transferKB: round(raw.res.reduce((s, r) => s + r.size, 0) / 1024, 0),

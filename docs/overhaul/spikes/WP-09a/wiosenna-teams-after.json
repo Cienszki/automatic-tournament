@@ -38,21 +38,21 @@
    ],
    "images": [
     {
-     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
      "kB": 6,
      "startMs": 215,
      "endMs": 555,
      "priority": "High"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=4665a90f-f3e1-466c-8eb7-5375867b526f",
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=…",
      "kB": 0,
      "startMs": 1297,
      "endMs": 4902,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=896f2dd7-08f6-45fb-be9f-9f77e614464f",
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=…",
      "kB": 0,
      "startMs": 1298,
      "endMs": 5629,
@@ -60,8 +60,8 @@
     }
    ],
    "backgroundUrls": [
-    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
-    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=2048&q=75"
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75"
    ],
    "backgroundMs": [
     555,
@@ -121,21 +121,21 @@
    ],
    "images": [
     {
-     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
      "kB": 6,
      "startMs": 205,
      "endMs": 549,
      "priority": "High"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=4665a90f-f3e1-466c-8eb7-5375867b526f",
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=…",
      "kB": 0,
      "startMs": 1335,
      "endMs": 3483,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=896f2dd7-08f6-45fb-be9f-9f77e614464f",
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=…",
      "kB": 0,
      "startMs": 1335,
      "endMs": 5348,
@@ -143,8 +143,8 @@
     }
    ],
    "backgroundUrls": [
-    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
-    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=2048&q=75"
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75"
    ],
    "backgroundMs": [
     549,
@@ -208,21 +208,21 @@
    ],
    "images": [
     {
-     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
      "kB": 6,
      "startMs": 193,
      "endMs": 540,
      "priority": "High"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=4665a90f-f3e1-466c-8eb7-5375867b526f",
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=…",
      "kB": 0,
      "startMs": 1287,
      "endMs": 4902,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=896f2dd7-08f6-45fb-be9f-9f77e614464f",
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=…",
      "kB": 0,
      "startMs": 1288,
      "endMs": 5284,
@@ -230,8 +230,8 @@
     }
    ],
    "backgroundUrls": [
-    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
-    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=2048&q=75"
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75"
    ],
    "backgroundMs": [
     540,
@@ -295,21 +295,21 @@
    ],
    "images": [
     {
-     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
      "kB": 6,
      "startMs": 211,
      "endMs": 539,
      "priority": "High"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=4665a90f-f3e1-466c-8eb7-5375867b526f",
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=…",
      "kB": 0,
      "startMs": 1267,
      "endMs": 4890,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=896f2dd7-08f6-45fb-be9f-9f77e614464f",
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=…",
      "kB": 0,
      "startMs": 1268,
      "endMs": 5227,
@@ -317,8 +317,8 @@
     }
    ],
    "backgroundUrls": [
-    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
-    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=2048&q=75"
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75"
    ],
    "backgroundMs": [
     539,
@@ -382,21 +382,21 @@
    ],
    "images": [
     {
-     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
      "kB": 6,
      "startMs": 200,
      "endMs": 546,
      "priority": "High"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=4665a90f-f3e1-466c-8eb7-5375867b526f",
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fczosnek-logo-70492818-6bbe-4801-ab5a-8512a674af3f.png?alt=media&token=…",
      "kB": 0,
      "startMs": 1321,
      "endMs": 5012,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=896f2dd7-08f6-45fb-be9f-9f77e614464f",
+     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fgramy-dla-wujka--logo-b330b6e0-0323-44d8-a8e4-c1401e9fba44.jpg?alt=media&token=…",
      "kB": 0,
      "startMs": 1322,
      "endMs": 5374,
@@ -404,8 +404,8 @@
     }
    ],
    "backgroundUrls": [
-    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=640&q=60",
-    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D80d91a40-4a2e-47fe-bc88-027664a6d217&w=2048&q=75"
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=640&q=60",
+    "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Ftournament-assets%252Fwiosenna%252Fwiosenna-bg-f3b15b83-0d36-4bd2-9c07-6b9602c5e779.png%3Falt%3Dmedia%26token%3D…&w=2048&q=75"
    ],
    "backgroundMs": [
     546,
