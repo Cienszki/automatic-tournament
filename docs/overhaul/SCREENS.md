@@ -128,7 +128,7 @@ They still answer at their addresses, and production's site map lists `/teams`, 
 
 ## 5. Fantasy
 
-- The saved settings have fantasy **on** for PDL S1 and Wiosenna and off for PDL S2. The wizard writes it as a default, so this does not mean anyone chose it. Neither has a saved lineup. Letnia has 75 players' lineups.
+- The saved settings have fantasy **on** for PDL S1 and Wiosenna and off for PDL S2. How it got on is not known: the creator's default is off. The owner says no tournament has had a fantasy league on, and neither of the two has a saved lineup in the captured data. Letnia has 75 players' lineups.
 - Today, switching fantasy on shows visitors nothing: the only menu entry is in the list the navbar never draws.
 - For WP-16: on means a place on the main page (like Pick'em) and a link; off means no trace. The import must not treat the two saved "on" values as a choice, or old seasons would suddenly show an empty fantasy game.
 
