@@ -37,7 +37,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['400'],
     category: 'display',
-    path: '/fonts/logik/logik.ttf',
+    path: '/fonts/logik/logik-extended-10.woff2',
   },
   {
     id: 'local-logik-2',
@@ -45,7 +45,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['400'],
     category: 'display',
-    path: '/fonts/logik/logik-2.ttf',
+    path: '/fonts/logik/logik-2.woff2',
   },
   {
     id: 'local-logik-3',
@@ -53,7 +53,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['400'],
     category: 'display',
-    path: '/fonts/logik/logik-3.ttf',
+    path: '/fonts/logik/logik-3.woff2',
   },
   {
     id: 'local-logik-4',
@@ -61,7 +61,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['400'],
     category: 'sans-serif',
-    path: '/fonts/logik/logik-4.ttf',
+    path: '/fonts/logik/logik-4.woff2',
   },
   {
     id: 'local-logik-6',
@@ -69,7 +69,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['400'],
     category: 'display',
-    path: '/fonts/logik/logik-6.ttf',
+    path: '/fonts/logik/logik-6.woff2',
   },
   {
     id: 'local-logik-extended-6',
@@ -77,7 +77,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['400'],
     category: 'display',
-    path: '/fonts/logik/logik-extended-6.ttf',
+    path: '/fonts/logik/logik-extended-6.woff2',
   },
   {
     id: 'local-logik-extended-7',
@@ -85,7 +85,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['400'],
     category: 'display',
-    path: '/fonts/logik/logik-extended-7.ttf',
+    path: '/fonts/logik/logik-extended-7.woff2',
   },
   {
     id: 'local-logik-extended-8',
@@ -93,7 +93,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['400'],
     category: 'display',
-    path: '/fonts/logik/logik-extended-8.ttf',
+    path: '/fonts/logik/logik-extended-8.woff2',
   },
   {
     id: 'local-logik-extended-9',
@@ -101,7 +101,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['400'],
     category: 'display',
-    path: '/fonts/logik/logik-extended-9.ttf',
+    path: '/fonts/logik/logik-extended-9.woff2',
   },
   {
     id: 'local-logik-extended-bold',
@@ -109,7 +109,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['700'],
     category: 'display',
-    path: '/fonts/logik/Logik-ExtendedBold.ttf',
+    path: '/fonts/logik/Logik-ExtendedBold.woff2',
   },
   {
     id: 'local-logik-wide-black',
@@ -117,7 +117,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['900'],
     category: 'display',
-    path: '/fonts/logik/Logik-WideBlack.ttf',
+    path: '/fonts/logik/Logik-WideBlack.woff2',
   },
   {
     id: 'local-mitchell',
@@ -133,7 +133,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['400'],
     category: 'handwriting',
-    path: '/fonts/neonderthaw/Neonderthaw-Regular.ttf',
+    path: '/fonts/neonderthaw/Neonderthaw-Regular.woff2',
   },
   {
     id: 'local-oxanium',
@@ -157,7 +157,7 @@ const LOCAL_FONTS: CustomFont[] = [
     type: 'local',
     variants: ['400'],
     category: 'display',
-    path: '/fonts/tilt-neon/TiltNeon-Regular-VariableFont_XROT,YROT.ttf',
+    path: '/fonts/tilt-neon/TiltNeon-Regular-VariableFont_XROT,YROT.woff2',
   },
 ];
 
