@@ -1,0 +1,153 @@
+# How to write a navigation design (WP-69)
+
+A design decides what is always visible, how you move, and what depth looks like. Everything else is here: the data at a moment of the season, the addresses, the router, every screen, the theme, the picker. Import from `_shared/`; change nothing outside your own folder except the two lines named below.
+
+## Run it
+
+```
+set NEXT_PUBLIC_UPLOAD_BUCKETS=tournament-tracker-f35tb.firebasestorage.app
+npm run dev:local -- --port 3110
+```
+
+Start it from a path with an upper-case `C:\`. Never run a plain `next dev` or `next build`: `.env.local` holds production secrets. In PowerShell, run it through `cmd /c "..."`, because PowerShell 5.1 swallows the `--`. Only one server at a time can hold `.local/pglite`.
+
+Open `http://localhost:3110/prototype/navigation` for the index, or a design: `/prototype/navigation/teams?v=3&t=wiosenna&s=matchday&u=captain`. `?v=0` is the bare design: every place as a link, and a pane of any width (`&w=360`, `&only=1` hides its bar).
+
+## Your folder
+
+`_designs/vN-name/index.tsx`, default export, a client component without props. It draws the whole page except the background, the picker and the "?" sheet.
+
+```tsx
+'use client';
+export default function Broadcast() {
+  const { place } = useNav();
+  const ref = useFocusOnMove<HTMLElement>();
+  useEscapeUp();
+  usePickerCorner('top-right', 12, 60);
+  return (
+    <DesignMessages ns="v3" messages={pl}>
+      <div className="grid h-dvh grid-rows-[64px_minmax(0,1fr)]">
+        <TopBar />
+        <main ref={ref} className="min-h-0"><PlaceScreen place={place} /></main>
+      </div>
+    </DesignMessages>
+  );
+}
+```
+
+Then change two lines: your entry in `_designs/registry.ts` (name, sentence, `picture: import of a file in your folder`) and in `_designs/load.tsx` (`3: dynamic(() => import('./v3-broadcast'))`).
+
+- Text: `_designs/vN-name/pl.ts`, through `<DesignMessages>` and `useTranslations('v3')`. Text that exists here: `t('places.schedule')` from `_shared/text`.
+- `card-game` and `caster` bring their own full-window frame (`position: fixed`, z 60). Draw nothing over them.
+- z-index: background 0, design 1 and up, card game and caster 60, picker on top of everything.
+
+## Places (`places.ts`)
+
+`Place` is a union: `start, tables, group(id), bracket, swiss, lan, schedule(unit?), match(id), teams, team(id), player(team, id), stats, stats-advanced, stats-page(id), prep(pair?), cards, card-game, pickem, fantasy, rules(section?), prizes, privacy, account(tab), signin, notifications, caster, admin, editions, unknown`. Ids are readable slugs (real ids work too). **Entities carry their place:** `team.place`, `player.place`, `match.place`, `group.place`, `unit.place`, `record.place`, `story.place`. Never build a path by hand.
+
+| Function | What |
+|---|---|
+| `parsePath`, `pathOf`, `samePlace` | path and place |
+| `parentOf`, `depthOf`, `sectionOf` | what Escape goes up to; 0 to 3; what a menu marks |
+| `titleOf(season, place)`, `exists`, `nearest`, `canonical` (`season/resolve`) | name; is it there; nearest that is |
+| `siblingsOf`, `neighbours` (`season/resolve`) | teams by rank, players of a team, matches of a day, stats pages of a group, groups, rounds |
+| `sections(season)` (`season/search`) | every menu place this tournament has now, with its name ("Dywizje", "Grupy", "Tabela") |
+| `statsPages(season)` (`season/resolve`) | the 23 stats pages |
+
+## Moving (`nav.tsx`)
+
+| Name | What |
+|---|---|
+| `useNav()` | `place`, `go(place, {replace, query, keepQuery})`, `href(place)`, `back()`, `forward()`, `up()`, `query(key)`, `setQuery({key: value or null}, {push})`, `previous`, `direction` (`first, deeper, up, across, back, forward`), `moves` (a key for transitions), `choice` (v, t, s, u, on), `choose(change, to?)` |
+| `<PlaceLink to={place}>` | a real link: middle click and copy work, a plain click asks no server; `aria-current` when it is here |
+| `useEscapeUp(enabled?)` | Escape goes up; ignored in fields and when something called `preventDefault` |
+| `useShortcuts([{keys, label, run}], deps?)` | one key or two in a row (`'g t'`); `?` opens the sheet; ignored in fields |
+| `useFocusOnMove()` | ref for your `<main>`: after a move the screen's heading gets the focus |
+| `useReducedMotion()` | the visitor's setting |
+
+A move is `history.pushState`; only another tournament asks the server. Your own state that a shared link should keep (an open panel, a scrubbed time) goes in the query through `setQuery`. Parameters `v t s u on` are taken. A move drops your parameters unless `keepQuery`.
+
+## The season at its moment (`context.tsx`, `season/`)
+
+`useSeason()` is the tournament at the picker's moment. Nothing on it knows the future. It is recomputed only when an event passes (a game ends). `useSeasonAt(ms)` gives any other moment; `<SeasonAt at={ms}>` shows everything below it at that moment with a frozen clock. Tables, matches and the rest of the cheap part take under 3 ms for a new moment and nothing for a repeated one (kept per gap between events); `season.model` takes 5 to 15 ms more, so do not read it while the visitor drags.
+
+| On `season` | What |
+|---|---|
+| `now`, `phase` (`registration, draw, stage, bracket, over`), `phases`, `span`, `registrationOpen`, `registration`, `drawn`, `stageOver` | where we are; the chapters with dates |
+| `has` | `swiss, lan, bracket, divisions, groups, pickem, fantasy, cards, prizes, rules, trailer, otherEditions` |
+| `teams` (best first), `signedUp`, `team(id)`, `players`, `player(team, id)`, `persona(u)` | people |
+| `matches`, `match(id)`, `live`, `liveMatch`, `liveGame(m)`, `upcoming`, `nextMatch`, `results`, `lastResults(n)`, `today`, `matchesOn(ms)` | matches |
+| `matchesOf(team)`, `nextOf(team)`, `lastOf(team)`, `h2h(a, b)`, `resultFor(m, team)`, `recordOfTeam`, `streakOf`, `opponent(m, team)`, `slot(m, 'a')` | about a team or a side |
+| `tables`, `table(group)`, `tableOf(team)`, `rankOf(team)`, `leader`, `movers` | tables; a row has place, points, played, wins, draws, losses, form, move |
+| `bracket`, `champion`, `lan` | bracket matches with `nextWinner`, `feederA/B`; the LAN qualifier's view |
+| `units`, `unitIndex`, `unit(key)`, `unitOf(m)`, `days` | rounds, matchdays or days; every day with matches |
+| `hasStats`, `dataset`, `model` | the stats hub's dataset and model of the games so far |
+| `world` | the whole story (teams, every match with its true end, `events`): for timelines only, it knows the future |
+
+Other hooks: `useNow(step)` (the moving clock in ms), `usePersona()`, `useMyTeam()`, `useHeadlines()` (5 to 12 one-liners with places), `useNotifications()`, `useFeatures()`, `useHeaderFont()`, `useIsLight()`, `useCallToAction()` (`pieces/links`: what this visitor should do now), `useAccountTabs()`.
+
+Functions: `recordOf(season, 'kills')`, `records`, `newestRecord`, `bestOf`, `topPlayers(season, role, n)`, `leadersOf` (`season/numbers`); `search(season, query)` (`season/search`: grouped, without Polish marks); `words(ms, season.zone)` (`season/time`: time, weekday, date as words); `eloOf`, `chanceOf` (`screens/PrepScreen`).
+
+## Screens (`screens/`)
+
+`<PlaceScreen place title density />` draws any place. Every screen fills its box (give it a height: `min-h-0` in a grid or flex, or `h-full`), scrolls inside it, follows **its own width** and takes `title={false}` (you show the name) and `density="compact"`.
+
+| Screen | Extra props | Made of |
+|---|---|---|
+| `StartScreen` (`StartCopy`) | | rebuilt, live `HeroVideo` |
+| `TablesScreen`, `GroupScreen`, `SwissScreen`, `LanScreen`, `BracketScreen` | `views={false}` hides the Grupy/Playoffy or Swiss/Tabela/LAN links (`<TableViews>` if you place them) | rebuilt; Swiss is the live `FormatFlow`; brackets use the live layout |
+| `ScheduleScreen` (`UnitStrip`) | `unit` | rebuilt in the live look; the step is in the address |
+| `MatchScreen` | | rebuilt (the live window reads Firestore) |
+| `TeamsScreen`, `TeamScreen`, `PlayerScreen` | `band={false}` only the wall; `wall` crests above a team; `roster={false}` | rebuilt in the live look |
+| `StatsScreen`, `StatsAdvancedScreen`, `StatsPageScreen` (`Rankings`) | | **live**, at the moment; Rankingi rebuilt |
+| `PrepScreen` (`Lanes`, `VersusBand`) | `pair` | rebuilt, from the season's data |
+| `CardsScreen`, `CardGameScreen` | | live cards and game, our own lobby |
+| `PickemScreen`, `FantasyScreen` | | rebuilt; picks stay in the browser |
+| `RulesScreen`, `PrizesScreen`, `PrivacyScreen` | `section` | rebuilt; privacy is the live text |
+| `SignInScreen` (`SignInButtons`), `AccountScreen`, `NotificationsScreen` (`NotificationList`) | | rebuilt; signing in switches `u` |
+| `CasterScreen`, `AdminScreen`, `EditionsScreen`, `NotFoundScreen` | | rebuilt; caster has its own frame |
+
+## Pieces (`pieces/`)
+
+`basics`: `Pane`, `useBox`, `ScreenTitle`, `Label`, `Empty`, `FitText` (shrinks, never cuts), `TeamCrest`, `PlayerAvatar`, `HeroIcon`, `HeroWide`, `Form`, `LiveDot`, `LiveBadge`. `matches`: `MatchRow`, `MatchLine`, `LiveScore`, `useLiveGame`, `useSideName`, `Countdown`, `untilText`, `clockText`, `MiniTable`, `RecordCard`. `team`: `CrestWall`, `TeamColor` (sets `--team`), `TeamBand`, `RosterList`, `TeamMatches`, `TeamStyle`, `PlayerPanel`, `HeroStrip`, `RoleIcon`, `scoreOf`. `GroupTable`: `PlainTable`, `FullTable`, `Crossbox`, `groupColor`. `links`: `TournamentLogo`, `SocialLinks`, `useSocialLinks`, `Sponsors`, `HeroButtons`, `PrimaryLink`, `PrimaryButton`, icons. `HeroMedia` (`mediaOnly`), `BackgroundLayer` (already on the page; `variant` moves the lights).
+
+## Panes
+
+Inside `<Pane>` (and every screen) `sm: md: lg: xl: 2xl: max-lg: min-[480px]:` mean **the pane's width**, not the window's: `cq-script.ts` rewrites the page's own style sheets before the first paint. Outside a pane they mean the window, as usual. Write your own frame with window breakpoints, and wrap anything that should follow a panel's width in `<Pane>`. Container units (`cqi`) work inside. Above 1900 px a screen is drawn larger (CSS `zoom`), as the live site does.
+
+## Colours
+
+Never a fixed colour for text or surfaces. These hold on both themes:
+
+| Variable | For |
+|---|---|
+| `--ink`, `--ink-title`, `--ink-heading` | text; big titles; headings (Wiosenna: crimson) |
+| `--ink-muted` | secondary text (Wiosenna's is nearly as dark as `--ink`) |
+| `--mark` | winners and lit things as text |
+| `--accent` | fills, underlines, focus; **not** small text on a dark theme (PDL's crimson is too dark): use `--mark` |
+| `--accent-wash`, `--wash` | selected; hovered |
+| `--line`, `--line-strong` | hairlines |
+| `--surface` | an opaque panel (with `--ink` on it) |
+| `--win`, `--loss`, `--live` | fixed meanings, use as marks; as small text on the light theme their contrast is low |
+
+White text belongs only on `--accent`, on `#0b0b10` bands and on hero art. Headings: `h1` to `h6` and any class with `font-logik` get the theme's heading font by themselves; Wiosenna's is very wide, so use `FitText` for names in headings. The old `--tournament-*` variables work too. `useIsLight()` when a texture must differ.
+
+## Motion and speed
+
+- A move must show something within 100 ms: all data is in memory, so nothing may wait. Do not `await` anything before drawing.
+- Animate `transform` and `opacity` only. No width, height, top, left, filter or box-shadow animation; no layout reads in a loop; at most one `backdrop-filter`.
+- Mount the new screen at once and animate its wrapper. Do not keep more than two screens mounted.
+- Respect `prefers-reduced-motion` (`useReducedMotion`, or the media query in CSS).
+- Screens enter with a 220 ms rise (`.nav-in`). If your own transition replaces it, set `[&_.nav-in]:animate-none` on your wrapper.
+
+## Gotchas
+
+- Do not import `firebase`, `useAuth`, `ScheduleSection`, `TeamsSection`, `InlineDivisionView`, `MirroredPlayoffBracket`, `MatchDetailModal`, `P2Briefing`: they read Firestore.
+- Server and browser must agree on the first paint: no `Date.now()`, `Math.random()` or `window` while rendering. Use `useNow()`; read `localStorage` through `useKept` (`kept.ts`).
+- A live match ends if you leave the page open: the clock runs. Pick the state again in the picker to rewind it.
+- Invented things live in `fixtures/` only: the moments, who the visitor is, live kills, the end of PDL S2 (rounds, LAN) and PDL S1 (bracket) with their games. `match.invented` marks them.
+- A match of a bracket may have no teams yet: use `useSideName(match, side)` for "Zwycięzca U2A".
+- Before the draw there are no groups, matches or stats: every screen says so itself, and your frame must not show an empty live strip.
+- `season.team(null)` is `null`; ids of teams not signed up yet resolve to nothing.
+- Copy rules: sentence case, "drużyna", Dota terms in English, plurals through ICU.
+- The picker sits bottom right. If your phone bar is there, call `usePickerCorner`.
