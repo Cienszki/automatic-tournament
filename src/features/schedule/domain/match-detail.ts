@@ -124,7 +124,8 @@ function gameDetails(rows: DetailRows): GameDetail[] {
 function roster(rows: DetailRows, teamId: string | null): RosterPlayer[] {
   return rows.members
     .filter((m) => m.teamId === teamId && !m.left && m.kind !== 'coach')
-    .sort((x, y) => (x.position ? POSITION_ORDER[x.position] : 9) - (y.position ? POSITION_ORDER[y.position] : 9))
+    .sort((x, y) => Number(x.kind === 'substitute') - Number(y.kind === 'substitute')
+      || (x.position ? POSITION_ORDER[x.position] : 9) - (y.position ? POSITION_ORDER[y.position] : 9))
     .map((m) => ({
       nickname: m.nickname, position: m.position, mmr: shownMmr(m.mmr),
       standins: rows.standins
