@@ -30,6 +30,48 @@ describe('the rewrites with an old site to forward to', () => {
     expect(await routed('/pdl-s2/teams')).toEqual({ url: null, route: 'platform' });
     expect(await routed('/seed-liga/teams?x=1')).toEqual({ url: null, route: 'platform' });
     expect(await routed('/pdl-s2/opengraph-image')).toEqual({ url: null, route: 'platform' });
+    expect(await routed('/pdl-s2/schedule')).toEqual({ url: null, route: 'platform' });
+    expect(await routed('/pdl-s2/schedule?round=2')).toEqual({ url: null, route: 'platform' });
+  });
+
+  it('render a team and a player of such a tournament, whatever their ids', async () => {
+    for (const path of ['/pdl-s2/teams/2f2hIwdITgZW7UjwmGQY', '/pdl-s2/teams/seed-liga_1-x?x=1', '/pdl-s2/teams/players',
+      '/pdl-s2/teams/abc/players/76561198001236924', '/pdl-s2/teams/abc/players/players']) {
+      expect(await routed(path), path).toEqual({ url: null, route: 'platform' });
+    }
+  });
+
+  it('render them for a client navigation too, without the suffix', async () => {
+    expect(await routed('/pdl-s2/teams/abc.rsc')).toEqual({ url: here('/pdl-s2/teams/abc'), route: 'platform' });
+    expect((await routed('/pdl-s2/teams/abc.prefetch.rsc')).url).toBe(here('/pdl-s2/teams/abc'));
+    expect((await routed('/pdl-s2/teams/abc/players/def.rsc')).url).toBe(here('/pdl-s2/teams/abc/players/def'));
+    expect((await routed('/pdl-s2/schedule.rsc')).url).toBe(here('/pdl-s2/schedule'));
+  });
+
+  it('forward them for a tournament the old site still serves', async () => {
+    expect(await routed('/pdl/teams/abc')).toEqual({ url: `${OLD}/pdl/teams/abc`, route: null });
+    expect((await routed('/pdl/teams/abc.rsc')).url).toBe(`${OLD}/pdl/teams/abc.rsc`);
+    expect((await routed('/wiosenna/teams/abc/players/def')).url).toBe(`${OLD}/wiosenna/teams/abc/players/def`);
+    expect((await routed('/wiosenna/schedule')).url).toBe(`${OLD}/wiosenna/schedule`);
+  });
+
+  it('forward a path that only starts like a team or a player', async () => {
+    for (const path of ['/pdl-s2/teams/abc/players', '/pdl-s2/teams/abc/matches', '/pdl-s2/teams/abc/players/def/games', '/pdl-s2/teams/a%20b',
+      '/pdl-s2/teams/abc/standins/def', '/pdl-s2/schedule/abc', '/pdl-s2/schedules']) {
+      expect((await routed(path)).url, path).toBe(`${OLD}${path}`);
+      expect((await routed(path)).route, path).toBeNull();
+    }
+  });
+
+  it('keep the rule for files below a team: served as they are, never a team', async () => {
+    expect(await routed('/pdl-s2/teams/logo.png')).toEqual({ url: null, route: null });
+    expect(await routed('/pdl-s2/teams/abc.json')).toEqual({ url: null, route: null });
+  });
+
+  it('never take a reserved word or a longer slug for a tournament in them', async () => {
+    expect((await routed('/api/teams/abc')).url).toBe(`${OLD}/api/teams/abc`);
+    expect((await routed('/pdl-s2x/teams/abc')).route).toBe('platform');
+    expect((await routed('/PDL/teams/abc')).url).toBe(`${OLD}/PDL/teams/abc`);
   });
 
   it('render it for a client navigation with the .rsc suffix too, without the suffix', async () => {
@@ -50,8 +92,8 @@ describe('the rewrites with an old site to forward to', () => {
 
   it('forward the pages not moved yet and keep the slashes of the path', async () => {
     expect((await routed('/pdl-s2')).url).toBe(`${OLD}/pdl-s2`);
-    expect((await routed('/pdl-s2/schedule?round=2')).url).toBe(`${OLD}/pdl-s2/schedule?round=2`);
-    expect((await routed('/pdl-s2/teams/abc')).url).toBe(`${OLD}/pdl-s2/teams/abc`);
+    expect((await routed('/pdl-s2/groups?group=2')).url).toBe(`${OLD}/pdl-s2/groups?group=2`);
+    expect((await routed('/pdl-s2/divisions/abc')).url).toBe(`${OLD}/pdl-s2/divisions/abc`);
   });
 
   it("forward a client navigation to an old page with its suffix, which the old site strips", async () => {
@@ -82,7 +124,7 @@ describe('the rewrites with an old site to forward to', () => {
 
   it('treat only the exact page as moved: a page below it or a longer name is forwarded', async () => {
     expect((await routed('/pdl-s2/teams-old')).url).toBe(`${OLD}/pdl-s2/teams-old`);
-    expect((await routed('/pdl-s2/teams/abc.rsc')).url).toBe(`${OLD}/pdl-s2/teams/abc.rsc`);
+    expect((await routed('/pdl-s2/teams-old.rsc')).url).toBe(`${OLD}/pdl-s2/teams-old.rsc`);
   });
 
   it('render an unknown slug on the new platform, which answers not found for it', async () => {
@@ -98,9 +140,10 @@ describe('the rewrites without an old site (local runs)', () => {
   it('render the moved pages and leave the rest to the old pages in this app', async () => {
     expect(await routed('/seed-liga/teams', local)).toEqual({ url: null, route: 'platform' });
     expect((await routed('/seed-liga/teams.rsc', local)).url).toBe(here('/seed-liga/teams'));
-    expect((await routed('/seed-liga/schedule', local)).url).toBeNull();
+    expect(await routed('/seed-liga/teams/abc', local)).toEqual({ url: null, route: 'platform' });
+    expect(await routed('/seed-liga/groups', local)).toEqual({ url: null, route: null });
     expect((await routed('/api/stats/dataset', local)).url).toBeNull();
-    expect((await routed('/seed-liga/schedule.rsc', local)).url).toBe('http://localhost/seed-liga/schedule');
+    expect((await routed('/seed-liga/groups.rsc', local)).url).toBe('http://localhost/seed-liga/groups');
   });
 
   it('leave an old-site slug to this app, unmarked', async () => {

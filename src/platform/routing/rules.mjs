@@ -23,12 +23,20 @@
 import { toOrigin } from '../origins/config.mjs';
 
 /**
- * Tournament pages the new platform renders, as the path after the slug: the moved pages in
- * src/app/[tournamentSlug] (outside its `(legacy)` group) and the tournament's preview image.
- * WP-09 and WP-10 add each page they move. A moved page keeps its address; it is simply not
- * forwarded.
+ * Tournament pages the new platform renders, as the path after the slug, written like their folder:
+ * the moved pages in src/app/[tournamentSlug] (outside its `(legacy)` group) and the tournament's
+ * preview image. WP-09 and WP-10 add each page they move. A moved page keeps its address; it is
+ * simply not forwarded. A `[parameter]` stands for one id (ID_PATTERN).
  */
-export const PLATFORM_PAGES = ['/teams', '/opengraph-image'];
+export const PLATFORM_PAGES = ['/teams', '/teams/[teamId]', '/teams/[teamId]/players/[playerId]', '/schedule', '/opengraph-image'];
+
+/**
+ * The value of a `[parameter]` of a moved page: an id of this platform or of an imported tournament.
+ * It has no dot, so the `.rsc` suffix of a client navigation and a file's extension never belong to
+ * it, and no slash, so a page below it is not moved by accident.
+ */
+const ID_PATTERN = '[A-Za-z0-9_-]+';
+const PARAMETER = /\[([A-Za-z]+)\]/g;
 
 /**
  * First path parts that are never a tournament (also reserved in src/lib/reserved-slugs.ts).
@@ -92,13 +100,14 @@ const RSC_SUFFIXES = ['\\.prefetch\\.rsc', '\\.rsc', ''];
  */
 function platformSources(config) {
   return PLATFORM_PAGES.flatMap((page) => RSC_SUFFIXES.map((suffix) => ({
-    source: `/:tournamentSlug(${newSlug(config)})${page}${suffix}`,
+    source: `/:tournamentSlug(${newSlug(config)})${page.replace(PARAMETER, `:$1(${ID_PATTERN})`)}${suffix}`,
   })));
 }
 
 /** Everything that is not the new app's own, not one of its files and not a moved page. */
 function forwardedPath(config) {
-  const moved = `(?!${newSlug(config)}(?:${PLATFORM_PAGES.join('|')})(?:\\.prefetch\\.rsc|\\.rsc)?$)`;
+  const pages = PLATFORM_PAGES.map((page) => page.replace(PARAMETER, ID_PATTERN)).join('|');
+  const moved = `(?!${newSlug(config)}(?:${pages})(?:\\.prefetch\\.rsc|\\.rsc)?$)`;
   return `/:path((?!(?:${OWN.join('|')})(?:/|$))${moved}(?!.*\\.(?:${FILE_EXTENSIONS})$).+)`;
 }
 

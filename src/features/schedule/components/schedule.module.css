@@ -1,0 +1,74 @@
+/* Motion of the schedule: a round slides in from the side it lies on, the calendar moves by whole
+   columns. The number of visible calendar columns and the column it opens on are CSS, so the first
+   paint is already in place at every width. */
+
+.card {
+  --accent: var(--tournament-primary);
+  transition: transform 0.3s, background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 19%, transparent), 0 0 20px color-mix(in srgb, var(--accent) 6%, transparent);
+  transition: opacity 0.3s;
+}
+
+.logo {
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+@media (hover: hover) {
+  .card:hover { transform: translateY(-2px) scale(1.02); }
+  .card:hover::after { opacity: 1; }
+}
+
+.card:active { transform: scale(0.98); }
+
+.fromRight { animation: from-right 0.35s ease-out; }
+.fromLeft { animation: from-left 0.35s ease-out; }
+.drop { animation: drop 0.2s ease-out; }
+
+@keyframes from-right { from { opacity: 0; transform: translateX(100%) scale(0.95); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-100%) scale(0.95); } }
+@keyframes drop { from { opacity: 0; transform: translateY(8px) scale(0.95); } }
+
+.calendar {
+  --gap: 24px;
+  --cols: 1;
+  --half: 0;
+  --start: max(0, min(var(--center) - var(--half), var(--total) - var(--cols)));
+}
+
+@media (min-width: 640px) { .calendar { --cols: 2; --half: 1; } }
+@media (min-width: 1024px) { .calendar { --cols: 3; } }
+@media (min-width: 3440px) { .calendar { --cols: 5; --half: 2; } }
+
+.track {
+  display: flex;
+  gap: var(--gap);
+  transform: translateX(calc(var(--start) * -1 * ((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) + var(--gap))));
+}
+
+.moving { transition: transform 0.5s ease-out; }
+
+.column {
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  min-width: 0;
+}
+
+.dialog[open] { animation: dialog-in 0.2s ease-out; }
+.dialog::backdrop { background: rgba(0, 0, 0, 0.8); animation: backdrop-in 0.2s ease-out; }
+
+@keyframes dialog-in { from { opacity: 0; transform: scale(0.95); } }
+@keyframes backdrop-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fromRight, .fromLeft, .drop, .dialog[open], .dialog::backdrop { animation: none; }
+  .moving, .card { transition: none; }
+  .card:hover, .card:active { transform: none; }
+}
