@@ -80,7 +80,7 @@ function GameSide({ card, side, players, winner }: { card: Card; side: 'a' | 'b'
 }
 
 const ROLE_COLOR: Record<PlayerLine['role'], string> = {
-  registered: 'text-[var(--tournament-primary-text)]', standin: 'text-[var(--tournament-heading)]', guest: 'text-white/35',
+  registered: 'text-[var(--tournament-primary-text)]', standin: 'text-[var(--tournament-heading)]', guest: 'text-[var(--tournament-secondary-text)]',
 };
 
 function Player({ player }: { player: PlayerLine }) {

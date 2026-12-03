@@ -166,11 +166,21 @@ test('the match dialog opens with the games of the match and closes again', asyn
   const seen = watchPage(page);
   // The second tournament is the finished one: its open round has results.
   await page.goto(`${BASE}/${SECOND}/schedule`);
-  const answer = page.waitForResponse((r) => r.url().includes('/api/v1/matches/detail'));
-  await page.locator('[data-match]:visible:not([inert] *)').filter({ has: page.locator('[data-score]') }).first().click();
-  expect((await answer).status()).toBe(200);
+  // A calendar keeps columns out of sight beside the visible ones, so the card is picked by where it is.
+  const id = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-match]')].find((el) => {
+    const box = el.getBoundingClientRect();
+    return el.querySelector('[data-score]') && el.offsetParent !== null && box.left >= 0 && box.right <= window.innerWidth;
+  })?.dataset.match);
+  const answers: number[] = [];
+  page.on('response', (r) => { if (r.url().includes('/api/v1/matches/detail')) answers.push(r.status()); });
+  // A click that comes before the page's scripts does nothing.
+  await expect(async () => {
+    await page.locator(`[data-match="${id}"]`).click({ timeout: 1000 });
+    await expect(page.locator('dialog[open]')).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
   const dialog = page.locator('dialog[open]');
   await expect(dialog.locator('[data-game="1"]')).toBeVisible();
+  expect(answers).toEqual([200]);
   expect(await dialog.locator('[data-game]').count()).toBeGreaterThan(1);
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
