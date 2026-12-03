@@ -3,7 +3,7 @@
 // Everything around a design: the tournament and its theme, the season at the picker's moment, the
 // router, the messages, the page's background and the picker. The design draws the rest.
 
-import { NextIntlClientProvider, useMessages } from 'next-intl';
+import { NextIntlClientProvider } from 'next-intl';
 import React, { useEffect } from 'react';
 import { TournamentProvider, useTournament } from '@/context/TournamentContext';
 import type { ChromeImages } from '@/features/tournaments';
@@ -20,20 +20,20 @@ import { LOCALE, messages } from './text';
 import type { Bundle } from './types';
 import './shared.css';
 
-type Messages = Record<string, unknown>;
-
-/** A design's own messages under its namespace: `<DesignMessages ns="v3" messages={pl}>`. */
-export function DesignMessages({ ns, messages: own, children }: { ns: string; messages: Messages; children: React.ReactNode }) {
-  const outer = useMessages() as Messages;
-  return <NextIntlClientProvider locale={LOCALE} messages={{ ...outer, [ns]: own } as never}>{children}</NextIntlClientProvider>;
-}
-
 function Title() {
   const season = useSeason();
   const { place } = useNav();
   const title = titleOf(season, place);
   const name = season.world.bundle.config.name;
-  useEffect(() => { document.title = title === name ? name : `${title} | ${name}`; }, [title, name]);
+  useEffect(() => {
+    const want = title === name ? name : `${title} | ${name}`;
+    const set = () => { if (document.title !== want) document.title = want; };
+    set();
+    // The page's own metadata may arrive after this on a first view.
+    const watch = new MutationObserver(set);
+    watch.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => watch.disconnect();
+  }, [title, name]);
   return null;
 }
 

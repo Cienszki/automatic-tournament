@@ -24,15 +24,27 @@ const Advanced = dynamic(() => import('@/components/stats-hub/Advanced'), { ssr:
 const VIEWS = new Map(PAGES.filter((p) => p.id !== 'rankingi').map((p) => [p.id, dynamic(p.load, { ssr: false, loading: Wait })]));
 
 /**
- * The live pages are laid out for a fixed height and never scroll. A pane that is too low scrolls
- * the whole page instead, and on a narrow one it gets the height its stacked layout needs.
+ * The live pages are laid out for a fixed height and never scroll. A pane that is too low scrolls the
+ * whole page instead. On a narrow one a page either stacks (and gets the height that needs) or, when
+ * it was never laid out for a phone, keeps the layout of a `wide` pane, made as small as stays
+ * readable and panned sideways for the rest.
  */
-function Stage({ children, narrow }: { children: React.ReactNode; narrow: number }) {
+function Stage({ children, narrow, wide, fromRight }: { children: React.ReactNode; narrow: number; wide?: number; /** What the visitor does stands on the right: a panned page opens there. */ fromRight?: boolean }) {
   const [ref, box] = useBox<HTMLDivElement>();
-  const height = box.w >= 1024 ? Math.max(box.h, 660) : box.w >= 640 ? Math.max(box.h, narrow * 0.8) : Math.max(box.h, narrow);
+  const shrunk = wide !== undefined && box.w > 0 && box.w < wide;
+  const scale = shrunk ? Math.min(1, Math.max(0.7, box.w / wide)) : 1;
+  const height = shrunk ? Math.max(box.h / scale, 640) : box.w >= 1024 ? Math.max(box.h, 660) : box.w >= 640 ? Math.max(box.h, narrow * 0.8) : Math.max(box.h, narrow);
+  const width = shrunk ? wide : undefined;
+  React.useEffect(() => { if (shrunk && fromRight && ref.current) ref.current.scrollLeft = ref.current.scrollWidth; }, [shrunk, fromRight, ref]);
   return (
-    <div ref={ref} className="h-full min-h-[420px] overflow-y-auto overflow-x-hidden nav-scroll">
-      {box.w > 0 && <div className="[&_.lg\:pr-14]:!pr-[var(--site-gutter)]" style={{ height }}><ScaledStage className="flex flex-col">{children}</ScaledStage></div>}
+    <div ref={ref} className={cn('h-full min-h-[420px] overflow-y-auto nav-scroll', shrunk ? 'overflow-x-auto' : 'overflow-x-hidden')}>
+      {box.w > 0 && (
+        <div style={shrunk ? { width: wide * scale, height: height * scale } : undefined}>
+          <div className={cn('[&_.lg\:pr-14]:!pr-[var(--site-gutter)]', shrunk && 'pane origin-top-left')} style={{ width, height, transform: shrunk ? `scale(${scale})` : undefined }}>
+            <ScaledStage className="flex flex-col">{children}</ScaledStage>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -59,8 +71,11 @@ export function StatsAdvancedScreen(props: ScreenProps) {
   );
 }
 
-/** Heights the stacked layouts need on a phone, where they differ from the usual. */
-const NARROW: Record<string, number> = { dossier: 1300, laboratorium: 900, kolekcja: 900, odciski: 1100, konstelacja: 720, draft: 1100, meta: 1100, elo: 900 };
+/** The narrowest layout each page was made for; the others stack by themselves. */
+const WIDE: Record<string, number> = {
+  liderzy: 1040, dossier: 1040, blizniacy: 1040, odciski: 1040, kolekcja: 1040, draft: 1040, kronika: 1040, dotadle: 900, gielda: 900, meta: 800, 'kto-to': 760,
+  'wyzej-nizej': 600, historie: 560, laboratorium: 560, wyscig: 500, osiagniecia: 500, tiery: 500, elo: 900,
+};
 
 export function StatsPageScreen({ id, ...props }: ScreenProps & { id: string }) {
   const season = useSeason();
@@ -72,7 +87,7 @@ export function StatsPageScreen({ id, ...props }: ScreenProps & { id: string }) 
   const View = VIEWS.get(id)!;
   return (
     <Screen {...props} heading={heading} scroll={false} gutter={false} className="!pb-0">
-      <StatsStage view={id}><Stage narrow={NARROW[id] ?? 820}><View /></Stage></StatsStage>
+      <StatsStage view={id}><Stage narrow={820} wide={WIDE[id]} fromRight={id === 'dotadle'}><View /></Stage></StatsStage>
     </Screen>
   );
 }
