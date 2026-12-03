@@ -22,8 +22,9 @@ Two rules every session keeps:
 | S10 | WP-07 platform kernel | **done 2026-11-30** | Merged after an Opus review (merge after small fixes, all applied, then a second pass: merge): `defineCommand` with permission, audit and jobs in one transaction, codes not text, `tagsForChange`, drafts leave the cached lookups, ops invalidation and probe endpoints for `scripts/measure`, boundary lint proven failing, a ratchet in CI |
 | S11 | WP-08 server-rendered shell | **done 2026-12-01** | Merged after an Opus review (merge after small fixes, all applied; second pass: merge): server layout through `platform/tenancy` in 2 statements, old pages in the `(legacy)` route group, no loading gate, no Firestore or full catalogue in the shell, unknown slug 404, no font preloads, preview image, Playwright flow 1 (`npm run flow:shell`). Open: a made-up slug's 404 is stored; 43 site requests per cold view |
 | S12 | WP-09a teams and schedule | **done 2026-12-03** | Merged after an Opus review (merge after small fixes, all applied; second pass: merge). First paint: preloaded woff2 fonts and a background preview, no font jump and no late background on a throttled phone (filmstrips). Teams, schedule with its match dialog, team and player addresses on PostgreSQL; a parity test compares every field with the old pages for all four tournaments, 0 differences without a proven cause. Question 46 for the owner |
-| S12b | Relics and the real screens | **in discussion with the owner** | [SCREENS.md](SCREENS.md): the live screens, the screens outside the main page and the admin panel, what can go and what must wait. Waiting for the owner's answers |
-| S13 | WP-09b standings and playoffs | **on hold: do not paste** | Its prompt copies retired pages; it is rewritten after S12b |
+| S12b | WP-69 navigation prototypes | **next** | [SCREENS.md](SCREENS.md) holds the real screens and the owner's decisions of 2026-12-03 |
+| S12c | WP-70 relics out | **next** (beside S12b) | |
+| S13 | WP-09b standings and playoffs | **on hold: do not paste** | Its prompt copies retired pages; S13 to S17 are rewritten when the owner has chosen a navigation |
 | S14 | WP-09c content pages | **on hold: do not paste** | As S13 |
 | S15 | WP-10 home page and deep links | after S13, S14 and S8 | |
 | S16 | WP-11 speed budgets and a lighter bundle | after S15 | |
@@ -134,7 +135,55 @@ End as in PROMPTS.md.
 
 ---
 
+## S12b WP-69: navigation prototypes
+
+```text
+Read docs/overhaul/BRIEF.md (all the owner's product rules), docs/overhaul/SCREENS.md (with its pictures, and the private ones in docs/overhaul/screens/private/ on this machine), docs/overhaul/STATUS.md "Next step", docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-69. You are running step S12b: prototypes of a new navigation for a tournament's public site. I am the owner; I will open them, play with them and choose one.
+
+THE PROBLEM. Everything for players and fans is at /<tournament>: one scrolling page of full-screen snap sections with a top bar and dots on the right. We put it all on one page because loading was slow. It is fast now, so that reason is gone. I like how the screens look; I find the way you move between them clunky. Redesign the NAVIGATION from the ground up: what the first screen is, what is always visible, how you get from anywhere to anywhere, how deep pages open and close, what a phone does. The screens themselves (the crest wall, Terminarz, tables, bracket, stats pages) keep their look and only get new frames, entrances and exits, unless a design really needs a screen to change its shape; then say so.
+
+WHAT I WANT. Eight designs that are VASTLY different from each other, every one complete enough to live in for ten minutes:
+- three elegant and classic ones that would make a great product in five years' time too;
+- five super creative ones that could only belong to a Dota 2 tournament site, and that are still quicker to use than today's page, not slower.
+First write a concept board in docs/overhaul/prototypes/navigation/CONCEPTS.md: at least 16 ideas, each with a paragraph, a small sketch in text, and five answers: what is the first screen; what is always visible; how do I move; what does depth look like (team, player, match, stats page); what is the phone's own version. Throw away any two that share three or more answers, and everything that is "a top bar with other styling". Then pick the eight and build them. Seeds to push further or to beat, not a list to fill in: an edition front page that is different every day (the next match, last night's results, the record that fell); a persistent side rail with peeking panels; a command palette where you type a player, hero, team or round; the season as a timeline you scrub, where the whole site shows that moment; the Dota minimap as the map of the site (three lanes, bases, the river as today's matches); the HUD, with an ability bar and QWER keys; the client's own main menu; a broadcast, where screens are scenes with a ticker and lower thirds; one huge zoomable canvas from the league down to a player; the bracket or the table itself as the home from which everything opens; hero-pick screen with teams. Surprise me with ones that are not here.
+
+REAL CONTENT. No lorem ipsum, no empty boxes. Use our four imported tournaments from the local database (PDL S2 dark, Wiosenna light with its background image, Letnia, PDL S1 as a league with divisions), with a tournament switch in the picker, so that I see each design on a dark and a light theme. Use the server code that exists: getTournamentShell, getTeamList, getSchedule with buildSchedule, getMatchDetail, computeTournament and getCachedDataset (standings, dataset, rankings). Use the live section components (src/components/teams-section, schedule/ScheduleSection, stats-hub, divisions/InlineDivisionView, pdl/DivisionTable, playoffs/MirroredPlayoffBracket, format-preview) fed with that data through small adapters that live in the prototype folder; where a component insists on reading Firestore, rebuild that screen in the prototype so that it looks like its picture in SCREENS.md. Never call Firestore or production from a prototype. If the imported data lacks something (an upcoming match, a live match, a news-free Start), make it from the real teams in a fixture that is clearly separate, very close to a real tournament. Do not put data from data-exports into git beyond what fixtures/ already holds.
+
+EVERY DESIGN MUST HAVE A PLACE FOR (from SCREENS.md and my decisions of 2026-12-03):
+- Start with the hero (video or image), description, register, Discord, social links, sponsors (Wiosenna has one);
+- tables or groups with one group's detail, the bracket, the Swiss and LAN view; Terminarz; a match (window or page); the crest wall, a team, a player; Statystyki with all 23 inner pages and match preparation; the card game (leaves the frame while a game is on); Pick'em and Fantasy, each only when switched on;
+- Regulamin (with the AI question field), Nagrody and Prywatność: no longer separate pages, they belong to the main site. Propose where;
+- the account: sign-in, my profile, my team (Mecze, Skład, Dostępność) and, when registration is open and I have no team, registration. Registration is part of the account, not a page;
+- the notification bell; the way to the admin panel (organizer) and the caster corner (caster; a separate page with its own frame); the way to another edition (PDL S1 from S2);
+- NOT: news, FAQ, about, /newcaptain. They are gone.
+States, in the picker: ?s=registration | season | matchday (a live match now) | playoffs | finished; ?u=guest | player | captain | caster | organizer; ?t=pdl-s2 | wiosenna | letnia | pdl. The navigation must react: on match day the live match is one action away from everywhere; before the season, registration is.
+
+RULES FOR ALL EIGHT. Every screen, team, player, match and stats page has its own address; back, forward, refresh and a shared link work. No loading screen; a move shows something within 100 ms (the real data may be preloaded). Keyboard: everything reachable, Escape goes up a level, "?" lists the shortcuts if there are any. Reduced motion is respected. A first-time visitor understands it without a word of explanation (product rule: no explanatory text). Works at 390, 768, 1280, 1920 and 2560 px; the phone version is designed for a thumb, not shrunk. Content fits; no box inside a box; no generic "AI" controls; each organizer's theme colours, fonts and background carry the design (nothing hard-coded to PDL). Text in Polish through messages. Motion is part of the design: say what each movement means. For each design write in CONCEPTS.md how many actions it takes from Start to: the next match, my team, a player's page, the record for kills, the rules; and the same numbers for today's site.
+
+HOW. Branch wp/69-navigation-prototypes from overhaul, worktree as usual. Routes src/app/prototype/navigation/[[...path]] with ?v=1..8 (the version picker collapsed in a corner; an index page at /prototype/navigation with one picture and one sentence per design). Shared data and adapters first (one implementer), then three Opus implementers in parallel, each taking designs that are least like each other and each in its own folder, so that they do not drift towards one look; give each the concept board, the pictures and the rules above. Then an Opus reviewer who plays every design in Edge at all five widths on both a dark and a light theme, in every state, checks every place in the list, deep links, keyboard, back button and the product rules, and says honestly which designs are too alike, which are slower than today, and what feels unfinished. Fix, and replace a design that is too alike. Look at the screenshots yourself before you finish: I judge with my eyes. Prototypes are allowed to be thrown away later, but not to be sloppy: animation at 60 frames per second on a normal laptop, no overflow, no console errors. Nothing here touches the live site or any existing page.
+
+Finish by merging into overhaul (--no-ff, checks green). Your last message: the one command I run and the one address I open, a table of the eight (name, one sentence, whom it is best for, its weak point, actions-to-target numbers), your own ranking with reasons, and what each would cost to build for real. End as in PROMPTS.md.
+```
+
+---
+
+## S12c WP-70: relics out
+
+Can run beside S12b, in its own worktree.
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/SCREENS.md, docs/overhaul/STATUS.md "Next step", docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-70. You are running step S12c: relics out.
+1. Implementer agent on branch wp/70-relics from overhaul, exactly as WP-70 says: only what SCREENS.md 4.1 lists, plus news whole and the caster corner's versions 2 to 5 (decision 20); each group searched for in ROADMAP.md, ORGANIZER_UX.md, the bot, the community site and the captures before it goes; one commit per group; anything a planned package reads stays (4.2). Then the reachability check that starts from what people can reach, and the site map.
+2. Opus reviewer with this list besides the acceptance criteria: for every deleted file, could anything planned, any organizer setting (also one no tournament has switched on yet, such as fantasy, pick'em, the LAN format) or a shared link need it; the main page, the admin panel, the account, the caster corner, the card game and registration still build and render; nothing of S12's queries, match dialog, fonts or background is lost; no live-site file or deploy setting is touched; the new check really fails on a page without a reason and on an API route without a caller.
+3. Fixes, merge with --no-ff, full checks. The last message lists what went (in plain words, per group) and what stayed and why.
+End as in PROMPTS.md.
+```
+
+---
+
 ## S13 WP-09b: standings and playoffs
+
+**On hold, do not paste** (2026-12-03): this prompt and those of S14 to S17 are rewritten after S12b.
 
 ```text
 Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-09 (part 09b). You are running step S13: WP-09b.

@@ -198,7 +198,7 @@ Addresses are in English and labels in Polish, as the brief requires. `/{slug}/a
 | **Mecze** | `/{slug}/admin/matches`, `.../matches/{id}` | admin, referee | Section 5.3. Every match; the match page is where results are fixed. |
 | **Drużyny** | `/{slug}/admin/teams`, `.../teams/{id}` | admin; referee for stand-ins | Registration, rosters, stand-ins, transfers. |
 | **Format** | `/{slug}/admin/format` | admin | Section 5.4. Stages, groups, ranking rules, advancement, schedule generation, Swiss rounds, the bracket. |
-| **Treść** | `/{slug}/admin/content` | admin | News, rulebook, prizes. |
+| **Treść** | `/{slug}/admin/content` | admin | Rulebook, prizes, the diploma maker (owner, 2026-12-03: moved here from `/diploma`; news dropped). |
 | **Wygląd** | `/{slug}/admin/look` | admin | Section 5.5. |
 | **Ustawienia** | `/{slug}/admin/settings` | admin; Ludzie, Adres and deletion for the organization only | Sections: Podstawy (name, language, time zone, dates), Zapisy i składy (registration, team size, MMR cap, coach, stand-ins, transfers), Terminy (scheduling method and reschedule rules), Automat (lobby, lateness, bot messages, extra people in lobbies, test lobby), Dla widzów (fantasy, pick'em, cards, Twitch), Ludzie (admins, referees, casters), Adres (slug, domain, redirect), Historia zmian (the audit log), Strefa zagrożenia (go back a stage, delete). |
 | Platform | `/platform` | platform super admin | Bot accounts and workers, live lobby sessions, the job queue, creation requests and the allowlist, organizations, card-game bug reports, the mirror report (WP-39), usage of free plans. `platform` joins the reserved slugs. |
@@ -249,7 +249,7 @@ Why seven and not seventeen: the old tabs were named after the feature that was 
 | Navbar sponsor strip | Keep | Wygląd, Sponsorzy. |
 | Hero panels editor | Keep | Wygląd, Hero. The legacy left, right and promo image fields are dropped; the import maps them into the hero media. |
 | Hero video upload (super admin only today) | Keep | A link to a hosted video for everyone; upload to the platform's video host stays with the super admin (the owner agreed, question 24). |
-| News: create, edit, delete, publish, notify | Keep | Treść, Aktualności. "Powiadom" is a checkbox on publishing, not a second step. |
+| News: create, edit, delete, publish, notify | Delete | Dropped by the owner on 2026-12-03. Discord carries announcements. |
 | Rules: sections, paragraphs, markdown | Keep | Treść, Regulamin. Each paragraph saves by itself; paragraphs generated from settings are marked and edited by changing the setting. |
 | Prizes: switch, display mode, image, list | Merge | Treść, Nagrody. The switch is dropped: the page is public when it has content. |
 
@@ -258,7 +258,7 @@ Why seven and not seventeen: the old tabs were named after the feature that was 
 | Control today | Verdict | Where, and why |
 |---|---|---|
 | Team status select with bulk save | Merge | "Przyjmij" and "Odrzuć" on a team that waits: a flagged one, or every one when the tournament verifies teams. "Eliminated" is derived from results. |
-| Change captain (one-time code) | Keep | Team page. |
+| Change captain (one-time code) | Replace | Team page, "Zmień kapitana" (5.6, "Handing over the captain's role"; owner, 2026-12-03). No code, no `/newcaptain`. |
 | Ban team | Keep | Team page. Lists the walkovers it causes before confirming. |
 | Delete team | Merge | Before the season: delete. After it started: "Wycofaj drużynę", which keeps history. |
 | Sync Steam avatars | Automate | A job (`refresh-avatars`). |
@@ -693,7 +693,12 @@ Wygląd       wersja robocza · 3 zmiany          Odrzuć ›   [ Opublikuj wygl
 These follow the same patterns and need no versions.
 
 - **Drużyny.** The public teams list with a state per team (complete, waiting for players, flagged, withdrawn) and filters as counts. A team's page: roster with each player's Steam and MMR state, "MMR do rozstawienia", stand-ins and transfers as a history, and the actions (change captain, edit roster, ban, withdraw). A second view, Zastępstwa, lists stand-in requests and appeals.
-- **Treść.** Three views. Aktualności: posts, with "Powiadom drużyny" as a checkbox on publishing. Regulamin: sections and paragraphs edited in place; a paragraph generated from a setting shows its text greyed with "z ustawień ›" leading to the setting. Nagrody: a list or one image.
+- **Handing over the captain's role** (owner, 2026-12-03: "we can design a better way"). (Drafted by Opus.) Today an admin makes a one-time code, sends it by hand, and the new captain types it at `/newcaptain`. New: the roster already says who the people are (every player has a Steam account), so no code is needed.
+  - *The captain* opens Skład, picks a teammate, "Przekaż kapitana". The teammate gets it in the bell, on Discord if linked, and as a line at the top of their account: "Przejmujesz rolę kapitana Randomowe Jasie?", "Przejmij" or "Odrzuć". On "Przejmij" the roles change at once; the old captain stays a player. Until then nothing changes and the captain can withdraw it.
+  - *A teammate without an account:* the captain gets a link to send. Whoever opens it signs in and links Steam; only the account with that player's Steam id can accept, so a forwarded link is useless to anyone else.
+  - *The organizer* does the same on the team's page ("Zmień kapitana") when the captain has disappeared: at once if the person has an account, otherwise it waits for their first sign-in. Both people are told.
+  - *Rules.* Only someone on the current roster (players and the coach); one captain's role per person and tournament; one open offer per team; it ends after 7 days, when it is withdrawn, or when the person leaves the roster. Open reschedules, stand-in requests and the score belong to the team and stay. The contact on Discord becomes the new captain's. A lobby that is already open gets the new captain. Every step is in "Historia zmian".
+- **Treść.** Three views. Dyplomy: the diploma maker of `/diploma`, unchanged in what it prints. Regulamin: sections and paragraphs edited in place; a paragraph generated from a setting shows its text greyed with "z ustawień ›" leading to the setting. Nagrody: a list or one image.
 - **Ustawienia.** One page per section named in 4.1, each a short list of fields that save one by one. Settings almost nobody changes sit under "więcej" in their section. Ludzie lists people with their role and an invitation link per role. Adres holds the slug, the domain with its DNS state, and the redirect. Historia zmian is the audit log with filters by person and object. Strefa zagrożenia holds "Cofnij etap" and "Usuń turniej", each listing what it undoes.
 - **`/organizer`.** A list of the organization's tournaments as rows (logo, name, phase, the count of open decisions), running ones first, `[ Utwórz turniej ]`, and "Nowa edycja" on a finished one. A second view for the organization: name, logo, default look, links, members.
 - **`/platform`.** Bot accounts and workers with heartbeat and what each is doing; live lobby sessions; the job queue with retry; creation requests; organizations and their tournaments; card-game bug reports; the mirror report; usage against free-plan limits. It is a working tool for one person; it gets plain tables and no design effort beyond the shared components.

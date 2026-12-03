@@ -259,6 +259,23 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 - **Dependencies.** WP-08, WP-13a.
 - **Size.** L in total (M each). **Review.** Opus; Fable for 09b (standings and brackets must not change).
 
+> **Since 2026-12-03** (owner, `SCREENS.md`): 09b and 09c as written copy retired pages and are on hold. A screen is compared with its picture in `SCREENS.md`, never with the old page at its address. `/about`, `/faq`, `/format-lan` and news are dropped; the diploma maker goes to WP-18; rules, prizes and privacy become part of the main site. 09b, 09c and WP-10 are rewritten after the owner has chosen a navigation (WP-69).
+
+### WP-69. Prototypes of the navigation
+
+- **Goal.** The owner plays with eight vastly different navigations of a tournament's public site and chooses one, before any more pages are moved (owner, 2026-12-03).
+- **Files.** `src/app/prototype/navigation/`, `docs/overhaul/prototypes/navigation/CONCEPTS.md`. Nothing else changes.
+- **Design.** The whole brief is the S12b prompt in `PROMPTS.md`: real content from the imported tournaments, the live section components, the places every design must have, the states, and what makes two designs too alike.
+- **Acceptance.** Eight designs, three classic and five creative, none of which shares three of the five answers of the concept board with another; every place and state of the prompt reachable in each, at 390 to 2560 px, on a dark and a light theme; addresses, back button and keyboard work; no Firestore request; the owner can open them with one command.
+- **Review.** Opus, by playing them; then the owner chooses.
+
+### WP-70. Relics out, and a check that keeps them out
+
+- **Goal.** What `SCREENS.md` 4.1 lists is gone, and nothing retired can come back unnoticed.
+- **Design.** Before each deletion: the file's name is searched in `ROADMAP.md`, `ORGANIZER_UX.md`, both other repositories and the captures; anything a planned package reads stays (4.2). One commit per group, so that each can be reverted. News goes whole (page, admin tab, notification; the table in a later migration). The caster corner keeps version 1. `check:unreachable` starts from what people can reach (a list of entry addresses with the reason for each: the main site, the admin panel, the organizer pages, the account, the caster corner, shared links, sign-in callbacks, API routes with a named caller) instead of from every page and route file. The site map lists only addresses that show a real screen. The S12 views of `/teams` and `/schedule` go when the chosen navigation replaces them; until then they stay behind their addresses in `overhaul` only.
+- **Acceptance.** Build, tests and flow 1 pass after every group; the new check fails on a page without a reason and on an API route without a caller (shown); the report lists what went, with line counts, and what stayed and why.
+- **Dependencies.** None; can run beside WP-69. **Size.** M. **Review.** Opus, with the question "could anything planned or any organizer setting need this?" for every file.
+
 ### WP-10. The home page on server data, and deep links without redirects
 
 - **Goal.** The home page keeps its design and gets its data from the server. `/stats`, `/rankings`, `/teams/[teamId]` and the player page open the right section directly.
@@ -285,6 +302,8 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 
 ### WP-35. Go-live step one: the archive
 
+> **Replaced on 2026-12-03** (owner): nothing goes live before everything does (ADR-15, "one switch"). What stays of this package: `compare-sites.mjs`, used by WP-39 and by the rehearsal in WP-37.
+
 - **Goal.** Letnia and the finished seasons are served to real visitors by the new platform. Nothing else changes for anyone.
 - **Files.** `docs/overhaul/runbooks/go-live-1.md`, `scripts/tools/compare-sites.mjs` (fetches the same pages from the old and the new site and lists differences in titles, team names, table rows).
 - **Design.** ADR-15 "Going live", steps 2 and 3. The runbook is written and rehearsed on staging by an agent; **the owner runs it.** Steps: create the production database and Vercel project; apply migrations; import `letnia` and each finished season from fresh captures; run the comparison; set the community site's forwarding to the new app; run the smoke test; watch errors for a day. Rollback: set the forwarding back.
@@ -294,6 +313,8 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 - **Size.** S for the agent. **Review.** Fable.
 
 ### WP-39. Mirror a live season and compare it every day
+
+> **Since 2026-12-03** (owner): on staging only. No `serving` state, no forwarding by tournament; the capture, the import and the daily report stay.
 
 - **Goal.** PDL S2, while it is being played on the old site, is also on the new platform, kept up to date, and a daily report says where the two sites differ. This is the owner's way of testing on a real tournament.
 - **Files.** `tournaments.serving` (`mirror` or `live`; a migration), `src/middleware.ts` (the public domain serves only `live` tournaments and forwards the rest), `.github/workflows/mirror.yml`, `scripts/tools/compare-sites.mjs` (from WP-35), `scripts/tools/mirror-report.ts`.
@@ -378,6 +399,7 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
   - Pick'em: a scoring function comparing picks with final placements, and a leaderboard. Picks lock by a server-checked deadline. Lineups and picks of other users are not returned before the lock.
   - The scoring guide text is generated from the preset.
   - The viewer screens get the minimum needed to show points and rank using existing components; their redesign is S2's.
+  - **Switching fantasy on makes it visible** (owner, 2026-12-03): a place in the chosen navigation and a link, like Pick'em; off leaves no trace. Today the switch shows visitors nothing. The import sets the saved "on" of PDL S1 and Wiosenna to off (an owner correction: neither has a lineup).
   - **Parsed games only** (owner, question 41). Fantasy points and stats come from games with `details: 'parsed'`. A game recorded from the captains' score gives no fantasy points to anyone, and the fantasy page shows which games of the round had none.
   - **Test for ticketless games (the bot account).** A private lobby played without the league ticket is unknown to OpenDota (the owner's private game 9101855170 of 2026-11-22 answers 404 on `/matches` and "match ID not found" on `/request`). Test whether a bot account in Valve's game coordinator can fetch such a game's details (the Dota client's match-details request in `bot-worker/src/dota-client.ts`), by hand with a staging Steam account once one exists (stage 4), and write the answer in the report. If it can, a follow-up package fills stats for ticketless bot games; if not, the captains' score stays the path and replay parsing stays "Later".
 - **Acceptance.** On the seeded tournament, a user's lineup scores after a recorded game and appears in the ranking; saving after the lock is refused by the server; pick'em ranks users after the final; preset functions return the pinned numbers for the recorded games.
@@ -407,6 +429,8 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 - **Files.** Sources to read: `src/components/team/MyTeamView.tsx` (1,859 lines, 17 browser write sites), `SquadView.tsx`, `MatchPanel.tsx`, `StandinRequestModal.tsx`, `src/lib/team-actions.ts`, `standin-actions.ts`, `reschedule-rules.ts`, `src/app/[tournamentSlug]/register/page.tsx`, `api/register-*`. New `src/features/teams/` and `src/features/schedule/`.
 - **Design.** ADR-07; `CONVENTIONS.md` section 6.
   - Commands: `registerTeam`, `updateRoster`, `proposeReschedule`, `answerReschedule`, `requestStandin`, `decideStandin`, `cancelStandin`, `appealStandin`, `postScrimSlot`, `removeScrimSlot`, `recordTransfer`, and from S9 the captain side of WP-13b's `reportScore` and `answerScore`, and `messageOrganizer`.
+  - **Handing over the captain's role** (owner, 2026-12-03; `ORGANIZER_UX.md` 5.6). Commands `offerCaptaincy`, `answerCaptaincyOffer`, `cancelCaptaincyOffer` and, for the organizer, `setCaptain`. Table `captain_offers` replaces `captain_change_codes` (nothing reads the codes on the new platform yet); `/newcaptain` and both code routes are not rebuilt.
+  - **Registration lives in the account** (owner, 2026-12-03): a signed-in person without a team sees it there while registration is open; `/register` leads there.
   - **The captains' score** (owner, question 41; `ORGANIZER_UX.md` 5.3). On the public match page, visible to the two captains only while the platform asks for it: the games' winners, then "Potwierdź" or "Odrzuć" for the other captain. Each step notifies the other captain; a rejection or 24 hours without an answer goes to the organizer (WP-13b).
   - **"Napisz do organizatora"** (owner, 2026-11-23). A button on the public match page for the two captains: a message with optional evidence links (no uploads, so nothing to store or abuse), stored in `organizer_messages` with the match, shown as a decision with the match's full context and sent as the usual Discord message. The organizer answers there or acts on the match page. A captain may send a few messages per match (a limit against spam); the wording is not "Zgłoś problem".
   - Each command updates the lobby session if one exists (through the `lobby` feature) and enqueues notifications.
@@ -430,14 +454,14 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 
 ### WP-38. Move the remaining server features
 
-- **Goal.** The server features that sit on Firestore and have no other package are on the new platform: accounts and their links, notifications, casters, draft preparation, the rules assistant's quota, captain-change codes.
+- **Goal.** The server features that sit on Firestore and have no other package are on the new platform: accounts and their links, notifications, casters, draft preparation, the rules assistant's quota. (Captain-change codes are replaced, not moved: WP-17. News and its notification are dropped, owner 2026-12-03. The caster corner keeps version 1 only.)
 - **Files.** Sources: `src/server/accounts/*`, `src/server/notify/*`, `src/server/casters/*`, `src/lib/draft-prep/server.ts`, `src/lib/rules-assistant-quota.ts`, `api/manage/captain-change-code`, `api/captain-change/redeem`, `api/account`, `api/inbox`, `api/login/**`, `api/connect/steam/**`, `NotificationBell.tsx`. New `src/features/{accounts,notifications,casters,draft-prep,content}/`.
 - **Design.** ADR-04 "Cost", ADR-06, ADR-16.
   - Accounts: `users`, `user_links`; sign-in endpoints keep their behaviour. The inhouse bot's `inhousePlayers` collection stays in Firestore; the one place that reads it for linking is isolated in `features/accounts` behind an interface.
   - Notifications: an `inbox` table with a retention limit; Discord messages sent by a job; the bell fetches on load and on focus.
   - Draft preparation: its large cached documents become rows or a cached file, whichever the measured sizes suggest.
   - Each feature gets queries, commands and tests like any other.
-- **Acceptance.** The listed sources are deleted; sign-in with Google and Discord, Steam linking, a notification after a reschedule, and a captain change by code all work end to end on staging; `grep -r "firebase-admin/firestore\|from 'firebase/firestore'" src` finds only the isolated inhouse reader.
+- **Acceptance.** The listed sources are deleted; sign-in with Google and Discord, Steam linking, and a notification after a reschedule all work end to end on staging; `grep -r "firebase-admin/firestore\|from 'firebase/firestore'" src` finds only the isolated inhouse reader.
 - **Acceptance, behaviours added on the old site on 2026-11-19** (merged into `overhaul` on 2026-11-22; each must work the same on the new platform, with a test):
   - Steam lookups work without the Steam Web API key: when the key is rejected, a vanity name is resolved from the public profile page (`steamcommunity.com/id/<name>/?xml=1`, today `src/lib/steam-community.ts`). An empty Steam id is never saved, and a stand-in cannot be approved without a Steam id.
   - Every caster of a tournament is told about new and moved match times (notification type `cast_schedule`, today `tellFreeCasters` in `src/server/notify/events.ts`).
@@ -656,6 +680,8 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 - **Size.** M. **Review.** Fable.
 
 ### WP-37. Go-live steps two to four: PDL S2 moves, new seasons start, the old site retires
+
+> **Since 2026-12-03** (owner): one rehearsed switch of everything (ADR-15, "one switch"); one runbook, `go-live.md`, instead of three.
 
 - **Goal.** PDL S2 is played on the new platform from one match day to the next; new seasons are created there; when the last old season has ended, the old site, its bot and its hosting are switched off.
 - **Files.** `docs/overhaul/runbooks/move-live-season.md`, `go-live-new-seasons.md`, `retire-old-site.md`, `scripts/tools/export-firestore.mjs` (from WP-33).

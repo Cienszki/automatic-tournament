@@ -175,3 +175,6 @@ data-exports/
 
 # Local databases (npm run db:seed, npm run dev:local, scripts/import; docs/DEV_SETUP.md)
 .local/
+
+# Screens only a signed-in person sees (kept on this machine; the repository is public)
+/docs/overhaul/screens/private/

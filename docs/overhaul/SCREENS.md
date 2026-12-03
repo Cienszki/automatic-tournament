@@ -1,6 +1,6 @@
 # The real screens, and everything else
 
-Written on 2026-12-03 (Opus) for the owner, after S12 copied a retired page. Pictures: dota2inhouse.pl on 3 December 2026, seen as a visitor who is not signed in, Edge, 1920 x 935 (shown at 1280) and 390 x 844. **This file is the reference for how a screen looks**, once the owner has approved it. A package that builds a screen compares with the picture here, never with "the old page at the same address".
+Written on 2026-12-03 (Opus) for the owner, after S12 copied a retired page. Pictures: dota2inhouse.pl on 3 December 2026, seen as a visitor who is not signed in, Edge, 1920 x 935 (shown at 1280) and 390 x 844. **This file is the reference for how a screen looks.** The owner approved the pictures on 2026-12-03 ("all are up to date"). A package that builds a screen compares with the picture here, never with "the old page at the same address".
 
 How "used" was decided: links and imports in the code of `overhaul` (same pages as production). No visitor numbers exist. Nothing has been deleted.
 
@@ -71,6 +71,8 @@ The navbar opens these, and they are what visitors know. "Moja drużyna" is show
 
 ## 3. In neither place: screens outside the main page and the admin panel
 
+**Decided by the owner on 2026-12-03:** rules, prizes and privacy become part of the main site (where: the navigation, WP-69); registration becomes part of the account; the caster corner stays a separate page with version 1 only (versions 2 to 5 and the picker go); `/newcaptain` goes, replaced by the hand-over of the captain's role (`ORGANIZER_UX.md` 5.6); news is dropped everywhere; the diploma maker moves into the admin panel. A card duel is one live card game between two players: one sends the other a link (`/cards/duel/<id>`), and it stays part of the card game (the "Gracz" and "Pojedynki" parts of its screen).
+
 | Address | Who reaches it, and how | Today | Proposed place |
 |---|---|---|---|
 | `/rules` | everyone, a link at the bottom of Start | works ([picture](screens/wiosenna.page-rules.desktop.webp)); asks AI about the rules | stays a page of the tournament |
@@ -80,7 +82,7 @@ The navbar opens these, and they are what visitors know. "Moja drużyna" is show
 | `/newcaptain` | a new captain with a code from the admin | old look, white text on Wiosenna's light background ([picture](screens/wiosenna.page-newcaptain.desktop.webp)) | a step of the account; the code stays |
 | `/caster` | casters, from their account | needs your picture; it still carries five prototype versions (1,108 lines) with a version picker | stays; you choose one version |
 | `/cards/duel/<id>` | a challenge link in the card game | needs your picture | part of the card game (WP-40) |
-| `/news` | only a notification links to it; the admin panel has a tab that writes it | old look, unreadable on Wiosenna ([picture](screens/wiosenna.page-news.desktop.webp)) | **decide:** a place on Start, or drop news |
+| `/news` | only a notification links to it; the admin panel has a tab that writes it | old look, unreadable on Wiosenna ([picture](screens/wiosenna.page-news.desktop.webp)) **decided: dropped**, with the admin tab and its notification |
 | `/privacy` | a link in registration and rules | works, required by law ([picture](screens/wiosenna.page-privacy.desktop.webp)) | one page for the whole platform |
 | `/diploma` | admins who know the address | admin tool | **decided: moves into the admin panel** (WP-18) |
 | `/fantasy` | nobody: no link, also when the admin switches fantasy on | old look | **decided: visible when switched on** (section 5) |
@@ -117,7 +119,7 @@ They still answer at their addresses, and production's site map lists `/teams`, 
 | `/diploma` and `PrintableDiploma` | WP-18 moves it |
 | `unified-game-save.ts`, `import-match`, `post-sync-recalculations.ts`, `admin-actions.ts` | WP-13b and WP-18 read them for rules. Each function is checked against the live result code first; what only the relic does is not copied |
 | `pickem` | Live on the main page where switched on |
-| `/news` | Waits for your decision |
+| News: the page, the admin tab, the notification | Decided: dropped. Deleted in WP-70 together, so that no half of it stays |
 | Letnia's old code paths | Go when Letnia's data is served from PostgreSQL, with the last legacy screen |
 
 ### 4.3 Corrections to what I said earlier
@@ -134,6 +136,8 @@ They still answer at their addresses, and production's site map lists `/teams`, 
 
 ## 6. "All at once" changes the plan
 
+**Folded in on 2026-12-03** (`ARCHITECTURE.md` ADR-15, ROADMAP WP-35, 37, 39).
+
 The written plan (ADR-15, WP-35, WP-37, WP-39) replaces the live site **one tournament at a time**: archive first, then PDL S2, with the new app forwarding the rest to the old site. The owner's rule is now: the live site is not touched until one switch to the overhauled version. Consequences to fold in:
 
 - WP-35 (archive first) and the forwarding to the old site (`PLATFORM_ROUTING`, `LEGACY_ORIGIN`, `LEGACY_SLUGS`, built in WP-06 and WP-08) are not needed for going live. They cost complexity in every page move. Recommended: stop extending them now and remove them when the last page has moved.
@@ -141,6 +145,8 @@ The written plan (ADR-15, WP-35, WP-37, WP-39) replaces the live site **one tour
 - The old pages inside `overhaul` are then only material for rebuilding. They need not keep working, so relics can go early.
 
 ## 7. One page or separate pages
+
+**Decided by the owner on 2026-12-03:** the navigation is redesigned from the ground up; eight prototypes to choose from come first (WP-69, step S12b).
 
 History (owner): the pages were separate; loading was slow, so everything was put on one page. The slowness is gone on the new platform: a warm page answers in about 30 ms, and a move between pages needs no loading screen. So this is now a design choice. The data work is the same for each.
 
@@ -152,6 +158,6 @@ History (owner): the pages were separate; loading was slow, so everything was pu
 
 Proposed: prototypes of B and C with the real crest wall and Terminarz, next to A, behind the version picker, before anything is built on the choice.
 
-## 8. Pictures needed from the owner
+## 8. Screens only a signed-in person sees
 
-I am not signed in and must not be. Please save one picture of each, desktop, and phone where it matters: account and Moja drużyna (as a captain), the admin panel's tabs, the caster corner (and which of the five versions you use), Pick'em signed in, the card game's main screen and a duel, the super admin page. And tell me which pictures above are already out of date or ugly.
+The owner's pictures of 2026-12-03, kept on the owner's machine only (`docs/overhaul/screens/private/`, ignored by git, because the repository is public and one shows an e-mail address): [account and my team](screens/private/account-my-team.webp), [admin panel](screens/private/admin-panel.webp) (its redesign is WP-42 and WP-18), [caster corner, version 1](screens/private/caster-corner-v1.webp), [Pick'em](screens/private/pickem.webp) (redesigned later), [card game](screens/private/card-game.webp), [organizer page](screens/private/organizer.webp) (it and the creator are redone from the ground up, WP-43). There is no super admin page today; WP-46 makes one.
