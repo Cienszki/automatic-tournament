@@ -1,6 +1,5 @@
 // The teams page of a tournament on the new platform: server-rendered from PostgreSQL through
-// cached queries, inside the tournament layout (theme, navbar), no loading screen. WP-09a replaces
-// the view with the old page's look.
+// cached queries, inside the tournament layout (theme, navbar), no loading screen.
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -33,5 +32,5 @@ export default async function TeamsPage({ params }: Props) {
   const data = await load((await params).tournamentSlug);
   if (!data) notFound();
   setRequestLocale(data.frame.locale);
-  return <TeamsView tournament={data.frame} teams={data.teams} />;
+  return <TeamsView tournament={data.frame} teams={data.teams} league={data.league} />;
 }

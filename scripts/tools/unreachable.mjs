@@ -65,8 +65,6 @@ export const KEEP = {
     'WP-16 reads it as a source (the role-based fantasy formula copied into viewer copy)',
   'src/features/cards/domain/v2/first-match.ts':
     'WP-56 builds the first run on it; tested by scripts/tools/card-sim/v2/first-match.test.ts',
-  'src/components/pdl/TeamCard.tsx':
-    "WP-09a gives the moved teams page the old page's look; the old page that rendered this card is in git (ce108a7:src/app/[tournamentSlug]/teams/page.tsx)",
   'src/platform/files/index.ts':
     'WP-07 kernel: upload addresses for the first command that takes a file (team logos, WP-18 and S2); tested by upload.test.ts',
 };

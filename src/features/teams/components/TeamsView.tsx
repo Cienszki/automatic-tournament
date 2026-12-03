@@ -1,76 +1,72 @@
-// The public team list, rendered on the server with its data in the first response: no effect,
-// no loading screen. Colours come from the tournament's CSS variables (the tournament layout).
+// The public team list, rendered on the server with its data in the first response: no effect, no
+// loading screen. Colours and fonts come from the tournament's CSS variables (the tournament layout).
 
-import Image from 'next/image';
-import { getTranslations } from 'next-intl/server';
-import { tournamentHref, type Linkable } from '@/features/tournaments';
-import type { TeamListItem, TeamListMember } from '../domain/team-list';
+import { Users } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { tournamentHref } from '@/features/tournaments';
+import { PageAtmosphere } from '@/ui/PageAtmosphere';
+import type { TeamListItem } from '../domain/team-list';
+import { TeamCard } from './TeamCard';
+import { TeamsGrid } from './TeamsGrid';
 
-const HIDDEN_STATUSES = new Set(['verified', 'eliminated']);
-
-export async function TeamsView({ tournament, teams }: { tournament: Linkable; teams: TeamListItem[] }) {
-  const t = await getTranslations('teams');
-  return (
-    <div className="relative mx-auto max-w-[1800px] px-6 py-8 text-[var(--tournament-text)] lg:px-12">
-      <header className="py-8 text-center">
-        <h1 className="font-logik-wide-black text-6xl uppercase tracking-tighter text-[var(--tournament-title)] md:text-7xl 2xl:text-9xl">
-          {t('title')}
-        </h1>
-        <div className="mx-auto mt-4 h-px w-24 bg-gradient-to-r from-transparent via-[var(--tournament-primary)] to-transparent" />
-      </header>
-      {teams.length === 0 ? (
-        <p className="py-16 text-center text-[var(--tournament-muted)]">{t('noTeamsRegistered')}</p>
-      ) : (
-        <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {teams.map((team) => (
-            <li key={team.id}>
-              <a
-                href={tournamentHref(tournament, `/teams/${team.id}`)}
-                className="block h-full rounded-xl border border-[var(--tournament-border)] bg-[var(--tournament-card)] p-5 transition-colors hover:border-[var(--tournament-primary)]"
-              >
-                <TeamHeading team={team} status={HIDDEN_STATUSES.has(team.status) ? null : t(`status.${team.status}`)} />
-                <Roster members={team.members} labels={{ coach: t('coach'), substitute: t('substitute') }} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+interface TeamsViewProps {
+  tournament: { slug: string; status: string };
+  /** In the order of the page (`orderTeams`). */
+  teams: TeamListItem[];
+  league: boolean;
 }
 
-function TeamHeading({ team, status }: { team: TeamListItem; status: string | null }) {
+export function TeamsView({ tournament, teams, league }: TeamsViewProps) {
   return (
-    <div className="flex items-center gap-4">
-      {team.logoUrl ? (
-        // `unoptimized`: logos come from hosts the image optimizer may not allow, and an unknown host
-        // must not fail the page; the file is small and loaded as it is.
-        <Image src={team.logoUrl} alt="" width={56} height={56} unoptimized className="h-14 w-14 shrink-0 object-contain" />
-      ) : (
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center text-2xl font-bold text-[var(--tournament-primary)]">
-          {team.name.charAt(0)}
-        </span>
-      )}
-      <div className="min-w-0">
-        <h2 className="truncate text-lg font-semibold text-[var(--tournament-heading)]">{team.name}</h2>
-        <p className="truncate text-sm text-[var(--tournament-muted)]">
-          {[team.group, status].filter(Boolean).join(' · ')}
-        </p>
+    <div className="relative min-h-screen overflow-x-hidden text-white">
+      <PageAtmosphere secondary="var(--tournament-secondary)" />
+      <div className="relative z-10 mx-auto max-w-[1800px] space-y-12 px-6 py-8 lg:px-12">
+        <Heading />
+        {teams.length === 0 ? <NoTeams tournament={tournament} /> : (
+          <TeamsGrid className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {teams.map((team) => (
+              <TeamCard key={team.id} team={team} href={tournamentHref(tournament, `/teams/${team.id}`)} league={league} />
+            ))}
+          </TeamsGrid>
+        )}
       </div>
     </div>
   );
 }
 
-function Roster({ members, labels }: { members: TeamListMember[]; labels: { coach: string; substitute: string } }) {
-  if (members.length === 0) return null;
+function Heading() {
+  const t = useTranslations('teams');
   return (
-    <ul className="mt-4 space-y-1 border-t border-[var(--tournament-border)] pt-3 text-sm">
-      {members.map((m, i) => (
-        <li key={`${m.nickname}-${i}`} className="flex justify-between gap-2">
-          <span className="truncate">{m.nickname}</span>
-          {m.kind !== 'player' && <span className="shrink-0 text-[var(--tournament-muted)]">{labels[m.kind]}</span>}
-        </li>
-      ))}
-    </ul>
+    // The heading's size follows its container (cqi), so a wide theme font fits a phone too.
+    <header className="relative space-y-4 py-8 text-center [container-type:inline-size]">
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-32 w-1/3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--tournament-primary)] opacity-5 blur-[100px]" />
+      <h1 className="relative z-10 font-logik-wide-black text-[length:clamp(1.5rem,12.5cqi,3.75rem)] uppercase leading-none tracking-tighter text-[var(--tournament-title)] drop-shadow-2xl [overflow-wrap:anywhere] md:text-[length:clamp(2rem,12.5cqi,4.5rem)] 2xl:text-[length:clamp(2rem,12.5cqi,8rem)]">
+        {t('title')}
+      </h1>
+      <div className="flex items-center justify-center gap-4 opacity-60">
+        <div className="h-px w-12 bg-gradient-to-r from-transparent to-[var(--tournament-primary)]" />
+        <div className="h-2 w-2 rotate-45 border border-[var(--tournament-primary)]" />
+        <div className="h-px w-12 bg-gradient-to-l from-transparent to-[var(--tournament-primary)]" />
+      </div>
+    </header>
+  );
+}
+
+function NoTeams({ tournament }: { tournament: TeamsViewProps['tournament'] }) {
+  const t = useTranslations('teamsPage');
+  const open = tournament.status === 'registration';
+  return (
+    <div className="space-y-6 rounded-2xl border border-white/5 bg-white/5 p-12 text-center backdrop-blur-sm">
+      <Users className="mx-auto h-12 w-12 text-white/20" />
+      <p className="font-logik text-lg font-medium text-[var(--tournament-heading)]">{t(open ? 'emptyRegistration' : 'empty')}</p>
+      {open && (
+        <a
+          href={tournamentHref(tournament, '/register')}
+          className="inline-flex items-center gap-2 rounded-lg bg-[var(--tournament-primary)] px-8 py-3 font-logik-extended-bold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
+        >
+          {t('register')}
+        </a>
+      )}
+    </div>
   );
 }

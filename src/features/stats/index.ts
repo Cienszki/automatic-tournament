@@ -11,6 +11,6 @@ export { deriveModel, type Model } from './domain/derive';
 export { buildOverview, type OverviewData } from './domain/overview';
 export { performanceRankings, RANKING_ROLES, type PerformanceRankings, type RankingEntry, type RankingRole } from './domain/rankings';
 export { seasonSummary, type PlayerRef, type SeasonSummary } from './domain/season-summary';
-export { standingsPerGroup, type GroupStandings } from './domain/standings';
+export { standingsPerGroup, type GroupStandings, type StandingsRows } from './domain/standings';
 export type * from './domain/input';
 export type { StatsDataset } from './domain/types';
