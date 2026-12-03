@@ -135,9 +135,18 @@ function roster(rows: DetailRows, teamId: string | null): RosterPlayer[] {
     }));
 }
 
+/** A person's own address for a picture or a stream: shown only when it is a web address (never `javascript:`). */
+function webAddress(url: string | null): string | null {
+  try {
+    return url && /^https?:$/.test(new URL(url).protocol) ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The main caster first; with none marked, whoever took the match first. A caster without a public name is left out. */
 function casters(rows: DetailRows): CasterLine[] {
-  const named = rows.casters.flatMap((c) => (c.name ? [{ name: c.name, avatarUrl: c.avatarUrl, streamUrl: c.streamUrl, main: c.isMain }] : []));
+  const named = rows.casters.flatMap((c) => (c.name ? [{ name: c.name, avatarUrl: webAddress(c.avatarUrl), streamUrl: webAddress(c.streamUrl), main: c.isMain }] : []));
   const main = named.find((c) => c.main) ?? named[0];
   return main ? [{ ...main, main: true }, ...named.filter((c) => c !== main).map((c) => ({ ...c, main: false }))] : [];
 }

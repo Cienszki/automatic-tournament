@@ -97,6 +97,15 @@ describe('penalties, stand-ins and casters', () => {
     expect(names([c(null, true)])).toEqual([]);
     expect(build({ casters: [c('A', true)] }).casters).toEqual([]);
   });
+
+  it('link only to web addresses', () => {
+    const links = (url: string | null) => {
+      const [caster] = build({ match: { status: 'scheduled' }, casters: [{ name: 'A', avatarUrl: url, streamUrl: url, isMain: true }] }).casters;
+      return [caster.avatarUrl, caster.streamUrl];
+    };
+    for (const url of ['https://twitch.tv/a', 'http://example.test/a']) expect(links(url)).toEqual([url, url]);
+    for (const url of ['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', 'twitch.tv/a', '//evil.test', '', null]) expect(links(url), String(url)).toEqual([null, null]);
+  });
 });
 
 describe('googleCalendarUrl', () => {
