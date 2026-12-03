@@ -83,6 +83,12 @@ describe('penalties, stand-ins and casters', () => {
     expect(detail.standins).toEqual([{ teamId: 'a', nickname: 'Sub', replaces: 'Ann', games: [1, 2] }, { teamId: 'a', nickname: 'Sub', replaces: null, games: [] }]);
   });
 
+  it('name a stand-in requested twice for the same player once', () => {
+    const standins = [standin({ games: [2] }), standin({ games: [1] }), standin({ replacedMemberId: 'm2' }), standin({ replacedMemberId: 'm2', games: [1] })];
+    expect(build({ members: [member({}), member({ id: 'm2', steamId64: '2', nickname: 'Bob' })], standins }).standins.map((s) => [s.replaces, s.games]))
+      .toEqual([['Ann', [1, 2]], ['Bob', []]]);
+  });
+
   it('put the main caster first, else whoever came first, and leave out casters without a name', () => {
     const c = (name: string | null, isMain = false) => ({ name, avatarUrl: null, streamUrl: null, isMain });
     const names = (casters: DetailRows['casters']) => build({ match: { status: 'scheduled' }, casters }).casters.map((x) => [x.name, x.main]);

@@ -33,8 +33,8 @@ describe('recentForm', () => {
     expect(recentForm([match(1, 0, 2)]).get('a')).toEqual(['L']);
   });
 
-  it('orders a match without a date by when its result was entered', () => {
-    const form = recentForm([match(5, 2, 0), match(1, 0, 2, { scheduledAt: null, completedAt: '2026-11-09T10:00:00.000Z' })]);
-    expect(form.get('a')).toEqual(['L', 'W']);
+  it('orders results by when they were entered, and by the match’s date without that', () => {
+    const form = recentForm([match(5, 2, 0), match(1, 0, 2, { completedAt: '2026-11-09T10:00:00.000Z' }), match(8, 1, 1)]);
+    expect(form.get('a')).toEqual(['L', 'D', 'W']);
   });
 });

@@ -16,8 +16,8 @@ export interface FormMatch extends Omit<StandingsMatch, 'replaced'> {
 export const FORM_LENGTH = 5;
 
 const desc = (a: string, b: string) => (a < b ? 1 : a > b ? -1 : 0);
-/** When a match was played: its date, or, without one, when its result was entered. */
-const playedAt = (m: FormMatch) => m.scheduledAt ?? m.completedAt ?? '';
+/** When a result became known: when it was entered, or, without that, the match's date. */
+const resultAt = (m: FormMatch) => m.completedAt ?? m.scheduledAt ?? '';
 
 /**
  * Up to five latest results of every team, the newest first. A result counts when it counts in a
@@ -28,7 +28,7 @@ export function recentForm(matches: readonly FormMatch[]): Map<string, RecentRes
   const replaced = new Set(matches.map((m) => m.replacesMatchId));
   const counted = matches
     .filter((m) => m.status === 'completed' && countsForStandings({ ...m, replaced: replaced.has(m.id) }))
-    .sort((a, b) => desc(playedAt(a), playedAt(b)) || b.round - a.round || desc(a.id, b.id));
+    .sort((a, b) => desc(resultAt(a), resultAt(b)) || b.round - a.round || desc(a.id, b.id));
   const form = new Map<string, RecentResult[]>();
   const add = (teamId: string | null, result: RecentResult) => {
     if (!teamId) return;

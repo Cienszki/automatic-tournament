@@ -142,17 +142,27 @@ function casters(rows: DetailRows): CasterLine[] {
   return main ? [{ ...main, main: true }, ...named.filter((c) => c !== main).map((c) => ({ ...c, main: false }))] : [];
 }
 
+/** A stand-in requested twice for the same player is one line: the games of both, or the whole series. */
+function standinLines(rows: DetailRows): StandinLine[] {
+  const memberName = new Map(rows.members.map((m) => [m.id, m.nickname]));
+  const lines = new Map<string, StandinLine>();
+  for (const s of rows.standins) {
+    const key = [s.teamId, s.steamId64 ?? s.nickname, s.replacedMemberId].join('/');
+    const seen = lines.get(key);
+    const games = seen && seen.games.length && s.games.length ? [...new Set([...seen.games, ...s.games])] : seen ? [] : s.games;
+    lines.set(key, { teamId: s.teamId, nickname: s.nickname, replaces: memberName.get(s.replacedMemberId ?? '') ?? null, games: [...games].sort((x, y) => x - y) });
+  }
+  return [...lines.values()];
+}
+
 export function buildMatchDetail(rows: DetailRows): MatchDetail {
   const { match } = rows;
-  const memberName = new Map(rows.members.map((m) => [m.id, m.nickname]));
   const finished = match.status === 'completed' || match.status === 'bye';
   return {
     id: match.id,
     games: finished ? gameDetails(rows) : [],
     rosters: finished ? null : { a: roster(rows, match.teamAId), b: roster(rows, match.teamBId) },
-    standins: rows.standins.map((s) => ({
-      teamId: s.teamId, nickname: s.nickname, replaces: memberName.get(s.replacedMemberId ?? '') ?? null, games: [...s.games].sort((x, y) => x - y),
-    })),
+    standins: standinLines(rows),
     penalties: match.draftPenalties.map((p) => ({ teamId: p.teamId, level: p.level, games: p.games, reason: p.reason?.trim() || null })),
     casters: finished ? [] : casters(rows),
   };
