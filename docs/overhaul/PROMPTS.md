@@ -22,8 +22,9 @@ Two rules every session keeps:
 | S10 | WP-07 platform kernel | **done 2026-11-30** | Merged after an Opus review (merge after small fixes, all applied, then a second pass: merge): `defineCommand` with permission, audit and jobs in one transaction, codes not text, `tagsForChange`, drafts leave the cached lookups, ops invalidation and probe endpoints for `scripts/measure`, boundary lint proven failing, a ratchet in CI |
 | S11 | WP-08 server-rendered shell | **done 2026-12-01** | Merged after an Opus review (merge after small fixes, all applied; second pass: merge): server layout through `platform/tenancy` in 2 statements, old pages in the `(legacy)` route group, no loading gate, no Firestore or full catalogue in the shell, unknown slug 404, no font preloads, preview image, Playwright flow 1 (`npm run flow:shell`). Open: a made-up slug's 404 is stored; 43 site requests per cold view |
 | S12 | WP-09a teams and schedule | **done 2026-12-03** | Merged after an Opus review (merge after small fixes, all applied; second pass: merge). First paint: preloaded woff2 fonts and a background preview, no font jump and no late background on a throttled phone (filmstrips). Teams, schedule with its match dialog, team and player addresses on PostgreSQL; a parity test compares every field with the old pages for all four tournaments, 0 differences without a proven cause. Question 46 for the owner |
-| S13 | WP-09b standings and playoffs | **next** | |
-| S14 | WP-09c content pages | **can start** (beside S13) | |
+| S12b | Relics and the real screens | **in discussion with the owner** | [SCREENS.md](SCREENS.md): the live screens, the screens outside the main page and the admin panel, what can go and what must wait. Waiting for the owner's answers |
+| S13 | WP-09b standings and playoffs | **on hold: do not paste** | Its prompt copies retired pages; it is rewritten after S12b |
+| S14 | WP-09c content pages | **on hold: do not paste** | As S13 |
 | S15 | WP-10 home page and deep links | after S13, S14 and S8 | |
 | S16 | WP-11 speed budgets and a lighter bundle | after S15 | |
 | S17 | The owner's review kit (end of stage 2, question 40) | after S16 | |
