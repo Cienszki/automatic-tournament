@@ -3,7 +3,7 @@
 // The background image of every page of a tournament, with its overlay. The theme's colour or
 // gradient is painted underneath and the overlay is there from the first paint. An upload comes in
 // two steps: a preview of a few kB, asked for first, which is there when the page is first drawn,
-// and the sharp image over it, which waits behind the fonts and the styles. The second only makes
+// and the sharp image over it, asked for once the page is laid out. The second only makes
 // the same picture sharper, so nothing visibly arrives late, and no script is needed.
 
 import type { TournamentTheme } from '@/types/tournament';
@@ -34,8 +34,9 @@ export function TournamentBackground({ theme, image }: { theme: TournamentTheme;
           <ResizedImage
             source={image}
             sizes={SIZES}
-            decoding={image.preview ? 'async' : 'sync'}
-            fetchPriority={image.preview ? 'low' : 'high'}
+            // Behind a preview: asked for once the page is laid out, so it never slows the first
+            // paint, but before the images below the window.
+            {...(image.preview ? { loading: 'lazy', decoding: 'async' } : { decoding: 'sync', fetchPriority: 'high' })}
             className={FILL}
             style={fit}
           />
