@@ -29,16 +29,18 @@ export default function MatchDialog({ match, onClose }: { match: OpenMatch; onCl
   return (
     <dialog
       ref={dialog}
+      // Every way out closes the element itself, and its close event ends the dialog here: closing is
+      // what gives the focus back to the match's card.
       onClose={onClose}
       // A click on the backdrop lands on the dialog element itself, not on its content.
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
       aria-label={t('title')}
       style={{ '--accent': match.accent ?? 'var(--tournament-primary)' } as CSSProperties}
       className={`!m-auto w-[calc(100%-2rem)] max-w-[1100px] overflow-hidden rounded-lg border border-white/10 bg-black/25 p-0 text-[var(--tournament-primary-text)] shadow-2xl backdrop-blur-xl ${styles.dialog}`}
     >
       <div className="relative max-h-[85vh] overflow-y-auto p-5 sm:p-8 md:p-10">
         <div className="pointer-events-none absolute left-0 right-0 top-0 h-32 bg-gradient-to-b from-white/5 to-transparent" />
-        <button type="button" onClick={onClose} aria-label={t('close')} className="absolute right-4 top-4 z-10 rounded-sm p-1 opacity-70 transition-opacity hover:opacity-100">
+        <button type="button" onClick={() => dialog.current?.close()} aria-label={t('close')} className="absolute right-4 top-4 z-10 rounded-sm p-1 opacity-70 transition-opacity hover:opacity-100">
           <X className="h-4 w-4" />
         </button>
         <div className="relative"><Content match={match} /></div>

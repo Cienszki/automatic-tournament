@@ -182,8 +182,16 @@ test('the match dialog opens with the games of the match and closes again', asyn
   await expect(dialog.locator('[data-game="1"]')).toBeVisible();
   expect(answers).toEqual([200]);
   expect(await dialog.locator('[data-game]').count()).toBeGreaterThan(1);
+  // Closed from its button or with Escape, it gives the focus back to the card that opened it.
+  const opener = page.locator(`[data-match="${id}"]`);
+  await dialog.getByRole('button').first().click();
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await opener.press('Enter');
+  await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
   expect(seen.firestore).toEqual([]);
   expect(seen.errors).toEqual([]);
 });

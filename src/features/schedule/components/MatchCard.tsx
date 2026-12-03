@@ -18,7 +18,11 @@ export function MatchCard({ card, accent = null }: { card: Card; accent?: string
     <button
       type="button"
       data-match={card.id}
-      onClick={() => open({ card, accent })}
+      onClick={(e) => {
+        // Safari does not focus a clicked button, and the dialog gives the focus back to what had it.
+        e.currentTarget.focus();
+        open({ card, accent });
+      }}
       style={accent ? ({ '--accent': accent } as CSSProperties) : undefined}
       className={`group relative block w-full overflow-hidden rounded-xl border p-3 text-left backdrop-blur-md ${styles.card} ${live
         ? 'border-red-500/30 bg-gradient-to-r from-red-500/10 via-red-500/5 to-transparent shadow-[0_0_30px_rgba(239,68,68,0.1)]'

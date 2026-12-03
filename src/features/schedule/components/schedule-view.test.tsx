@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -33,7 +33,19 @@ const visible = (container: HTMLElement) =>
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
-  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) { this.open = true; };
+  // jsdom has no modal dialogs: these open and close one as the browser does, focus included.
+  let before: Element | null = null;
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    before = document.activeElement;
+    this.open = true;
+    this.querySelector<HTMLElement>('button')?.focus();
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    if (!this.open) return;
+    this.open = false;
+    if (before instanceof HTMLElement) before.focus();
+    this.dispatchEvent(new Event('close'));
+  };
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -171,7 +183,24 @@ describe('MatchDialog', () => {
     fireEvent.click(await screen.findByText('34:07'));
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(container.querySelector('dialog')!);
-    fireEvent.click(screen.getByRole('button', { name: 'Zamknij' }));
-    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives the focus back to the match’s card, whichever way it is closed', async () => {
+    vi.stubGlobal('fetch', () => answer(200, detail));
+    const { container } = render(page(<RoundCarousel rounds={[{ number: 1, cards: [card('m1', 1), card('m2', 2)], byeTeams: [] }]} />));
+    const opener = container.querySelector<HTMLElement>('[data-match="m2"]')!;
+    const ways: ((dialog: HTMLElement) => void)[] = [
+      () => fireEvent.click(screen.getByRole('button', { name: 'Zamknij' })), (dialog) => fireEvent.click(dialog), (dialog) => (dialog as HTMLDialogElement).close(),
+    ];
+    for (const close of ways) {
+      opener.blur();
+      fireEvent.click(opener);
+      const dialog = await screen.findByRole('dialog');
+      expect(opener).not.toHaveFocus();
+      act(() => close(dialog));
+      expect(opener).toHaveFocus();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    }
   });
 });
