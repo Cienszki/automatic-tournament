@@ -1,30 +1,30 @@
 {
  "path": "/pdl-s2/teams",
  "label": "after",
- "at": "2026-12-03T02:16:49.445Z",
+ "at": "2026-12-03T10:44:06.840Z",
  "results": [
   {
-   "fcpMs": 888,
-   "lcpMs": 888,
-   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "fcpMs": 1384,
+   "lcpMs": 1384,
+   "lcpElement": "h1.relative.z-10.font-logik-wide-black",
    "cls": 0.0004,
    "shifts": [
     {
-     "t": 3501,
+     "t": 2984,
      "value": 0.0004,
      "sources": [
       "button.inline-flex.items-center.justify-center 318,0 56x56 -> 350,0 24x56"
      ]
     }
    ],
-   "fontsDoneMs": 927,
+   "fontsDoneMs": 1113,
    "fontFaces": [
     {
-     "t": 927,
+     "t": 1113,
      "faces": [
       "Oxanium 500",
-      "Oxanium ExtraBold 100 900",
-      "Oxanium 400"
+      "Oxanium 400",
+      "Oxanium ExtraBold 100 900"
      ]
     }
    ],
@@ -32,45 +32,59 @@
     {
      "url": "http://localhost:3210/fonts/oxanium/Oxanium-Regular.woff2?v=3",
      "kB": 12.2,
-     "startMs": 204,
-     "endMs": 642,
+     "startMs": 214,
+     "endMs": 654,
      "priority": "High"
     },
     {
      "url": "http://localhost:3210/fonts/oxanium/Oxanium-Medium.woff2?v=3",
      "kB": 12.4,
-     "startMs": 205,
-     "endMs": 672,
+     "startMs": 215,
+     "endMs": 685,
      "priority": "High"
     },
     {
      "url": "http://localhost:3210/fonts/oxanium/Oxanium-ExtraBold.woff2?v=3",
      "kB": 12.3,
-     "startMs": 205,
-     "endMs": 676,
+     "startMs": 216,
+     "endMs": 685,
      "priority": "High"
     }
    ],
    "images": [
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 909,
-     "endMs": 3242,
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 3.9,
+     "startMs": 1085,
+     "endMs": 2656,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fks-bystra-logo-24244fcc-2641-4c89-a6f9-09c30e1b97b3.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 910,
-     "endMs": 5738,
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-junior-logo-490eca7b-7ab7-4198-865b-9308a0cd2d6f.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.2,
+     "startMs": 1086,
+     "endMs": 2702,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fsparta-orzechowo-logo-7987c42f-eca4-4081-85a6-4463bec206fc.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 911,
-     "endMs": 4102,
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fks-bystra-logo-24244fcc-2641-4c89-a6f9-09c30e1b97b3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.8,
+     "startMs": 1086,
+     "endMs": 2749,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Flate-gaming-logo-6c05cf5a-84a1-4437-aad6-47ee53c9974e.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 16.2,
+     "startMs": 1087,
+     "endMs": 2889,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fnafeedowalem-logo-bc939656-5f5d-4622-9c05-7f7502451dcf.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 7.6,
+     "startMs": 1087,
+     "endMs": 2857,
      "priority": "Low"
     }
    ],
@@ -79,52 +93,44 @@
    "preloadWarnings": [],
    "visible": [
     {
-     "t": 886,
-     "changedPct": 98.8
+     "t": 973,
+     "changedPct": 99.6
     },
     {
-     "t": 3143,
-     "changedPct": 0.8
+     "t": 1404,
+     "changedPct": 1.1
     },
     {
-     "t": 3247,
-     "changedPct": 0.3
-    },
-    {
-     "t": 4699,
-     "changedPct": 0.3
-    },
-    {
-     "t": 5707,
-     "changedPct": 0.3
+     "t": 2751,
+     "changedPct": 5
     }
    ],
-   "requests": 42,
-   "transferKB": 402,
-   "minRequestMs": 179
+   "requests": 45,
+   "transferKB": 440,
+   "minRequestMs": 165
   },
   {
-   "fcpMs": 876,
-   "lcpMs": 876,
-   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "fcpMs": 972,
+   "lcpMs": 972,
+   "lcpElement": "h1.relative.z-10.font-logik-wide-black",
    "cls": 0.0004,
    "shifts": [
     {
-     "t": 3992,
+     "t": 2988,
      "value": 0.0004,
      "sources": [
       "button.inline-flex.items-center.justify-center 318,0 56x56 -> 350,0 24x56"
      ]
     }
    ],
-   "fontsDoneMs": 912,
+   "fontsDoneMs": 1039,
    "fontFaces": [
     {
-     "t": 912,
+     "t": 1039,
      "faces": [
       "Oxanium 500",
-      "Oxanium ExtraBold 100 900",
-      "Oxanium 400"
+      "Oxanium 400",
+      "Oxanium ExtraBold 100 900"
      ]
     }
    ],
@@ -132,45 +138,59 @@
     {
      "url": "http://localhost:3210/fonts/oxanium/Oxanium-Regular.woff2?v=3",
      "kB": 12.2,
-     "startMs": 203,
-     "endMs": 656,
+     "startMs": 213,
+     "endMs": 658,
      "priority": "High"
     },
     {
      "url": "http://localhost:3210/fonts/oxanium/Oxanium-Medium.woff2?v=3",
      "kB": 12.4,
-     "startMs": 203,
-     "endMs": 687,
+     "startMs": 214,
+     "endMs": 673,
      "priority": "High"
     },
     {
      "url": "http://localhost:3210/fonts/oxanium/Oxanium-ExtraBold.woff2?v=3",
      "kB": 12.3,
-     "startMs": 204,
-     "endMs": 656,
+     "startMs": 214,
+     "endMs": 688,
      "priority": "High"
     }
    ],
    "images": [
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 896,
-     "endMs": 3671,
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 3.9,
+     "startMs": 1016,
+     "endMs": 2713,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fks-bystra-logo-24244fcc-2641-4c89-a6f9-09c30e1b97b3.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 897,
-     "endMs": 5333,
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-junior-logo-490eca7b-7ab7-4198-865b-9308a0cd2d6f.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.2,
+     "startMs": 1016,
+     "endMs": 2729,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fsparta-orzechowo-logo-7987c42f-eca4-4081-85a6-4463bec206fc.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 898,
-     "endMs": 3716,
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fks-bystra-logo-24244fcc-2641-4c89-a6f9-09c30e1b97b3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.8,
+     "startMs": 1016,
+     "endMs": 2760,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Flate-gaming-logo-6c05cf5a-84a1-4437-aad6-47ee53c9974e.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 16.2,
+     "startMs": 1017,
+     "endMs": 2885,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fnafeedowalem-logo-bc939656-5f5d-4622-9c05-7f7502451dcf.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 7.6,
+     "startMs": 1017,
+     "endMs": 2868,
      "priority": "Low"
     }
    ],
@@ -179,44 +199,48 @@
    "preloadWarnings": [],
    "visible": [
     {
-     "t": 874,
-     "changedPct": 98.8
+     "t": 949,
+     "changedPct": 99.6
     },
     {
-     "t": 3193,
-     "changedPct": 0.7
+     "t": 1033,
+     "changedPct": 1.1
     },
     {
-     "t": 3680,
-     "changedPct": 0.5
+     "t": 2741,
+     "changedPct": 2.5
+    },
+    {
+     "t": 2762,
+     "changedPct": 2.5
     }
    ],
-   "requests": 42,
-   "transferKB": 402,
-   "minRequestMs": 188
+   "requests": 45,
+   "transferKB": 440,
+   "minRequestMs": 176
   },
   {
-   "fcpMs": 900,
-   "lcpMs": 900,
-   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "fcpMs": 968,
+   "lcpMs": 968,
+   "lcpElement": "h1.relative.z-10.font-logik-wide-black",
    "cls": 0.0004,
    "shifts": [
     {
-     "t": 4032,
+     "t": 3032,
      "value": 0.0004,
      "sources": [
       "button.inline-flex.items-center.justify-center 318,0 56x56 -> 350,0 24x56"
      ]
     }
    ],
-   "fontsDoneMs": 934,
+   "fontsDoneMs": 1039,
    "fontFaces": [
     {
-     "t": 934,
+     "t": 1039,
      "faces": [
       "Oxanium 500",
-      "Oxanium ExtraBold 100 900",
-      "Oxanium 400"
+      "Oxanium 400",
+      "Oxanium ExtraBold 100 900"
      ]
     }
    ],
@@ -224,45 +248,59 @@
     {
      "url": "http://localhost:3210/fonts/oxanium/Oxanium-Regular.woff2?v=3",
      "kB": 12.2,
-     "startMs": 197,
-     "endMs": 634,
+     "startMs": 206,
+     "endMs": 650,
      "priority": "High"
     },
     {
      "url": "http://localhost:3210/fonts/oxanium/Oxanium-Medium.woff2?v=3",
      "kB": 12.4,
-     "startMs": 198,
-     "endMs": 649,
+     "startMs": 207,
+     "endMs": 680,
      "priority": "High"
     },
     {
      "url": "http://localhost:3210/fonts/oxanium/Oxanium-ExtraBold.woff2?v=3",
      "kB": 12.3,
-     "startMs": 198,
-     "endMs": 664,
+     "startMs": 207,
+     "endMs": 665,
      "priority": "High"
     }
    ],
    "images": [
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 917,
-     "endMs": 3549,
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 3.9,
+     "startMs": 1012,
+     "endMs": 2680,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fks-bystra-logo-24244fcc-2641-4c89-a6f9-09c30e1b97b3.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 918,
-     "endMs": 5793,
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-junior-logo-490eca7b-7ab7-4198-865b-9308a0cd2d6f.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.2,
+     "startMs": 1013,
+     "endMs": 2711,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fsparta-orzechowo-logo-7987c42f-eca4-4081-85a6-4463bec206fc.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 919,
-     "endMs": 2971,
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fks-bystra-logo-24244fcc-2641-4c89-a6f9-09c30e1b97b3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.8,
+     "startMs": 1013,
+     "endMs": 2788,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Flate-gaming-logo-6c05cf5a-84a1-4437-aad6-47ee53c9974e.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 16.2,
+     "startMs": 1013,
+     "endMs": 2904,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fnafeedowalem-logo-bc939656-5f5d-4622-9c05-7f7502451dcf.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 7.6,
+     "startMs": 1013,
+     "endMs": 2881,
      "priority": "Low"
     }
    ],
@@ -270,145 +308,45 @@
    "backgroundMs": [],
    "preloadWarnings": [],
    "visible": [
-    {
-     "t": 896,
-     "changedPct": 98.8
-    },
-    {
-     "t": 3028,
-     "changedPct": 0.7
-    },
-    {
-     "t": 3556,
-     "changedPct": 0.5
-    }
-   ],
-   "requests": 42,
-   "transferKB": 402,
-   "minRequestMs": 188
-  },
-  {
-   "fcpMs": 908,
-   "lcpMs": 908,
-   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
-   "cls": 0.0004,
-   "shifts": [
-    {
-     "t": 3777,
-     "value": 0.0004,
-     "sources": [
-      "button.inline-flex.items-center.justify-center 318,0 56x56 -> 350,0 24x56"
-     ]
-    }
-   ],
-   "fontsDoneMs": 950,
-   "fontFaces": [
     {
      "t": 950,
-     "faces": [
-      "Oxanium 500",
-      "Oxanium ExtraBold 100 900",
-      "Oxanium 400"
-     ]
+     "changedPct": 99.6
+    },
+    {
+     "t": 1034,
+     "changedPct": 1.1
+    },
+    {
+     "t": 2770,
+     "changedPct": 5
     }
    ],
-   "fonts": [
-    {
-     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Regular.woff2?v=3",
-     "kB": 12.2,
-     "startMs": 207,
-     "endMs": 646,
-     "priority": "High"
-    },
-    {
-     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Medium.woff2?v=3",
-     "kB": 12.4,
-     "startMs": 208,
-     "endMs": 661,
-     "priority": "High"
-    },
-    {
-     "url": "http://localhost:3210/fonts/oxanium/Oxanium-ExtraBold.woff2?v=3",
-     "kB": 12.3,
-     "startMs": 208,
-     "endMs": 676,
-     "priority": "High"
-    }
-   ],
-   "images": [
-    {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 932,
-     "endMs": 3496,
-     "priority": "Low"
-    },
-    {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fks-bystra-logo-24244fcc-2641-4c89-a6f9-09c30e1b97b3.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 933,
-     "endMs": 5879,
-     "priority": "Low"
-    },
-    {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fsparta-orzechowo-logo-7987c42f-eca4-4081-85a6-4463bec206fc.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 934,
-     "endMs": 4209,
-     "priority": "Low"
-    }
-   ],
-   "backgroundUrls": [],
-   "backgroundMs": [],
-   "preloadWarnings": [],
-   "visible": [
-    {
-     "t": 906,
-     "changedPct": 98.8
-    },
-    {
-     "t": 3218,
-     "changedPct": 0.7
-    },
-    {
-     "t": 3510,
-     "changedPct": 0.4
-    },
-    {
-     "t": 4379,
-     "changedPct": 0.3
-    },
-    {
-     "t": 5378,
-     "changedPct": 0.3
-    }
-   ],
-   "requests": 42,
-   "transferKB": 402,
-   "minRequestMs": 194
+   "requests": 45,
+   "transferKB": 440,
+   "minRequestMs": 171
   },
   {
-   "fcpMs": 884,
-   "lcpMs": 884,
-   "lcpElement": "h1.font-logik-wide-black.text-6xl.uppercase",
+   "fcpMs": 952,
+   "lcpMs": 952,
+   "lcpElement": "h1.relative.z-10.font-logik-wide-black",
    "cls": 0.0004,
    "shifts": [
     {
-     "t": 3804,
+     "t": 2962,
      "value": 0.0004,
      "sources": [
       "button.inline-flex.items-center.justify-center 318,0 56x56 -> 350,0 24x56"
      ]
     }
    ],
-   "fontsDoneMs": 922,
+   "fontsDoneMs": 1030,
    "fontFaces": [
     {
-     "t": 922,
+     "t": 1030,
      "faces": [
       "Oxanium 500",
-      "Oxanium ExtraBold 100 900",
-      "Oxanium 400"
+      "Oxanium 400",
+      "Oxanium ExtraBold 100 900"
      ]
     }
    ],
@@ -416,45 +354,59 @@
     {
      "url": "http://localhost:3210/fonts/oxanium/Oxanium-Regular.woff2?v=3",
      "kB": 12.2,
-     "startMs": 197,
-     "endMs": 635,
+     "startMs": 205,
+     "endMs": 620,
      "priority": "High"
     },
     {
      "url": "http://localhost:3210/fonts/oxanium/Oxanium-Medium.woff2?v=3",
      "kB": 12.4,
-     "startMs": 197,
-     "endMs": 666,
+     "startMs": 206,
+     "endMs": 652,
      "priority": "High"
     },
     {
      "url": "http://localhost:3210/fonts/oxanium/Oxanium-ExtraBold.woff2?v=3",
      "kB": 12.3,
-     "startMs": 198,
-     "endMs": 670,
+     "startMs": 207,
+     "endMs": 652,
      "priority": "High"
     }
    ],
    "images": [
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 906,
-     "endMs": 3519,
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 3.9,
+     "startMs": 1004,
+     "endMs": 2670,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fks-bystra-logo-24244fcc-2641-4c89-a6f9-09c30e1b97b3.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 906,
-     "endMs": 5767,
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-junior-logo-490eca7b-7ab7-4198-865b-9308a0cd2d6f.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.2,
+     "startMs": 1004,
+     "endMs": 2701,
      "priority": "Low"
     },
     {
-     "url": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/team-logos%2Fsparta-orzechowo-logo-7987c42f-eca4-4081-85a6-4463bec206fc.png?alt=media&token=…",
-     "kB": 0,
-     "startMs": 907,
-     "endMs": 3286,
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fks-bystra-logo-24244fcc-2641-4c89-a6f9-09c30e1b97b3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.8,
+     "startMs": 1005,
+     "endMs": 2777,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Flate-gaming-logo-6c05cf5a-84a1-4437-aad6-47ee53c9974e.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 16.2,
+     "startMs": 1005,
+     "endMs": 2887,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fnafeedowalem-logo-bc939656-5f5d-4622-9c05-7f7502451dcf.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 7.6,
+     "startMs": 1005,
+     "endMs": 2839,
      "priority": "Low"
     }
    ],
@@ -463,21 +415,127 @@
    "preloadWarnings": [],
    "visible": [
     {
-     "t": 882,
-     "changedPct": 98.8
+     "t": 929,
+     "changedPct": 99.6
     },
     {
-     "t": 3237,
-     "changedPct": 0.8
+     "t": 1020,
+     "changedPct": 1.1
     },
     {
-     "t": 3528,
-     "changedPct": 0.4
+     "t": 2728,
+     "changedPct": 5
     }
    ],
-   "requests": 42,
-   "transferKB": 402,
-   "minRequestMs": 189
+   "requests": 45,
+   "transferKB": 440,
+   "minRequestMs": 177
+  },
+  {
+   "fcpMs": 956,
+   "lcpMs": 956,
+   "lcpElement": "h1.relative.z-10.font-logik-wide-black",
+   "cls": 0.0004,
+   "shifts": [
+    {
+     "t": 2957,
+     "value": 0.0004,
+     "sources": [
+      "button.inline-flex.items-center.justify-center 318,0 56x56 -> 350,0 24x56"
+     ]
+    }
+   ],
+   "fontsDoneMs": 1027,
+   "fontFaces": [
+    {
+     "t": 1027,
+     "faces": [
+      "Oxanium 500",
+      "Oxanium 400",
+      "Oxanium ExtraBold 100 900"
+     ]
+    }
+   ],
+   "fonts": [
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Regular.woff2?v=3",
+     "kB": 12.2,
+     "startMs": 204,
+     "endMs": 636,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-Medium.woff2?v=3",
+     "kB": 12.4,
+     "startMs": 205,
+     "endMs": 652,
+     "priority": "High"
+    },
+    {
+     "url": "http://localhost:3210/fonts/oxanium/Oxanium-ExtraBold.woff2?v=3",
+     "kB": 12.3,
+     "startMs": 206,
+     "endMs": 636,
+     "priority": "High"
+    }
+   ],
+   "images": [
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-logo-81b6ca30-1307-45bb-b4a6-37ffe3074c74.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 3.9,
+     "startMs": 1002,
+     "endMs": 2664,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fbociarnia-junior-logo-490eca7b-7ab7-4198-865b-9308a0cd2d6f.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.2,
+     "startMs": 1002,
+     "endMs": 2697,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fks-bystra-logo-24244fcc-2641-4c89-a6f9-09c30e1b97b3.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 4.8,
+     "startMs": 1002,
+     "endMs": 2773,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Flate-gaming-logo-6c05cf5a-84a1-4437-aad6-47ee53c9974e.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 16.2,
+     "startMs": 1003,
+     "endMs": 2881,
+     "priority": "Low"
+    },
+    {
+     "url": "http://localhost:3210/_next/image?url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ftournament-tracker-f35tb.firebasestorage.app%2Fo%2Fteam-logos%252Fnafeedowalem-logo-bc939656-5f5d-4622-9c05-7f7502451dcf.png%3Falt%3Dmedia%26token%3D…&w=256&q=75",
+     "kB": 7.6,
+     "startMs": 1003,
+     "endMs": 2834,
+     "priority": "Low"
+    }
+   ],
+   "backgroundUrls": [],
+   "backgroundMs": [],
+   "preloadWarnings": [],
+   "visible": [
+    {
+     "t": 935,
+     "changedPct": 99.6
+    },
+    {
+     "t": 1018,
+     "changedPct": 1.1
+    },
+    {
+     "t": 2727,
+     "changedPct": 5
+    }
+   ],
+   "requests": 45,
+   "transferKB": 440,
+   "minRequestMs": 174
   }
  ]
 }

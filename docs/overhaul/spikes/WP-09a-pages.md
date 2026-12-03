@@ -1,6 +1,6 @@
 # WP-09a, part 2: teams, team and player addresses, schedule
 
-Written on 2026-12-03 by Opus, on branch `wp/09a-teams-schedule`. Four addresses left the old group: `/<slug>/teams` (its trial view became the old page's look), `/<slug>/schedule`, `/<slug>/teams/<team>` and `/<slug>/teams/<team>/players/<player>`. The first paint (fonts, background) is the other branch of WP-09a and has its own report. For the four imported tournaments every field of the new pages was compared with what the old pages showed; every difference has a cause that a test proves (below).
+Written on 2026-12-03 by Opus, on branch `wp/09a-teams-schedule`. Four addresses left the old group: `/<slug>/teams` (its trial view became the old page's look), `/<slug>/schedule`, `/<slug>/teams/<team>` and `/<slug>/teams/<team>/players/<player>`. The first paint (fonts, background, logos) is the other part of WP-09a: [WP-09a.md](WP-09a.md). For the four imported tournaments every field of the new pages was compared with what the old pages showed; every difference has a cause that a test proves (below).
 
 ## What was built
 
@@ -123,7 +123,7 @@ Next's own table prints 305 and 134 kB for the first two: it leaves the tourname
 | `/pdl/schedule` | 374 kB | 37.2 kB | 52 kB |
 | `/wiosenna/schedule` | 416 kB | 33.3 kB | 55 kB |
 
-The teams page is server components, so its icons and classes are in the payload twice; compressed it is 23 to 32 kB. Rendering the cards on the client from their data would cut the payload to about a third for about 3 kB of JavaScript; not done, the default is server components.
+The teams page is server components, so its icons and classes were in the payload twice; compressed it is 23 to 32 kB. Since then (first paint, [WP-09a.md](WP-09a.md)) the icons are drawn once per page and the roster's styles are in the style sheet: Wiosenna's teams page is 318 kB (30 kB gzipped) and its payload 160 kB (16.5 kB gzipped), pdl-s2's 188 and 96 kB, pixel-identical. Rendering the cards on the client from their data would cut the payload further for about 3 kB of JavaScript; not done, the default is server components. Team logos now come as small copies (there too).
 
 **Flow 1** (`npm run flow:shell`): 24 of 24 on the seed at 390 and 1280 px; also run on Wiosenna, Letnia and PDL S2. It checks on both pages: content in the first HTML and the open round without JavaScript, `s-maxage`, no Firestore request, no hydration error, no loading screen, nothing wider than its box, the dialog with its games, the 404s, and the team and player addresses. No Firestore request on any page; 40 to 66 requests per cold view in all, logos included.
 

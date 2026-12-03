@@ -323,6 +323,7 @@ Each decision is a short record: context, options, choice, reason, cost.
 **Theming.**
 - The theme is a validated set of tokens (colours, fonts, radius, background, navbar style, hero layout) with a version number. The server turns it into CSS variables inside the tournament layout's HTML. The inline script, the session cache and the font gate go away.
 - Fonts are declared with `font-display: swap` and a preload for the heading font. Text is never hidden while a font loads.
+  - *Amended (WP-09a, Opus, owner may overrule):* the site's own fonts use `font-display: block`: text in a font that is late stays blank for at most 3 s instead of showing in another font first. The files of the first screen are preloaded, so the blank is short: 0 to 0.35 s measured on slow 4G with a slowed phone, under 1 s at 400 kbps. Measured on the same build, `swap` and `fallback` still made text jump (with `swap` even when the file had already arrived). Uploaded and Google fonts use `fallback` (hidden for 100 ms at most). One constant decides, `FONT_DISPLAY` in `src/features/tournaments/domain/font-files.ts`; after changing it run `npx tsx scripts/tools/fonts/build.ts`. Numbers: `spikes/WP-09a.md`.
 - Guard rails are part of the schema: minimum contrast between text and background, limits on sizes. A theme that fails cannot be published. S2 designs what organizers can change and how they preview it; this record fixes only the mechanism.
 - No component may hard-code a colour that a theme should control, and none may branch on a slug.
 

@@ -10,7 +10,7 @@
     },
     "src/components": {
       "files": 188,
-      "lines": 40766,
+      "lines": 40706,
       "any": 48,
       "useClient": 163,
       "lintWarnings": 34
@@ -38,7 +38,7 @@
     },
     "src/app": {
       "files": 161,
-      "lines": 34573,
+      "lines": 34512,
       "any": 64,
       "useClient": 65,
       "lintWarnings": 26
