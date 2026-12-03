@@ -71,7 +71,7 @@ export function TeamCard({ team, href, longest, league }: TeamCardProps) {
                 <TeamLogo name={team.name} src={team.logoUrl} className="object-cover" fallbackClassName="font-logik-extended-bold text-4xl text-[var(--tournament-title)]" />
               </div>
               <div className="min-w-0 flex-1 pt-2">
-                <h3 className={`mb-2 font-logik-extended-bold leading-tight text-[var(--tournament-title)] drop-shadow-md [overflow-wrap:break-word] ${styles.name}`} style={{ '--longest': longest.toFixed(2) } as CSSProperties}>
+                <h3 className={`mb-2 font-logik-extended-bold leading-tight text-[var(--tournament-title)] drop-shadow-md ${styles.name}`} style={{ '--longest': longest.toFixed(2) } as CSSProperties}>
                   {team.name}
                 </h3>
                 <div className="flex flex-wrap gap-2">

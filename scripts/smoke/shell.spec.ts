@@ -145,7 +145,13 @@ for (const path of ['teams', 'schedule']) {
       expect(seen.firestore, slug).toEqual([]);
       expect(seen.errors, slug).toEqual([]);
       const overflow = await page.evaluate(() => [...document.querySelectorAll('main h1:not(.sr-only), main h2, main h3, main button[data-match]')]
-        .filter((el) => (el as HTMLElement).offsetParent !== null && el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent));
+        .filter((el) => {
+          // The text itself against the card (or the box) it is in: a name may stand in the card's padding.
+          const text = document.createRange();
+          text.selectNodeContents(el);
+          const box = el.closest('li, button') ?? el;
+          return (el as HTMLElement).offsetParent !== null && text.getBoundingClientRect().right > box.getBoundingClientRect().right + 1;
+        }).map((el) => el.textContent));
       expect(overflow, `${slug}: text wider than its box`).toEqual([]);
     }
   });

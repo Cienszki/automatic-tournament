@@ -6,16 +6,14 @@ import type { Theme } from '@/platform/db/schema/json';
 import { faceFor } from './font-files';
 import { FONT_WIDTHS, MEASURED } from './font-widths';
 import { fontFamily, primaryFamily } from './fonts';
+import { GEIST_WIDTHS } from './geist-widths';
 
 /** The two heading styles: a page's title (its font class and weight 900) and a name (bold). */
 export type HeadingStyle = 'title' | 'name';
 
-const WEIGHT: Record<HeadingStyle, number> = { title: 900, name: 700 };
+const WEIGHT = { title: 900, name: 700 } as const;
 /** What a theme without a heading font uses: the families of the two font classes. */
 const DEFAULT_FAMILY: Record<HeadingStyle, string> = { title: 'Logik Wide Black', name: 'Logik' };
-
-/** The variable file is measured at its regular weight; its bolder letters are this much wider. */
-const VARIABLE: Record<string, Record<HeadingStyle, number>> = { GeistSans: { title: 1.1, name: 1.065 } };
 
 /** An uploaded or Google font is not measured: taken to be as wide as the widest of the site's own. */
 const UNKNOWN_FONT = 1.35;
@@ -24,12 +22,12 @@ const MARGIN = 1.005;
 const IDEOGRAPH = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
 const INDEX = new Map([...MEASURED].map((c, i) => [c, i]));
-const REFERENCE = 'geist/Geist-Variable-latin.woff2';
 const parsed = new Map<string, number[]>();
 
-function widthsOf(file: string): number[] {
-  let widths = parsed.get(file);
-  if (!widths) parsed.set(file, (widths = (FONT_WIDTHS[file] ?? FONT_WIDTHS[REFERENCE]).split(',').map(Number)));
+/** A table's text as numbers, once. */
+function numbers(text: string): number[] {
+  let widths = parsed.get(text);
+  if (!widths) parsed.set(text, (widths = text.split(',').map(Number)));
   return widths;
 }
 
@@ -41,12 +39,13 @@ function characterWidth(char: string, widths: number[]): number {
   return IDEOGRAPH.test(char) ? 1 : 0.75;
 }
 
-/** The measured file of a theme's headings and what to multiply its widths by. */
-function headingFace(theme: Theme, style: HeadingStyle): { file: string; factor: number } {
+/** The widths of a theme's heading letters and what to multiply them by. */
+function headingLetters(theme: Theme, style: HeadingStyle): { widths: number[]; factor: number } {
   const header = theme.fonts.header?.trim();
   const family = header ? primaryFamily(fontFamily(header, theme.fonts.custom)) : DEFAULT_FAMILY[style];
   const face = family ? faceFor(family, WEIGHT[style]) : null;
-  return face && family ? { file: face.file, factor: VARIABLE[family]?.[style] ?? 1 } : { file: REFERENCE, factor: UNKNOWN_FONT };
+  const measured = family === 'GeistSans' ? GEIST_WIDTHS[WEIGHT[style]] : face && FONT_WIDTHS[face.file];
+  return measured ? { widths: numbers(measured), factor: 1 } : { widths: numbers(GEIST_WIDTHS[WEIGHT[style]]), factor: UNKNOWN_FONT };
 }
 
 /** Pieces a line may break between: words, after a hyphen, and any two ideographs. */
@@ -64,8 +63,7 @@ const pieces = (text: string): string[] => text.trim().split(/\s+|(?<=[-–—/]
  * `spacing`: letter spacing in ems.
  */
 export function longestPiece(theme: Theme, style: HeadingStyle, text: string, spacing = 0): number {
-  const { file, factor } = headingFace(theme, style);
-  const widths = widthsOf(file);
+  const { widths, factor } = headingLetters(theme, style);
   const width = (piece: string) => [...piece].reduce((sum, c) => sum + characterWidth(c, widths) * factor + spacing, 0);
   return Math.max(0.5, ...pieces(text).map(width)) * MARGIN;
 }
