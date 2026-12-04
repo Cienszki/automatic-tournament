@@ -13,12 +13,12 @@ export interface DesignInfo {
 }
 
 export const DESIGNS: DesignInfo[] = [
-  { v: 1, name: 'Projekt 1', kind: 'classic', sentence: 'W budowie.' },
+  { v: 1, name: 'Wydanie', kind: 'classic', sentence: 'W budowie.' },
   { v: 2, name: 'Projekt 2', kind: 'classic', sentence: 'W budowie.' },
   { v: 3, name: 'Projekt 3', kind: 'classic', sentence: 'W budowie.' },
-  { v: 4, name: 'Projekt 4', kind: 'creative', sentence: 'W budowie.' },
+  { v: 4, name: 'HUD', kind: 'creative', sentence: 'W budowie.' },
   { v: 5, name: 'Projekt 5', kind: 'creative', sentence: 'W budowie.' },
   { v: 6, name: 'Projekt 6', kind: 'creative', sentence: 'W budowie.' },
-  { v: 7, name: 'Projekt 7', kind: 'creative', sentence: 'W budowie.' },
+  { v: 7, name: 'Powtórka', kind: 'creative', sentence: 'W budowie.' },
   { v: 8, name: 'Projekt 8', kind: 'creative', sentence: 'W budowie.' },
 ];
