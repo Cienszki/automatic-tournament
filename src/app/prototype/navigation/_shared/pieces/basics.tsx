@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { heroIcon, heroImg, heroName } from '@/lib/stats-lab/heroes';
 import { fullAvatar } from '@/components/stats-lab/kit';
 import { useFitText } from '@/components/teams-section/fit';
+import { useTournament } from '@/context/TournamentContext';
 import { t } from '../text';
 import type { Player, Team } from '../season/world';
 
@@ -50,7 +51,10 @@ export function ScreenTitle({ children, className, small }: { children: string; 
 }
 
 /** A label on a hairline that starts in the accent, as in the live teams section. */
-export function Label({ children, right, color = 'var(--accent)', className }: { children: React.ReactNode; right?: React.ReactNode; color?: string; className?: string }) {
+export function Label({ children, right, color: asked = 'var(--accent)', className }: { children: React.ReactNode; right?: React.ReactNode; color?: string; className?: string }) {
+  // A team's own colour (a yellow logo) can vanish on a light page: it is darkened towards the text there.
+  const light = useTournament().theme?.themeStyle === 'light';
+  const color = light && asked.includes('--team') ? `color-mix(in srgb, ${asked} 45%, var(--ink))` : asked;
   return (
     <div className={cn('mb-2', className)}>
       <div className="flex items-baseline gap-2 min-h-[18px]">
