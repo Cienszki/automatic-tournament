@@ -39,7 +39,7 @@ export function Body({ place, width, filter, teamOnLeft, after }: { place: Place
   const compact = width < 560 ? 'compact' : 'normal';
   switch (place.kind) {
     case 'start': return <Today after={after} />;
-    case 'teams': return width < 560 ? <div className="h-full overflow-y-auto overflow-x-hidden nav-scroll"><TeamsList filter={filter} /></div> : <TeamsScreen title={false} band={false} />;
+    case 'teams': return width < 560 ? <div className="h-full overflow-y-auto overflow-x-hidden nav-scroll"><TeamsList filter={filter} /></div> : <TeamsScreen title={false} />;
     case 'stats': return width < 720 ? <div className="h-full overflow-y-auto overflow-x-hidden nav-scroll"><StatsList filter={filter} /></div> : <StatsScreen title={false} />;
     case 'team': return <TeamScreen key={place.id} id={place.id} density={compact} />;
     case 'player': return <PlayerScreen key={place.id} team={place.team} id={place.id} roster={!teamOnLeft} density={compact} />;
