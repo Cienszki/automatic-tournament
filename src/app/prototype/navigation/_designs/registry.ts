@@ -21,5 +21,5 @@ export const DESIGNS: DesignInfo[] = [
   { v: 5, name: 'Minimapa', kind: 'creative', sentence: 'Turniej jako mapa Doty: linie to terminarz, tabele i drużyny, rzeka to mecze dnia, a minimapa w rogu prowadzi wszędzie.' },
   { v: 6, name: 'Transmisja', kind: 'creative', sentence: 'Turniej zawsze na antenie: reżyser sam puszcza sceny, belka nazywa każde miejsce, a ramówka trzyma wszystkie.' },
   { v: 7, name: 'Powtórka', kind: 'creative', sentence: 'W budowie.' },
-  { v: 8, name: 'Projekt 8', kind: 'creative', sentence: 'W budowie.' },
+  { v: 8, name: 'Draft', kind: 'creative', sentence: 'Ekran wyboru jak w Docie: wybierz drużynę, potem rywala, a widoki pokazują ich mecz, historię i przygotowanie.' },
 ];
