@@ -26,6 +26,9 @@ export function Moment({ axis }: { axis: Axis }) {
   const next = !today.length ? season.upcoming.filter((m) => m.at !== null) : [];
   const nextDay = next.length ? dayKey(next[0].at!, season.zone) : null;
   const nextList = next.filter((m) => dayKey(m.at!, season.zone) === nextDay);
+  // After the last match: the last day that had matches.
+  const lastKey = !today.length && !nextList.length && season.results[0] ? dayKey(season.results[0].end, season.zone) : null;
+  const lastList = lastKey ? season.results.filter((m) => dayKey(m.at ?? m.end, season.zone) === lastKey).reverse() : [];
   const key = dayKey(season.now, season.zone);
   const fell = axis.records.filter((r) => r.at <= season.now && dayKey(r.at, season.zone) === key);
   const movers = season.drawn ? season.movers.filter((r) => r.move !== 0).slice(0, 5) : [];
@@ -44,8 +47,14 @@ export function Moment({ axis }: { axis: Axis }) {
             </div>
           ) : (
             <div className="mt-6">
-              <h2 className="text-[15px] font-semibold mb-1" style={{ color: 'var(--mark)' }}>{today.length ? t('moment.today') : nextList.length ? `${t('moment.next')}: ${words(nextList[0].at!, season.zone).weekdayLong} ${words(nextList[0].at!, season.zone).dateLong}` : t('moment.nothing')}</h2>
-              <div>{(today.length ? today : nextList).map((m) => <MatchRow key={m.id} match={m} showDay={false} />)}</div>
+              {season.champion && (
+                <PlaceLink to={season.champion.place} className="group flex items-center gap-4 mb-6">
+                  <TeamCrest team={season.champion} size={72} />
+                  <span><span className="block text-[14px] font-semibold" style={{ color: 'var(--mark)' }}>{shared('start.champion')}</span><span className="block font-logik-extended-bold uppercase text-[clamp(22px,2.6vw,40px)] leading-tight group-hover:underline underline-offset-4" style={{ color: 'var(--ink-title)' }}>{season.champion.name}</span></span>
+                </PlaceLink>
+              )}
+              <h2 className="text-[15px] font-semibold mb-1" style={{ color: 'var(--mark)' }}>{today.length ? t('moment.today') : nextList.length ? `${t('moment.next')}: ${words(nextList[0].at!, season.zone).weekdayLong} ${words(nextList[0].at!, season.zone).dateLong}` : lastList.length ? `${t('moment.last')}: ${words(lastList[0].at ?? lastList[0].end, season.zone).weekdayLong} ${words(lastList[0].at ?? lastList[0].end, season.zone).dateLong}` : t('moment.nothing')}</h2>
+              <div>{(today.length ? today : nextList.length ? nextList : lastList).map((m) => <MatchRow key={m.id} match={m} showDay={false} />)}</div>
             </div>
           )}
           {(movers.length > 0 || fell.length > 0) && (

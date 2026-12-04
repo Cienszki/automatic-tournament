@@ -20,7 +20,7 @@ export const pl = {
   },
   chapters: { registration: 'Zapisy', bracket: 'Playoffy' },
   moment: {
-    today: 'Tego dnia', nothing: 'Tego dnia nie ma meczów', next: 'Następny dzień meczowy', changed: 'Od poprzedniego dnia', records: 'Rekordy, które padły',
+    today: 'Tego dnia', last: 'Ostatni dzień meczowy', nothing: 'Tego dnia nie ma meczów', next: 'Następny dzień meczowy', changed: 'Od poprzedniego dnia', records: 'Rekordy, które padły',
     up: 'w górę o {n}', down: 'w dół o {n}', before: 'Przed sezonem', closes: 'Zapisy do {date}, {time}', signed: '{n, plural, one {# drużyna zapisana} few {# drużyny zapisane} many {# drużyn zapisanych} other {# drużyny zapisanej}}',
     games: '{n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}',
   },

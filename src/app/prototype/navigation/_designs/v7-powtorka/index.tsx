@@ -153,7 +153,7 @@ function Replay() {
     { keys: ']', label: t('speed', { n: SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] }), run: () => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]) },
     ...shots.map((s) => ({ keys: s.key, label: s.label, run: () => nav.go(s.to) })),
     { keys: 'Escape', label: shared('shortcuts.up'), hidden: true, run: () => { nav.up(); } },
-  ], [playing, at === null, speed, shown, shots.length]);
+  ], [playing, at === null, speed, shots.length]);
 
   if (OWN_FRAME.has(nav.place.kind)) return <main><PlaceScreen place={nav.place} /></main>;
   const live = at === null;

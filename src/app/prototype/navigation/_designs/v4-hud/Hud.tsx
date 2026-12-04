@@ -61,7 +61,7 @@ export function AbilityButton({ a, size, tipSide = 'top', label = true }: { a: A
         <span aria-hidden className="absolute left-0 top-0 min-w-[16px] h-[16px] px-[3px] grid place-items-center text-[10px] font-bold uppercase leading-none" style={{ background: 'rgba(0,0,0,.78)', color: '#fff' }}>{a.key}</span>
         {a.charge !== undefined && a.charge !== null && <span aria-hidden className="absolute right-0.5 bottom-0.5 min-w-[17px] h-[17px] px-1 grid place-items-center rounded-sm text-[11px] font-bold tabular-nums leading-none text-white" style={{ background: 'rgba(0,0,0,.8)', boxShadow: '0 0 0 1px rgba(255,255,255,.25)' }}>{a.charge}</span>}
       </span>
-      {label && <span className="mt-1 -mx-2 block h-[26px] overflow-hidden text-center text-[10.5px] font-semibold leading-[13px] [overflow-wrap:anywhere]" style={{ width: 'calc(100% + 16px)', color: here ? '#e7c35a' : 'var(--ink-muted)' }}>{a.label}</span>}
+      {label && <span className="mt-1 -mx-1 block h-[26px] overflow-hidden text-center text-[10.5px] font-semibold leading-[13px] [overflow-wrap:anywhere]" style={{ width: 'calc(100% + 8px)', color: here ? '#e7c35a' : 'var(--ink-muted)' }}>{a.label}</span>}
     </>
   );
   const cls = 'hud-press block outline-none';
