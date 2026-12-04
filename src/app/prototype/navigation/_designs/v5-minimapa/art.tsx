@@ -22,7 +22,7 @@ const Terrain = memo(function Terrain({ light, detail }: { light: boolean; detai
   const river = smooth(RIVER);
   const half = `${smooth(RIVER)} L1000,1000 L0,1000 Z`;
   return (
-    <g aria-hidden>
+    <g aria-hidden pointerEvents="none">
       <rect width="1000" height="1000" fill="var(--mm-ground)" />
       <path d={`${smooth(RIVER)} L1000,1000 L1000,0 L0,0 Z`} fill="var(--mm-dire-ground)" />
       <path d={half} fill="var(--mm-radiant-ground)" />
@@ -101,7 +101,7 @@ export function MapArt({ nodes, lanes, mode, hot, setHot, current, camera, trail
   const light = useIsLight();
   const big = mode !== 'mini';
   const s = mode === 'phone' ? 1.55 : mode === 'mini' ? 1.25 : 1;
-  const fs = mode === 'phone' ? 38 : 21;
+  const fs = mode === 'phone' ? 30 : 21;
   const shown = mode === 'phone' ? nodes.filter((n) => n.phone || n.kind === 'creep' || n.kind === 'tower') : nodes;
   const go = (e: React.MouseEvent, n: MapNode) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -112,7 +112,7 @@ export function MapArt({ nodes, lanes, mode, hot, setHot, current, camera, trail
   const label = (n: MapNode) => {
     const on = hot === n.id || current === n.id;
     if (!big || n.kind === 'area') return null;
-    if (!n.major && !on && !(mode === 'phone' && n.phone)) return null;
+    if (mode === 'phone' ? !n.phone || n.kind === 'rune' || n.kind === 'creep' : !n.major && !on) return null;
     const below = n.at[1] < 140;
     const dy = n.kind === 'pit' ? 62 : n.kind === 'ancient' ? 66 : 38;
     const y = below ? dy : -dy + 8;
@@ -121,7 +121,7 @@ export function MapArt({ nodes, lanes, mode, hot, setHot, current, camera, trail
     return (
       <g className="mm-label" pointerEvents="none">
         <text x={x} y={y} textAnchor={anchor} className="font-logik-extended-bold uppercase" fontSize={fs} fill={on ? 'var(--mark)' : 'var(--ink-title)'} paintOrder="stroke" stroke="var(--mm-halo)" strokeWidth={fs * 0.32} strokeLinejoin="round">{n.label}</text>
-        {n.line && <text x={x} y={y + fs * 0.95} textAnchor={anchor} fontSize={fs * 0.74} fill="var(--ink-muted)" paintOrder="stroke" stroke="var(--mm-halo)" strokeWidth={fs * 0.28} strokeLinejoin="round">{n.line}</text>}
+        {n.line && mode !== 'phone' && <text x={x} y={y + fs * 0.95} textAnchor={anchor} fontSize={fs * 0.74} fill="var(--ink-muted)" paintOrder="stroke" stroke="var(--mm-halo)" strokeWidth={fs * 0.28} strokeLinejoin="round">{n.line}</text>}
       </g>
     );
   };

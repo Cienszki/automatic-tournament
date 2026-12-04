@@ -19,7 +19,7 @@ import { usePickerCorner } from '../../_shared/picker';
 import { FitText, LiveDot, Pane, PlayerAvatar } from '../../_shared/pieces/basics';
 import { HeroMedia } from '../../_shared/pieces/HeroMedia';
 import { HeroButtons, SocialLinks, Sponsors, TournamentLogo } from '../../_shared/pieces/links';
-import { Countdown } from '../../_shared/pieces/matches';
+import { Countdown, MatchRow } from '../../_shared/pieces/matches';
 import { pathOf, samePlace, type Place } from '../../_shared/places';
 import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
 import { titleOf } from '../../_shared/season/resolve';
@@ -27,7 +27,7 @@ import { words } from '../../_shared/season/time';
 import { t } from '../../_shared/text';
 import { MapArt } from './art';
 import type { Pt } from './geo';
-import { buildMap, cameraOf, type MapNode } from './nodes';
+import { buildMap, cameraOf, runeMatches, type MapNode } from './nodes';
 import { pl } from './pl';
 import './minimapa.css';
 
@@ -149,7 +149,7 @@ function Page() {
     <div ref={ref} className="mm relative h-dvh overflow-hidden" data-light={light} style={{ color: 'var(--ink)' }}>
       {home ? (wide ? <StartWide map={art('big')} /> : <StartPhone map={art('phone')} />) : (
         <>
-          <main className="mm-stage absolute inset-y-0 right-0" style={{ left: wide && !special ? 'var(--mm-rail)' : 0, ['--mm-rail' as string]: 'clamp(248px, 17vw, 380px)' }}>
+          <main className="mm-stage absolute inset-y-0 right-0" style={{ left: wide && !special ? 'var(--mm-rail)' : 0, ['--mm-rail' as string]: 'clamp(272px, 18vw, 400px)' }}>
             <Stage place={place} from={prev} to={cam} reduced={reduced} titled={!wide} />
           </main>
           {!special && (wide
@@ -219,7 +219,7 @@ function Rail({ nodes, lanes, hot, setHot, current, cam, trail, openMap, walk }:
     );
   };
   return (
-    <aside className="mm-rail fixed inset-y-0 left-0 z-[5] flex flex-col" style={{ width: 'clamp(248px, 17vw, 380px)', borderRight: '1px solid var(--line)', background: 'color-mix(in srgb, var(--surface) 55%, transparent)' }}>
+    <aside className="mm-rail fixed inset-y-0 left-0 z-[5] flex flex-col" style={{ width: 'clamp(272px, 18vw, 400px)', borderRight: '1px solid var(--line)', background: 'color-mix(in srgb, var(--surface) 55%, transparent)' }}>
       <PlaceLink to={{ kind: 'start' }} className="flex items-center gap-3 px-5 pt-5 pb-3 min-w-0" aria-label={season.world.bundle.config.name}>
         <TournamentLogo kind="organizer" height={34} className="rounded-full shrink-0" />
         <TournamentLogo kind="inline" height={22} className="min-w-0" />
@@ -228,11 +228,11 @@ function Rail({ nodes, lanes, hot, setHot, current, cam, trail, openMap, walk }:
         <h1 data-screen-title tabIndex={-1} key={pathOf(nav.place)} className="nav-in"><FitText text={title} max={30} min={15} lines={2} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} /></h1>
         {here?.line && <p className="mt-1 text-[13px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{here.line}</p>}
       </div>
+      <div className="flex-1 min-h-0" />
       <nav aria-label="Kompas" className="px-4 grid grid-cols-2 gap-x-2" style={{ borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
         {compass('up')}{compass('left')}{compass('right')}{compass('down')}
       </nav>
       <div className="px-5 pt-2"><Call /></div>
-      <div className="flex-1 min-h-0" />
       <div className="px-5 pb-2"><You /></div>
       <div className="px-3 pb-3">
         <p className="h-10 px-2 flex flex-col justify-end text-[12px] leading-tight min-w-0">
@@ -273,6 +273,7 @@ function StartPhone({ map }: { map: React.ReactNode }) {
   return (
     <div className="mm-start h-full overflow-y-auto nav-scroll">
       <div className="w-full aspect-square">{map}</div>
+      <Runes />
       <section className="px-4 py-6 flex flex-col gap-5">
         <Pane><HeroMedia /></Pane>
         <div>
@@ -283,6 +284,19 @@ function StartPhone({ map }: { map: React.ReactNode }) {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2"><SocialLinks size={22} /><Sponsors height={32} /></div>
       </section>
     </div>
+  );
+}
+
+/** The day's matches under the phone's map: the runes, readable. */
+function Runes() {
+  const season = useSeason();
+  const { list, label } = runeMatches(season);
+  if (!list.length) return null;
+  return (
+    <section className="px-4 pt-4">
+      <h2 className="text-[13px] font-bold uppercase tracking-[0.14em] mb-1" style={{ color: 'var(--mm-rune)' }}>{label}</h2>
+      {list.map((m) => <MatchRow key={m.id} match={m} showDay={false} />)}
+    </section>
   );
 }
 

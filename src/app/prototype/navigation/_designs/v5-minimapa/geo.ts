@@ -97,7 +97,7 @@ export const RADIANT_CAMPS: Pt[] = [[440, 718], [528, 770], [600, 812], [372, 80
 export const DIRE_CAMPS: Pt[] = [...RADIANT_CAMPS.map(rot), [610, 250], [700, 330]];
 
 export const SPOTS = {
-  ancientR: [132, 868] as Pt, fountainR: [42, 958] as Pt, shrineR: [266, 812] as Pt, shopR: [58, 812] as Pt, courier: [214, 690] as Pt,
+  ancientR: [132, 868] as Pt, fountainR: [42, 958] as Pt, shrineR: [266, 812] as Pt, shopR: [46, 690] as Pt, courier: [214, 690] as Pt,
   ancientD: [868, 132] as Pt, throneD: [946, 54] as Pt, entranceD: [770, 230] as Pt,
   pit: [396, 400] as Pt, secretShop: [236, 250] as Pt, outpostA: [318, 196] as Pt, outpostB: [804, 682] as Pt, tormentor: [196, 430] as Pt, ward: [640, 470] as Pt,
 };

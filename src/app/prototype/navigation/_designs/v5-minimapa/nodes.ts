@@ -88,16 +88,16 @@ export function buildMap(season: Season, persona: Persona, unread: number, tx: M
   });
 
   // Top: the tables, a station for each group (or Swiss and its table).
-  const stations: { place: Place; label: string; team?: Team | null; line?: string }[] = season.has.lan
-    ? [{ place: { kind: 'swiss' }, label: t('places.swiss') }, { place: { kind: 'tables' }, label: t('places.table'), team: season.leader?.team, line: season.leader?.team.name }]
-    : season.tables.length > 1 ? season.tables.map((x) => ({ place: x.group.place, label: x.group.name, team: x.rows[0]?.played ? x.rows[0].team : null, line: x.rows[0]?.played ? x.rows[0].team.name : undefined }))
-      : [{ place: { kind: 'tables' }, label: tablesName(season), team: season.leader?.team, line: season.leader ? `${season.leader.team.name}, ${season.leader.points} pkt` : undefined }];
-  stations.forEach((s, i) => add({ id: `g:${pathOf(s.place)}`, kind: 'station', place: s.place, at: along(TOP, stations.length === 1 ? 0.5 : 0.22 + (0.56 * i) / (stations.length - 1)).p, label: s.label, line: s.line, team: s.team, major: true, phone: true }));
+  const stations: { place: Place; label: string; team?: Team | null; line?: string; major: boolean }[] = season.has.lan
+    ? [{ place: { kind: 'tables' }, label: t('places.table'), team: season.leader?.team, line: season.leader?.team.name, major: true }]
+    : season.tables.length > 1 ? season.tables.map((x) => ({ place: x.group.place, label: x.group.name, team: x.rows[0]?.played ? x.rows[0].team : null, line: x.rows[0]?.played ? x.rows[0].team.name : undefined, major: true }))
+      : [{ place: { kind: 'tables' }, label: tablesName(season), team: season.leader?.team, line: season.leader ? `${season.leader.team.name}, ${season.leader.points} pkt` : undefined, major: false }];
+  stations.forEach((s, i) => add({ id: `g:${pathOf(s.place)}`, kind: 'station', place: s.place, at: along(TOP, stations.length === 1 ? (season.has.lan ? 0.62 : 0.5) : 0.22 + (0.56 * i) / (stations.length - 1)).p, label: s.label, line: s.line, team: s.team, major: s.major, phone: true }));
 
   // Bottom: the teams as creeps, the best furthest towards the enemy.
   const teams = [...season.teams];
   const span = teams.length > 1 ? teams.length - 1 : 1;
-  teams.forEach((x, i) => add({ id: `t:${x.id}`, kind: 'creep', place: x.place, at: along(BOT, 0.94 - (0.84 * i) / span).p, label: x.name, line: season.drawn && season.rankOf(x.id) < 999 ? `${season.rankOf(x.id)}.` : undefined, team: x }));
+  teams.forEach((x, i) => add({ id: `t:${x.id}`, kind: 'creep', place: x.place, at: along(BOT, 0.94 - (0.84 * i) / span).p, label: x.name, line: season.drawn && season.rankOf(x.id) < 999 ? t('team.place', { n: season.rankOf(x.id) }) : undefined, team: x }));
 
   // The river: the day's matches as runes.
   const runes = runeMatches(season);
@@ -105,7 +105,7 @@ export function buildMap(season: Season, persona: Persona, unread: number, tx: M
   r.forEach((m, i) => {
     const k = r.length === 1 ? 0.3 : i < Math.ceil(r.length / 2) ? 0.12 + (0.24 * i) / Math.max(1, Math.ceil(r.length / 2) - 1) : 0.64 + (0.26 * (i - Math.ceil(r.length / 2))) / Math.max(1, r.length - Math.ceil(r.length / 2) - 1);
     const at = m.at ? words(m.at, season.zone).time : '';
-    add({ id: `m:${m.id}`, kind: 'rune', place: m.place, at: along(RIVER, k).p, label: pairOf(season, m), line: m.scoreA !== null ? `${m.scoreA}:${m.scoreB}` : at, live: m.status === 'live', phone: true });
+    add({ id: `m:${m.id}`, kind: 'rune', place: m.place, at: along(RIVER, k).p, label: pairOf(season, m), line: m.scoreA !== null ? `${m.scoreA}:${m.scoreB}` : at, live: m.status === 'live', phone: true, major: true });
   });
 
   // Roshan's pit: the records.
