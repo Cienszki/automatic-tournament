@@ -42,6 +42,8 @@ export interface Nav {
   setQuery: (values: Record<string, string | null>, options?: { push?: boolean }) => void;
   /** Changes the picker's choice and keeps the place (or the nearest that exists), or goes to `to`. */
   choose: (change: Partial<Choice>, to?: Place) => void;
+  /** Whether a link to this place is marked as the current one; `samePlace(place, to)` when absent. */
+  isCurrent?: (to: Place) => boolean;
 }
 
 const NavContext = createContext<Nav | null>(null);
@@ -162,12 +164,23 @@ export function NavProvider({ path, search, slug, children }: { path: string; se
   return <NavContext.Provider value={nav}>{children}</NavContext.Provider>;
 }
 
+/**
+ * Gives a part of the page its own way of moving: everything below it (links, screens) sees `over`
+ * merged into the router. A design that opens places beside each other (columns, panels) uses it so
+ * that the shared screens' links open where the design wants them.
+ */
+export function NavScope({ over, children }: { over: Partial<Nav>; children: React.ReactNode }) {
+  const nav = useNav();
+  const value = useMemo(() => ({ ...nav, ...over }), [nav, over]);
+  return <NavContext.Provider value={value}>{children}</NavContext.Provider>;
+}
+
 type LinkProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & { to: Place; query?: GoOptions['query']; replace?: boolean };
 
 /** A real link to a place: middle click, modified click and "copy link" work; a plain click moves without a request. */
 export const PlaceLink = React.forwardRef<HTMLAnchorElement, LinkProps>(function PlaceLink({ to, query, replace, onClick, ...rest }, ref) {
   const nav = useNav();
-  const current = samePlace(nav.place, to);
+  const current = nav.isCurrent ? nav.isCurrent(to) : samePlace(nav.place, to);
   return (
     <a ref={ref} href={nav.href(to, { query })} aria-current={current ? 'page' : undefined} {...rest}
       onClick={(e) => {
