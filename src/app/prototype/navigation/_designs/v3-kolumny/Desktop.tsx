@@ -6,7 +6,11 @@
 
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef } from 'react';
-import { useNav, useShortcuts } from '../../_shared/nav';
+import { Swords } from 'lucide-react';
+import { useSeason } from '../../_shared/context';
+import { PlaceLink, useNav, useShortcuts } from '../../_shared/nav';
+import type { Place } from '../../_shared/places';
+import { t as shared } from '../../_shared/text';
 import { useBox } from '../../_shared/pieces/basics';
 import { allocate, needOf, RAIL, ROOT } from './layout';
 import { Column } from './Column';
@@ -16,6 +20,28 @@ import { useColumns } from './state';
 import { familyOf } from './trail';
 
 const focusables = (el: Element | null) => (el ? Array.from(el.querySelectorAll<HTMLElement>('[data-body] a[href], [data-body] button:not([disabled]), nav a[href]')).filter((x) => x.offsetParent !== null) : []);
+
+/** Two teams side by side: on the hairline between them, their record against each other, leading to the preparation. */
+function Seam({ places, x, show }: { places: Place[]; x: number; show: boolean }) {
+  const t = useTranslations('v3');
+  const season = useSeason();
+  const [a, b] = places.slice(-2);
+  if (!show || a.kind !== 'team' || b.kind !== 'team') return null;
+  const ta = season.team(a.id);
+  const tb = season.team(b.id);
+  if (!ta || !tb) return null;
+  const met = season.h2h(ta.id, tb.id).filter((m) => m.status === 'done');
+  const wa = met.filter((m) => m.winnerId === ta.id).length;
+  const wb = met.filter((m) => m.winnerId === tb.id).length;
+  const label = met.length ? `${ta.name} ${wa}:${wb} ${tb.name}` : `${ta.name} ${t('vs')} ${tb.name}`;
+  return (
+    <div className="absolute z-[2] top-[60px] w-0 flex justify-center" style={{ left: x }}>
+      <PlaceLink key={`${ta.id}-${tb.id}`} to={{ kind: 'prep', pair: [ta.slug, tb.slug] }} className="kol-seam nav-in shrink-0 flex items-center gap-1.5 h-8 px-3 rounded-full text-[13px] font-bold tabular-nums whitespace-nowrap" aria-label={`${shared('places.prep')}: ${label}`} title={shared('places.prep')}>
+        <Swords className="w-3.5 h-3.5" aria-hidden />{met.length ? `${wa}:${wb}` : t('vs')}
+      </PlaceLink>
+    </div>
+  );
+}
 
 export function Desktop() {
   const t = useTranslations('v3');
@@ -52,7 +78,7 @@ export function Desktop() {
     if (nav.moves === 0) return;
     const frame = requestAnimationFrame(() => {
       const active = document.activeElement;
-      if (active instanceof HTMLInputElement) return;
+      if (active instanceof HTMLInputElement && active.closest('[data-col]')) return;
       const col = area.current?.querySelector<HTMLElement>(`[data-col="${places.length - 1}"]`);
       col?.querySelector<HTMLElement>('[data-screen-title]')?.focus({ preventScroll: true });
     });
@@ -61,7 +87,7 @@ export function Desktop() {
 
   const columnOf = (el: Element | null) => { const col = el?.closest<HTMLElement>('[data-col]'); return col ? Number(col.dataset.col) : el?.closest('.kol-root, .kol-rail') ? -1 : null; };
   const toColumn = (i: number) => {
-    if (i < 0) { (area.current?.parentElement?.querySelector('.kol-root a[aria-current], .kol-rail a[aria-current], .kol-root a, .kol-rail a') as HTMLElement | null)?.focus(); return; }
+    if (i < 0) { const root = area.current?.parentElement; (root?.querySelector<HTMLElement>('.kol-root .kol-section[aria-current], .kol-rail .kol-section[aria-current]') ?? root?.querySelector<HTMLElement>('.kol-root .kol-section, .kol-rail .kol-section'))?.focus(); return; }
     if (plan?.slots[i]?.spine) c.setFocus(i);
     requestAnimationFrame(() => {
       const col = area.current?.querySelector(`[data-col="${i}"]`);
@@ -114,6 +140,7 @@ export function Desktop() {
               const s = plan.slots[i];
               return <Column key={keys[i]} place={p} index={i} x={s.x} w={s.w} spine={s.spine} last={i === places.length - 1} teamOnLeft={teamAt(i)} flash={c.flash.index === i ? c.flash.n : 0} entering={!first.current && fresh.has(keys[i])} />;
             })}
+            {plan.slots.length > 1 && <Seam places={places} x={plan.slots[places.length - 1].x} show={!plan.slots[places.length - 2].spine} />}
           </div>
         </>
       )}

@@ -71,3 +71,8 @@
 
 /* Inside the shared screens: the row that opened the next column. */
 .kol-col [data-body] li > a[aria-current="page"], .kol-col [data-body] a.group[aria-current="page"] { background: var(--accent-wash); box-shadow: inset -3px 0 0 var(--accent); }
+.kol-seam { background: var(--surface); color: var(--ink-heading); box-shadow: 0 0 0 1px var(--line-strong), 0 6px 18px -6px rgba(0,0,0,.5); transition: background-color .12s; }
+.kol-seam:hover { background: var(--accent); color: #fff; }
+
+/* A very wide screen draws the whole row larger rather than leaving small text in empty space. */
+@media (min-width: 2200px) { .kol:not(.kol-phone) { zoom: 1.2; } }
