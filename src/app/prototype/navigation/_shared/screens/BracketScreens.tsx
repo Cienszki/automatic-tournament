@@ -161,7 +161,7 @@ function Rounds({ matches }: { matches: SeasonMatch[] }) {
       <div className="flex gap-x-5 overflow-x-auto nav-noscroll mb-2" role="tablist">
         {rounds.map(([k]) => <button key={k} type="button" role="tab" aria-selected={k === current[0]} onClick={() => setPicked(k)} className={cn('shrink-0 py-2.5 text-sm border-b-2', k === current[0] ? 'font-bold' : 'opacity-70 border-transparent')} style={k === current[0] ? { borderColor: 'var(--accent)' } : undefined}>{k}</button>)}
       </div>
-      <div className="grid gap-x-10 md:grid-cols-2">{current[1].map((m) => <MatchRow key={m.id} match={m} tag={m.code ?? undefined} />)}</div>
+      <div className="mx-auto max-w-3xl">{current[1].map((m) => <MatchRow key={m.id} match={m} tag={m.code ?? undefined} />)}</div>
     </div>
   );
 }
