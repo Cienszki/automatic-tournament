@@ -32,7 +32,7 @@ export interface Word {
   crests?: boolean;
 }
 
-const short = (season: Season, id: string | null) => { const x = season.team(id); return x?.tag || x?.name || t('common.tbd'); };
+const short = (season: Season, id: string | null) => season.team(id)?.name ?? t('common.tbd');
 export const pairText = (season: Season, m: SeasonMatch) => `${short(season, m.a)} – ${short(season, m.b)}`;
 
 /** "Dziś 20:30", "Jutro 21:00", "Śr 21:00". */
@@ -51,9 +51,9 @@ function LiveFact({ m }: { m: SeasonMatch }) {
   const game = useLiveGame(m);
   const tt = useTranslations('v2');
   return (
-    <span className="inline-flex items-baseline gap-3 min-w-0">
+    <span className="inline-flex items-baseline gap-x-3 flex-wrap min-w-0">
       <LiveDot className="self-center" />
-      <span className="truncate">{short(season, m.a)} <b className="tabular-nums" style={{ color: 'var(--ink-heading)' }}>{m.scoreA ?? 0}:{m.scoreB ?? 0}</b> {short(season, m.b)}</span>
+      <span>{short(season, m.a)} <b className="tabular-nums" style={{ color: 'var(--ink-heading)' }}>{m.scoreA ?? 0}:{m.scoreB ?? 0}</b> {short(season, m.b)}</span>
       {game && <span className="tabular-nums" style={{ color: 'var(--ink-muted)' }}>{tt('game', { n: game.number })}</span>}
     </span>
   );
@@ -213,7 +213,7 @@ export function crumbsOf(season: Season, place: Place, root: Word | null): Crumb
     }
     case 'prep': {
       const pair = place.pair?.map((x) => season.team(x));
-      return [c({ kind: 'prep' }, t('places.prep'), 1), ...(pair?.[0] && pair[1] ? [c(place, `${pair[0].tag || pair[0].name} – ${pair[1].tag || pair[1].name}`, 2)] : [])];
+      return [c({ kind: 'prep' }, t('places.prep'), 1), ...(pair?.[0] && pair[1] ? [c(place, `${pair[0].name} – ${pair[1].name}`, 2)] : [])];
     }
     case 'card-game': return [c(place, titleOf(season, place), 1)];
     case 'rules': return place.section ? [c(place, titleOf(season, place), 1)] : [];

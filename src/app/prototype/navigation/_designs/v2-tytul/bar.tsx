@@ -10,7 +10,7 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { usePersona, useSeason } from '../../_shared/context';
 import { PlaceLink, useNav } from '../../_shared/nav';
-import { LiveDot } from '../../_shared/pieces/basics';
+import { LiveDot, TeamCrest } from '../../_shared/pieces/basics';
 import { TournamentLogo } from '../../_shared/pieces/links';
 import { Countdown } from '../../_shared/pieces/matches';
 import { samePlace, type Place } from '../../_shared/places';
@@ -44,12 +44,12 @@ function StateWord({ lead, hidden, phone, choose }: { lead: Word | null; hidden:
   const live = lead.live ? season.liveMatch : null;
   const reg = season.registrationOpen && !persona.team;
   if (!live && !reg) return null;
-  const tag = (id: string | null) => { const x = season.team(id); return x?.tag || x?.name || ''; };
+  const tag = (id: string | null) => season.team(id)?.name ?? '';
   return (
     <PlaceLink to={lead.place} onClick={choose} className={cn('tt-k inline-flex items-center gap-2.5 min-w-0 whitespace-nowrap hover:opacity-90', phone ? 'text-[14px]' : 'text-[clamp(13px,1.1vw,20px)]')} style={{ color: 'var(--ink)' }}>
       {live && <LiveDot />}
       <span className="font-logik-extended-bold uppercase" style={{ color: 'var(--mark)' }}><span data-w="lead" data-on={hidden ? undefined : ''}>{lead.label}</span></span>
-      {live && <span className="tabular-nums truncate">{tag(live.a)} <b style={{ color: 'var(--ink-heading)' }}>{live.scoreA ?? 0}:{live.scoreB ?? 0}</b> {tag(live.b)}</span>}
+      {live && <span className="inline-flex items-center gap-2 tabular-nums shrink-0" title={`${tag(live.a)} – ${tag(live.b)}`}><TeamCrest team={season.team(live.a)} size={phone ? 20 : 24} alt={tag(live.a)} /><b style={{ color: 'var(--ink-heading)' }}>{live.scoreA ?? 0}:{live.scoreB ?? 0}</b><TeamCrest team={season.team(live.b)} size={phone ? 20 : 24} alt={tag(live.b)} /></span>}
       {reg && <Countdown to={season.registration.closes} className="tabular-nums" />}
     </PlaceLink>
   );

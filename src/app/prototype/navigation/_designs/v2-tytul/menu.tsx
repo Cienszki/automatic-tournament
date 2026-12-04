@@ -50,7 +50,7 @@ function Row({ w, i, n, here, lit, open, phone, light, choose, onKids }: { w: Wo
           <span data-w={w.key} data-on={open ? '' : undefined} style={w.key === 'account' ? { fontSize: 'calc(var(--ws) * var(--ws-own, 1))' } : undefined}>{w.label}</span>
           <span aria-hidden className="tt-rule absolute left-0 right-[0.5em] -bottom-[0.14em] h-[2px]" style={{ background: w.live ? 'var(--live)' : 'var(--accent)' }} />
         </span>
-        {w.fact && <span className={cn('min-w-0 truncate tabular-nums', phone ? 'text-[13px] mt-1 leading-tight' : 'text-[clamp(14px,1.15vw,30px)]')} style={{ color: 'var(--ink-muted)' }}>{w.fact}</span>}
+        {w.fact && <span className={cn('min-w-0 line-clamp-2 tabular-nums leading-snug', phone ? 'text-[13px] mt-1' : 'text-[clamp(14px,1.15vw,30px)]')} style={{ color: 'var(--ink-muted)' }}>{w.fact}</span>}
         {!phone && !w.fact && <span />}
       </PlaceLink>
       {phone && (onKids ? (
