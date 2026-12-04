@@ -123,3 +123,10 @@ a.tm-lt-main:hover { background: color-mix(in srgb, var(--accent) 28%, var(--tm-
   .tm-vs-side .tm-crest { width: 92px !important; height: 92px !important; }
   .tm-render { height: 46% !important; bottom: var(--tm-bottom) !important; opacity: .9; }
 }
+
+/* A very wide screen: the graphics grow with it (the scenes already follow the width). */
+@media (min-width: 2200px) {
+  .tm:not(.tm-phone) { --tm-top: 100px; --tm-bottom: 220px; }
+  .tm-top, .tm-bottom, .tm-order { zoom: 1.35; }
+  .tm-order { width: 420px !important; }
+}

@@ -22,6 +22,7 @@ import { words } from '../../_shared/season/time';
 import type { Team } from '../../_shared/season/world';
 import { t as shared } from '../../_shared/text';
 import { Bracket } from '../../_shared/screens/BracketScreens';
+import { matchContext } from '../../_shared/screens/MatchScreen';
 import { whenText } from './order';
 
 export interface Scene { id: string; name: string; line: string | null; to: Place | null; seconds: number; node: React.ReactNode }
@@ -267,12 +268,11 @@ function BracketScene() {
 export function useProgramme(): Scene[] {
   const t = useTranslations('v6');
   const season = useSeason();
-  const now = useNow(60_000);
   const persona = usePersona();
   return useMemo(() => {
     const out: Scene[] = [];
     const hero: Scene = { id: 'hero', name: season.world.bundle.config.name, line: null, to: null, seconds: 9, node: <HeroScene /> };
-    const versus = (m: SeasonMatch, id: string): Scene => ({ id, name: m.status === 'live' ? t('scenes.live') : t('scenes.next'), line: `${name(season.team(m.a))} – ${name(season.team(m.b))}`, to: m.place, seconds: 8, node: <VersusScene m={m} /> });
+    const versus = (m: SeasonMatch, id: string): Scene => ({ id, name: m.status === 'live' ? t('scenes.live') : t('scenes.next'), line: [matchContext(season, m), t('lines.bo', { n: m.bestOf })].filter(Boolean).join(' · '), to: m.place, seconds: 8, node: <VersusScene m={m} /> });
     const results: Scene | null = season.results.length ? { id: 'results', name: t('scenes.results'), line: season.lastResults(1)[0] ? words(season.lastResults(1)[0].end, season.zone).dateLong : null, to: { kind: 'schedule' }, seconds: 8, node: <ResultsScene /> } : null;
     const table: Scene | null = season.tables.length && season.leader ? { id: 'table', name: t('scenes.table'), line: t('lines.leads', { team: season.leader.team.name, points: season.leader.points }), to: { kind: 'tables' }, seconds: 8, node: <TableScene /> } : null;
     const rec = season.hasStats ? newestRecord(season) : null;
@@ -304,5 +304,5 @@ export function useProgramme(): Scene[] {
     }
     add(hero, next ? versus(next, 'next') : null, results, table, record, team, player);
     return out;
-  }, [season, now, persona, t]);
+  }, [season, persona, t]);
 }
