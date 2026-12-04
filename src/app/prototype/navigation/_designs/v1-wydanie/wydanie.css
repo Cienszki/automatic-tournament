@@ -16,5 +16,9 @@
 .v1-spis-in { animation: v1-up 320ms cubic-bezier(.2,.75,.2,1) both; }
 .v1-spis-out { animation: v1-down 280ms cubic-bezier(.5,0,.8,.4) both; pointer-events: none; }
 @keyframes v1-fade { from { opacity: 0; } to { opacity: 1; } }
-.v1-head { animation: v1-fade 240ms ease-out both; }
+.v1-head { animation: v1-fade 260ms ease-out 160ms both; }
 @media (prefers-reduced-motion: reduce) { .v1-spis-in, .v1-spis-out, .v1-head { animation: none; } }
+
+/* A wide window: the paper is set larger rather than left as a strip of small type. */
+@media (min-width: 1900px) { .v1-sheet, .v1-related, .v1-head-in { zoom: 1.14; } }
+@media (min-width: 2300px) { .v1-sheet, .v1-related, .v1-head-in { zoom: 1.32; } }

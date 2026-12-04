@@ -128,7 +128,7 @@ function ThumbBar() {
   return (
     <div className="sm:hidden fixed inset-x-0 bottom-0 z-[30] h-[68px] pb-[env(safe-area-inset-bottom)] flex items-center justify-center pointer-events-none">
       {m && (
-        <PlaceLink to={m.place} aria-label={t('live.open')} className="v1-focus pointer-events-auto absolute left-3 flex items-center gap-1.5 h-11 pl-2.5 pr-3 rounded-full" style={{ background: 'var(--surface)', boxShadow: '0 0 0 1px var(--line-strong)', color: 'var(--ink)' }}>
+        <PlaceLink to={m.place} aria-label={t('live.open')} className="v1-focus pointer-events-auto absolute right-3 flex items-center gap-1.5 h-11 pl-2.5 pr-3 rounded-full" style={{ background: 'var(--surface)', boxShadow: '0 0 0 1px var(--line-strong)', color: 'var(--ink)' }}>
           <LiveDot /><TeamCrest team={season.team(m.a)} size={20} /><b className="tabular-nums text-[14px]">{m.scoreA}:{m.scoreB}</b><TeamCrest team={season.team(m.b)} size={20} />
         </PlaceLink>
       )}
@@ -140,16 +140,32 @@ function ThumbBar() {
   );
 }
 
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const q = window.matchMedia('(max-width: 639px)');
+    const set = () => setPhone(q.matches);
+    set();
+    q.addEventListener('change', set);
+    return () => q.removeEventListener('change', set);
+  }, []);
+  return phone;
+}
+
 // ---------------------------------------------------------------- layers
 
 interface LayerItem { key: string; place: Place }
 
 const Layer = React.forwardRef<HTMLDivElement, { place: Place; top: boolean; onSwipe: (sign: 1 | -1) => void }>(function Layer({ place, top, onSwipe }, ref) {
   const start = useRef<{ x: number; y: number } | null>(null);
+  const own = useRef<HTMLDivElement | null>(null);
+  // A layer that is leaving cannot be reached by keys or clicks.
+  useEffect(() => { if (own.current) own.current.inert = !top; }, [top]);
+  const setRef = (el: HTMLDivElement | null) => { own.current = el; if (typeof ref === 'function') ref(el); else if (ref) ref.current = el; };
   const fit = isFit(place);
   const front = place.kind === 'start';
   return (
-    <div ref={ref} className="v1-layer" data-layer={pathOf(place) || '/'} style={{ zIndex: top ? 2 : 1 }} aria-hidden={top ? undefined : true} {...(top ? {} : ({ inert: "" } as Record<string, string>))}
+    <div ref={setRef} className="v1-layer" data-layer={pathOf(place) || '/'} style={{ zIndex: top ? 2 : 1 }} aria-hidden={top ? undefined : true}
       onPointerDown={(e) => { if (e.pointerType === 'touch') start.current = { x: e.clientX, y: e.clientY }; }}
       onPointerUp={(e) => {
         const s = start.current;
@@ -280,7 +296,8 @@ function Paper() {
   ], [open, go, season.liveMatch?.id]);
 
   const live = !!useLiveElsewhere();
-  usePickerCorner('bottom-right', 10, live ? 54 : 10);
+  const phone = usePhone();
+  usePickerCorner('bottom-right', 10, phone ? 78 : live ? 54 : 10);
 
   if (OWN_FRAME.has(nav.place.kind)) return <main><PlaceScreen place={nav.place} /></main>;
   const items = [...layers].reverse();

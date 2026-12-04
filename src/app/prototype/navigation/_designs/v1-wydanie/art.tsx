@@ -43,11 +43,11 @@ export function VersusPhoto({ match, center, className }: { match: SeasonMatch; 
         <line x1="58" y1="0" x2="42" y2="100" stroke="rgba(255,255,255,.55)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
       </svg>
       <Halftone />
-      <span className="absolute inset-y-0 left-0 w-[46%] grid place-items-center transition-transform duration-500 ease-out group-hover:translate-x-[5%]">
-        <TeamCrest team={a} size={200} className="!w-[min(50%,24vh)] !h-auto aspect-square drop-shadow-[0_18px_40px_rgba(0,0,0,.65)]" />
+      <span className="absolute inset-y-0 left-0 w-[40%] grid place-items-center transition-transform duration-500 ease-out group-hover:translate-x-[5%]">
+        <TeamCrest team={a} size={200} className="!w-[min(56%,22vh)] !h-auto aspect-square drop-shadow-[0_18px_40px_rgba(0,0,0,.65)]" />
       </span>
-      <span className="absolute inset-y-0 right-0 w-[46%] grid place-items-center transition-transform duration-500 ease-out group-hover:-translate-x-[5%]">
-        <TeamCrest team={b} size={200} className="!w-[min(50%,24vh)] !h-auto aspect-square drop-shadow-[0_18px_40px_rgba(0,0,0,.65)]" />
+      <span className="absolute inset-y-0 right-0 w-[40%] grid place-items-center transition-transform duration-500 ease-out group-hover:-translate-x-[5%]">
+        <TeamCrest team={b} size={200} className="!w-[min(56%,22vh)] !h-auto aspect-square drop-shadow-[0_18px_40px_rgba(0,0,0,.65)]" />
       </span>
       {center && <span className="absolute inset-0 grid place-items-center pointer-events-none">{center}</span>}
     </div>
@@ -117,13 +117,13 @@ function Node({ m, x, y, on }: { m: SeasonMatch; x: number; y: number; on: boole
   const side = (s: 'a' | 'b') => {
     const team = season.team(m[s]);
     const lost = m.status === 'done' && m.winnerId !== null && m.winnerId !== m[s];
-    return <TeamCrest team={team} size={44} className={cn('!w-[clamp(26px,3.4vw,56px)] !h-auto aspect-square transition-opacity', lost && 'opacity-30')} />;
+    return <TeamCrest team={team} size={44} className={cn('!w-[clamp(30px,4.6vw,92px)] !h-auto aspect-square transition-opacity', lost && 'opacity-30')} />;
   };
   return (
     <span className="absolute flex items-center gap-[0.6vw] -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%`, top: `${y}%` }}>
       {on && <span aria-hidden className="absolute -inset-3 rounded-full" style={{ boxShadow: '0 0 0 2px var(--accent), 0 0 40px color-mix(in srgb, var(--accent) 70%, transparent)' }} />}
       {side('a')}
-      <span className="font-logik-extended-bold tabular-nums text-[clamp(11px,1.1vw,18px)] text-white/85">{m.scoreA !== null ? `${m.scoreA}:${m.scoreB}` : '–'}</span>
+      <span className="font-logik-extended-bold tabular-nums text-[clamp(13px,1.5vw,26px)] text-white/90">{m.scoreA !== null ? `${m.scoreA}:${m.scoreB}` : '–'}</span>
       {side('b')}
     </span>
   );

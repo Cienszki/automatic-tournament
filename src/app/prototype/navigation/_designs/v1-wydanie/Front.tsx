@@ -85,7 +85,7 @@ function MatchLead({ lead }: { lead: Extract<Lead, { kind: 'match' }> }) {
   const context = lead.bracket ? [matchContext(season, m)] : [matchContext(season, m)];
   const center = lead.live
     ? <span className="font-logik-extended-bold tabular-nums leading-none text-[clamp(40px,6.4vw,124px)] drop-shadow-[0_6px_30px_rgba(0,0,0,.8)]">{m.scoreA}:{m.scoreB}</span>
-    : <span className="flex flex-col items-center leading-none drop-shadow-[0_6px_30px_rgba(0,0,0,.8)]"><span className="font-logik-extended-bold tabular-nums text-[clamp(34px,5vw,104px)]">{w.time}</span><span className="mt-2 text-[clamp(13px,1.2vw,20px)] text-white/80 first-letter:uppercase">{w.weekdayLong}</span></span>;
+    : <span className="flex flex-col items-center leading-none drop-shadow-[0_6px_30px_rgba(0,0,0,.8)]"><span className="font-logik-extended-bold tabular-nums text-[clamp(30px,4.2vw,92px)]">{w.time}</span><span className="mt-2 text-[clamp(13px,1.2vw,20px)] text-white/80 first-letter:uppercase">{w.weekdayLong}</span></span>;
   const recA = m.a ? season.recordOfTeam(m.a) : null;
   const recB = m.b ? season.recordOfTeam(m.b) : null;
   const rec = (r: { w: number; d: number; l: number } | null) => (r && r.w + r.d + r.l ? (r.d ? `${r.w}–${r.d}–${r.l}` : `${r.w}–${r.l}`) : null);
@@ -440,13 +440,14 @@ export function Front() {
         <div className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-0 pt-5 sm:pt-6">
           <div className="lg:col-span-8 2xl:col-span-7 lg:pr-8">
             {lead.kind === 'match' ? <MatchLead lead={lead} /> : lead.kind === 'champion' ? <ChampionLead lead={lead} /> : <RegistrationLead />}
-            <div className="2xl:hidden mt-8"><Briefs stories={briefs} wide /></div>
+            <div className="hidden lg:block 2xl:hidden mt-8"><Briefs stories={briefs} wide /></div>
           </div>
           <aside className="lg:col-span-4 2xl:col-span-3 lg:pl-8 lg:border-l min-w-0" style={{ borderColor: 'var(--line)' }}>
             <MineColumn />
             {major && <StoryBlock s={major} size="major" />}
             {minors.map((s) => <div key={s.id} className="mt-4 pt-4" style={{ borderTop: '1px solid var(--line)' }}><StoryBlock s={s} size="minor" /></div>)}
           </aside>
+          <div className="lg:hidden"><Briefs stories={briefs} /></div>
           <div className="hidden 2xl:block 2xl:col-span-2 2xl:pl-8 2xl:border-l min-w-0" style={{ borderColor: 'var(--line)' }}><Briefs stories={briefs} /></div>
         </div>
         {season.drawn && (

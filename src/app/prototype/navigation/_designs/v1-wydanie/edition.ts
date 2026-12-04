@@ -16,6 +16,7 @@ import { DAY, HOUR, words } from '../../_shared/season/time';
 import type { Team } from '../../_shared/season/world';
 import { roundName } from '../../_shared/screens/BracketScreens';
 import { matchContext } from '../../_shared/screens/MatchScreen';
+import { t as shared } from '../../_shared/text';
 
 export type StoryKind = 'next' | 'result' | 'record' | 'mover' | 'streak' | 'leader' | 'mvp' | 'hero' | 'newTeam' | 'first' | 'tonight';
 
@@ -179,10 +180,10 @@ export function useMine(): MineLine | null {
     }
     if (persona.isCaster) {
       const m = season.nextMatch;
-      return { kicker: t('kicker.caster'), title: t('kicker.caster'), line: m?.a && m.b ? t('deck.caster', { a: season.team(m.a)?.name ?? '', b: season.team(m.b)?.name ?? '', ...when(m) }) : '', place: { kind: 'caster' }, team: null, links: [] };
+      return { kicker: t('kicker.caster'), title: shared('places.caster'), line: m?.a && m.b ? t('deck.caster', { a: season.team(m.a)?.name ?? '', b: season.team(m.b)?.name ?? '', ...when(m) }) : '', place: { kind: 'caster' }, team: null, links: [] };
     }
     if (persona.isOrganizer) {
-      return { kicker: t('kicker.organizer'), title: season.world.bundle.config.name, line: t('deck.organizer', { n: season.upcoming.length }), place: { kind: 'admin' }, team: null, links: [] };
+      return { kicker: t('kicker.organizer'), title: shared('places.admin'), line: season.upcoming.length ? t('deck.organizer', { n: season.upcoming.length }) : '', place: { kind: 'admin' }, team: null, links: [] };
     }
     if (persona.key !== 'guest' && season.registrationOpen) {
       return { kicker: t('kicker.registration'), title: t('mine.register'), line: '', place: { kind: 'account', tab: 'register' }, team: null, links: [] };

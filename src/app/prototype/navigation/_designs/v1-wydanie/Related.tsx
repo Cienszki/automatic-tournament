@@ -89,7 +89,7 @@ export function Related({ place }: { place: Place }) {
   }, [season, place, stories]);
   if (!doors.length || place.kind === 'start') return null;
   return (
-    <nav aria-label={t('sections.more')} className="v1-gutter mt-6 pb-24 sm:pb-16">
+    <nav aria-label={t('sections.more')} className="v1-related v1-gutter mt-6 pb-24 sm:pb-16">
       <div aria-hidden className="h-[5px] mb-4" style={{ borderTop: '3px solid var(--ink-title)', borderBottom: '1px solid var(--ink-title)' }} />
       <ul className="grid gap-y-5 sm:grid-cols-3">
         {doors.map((d, i) => (

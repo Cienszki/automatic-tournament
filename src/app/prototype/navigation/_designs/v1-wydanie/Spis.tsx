@@ -80,7 +80,7 @@ function Index() {
         </Column>
       </div>
       <Column title={t('index.teams')}>
-        <ul className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-1 lg:grid-cols-2 gap-x-4">
+        <ul className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 gap-x-4">
           {season.teams.map((x) => (
             <li key={x.id} className="min-w-0">
               <PlaceLink to={x.place} className="group v1-focus flex items-center gap-2 py-1 min-w-0">
@@ -175,7 +175,7 @@ export function Spis() {
       onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }}>
       <div className="v1-gutter pt-3 sm:pt-5 shrink-0">
         <div className="flex items-center gap-3 pb-2" style={{ borderBottom: '3px solid var(--ink-title)' }}>
-          <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('find')} aria-label={t('find')}
+          <input ref={input} autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('find')} aria-label={t('find')}
             onKeyDown={(e) => { if (e.key === 'Enter' && first.current) { e.preventDefault(); nav.go(first.current); } }}
             className="flex-1 min-w-0 bg-transparent outline-none font-logik-extended-bold text-[clamp(20px,3vw,44px)] placeholder:opacity-40 py-2" style={{ color: 'var(--ink-title)' }} />
           <button type="button" onClick={close} aria-label={t('close')} className="v1-focus grid place-items-center w-11 h-11 shrink-0"><X className="w-6 h-6" aria-hidden /></button>
