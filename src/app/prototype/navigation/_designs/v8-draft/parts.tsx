@@ -46,14 +46,14 @@ export class Flight extends React.Component<{ token: string; reduced: boolean; c
 
 export interface GroupOf { key: string; name: string; teams: Team[] }
 
-export function Grid({ groups, taken, rival, target, size, cols }: { groups: GroupOf[]; taken: string[]; rival: string | null; target: (x: Team) => Target; size: number; cols?: number }) {
+export function Grid({ groups, taken, rival, target, size, cols, perRow }: { groups: GroupOf[]; taken: string[]; rival: string | null; target: (x: Team) => Target; size: number; cols?: number; perRow?: number }) {
   const season = useSeason();
   return (
     <div className="grid gap-x-6 gap-y-4" style={{ gridTemplateColumns: `repeat(${Math.min(groups.length, cols ?? groups.length)}, minmax(0, auto))`, justifyContent: 'center' }}>
       {groups.map((g) => (
         <section key={g.key} className="min-w-0">
           {g.name && <h2 className="mb-2 text-[12px] font-bold uppercase tracking-[0.18em] text-center" style={{ color: 'var(--ink-muted)' }}>{g.name}</h2>}
-          <ul className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${groups.length > 1 ? Math.min(4, Math.ceil(Math.sqrt(g.teams.length))) : Math.max(4, Math.min(8, Math.ceil(g.teams.length / 3)))}, ${size}px)` }}>
+          <ul className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${groups.length > 1 ? Math.min(4, Math.ceil(Math.sqrt(g.teams.length))) : perRow ?? Math.max(4, Math.min(8, Math.ceil(g.teams.length / 2)))}, ${size}px)` }}>
             {g.teams.map((x) => {
               const on = taken.includes(x.id);
               const rank = season.drawn ? season.rankOf(x.id) : 999;
@@ -165,8 +165,8 @@ export function Suggested({ m, size = 'big' }: { m: SeasonMatch; size?: 'big' | 
   const w = m.at ? words(m.at, season.zone) : null;
   const crest = size === 'big' ? 40 : 28;
   return (
-    <PlaceLink to={m.place} className="dr-suggest group inline-flex items-center gap-3 sm:gap-4 max-w-full px-3 py-2 outline-none">
-      <span className="min-w-0 flex-1 text-right font-logik-extended-bold uppercase text-[13px] sm:text-[15px] leading-tight line-clamp-2" style={{ color: 'var(--ink-title)' }}>{a?.name}</span>
+    <PlaceLink to={m.place} title={`${a?.name ?? ''} – ${b?.name ?? ''}`} className="dr-suggest group inline-flex items-center gap-3 sm:gap-4 max-w-full px-3 py-2 outline-none">
+      {size === 'big' && <span className="min-w-0 flex-1 text-right font-logik-extended-bold uppercase text-[13px] sm:text-[15px] leading-tight line-clamp-2" style={{ color: 'var(--ink-title)' }}>{a?.name}</span>}
       <TeamCrest team={a} size={crest} />
       <span className="flex flex-col items-center shrink-0">
         {m.status === 'live' ? <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: 'var(--live)' }}><LiveDot />{tt('live')}</span> : <span className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: 'var(--mark)' }}>{tt('next')}</span>}
@@ -174,7 +174,7 @@ export function Suggested({ m, size = 'big' }: { m: SeasonMatch; size?: 'big' | 
         <span className="text-[11px] tabular-nums mt-0.5" style={{ color: 'var(--ink-muted)' }}>{m.status === 'live' ? (game ? t('match.game', { n: game.number }) : '') : w ? `${w.weekday} ${w.date}` : ''}</span>
       </span>
       <TeamCrest team={b} size={crest} />
-      <span className="min-w-0 flex-1 font-logik-extended-bold uppercase text-[13px] sm:text-[15px] leading-tight line-clamp-2" style={{ color: 'var(--ink-title)' }}>{b?.name}</span>
+      {size === 'big' && <span className="min-w-0 flex-1 font-logik-extended-bold uppercase text-[13px] sm:text-[15px] leading-tight line-clamp-2" style={{ color: 'var(--ink-title)' }}>{b?.name}</span>}
     </PlaceLink>
   );
 }

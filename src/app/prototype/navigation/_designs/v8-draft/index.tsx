@@ -88,19 +88,22 @@ function Page() {
   const playerB = (p: Player): Target => (picks.pa && a ? { to: picks.pa.place, query: { vs: b!.slug, vp: p.slug } } : { to: p.place, query: a ? { vs: a.slug } : undefined });
 
   // Escape: undo the last pick, else up.
+  const latest = useRef({ mark, gridOpen, picks, undoB, b, nav });
+  latest.current = { mark, gridOpen, picks, undoB, b, nav };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       const el = e.target as HTMLElement;
       if (el?.closest?.('input,textarea,select')) return;
-      if (mark || gridOpen) { setMark(false); setGridOpen(false); e.preventDefault(); return; }
-      if (picks.pb && picks.pa) { e.preventDefault(); nav.go(picks.pa.place, { query: { vs: b?.slug ?? null } }); return; }
-      if (undoB) { e.preventDefault(); nav.go(undoB.to, { query: undoB.query }); return; }
-      if (nav.up()) e.preventDefault();
+      const x = latest.current;
+      if (x.mark || x.gridOpen) { setMark(false); setGridOpen(false); e.preventDefault(); return; }
+      if (x.picks.pb && x.picks.pa) { e.preventDefault(); x.nav.go(x.picks.pa.place, { query: { vs: x.b?.slug ?? null } }); return; }
+      if (x.undoB) { e.preventDefault(); x.nav.go(x.undoB.to, { query: x.undoB.query }); return; }
+      if (x.nav.up()) e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [mark, gridOpen, picks, undoB, b, nav]);
+  }, []);
 
   const lensIndex = lenses.findIndex((l) => l.key === picks.lens);
   const goLens = (d: number) => { const l = lenses[(Math.max(0, lensIndex) + d + lenses.length) % lenses.length]; if (l) nav.go(l.to, { query: l.query }); };
@@ -132,7 +135,7 @@ function Page() {
         <TournamentLogo kind="main" className="max-h-[110px] max-w-[min(420px,70%)] object-contain" />
         {suggested && suggested.a && suggested.b && <Suggested m={suggested} />}
         <RegisterCall />
-        <Grid groups={groups} taken={[a?.id, b?.id].filter((x): x is string => !!x)} rival={rival} target={target} size={phone ? 74 : season.teams.length > 18 ? 82 : 96} cols={phone ? 1 : groups.length > 3 ? 2 : groups.length} />
+        <Grid groups={groups} taken={[a?.id, b?.id].filter((x): x is string => !!x)} rival={rival} target={target} size={phone ? 80 : groups.length > 1 ? (season.teams.length > 18 ? 88 : 104) : season.teams.length > 16 ? 104 : 124} cols={phone ? 1 : groups.length > 3 ? 2 : groups.length} perRow={phone ? 4 : undefined} />
         {lensBar(lenses, 'mt-2 justify-center max-w-full')}
         {tournament?.description && <p className="max-w-[64ch] text-center text-[14px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>{tournament.description.replace(/\s*Zapisy do [\d.]+\s*$/i, '')}</p>}
       </div>
@@ -144,7 +147,7 @@ function Page() {
   const sideB = <Side side="b" team={b} player={picks.pb} wide={wideSides} undo={undoB} open={null} playerTarget={playerB} onEmpty={() => setGridOpen(true)} />;
   const gridOverlay = (
     <div className="dr-grid-over absolute inset-0 z-10 overflow-y-auto nav-scroll px-4 py-8" data-open={gridOpen} style={{ background: 'color-mix(in srgb, var(--surface) 94%, transparent)' }}>
-      {gridOpen && <Grid groups={groups} taken={[a?.id, b?.id].filter((x): x is string => !!x)} rival={rival} target={target} size={phone ? 74 : 84} cols={phone ? 1 : 2} />}
+      {gridOpen && <Grid groups={groups} taken={[a?.id, b?.id].filter((x): x is string => !!x)} rival={rival} target={target} size={phone ? 80 : 96} cols={phone ? 1 : 2} perRow={phone ? 4 : undefined} />}
     </div>
   );
   const markButton = (
@@ -183,8 +186,8 @@ function Page() {
         <main className="relative min-w-0 min-h-0 flex flex-col">
           {!picks.pick && (
             <header className="shrink-0 flex items-center gap-4 pl-2 pr-2" style={{ borderBottom: '1px solid var(--line)' }}>
-              {lensBar(lenses, 'flex-1 min-w-0')}
-              <div className="shrink-0 flex items-center gap-4">{live && <span className="hidden xl:block"><Suggested m={live} size="small" /></span>}<RegisterCall /></div>
+              {lensBar(lenses, 'flex-1 min-w-0 justify-center')}
+              <div className="shrink-0 flex items-center gap-4">{live && <Suggested m={live} size="small" />}<RegisterCall /></div>
             </header>
           )}
           <div className="relative flex-1 min-h-0">{body}{gridOverlay}</div>

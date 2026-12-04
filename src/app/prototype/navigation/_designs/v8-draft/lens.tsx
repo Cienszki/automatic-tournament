@@ -13,7 +13,8 @@ import { MatchRow } from '../../_shared/pieces/matches';
 import { PlayerPanel, RosterList, TeamColor, TeamMatches, TeamStyle } from '../../_shared/pieces/team';
 import type { Place } from '../../_shared/places';
 import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
-import { Lanes, VersusBand } from '../../_shared/screens/PrepScreen';
+import { chanceOf, eloOf, Lanes } from '../../_shared/screens/PrepScreen';
+import type { Team } from '../../_shared/season/world';
 import { Screen } from '../../_shared/screens/Screen';
 import { tablesName } from '../../_shared/season/search';
 import { t } from '../../_shared/text';
@@ -45,8 +46,7 @@ export function useLenses(p: Picks): Lens[] {
   }
   if (p.family === 'one' && a) {
     return [
-      { key: 'team', label: tt('team'), to: a.place },
-      { key: 'matches', label: tt('matches'), to: a.place, query: { l: 'matches' } },
+      { key: 'team', label: tt('matches'), to: a.place },
       { key: 'roster', label: tt('roster'), to: a.place, query: { l: 'roster' } },
       { key: 'style', label: tt('style'), to: a.place, query: { l: 'style' } },
       ...(p.pa ? [{ key: 'player', label: p.pa.name, to: p.pa.place }] : []),
@@ -77,8 +77,8 @@ export function LensBody({ place, picks }: { place: Place; picks: Picks }) {
       const met = season.h2h(a.id, b.id).filter((m) => m.status !== 'bye');
       return (
         <Screen heading={null}>
-          <VersusBand a={a} b={b} />
-          <div className="pt-6">
+          <Chances a={a} b={b} />
+          <div className="pt-2">
             <Label right={met.length ? t('common.matches', { n: met.length }) : undefined}>{tt('history')}</Label>
             {met.length ? met.map((m) => <MatchRow key={m.id} match={m} />) : <p className="py-4" style={{ color: 'var(--ink-muted)' }}>{tt('neverMet')}</p>}
             <div className="mt-8"><Two><TeamColor team={a}><TeamMatches team={a} limit={8} /></TeamColor><TeamColor team={b}><TeamMatches team={b} limit={8} /></TeamColor></Two></div>
@@ -88,15 +88,25 @@ export function LensBody({ place, picks }: { place: Place; picks: Picks }) {
     }
     if (b) {
       return (
-        <Screen heading={null} gutter={false}>
-          <VersusBand a={a} b={b} />
-          <div className="site-gutter pt-6"><Lanes a={a} b={b} /><div className="mt-8"><Two><TeamColor team={a}><TeamStyle team={a} /></TeamColor><TeamColor team={b}><TeamStyle team={b} /></TeamColor></Two></div></div>
+        <Screen heading={null}>
+          <Chances a={a} b={b} />
+          <Two><TeamColor team={a}><TeamStyle team={a} /></TeamColor><TeamColor team={b}><TeamStyle team={b} /></TeamColor></Two>
         </Screen>
       );
     }
-    if (lens === 'matches') return <Screen heading={null}><TeamColor team={a}><div className="mx-auto max-w-4xl"><TeamMatches team={a} /></div></TeamColor></Screen>;
+    if (lens === 'team') return <Screen heading={null}><TeamColor team={a}><NextBand team={a} /><div className="mx-auto max-w-4xl"><TeamMatches team={a} /></div></TeamColor></Screen>;
     if (lens === 'roster') return <Screen heading={null}><TeamColor team={a}><div className="mx-auto max-w-4xl"><RosterList team={a} /></div></TeamColor></Screen>;
     if (lens === 'style') return <Screen heading={null}><TeamColor team={a}><div className="mx-auto max-w-4xl"><TeamStyle team={a} /></div></TeamColor></Screen>;
+  }
+  if (place.kind === 'prep' && a && b) {
+    const met = season.h2h(a.id, b.id).filter((m) => m.status === 'done');
+    return (
+      <Screen heading={null}>
+        <Chances a={a} b={b} />
+        <Lanes a={a} b={b} />
+        {met.length > 0 && <div className="mt-8"><Label>{t('match.h2h')}</Label>{met.map((m) => <MatchRow key={m.id} match={m} />)}</div>}
+      </Screen>
+    );
   }
   if (place.kind === 'player' && picks.pa && picks.pb && a && b) {
     return (
@@ -116,4 +126,25 @@ function PlaceScreenNoRoster({ place }: { place: Extract<Place, { kind: 'player'
   const player = season.player(place.team, place.id);
   if (!team || !player) return <PlaceScreen place={place} />;
   return <Screen heading={null}><TeamColor team={team}><PlayerPanel key={player.id} player={player} /></TeamColor></Screen>;
+}
+
+/** Who is likelier to win a game, by Elo: the one fact the sides do not show. */
+function Chances({ a, b }: { a: Team; b: Team }) {
+  const season = useSeason();
+  if (!season.hasStats) return null;
+  const p = Math.round(chanceOf(season, a.id, b.id) * 100);
+  return (
+    <div className="mx-auto max-w-md pt-4 pb-6 text-center">
+      <div className="flex items-baseline justify-between font-logik-extended-bold tabular-nums text-[22px]" style={{ color: 'var(--ink-heading)' }}><span>{p}%</span><span className="text-[12px] font-normal" style={{ color: 'var(--ink-muted)' }}>Elo {Math.round(eloOf(season, a.id))} · {Math.round(eloOf(season, b.id))}</span><span>{100 - p}%</span></div>
+      <div className="mt-1.5 h-1.5 flex" style={{ background: 'var(--line)' }}><span style={{ width: `${p}%`, background: 'var(--accent)' }} /><span className="flex-1" style={{ background: 'var(--win)', opacity: 0.7 }} /></div>
+    </div>
+  );
+}
+
+/** The team's next match (or the live one), as a band above its list. */
+function NextBand({ team }: { team: Team }) {
+  const season = useSeason();
+  const m = season.nextOf(team.id);
+  if (!m) return null;
+  return <div className="mx-auto max-w-4xl mb-6"><MatchRow match={m} /></div>;
 }
