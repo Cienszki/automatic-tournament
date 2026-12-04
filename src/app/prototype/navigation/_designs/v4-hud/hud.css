@@ -1,10 +1,15 @@
 /* HUD: dark metal, gold trim, wells for icons. Motion only on transform and opacity. */
-.hud-root { --hud-h: 154px; --gold: #e7c35a; }
+.hud-root { --hud-h: 154px; --hud-z: 1; --gold: #e7c35a; }
 @media (max-height: 700px) { .hud-root { --hud-h: 132px; } }
+/* A wide window: the HUD grows with it, as the game's does with the resolution. */
+@media (min-width: 1900px) and (min-height: 900px) { .hud-root { --hud-z: 1.2; } }
+@media (min-width: 2300px) and (min-height: 1200px) { .hud-root { --hud-z: 1.45; } }
+.hud-zoom { zoom: var(--hud-z); }
 
-.hud-chassis { position: relative; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, #2a2a33) 0%, #17171d 22%, #0c0c11 100%);
+.hud-chassis { position: relative; isolation: isolate; }
+.hud-chassis-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, #2a2a33) 0%, #17171d 22%, #0c0c11 100%);
   clip-path: polygon(0 100%, 22px 0, 236px 0, 256px 16px, calc(100% - 34px) 16px, 100% 100%); }
-.hud-trim { position: absolute; left: 256px; right: 34px; top: 16px; height: 1px; background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--accent) 70%, var(--gold)) 70%, transparent); opacity: .65; }
+.hud-trim { position: absolute; z-index: -1; left: 256px; right: 34px; top: 16px; height: 1px; background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--accent) 70%, var(--gold)) 70%, transparent); opacity: .65; }
 .hud-well { background: #000; box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(255,255,255,.1), 0 3px 8px rgba(0,0,0,.7); transition: transform 90ms ease-out; }
 .hud-ult { box-shadow: 0 0 0 1px #000, 0 0 0 3px #8a6a12, 0 0 0 4px #000, 0 3px 10px rgba(0,0,0,.8); }
 .hud-here { box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--mark), 0 0 18px color-mix(in srgb, var(--mark) 60%, transparent); }
@@ -52,3 +57,6 @@
   .hud-flip, .hud-deal, .hud-rise, .hud-rays, .hud-glow { animation: none; }
   .hud-shop, .hud-sheet, .hud-tip, .hud-well { transition: none; }
 }
+
+/* The phone's HUD stands on a quarter disc in the thumb's corner. */
+.hud-plate { width: 212px; height: 212px; border-top-left-radius: 100%; background: radial-gradient(circle at 100% 100%, #0c0c11 0%, color-mix(in srgb, var(--accent) 12%, #17171d) 70%, #1d1d25 100%); box-shadow: -1px -1px 0 #8a6a12, 0 0 40px rgba(0,0,0,.6); pointer-events: none; }

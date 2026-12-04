@@ -24,9 +24,9 @@ function Battlefield() {
   return (
     <Pane className="relative overflow-y-auto nav-scroll">
       <h1 data-screen-title tabIndex={-1} className="sr-only">{tournament?.name}</h1>
-      <div className="absolute inset-0 min-h-[420px] grid px-4 py-6 lg:px-16"><HeroMedia className="!h-full !max-h-none !aspect-auto" /></div>
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 pointer-events-none" style={{ background: 'linear-gradient(0deg, color-mix(in srgb, var(--surface) 92%, transparent), transparent)' }} />
-      <div className="relative min-h-full flex flex-col justify-end site-gutter pb-5 pt-[46vh]">
+      <div className="relative h-[38vh] lg:absolute lg:inset-0 lg:h-auto lg:min-h-[420px] grid px-4 py-6 lg:px-16"><HeroMedia className="!h-full !max-h-none !aspect-auto" /></div>
+      <div aria-hidden className="hidden lg:block absolute inset-x-0 bottom-0 h-1/2 pointer-events-none" style={{ background: 'linear-gradient(0deg, color-mix(in srgb, var(--surface) 92%, transparent), transparent)' }} />
+      <div className="relative lg:min-h-full flex flex-col justify-end site-gutter pb-56 lg:pb-5 lg:pt-[46vh]">
         <div className="flex flex-col lg:flex-row lg:items-end gap-5 lg:gap-10">
           <div className="min-w-0 max-w-3xl">
             <h2 className="font-logik-extended-bold text-[clamp(22px,2.6vw,46px)] leading-tight [overflow-wrap:anywhere]" style={{ color: 'var(--ink-title)' }}>{tournament?.heroTitle || tournament?.name}</h2>

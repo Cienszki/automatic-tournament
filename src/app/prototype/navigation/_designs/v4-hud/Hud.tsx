@@ -251,9 +251,15 @@ export function PlaceArt({ place }: { place: Place }) {
     case 'cards': case 'card-game': return <img src={abilityIcon(ABILITY.cards)} alt="" className="h-full w-full object-cover" />;
     case 'pickem': return <img src={abilityIcon(ABILITY.pickem)} alt="" className="h-full w-full object-cover" />;
     case 'fantasy': return <img src={abilityIcon(ABILITY.fantasy)} alt="" className="h-full w-full object-cover" />;
+    case 'account': case 'notifications': case 'signin': return <AccountArt />;
     case 'rules': case 'prizes': case 'privacy': case 'editions': return <img src={itemIcon('tome_of_knowledge')} alt="" className="h-full w-full object-cover" />;
     default: return <span className="grid h-full w-full place-items-center text-[11px] font-bold" style={{ background: '#16161c' }}>{titleOf(season, place).slice(0, 3)}</span>;
   }
+}
+
+function AccountArt() {
+  const persona = usePersona();
+  return <span className="grid h-full w-full place-items-center" style={{ background: '#111' }}><PlayerAvatar player={{ name: persona.name ?? '', avatar: persona.avatar }} size={34} /></span>;
 }
 
 export function Inventory({ cols = 3, w = 54 }: { cols?: number; w?: number }) {

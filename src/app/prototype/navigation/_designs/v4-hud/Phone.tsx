@@ -10,7 +10,8 @@ import { AbilityButton, Bars, DARK, Inventory, Portrait, PortraitArt, ShopButton
 import { Talents } from './Talents';
 import type { Unit } from './units';
 
-const ARC = [90, 125, 160, 195];
+/** Q above the portrait, then round to the left; the ultimate in the middle of the thumb's sweep. */
+const ARC = [96, 122, 178, 150];
 
 export function PhoneHud({ unit, onShop, shopOpen }: { unit: Unit; onShop: () => void; shopOpen: boolean }) {
   const t = useTranslations('v4');
@@ -22,7 +23,8 @@ export function PhoneHud({ unit, onShop, shopOpen }: { unit: Unit; onShop: () =>
   const R = 104;
   return (
     <>
-      <div className="fixed right-3 bottom-3 z-[22]" style={{ ...DARK, width: 84, height: 84 }}>
+      <span aria-hidden className="hud-plate fixed right-0 bottom-0 z-[21]" />
+      <div className="fixed right-3 bottom-5 z-[22]" style={{ ...DARK, width: 84, height: 84 }}>
         {four.map((a, i) => {
           const rad = (ARC[i] * Math.PI) / 180;
           const size = a.ultimate ? 58 : 52;

@@ -36,7 +36,7 @@ export function Shop({ open, onClose, phone }: { open: boolean; onClose: () => v
     <aside ref={(el) => { if (el) el.inert = !open; }} aria-label={t('shop.title')} aria-hidden={!open}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } }}
       className={cn('hud-shop fixed z-[25] flex flex-col', phone ? 'inset-x-0 bottom-0 top-[8dvh]' : 'right-3 top-3 w-[400px]', open ? 'hud-shop-open' : 'hud-shop-closed')}
-      style={{ ...DARK, bottom: phone ? 0 : 'calc(var(--hud-h) + 12px)' }}>
+      style={{ ...DARK, bottom: phone ? 0 : 'calc(var(--hud-h) * var(--hud-z) + 12px)' }}>
       <div className="flex items-center gap-2 px-3 pt-3 pb-2">
         <svg viewBox="0 0 20 20" aria-hidden className="w-5 h-5 shrink-0"><circle cx="10" cy="10" r="8" fill="#f2cf5b" stroke="#8a6a12" strokeWidth="1.5" /><circle cx="10" cy="10" r="4" fill="none" stroke="#8a6a12" strokeWidth="1.2" /></svg>
         <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('shop.find')} aria-label={t('shop.find')}

@@ -44,12 +44,13 @@ function useNarrow(): boolean {
 
 function Chassis({ unit, shop, setShop, talents, setTalents }: { unit: Unit; shop: boolean; setShop: (v: boolean) => void; talents: boolean; setTalents: (v: boolean) => void }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[20] flex justify-center pointer-events-none" style={{ height: 'var(--hud-h)' }}>
+    <div className="hud-zoom fixed inset-x-0 bottom-0 z-[20] flex justify-center pointer-events-none" style={{ height: 'var(--hud-h)' }}>
       <div className="absolute right-3 bottom-3 pointer-events-auto hidden 2xl:block" style={DARK}><YouFrame /></div>
       <div className="absolute left-4 pointer-events-auto" style={{ bottom: 'calc(var(--hud-h) + 6px)' }}><Squad unit={unit} /></div>
       <div className="hud-chassis pointer-events-auto flex items-end gap-5 pl-7 pr-10 pb-2.5 h-full" style={DARK}>
+        <span aria-hidden className="hud-chassis-bg" />
         <span aria-hidden className="hud-trim" />
-        <div className="relative self-center flex flex-col items-center gap-1.5">
+        <div className="relative self-center flex flex-col items-center gap-1.5 z-[1]">
           <Portrait unit={unit} size={'calc(var(--hud-h) - 42px)' as unknown as number} />
           <p className="max-w-[200px] truncate font-logik-extended-bold text-[12px] leading-none" style={{ color: '#e7c35a' }}>{unit.name}</p>
         </div>
@@ -91,7 +92,7 @@ function Frame() {
   const [table, setTable] = useState(false);
   const inventory = useInventory();
   useEscapeUp();
-  usePickerCorner('top-right', 10, 10);
+  usePickerCorner(narrow ? 'top-left' : 'top-right', 10, 10);
   useEffect(() => { setTalents(false); if (nav.place.kind !== 'stats-page' && nav.place.kind !== 'stats' && nav.place.kind !== 'stats-advanced') setShop(false); }, [nav.moves, nav.place.kind]);
   useEffect(() => {
     const up = (e: KeyboardEvent) => { if (e.key.toLowerCase() === 't') setTable(false); };
@@ -119,8 +120,8 @@ function Frame() {
   const top = board ? (narrow ? 46 : 50) : 0;
   return (
     <div className="hud-root" style={{ ['--ab' as string]: narrow ? '52px' : 'clamp(46px, calc(var(--hud-h) - 96px), 58px)', ['--ab-u' as string]: 'clamp(50px, calc(var(--hud-h) - 90px), 64px)' }}>
-      {board && <div className="fixed top-0 left-1/2 -translate-x-1/2 z-[21] max-w-[calc(100vw-110px)]" style={{ height: top }}><Scoreboard compact={narrow} /></div>}
-      <main ref={ref} className="fixed inset-x-0 z-[1] min-h-0" style={{ top, bottom: narrow ? 0 : 'var(--hud-h)' }}>
+      {board && <div className="hud-zoom fixed top-0 left-1/2 -translate-x-1/2 z-[21] max-w-[calc(100vw-124px)] overflow-hidden" style={{ height: top }}><Scoreboard compact={narrow} /></div>}
+      <main ref={ref} className="fixed inset-x-0 z-[1] min-h-0" style={{ top: `calc(${top}px * var(--hud-z))`, bottom: narrow ? 0 : 'calc(var(--hud-h) * var(--hud-z))' }}>
         <div key={`${pathOf(nav.place)}?${nav.query('tab') ?? ''}`} className="hud-rise h-full min-h-0">
           <FieldScreen place={nav.place} />
         </div>
