@@ -1,0 +1,68 @@
+'use client';
+
+// The phone's HUD: the portrait in the thumb's corner with four abilities on an arc around it; the
+// portrait pulled up (or tapped) is a sheet with everything else.
+
+import { useTranslations } from 'next-intl';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNav } from '../../_shared/nav';
+import { AbilityButton, Bars, DARK, Inventory, Portrait, PortraitArt, ShopButton, Squad, StatBlock, YouFrame } from './Hud';
+import { Talents } from './Talents';
+import type { Unit } from './units';
+
+const ARC = [90, 125, 160, 195];
+
+export function PhoneHud({ unit, onShop, shopOpen }: { unit: Unit; onShop: () => void; shopOpen: boolean }) {
+  const t = useTranslations('v4');
+  const [open, setOpen] = useState(false);
+  const { moves } = useNav();
+  const start = useRef<number | null>(null);
+  useEffect(() => { setOpen(false); }, [moves]);
+  const four = unit.abilities.slice(0, 4);
+  const R = 104;
+  return (
+    <>
+      <div className="fixed right-3 bottom-3 z-[22]" style={{ ...DARK, width: 84, height: 84 }}>
+        {four.map((a, i) => {
+          const rad = (ARC[i] * Math.PI) / 180;
+          const size = a.ultimate ? 58 : 52;
+          return (
+            <div key={`${unit.id}:${a.id}`} className="hud-deal absolute" style={{ left: 42 + R * Math.cos(rad) - size / 2, top: 42 - R * Math.sin(rad) - size / 2, animationDelay: `${i * 35}ms` }}>
+              <AbilityButton a={a} size={size} tipSide="left" />
+            </div>
+          );
+        })}
+        <button type="button" aria-expanded={open} aria-label={t('more')} onClick={() => setOpen((o) => !o)}
+          onPointerDown={(e) => { start.current = e.clientY; }} onPointerUp={(e) => { if (start.current !== null && start.current - e.clientY > 30) setOpen(true); start.current = null; }}
+          className="hud-press hud-portrait block rounded-full overflow-hidden" style={{ width: 84, height: 84, touchAction: 'none' }}>
+          <span key={unit.id} className="hud-flip relative block h-full w-full"><PortraitArt unit={unit} /></span>
+        </button>
+      </div>
+      <div role="dialog" aria-label={unit.name} aria-hidden={!open} ref={(el) => { if (el) el.inert = !open; }}
+        className={`hud-sheet fixed inset-x-0 bottom-0 z-[30] max-h-[86dvh] overflow-y-auto nav-scroll px-4 pt-3 pb-8 ${open ? '' : 'hud-sheet-closed'}`} style={DARK}
+        onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); } }}>
+        <button type="button" onClick={() => setOpen(false)} aria-label={t('shop.close')} className="mx-auto mb-3 block h-1.5 w-12 rounded-full bg-white/30" />
+        <div className="flex items-center gap-4">
+          <Portrait unit={unit} size={72} />
+          <div className="min-w-0 flex-1">
+            <p className="font-logik-extended-bold text-[19px] truncate">{unit.name}</p>
+            <div className="mt-1"><Bars unit={unit} /></div>
+          </div>
+        </div>
+        <Squad unit={unit} className="mt-3" />
+        <ul className="mt-4 grid grid-cols-4 gap-3 justify-items-center">
+          {unit.abilities.map((a) => <li key={a.id}><AbilityButton a={a} size={62} /></li>)}
+        </ul>
+        <div className="mt-5 flex items-start justify-between gap-4">
+          <StatBlock unit={unit} />
+          <Inventory cols={3} w={58} />
+        </div>
+        <div className="mt-5 flex items-center justify-between gap-3">
+          <YouFrame compact />
+          <ShopButton onClick={() => { setOpen(false); onShop(); }} open={shopOpen} />
+        </div>
+        <div className="mt-5"><Talents open onClose={() => setOpen(false)} /></div>
+      </div>
+    </>
+  );
+}

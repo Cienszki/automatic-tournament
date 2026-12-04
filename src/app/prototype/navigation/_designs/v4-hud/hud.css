@@ -1,0 +1,54 @@
+/* HUD: dark metal, gold trim, wells for icons. Motion only on transform and opacity. */
+.hud-root { --hud-h: 154px; --gold: #e7c35a; }
+@media (max-height: 700px) { .hud-root { --hud-h: 132px; } }
+
+.hud-chassis { position: relative; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, #2a2a33) 0%, #17171d 22%, #0c0c11 100%);
+  clip-path: polygon(0 100%, 22px 0, 236px 0, 256px 16px, calc(100% - 34px) 16px, 100% 100%); }
+.hud-trim { position: absolute; left: 256px; right: 34px; top: 16px; height: 1px; background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--accent) 70%, var(--gold)) 70%, transparent); opacity: .65; }
+.hud-well { background: #000; box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(255,255,255,.1), 0 3px 8px rgba(0,0,0,.7); transition: transform 90ms ease-out; }
+.hud-ult { box-shadow: 0 0 0 1px #000, 0 0 0 3px #8a6a12, 0 0 0 4px #000, 0 3px 10px rgba(0,0,0,.8); }
+.hud-here { box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--mark), 0 0 18px color-mix(in srgb, var(--mark) 60%, transparent); }
+.hud-glow { box-shadow: inset 0 0 14px 3px rgba(255, 214, 96, .85); animation: hud-pulse 1.6s ease-in-out infinite; }
+@keyframes hud-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.hud-press { outline: none; }
+.hud-press:focus-visible > .hud-well, .hud-press:focus-visible.hud-slot, .hud-press:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.hud-press:active > .hud-well { transform: scale(.9); }
+.hud-press:active.hud-btn, .hud-press:active.hud-gold, .hud-press:active.hud-talent { transform: scale(.94); }
+.hud-slot { background: #050507; box-shadow: inset 0 1px 4px #000, 0 0 0 1px rgba(255,255,255,.08); }
+.hud-btn { background: linear-gradient(#24242c, #121217); box-shadow: 0 0 0 1px rgba(231,195,90,.45); color: #f1eee8; transition: transform 90ms; }
+.hud-gold { background: linear-gradient(#3d3112, #1b150a); box-shadow: 0 0 0 1px #8a6a12, inset 0 1px 0 rgba(255,230,150,.25); color: #f2cf5b; transition: transform 90ms; }
+.hud-talent { background: radial-gradient(circle at 50% 40%, #2a2a33, #0b0b0f); box-shadow: 0 0 0 2px #8a6a12, 0 0 0 3px #000; transition: transform 90ms; }
+.hud-portrait { box-shadow: 0 0 0 2px #000, 0 0 0 4px #5a4a1c, 0 0 0 5px #000; }
+.hud-pop { background: linear-gradient(#1c1c23, #0d0d12); box-shadow: 0 0 0 1px rgba(231,195,90,.4), 0 24px 60px rgba(0,0,0,.65); }
+.hud-board { background: linear-gradient(#1c1c23, #0c0c10); box-shadow: 0 0 0 1px rgba(231,195,90,.35); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 16px 100%); padding-inline: 26px; }
+.hud-rays { background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.09) 0deg 5deg, transparent 5deg 18deg); animation: hud-spin 60s linear infinite; }
+@keyframes hud-spin { to { transform: rotate(360deg); } }
+
+.hud-tip { opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity 120ms, transform 120ms, visibility 0s 120ms; pointer-events: none; }
+.group\/ab:hover > .hud-tip, .group\/ab:focus-within > .hud-tip { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; pointer-events: auto; }
+.hud-tip.right-full { transform: translateX(4px); }
+.group\/ab:hover > .hud-tip.right-full, .group\/ab:focus-within > .hud-tip.right-full { transform: none; }
+.hud-tip-in { background: linear-gradient(#1c1c23, #0d0d12); box-shadow: 0 0 0 1px rgba(231,195,90,.4), 0 16px 40px rgba(0,0,0,.7); }
+
+/* A new unit is selected: its portrait turns, its abilities are dealt. */
+@keyframes hud-flip { from { transform: perspective(500px) rotateY(75deg); opacity: .2; } to { transform: none; opacity: 1; } }
+.hud-flip { animation: hud-flip 320ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes hud-deal { from { transform: perspective(400px) rotateX(-80deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.hud-deal { animation: hud-deal 260ms cubic-bezier(.2,.8,.2,1) both; }
+/* The screen answers an ability from below. */
+@keyframes hud-rise { from { transform: translateY(22px); opacity: 0; } to { transform: none; opacity: 1; } }
+.hud-rise { animation: hud-rise 240ms cubic-bezier(.2,.8,.2,1) both; }
+.hud-rise .nav-in { animation: none; }
+
+.hud-shop { background: linear-gradient(#1a1a21, #0c0c11); box-shadow: 0 0 0 1px rgba(231,195,90,.35), -20px 0 60px rgba(0,0,0,.5); transition: transform 260ms cubic-bezier(.2,.8,.2,1), opacity 200ms; }
+.hud-shop-closed { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+.hud-shop-open { transform: none; opacity: 1; }
+@media (max-width: 899px) { .hud-shop-closed { transform: translateY(100%); } }
+
+.hud-sheet { background: linear-gradient(#1a1a21, #0b0b10); box-shadow: 0 -20px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(231,195,90,.35); transition: transform 280ms cubic-bezier(.2,.8,.2,1); }
+.hud-sheet-closed { transform: translateY(105%); pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-flip, .hud-deal, .hud-rise, .hud-rays, .hud-glow { animation: none; }
+  .hud-shop, .hud-sheet, .hud-tip, .hud-well { transition: none; }
+}

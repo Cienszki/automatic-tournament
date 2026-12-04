@@ -63,7 +63,7 @@ function Masthead() {
       <div className="flex items-center gap-3 sm:gap-5 pt-1 pb-2 sm:pb-3">
         <TournamentLogo kind="organizer" height={52} className="hidden sm:block !w-[clamp(40px,4vw,72px)] !h-[clamp(40px,4vw,72px)] rounded-full" />
         <h1 data-screen-title tabIndex={-1} className="flex-1 min-w-0 v1-nameplate">
-          <FitText text={name} max={104} min={22} lines={1} className="font-logik-extended-bold leading-none" style={{ color: 'var(--ink-title)' }} />
+          <FitText text={name} max={104} min={22} lines={1} className="font-logik-extended-bold uppercase tracking-[0.01em] leading-none" style={{ color: 'var(--ink-title)', fontFamily: 'var(--tournament-header-font)' }} />
         </h1>
       </div>
       <div aria-hidden className="h-[5px]" style={{ borderTop: '3px solid var(--ink-title)', borderBottom: '1px solid var(--ink-title)' }} />
