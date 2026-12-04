@@ -3,7 +3,7 @@
 // The broadcast's graphics: the bug with the on-air light, the lower third, the ticker with the
 // studio strap, the running order and the wipe between scenes.
 
-import { Bell, ChevronLeft, ChevronRight, ListVideo, Pause, Play, Search, X } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, ListVideo, Pause, Play, Search, UserRound, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -30,7 +30,7 @@ export function Bug({ compact }: { compact?: boolean }) {
   if (live) {
     now_ = (
       <PlaceLink to={live.place} className="tm-bug-now tm-onair flex items-center gap-2.5 pl-3 pr-3.5 h-full">
-        <LiveDot className="!bg-white" /><span className="font-bold uppercase tracking-[.14em] text-[12px]">{t('onAir')}</span>
+        <LiveDot className="!bg-white" /><span className="font-bold uppercase tracking-[.14em] text-[12px] whitespace-nowrap">{t('onAir')}</span>
         <TeamCrest team={season.team(live.a)} size={22} /><span className="font-logik-extended-bold tabular-nums text-[15px]">{live.scoreA}:{live.scoreB}</span><TeamCrest team={season.team(live.b)} size={22} />
         {game && !compact && <span className="tabular-nums text-[12px] opacity-80">{clockText(game.clock)}</span>}
       </PlaceLink>
@@ -42,7 +42,7 @@ export function Bug({ compact }: { compact?: boolean }) {
   }
   return (
     <div className="tm-bug flex items-stretch h-11">
-      <PlaceLink to={{ kind: 'start' }} aria-label={t('programme')} className="tm-bug-mark flex items-center px-3.5"><TournamentLogo kind="inline" height={compact ? 22 : 26} className={compact ? 'max-w-[150px]' : 'max-w-[220px]'} /></PlaceLink>
+      <PlaceLink to={{ kind: 'start' }} aria-label={t('programme')} className="tm-bug-mark flex items-center px-3.5">{compact ? <TournamentLogo kind="organizer" height={26} className="rounded-full" /> : <TournamentLogo kind="inline" height={26} className="max-w-[220px]" />}</PlaceLink>
       {now_}
     </div>
   );
@@ -66,11 +66,14 @@ export interface LowerThirdProps {
   prev?: { label: string; run: () => void } | null;
   next?: { label: string; run: () => void } | null;
   onOrder: () => void;
+  /** A sideways swipe on the strap (phone): the neighbouring scene. */
+  onSwipe?: (dir: 1 | -1) => void;
   sceneKey: string;
   compact?: boolean;
 }
 
-export function LowerThird({ name, line, badge, to, seconds, paused, onResume, onPause, order, prev, next, onOrder, sceneKey, compact }: LowerThirdProps) {
+export function LowerThird({ name, line, badge, to, seconds, paused, onResume, onPause, order, prev, next, onOrder, onSwipe, sceneKey, compact }: LowerThirdProps) {
+  const swipe = useRef<number | null>(null);
   const t = useTranslations('v6');
   const title = (
     <span className="tm-lt-name flex items-center gap-3 min-w-0">
@@ -80,7 +83,9 @@ export function LowerThird({ name, line, badge, to, seconds, paused, onResume, o
   );
   return (
     <div className={cn('tm-lt flex items-end gap-3', compact && 'tm-lt-compact')}>
-      <div key={sceneKey} className="tm-lt-strap min-w-0 flex flex-col">
+      <div key={sceneKey} className="tm-lt-strap min-w-0 flex flex-col"
+        onTouchStart={(e) => { swipe.current = e.touches[0].clientX; }}
+        onTouchEnd={(e) => { const x = swipe.current; swipe.current = null; if (x === null || !onSwipe) return; const dx = e.changedTouches[0].clientX - x; if (Math.abs(dx) > 50) onSwipe(dx < 0 ? 1 : -1); }}>
         <div className="flex items-stretch min-w-0">
           <span className="tm-lt-bar shrink-0" aria-hidden />
           {to ? <PlaceLink to={to} className="tm-lt-main tm-lt-in min-w-0 flex items-center">{title}</PlaceLink> : <h2 className="tm-lt-main tm-lt-in min-w-0 flex items-center">{title}</h2>}
@@ -100,9 +105,25 @@ export function LowerThird({ name, line, badge, to, seconds, paused, onResume, o
         {!paused && onPause && <button type="button" onClick={onPause} aria-label={t('pause')} title={t('pause')} className="tm-tool w-11"><Pause className="w-4 h-4 mx-auto" aria-hidden /></button>}
         {prev && <button type="button" onClick={prev.run} aria-label={prev.label} title={prev.label} className="tm-tool w-11"><ChevronLeft className="w-5 h-5 mx-auto" aria-hidden /></button>}
         {next && <button type="button" onClick={next.run} aria-label={next.label} title={next.label} className="tm-tool w-11"><ChevronRight className="w-5 h-5 mx-auto" aria-hidden /></button>}
+        {compact && <StudioButton />}
         <button type="button" onClick={onOrder} className="tm-tool flex items-center gap-2 px-3.5" aria-keyshortcuts="o"><ListVideo className="w-[18px] h-[18px]" aria-hidden /><span className={cn(compact && 'sr-only')}>{t('order')}</span></button>
       </div>
     </div>
+  );
+}
+
+/** On a phone, the visitor in one button beside the running order: my team, else the account. */
+function StudioButton() {
+  const t = useTranslations('v6');
+  const persona = usePersona();
+  const season = useSeason();
+  const unread = useNotifications().filter((n) => n.unread).length;
+  const to: Place = persona.key === 'guest' ? { kind: 'signin' } : persona.team ? { kind: 'account', tab: season.drawn ? 'matches' : 'roster' } : { kind: 'account', tab: 'profile' };
+  return (
+    <PlaceLink to={to} aria-label={persona.team ? t('myTeam') : persona.name ?? t('signIn')} className="tm-tool relative w-12 grid place-items-center">
+      {persona.team ? <TeamCrest team={persona.team} size={26} /> : persona.key === 'guest' ? <UserRound className="w-5 h-5" aria-hidden /> : <PlayerAvatar player={{ name: persona.name ?? '', avatar: persona.avatar }} size={26} />}
+      {unread > 0 && <span className="absolute top-1.5 right-1.5 min-w-[15px] h-[15px] px-1 rounded-full grid place-items-center text-[10px] font-bold" style={{ background: 'var(--accent)', color: '#fff' }}>{unread}</span>}
+    </PlaceLink>
   );
 }
 

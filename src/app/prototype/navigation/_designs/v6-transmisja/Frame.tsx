@@ -20,6 +20,7 @@ import { neighbours, titleOf } from '../../_shared/season/resolve';
 import { Bug, LowerThird, RunningOrder, Ticker, Wipe, type OrderHandle } from './chrome';
 import { cuts, itemIndex, useLine, useRunningOrder } from './order';
 import { useProgramme } from './Programme';
+import { usePickerCorner } from '../../_shared/picker';
 
 function useWidth(): number {
   const [w, setW] = useState(1280);
@@ -101,6 +102,7 @@ export function Frame() {
   const reduced = useReducedMotion();
   const w = useWidth();
   const phone = w < 700;
+  usePickerCorner(phone ? 'top-right' : 'top-left', phone ? 8 : 12, phone ? 12 : 14);
   const { place } = nav;
   const onStart = place.kind === 'start';
   const programme = useProgramme();
@@ -197,7 +199,7 @@ export function Frame() {
   const cue = onStart ? `s:${scene?.id}:${director.index}` : pathOf(place);
 
   return (
-    <div className={cn('tm fixed inset-0', phone && 'tm-phone', deep && 'tm-deep')} onPointerDownCapture={takeControl} onWheelCapture={takeControl} onKeyDownCapture={(e) => { if (e.key !== ' ') takeControl(); }}
+    <div className={cn('tm fixed inset-0', phone && 'tm-phone', deep && 'tm-deep', place.kind === 'team' && 'tm-team')} onPointerDownCapture={takeControl} onWheelCapture={takeControl} onKeyDownCapture={(e) => { if (e.key !== ' ') takeControl(); }}
       onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
       onTouchEnd={(e) => {
         const s = touch.current; touch.current = null;
@@ -216,7 +218,8 @@ export function Frame() {
             seconds={onStart && director.playing && scene ? scene.seconds : null}
             paused={onStart && !director.playing} onResume={() => director.setPlaying(true)} onPause={onStart && director.playing && !phone ? () => director.setPlaying(false) : undefined}
             order={onStart ? undefined : closeOrder}
-            prev={{ label: stepLabel(-1), run: () => step(-1) }} next={{ label: stepLabel(1), run: () => step(1) }}
+            prev={phone ? null : { label: stepLabel(-1), run: () => step(-1) }} next={phone ? null : { label: stepLabel(1), run: () => step(1) }}
+            onSwipe={(dir) => step(dir)}
             onOrder={() => openOrder()} />
         </div>
         <Ticker compact={phone} />

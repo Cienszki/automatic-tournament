@@ -9,7 +9,7 @@
 .tm-stage, .tm-stage-pad { padding: var(--tm-top) var(--tm-side) var(--tm-bottom); }
 .tm-stage.\!p-0 { padding: 0; }
 .tm-screen { top: var(--tm-top); bottom: var(--tm-bottom); left: 0; right: 0; }
-.tm-deep .tm-screen { top: 0; }
+.tm-team .tm-screen { top: 0; }
 .tm-team-glow { background: radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--team) 32%, transparent), transparent 70%); }
 
 /* Cuts and close-ups. */
@@ -110,4 +110,16 @@ a.tm-lt-main:hover { background: color-mix(in srgb, var(--accent) 28%, var(--tm-
 
 @media (prefers-reduced-motion: reduce) {
   .tm-cut, .tm-closeup, .tm-in-left, .tm-in-right, .tm-in-up, .tm-in-zoom, .tm-lt-in, .tm-lt-in2, .tm-onair, .tm-rays, .tm-order, .tm-half > span, .tm-glow { animation: none !important; }
+}
+
+/* Phone: the tools stand above the strap, so the strap has the whole width; a versus is told top to bottom. */
+.tm-lt-compact { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+.tm-lt-compact .tm-lt-tools { margin-left: auto; }
+.tm.tm-phone { --tm-bottom: 176px; }
+@media (max-width: 699px) {
+  .tm-vs { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: minmax(0,1fr) auto minmax(0,1fr); }
+  .tm-vs-side > div { flex-direction: row !important; justify-content: flex-start; text-align: left; }
+  .tm-vs-side-b > div { flex-direction: row-reverse !important; }
+  .tm-vs-side .tm-crest { width: 92px !important; height: 92px !important; }
+  .tm-render { height: 46% !important; bottom: var(--tm-bottom) !important; opacity: .9; }
 }

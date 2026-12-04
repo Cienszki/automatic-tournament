@@ -54,11 +54,12 @@ function Side({ team, right }: { team: Team | null; right?: boolean }) {
   const body = (
     <div className={cn('relative h-full flex flex-col items-center justify-center gap-4 px-[4%]', right ? 'tm-in-right' : 'tm-in-left')}>
       <TeamCrest team={team} size={300} className="tm-crest !w-[clamp(96px,30vh,300px)] !h-[clamp(96px,30vh,300px)] drop-shadow-[0_18px_40px_rgba(0,0,0,.55)]" />
-      <div className="w-full max-w-[520px] text-center"><FitText text={name(team)} max={54} min={18} lines={2} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} /></div>
+      <div className="w-full max-w-[520px] text-center max-[699px]:text-left max-[699px]:flex-1 max-[699px]:min-w-0"><FitText text={name(team)} max={54} min={18} lines={2} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} /></div>
       {rec && rec.w + rec.l + rec.d > 0 && <span className="tabular-nums text-[15px]" style={{ color: 'var(--ink-muted)' }}>{rec.d ? `${rec.w}–${rec.d}–${rec.l}` : `${rec.w}–${rec.l}`}</span>}
     </div>
   );
-  return team ? <TeamColor team={team} className="h-full min-w-0">{body}</TeamColor> : <div className="h-full min-w-0">{body}</div>;
+  const cls = cn('tm-vs-side h-full min-w-0', right && 'tm-vs-side-b');
+  return team ? <TeamColor team={team} className={cls}>{body}</TeamColor> : <div className={cls}>{body}</div>;
 }
 
 function VersusScene({ m }: { m: SeasonMatch }) {
@@ -75,7 +76,7 @@ function VersusScene({ m }: { m: SeasonMatch }) {
         {a && <TeamColor team={a} className="tm-half tm-half-a" ><span /></TeamColor>}
         {b && <TeamColor team={b} className="tm-half tm-half-b"><span /></TeamColor>}
       </div>
-      <PlaceLink to={m.place} className="tm-stage-pad absolute inset-0 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center outline-none">
+      <PlaceLink to={m.place} className="tm-vs tm-stage-pad absolute inset-0 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center outline-none">
         <Side team={a} />
         <div className="tm-in-zoom text-center px-2">
           {live && <div className="flex items-center justify-center gap-2 mb-3 text-[15px] font-bold uppercase tracking-[.18em]" style={{ color: 'var(--live)' }}><LiveDot />{t('onAir')}</div>}
@@ -272,7 +273,7 @@ export function useProgramme(): Scene[] {
     const out: Scene[] = [];
     const hero: Scene = { id: 'hero', name: season.world.bundle.config.name, line: null, to: null, seconds: 9, node: <HeroScene /> };
     const versus = (m: SeasonMatch, id: string): Scene => ({ id, name: m.status === 'live' ? t('scenes.live') : t('scenes.next'), line: `${name(season.team(m.a))} – ${name(season.team(m.b))}`, to: m.place, seconds: 8, node: <VersusScene m={m} /> });
-    const results: Scene | null = season.results.length ? { id: 'results', name: t('scenes.results'), line: season.lastResults(1)[0] ? whenText(t, season, season.lastResults(1)[0].at ?? season.lastResults(1)[0].end, now) : null, to: { kind: 'schedule' }, seconds: 8, node: <ResultsScene /> } : null;
+    const results: Scene | null = season.results.length ? { id: 'results', name: t('scenes.results'), line: season.lastResults(1)[0] ? words(season.lastResults(1)[0].end, season.zone).dateLong : null, to: { kind: 'schedule' }, seconds: 8, node: <ResultsScene /> } : null;
     const table: Scene | null = season.tables.length && season.leader ? { id: 'table', name: t('scenes.table'), line: t('lines.leads', { team: season.leader.team.name, points: season.leader.points }), to: { kind: 'tables' }, seconds: 8, node: <TableScene /> } : null;
     const rec = season.hasStats ? newestRecord(season) : null;
     const record: Scene | null = rec ? { id: 'record', name: t('scenes.record'), line: `${rec.label} · ${rec.name}`, to: rec.place, seconds: 7, node: <RecordScene kind="newest" /> } : null;
