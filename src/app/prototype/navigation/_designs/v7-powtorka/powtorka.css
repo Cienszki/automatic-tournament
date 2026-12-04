@@ -1,0 +1,58 @@
+/* Powtórka: a replay deck under the site. Timecode digits, film ticks, a viewfinder for the camera. */
+.v7-deck { background: color-mix(in srgb, var(--surface) 94%, transparent); box-shadow: 0 -1px 0 var(--line-strong), 0 -18px 40px rgba(0,0,0,.18); }
+.v7-strip { background: color-mix(in srgb, var(--surface) 94%, transparent); box-shadow: -1px 0 0 var(--line-strong); }
+.v7-track { background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat; cursor: ew-resize; border-radius: 2px; }
+.v7-strip .v7-track { background: linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat; cursor: ns-resize; }
+.v7-track:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.v7-future { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 7%, transparent) 0 2px, transparent 2px 7px); pointer-events: none; }
+.v7-chapter { border-left: 1px solid var(--line-strong); color: var(--ink-muted); pointer-events: none; }
+.v7-chapter:nth-child(odd) { background: linear-gradient(color-mix(in srgb, var(--ink) 4%, transparent), transparent); }
+.v7-strip .v7-chapter { border-left: 0; border-top: 1px solid var(--line-strong); }
+.v7-mark { border-radius: 1px; pointer-events: none; transition: opacity 160ms; }
+.v7-diamond { display: inline-block; width: 7px; height: 7px; transform: rotate(45deg); background: var(--mark); box-shadow: 0 0 0 1px color-mix(in srgb, var(--surface) 80%, transparent); }
+.v7-head { background: var(--accent); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent); will-change: transform; }
+.v7-head-label { background: var(--accent); color: #fff; border-radius: 2px; }
+.v7-head-live { background: var(--live); }
+.v7-head-live .v7-head-label { background: var(--live); }
+.v7-peek { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong), 0 14px 40px rgba(0,0,0,.35); }
+.v7-games { animation: v7-fade 260ms ease-out both; }
+.v7-game { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); white-space: nowrap; }
+.v7-thumb-date { font-size: 26px; line-height: 1; color: var(--ink-title); text-shadow: 0 2px 12px var(--surface); }
+
+/* The camera: the shot being looked at is framed by four corners. */
+.v7-shot { position: relative; color: var(--ink-muted); transition: color 120ms; outline: none; }
+.v7-shot:hover, .v7-shot:focus-visible { color: var(--ink); }
+.v7-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.v7-shot-on { color: var(--ink-heading); font-weight: 700; }
+.v7-shot-on::before, .v7-shot-on::after { content: ''; position: absolute; inset: 2px; pointer-events: none; border: 0 solid var(--mark);
+  --c: 7px; -webkit-mask: linear-gradient(#000 0 0) top left / var(--c) var(--c), linear-gradient(#000 0 0) top right / var(--c) var(--c), linear-gradient(#000 0 0) bottom left / var(--c) var(--c), linear-gradient(#000 0 0) bottom right / var(--c) var(--c); -webkit-mask-repeat: no-repeat;
+  mask: linear-gradient(#000 0 0) top left / var(--c) var(--c), linear-gradient(#000 0 0) top right / var(--c) var(--c), linear-gradient(#000 0 0) bottom left / var(--c) var(--c), linear-gradient(#000 0 0) bottom right / var(--c) var(--c); mask-repeat: no-repeat; }
+.v7-shot-on::before { border-width: 2px; animation: v7-frame 220ms cubic-bezier(.2,.8,.2,1) both; }
+.v7-shot-on::after { display: none; }
+@keyframes v7-frame { from { transform: scale(1.35); opacity: 0; } to { transform: none; opacity: 1; } }
+.v7-follow { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.v7-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; color: var(--ink); grid-auto-flow: column; transition: transform 90ms; }
+.v7-btn:hover { background: var(--wash); }
+.v7-btn:active { transform: scale(.92); }
+.v7-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.v7-btn-main { width: 40px; height: 40px; border-radius: 999px; background: var(--accent); color: #fff; }
+.v7-btn-main:hover { background: var(--accent); filter: none; }
+.v7-live { box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-muted); transition: transform 90ms; }
+.v7-live-on { color: var(--ink-heading); box-shadow: inset 0 0 0 1px var(--live); }
+.v7-live:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* The table's rows travel to their places; a number that changed blinks once. */
+.v7-row { transition: transform 460ms cubic-bezier(.3,.7,.2,1); will-change: transform; }
+.v7-count { animation: v7-blink 520ms ease-out both; }
+@keyframes v7-blink { 0% { opacity: .2; } 100% { opacity: 1; } }
+@keyframes v7-fade { from { opacity: 0; } to { opacity: 1; } }
+.v7-in { animation: v7-fade 200ms ease-out both; }
+.v7-in .nav-in { animation: none; }
+/* A match opens the bar: its games unfold from where its mark stood. */
+.v7-open { animation: v7-unfold 340ms cubic-bezier(.2,.8,.2,1) both; transform-origin: 50% 50%; }
+@keyframes v7-unfold { from { transform: scaleX(.12); opacity: .3; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v7-row, .v7-mark { transition: none; }
+  .v7-count, .v7-in, .v7-open, .v7-games, .v7-shot-on::before { animation: none; }
+}
