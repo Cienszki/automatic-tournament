@@ -35,10 +35,10 @@ export function columnName(season: ReturnType<typeof useSeason>, p: Place): stri
 const ENTITY = new Set<Place['kind']>(['team', 'player', 'match']);
 const FILTERED = new Set<Place['kind']>(['teams', 'stats']);
 
-export function Body({ place, width, filter, teamOnLeft }: { place: Place; width: number; filter: string; teamOnLeft: boolean }) {
+export function Body({ place, width, filter, teamOnLeft, after }: { place: Place; width: number; filter: string; teamOnLeft: boolean; after?: React.ReactNode }) {
   const compact = width < 560 ? 'compact' : 'normal';
   switch (place.kind) {
-    case 'start': return <Today />;
+    case 'start': return <Today after={after} />;
     case 'teams': return width < 560 ? <div className="h-full overflow-y-auto overflow-x-hidden nav-scroll"><TeamsList filter={filter} /></div> : <TeamsScreen title={false} band={false} />;
     case 'stats': return width < 720 ? <div className="h-full overflow-y-auto overflow-x-hidden nav-scroll"><StatsList filter={filter} /></div> : <StatsScreen title={false} />;
     case 'team': return <TeamScreen key={place.id} id={place.id} density={compact} />;

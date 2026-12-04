@@ -9,6 +9,7 @@ import { GROUP_LABEL, PAGES, pageTitle, type PageGroup } from '@/components/stat
 import { useMyTeam, useSeason } from '../../_shared/context';
 import { PlaceLink } from '../../_shared/nav';
 import type { Place } from '../../_shared/places';
+import type { Team } from '../../_shared/season/world';
 import { Form, TeamCrest } from '../../_shared/pieces/basics';
 import { leadersOf, recordOf } from '../../_shared/season/numbers';
 import { fold } from '../../_shared/season/slugs';
@@ -21,32 +22,36 @@ export function TeamsList({ filter }: { filter: string }) {
   const t = useTranslations('v3');
   const season = useSeason();
   const mine = useMyTeam()?.id;
-  const groups = season.has.groups || season.has.divisions;
-  const list = season.teams.filter((x) => has(`${x.name} ${x.tag ?? ''}`, filter));
-  let last: string | null = null;
+  const grouped = (season.has.groups || season.has.divisions) && season.tables.length > 1;
+  const blocks: { name: string | null; teams: Team[] }[] = grouped ? season.tables.map((x) => ({ name: x.group.name, teams: x.rows.map((r) => r.team) })) : [{ name: null, teams: season.teams }];
+  const shown = blocks.map((b) => ({ ...b, teams: b.teams.filter((x) => has(`${x.name} ${x.tag ?? ''}`, filter)) })).filter((b) => b.teams.length);
   return (
-    <ul className="pb-6">
-      {list.map((x) => {
-        const row = season.tableOf(x.id)?.rows.find((r) => r.team.id === x.id);
-        const rec = season.recordOfTeam(x.id);
-        const head = groups && x.group && x.group.name !== last ? x.group.name : null;
-        if (head) last = head;
-        return (
-          <li key={x.id}>
-            {head && <div className="kol-group px-4 pt-4 pb-1 text-[12px]">{head}</div>}
-            <PlaceLink to={x.place} className="kol-row flex items-center gap-3 px-4 min-h-[52px]" data-mine={x.id === mine || undefined}>
-              <TeamCrest team={x} size={30} />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[14.5px] font-semibold leading-tight [overflow-wrap:anywhere]">{x.name}</span>
-                {row && row.form.length > 0 ? <Form results={row.form.slice(0, 5)} className="mt-1" /> : x.players.length > 0 && <span className="block text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>{shared('common.players', { n: x.players.length })}</span>}
-              </span>
-              {rec.w + rec.l + rec.d > 0 && <span className="font-logik-extended-bold tabular-nums text-[14px]" style={{ color: 'var(--ink-heading)' }}>{rec.d ? `${rec.w}–${rec.d}–${rec.l}` : `${rec.w}–${rec.l}`}</span>}
-            </PlaceLink>
-          </li>
-        );
-      })}
-      {!list.length && <li className="px-4 py-6 text-[13px]" style={{ color: 'var(--ink-muted)' }}>{t('nothing')}</li>}
-    </ul>
+    <div className="pb-6">
+      {shown.map((b) => (
+        <section key={b.name ?? 'all'}>
+          {b.name && <h3 className="kol-group px-4 pt-4 pb-1 text-[12px]">{b.name}</h3>}
+          <ul>
+            {b.teams.map((x) => {
+              const row = season.tableOf(x.id)?.rows.find((r) => r.team.id === x.id);
+              const rec = season.recordOfTeam(x.id);
+              return (
+                <li key={x.id}>
+                  <PlaceLink to={x.place} className="kol-row flex items-center gap-3 px-4 min-h-[52px]" data-mine={x.id === mine || undefined}>
+                    <TeamCrest team={x} size={30} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[14.5px] font-semibold leading-tight [overflow-wrap:anywhere]">{x.name}</span>
+                      {row && row.form.length > 0 ? <Form results={row.form.slice(0, 5)} className="mt-1" /> : x.players.length > 0 && <span className="block text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>{shared('common.players', { n: x.players.length })}</span>}
+                    </span>
+                    {rec.w + rec.l + rec.d > 0 && <span className="font-logik-extended-bold tabular-nums text-[14px]" style={{ color: 'var(--ink-heading)' }}>{rec.d ? `${rec.w}–${rec.d}–${rec.l}` : `${rec.w}–${rec.l}`}</span>}
+                  </PlaceLink>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      {!shown.length && <p className="px-4 py-6 text-[13px]" style={{ color: 'var(--ink-muted)' }}>{t('nothing')}</p>}
+    </div>
   );
 }
 

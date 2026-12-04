@@ -25,20 +25,28 @@ function Head({ children, right }: { children: React.ReactNode; right?: React.Re
   return <h3 className="kol-head flex items-baseline gap-3 pb-2 mb-1"><span>{children}</span>{right && <span className="ml-auto text-[12px] font-normal tabular-nums" style={{ color: 'var(--ink-muted)' }}>{right}</span>}</h3>;
 }
 
-/** A match in one row: crest, name, score or time, name, crest. */
+/** A match in two lines, each team with its score, and the time or the live mark at the side. */
 export function Line({ m, now }: { m: SeasonMatch; now: number }) {
   const t = useTranslations('v3');
   const season = useSeason();
-  const a = season.team(m.a);
-  const b = season.team(m.b);
-  const won = (id: string | null) => m.status === 'done' && m.winnerId && m.winnerId === id;
-  return (
-    <PlaceLink to={m.place} className="kol-row grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 px-1 min-h-[46px]">
-      <span className="flex items-center justify-end gap-2 min-w-0 text-right"><span className="truncate text-[13.5px]" style={{ fontWeight: won(m.a) ? 700 : 500, opacity: m.status === 'done' && !won(m.a) ? 0.6 : 1 }}>{a?.name ?? shared('common.tbd')}</span><TeamCrest team={a} size={24} /></span>
-      <span className="min-w-[64px] text-center font-logik-extended-bold tabular-nums text-[14px]" style={{ color: m.status === 'live' ? 'var(--live)' : 'var(--ink-heading)' }}>
-        {m.status === 'live' ? <span className="inline-flex items-center gap-1.5"><LiveDot className="w-1.5 h-1.5" />{m.scoreA}:{m.scoreB}</span> : m.scoreA !== null ? `${m.scoreA}:${m.scoreB}` : m.at !== null ? <span className="text-[12px]">{whenText(t, season, m.at, now)}</span> : shared('common.vs')}
+  const side = (id: string | null, score: number | null) => {
+    const team = season.team(id);
+    const won = m.status === 'done' && !!m.winnerId && m.winnerId === id;
+    const lost = m.status === 'done' && !!m.winnerId && m.winnerId !== id;
+    return (
+      <span className="flex items-center gap-2.5 min-w-0" style={{ opacity: lost ? 0.55 : 1 }}>
+        <TeamCrest team={team} size={22} />
+        <span className="flex-1 min-w-0 truncate text-[13.5px]" style={{ fontWeight: won ? 700 : 500 }}>{team?.name ?? shared('common.tbd')}</span>
+        {score !== null && <span className="w-5 text-right font-logik-extended-bold tabular-nums text-[14px]" style={{ color: won ? 'var(--mark)' : 'var(--ink)' }}>{score}</span>}
       </span>
-      <span className="flex items-center gap-2 min-w-0"><TeamCrest team={b} size={24} /><span className="truncate text-[13.5px]" style={{ fontWeight: won(m.b) ? 700 : 500, opacity: m.status === 'done' && !won(m.b) ? 0.6 : 1 }}>{b?.name ?? shared('common.tbd')}</span></span>
+    );
+  };
+  return (
+    <PlaceLink to={m.place} className="kol-row grid grid-cols-[64px_minmax(0,1fr)] items-center gap-3 px-1 py-2">
+      <span className="text-[12px] tabular-nums leading-tight" style={{ color: m.status === 'live' ? 'var(--live)' : 'var(--ink-muted)' }}>
+        {m.status === 'live' ? <span className="inline-flex items-center gap-1.5 font-bold"><LiveDot className="w-1.5 h-1.5" />{shared('common.live')}</span> : m.at !== null ? (m.status === 'done' ? words(m.at, season.zone).dateShort : whenText(t, season, m.at, now)) : ''}
+      </span>
+      <span className="grid gap-1 min-w-0">{side(m.a, m.scoreA)}{side(m.b, m.scoreB)}</span>
     </PlaceLink>
   );
 }
@@ -72,7 +80,7 @@ function MatchesTrack() {
   const now = useNow(30_000);
   const lead = season.liveMatch ?? season.nextMatch;
   const tonight = season.today.filter((m) => m.id !== lead?.id && m.status !== 'done');
-  const soon = tonight.length ? tonight : season.upcoming.filter((m) => m.id !== lead?.id).slice(0, 3);
+  const soon = (tonight.length ? tonight : season.upcoming.filter((m) => m.id !== lead?.id && m.a && m.b)).slice(0, 4);
   const results = season.lastResults(6);
   return (
     <div>
@@ -210,7 +218,7 @@ function HeroTrack({ tall }: { tall: boolean }) {
 }
 
 /** Dziś at any width: the hero, then the tracks that fit beside it. */
-export function Today() {
+export function Today({ after }: { /** Narrow: what stands right under the hero (the phone's sections). */ after?: React.ReactNode }) {
   const season = useSeason();
   const [ref, box] = useBox<HTMLDivElement>();
   const before = !season.drawn;
@@ -228,6 +236,7 @@ export function Today() {
         {fit === 0 ? (
           <div className="h-full overflow-y-auto overflow-x-hidden nav-scroll px-3">
             <HeroTrack tall={false} />
+            {after}
             {below.map((x, i) => <div key={i} className="kol-track-stack px-1 py-5">{x}</div>)}
           </div>
         ) : (

@@ -29,7 +29,7 @@ export function RootScope({ children }: { children: React.ReactNode }) {
   const over = useMemo<Partial<Nav>>(() => ({
     go: (to, options) => c.openFrom(-1, to, false, options?.replace),
     href: (to) => c.hrefFrom(-1, to),
-    isCurrent: (to) => familyOf(to) === familyOf(first) || (to.kind === 'teams' && (first.kind === 'team' || first.kind === 'player')) || (to.kind === 'tables' && first.kind === 'group') || (to.kind === 'stats' && first.kind === 'stats-page'),
+    isCurrent: (to) => (familyOf(to) === familyOf(first) && (familyOf(to) !== 'tables' || to.kind === first.kind)) || (to.kind === 'teams' && (first.kind === 'team' || first.kind === 'player')) || (to.kind === 'tables' && first.kind === 'group') || (to.kind === 'stats' && first.kind === 'stats-page'),
   }), [c, first]);
   return <NavScope over={over}>{children}</NavScope>;
 }
@@ -49,9 +49,9 @@ export function NowBlock({ className, compact }: { className?: string; compact?:
       <PlaceLink to={live.place} className={cn('kol-now group block', className)} data-live>
         <span className="flex items-center gap-2 text-[11.5px] font-bold" style={{ color: 'var(--live)' }}><LiveDot />{shared('common.live')}{game && <span className="ml-auto tabular-nums font-normal" style={{ color: 'var(--ink-muted)' }}>{shared('match.game', { n: game.number })} · {clockText(game.clock)}</span>}</span>
         <span className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <span className="flex flex-col items-center gap-1 min-w-0"><TeamCrest team={a} size={compact ? 30 : 40} /><span className="w-full truncate text-center text-[12px] font-semibold">{a?.name}</span></span>
+          <span className="flex flex-col items-center gap-1 min-w-0"><TeamCrest team={a} size={compact ? 30 : 40} /><span className="w-full text-center text-[11.5px] font-semibold leading-tight line-clamp-2 [overflow-wrap:anywhere]">{a?.name}</span></span>
           <span className="font-logik-extended-bold tabular-nums text-[26px] leading-none" style={{ color: 'var(--ink-title)' }}>{live.scoreA}:{live.scoreB}</span>
-          <span className="flex flex-col items-center gap-1 min-w-0"><TeamCrest team={b} size={compact ? 30 : 40} /><span className="w-full truncate text-center text-[12px] font-semibold">{b?.name}</span></span>
+          <span className="flex flex-col items-center gap-1 min-w-0"><TeamCrest team={b} size={compact ? 30 : 40} /><span className="w-full text-center text-[11.5px] font-semibold leading-tight line-clamp-2 [overflow-wrap:anywhere]">{b?.name}</span></span>
         </span>
       </PlaceLink>
     );

@@ -4,7 +4,7 @@
 // (one tap goes back to any), the tournament's mark that opens the first column, and the visitor.
 // A swipe to the right closes the column.
 
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNotifications, usePersona, useSeason } from '../../_shared/context';
@@ -98,25 +98,22 @@ export function Phone() {
       <main className="flex-1 min-h-0 relative overflow-hidden" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div ref={body} key={c.trail.places.map((p) => p.kind).join()} className="h-full">
           <ColumnScope index={last}>
-            {start ? (
-              <div className="h-full overflow-y-auto overflow-x-hidden nav-scroll">
-                <div className="h-[60dvh] min-h-[340px]"><Body place={here} width={390} filter={filter} teamOnLeft={false} /></div>
-                <NowBlock className="mx-3 my-3" />
-                <Sections />
-              </div>
-            ) : <Body place={here} width={390} filter={filter} teamOnLeft={false} />}
+            <Body place={here} width={390} filter={filter} teamOnLeft={false} after={start ? <div className="-mx-3"><NowBlock className="mx-3 mb-1" /><Sections /></div> : undefined} />
           </ColumnScope>
         </div>
       </main>
-      {live && !onLive && (
+      {live && !onLive && !start && (
         <PlaceLink to={live.place} className="kol-bar shrink-0 flex items-center gap-2.5 px-4 h-[44px]" onClick={(e) => { e.preventDefault(); c.openFrom(-1, live.place); }}>
           <LiveDot /><TeamCrest team={season.team(live.a)} size={22} /><span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{season.team(live.a)?.name} <span className="font-logik-extended-bold tabular-nums" style={{ color: 'var(--ink-heading)' }}>{live.scoreA}:{live.scoreB}</span> {season.team(live.b)?.name}</span><TeamCrest team={season.team(live.b)} size={22} />
         </PlaceLink>
       )}
       <nav aria-label={t('sections')} className="kol-bar shrink-0 h-[60px] flex items-stretch" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-        <button type="button" aria-label={t('sections')} aria-expanded={menu} onClick={() => nav.setQuery({ menu: menu ? null : '1' }, { push: !menu })} className="w-[60px] shrink-0 grid place-items-center" style={{ borderRight: '1px solid var(--line)' }}>
-          <TournamentLogo kind="organizer" height={30} className="rounded-full" />
-        </button>
+        <PlaceLink to={persona.key === 'guest' ? { kind: 'signin' } : persona.team ? { kind: 'account', tab: season.drawn ? 'matches' : 'roster' } : { kind: 'account', tab: 'profile' }}
+          aria-label={persona.name ?? t('signIn')} className="relative w-[60px] shrink-0 grid place-items-center" style={{ borderRight: '1px solid var(--line)' }}
+          onClick={(e) => { e.preventDefault(); c.openFrom(-1, persona.key === 'guest' ? { kind: 'signin' } : persona.team ? { kind: 'account', tab: season.drawn ? 'matches' : 'roster' } : { kind: 'account', tab: 'profile' }); }}>
+          {persona.team ? <TeamCrest team={persona.team} size={30} /> : persona.key === 'guest' ? <UserRound className="w-6 h-6" aria-hidden /> : <PlayerAvatar player={{ name: persona.name ?? '?', avatar: persona.avatar }} size={30} />}
+          {unread > 0 && <span className="absolute top-2 right-2 min-w-4 h-4 px-1 rounded-full grid place-items-center text-[10px] font-bold text-white" style={{ background: 'var(--accent)' }}>{unread}</span>}
+        </PlaceLink>
         <div ref={crumbs} className="flex-1 min-w-0 flex items-stretch overflow-x-auto nav-noscroll">
           {places.map((p, i) => (
             <a key={i} href={c.hrefOfColumn(i)} aria-current={i === last ? 'page' : undefined} onClick={(e) => { e.preventDefault(); if (i < last) c.cutAt(i); }}
@@ -126,12 +123,9 @@ export function Phone() {
             </a>
           ))}
         </div>
-        <PlaceLink to={persona.key === 'guest' ? { kind: 'signin' } : persona.team ? { kind: 'account', tab: season.drawn ? 'matches' : 'roster' } : { kind: 'account', tab: 'profile' }}
-          aria-label={persona.name ?? t('signIn')} className="relative w-[60px] shrink-0 grid place-items-center" style={{ borderLeft: '1px solid var(--line)' }}
-          onClick={(e) => { e.preventDefault(); c.openFrom(-1, persona.key === 'guest' ? { kind: 'signin' } : persona.team ? { kind: 'account', tab: season.drawn ? 'matches' : 'roster' } : { kind: 'account', tab: 'profile' }); }}>
-          {persona.team ? <TeamCrest team={persona.team} size={30} /> : <PlayerAvatar player={{ name: persona.name ?? '?', avatar: persona.avatar }} size={30} />}
-          {unread > 0 && <span className="absolute top-2 right-2 min-w-4 h-4 px-1 rounded-full grid place-items-center text-[10px] font-bold text-white" style={{ background: 'var(--accent)' }}>{unread}</span>}
-        </PlaceLink>
+        <button type="button" aria-label={t('sections')} aria-expanded={menu} onClick={() => nav.setQuery({ menu: menu ? null : '1' }, { push: !menu })} className="w-[60px] shrink-0 grid place-items-center" style={{ borderLeft: '1px solid var(--line)' }}>
+          <TournamentLogo kind="organizer" height={30} className="rounded-full" />
+        </button>
       </nav>
       {menu && (
         <div className="kol-sheet fixed inset-0 z-[5] flex flex-col nav-in" role="dialog" aria-modal="true" aria-label={t('sections')}>

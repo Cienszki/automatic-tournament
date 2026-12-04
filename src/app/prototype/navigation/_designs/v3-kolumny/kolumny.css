@@ -68,3 +68,6 @@
 .kol-crumb { color: var(--ink-muted); }
 .kol-crumb[aria-current] { color: var(--ink-heading); }
 .kol-sheet { background: var(--surface); }
+
+/* Inside the shared screens: the row that opened the next column. */
+.kol-col [data-body] li > a[aria-current="page"], .kol-col [data-body] a.group[aria-current="page"] { background: var(--accent-wash); box-shadow: inset -3px 0 0 var(--accent); }
