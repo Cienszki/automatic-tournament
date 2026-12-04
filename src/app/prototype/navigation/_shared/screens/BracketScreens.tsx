@@ -10,7 +10,7 @@ import { CARD_HEIGHT, CARD_WIDTH, computeMirroredBracketLayout } from '@/lib/pla
 import { useMyTeam, useSeason } from '../context';
 import { PlaceLink } from '../nav';
 import type { Place } from '../places';
-import { Empty, LiveDot, TeamCrest, useBox } from '../pieces/basics';
+import { Empty, FitText, LiveDot, TeamCrest, useBox } from '../pieces/basics';
 import { MatchRow, useSideName } from '../pieces/matches';
 import type { Season, SeasonMatch } from '../season/season';
 import { words } from '../season/time';
@@ -18,38 +18,38 @@ import { t } from '../text';
 import { TableViews } from './TablesScreens';
 import { Screen, type ScreenProps } from './Screen';
 
-const HEAD = 30;
-const SMALLEST = 0.78;
 
-function CardSide({ m, side, hover, onHover }: { m: SeasonMatch; side: 'a' | 'b'; hover: string | null; onHover: (id: string | null) => void }) {
+function CardSide({ m, side, hover, onHover, compact }: { m: SeasonMatch; side: 'a' | 'b'; hover: string | null; onHover: (id: string | null) => void; compact?: boolean }) {
   const { team, text } = useSideName(m, side);
   const score = side === 'a' ? m.scoreA : m.scoreB;
   const won = m.winnerId !== null && m.winnerId === m[side];
   const lost = m.status === 'done' && !won && m.winnerId !== null;
   return (
-    <span className="flex items-center gap-2 px-2 h-[38px] min-w-0" onMouseEnter={() => onHover(m[side])}
+    <span className={cn('flex items-center min-w-0', compact ? 'gap-1.5 px-1.5 h-[34px]' : 'gap-2 px-2 h-[38px]')} onMouseEnter={() => onHover(m[side])}
       style={{ opacity: lost ? 0.45 : 1, background: hover && hover === m[side] ? 'var(--accent-wash)' : won ? 'linear-gradient(to right, color-mix(in srgb, var(--mark) 15%, transparent), transparent)' : undefined }}>
-      <TeamCrest team={team} size={26} />
-      <span className={cn('flex-1 min-w-0 truncate', team ? 'font-logik-extended-bold uppercase text-[12px]' : 'text-[12px]')} title={text} style={{ color: won ? 'var(--mark)' : team ? 'var(--ink)' : 'var(--ink-muted)' }}>{text}</span>
-      {score !== null && m.status !== 'bye' && <span className="font-logik-extended-bold tabular-nums text-[15px]" style={{ color: won ? 'var(--mark)' : 'var(--ink-muted)' }}>{score}</span>}
+      <TeamCrest team={team} size={compact ? 22 : 26} />
+      {compact
+        ? <span className="flex-1 min-w-0" title={text}><FitText text={text} max={12} min={9} lines={2} className={team ? 'font-semibold' : ''} style={{ color: won ? 'var(--mark)' : team ? 'var(--ink)' : 'var(--ink-muted)' }} /></span>
+        : <span className={cn('flex-1 min-w-0 truncate', team ? 'font-logik-extended-bold uppercase text-[12px]' : 'text-[12px]')} title={text} style={{ color: won ? 'var(--mark)' : team ? 'var(--ink)' : 'var(--ink-muted)' }}>{text}</span>}
+      {score !== null && m.status !== 'bye' && <span className={cn('font-logik-extended-bold tabular-nums', compact ? 'text-[14px]' : 'text-[15px]')} style={{ color: won ? 'var(--mark)' : 'var(--ink-muted)' }}>{score}</span>}
     </span>
   );
 }
 
-function BracketCard({ m, hover, onHover }: { m: SeasonMatch; hover: string | null; onHover: (id: string | null) => void }) {
+function BracketCard({ m, hover, onHover, compact }: { m: SeasonMatch; hover: string | null; onHover: (id: string | null) => void; compact?: boolean }) {
   const season = useSeason();
   const w = m.at === null ? null : words(m.at, season.zone);
   const live = m.status === 'live';
   return (
     <PlaceLink to={m.place} onMouseLeave={() => onHover(null)} className="block w-full h-full rounded-lg overflow-hidden transition-colors hover:bg-[var(--wash)] focus-visible:ring-2 ring-[var(--accent)] outline-none"
       style={{ border: `1px solid ${live ? 'var(--live)' : 'var(--line)'}`, background: 'color-mix(in srgb, var(--ink) 4%, transparent)' }}>
-      <span className="flex items-center gap-1.5 h-[20px] px-2 text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
+      <span className={cn('flex items-center gap-1.5 tabular-nums', compact ? 'h-[16px] px-1.5 text-[10.5px]' : 'h-[20px] px-2 text-[11px]')} style={{ color: 'var(--ink-muted)' }}>
         {live && <LiveDot className="w-1.5 h-1.5" />}<span>{m.code}</span>
-        <span className="ml-auto">{live ? t('common.live') : w ? `${w.dateShort}, ${w.time}` : ''}</span>
+        <span className="ml-auto truncate">{live ? t('common.live') : w ? (compact ? w.dateShort : `${w.dateShort}, ${w.time}`) : ''}</span>
       </span>
-      <CardSide m={m} side="a" hover={hover} onHover={onHover} />
+      <CardSide m={m} side="a" hover={hover} onHover={onHover} compact={compact} />
       <span className="block h-px" style={{ background: 'var(--line)' }} />
-      <CardSide m={m} side="b" hover={hover} onHover={onHover} />
+      <CardSide m={m} side="b" hover={hover} onHover={onHover} compact={compact} />
     </PlaceLink>
   );
 }
@@ -83,38 +83,63 @@ function layoutOf(matches: SeasonMatch[]) {
   };
 }
 
+/** The smallest card that stays readable, and when a card has room for the whole date and the logos' font. */
+const NARROWEST = 124;
+const RICH = 200;
+
+/**
+ * The mirrored tree, drawn to its pane: the live layout gives each match its column and its row,
+ * and the cards take the width the pane has (narrower ones in a compact form) and spread over its
+ * height, so the tree is readable from about 1000 px and fills a tall pane.
+ */
 function Canvas({ matches, box }: { matches: SeasonMatch[]; box: { w: number; h: number } }) {
   const season = useSeason();
   const [hover, setHover] = useState<string | null>(null);
   const byId = useMemo(() => new Map(matches.map((m) => [m.id, m])), [matches]);
   const layout = useMemo(() => layoutOf(matches), [matches]);
-  const width = Math.min(1.6, Math.max(SMALLEST, (box.w - 12) / layout.totalWidth));
-  const stretch = Math.min(2.4, Math.max(1, (box.h / width - HEAD - 8) / layout.totalHeight));
-  const height = (layout.totalHeight - CARD_HEIGHT) * stretch + CARD_HEIGHT + HEAD;
-  const scale = Math.max(SMALLEST, Math.min(width, Math.max(box.h - 8, 0) / height || width));
+  const step = CARD_WIDTH + 26;
+  const rowUnit = CARD_HEIGHT + 10;
+  const cols = Math.round((layout.totalWidth - CARD_WIDTH) / step) + 1;
+  const leaves = Math.max(1, Math.round((layout.totalHeight - CARD_HEIGHT) / rowUnit) + 1);
+  const gap = Math.round(Math.max(14, Math.min(30, box.w * 0.012)));
+  const cw = Math.max(NARROWEST, Math.min(300, Math.floor((box.w - 8 - (cols - 1) * gap) / cols)));
+  const compact = cw < RICH;
+  const ch = compact ? 86 : 98;
+  const head = 26;
+  const rowH = Math.max(ch + 8, Math.min(ch * 2.4, (box.h - head - 12) / leaves));
+  const width = cols * cw + (cols - 1) * gap;
+  const height = head + (leaves - 1) * rowH + ch;
+  const at = (x: number, y: number) => ({ left: Math.round(x / step) * (cw + gap), top: head + (y / rowUnit) * rowH });
+  const placed = layout.positions.map((p) => ({ id: p.match.id, ...at(p.x, p.y) }));
+  const where = new Map(placed.map((p) => [p.id, p]));
   return (
     <div className="h-full overflow-auto nav-scroll">
-      <div className="mx-auto relative" style={{ width: layout.totalWidth * scale, height: height * scale, marginTop: Math.max(0, (box.h - height * scale) / 2.6) }}>
-        <div className="absolute left-0 top-0 origin-top-left" style={{ width: layout.totalWidth, height, transform: `scale(${scale})` }}>
-          <svg className="absolute left-0 pointer-events-none" style={{ top: HEAD }} width={layout.totalWidth} height={height - HEAD} aria-hidden>
-            {layout.connectors.map((c, i) => {
-              const mid = (c.fromX + c.toX) / 2;
-              // Connectors meet the cards' middles, which do not stretch with the rows.
-              const y = (v: number) => (v - CARD_HEIGHT / 2) * stretch + CARD_HEIGHT / 2;
-              return <path key={i} d={`M ${c.fromX} ${y(c.fromY)} C ${mid} ${y(c.fromY)}, ${mid} ${y(c.toY)}, ${c.toX} ${y(c.toY)}`} fill="none" stroke="var(--line-strong)" strokeWidth={1.5} />;
-            })}
-          </svg>
-          {layout.columns.map((col, i) => {
-            const first = layout.positions.find((p) => p.x === col.x);
-            const m = first && byId.get(first.match.id);
-            return <div key={i} className="absolute top-0 text-[12px] text-center font-semibold" style={{ left: col.x, width: CARD_WIDTH, color: col.kind === 'final' ? 'var(--ink-heading)' : 'var(--ink-muted)' }}>{m ? roundName(m, season) : ''}</div>;
+      <div className="relative mx-auto" style={{ width, height, marginTop: Math.max(0, (box.h - height) / 2) }}>
+        <svg className="absolute inset-0 pointer-events-none" width={width} height={height} aria-hidden>
+          {placed.map((p) => {
+            const m = byId.get(p.id);
+            const to = m?.nextWinner ? where.get(m.nextWinner.matchId) : undefined;
+            if (!m || !to || m.status === 'bye') return null;
+            const right = to.left > p.left;
+            const x1 = right ? p.left + cw : p.left;
+            const x2 = right ? to.left : to.left + cw;
+            const y1 = p.top + ch / 2;
+            const y2 = to.top + ch / 2;
+            const mid = (x1 + x2) / 2;
+            return <path key={p.id} d={`M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`} fill="none" stroke="var(--line-strong)" strokeWidth={1.5} />;
           })}
-          {layout.positions.map((p) => {
-            const m = byId.get(p.match.id);
-            if (!m || m.status === 'bye') return null;
-            return <div key={m.id} className="absolute" style={{ left: p.x, top: p.y * stretch + HEAD, width: CARD_WIDTH, height: CARD_HEIGHT }}><BracketCard m={m} hover={hover} onHover={setHover} /></div>;
-          })}
-        </div>
+        </svg>
+        {layout.columns.map((col, i) => {
+          const first = layout.positions.find((p) => p.x === col.x);
+          const m = first && byId.get(first.match.id);
+          const left = Math.round(col.x / step) * (cw + gap);
+          return <div key={i} className="absolute top-0 truncate text-[12px] text-center font-semibold" style={{ left, width: cw, color: col.kind === 'final' ? 'var(--ink-heading)' : 'var(--ink-muted)' }}>{m ? roundName(m, season) : ''}</div>;
+        })}
+        {placed.map((p) => {
+          const m = byId.get(p.id);
+          if (!m || m.status === 'bye') return null;
+          return <div key={m.id} className="absolute" style={{ left: p.left, top: p.top, width: cw, height: ch }}><BracketCard m={m} hover={hover} onHover={setHover} compact={compact} /></div>;
+        })}
       </div>
     </div>
   );
@@ -143,10 +168,11 @@ function Rounds({ matches }: { matches: SeasonMatch[] }) {
 
 export function Bracket({ matches }: { matches: SeasonMatch[] }) {
   const [ref, box] = useBox<HTMLDivElement>();
-  const needs = useMemo(() => layoutOf(matches).totalWidth * SMALLEST, [matches]);
+  // The tree needs every column at its narrowest card; below that, one round at a time.
+  const needs = useMemo(() => { const cols = Math.round((layoutOf(matches).totalWidth - CARD_WIDTH) / (CARD_WIDTH + 26)) + 1; return cols * NARROWEST + (cols - 1) * 14 + 8; }, [matches]);
   return (
     <div ref={ref} className="h-full min-h-[320px]">
-      {box.w > 0 && (box.w < Math.min(needs, 1700) ? <div className="h-full overflow-y-auto nav-scroll px-1"><Rounds matches={matches} /></div> : <Canvas matches={matches} box={box} />)}
+      {box.w > 0 && (box.w < needs ? <div className="h-full overflow-y-auto nav-scroll px-1"><Rounds matches={matches} /></div> : <Canvas matches={matches} box={box} />)}
     </div>
   );
 }
