@@ -220,7 +220,7 @@ export function Wipe({ cue }: { cue: string }) {
     bars.current.forEach((el, i) => {
       if (!el) return;
       el.getAnimations().forEach((a) => a.cancel());
-      el.animate([{ transform: 'translateX(-130%) skewX(-14deg)' }, { transform: 'translateX(130vw) skewX(-14deg)' }], { duration: 380, delay: i * 40, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'backwards' });
+      el.animate([{ transform: 'translateX(-130%) skewX(-14deg)', opacity: 1 }, { transform: 'translateX(130vw) skewX(-14deg)', opacity: 1 }], { duration: 380, delay: i * 40, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'backwards' });
     });
   }, [cue, reduced]);
   return (

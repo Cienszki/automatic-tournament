@@ -12,7 +12,10 @@ import { useNav, useReducedMotion, useShortcuts } from '../../_shared/nav';
 import { pathOf, samePlace, type Place } from '../../_shared/places';
 import { PlayerAvatar, TeamCrest } from '../../_shared/pieces/basics';
 import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
-import { PlayerScreen, TeamScreen } from '../../_shared/screens/TeamScreens';
+import { PlayerScreen, TeamColumns } from '../../_shared/screens/TeamScreens';
+import { Pane } from '../../_shared/pieces/basics';
+import { TeamColor } from '../../_shared/pieces/team';
+import { matchContext } from '../../_shared/screens/MatchScreen';
 import { neighbours, titleOf } from '../../_shared/season/resolve';
 import { Bug, LowerThird, RunningOrder, Ticker, Wipe, type OrderHandle } from './chrome';
 import { cuts, itemIndex, useLine, useRunningOrder } from './order';
@@ -45,6 +48,20 @@ function useDirector(count: number, onStart: boolean) {
   return { index: Math.min(index, count - 1), playing: playing && onStart && visible && !reduced, setIndex, setPlaying, take, paused: !playing || reduced };
 }
 
+/** The lower third of a close-up: a team names itself; a player's names their team; a match its stage. */
+function deepThird(season: ReturnType<typeof useSeason>, place: Place, line: string | null): { name: string; line: string | null; to: Place | null; key: string; badge: React.ReactNode } {
+  if (place.kind === 'player') {
+    const team = season.team(place.team);
+    return { name: team?.name ?? titleOf(season, place), line: null, to: team?.place ?? null, key: pathOf(place), badge: team ? <TeamCrest team={team} size={34} /> : undefined };
+  }
+  if (place.kind === 'match') {
+    const m = season.match(place.id);
+    return { name: (m && matchContext(season, m)) || titleOf(season, place), line, to: null, key: pathOf(place), badge: undefined };
+  }
+  if (place.kind === 'team') return { name: titleOf(season, place), line, to: null, key: pathOf(place), badge: <CloseUpBadge place={place} /> };
+  return { name: titleOf(season, place), line, to: null, key: pathOf(place), badge: undefined };
+}
+
 function CloseUpBadge({ place }: { place: Place }) {
   const season = useSeason();
   if (place.kind === 'team') return <TeamCrest team={season.team(place.id)} size={34} />;
@@ -52,10 +69,25 @@ function CloseUpBadge({ place }: { place: Place }) {
   return null;
 }
 
+/** A team in close-up: its roster, matches and style under the team's own light; the lower third names it. */
+function TeamCloseUp({ id }: { id: string }) {
+  const season = useSeason();
+  const team = season.team(id);
+  if (!team) return <PlaceScreen place={{ kind: 'team', id }} />;
+  return (
+    <Pane className="flex flex-col">
+      <TeamColor team={team} className="relative flex-1 min-h-0">
+        <span className="tm-team-glow absolute inset-0 pointer-events-none" aria-hidden />
+        <div className="relative h-full overflow-y-auto overflow-x-hidden nav-scroll pt-[var(--tm-top)]" style={{ color: 'var(--ink)' }}><TeamColumns team={team} /></div>
+      </TeamColor>
+    </Pane>
+  );
+}
+
 /** A place as a scene: its screen in the frame, under the bug and above the lower third. */
 function SceneScreen({ place }: { place: Place }) {
   switch (place.kind) {
-    case 'team': return <TeamScreen key={place.id} id={place.id} />;
+    case 'team': return <TeamCloseUp key={place.id} id={place.id} />;
     case 'player': return <PlayerScreen key={place.id} team={place.team} id={place.id} roster={false} />;
     case 'match': case 'account': return <PlaceScreen place={place} />;
     default: return <PlaceScreen place={place} title={false} />;
@@ -158,9 +190,10 @@ export function Frame() {
   }, [place, season, t, reduced]);
 
   const deep = place.kind === 'team' || place.kind === 'player' || place.kind === 'match';
+  const third = deep ? deepThird(season, place, line) : null;
   const lt = onStart && scene
     ? { name: scene.name, line: scene.line, to: scene.to, key: `s:${scene.id}`, badge: undefined }
-    : { name: titleOf(season, place), line: deep && place.kind !== 'match' ? null : line, to: null, key: pathOf(place), badge: deep ? <CloseUpBadge place={place} /> : undefined };
+    : third ?? { name: titleOf(season, place), line, to: null, key: pathOf(place), badge: undefined };
   const cue = onStart ? `s:${scene?.id}:${director.index}` : pathOf(place);
 
   return (

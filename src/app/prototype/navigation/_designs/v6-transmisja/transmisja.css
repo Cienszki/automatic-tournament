@@ -1,14 +1,16 @@
 /* Transmisja: a broadcast package made from the tournament's theme. Straps are dark (#0b0b10) with
    white type on every theme, as on air; the scene behind them speaks the theme's own colours. */
 
-.tm { --tm-top: 74px; --tm-bottom: 148px; --tm-side: clamp(20px, 4vw, 72px); --tm-ink: #fff; --tm-dark: #0b0b10; color: var(--ink); overflow: hidden; }
-.tm.tm-phone { --tm-top: 60px; --tm-bottom: 124px; --tm-side: 16px; }
+.tm { --tm-top: 74px; --tm-bottom: 164px; --tm-side: clamp(20px, 4vw, 72px); --tm-ink: #fff; --tm-dark: #0b0b10; color: var(--ink); overflow: hidden; }
+.tm.tm-phone { --tm-top: 60px; --tm-bottom: 128px; --tm-side: 16px; }
 .tm a:focus-visible, .tm button:focus-visible, .tm input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tm [data-screen-title]:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 6px; }
 
 .tm-stage, .tm-stage-pad { padding: var(--tm-top) var(--tm-side) var(--tm-bottom); }
 .tm-stage.\!p-0 { padding: 0; }
-.tm-screen { top: var(--tm-top); bottom: calc(var(--tm-bottom) - 12px); left: 0; right: 0; }
+.tm-screen { top: var(--tm-top); bottom: var(--tm-bottom); left: 0; right: 0; }
+.tm-deep .tm-screen { top: 0; }
+.tm-team-glow { background: radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--team) 32%, transparent), transparent 70%); }
 
 /* Cuts and close-ups. */
 @keyframes tm-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -83,7 +85,7 @@ a.tm-lt-main:hover { background: color-mix(in srgb, var(--accent) 28%, var(--tm-
 .tm-order-back { background: rgba(0,0,0,.35); animation: tm-fade .2s both; }
 
 /* The wipe. */
-.tm-wipe-bar { position: absolute; top: -10%; height: 120%; width: 46vw; left: 0; transform: translateX(-140%) skewX(-14deg); }
+.tm-wipe-bar { position: absolute; top: -10%; height: 120%; width: 46vw; left: 0; transform: translateX(-200%) skewX(-14deg); opacity: 0; }
 .tm-wipe-0 { background: var(--accent); }
 .tm-wipe-1 { background: var(--tm-dark); width: 30vw; }
 .tm-wipe-2 { background: var(--tournament-secondary, var(--mark)); width: 14vw; }
