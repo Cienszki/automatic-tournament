@@ -90,7 +90,7 @@ export function buildMap(season: Season, persona: Persona, unread: number, tx: M
   // Top: the tables, a station for each group (or Swiss and its table).
   const stations: { place: Place; label: string; team?: Team | null; line?: string; major: boolean }[] = season.has.lan
     ? [{ place: { kind: 'tables' }, label: t('places.table'), team: season.leader?.team, line: season.leader?.team.name, major: true }]
-    : season.tables.length > 1 ? season.tables.map((x) => ({ place: x.group.place, label: x.group.name, team: x.rows[0]?.played ? x.rows[0].team : null, line: x.rows[0]?.played ? x.rows[0].team.name : undefined, major: true }))
+    : season.tables.length > 1 ? season.tables.map((x) => ({ place: x.group.place, label: x.group.name, team: x.rows[0]?.played ? x.rows[0].team : null, line: x.rows[0]?.played ? x.rows[0].team.name : undefined, major: season.tables.length <= 3 }))
       : [{ place: { kind: 'tables' }, label: tablesName(season), team: season.leader?.team, line: season.leader ? `${season.leader.team.name}, ${season.leader.points} pkt` : undefined, major: false }];
   stations.forEach((s, i) => add({ id: `g:${pathOf(s.place)}`, kind: 'station', place: s.place, at: along(TOP, stations.length === 1 ? (season.has.lan ? 0.62 : 0.5) : 0.22 + (0.56 * i) / (stations.length - 1)).p, label: s.label, line: s.line, team: s.team, major: s.major, phone: true }));
 
@@ -105,7 +105,7 @@ export function buildMap(season: Season, persona: Persona, unread: number, tx: M
   r.forEach((m, i) => {
     const k = r.length === 1 ? 0.3 : i < Math.ceil(r.length / 2) ? 0.12 + (0.24 * i) / Math.max(1, Math.ceil(r.length / 2) - 1) : 0.64 + (0.26 * (i - Math.ceil(r.length / 2))) / Math.max(1, r.length - Math.ceil(r.length / 2) - 1);
     const at = m.at ? words(m.at, season.zone).time : '';
-    add({ id: `m:${m.id}`, kind: 'rune', place: m.place, at: along(RIVER, k).p, label: pairOf(season, m), line: m.scoreA !== null ? `${m.scoreA}:${m.scoreB}` : at, live: m.status === 'live', phone: true, major: true });
+    add({ id: `m:${m.id}`, kind: 'rune', place: m.place, at: along(RIVER, k).p, label: pairOf(season, m), line: m.scoreA !== null ? `${m.scoreA}:${m.scoreB}` : at, live: m.status === 'live', phone: true, major: r.length <= 3 || m.status === 'live' && season.live.length <= 2 });
   });
 
   // Roshan's pit: the records.

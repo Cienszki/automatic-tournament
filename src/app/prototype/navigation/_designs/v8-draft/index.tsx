@@ -29,12 +29,18 @@ import './draft.css';
 function cellSize(win: { w: number; h: number }, groups: GroupOf[], n: number): number {
   const side = Math.min(320, Math.max(200, win.w * 0.16));
   const width = win.w - 2 * side - 64;
-  const perRow = groups.length > 1 ? Math.min(4, Math.ceil(Math.sqrt(n / groups.length))) * Math.min(groups.length, groups.length > 3 ? 2 : groups.length) : Math.max(4, Math.min(8, Math.ceil(n / 2)));
-  const rows = Math.ceil(n / perRow) + (groups.length > 1 ? 1 : 0);
-  const byWidth = width / perRow - 10;
-  const byHeight = (win.h * 0.5) / rows / 1.05;
-  return Math.round(Math.max(76, Math.min(200, byWidth, byHeight)));
+  const many = groups.length > 1;
+  const gcols = groupCols(win.w, groups.length);
+  const most = Math.max(...groups.map((g) => g.teams.length));
+  const inGroup = many ? Math.min(4, Math.ceil(Math.sqrt(most))) : Math.max(4, Math.min(8, Math.ceil(n / 2)));
+  const perRow = inGroup * gcols;
+  const rows = many ? Math.ceil(groups.length / gcols) * (Math.ceil(most / inGroup) + 0.4) : Math.ceil(n / perRow);
+  const byWidth = (width - (gcols - 1) * 24) / perRow - 8;
+  const byHeight = (win.h * 0.56) / rows / 1.05;
+  return Math.round(Math.max(72, Math.min(200, byWidth, byHeight)));
 }
+
+const groupCols = (w: number, n: number): number => (n > 3 ? (w > 1800 ? 3 : 2) : n);
 
 export default function Draft() {
   return <DesignMessages ns="v8" messages={pl}><Page /></DesignMessages>;
@@ -159,7 +165,7 @@ function Page() {
         <TournamentLogo kind="main" className="max-h-[110px] max-w-[min(420px,70%)] object-contain" />
         {suggested && suggested.a && suggested.b && <Suggested m={suggested} />}
         <RegisterCall />
-        <Grid groups={groups} taken={[a?.id, b?.id].filter((x): x is string => !!x)} rival={rival} target={target} size={phone ? 80 : cellSize(win, groups, season.teams.length)} cols={phone ? 1 : groups.length > 3 ? 2 : groups.length} perRow={phone ? 4 : undefined} />
+        <Grid groups={groups} taken={[a?.id, b?.id].filter((x): x is string => !!x)} rival={rival} target={target} size={phone ? 80 : cellSize(win, groups, season.teams.length)} cols={phone ? 1 : groupCols(win.w, groups.length)} perRow={phone ? 4 : undefined} />
         {lensBar(lenses, 'mt-2 justify-center max-w-full')}
         {tournament?.description && <p className="max-w-[64ch] text-center text-[14px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>{tournament.description.replace(/\s*Zapisy do [\d.]+\s*$/i, '')}</p>}
       </div>
