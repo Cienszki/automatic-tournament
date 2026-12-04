@@ -59,4 +59,4 @@
 }
 
 /* The phone's HUD stands on a quarter disc in the thumb's corner. */
-.hud-plate { width: 212px; height: 212px; border-top-left-radius: 100%; background: radial-gradient(circle at 100% 100%, #0c0c11 0%, color-mix(in srgb, var(--accent) 12%, #17171d) 70%, #1d1d25 100%); box-shadow: -1px -1px 0 #8a6a12, 0 0 40px rgba(0,0,0,.6); pointer-events: none; }
+.hud-plate { width: 262px; height: 262px; border-top-left-radius: 100%; background: radial-gradient(circle at 100% 100%, #0c0c11 0%, color-mix(in srgb, var(--accent) 12%, #17171d) 70%, #1d1d25 100%); box-shadow: -1px -1px 0 #8a6a12, 0 0 40px rgba(0,0,0,.6); pointer-events: none; }

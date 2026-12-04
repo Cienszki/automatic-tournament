@@ -11,7 +11,7 @@ import { Talents } from './Talents';
 import type { Unit } from './units';
 
 /** Q above the portrait, then round to the left; the ultimate in the middle of the thumb's sweep. */
-const ARC = [96, 122, 178, 150];
+const ARC = [98, 128, 190, 159];
 
 export function PhoneHud({ unit, onShop, shopOpen }: { unit: Unit; onShop: () => void; shopOpen: boolean }) {
   const t = useTranslations('v4');
@@ -20,18 +20,26 @@ export function PhoneHud({ unit, onShop, shopOpen }: { unit: Unit; onShop: () =>
   const start = useRef<number | null>(null);
   useEffect(() => { setOpen(false); }, [moves]);
   const four = unit.abilities.slice(0, 4);
-  const R = 104;
+  const R = 118;
   return (
     <>
       <span aria-hidden className="hud-plate fixed right-0 bottom-0 z-[21]" />
       <div className="fixed right-3 bottom-5 z-[22]" style={{ ...DARK, width: 84, height: 84 }}>
         {four.map((a, i) => {
           const rad = (ARC[i] * Math.PI) / 180;
-          const size = a.ultimate ? 58 : 52;
+          const size = a.ultimate ? 56 : 50;
+          const x = 42 + R * Math.cos(rad);
+          const y = 42 - R * Math.sin(rad);
           return (
-            <div key={`${unit.id}:${a.id}`} className="hud-deal absolute" style={{ left: 42 + R * Math.cos(rad) - size / 2, top: 42 - R * Math.sin(rad) - size / 2, animationDelay: `${i * 35}ms` }}>
-              <AbilityButton a={a} size={size} tipSide="left" />
-            </div>
+            <React.Fragment key={`${unit.id}:${a.id}`}>
+              <div className="hud-deal absolute" style={{ left: x - size / 2, top: y - size / 2, animationDelay: `${i * 35}ms` }}>
+                <AbilityButton a={a} size={size} tipSide="left" label={false} />
+              </div>
+              <span aria-hidden className="hud-deal absolute w-[84px] text-[10.5px] font-semibold leading-tight pointer-events-none [text-shadow:0_1px_2px_#000]"
+                style={ARC[i] < 115
+                  ? { left: x - 42, top: y - size / 2 - 18, textAlign: 'center', color: 'rgba(241,238,232,.9)', animationDelay: `${i * 35}ms` }
+                  : { left: x - size / 2 - 90, top: y - 7, textAlign: 'right', color: 'rgba(241,238,232,.9)', animationDelay: `${i * 35}ms` }}>{a.label}</span>
+            </React.Fragment>
           );
         })}
         <button type="button" aria-expanded={open} aria-label={t('more')} onClick={() => setOpen((o) => !o)}
