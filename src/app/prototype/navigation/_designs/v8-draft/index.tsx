@@ -120,7 +120,7 @@ function Page() {
   const suggested = live ?? (persona.team ? season.nextOf(persona.team.id) : null) ?? season.nextMatch;
 
   const lensBar = (l: Lens[], className?: string) => (
-    <nav aria-label={tt('lenses')} className={cn('dr-lenses flex items-center gap-x-1 overflow-x-auto nav-noscroll', className)}>
+    <nav aria-label={tt('lenses')} className={cn('dr-lenses flex items-center gap-x-1 overflow-x-auto nav-noscroll', className)} style={{ justifyContent: 'safe center' }}>
       {l.map((x) => (
         <PlaceLink key={x.key} to={x.to} query={x.query} aria-current={x.key === picks.lens ? 'page' : undefined} data-on={x.key === picks.lens || undefined}
           className="dr-lens shrink-0 px-3 py-2.5 font-logik-extended-bold uppercase text-[13px] tracking-[0.08em] whitespace-nowrap outline-none">{x.label}</PlaceLink>
@@ -131,7 +131,7 @@ function Page() {
   const pickScreen = (
     <div className="relative h-full min-h-0 overflow-y-auto nav-scroll">
       <div aria-hidden className="dr-hero absolute inset-x-0 top-0 h-[min(60vh,560px)] pointer-events-none"><Pane className="h-full"><HeroMedia mediaOnly className="h-full" /></Pane></div>
-      <div className="relative min-h-full flex flex-col items-center gap-5 px-4 pt-6 pb-24">
+      <div className="relative min-h-full flex flex-col items-center gap-5 px-4 pt-6 pb-8">
         <TournamentLogo kind="main" className="max-h-[110px] max-w-[min(420px,70%)] object-contain" />
         {suggested && suggested.a && suggested.b && <Suggested m={suggested} />}
         <RegisterCall />
@@ -151,7 +151,7 @@ function Page() {
     </div>
   );
   const markButton = (
-    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20">
+    <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 z-20">
       <MarkSheet open={mark} close={() => setMark(false)} />
       <button type="button" onClick={() => setMark((o) => !o)} aria-expanded={mark} aria-label={tt('more')} className="dr-mark w-14 h-14 rounded-full grid place-items-center outline-none">
         <TournamentLogo kind="organizer" height={44} className="rounded-full" />
@@ -191,7 +191,7 @@ function Page() {
             </header>
           )}
           <div className="relative flex-1 min-h-0">{body}{gridOverlay}</div>
-          {markButton}
+          <footer className="relative shrink-0 h-[68px]" style={{ borderTop: '1px solid var(--line)' }}>{markButton}</footer>
         </main>
         <aside className="dr-side min-h-0" data-side="b" aria-label={b?.name ?? tt('pickB')}>{sideB}</aside>
       </Flight>

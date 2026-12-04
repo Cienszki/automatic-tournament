@@ -35,7 +35,7 @@ export interface MapNode {
 
 export interface Lane { id: 'top' | 'mid' | 'bot'; label: string; line?: string; place: Place; at: Pt; angle: number }
 
-const tag = (season: Season, id: string | null) => { const x = season.team(id); return x?.tag || x?.name || t('common.tbd'); };
+const tag = (season: Season, id: string | null) => season.team(id)?.name ?? t('common.tbd');
 export const pairOf = (season: Season, m: SeasonMatch) => `${tag(season, m.a)} – ${tag(season, m.b)}`;
 
 /** Up to `n` of a list, always keeping the first, the last and the one at `keep`. */
