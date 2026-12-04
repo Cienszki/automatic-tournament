@@ -103,7 +103,7 @@ export function GroupScreen({ id, ...props }: ScreenProps & { id: string }) {
           {table.group.medalUrl && <img src={table.group.medalUrl} alt="" className="w-11 h-11 sm:w-14 sm:h-14 object-contain" />}
           <h1 data-screen-title tabIndex={-1} className="text-2xl sm:text-4xl font-logik-extended-bold uppercase" style={{ color }}>{table.group.name}</h1>
           <nav className="ml-auto flex flex-wrap justify-end gap-x-4">
-            {season.tables.filter((x) => x !== table).map((x) => <PlaceLink key={x.group.id} to={x.group.place} className="py-1 text-sm uppercase hover:underline underline-offset-4" style={{ color: 'var(--ink-muted)' }}>{x.group.name}</PlaceLink>)}
+            {season.tables.filter((x) => x !== table).map((x) => <PlaceLink key={x.group.id} to={x.group.place} className="inline-flex items-center min-h-[44px] px-1 text-sm uppercase hover:underline underline-offset-4" style={{ color: 'var(--ink-muted)' }}>{x.group.name}</PlaceLink>)}
           </nav>
         </div>
       )}>

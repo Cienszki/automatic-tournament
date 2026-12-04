@@ -49,5 +49,5 @@ export function Views<T extends string>({ views, current, render, className }: {
   if (views.length < 2) return null;
   return <nav className={cn('flex flex-wrap justify-center gap-x-6 gap-y-1 mt-2', className)}>{views.map((v) => <React.Fragment key={v.id}>{render(v.id, v.label, v.id === current)}</React.Fragment>)}</nav>;
 }
-export const viewClass = (on: boolean): string => cn('py-1 text-sm uppercase tracking-wider border-b-2 transition-colors', on ? 'font-bold' : 'border-transparent opacity-70 hover:opacity-100');
+export const viewClass = (on: boolean): string => cn('inline-flex items-center min-h-[44px] py-1 text-sm uppercase tracking-wider border-b-2 transition-colors', on ? 'font-bold' : 'border-transparent opacity-70 hover:opacity-100');
 export const viewStyle = (on: boolean): React.CSSProperties => (on ? { borderColor: 'var(--accent)', color: 'var(--ink-heading)' } : { color: 'var(--ink)' });

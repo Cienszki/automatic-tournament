@@ -298,7 +298,7 @@ export function PlayerPanel({ player, heading = true }: { player: Player; headin
           <div className="min-w-0 flex-1">
             {heading ? <h1 data-screen-title tabIndex={-1}><FitText text={player.name} max={30} min={15} lines={2} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} /></h1> : <FitText text={player.name} max={26} min={14} lines={2} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} />}
             <p className="flex flex-wrap items-center gap-x-2 text-[14px] mt-0.5" style={{ color: 'var(--ink-muted)' }}><RoleIcon role={player.role} />{[player.role, player.mmr ? t('common.mmr', { n: player.mmr }) : null].filter(Boolean).join(' · ')}</p>
-            <p className="flex flex-wrap gap-x-4 mt-1">{links.map(([name, href]) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 py-1 text-[13px] hover:underline underline-offset-4">{name}<ExternalLink className="w-3 h-3 opacity-60" aria-hidden /></a>)}</p>
+            <p className="flex flex-wrap gap-x-4 mt-1">{links.map(([name, href]) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 py-2.5 text-[13px] hover:underline underline-offset-4">{name}<ExternalLink className="w-3 h-3 opacity-60" aria-hidden /></a>)}</p>
           </div>
         </div>
         {x && n > 0 && <Numbers items={[
