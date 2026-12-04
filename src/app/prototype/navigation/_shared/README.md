@@ -9,7 +9,7 @@ set NEXT_PUBLIC_UPLOAD_BUCKETS=tournament-tracker-f35tb.firebasestorage.app
 npm run dev:local -- --port 3110
 ```
 
-Start it from a path with an upper-case `C:\`. Never run a plain `next dev` or `next build`: `.env.local` holds production secrets. In PowerShell, run it through `cmd /c "..."`, because PowerShell 5.1 swallows the `--`. Only one server at a time can hold `.local/pglite`.
+When a shared server already runs on 3110 (several designs built at once), use it and start none. Start it from a path with an upper-case `C:\`. Never run a plain `next dev` or `next build`: `.env.local` holds production secrets. In PowerShell, run it through `cmd /c "..."`, because PowerShell 5.1 swallows the `--`. Only one server at a time can hold `.local/pglite`.
 
 Open `http://localhost:3110/prototype/navigation` for the index, or a design: `/prototype/navigation/teams?v=3&t=wiosenna&s=matchday&u=captain`. `?v=0` is the bare design: every place as a link, and a pane of any width (`&w=360`; `&only=1` hides its bar; `&at=40` is the season at 40% of its length).
 
