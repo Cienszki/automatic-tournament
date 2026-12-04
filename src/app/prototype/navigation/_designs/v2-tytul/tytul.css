@@ -2,7 +2,7 @@
    another is exactly the other (flip.tsx). Only transform and opacity move. */
 
 .tt [data-w] { display: inline-block; transform-origin: 0 0; line-height: 1; white-space: nowrap; }
-.tt-word { font-size: var(--ws, 48px); letter-spacing: -0.01em; }
+.tt-word { font-size: var(--ws, 48px); letter-spacing: -0.01em; line-height: 1; }
 
 /* The list: open, or folded into the title. The word that is the title hides at once (the title is it). */
 .tt-menu .tt-row { transition: opacity .26s ease, transform .34s cubic-bezier(.22,.9,.24,1); transition-delay: calc(var(--i) * 18ms); }
@@ -36,14 +36,14 @@
 
 /* The stage: the screen under the title, and the faint preview behind the list. */
 .tt-layer { transition: opacity .3s ease; }
-.tt-layer[data-role="preview"] { opacity: var(--preview, .3); pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 22%, #000 70%); mask-image: linear-gradient(90deg, transparent 22%, #000 70%); }
+.tt-layer[data-role="preview"] { opacity: var(--preview, .3); pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 48%, #000 78%); mask-image: linear-gradient(90deg, transparent 48%, #000 78%); }
 .tt-layer[data-dim="true"] { opacity: .07; pointer-events: none; }
 .tt-layer .nav-in { animation: none; }
-.tt-in-deeper { animation: tt-in-r .34s cubic-bezier(.22,.9,.24,1) both; }
-.tt-in-up { animation: tt-in-l .34s cubic-bezier(.22,.9,.24,1) both; }
-.tt-in-next { animation: tt-in-r .3s cubic-bezier(.22,.9,.24,1) both; }
-.tt-in-prev { animation: tt-in-l .3s cubic-bezier(.22,.9,.24,1) both; }
-.tt-in-across { animation: tt-in-rise .34s cubic-bezier(.22,.9,.24,1) both; }
+.tt-in-deeper { animation: tt-in-r .34s cubic-bezier(.22,.9,.24,1) backwards; }
+.tt-in-up { animation: tt-in-l .34s cubic-bezier(.22,.9,.24,1) backwards; }
+.tt-in-next { animation: tt-in-r .3s cubic-bezier(.22,.9,.24,1) backwards; }
+.tt-in-prev { animation: tt-in-l .3s cubic-bezier(.22,.9,.24,1) backwards; }
+.tt-in-across { animation: tt-in-rise .36s cubic-bezier(.22,.9,.24,1) .08s backwards; }
 @keyframes tt-in-r { from { opacity: 0; transform: translateX(56px); } to { opacity: 1; transform: none; } }
 @keyframes tt-in-l { from { opacity: 0; transform: translateX(-56px); } to { opacity: 1; transform: none; } }
 @keyframes tt-in-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }

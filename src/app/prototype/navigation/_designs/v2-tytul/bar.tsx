@@ -96,7 +96,7 @@ export function Bar(p: Props) {
   );
 
   const title = (
-    <div ref={holder} className="min-w-0 flex-1 flex justify-center overflow-hidden">
+    <div ref={holder} className="min-w-0 flex-1 flex justify-center">
       <h1 ref={h1} data-screen-title tabIndex={-1} className="tt-title flex items-baseline gap-[0.22em] whitespace-nowrap" data-hidden={p.hidden} style={{ fontSize: big, lineHeight: 1 }}>
         {!phone && (
           <PlaceLink to={{ kind: 'start' }} onClick={p.choose} className={cn('tt-k self-center mr-[0.12em] opacity-80 hover:opacity-100 transition-opacity', p.hidden && 'opacity-0 pointer-events-none')} aria-label={tt('home')} title={tt('home')}>
@@ -130,7 +130,7 @@ export function Bar(p: Props) {
     );
   }
   return (
-    <header className="fixed inset-x-0 top-0 z-[7] grid grid-cols-[minmax(150px,1fr)_minmax(0,5fr)_minmax(150px,1fr)] items-center px-[clamp(12px,2vw,40px)]" style={{ height }}>
+    <header className="fixed inset-x-0 top-0 z-[7] grid grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)_minmax(0,1fr)] gap-4 items-center px-[clamp(12px,2vw,40px)]" style={{ height }}>
       <div />
       <div className="min-w-0 flex items-center gap-2">
         {arrowLink(p.prev, 'prev')}

@@ -35,7 +35,7 @@ export function Stage({ place, preview, dim, arrow, previewStrength, compact }: 
       {layers.map(({ place: p, role }) => {
         const key = pathOf(p);
         return (
-          <div key={key} data-role={role} data-dim={role === 'page' && dim} aria-hidden={role === 'preview' || dim || undefined} {...((role === 'preview' || dim ? { inert: '' } : {}) as React.HTMLAttributes<HTMLDivElement>)}
+          <div key={key} data-role={role} data-dim={role === 'page' && dim} aria-hidden={role === 'preview' || dim || undefined} {...((role === 'preview' || dim ? { inert: true } : {}) as React.HTMLAttributes<HTMLDivElement>)}
             className={`tt-layer absolute inset-0 ${classOf(key, role)}`} style={{ ['--preview' as string]: previewStrength }}>
             <PlaceScreen place={p} title={false} density={compact ? 'compact' : 'normal'} />
           </div>

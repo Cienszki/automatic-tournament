@@ -13,7 +13,8 @@ import { useSeason } from '../../_shared/context';
 import { PlaceLink } from '../../_shared/nav';
 import { Pane, TeamCrest } from '../../_shared/pieces/basics';
 import { HeroMedia } from '../../_shared/pieces/HeroMedia';
-import { DiscordIcon, SocialLinks, Sponsors } from '../../_shared/pieces/links';
+import { DiscordIcon, SocialLinks, Sponsors, TournamentLogo } from '../../_shared/pieces/links';
+import { words as dateWords } from '../../_shared/season/time';
 import { Youtube } from 'lucide-react';
 import { useWordSize } from './parts';
 import type { Kid, Word } from './words';
@@ -29,6 +30,7 @@ export interface MenuProps {
   lit: string | null;
   light: (key: string | null) => void;
   kids: Kid[] | null;
+  previewing: boolean;
   kidsCrests: boolean;
   /** Children are open on the phone (they take the room above the list). */
   phoneKids: string | null;
@@ -42,13 +44,14 @@ function Row({ w, i, n, here, lit, open, phone, light, choose, onKids }: { w: Wo
   return (
     <li className="contents">
       <PlaceLink to={w.place} onClick={choose} onMouseEnter={() => light(w.key)} onFocus={() => light(w.key)}
-        className={cn('tt-row col-span-2 grid grid-cols-subgrid items-baseline outline-none', phone ? 'py-[calc(var(--ws)*0.2)]' : 'py-[calc(var(--ws)*0.11)]')}
+        className={cn('tt-row outline-none', phone ? 'flex flex-col justify-center min-h-[48px] py-[calc(var(--ws)*0.16)]' : 'col-span-2 grid grid-cols-subgrid items-baseline py-[calc(var(--ws)*0.11)]')}
         style={{ ['--i' as string]: phone ? n - i : i, ['--fold' as string]: phone ? (n - i) * 14 : -(i + 1) * 14 }} data-here={here || undefined} data-lit={lit || undefined}>
         <span className="relative pr-[0.5em] font-logik-extended-bold uppercase tt-word" style={{ color: w.lead ? 'var(--mark)' : 'var(--ink-title)' }}>
           <span data-w={w.key} data-on={open ? '' : undefined} style={w.key === 'account' ? { fontSize: 'calc(var(--ws) * var(--ws-own, 1))' } : undefined}>{w.label}</span>
           <span aria-hidden className="tt-rule absolute left-0 right-[0.5em] -bottom-[0.14em] h-[2px]" style={{ background: w.live ? 'var(--live)' : 'var(--accent)' }} />
         </span>
-        <span className={cn('min-w-0 truncate tabular-nums', phone ? 'text-[13px] text-right' : 'text-[clamp(14px,1.2vw,22px)]')} style={{ color: 'var(--ink-muted)' }}>{w.fact}</span>
+        {w.fact && <span className={cn('min-w-0 truncate tabular-nums', phone ? 'text-[13px] mt-1 leading-tight' : 'text-[clamp(14px,1.15vw,30px)]')} style={{ color: 'var(--ink-muted)' }}>{w.fact}</span>}
+        {!phone && !w.fact && <span />}
       </PlaceLink>
       {phone && (onKids ? (
         <button type="button" onClick={onKids} aria-label={`${tt('more')}: ${w.label}`} className="tt-row self-center w-11 h-11 grid place-items-center" style={{ color: 'var(--ink-muted)', ['--i' as string]: n - i, ['--fold' as string]: (n - i) * 14 }}>
@@ -97,7 +100,7 @@ function Quiet({ small, home, choose, phone, open }: { small: Word[]; home: bool
   return (
     <div className={cn('tt-fade flex flex-wrap items-end gap-x-10 gap-y-4', phone ? 'flex-col items-start' : '')}>
       {home && (
-        <div className="min-w-0 max-w-[60ch] basis-[34rem] grow-[2]">
+        <div className={cn("min-w-0 max-w-[60ch]", !phone && "basis-[34rem] grow-[2]")}>
           <h2 className="font-logik-extended-bold uppercase text-[15px] tracking-[0.06em] mb-1.5" style={{ color: 'var(--ink-heading)' }}>{tournament?.heroTitle || tournament?.name}</h2>
           <p className="text-[14px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>{tournament?.description?.replace(/\s*Zapisy do [\d.]+\s*$/i, '')}</p>
         </div>
@@ -128,11 +131,11 @@ export function Menu(p: MenuProps) {
   const { words, phone, home } = p;
   const sideShown = !!p.kids && (!phone || p.phoneKids !== null);
   useWordSize(list, measure, {
-    rows: words.length, share: phone ? 0.62 : 0.56, max: phone ? 46 : 150, min: phone ? 22 : 26, rowHeight: phone ? 1.4 : 1.3,
-    key: words.map((w) => w.label).join('|') + phone, fixedHeight: phone ? Math.min(560, Math.max(300, (typeof window === 'undefined' ? 700 : window.innerHeight) * 0.6)) : undefined,
+    rows: words.length, share: phone ? 0.86 : 0.6, max: phone ? 40 : 150, min: phone ? 20 : 26, rowHeight: phone ? 1.75 : 1.3,
+    key: words.map((w) => w.label).join('|') + phone, fixedHeight: phone ? Math.min(620, Math.max(300, (typeof window === 'undefined' ? 700 : window.innerHeight) * 0.68)) : undefined,
   });
   const rows = (
-    <ol className={cn('grid gap-x-[1.2em] relative', phone ? 'grid-cols-[max-content_minmax(0,1fr)_44px] gap-x-3' : 'grid-cols-[max-content_minmax(0,1fr)]')}>
+    <ol className={cn('grid gap-x-[1.2em] relative', phone ? 'grid-cols-[minmax(0,1fr)_44px] gap-x-2' : 'grid-cols-[max-content_minmax(0,1fr)]')}>
       {words.map((w, i) => (
         <Row key={w.key} w={w} i={i} n={words.length} here={p.here === w.key} lit={p.lit === w.key} open={p.open} phone={phone} light={p.light} choose={p.choose}
           onKids={w.kids?.length ? () => p.setPhoneKids(p.phoneKids === w.key ? null : w.key) : undefined} />
@@ -164,17 +167,23 @@ export function Menu(p: MenuProps) {
   }
 
   return (
-    <nav aria-label={season.world.bundle.config.name} className="tt-menu fixed inset-0 z-[6] grid grid-rows-[minmax(0,1fr)_auto] grid-cols-[minmax(0,58fr)_minmax(0,42fr)]" data-open={p.open}
+    <nav aria-label={season.world.bundle.config.name} className="tt-menu fixed inset-0 z-[6] grid grid-rows-[minmax(0,1fr)_auto] grid-cols-[minmax(0,58fr)_minmax(0,42fr)] min-[1700px]:grid-cols-[minmax(0,50fr)_minmax(0,50fr)]" data-open={p.open}
       onMouseLeave={() => p.light(null)}>
       {sr}
+      {home && (
+        <div className="tt-fade absolute left-[clamp(24px,5.5vw,140px)] top-0 flex items-center gap-3 text-[clamp(13px,1vw,18px)]" style={{ height: p.barHeight, color: 'var(--ink-muted)' }}>
+          <TournamentLogo kind="organizer" height={Math.round(p.barHeight * 0.36)} className="rounded-full" />
+          <span className="first-letter:uppercase">{(() => { const d = dateWords(season.now, season.zone); return `${d.weekdayLong}, ${d.dateLong}`; })()}</span>
+        </div>
+      )}
       <div ref={list} className="relative min-h-0 flex flex-col justify-center pl-[clamp(24px,5.5vw,140px)] pr-6" style={{ paddingTop: p.barHeight, paddingBottom: 12 }}>
         {measurer}
         {rows}
       </div>
       <div className="relative min-h-0" style={{ paddingTop: home ? 0 : p.barHeight }}>
         {home && (
-          <div className="tt-side absolute inset-0 grid place-items-center pr-[clamp(16px,3vw,64px)] pl-4" data-shown={!sideShown}>
-            <Pane className="h-full max-h-full grid place-items-center"><HeroMedia /></Pane>
+          <div className="tt-side absolute inset-0 grid place-items-center pr-[clamp(16px,3vw,64px)] pl-4" data-shown={!sideShown && !p.previewing}>
+            <Pane className="h-full max-h-full py-[6%]"><HeroMedia className="h-full" /></Pane>
           </div>
         )}
         {p.kids && (

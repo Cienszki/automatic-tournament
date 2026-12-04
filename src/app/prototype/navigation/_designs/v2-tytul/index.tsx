@@ -46,7 +46,7 @@ function Page() {
   const nav = useNav();
   const season = useSeason();
   const { place } = nav;
-  const phone = useMedia('(max-width: 767px)');
+  const phone = useMedia('(max-width: 899px)');
   const hover = useMedia('(hover: hover) and (pointer: fine)');
   const reduced = useReducedMotion();
   const bar = useBarHeight(phone);
@@ -78,7 +78,7 @@ function Page() {
   // The word under the pointer shows its screen, faint, behind the list after a short look.
   const litWord = lit ? words.find((w) => w.key === lit) ?? small.find((w) => w.key === lit) ?? null : null;
   useEffect(() => {
-    if (!hover || !open || !litWord) { setPreview(null); return; }
+    if (!hover || !open || !litWord || litWord.kids?.length) { setPreview(null); return; }
     const timer = window.setTimeout(() => React.startTransition(() => setPreview(litWord.place)), 160);
     return () => window.clearTimeout(timer);
   }, [hover, open, litWord]);
@@ -107,7 +107,7 @@ function Page() {
     { keys: 'ArrowLeft', label: tt('keys.prev'), run: () => { if (prev) { arrow.current = 'prev'; nav.go(prev); } } },
     { keys: 'ArrowRight', label: tt('keys.next'), run: () => { if (next) { arrow.current = 'next'; nav.go(next); } } },
     { keys: 'Enter', label: tt('keys.menu'), run: () => { if (!home) setMenu((m) => (m === null ? 1 : null)); }, hidden: true },
-  ], [prev, next, home]);
+  ], [prev && pathOf(prev), next && pathOf(next), home]);
 
   const unfold = (level: number) => {
     if (menu !== null) { setMenu(null); setPhoneKids(null); return; }
@@ -139,11 +139,11 @@ function Page() {
             unfold={unfold} search={() => input.current?.focus()} arrow={arrow} choose={close} />
         )}
         <main className="tt-stage absolute inset-x-0" style={{ top: phone || special ? 0 : bar, bottom: phone && !special ? bar + (lead && (lead.live || season.registrationOpen) ? 36 : 0) : 0 }}>
-          <Stage place={place} preview={preview} dim={menu !== null || query !== null} arrow={arrow} previewStrength={kids ? 0.16 : 0.42} compact={phone} />
+          <Stage place={place} preview={preview} dim={menu !== null || query !== null} arrow={arrow} previewStrength={0.5} compact={phone} />
         </main>
         {!special && (
           <Menu words={words} small={small} open={open} home={home} phone={phone} here={root?.key ?? null} lit={lit} light={hover ? setLit : () => {}}
-            kids={kids} kidsCrests={kidsCrests} phoneKids={phoneKids} setPhoneKids={setPhoneKids} choose={close} barHeight={bar} />
+            kids={kids} previewing={!!preview} kidsCrests={kidsCrests} phoneKids={phoneKids} setPhoneKids={setPhoneKids} choose={close} barHeight={bar} />
         )}
         {!special && <SearchLayer query={query} setQuery={setQuery} input={input} words={words} phone={phone} height={bar} choose={close} />}
       </Flip>

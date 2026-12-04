@@ -81,7 +81,7 @@ function scheduleKids(season: Season): Kid[] {
 }
 
 function tableKids(season: Season): Kid[] {
-  if (season.has.lan) return [{ key: 'p:/swiss', label: t('places.swiss'), place: { kind: 'swiss' } }, { key: 'p:/tables', label: t('places.table'), place: { kind: 'tables' } }];
+  if (season.has.lan) return [{ key: 'p:/swiss', label: t('places.swiss'), place: { kind: 'swiss' } }, { key: 'p:/tables', label: t('places.table'), place: { kind: 'tables' } }, { key: 'p:/lan', label: t('places.lan'), place: { kind: 'lan' } }];
   if (season.tables.length < 2) return [];
   return season.tables.map((x) => ({ key: `p:${pathOf(x.group.place)}`, label: x.group.name, place: x.group.place, team: x.rows[0]?.played ? x.rows[0].team : null, sub: x.rows[0]?.played ? x.rows[0].team.name : undefined }));
 }
@@ -114,7 +114,7 @@ export function useWords(): { words: Word[]; small: Word[] } {
     fact: !season.drawn ? tt('draw', { date: words(season.registration.draw, season.zone).dateLong }) : unit ? `${unit.label}, ${tt('played', { played: String(unit.matches.filter((m) => m.status === 'done').length), all: String(unit.matches.length) })}` : undefined,
   });
   const leader = season.leader;
-  list.push({ key: 'tables', label: season.has.lan ? t('places.table') : tablesName(season), place: { kind: season.has.lan ? 'swiss' : 'tables' }, kids: tableKids(season), fact: leader ? tt('points', { team: leader.team.name, n: String(leader.points) }) : undefined });
+  list.push({ key: 'tables', label: season.has.lan ? t('places.swiss') : tablesName(season), place: { kind: season.has.lan ? 'swiss' : 'tables' }, kids: tableKids(season), fact: leader ? tt('points', { team: leader.team.name, n: String(leader.points) }) : undefined });
   if (season.has.lan) {
     const lanUnit = season.unit('lan');
     list.push({ key: 'lan', label: t('places.lan'), place: { kind: 'lan' }, fact: lanUnit?.start ? words(lanUnit.start, season.zone).dateLong : undefined });
