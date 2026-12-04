@@ -3,11 +3,12 @@
 // The tournament's own marks and doors: logos, social links, sponsors, the big buttons.
 
 import { Instagram, Trophy, Tv, Users, Youtube } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { CHAMFER_CLIP as CHAMFER } from '@/components/ui/chamfer';
 import { useTournament } from '@/context/TournamentContext';
-import { ResizedImage } from '@/ui/resized-image';
+import { ResizedImage, type ImageSource } from '@/ui/resized-image';
+import { imageCopies, isResizable } from '@/ui/image-copies';
 import { useChromeImages, usePersona, useSeason } from '../context';
 import { PlaceLink } from '../nav';
 import type { Place } from '../places';
@@ -78,28 +79,53 @@ export function TournamentLogo({ kind = 'inline', className, height = 28 }: { ki
   return <ResizedImage source={offered?.src === url ? offered : { src: url }} alt={kind === 'inline' ? name : 'PD2IH'} onError={() => setFailed(true)} className={cn('w-auto max-w-full object-contain', className)} style={{ height }} />;
 }
 
-/** The sponsors' slides in turn, with the link; nothing without a sponsor. */
+/** A sponsor's logo through the site's resized copies (the uploads are 2000 px originals). */
+function sponsorSource(src: string): ImageSource {
+  return isResizable(src) ? { src, srcSet: imageCopies(src, [256, 384, 640]).join(', ') } : { src };
+}
+
+/**
+ * The sponsors' slides in turn, with the link; nothing without a sponsor. Until one logo has loaded
+ * nothing shows, so a label slide ("Sponsorzy") never stands beside an empty box.
+ */
 export function Sponsors({ className, height = 28 }: { className?: string; height?: number }) {
   const { tournament } = useTournament();
   const s = tournament?.navbarSponsor;
   const slides = s?.enabled ? s.slides ?? [] : [];
+  const images = slides.filter((x) => x.type === 'image');
+  const [loaded, setLoaded] = useState<ReadonlySet<string>>(new Set());
+  const ready = !images.length || loaded.size > 0;
+  // Slides that can be shown: texts once a logo is there, and logos that have loaded.
+  const shown = slides.filter((x) => (x.type === 'image' ? loaded.has(x.id) : ready));
+  const firstImage = Math.max(0, shown.findIndex((x) => x.type === 'image'));
+  const box = useRef<HTMLAnchorElement>(null);
+  const mark = (id: string) => setLoaded((l) => (l.has(id) ? l : new Set(l).add(id)));
+  // A logo already in the cache may have loaded before the page's script listened.
+  useEffect(() => {
+    box.current?.querySelectorAll<HTMLImageElement>('img[data-sponsor]').forEach((img) => { if (img.complete && img.naturalWidth > 0) mark(img.dataset.sponsor!); });
+  }, [slides.length]);
   const [i, setI] = useState(0);
   const every = s?.intervalMs ?? 5000;
   useEffect(() => {
-    if (slides.length < 2) return;
+    if (shown.length < 2) return;
     const timer = window.setInterval(() => setI((x) => x + 1), every);
     return () => window.clearInterval(timer);
-  }, [slides.length, every]);
+  }, [shown.length, every]);
   if (!slides.length) return null;
-  const at = i % slides.length;
+  const width = Math.min(s?.widthPx ?? 200, 240);
+  const current = shown.length ? shown[(firstImage + i) % shown.length] : null;
   return (
-    <a href={s?.url} target="_blank" rel="noopener noreferrer sponsored" aria-label={t('start.sponsor')} className={cn('relative inline-grid grid-rows-[100%] place-items-center overflow-hidden', className)} style={{ height, width: Math.min(s?.widthPx ?? 200, 240) }}>
-      {slides.map((x, n) => (
-        <span key={x.id} className="col-start-1 row-start-1 flex items-center justify-center w-full h-full transition-opacity duration-500" style={{ opacity: n === at ? 1 : 0 }} aria-hidden={n !== at}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {x.type === 'image' ? <img src={x.content} alt={x.altText ?? ''} className="max-h-full max-w-full object-contain" /> : <span className="text-[13px] font-bold whitespace-nowrap" style={{ color: 'var(--ink)' }}>{x.content}</span>}
-        </span>
-      ))}
+    <a ref={box} href={s?.url} target="_blank" rel="noopener noreferrer sponsored" aria-label={t('start.sponsor')} className={cn('relative inline-grid grid-rows-[100%] place-items-center overflow-hidden', className)} style={{ height, width }}>
+      {slides.map((x) => {
+        const on = current?.id === x.id;
+        return (
+          <span key={x.id} className="col-start-1 row-start-1 flex items-center justify-center w-full h-full transition-opacity duration-500" style={{ opacity: on ? 1 : 0 }} aria-hidden={!on}>
+            {x.type === 'image'
+              ? <ResizedImage source={sponsorSource(x.content)} sizes={`${width}px`} alt={x.altText ?? ''} data-sponsor={x.id} className="max-h-full max-w-full object-contain" onLoad={() => mark(x.id)} />
+              : <span className="text-[13px] font-bold whitespace-nowrap" style={{ color: 'var(--ink)' }}>{x.content}</span>}
+          </span>
+        );
+      })}
     </a>
   );
 }
