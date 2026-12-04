@@ -142,7 +142,7 @@ function Page() {
         </main>
         {!special && (
           <Menu words={words} small={small} open={open} home={home} phone={phone} here={root?.key ?? null} lit={lit} light={hover ? setLit : () => {}}
-            kids={kids} previewing={!!preview} kidsCrests={kidsCrests} phoneKids={phoneKids} setPhoneKids={setPhoneKids} choose={close} barHeight={bar} />
+            kids={kids} previewing={!!preview} kidsCrests={kidsCrests} phoneKids={phoneKids} setPhoneKids={setPhoneKids} choose={close} barHeight={bar} search={() => input.current?.focus()} />
         )}
         {!special && <SearchLayer query={query} setQuery={setQuery} input={input} words={words} phone={phone} height={bar} choose={close} />}
       </Flip>

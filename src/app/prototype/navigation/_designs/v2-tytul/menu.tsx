@@ -4,7 +4,7 @@
 // beside it the hero (on Start) or the children of the word under the pointer; under it the quiet
 // row (the description, Discord, socials, the sponsor and the small words).
 
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useRef } from 'react';
 import { useTournament } from '@/context/TournamentContext';
@@ -37,6 +37,7 @@ export interface MenuProps {
   setPhoneKids: (key: string | null) => void;
   choose: () => void;
   barHeight: number;
+  search: () => void;
 }
 
 function Row({ w, i, n, here, lit, open, phone, light, choose, onKids }: { w: Word; i: number; n: number; here: boolean; lit: boolean; open: boolean; phone: boolean; light: (k: string | null) => void; choose: () => void; onKids?: () => void }) {
@@ -126,6 +127,7 @@ function Quiet({ small, home, choose, phone, open }: { small: Word[]; home: bool
 
 export function Menu(p: MenuProps) {
   const season = useSeason();
+  const tt = useTranslations('v2');
   const list = useRef<HTMLDivElement>(null);
   const measure = useRef<HTMLDivElement>(null);
   const { words, phone, home } = p;
@@ -158,7 +160,12 @@ export function Menu(p: MenuProps) {
           {home && <div className="tt-fade shrink-0 px-4 pt-4"><Pane><HeroMedia /></Pane></div>}
           <div className="flex-1 min-h-[1rem]" />
           {p.kids && sideShown && <div className="px-4 pb-3 max-h-[45dvh] min-h-0"><KidsPanel kids={p.kids} crests={p.kidsCrests} shown choose={p.choose} phone /></div>}
-          <div ref={list} className="relative px-4 pb-4">{measurer}{rows}</div>
+          <div ref={list} className="relative px-4 pb-4">
+            <button type="button" onClick={p.search} className="tt-row w-full h-12 mb-1 flex items-center gap-3 text-[15px]" style={{ color: 'var(--ink-muted)', borderBottom: '1px solid var(--line)', ['--i' as string]: words.length + 1, ['--fold' as string]: (words.length + 1) * 14 }}>
+              <Search className="w-5 h-5" aria-hidden />{tt('search')}
+            </button>
+            {measurer}{rows}
+          </div>
           {home && <div className="px-4 pb-8 pt-4" style={{ borderTop: '1px solid var(--line)' }}><Quiet small={p.small} home choose={p.choose} phone open={p.open} /></div>}
           {!home && <div className="px-4 pb-3"><Quiet small={p.small} home={false} choose={p.choose} phone open={p.open} /></div>}
         </div>
@@ -170,6 +177,11 @@ export function Menu(p: MenuProps) {
     <nav aria-label={season.world.bundle.config.name} className="tt-menu fixed inset-0 z-[6] grid grid-rows-[minmax(0,1fr)_auto] grid-cols-[minmax(0,58fr)_minmax(0,42fr)] min-[1700px]:grid-cols-[minmax(0,50fr)_minmax(0,50fr)]" data-open={p.open}
       onMouseLeave={() => p.light(null)}>
       {sr}
+      {home && (
+        <button type="button" onClick={p.search} aria-label={tt('searchLabel')} title={tt('searchLabel')} className="tt-fade absolute right-[clamp(16px,2vw,40px)] top-0 z-10 w-11 grid place-items-center" style={{ height: p.barHeight, color: 'var(--ink-muted)' }}>
+          <Search className="w-5 h-5" aria-hidden />
+        </button>
+      )}
       {home && (
         <div className="tt-fade absolute left-[clamp(24px,5.5vw,140px)] top-0 flex items-center gap-3 text-[clamp(13px,1vw,18px)]" style={{ height: p.barHeight, color: 'var(--ink-muted)' }}>
           <TournamentLogo kind="organizer" height={Math.round(p.barHeight * 0.36)} className="rounded-full" />
