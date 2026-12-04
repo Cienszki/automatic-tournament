@@ -25,6 +25,17 @@ import { picksOf, theirMatch } from './picks';
 import { pl } from './pl';
 import './draft.css';
 
+/** As large as the middle allows: the grid takes about half the height and the width between the sides. */
+function cellSize(win: { w: number; h: number }, groups: GroupOf[], n: number): number {
+  const side = Math.min(320, Math.max(200, win.w * 0.16));
+  const width = win.w - 2 * side - 64;
+  const perRow = groups.length > 1 ? Math.min(4, Math.ceil(Math.sqrt(n / groups.length))) * Math.min(groups.length, groups.length > 3 ? 2 : groups.length) : Math.max(4, Math.min(8, Math.ceil(n / 2)));
+  const rows = Math.ceil(n / perRow) + (groups.length > 1 ? 1 : 0);
+  const byWidth = width / perRow - 10;
+  const byHeight = (win.h * 0.5) / rows / 1.05;
+  return Math.round(Math.max(76, Math.min(200, byWidth, byHeight)));
+}
+
 export default function Draft() {
   return <DesignMessages ns="v8" messages={pl}><Page /></DesignMessages>;
 }
@@ -39,6 +50,18 @@ function useMedia(query: string): boolean {
     return () => q.removeEventListener('change', set);
   }, [query]);
   return on;
+}
+
+/** The window's size, after mounting (the grid's cells follow it). */
+function useWindow(): { w: number; h: number } {
+  const [box, setBox] = useState({ w: 1280, h: 800 });
+  useLayoutEffect(() => {
+    const set = () => setBox({ w: window.innerWidth, h: window.innerHeight });
+    set();
+    window.addEventListener('resize', set);
+    return () => window.removeEventListener('resize', set);
+  }, []);
+  return box;
 }
 
 function useGroups(): GroupOf[] {
@@ -63,6 +86,7 @@ function Page() {
   const picks = picksOf(season, place, nav.query, persona);
   const lenses = useLenses(picks);
   const groups = useGroups();
+  const win = useWindow();
   const [gridOpen, setGridOpen] = useState(false);
   const [mark, setMark] = useState(false);
   const special = place.kind === 'card-game' || place.kind === 'caster';
@@ -135,7 +159,7 @@ function Page() {
         <TournamentLogo kind="main" className="max-h-[110px] max-w-[min(420px,70%)] object-contain" />
         {suggested && suggested.a && suggested.b && <Suggested m={suggested} />}
         <RegisterCall />
-        <Grid groups={groups} taken={[a?.id, b?.id].filter((x): x is string => !!x)} rival={rival} target={target} size={phone ? 80 : groups.length > 1 ? (season.teams.length > 18 ? 88 : 104) : season.teams.length > 16 ? 104 : 124} cols={phone ? 1 : groups.length > 3 ? 2 : groups.length} perRow={phone ? 4 : undefined} />
+        <Grid groups={groups} taken={[a?.id, b?.id].filter((x): x is string => !!x)} rival={rival} target={target} size={phone ? 80 : cellSize(win, groups, season.teams.length)} cols={phone ? 1 : groups.length > 3 ? 2 : groups.length} perRow={phone ? 4 : undefined} />
         {lensBar(lenses, 'mt-2 justify-center max-w-full')}
         {tournament?.description && <p className="max-w-[64ch] text-center text-[14px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>{tournament.description.replace(/\s*Zapisy do [\d.]+\s*$/i, '')}</p>}
       </div>
