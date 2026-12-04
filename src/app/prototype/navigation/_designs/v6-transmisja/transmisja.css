@@ -30,7 +30,7 @@
 .tm-top { top: 14px; right: 16px; }
 .tm-phone .tm-top { top: 8px; left: 8px; right: auto; }
 .tm-bug { background: var(--tm-dark); color: var(--tm-ink); box-shadow: 0 8px 24px -10px rgba(0,0,0,.6); }
-.tm-bug-mark { border-right: 1px solid rgba(255,255,255,.12); }
+.tm-bug-mark { background: var(--surface); }
 .tm-bug-now { background: color-mix(in srgb, var(--accent) 88%, var(--tm-dark)); color: #fff; }
 .tm-bug-now:hover { filter: brightness(1.12); }
 .tm-onair { background: var(--live); }

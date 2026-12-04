@@ -80,7 +80,6 @@ function VersusScene({ m }: { m: SeasonMatch }) {
       <PlaceLink to={m.place} className="tm-vs tm-stage-pad absolute inset-0 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center outline-none">
         <Side team={a} />
         <div className="tm-in-zoom text-center px-2">
-          {live && <div className="flex items-center justify-center gap-2 mb-3 text-[15px] font-bold uppercase tracking-[.18em]" style={{ color: 'var(--live)' }}><LiveDot />{t('onAir')}</div>}
           {m.scoreA !== null ? <div className="font-logik-extended-bold tabular-nums leading-none text-[clamp(56px,10vw,160px)]" style={{ color: 'var(--ink-title)' }}>{m.scoreA}<span style={{ color: 'var(--ink-muted)' }}>:</span>{m.scoreB}</div>
             : <div className="font-logik-extended-bold leading-none text-[clamp(40px,6vw,96px)]" style={{ color: 'var(--ink-title)' }}>{m.at !== null ? words(m.at, season.zone).time : t('vs')}</div>}
           <div className="mt-3 text-[clamp(13px,1.1vw,17px)] tabular-nums" style={{ color: 'var(--ink-muted)' }}>

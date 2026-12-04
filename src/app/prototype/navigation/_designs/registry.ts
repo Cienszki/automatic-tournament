@@ -6,6 +6,7 @@ import minimapaPicture from './v5-minimapa/picture.webp';
 import draftPicture from './v8-draft/picture.webp';
 import type { StaticImageData } from 'next/image';
 import kolumny from './v3-kolumny/picture.webp';
+import transmisja from './v6-transmisja/picture.webp';
 
 export interface DesignInfo {
   v: number;
@@ -22,7 +23,7 @@ export const DESIGNS: DesignInfo[] = [
   { v: 3, name: 'Kolumny', kind: 'classic', sentence: 'Nic się nie zamyka: każde miejsce otwiera się obok poprzedniego, starsze zwijają się w grzbiety.', picture: kolumny },
   { v: 4, name: 'HUD', kind: 'creative', sentence: 'W budowie.' },
   { v: 5, name: 'Minimapa', kind: 'creative', sentence: 'Turniej jako mapa Doty: linie to terminarz, tabele i drużyny, rzeka to mecze dnia, a minimapa w rogu prowadzi wszędzie.', picture: minimapaPicture },
-  { v: 6, name: 'Transmisja', kind: 'creative', sentence: 'Turniej zawsze na antenie: reżyser sam puszcza sceny, belka nazywa każde miejsce, a ramówka trzyma wszystkie.' },
+  { v: 6, name: 'Transmisja', kind: 'creative', sentence: 'Turniej zawsze na antenie: reżyser sam puszcza sceny, belka nazywa każde miejsce, a ramówka trzyma wszystkie.', picture: transmisja },
   { v: 7, name: 'Powtórka', kind: 'creative', sentence: 'W budowie.' },
   { v: 8, name: 'Draft', kind: 'creative', sentence: 'Ekran wyboru jak w Docie: wybierz drużynę, potem rywala, a widoki pokazują ich mecz, historię i przygotowanie.', picture: draftPicture },
 ];

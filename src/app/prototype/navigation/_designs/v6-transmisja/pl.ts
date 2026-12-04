@@ -2,6 +2,7 @@
 
 export const pl = {
   onAir: 'Na żywo',
+  here: 'Na antenie',
   programme: 'Program',
   order: 'Ramówka',
   back: 'Wróć do programu',

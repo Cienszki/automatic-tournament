@@ -216,7 +216,7 @@ export const RunningOrder = forwardRef<OrderHandle, { blocks: Block[]; here: Pla
                       {x.team ? <TeamCrest team={x.team} size={22} /> : <span className="w-[22px] shrink-0" aria-hidden />}
                       <span className="flex-1 min-w-0 truncate">{x.title}</span>
                       {x.live && <LiveDot className="w-1.5 h-1.5" />}
-                      {on && <span className="tm-onair-tag shrink-0">{t('onAir')}</span>}
+                      {on && <span className="tm-onair-tag shrink-0">{t('here')}</span>}
                     </PlaceLink>
                   </li>
                 );
