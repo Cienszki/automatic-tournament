@@ -14,8 +14,8 @@ export interface DesignInfo {
 
 export const DESIGNS: DesignInfo[] = [
   { v: 1, name: 'Wydanie', kind: 'classic', sentence: 'W budowie.' },
-  { v: 2, name: 'Projekt 2', kind: 'classic', sentence: 'W budowie.' },
-  { v: 3, name: 'Projekt 3', kind: 'classic', sentence: 'W budowie.' },
+  { v: 2, name: 'Tytuł', kind: 'classic', sentence: 'Tytuł jest menu: wybrane słowo wędruje z listy na górę strony, a kliknięte znów rozwija resztę.' },
+  { v: 3, name: 'Kolumny', kind: 'classic', sentence: 'Nic się nie zamyka: każde miejsce otwiera się obok poprzedniego, starsze zwijają się w grzbiety.' },
   { v: 4, name: 'HUD', kind: 'creative', sentence: 'W budowie.' },
   { v: 5, name: 'Projekt 5', kind: 'creative', sentence: 'W budowie.' },
   { v: 6, name: 'Projekt 6', kind: 'creative', sentence: 'W budowie.' },

@@ -1,0 +1,60 @@
+/* Tytuł (v2). Words are set with line-height 1 and spacing in em, so a word scaled from one size to
+   another is exactly the other (flip.tsx). Only transform and opacity move. */
+
+.tt [data-w] { display: inline-block; transform-origin: 0 0; line-height: 1; white-space: nowrap; }
+.tt-word { font-size: var(--ws, 48px); letter-spacing: -0.01em; }
+
+/* The list: open, or folded into the title. The word that is the title hides at once (the title is it). */
+.tt-menu .tt-row { transition: opacity .26s ease, transform .34s cubic-bezier(.22,.9,.24,1); transition-delay: calc(var(--i) * 18ms); }
+.tt-menu[data-open="false"] { visibility: hidden; transition: visibility 0s linear .34s; pointer-events: none; }
+.tt-menu[data-open="false"] .tt-row { opacity: 0; transform: translateY(calc(var(--fold) * 1px)); transition-delay: 0ms; }
+.tt-menu[data-open="false"] .tt-row[data-here] { transition: none; }
+.tt-menu .tt-fade { transition: opacity .3s ease; }
+.tt-menu[data-open="false"] .tt-fade { opacity: 0; }
+
+.tt-row a:focus-visible, .tt a.tt-k:focus-visible, .tt button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.tt-row .tt-word { transition: color .18s ease; }
+.tt-row:hover .tt-word, .tt-row:focus-within .tt-word, .tt-row[data-lit] .tt-word { color: var(--ink-heading); }
+.tt-rule { transform: scaleX(0); transform-origin: 0 50%; transition: transform .28s cubic-bezier(.22,.9,.24,1); }
+.tt-row:hover .tt-rule, .tt-row:focus-within .tt-rule, .tt-row[data-lit] .tt-rule, .tt-row[data-here] .tt-rule { transform: scaleX(1); }
+
+/* The hero and the children share the right side of the list. */
+.tt-side { transition: opacity .24s ease, transform .3s cubic-bezier(.22,.9,.24,1); }
+.tt-side[data-shown="false"] { opacity: 0; transform: translateX(16px); pointer-events: none; }
+.tt-kid { transition: opacity .2s ease, transform .26s cubic-bezier(.22,.9,.24,1); transition-delay: calc(var(--i) * 10ms); }
+.tt-side[data-shown="false"] .tt-kid { opacity: 0; transform: translateX(10px); transition-delay: 0ms; }
+
+/* The title. */
+.tt-title [data-w] { transition: opacity .2s ease; }
+.tt-title[data-hidden="true"] [data-w] { opacity: 0; transition: none; }
+.tt-title .tt-small { color: var(--ink-muted); }
+.tt-title a.tt-k:hover .tt-crumb, .tt-title button.tt-k:hover .tt-crumb { color: var(--ink-heading); }
+.tt-enter-right { animation: tt-enter-right .32s cubic-bezier(.22,.9,.24,1) both; }
+.tt-enter-left { animation: tt-enter-left .32s cubic-bezier(.22,.9,.24,1) both; }
+@keyframes tt-enter-right { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes tt-enter-left { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+
+/* The stage: the screen under the title, and the faint preview behind the list. */
+.tt-layer { transition: opacity .3s ease; }
+.tt-layer[data-role="preview"] { opacity: var(--preview, .3); pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 22%, #000 70%); mask-image: linear-gradient(90deg, transparent 22%, #000 70%); }
+.tt-layer[data-dim="true"] { opacity: .07; pointer-events: none; }
+.tt-layer .nav-in { animation: none; }
+.tt-in-deeper { animation: tt-in-r .34s cubic-bezier(.22,.9,.24,1) both; }
+.tt-in-up { animation: tt-in-l .34s cubic-bezier(.22,.9,.24,1) both; }
+.tt-in-next { animation: tt-in-r .3s cubic-bezier(.22,.9,.24,1) both; }
+.tt-in-prev { animation: tt-in-l .3s cubic-bezier(.22,.9,.24,1) both; }
+.tt-in-across { animation: tt-in-rise .34s cubic-bezier(.22,.9,.24,1) both; }
+@keyframes tt-in-r { from { opacity: 0; transform: translateX(56px); } to { opacity: 1; transform: none; } }
+@keyframes tt-in-l { from { opacity: 0; transform: translateX(-56px); } to { opacity: 1; transform: none; } }
+@keyframes tt-in-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+
+/* The screens' own headings: the title says it already. They stay for the focus and screen readers. */
+.tt-stage h1[data-screen-title] { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
+
+.tt-stage { transition: transform .3s cubic-bezier(.22,.9,.24,1); }
+.tt-caret { animation: tt-caret 1s steps(1) infinite; }
+@keyframes tt-caret { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tt *, .tt *::before { animation: none !important; transition-duration: 0s !important; transition-delay: 0s !important; }
+}
