@@ -18,7 +18,7 @@ export const DESIGNS: DesignInfo[] = [
   { v: 2, name: 'Tytuł', kind: 'classic', sentence: 'Tytuł jest menu: wybrane słowo wędruje z listy na górę strony, a kliknięte znów rozwija resztę.' },
   { v: 3, name: 'Kolumny', kind: 'classic', sentence: 'Nic się nie zamyka: każde miejsce otwiera się obok poprzedniego, starsze zwijają się w grzbiety.', picture: kolumny },
   { v: 4, name: 'HUD', kind: 'creative', sentence: 'W budowie.' },
-  { v: 5, name: 'Minimapa', kind: 'creative', sentence: 'Turniej jako mapa Doty: aleje to terminarz, tabele i drużyny, rzeka to dzisiejsze mecze, a minimapa w rogu prowadzi wszędzie.' },
+  { v: 5, name: 'Minimapa', kind: 'creative', sentence: 'Turniej jako mapa Doty: linie to terminarz, tabele i drużyny, rzeka to mecze dnia, a minimapa w rogu prowadzi wszędzie.' },
   { v: 6, name: 'Transmisja', kind: 'creative', sentence: 'Turniej zawsze na antenie: reżyser sam puszcza sceny, belka nazywa każde miejsce, a ramówka trzyma wszystkie.' },
   { v: 7, name: 'Powtórka', kind: 'creative', sentence: 'W budowie.' },
   { v: 8, name: 'Projekt 8', kind: 'creative', sentence: 'W budowie.' },
