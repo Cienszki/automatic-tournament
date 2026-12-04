@@ -106,7 +106,6 @@ function Page() {
   useShortcuts([
     { keys: 'ArrowLeft', label: tt('keys.prev'), run: () => { if (prev) { arrow.current = 'prev'; nav.go(prev); } } },
     { keys: 'ArrowRight', label: tt('keys.next'), run: () => { if (next) { arrow.current = 'next'; nav.go(next); } } },
-    { keys: 'Enter', label: tt('keys.menu'), run: () => { if (!home) setMenu((m) => (m === null ? 1 : null)); }, hidden: true },
   ], [prev && pathOf(prev), next && pathOf(next), home]);
 
   const unfold = (level: number) => {
@@ -114,7 +113,7 @@ function Page() {
     setMenu(level);
     if (phone && level >= 1 && root?.kids?.length) setPhoneKids(root.key);
     window.requestAnimationFrame(() => {
-      const target = document.querySelector<HTMLElement>(`.tt-menu [data-here]`) ?? document.querySelector<HTMLElement>('.tt-menu .tt-row');
+      const target = (level >= 2 ? document.querySelector<HTMLElement>('.tt-menu .tt-kid a[aria-current]') ?? document.querySelector<HTMLElement>('.tt-menu .tt-kid a') : null) ?? document.querySelector<HTMLElement>('.tt-menu [data-here]') ?? document.querySelector<HTMLElement>('.tt-menu .tt-row');
       target?.focus({ preventScroll: true });
     });
   };
@@ -122,7 +121,7 @@ function Page() {
   // Which children stand beside the list.
   const sideKey = phone ? phoneKids : lit ?? (home ? null : root?.key ?? null);
   const sideWord = sideKey ? words.find((w) => w.key === sideKey) ?? null : null;
-  const deep = menu !== null && menu >= 2 && !lit;
+  const deep = menu !== null && menu >= 2 && (!lit || lit === root?.key);
   const kids = deep ? kidsAt(season, root, crumbs, menu) : sideWord?.kids?.length ? sideWord.kids : null;
   const kidsCrests = !deep && !!sideWord?.crests;
 

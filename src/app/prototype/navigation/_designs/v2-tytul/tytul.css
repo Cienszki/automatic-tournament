@@ -58,3 +58,4 @@
 @media (prefers-reduced-motion: reduce) {
   .tt *, .tt *::before { animation: none !important; transition-duration: 0s !important; transition-delay: 0s !important; }
 }
+.tt-title[data-screen-title]:focus-visible { outline: none; background: linear-gradient(var(--accent), var(--accent)) left bottom / 100% 2px no-repeat; }
