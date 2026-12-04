@@ -65,7 +65,7 @@ function Replay() {
   const ref = useFocusOnMove<HTMLElement>();
   const axis = useMemo(() => buildAxis(season), [season]);
   useEscapeUp();
-  usePickerCorner(narrow ? 'top-left' : 'top-right', 10, 10);
+  usePickerCorner('top-right', narrow ? 56 : 10, 10);
 
   // The moment: null follows the present.
   const urlAt = (() => { const q = Number(nav.query('at')); return Number.isFinite(q) && q > 0 ? q : null; })();
@@ -185,7 +185,7 @@ function Replay() {
         <>
           <div className="v7-strip fixed right-0 top-0 z-[20] w-12" style={{ bottom: 56, ['--v7-top' as string]: '0px' }}><div className="absolute inset-y-3 inset-x-0">{bar}</div></div>
           <div className="v7-deck fixed inset-x-0 bottom-0 z-[20] h-14 flex items-center gap-1 px-2 overflow-x-auto nav-noscroll">
-            {controls}{liveButton}<Camera follow={follow} className="ml-1" /><You mineOn={mineOn} onMine={() => setMineOn(!mineOn)} />
+            {controls}{liveButton}<Camera follow={follow} className="ml-1 shrink-0" /><span className="shrink-0"><You mineOn={mineOn} onMine={() => setMineOn(!mineOn)} /></span>
           </div>
         </>
       ) : (

@@ -23,6 +23,8 @@ export interface Axis {
   u: (t: number) => number;
   t: (u: number) => number;
   dayAt: (t: number) => Day | null;
+  /** When registration closes, on the bar. */
+  deadline: number;
 }
 
 const RECORD_KEYS: MetricKey[] = ['kills', 'assists', 'gpm', 'xpm', 'heroDamage', 'netWorth', 'lastHits', 'towerDamage', 'heroHealing'];
@@ -60,7 +62,9 @@ export function buildAxis(season: Season): Axis {
   const zone = world.timeZone;
   const known = season.matches.filter((m) => m.status !== 'bye' && (m.at !== null || m.status === 'done'));
   const start = world.registration.opens;
-  const lastKnown = Math.max(season.now, ...known.map((m) => m.end));
+  const first = world.matches.find((m) => !m.bye && m.at !== null)?.at ?? world.registration.closes;
+  // Before the season the bar already runs to the first match: the weeks to come, with the deadline.
+  const lastKnown = Math.max(season.now, ...known.map((m) => m.end), season.drawn ? 0 : Math.max(world.registration.closes, first));
   const end = lastKnown + 6 * HOUR;
   // Day boundaries in the tournament's zone.
   const bounds: number[] = [start];
@@ -99,5 +103,5 @@ export function buildAxis(season: Season): Axis {
   }
   const chapters: Chapter[] = season.phases.map((p) => ({ id: p.id, name: p.name, kind: p.kind, u0: u(p.start), u1: u(Math.min(p.end, end)) })).filter((c) => c.u1 > c.u0);
   const records = recordFalls(season, season.now).map((r) => ({ ...r, u: u(r.at) }));
-  return { start, end, days, markers, lanes, records, chapters, u, t: tOf, dayAt: (t) => days[find(t)] ?? null };
+  return { start, end, days, markers, lanes, records, chapters, u, t: tOf, dayAt: (t) => days[find(t)] ?? null, deadline: u(world.registration.closes) };
 }

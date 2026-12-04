@@ -12,6 +12,7 @@ export const pl = {
   nextDay: 'Następny dzień',
   start: 'Początek sezonu',
   bar: 'Oś sezonu',
+  deadline: 'Koniec zapisów',
   record: 'Rekord: {label}',
   camera: {
     title: 'Kamera', start: 'Turniej', tables: 'Tabela', schedule: 'Mecze', teams: 'Drużyny', stats: 'Statystyki', bracket: 'Drabinka', cards: 'Karty',

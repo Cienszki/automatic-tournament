@@ -59,8 +59,8 @@ function Peek({ markers, at, vertical, pos }: { markers: Marker[]; at: number; v
   if (!markers.length) return null;
   const d = words(markers[0].m.at ?? markers[0].m.start, season.zone);
   return (
-    <div className={cn('v7-peek absolute z-[3] pointer-events-none w-[236px] px-3 py-2', vertical ? 'right-full mr-3' : 'bottom-full mb-2')}
-      style={vertical ? { top: Math.max(8, pos - 60) } : { left: `clamp(0px, calc(${pos}px - 118px), calc(100% - 236px))` }}>
+    <div className={cn('v7-peek absolute z-[3] pointer-events-none w-[300px] px-3 py-2', vertical ? 'right-full mr-3' : 'bottom-full mb-2')}
+      style={vertical ? { top: Math.max(8, pos - 60) } : { left: `clamp(0px, calc(${pos}px - 150px), calc(100% - 300px))` }}>
       <p className="text-[12px] tabular-nums first-letter:uppercase" style={{ color: 'var(--ink-muted)' }}>{d.weekdayLong} {d.dateLong}</p>
       <ul className="mt-1 grid gap-1">
         {markers.slice(0, 8).map(({ m }) => {
@@ -96,7 +96,7 @@ export function Bar({ axis, map, at, now, live, vertical, focus, zoom, onScrub }
     return Math.min(uNow, Math.max(0, u));
   };
   const peekDay = useMemo(() => {
-    const u = hover ?? (drag ? uAt : null);
+    const u = drag ? uAt : hover;
     if (u === null || zoom) return [];
     const day = axis.dayAt(map.t(u));
     return day ? axis.markers.filter((x) => x.day === day) : [];
@@ -112,11 +112,11 @@ export function Bar({ axis, map, at, now, live, vertical, focus, zoom, onScrub }
   }, [axis, season.zone]);
   return (
     <div className={cn('relative', vertical ? 'h-full w-full' : 'h-full w-full')}>
-      {(hover !== null || drag) && <Peek markers={peekDay} at={at} vertical={vertical} pos={px(hover ?? uAt)} />}
+      {(hover !== null || drag) && <Peek markers={peekDay} at={at} vertical={vertical} pos={px(drag ? uAt : hover ?? uAt)} />}
       <div ref={track} role="slider" tabIndex={0} aria-label={t('bar')} aria-valuemin={axis.start} aria-valuemax={now} aria-valuenow={at} aria-valuetext={`${w.weekdayLong} ${w.dateLong}, ${w.time}`} aria-orientation={vertical ? 'vertical' : 'horizontal'}
         className="v7-track absolute inset-0 touch-none select-none outline-none"
         onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); setDrag(true); onScrub(map.t(fromPointer(e)), false); }}
-        onPointerMove={(e) => { const u = fromPointer(e); if (drag) onScrub(map.t(u), false); else if (e.pointerType === 'mouse') setHover(u); }}
+        onPointerMove={(e) => { const u = fromPointer(e); if (drag) onScrub(map.t(u), false); if (e.pointerType === 'mouse') setHover(u); }}
         onPointerUp={(e) => { if (drag) { setDrag(false); onScrub(map.t(fromPointer(e)), true); } }}
         onPointerLeave={() => setHover(null)}
         onPointerCancel={() => setDrag(false)}>
@@ -145,7 +145,8 @@ export function Bar({ axis, map, at, now, live, vertical, focus, zoom, onScrub }
             ))}
           </>
         )}
-        {zoom && <Games m={zoom} map={map} len={len} at={at} vertical={vertical} />}
+        {!zoom && axis.deadline > 0 && axis.deadline < 1 && <span aria-hidden className="absolute" style={vertical ? { left: 0, right: 0, top: px(axis.deadline), height: 2, background: 'var(--mark)' } : { top: 18, bottom: 18, left: px(axis.deadline), width: 2, background: 'var(--mark)' }} title={t('deadline')} />}
+        {zoom && <Games m={zoom} map={map} len={len} at={at} now={now} vertical={vertical} />}
         <span aria-hidden className={cn('v7-head absolute pointer-events-none', vertical ? 'left-0 right-0 top-0 h-[2px]' : 'top-0 bottom-0 left-0 w-[2px]', live && 'v7-head-live')} style={pos(uAt)}>
           {!vertical && <span className="v7-head-label absolute top-0 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 text-[12px] font-bold tabular-nums">{live ? t('live') : `${w.weekday} ${w.dateShort}, ${w.time}`}</span>}
         </span>
@@ -156,22 +157,22 @@ export function Bar({ axis, map, at, now, live, vertical, focus, zoom, onScrub }
 }
 
 /** A match's games along the opened bar: their length, who won, the kills. */
-function Games({ m, map, len, at, vertical }: { m: SeasonMatch; map: Mapping; len: number; at: number; vertical?: boolean }) {
+function Games({ m, map, len, at, now, vertical }: { m: SeasonMatch; map: Mapping; len: number; at: number; now: number; vertical?: boolean }) {
   const t = useTranslations('v7');
   const season = useSeason();
   const games = season.world.matchById.get(m.id)?.games ?? [];
   return (
     <div className="v7-games absolute inset-0">
-      {games.map((g) => {
+      {games.filter((g) => g.start <= now).map((g) => {
         const a = map.u(g.start) * len;
-        const b = map.u(g.end) * len;
+        const b = map.u(Math.min(g.end, now)) * len;
         const seen = g.end <= at;
         const won = seen ? (g.radiantWin ? g.radiant : g.dire) : null;
         const kills = m.a === g.radiant ? `${g.radiantKills}:${g.direKills}` : `${g.direKills}:${g.radiantKills}`;
         return (
           <span key={g.id} className="v7-game absolute flex items-center gap-2 overflow-hidden px-2 text-[12px]"
             style={vertical ? { left: 4, right: 4, top: a, height: b - a } : { top: 20, bottom: 20, left: a, width: b - a }}>
-            {!vertical && <><b>{t('game', { n: g.number })}</b><span className="tabular-nums opacity-80">{clockText(Math.round((g.end - g.start) / 1000))}</span>{seen && <><TeamCrest team={season.team(won)} size={16} /><span className="tabular-nums">{kills}</span></>}</>}
+            {!vertical && <><b>{t('game', { n: g.number })}</b><span className="tabular-nums opacity-80">{clockText(Math.round((Math.min(g.end, now) - g.start) / 1000))}</span>{seen && <><TeamCrest team={season.team(won)} size={16} /><span className="tabular-nums">{kills}</span></>}</>}
           </span>
         );
       })}
