@@ -12,14 +12,14 @@ import { useNav, useReducedMotion, useShortcuts } from '../../_shared/nav';
 import { pathOf, samePlace, type Place } from '../../_shared/places';
 import { PlayerAvatar, TeamCrest } from '../../_shared/pieces/basics';
 import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
-import { PlayerScreen, TeamColumns } from '../../_shared/screens/TeamScreens';
-import { Pane } from '../../_shared/pieces/basics';
-import { TeamColor } from '../../_shared/pieces/team';
 import { matchContext } from '../../_shared/screens/MatchScreen';
-import { neighbours, titleOf } from '../../_shared/season/resolve';
+import { exists, neighbours, titleOf } from '../../_shared/season/resolve';
 import { Bug, LowerThird, RunningOrder, Ticker, Wipe, type OrderHandle } from './chrome';
 import { cuts, itemIndex, useLine, useRunningOrder } from './order';
-import { useProgramme } from './Programme';
+import { TableScene, useProgramme } from './Programme';
+import { MatchCloseUp, PlayerCloseUp, ScheduleScene, TEAM_VIEWS, TeamCloseUp, type TeamView } from './closeups';
+
+const VIEW_KEY: Record<TeamView, string> = { lineup: 'roster', matches: 'matches', style: 'style' };
 import { usePickerCorner } from '../../_shared/picker';
 
 function useWidth(): number {
@@ -50,7 +50,7 @@ function useDirector(count: number, onStart: boolean) {
 }
 
 /** The lower third of a close-up: a team names itself; a player's names their team; a match its stage. */
-function deepThird(season: ReturnType<typeof useSeason>, place: Place, line: string | null): { name: string; line: string | null; to: Place | null; key: string; badge: React.ReactNode } {
+function deepThird(season: ReturnType<typeof useSeason>, place: Place, line: string | null, view: string): { name: string; line: string | null; to: Place | null; key: string; badge: React.ReactNode } {
   if (place.kind === 'player') {
     const team = season.team(place.team);
     return { name: team?.name ?? titleOf(season, place), line: null, to: team?.place ?? null, key: pathOf(place), badge: team ? <TeamCrest team={team} size={34} /> : undefined };
@@ -59,7 +59,7 @@ function deepThird(season: ReturnType<typeof useSeason>, place: Place, line: str
     const m = season.match(place.id);
     return { name: (m && matchContext(season, m)) || titleOf(season, place), line, to: null, key: pathOf(place), badge: undefined };
   }
-  if (place.kind === 'team') return { name: titleOf(season, place), line, to: null, key: pathOf(place), badge: <CloseUpBadge place={place} /> };
+  if (place.kind === 'team') return { name: view, line: null, to: null, key: `${pathOf(place)}:${view}`, badge: <CloseUpBadge place={place} /> };
   return { name: titleOf(season, place), line, to: null, key: pathOf(place), badge: undefined };
 }
 
@@ -70,28 +70,16 @@ function CloseUpBadge({ place }: { place: Place }) {
   return null;
 }
 
-/** A team in close-up: its roster, matches and style under the team's own light; the lower third names it. */
-function TeamCloseUp({ id }: { id: string }) {
-  const season = useSeason();
-  const team = season.team(id);
-  if (!team) return <PlaceScreen place={{ kind: 'team', id }} />;
-  return (
-    <Pane className="flex flex-col">
-      <TeamColor team={team} className="relative flex-1 min-h-0">
-        <span className="tm-team-glow absolute inset-0 pointer-events-none" aria-hidden />
-        <div className="relative h-full overflow-y-auto overflow-x-hidden nav-scroll pt-[var(--tm-top)]" style={{ color: 'var(--ink)' }}><TeamColumns team={team} /></div>
-      </TeamColor>
-    </Pane>
-  );
-}
-
-/** A place as a scene: its screen in the frame, under the bug and above the lower third. */
-function SceneScreen({ place }: { place: Place }) {
+/** A place as a scene. Close-ups, the table and the schedule are composed for the whole frame; the others are their screens between the bug and the lower third. */
+function SceneScreen({ place, view }: { place: Place; view: TeamView }) {
   switch (place.kind) {
-    case 'team': return <TeamCloseUp key={place.id} id={place.id} />;
-    case 'player': return <PlayerScreen key={place.id} team={place.team} id={place.id} roster={false} />;
-    case 'match': case 'account': return <PlaceScreen place={place} />;
-    default: return <PlaceScreen place={place} title={false} />;
+    case 'team': return <TeamCloseUp key={place.id} id={place.id} view={view} />;
+    case 'player': return <PlayerCloseUp key={place.id} teamId={place.team} id={place.id} />;
+    case 'match': return <MatchCloseUp key={place.id} id={place.id} />;
+    case 'tables': return <TableScene all />;
+    case 'schedule': return <ScheduleScene unit={place.unit} />;
+    case 'account': return <div className="tm-screen absolute"><PlaceScreen place={place} /></div>;
+    default: return <div className="tm-screen absolute"><PlaceScreen place={place} title={false} /></div>;
   }
 }
 
@@ -104,6 +92,8 @@ export function Frame() {
   const phone = w < 700;
   usePickerCorner(phone ? 'top-right' : 'top-left', phone ? 8 : 12, phone ? 12 : 14);
   const { place } = nav;
+  const asked = nav.query('view');
+  const view: TeamView = TEAM_VIEWS.find((v) => v === asked) ?? 'lineup';
   const onStart = place.kind === 'start';
   const programme = useProgramme();
   const director = useDirector(programme.length, onStart);
@@ -181,18 +171,17 @@ export function Frame() {
       return team?.players.map((p) => ({ key: p.id, label: <span className="flex items-center gap-2"><PlayerAvatar player={p} size={20} />{p.name}</span>, to: p.place, on: p.id === season.player(place.team, place.id)?.id })) ?? [];
     }
     if (place.kind === 'team') {
-      const jump = (label: string) => () => { const h = Array.from(area.current?.querySelectorAll('h2') ?? []).find((x) => x.textContent?.trim().toLowerCase() === label.toLowerCase()); h?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); };
-      return [t('closeUp.roster'), t('closeUp.matches'), t('closeUp.style')].map((l) => ({ key: l, label: l, run: jump(l) }));
+      return TEAM_VIEWS.map((v) => ({ key: v, label: t(`closeUp.${VIEW_KEY[v]}`), run: () => nav.setQuery({ view: v === 'lineup' ? null : v }), on: v === view }));
     }
     if (place.kind === 'match') {
       const m = season.match(place.id);
       return m ? [m.a, m.b].map((id) => season.team(id)).filter((x): x is NonNullable<typeof x> => !!x).map((x) => ({ key: x.id, label: <span className="flex items-center gap-2"><TeamCrest team={x} size={20} />{x.name}</span>, to: x.place })) : [];
     }
     return undefined;
-  }, [place, season, t, reduced]);
+  }, [place, season, t, view, nav]);
 
   const deep = place.kind === 'team' || place.kind === 'player' || place.kind === 'match';
-  const third = deep ? deepThird(season, place, line) : null;
+  const third = deep ? deepThird(season, place, line, t(`closeUp.${VIEW_KEY[view]}`)) : null;
   const lt = onStart && scene
     ? { name: scene.name, line: scene.line, to: scene.to, key: `s:${scene.id}`, badge: undefined }
     : third ?? { name: titleOf(season, place), line, to: null, key: pathOf(place), badge: undefined };
@@ -209,7 +198,7 @@ export function Frame() {
         if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.5) director.take(director.index + (dy < 0 ? 1 : -1));
       }}>
       <main ref={area} key={cue} className={cn('tm-scene absolute inset-0', deep ? 'tm-closeup' : 'tm-cut')} aria-label={lt.name}>
-        {onStart ? scene?.node : <div className="tm-screen absolute"><SceneScreen place={place} /></div>}
+        {onStart ? scene?.node : exists(season, place) ? <SceneScreen place={place} view={view} /> : <div className="tm-screen absolute"><PlaceScreen place={place} title={false} /></div>}
       </main>
       <div className="tm-top absolute z-[20]"><Bug compact={phone} /></div>
       <div className="tm-bottom absolute z-[20] inset-x-0 bottom-0 flex flex-col">

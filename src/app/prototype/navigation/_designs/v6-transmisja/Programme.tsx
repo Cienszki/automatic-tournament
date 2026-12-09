@@ -112,11 +112,13 @@ function ResultsScene() {
   return <Stage className="flex flex-col justify-center"><div className="mx-auto w-full max-w-[1100px] grid gap-2">{list.map((m, i) => <ResultStrap key={m.id} m={m} i={i} />)}</div></Stage>;
 }
 
-function TableScene() {
+/** The standings as straps; `all`: every row and every group (the Tabela place), the rows as tall as the frame allows. */
+export function TableScene({ all }: { all?: boolean }) {
   const season = useSeason();
   const [ref, box] = useBox<HTMLDivElement>();
-  const tables = season.tables.slice(0, box.w > 900 ? 3 : 1);
-  const rows = Math.max(4, Math.min(10, Math.floor((box.h - 40) / 46)));
+  const tables = season.tables.slice(0, box.w > 900 ? 3 : all ? 3 : 1);
+  const longest = Math.max(1, ...tables.map((x) => x.rows.length));
+  const rows = all ? longest : Math.max(4, Math.min(10, Math.floor((box.h - 40) / 46)));
   return (
     <Stage>
       <div ref={ref} className="h-full grid gap-8 content-center" style={{ gridTemplateColumns: `repeat(${tables.length || 1}, minmax(0, 1fr))` }}>
