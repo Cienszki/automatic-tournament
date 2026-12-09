@@ -352,14 +352,17 @@ Counted from Start, signed in as a captain in the season state. "Today" is the l
 
 | Target | Today | Wydanie | Tytuł | Kolumny | HUD | Minimapa | Transmisja | Powtórka | Draft |
 |---|---|---|---|---|---|---|---|---|---|
-| The next match | 2 | | | | | | | | |
-| My team | 1 | | | | | | | | |
-| A player's page | 3 | | | | | | | | |
-| The record for kills | 2 | | | | | | | | |
-| The rules | 1 (a scroll first on a phone) | | | | | | | | |
+| The next match | 2 | 1 (0 to see it: it is the lead) | 1 (the lead word) | 1 | 1 (R) | 1 (a rune) | 1 (the bug) | 1 | 1 (the suggested pair) |
+| My team | 1 | 1 | 1 | 1 | 1 (F1) | 1 (the fountain) | 1 (the studio strap) | 1 | 1 (already picked) |
+| A player's page | 3 | 2 | 2 | 3 | 2 | 2 | 3 | 3 | 2 |
+| The record for kills | 2 | 1 | 1 (2 on touch) | 2 | 2 (shop, Rekordy) | 1 (Roshan's pit) | 2 | 2 | 2 |
+| The rules | 1 (a scroll first on a phone) | 1 after a scroll, else 2 | 1 | 1 | 2 (talents, Regulamin) | 1 (the base shop) | 1 (key 9), else 2 | 1 | 2 (the mark, Regulamin) |
 
-The numbers of the eight are measured by the review, not promised here.
+Measured by the implementers by script on a desktop; hovering is not counted. The review checked them (section 5).
 
 ## 5. What was found while building
 
-Filled in by the implementers and the review.
+- **Where they differ from the build notes.** HUD shows the table while T is held (Tab is kept for the keyboard), its inventory keys are 1 to 6, and the keys are always shown, so Alt is not needed. Tytuł's title does not shrink while the content scrolls. Kolumny's columns cannot be resized by dragging. Draft's sides change width at once, not animated.
+- **The shared part.** One data bundle per tournament is in the first HTML (the stats dataset included: 52 to 148 kB compressed), so no move waits for the network: moves measured 7 to 40 ms. The season can be shown at any moment (Powtórka uses it; a new moment costs 0.4 to 2.3 ms). Where the real data has no end (PDL S2's LAN, PDL S1's bracket), a separate fixture plays it out from the real teams; those matches are marked as made up.
+- **Not live components.** Most screens are rebuilt in the look of their pictures, because the live components read Firestore or the window's width: tables, bracket, Terminarz, the match, the crest wall and team, the player, preparation, Pick'em, Fantasy, rules, prizes, account. Live: the stats hub and its pages, the Swiss chart, the hero video, the card game.
+- **Phones.** 18 live stats pages were never laid out for a phone; in a narrow pane they keep the desktop layout, shrunk to at least 70% and panned sideways.
