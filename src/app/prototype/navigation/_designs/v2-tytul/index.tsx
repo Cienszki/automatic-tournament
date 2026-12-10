@@ -8,11 +8,11 @@
 
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useSeason } from '../../_shared/context';
+import { usePersona, useSeason } from '../../_shared/context';
 import { DesignMessages } from '../../_shared/DesignMessages';
 import { useEscapeUp, useFocusOnMove, useNav, useReducedMotion, useShortcuts } from '../../_shared/nav';
 import { usePickerCorner } from '../../_shared/picker';
-import { pathOf, type Place } from '../../_shared/places';
+import { pathOf, samePlace, type Place } from '../../_shared/places';
 import { neighbours } from '../../_shared/season/resolve';
 import { Bar } from './bar';
 import { Flip } from './flip';
@@ -45,6 +45,7 @@ function Page() {
   const tt = useTranslations('v2');
   const nav = useNav();
   const season = useSeason();
+  const persona = usePersona();
   const { place } = nav;
   const phone = useMedia('(max-width: 899px)');
   const hover = useMedia('(hover: hover) and (pointer: fine)');
@@ -129,15 +130,17 @@ function Page() {
   const titleHidden = open || query !== null;
   const enter = nav.direction === 'deeper' || arrow.current === 'next' ? 'right' : nav.direction === 'up' || arrow.current === 'prev' ? 'left' : null;
   const special = place.kind === 'card-game' || place.kind === 'caster';
+  // The live match (or registration) beside the title on a phone, unless the screen shows it itself.
+  const strip = !!lead && (!!lead.live || (season.registrationOpen && !persona.team)) && !samePlace(lead.place, place) && place.kind !== 'schedule' && place.kind !== 'match' && !(lead.key === 'lead' && place.kind === 'account' && place.tab === 'register');
 
   return (
     <div ref={ref} className="tt relative h-dvh overflow-hidden" style={{ color: 'var(--ink)' }}>
       <Flip token={token} reduced={reduced}>
         {!home && !special && (
           <Bar root={root} crumbs={crumbs} hidden={titleHidden} phone={phone} height={bar} open={menu !== null} enter={enter} prev={prev} next={next} lead={lead}
-            unfold={unfold} search={() => input.current?.focus()} arrow={arrow} choose={close} />
+            unfold={unfold} search={() => input.current?.focus()} arrow={arrow} choose={close} strip={strip} />
         )}
-        <main className="tt-stage absolute inset-x-0" style={{ top: phone || special ? 0 : bar, bottom: phone && !special ? bar + (lead && (lead.live || season.registrationOpen) ? 36 : 0) : 0 }}>
+        <main className="tt-stage absolute inset-x-0" style={{ top: phone || special ? 0 : bar, bottom: phone && !special ? bar + (strip ? 36 : 0) : 0 }}>
           <Stage place={place} preview={preview} dim={menu !== null || query !== null} arrow={arrow} previewStrength={0.5} compact={phone} />
         </main>
         {!special && (

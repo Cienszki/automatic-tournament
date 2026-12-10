@@ -33,6 +33,8 @@ interface Props {
   search: () => void;
   arrow: React.MutableRefObject<Arrow>;
   choose: () => void;
+  /** The phone's strip with the live match or registration (not where the screen shows it itself). */
+  strip: boolean;
 }
 
 /** Live score or registration: one action from everywhere. */
@@ -67,7 +69,7 @@ export function Bar(p: Props) {
     const el = h1.current;
     const box = holder.current;
     if (!el || !box) return;
-    const fit = () => fitLine(el, box.clientWidth, big, phone ? 14 : 18);
+    const fit = () => fitLine(el, box.clientWidth - (phone ? 96 : 112), big, phone ? 14 : 18);
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(box);
@@ -95,12 +97,11 @@ export function Bar(p: Props) {
     </button>
   );
 
-  const title = (
-    <div ref={holder} className="min-w-0 flex-1 flex justify-center">
+  const heading = (
       <h1 ref={h1} data-screen-title tabIndex={-1} className="tt-title flex items-baseline gap-[0.22em] whitespace-nowrap" data-hidden={p.hidden} style={{ fontSize: big, lineHeight: 1 }}>
         {!phone && (
-          <PlaceLink to={{ kind: 'start' }} onClick={p.choose} className={cn('tt-k self-center mr-[0.12em] opacity-80 hover:opacity-100 transition-opacity', p.hidden && 'opacity-0 pointer-events-none')} aria-label={tt('home')} title={tt('home')}>
-            <TournamentLogo kind="organizer" height={Math.round(big * 0.5)} className="rounded-full" />
+          <PlaceLink to={{ kind: 'start' }} onClick={p.choose} className={cn('tt-k self-center shrink-0 w-11 h-11 -my-2 grid place-items-center rounded-full opacity-80 hover:opacity-100 hover:bg-[var(--wash)] transition-opacity', p.hidden && 'opacity-0 pointer-events-none')} aria-label={tt('home')} title={tt('home')}>
+            <TournamentLogo kind="organizer" height={Math.max(26, Math.round(big * 0.5))} className="rounded-full" />
           </PlaceLink>
         )}
         {root && word(root.key, root.label, crumbs.length > 0, 1, false)}
@@ -112,19 +113,24 @@ export function Bar(p: Props) {
         ))}
         <ChevronDown aria-hidden className={cn('self-center shrink-0 transition-transform duration-300', p.open && 'rotate-180', p.hidden && 'opacity-0')} style={{ width: '0.36em', height: '0.36em', color: 'var(--ink-muted)' }} />
       </h1>
+  );
+  // The arrows stand right beside the title, whatever its width.
+  const title = (
+    <div ref={holder} className="min-w-0 flex-1 flex items-center justify-center gap-1">
+      {arrowLink(p.prev, 'prev')}
+      <div className="min-w-0 flex justify-center">{heading}</div>
+      {arrowLink(p.next, 'next')}
     </div>
   );
 
   if (phone) {
     return (
       <header className="fixed inset-x-0 bottom-0 z-[7]" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)', background: 'color-mix(in srgb, var(--surface) 92%, transparent)', borderTop: '1px solid var(--line)' }}>
-        <div className="flex items-center justify-center h-9 px-3" style={{ borderBottom: '1px solid var(--line)', display: p.lead && (p.lead.live || p.lead.key === 'lead') ? undefined : 'none' }}>
+        <div className="flex items-center justify-center h-9 px-3" style={{ borderBottom: '1px solid var(--line)', display: p.strip ? undefined : 'none' }}>
           <StateWord lead={p.lead} hidden={p.hidden} phone choose={p.choose} />
         </div>
         <div className="flex items-center px-1" style={{ height }}>
-          {arrowLink(p.prev, 'prev')}
           {title}
-          {arrowLink(p.next, 'next')}
         </div>
       </header>
     );
@@ -132,11 +138,7 @@ export function Bar(p: Props) {
   return (
     <header className="fixed inset-x-0 top-0 z-[7] grid grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)_minmax(0,1fr)] gap-4 items-center px-[clamp(12px,2vw,40px)]" style={{ height }}>
       <div />
-      <div className="min-w-0 flex items-center gap-2">
-        {arrowLink(p.prev, 'prev')}
-        {title}
-        {arrowLink(p.next, 'next')}
-      </div>
+      <div className="min-w-0 flex items-center">{title}</div>
       <div className="flex items-center justify-end gap-4 min-w-0">
         <StateWord lead={p.lead} hidden={p.hidden} phone={false} choose={p.choose} />
         <button type="button" onClick={p.search} aria-label={tt('searchLabel')} title={tt('searchLabel')} className="tt-k shrink-0 w-11 h-11 grid place-items-center rounded-full hover:bg-[var(--wash)]" style={{ color: 'var(--ink-muted)' }}>

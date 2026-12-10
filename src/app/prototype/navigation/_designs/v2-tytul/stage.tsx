@@ -7,6 +7,7 @@ import React, { useDeferredValue, useRef } from 'react';
 import { useNav } from '../../_shared/nav';
 import { pathOf, samePlace, type Place } from '../../_shared/places';
 import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
+import { PlayerScreen } from '../../_shared/screens/TeamScreens';
 
 export type Arrow = 'next' | 'prev' | null;
 
@@ -37,7 +38,7 @@ export function Stage({ place, preview, dim, arrow, previewStrength, compact }: 
         return (
           <div key={key} data-role={role} data-dim={role === 'page' && dim} aria-hidden={role === 'preview' || dim || undefined} {...((role === 'preview' || dim ? { inert: true } : {}) as React.HTMLAttributes<HTMLDivElement>)}
             className={`tt-layer absolute inset-0 ${classOf(key, role)}`} style={{ ['--preview' as string]: previewStrength }}>
-            <PlaceScreen place={p} title={false} density={compact ? 'compact' : 'normal'} />
+            {p.kind === 'player' ? <PlayerScreen team={p.team} id={p.id} roster={false} density={compact ? 'compact' : 'normal'} /> : <PlaceScreen place={p} title={false} density={compact ? 'compact' : 'normal'} />}
           </div>
         );
       })}
