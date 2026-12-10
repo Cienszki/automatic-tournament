@@ -111,7 +111,7 @@ function LensInner({ place, picks }: { place: Place; picks: Picks }) {
       return (
         <Screen heading={null}>
           <Chances a={a} b={b} />
-          <Two><TeamColor team={a}><TeamStyle team={a} /></TeamColor><TeamColor team={b}><TeamStyle team={b} /></TeamColor></Two>
+          <Two><TeamColor team={a} className="self-start"><TeamStyle team={a} /></TeamColor><TeamColor team={b} className="self-start"><TeamStyle team={b} /></TeamColor></Two>
         </Screen>
       );
     }
@@ -121,7 +121,7 @@ function LensInner({ place, picks }: { place: Place; picks: Picks }) {
         <TeamColor team={a}>
           <div className="grid gap-x-10 gap-y-8 pt-4 lg:grid-cols-2 2xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)]">
             <Matches team={a} />
-            <TeamStyle team={a} />
+            <div className="self-start"><TeamStyle team={a} /></div>
             <div className="lg:max-2xl:col-span-2"><Heroes team={a} compact /></div>
           </div>
         </TeamColor>
@@ -184,7 +184,8 @@ function Matches({ team, limit }: { team: Team; limit?: number }) {
   const mine = season.matchesOf(team.id);
   const list = [...mine.filter((m) => m.status !== 'done'), ...mine.filter((m) => m.status === 'done').sort((x, y) => y.end - x.end)].slice(0, limit);
   if (!list.length) return <p className="py-4" style={{ color: 'var(--ink-muted)' }}>{t('team.noMatches')}</p>;
-  return <div className="min-w-0">{list.map((m) => <MatchRow key={m.id} match={m} />)}</div>;
+  // Its own pane: a row follows the column's width, so a name never breaks by letters.
+  return <Pane className="!h-auto">{list.map((m) => <MatchRow key={m.id} match={m} />)}</Pane>;
 }
 
 /** Each player's heroes: in the season, else in public games. */
