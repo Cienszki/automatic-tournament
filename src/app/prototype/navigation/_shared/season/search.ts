@@ -82,7 +82,7 @@ function buildIndex(season: Season): Entry[] {
     ...season.players.map((p): SearchItem => ({
       id: `p:${p.teamId}:${p.id}`, group: 'players', title: p.name, sub: [p.role, world.teamById.get(p.teamId)?.name].filter(Boolean).join(', '), place: p.place, image: p.avatar,
     })),
-    ...season.teams.map((x): SearchItem => ({ id: `t:${x.id}`, group: 'teams', title: x.name, sub: x.tag ?? x.group?.name ?? '', place: x.place, image: x.logoUrl })),
+    ...season.teams.map((x): SearchItem => ({ id: `t:${x.id}`, group: 'teams', title: x.name, sub: x.tag ?? (season.drawn ? x.group?.name : null) ?? '', place: x.place, image: x.logoUrl })),
     ...matchItems(season),
     ...season.units.map((u): SearchItem => ({ id: `u:${u.key}`, group: 'rounds', title: u.label, sub: u.group, place: u.place })),
     ...(season.has.groups ? season.tables.map(({ group: g }): SearchItem => ({ id: `g:${g.id}`, group: 'rounds', title: g.name, sub: tablesName(season), place: g.place })) : []),
