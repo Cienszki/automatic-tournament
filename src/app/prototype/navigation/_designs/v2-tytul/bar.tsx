@@ -69,7 +69,7 @@ export function Bar(p: Props) {
     const el = h1.current;
     const box = holder.current;
     if (!el || !box) return;
-    const fit = () => fitLine(el, box.clientWidth - (phone ? 96 : 112), big, phone ? 14 : 18);
+    const fit = () => fitLine(el, box.clientWidth - (phone ? 120 : 140), big, phone ? 14 : 18);
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(box);
@@ -116,7 +116,7 @@ export function Bar(p: Props) {
   );
   // The arrows stand right beside the title, whatever its width.
   const title = (
-    <div ref={holder} className="min-w-0 flex-1 flex items-center justify-center gap-1">
+    <div ref={holder} className="min-w-0 flex-1 flex items-center justify-center gap-4">
       {arrowLink(p.prev, 'prev')}
       <div className="min-w-0 flex justify-center">{heading}</div>
       {arrowLink(p.next, 'next')}

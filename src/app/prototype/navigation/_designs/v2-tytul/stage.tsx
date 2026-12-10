@@ -8,11 +8,15 @@ import { useNav } from '../../_shared/nav';
 import { pathOf, samePlace, type Place } from '../../_shared/places';
 import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
 import { PlayerScreen } from '../../_shared/screens/TeamScreens';
+import { ScheduleScreen } from '../../_shared/screens/ScheduleScreen';
+import { useSeason } from '../../_shared/context';
 
 export type Arrow = 'next' | 'prev' | null;
 
 export function Stage({ place, preview, dim, arrow, previewStrength, compact }: { place: Place; preview: Place | null; dim: boolean; arrow: React.MutableRefObject<Arrow>; previewStrength: number; compact: boolean }) {
   const nav = useNav();
+  // The frame shows the live match itself (beside the title); the schedule need not repeat it.
+  const liveNow = !!useSeason().liveMatch;
   const shown = useDeferredValue(place);
   const seen = useRef(new Map<string, string>());
   const layers: { place: Place; role: 'page' | 'preview' }[] = [];
@@ -38,7 +42,9 @@ export function Stage({ place, preview, dim, arrow, previewStrength, compact }: 
         return (
           <div key={key} data-role={role} data-dim={role === 'page' && dim} aria-hidden={role === 'preview' || dim || undefined} {...((role === 'preview' || dim ? { inert: true } : {}) as React.HTMLAttributes<HTMLDivElement>)}
             className={`tt-layer absolute inset-0 ${classOf(key, role)}`} style={{ ['--preview' as string]: previewStrength }}>
-            {p.kind === 'player' ? <PlayerScreen team={p.team} id={p.id} roster={false} density={compact ? 'compact' : 'normal'} /> : <PlaceScreen place={p} title={false} density={compact ? 'compact' : 'normal'} />}
+            {p.kind === 'player' ? <PlayerScreen team={p.team} id={p.id} roster={false} density={compact ? 'compact' : 'normal'} />
+              : p.kind === 'schedule' ? <ScheduleScreen unit={p.unit} live={!liveNow} title={false} density={compact ? 'compact' : 'normal'} />
+                : <PlaceScreen place={p} title={false} density={compact ? 'compact' : 'normal'} />}
           </div>
         );
       })}
