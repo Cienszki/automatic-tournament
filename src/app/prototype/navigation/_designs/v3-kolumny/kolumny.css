@@ -76,3 +76,10 @@
 
 /* A very wide screen draws the whole row larger rather than leaving small text in empty space. */
 @media (min-width: 2200px) { .kol:not(.kol-phone) { zoom: 1.2; } }
+
+/* The sections in a low window: tighter rows, then names only, so the list fits above the visitor's footer. */
+.kol-section { min-height: 50px; }
+@media (max-height: 820px) { .kol-section { min-height: 42px; padding-top: 5px !important; padding-bottom: 5px !important; } .kol-now { padding-top: 8px; padding-bottom: 9px; } }
+@media (max-height: 700px) { .kol-section:not(:has(.nav-live-dot)) .kol-line { display: none; } .kol-section { min-height: 38px; align-items: center; } .kol-section .kol-ico { margin-top: 0; } }
+/* More below: the list fades at its edge while it scrolls. */
+.kol-list { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent); }

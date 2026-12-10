@@ -76,13 +76,18 @@ export function Desktop() {
   const area = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (nav.moves === 0) return;
-    const frame = requestAnimationFrame(() => {
+    let timer = 0;
+    // The body of a new column arrives a frame later (Later in Column.tsx): look again once.
+    const focus = (again: boolean) => {
       const active = document.activeElement;
       if (active instanceof HTMLInputElement && active.closest('[data-col]')) return;
       const col = area.current?.querySelector<HTMLElement>(`[data-col="${places.length - 1}"]`);
-      col?.querySelector<HTMLElement>('[data-screen-title]')?.focus({ preventScroll: true });
-    });
-    return () => cancelAnimationFrame(frame);
+      const title = col?.querySelector<HTMLElement>('[data-screen-title]');
+      if (title) title.focus({ preventScroll: true });
+      else if (again) timer = window.setTimeout(() => focus(false), 120);
+    };
+    const frame = requestAnimationFrame(() => focus(true));
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
   }, [nav.moves, places.length]);
 
   const columnOf = (el: Element | null) => { const col = el?.closest<HTMLElement>('[data-col]'); return col ? Number(col.dataset.col) : el?.closest('.kol-root, .kol-rail') ? -1 : null; };

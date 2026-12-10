@@ -180,18 +180,18 @@ export const Root = forwardRef<HTMLInputElement, { className?: string }>(functio
             {query && <button type="button" aria-label={shared('common.close')} onClick={() => setQuery('')}><X className="w-4 h-4" aria-hidden /></button>}
           </label>
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden nav-scroll">
+        <div className="kol-list flex-1 min-h-0 overflow-y-auto overflow-x-hidden nav-scroll">
           {query.trim() ? <div data-results><SearchResults query={query} onPick={() => setQuery('')} /></div> : (
             <>
               <NowBlock className="mx-3 mb-2" />
               <ul>
                 {sections.map((s) => (
                   <li key={s.place.kind}>
-                    <PlaceLink to={s.place} className="kol-row kol-section flex items-start gap-3 px-4 py-2 min-h-[50px]">
+                    <PlaceLink to={s.place} className="kol-row kol-section flex items-start gap-3 px-4 py-2">
                       <s.Icon className="kol-ico w-[17px] h-[17px] mt-[3px] shrink-0" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-[14.5px] font-semibold leading-snug">{s.title}</span>
-                        {s.line && <span className="flex items-center gap-1.5 text-[12px] leading-snug" style={{ color: s.live ? 'var(--ink)' : 'var(--ink-muted)' }}>{s.live && <LiveDot className="w-1.5 h-1.5" />}<span className="truncate">{s.line}</span></span>}
+                        {s.line && <span className="kol-line flex items-center gap-1.5 text-[12px] leading-snug" style={{ color: s.live ? 'var(--ink)' : 'var(--ink-muted)' }}>{s.live && <LiveDot className="w-1.5 h-1.5" />}<span className="truncate">{s.line}</span></span>}
                       </span>
                     </PlaceLink>
                   </li>

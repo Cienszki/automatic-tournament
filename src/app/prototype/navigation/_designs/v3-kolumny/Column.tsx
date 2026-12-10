@@ -6,7 +6,7 @@
 
 import { ChevronLeft, ChevronRight, Pin, PinOff, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useSeason } from '../../_shared/context';
 import { PlaceLink, useReducedMotion } from '../../_shared/nav';
@@ -99,6 +99,19 @@ function Ruler({ place, index, name, last, filtering, setFiltering, filter, setF
   );
 }
 
+/**
+ * A new column's body arrives one frame after its frame: the column, its ruler and its slide are
+ * on screen at once, and a heavy screen (the crest wall with a team) draws while it slides.
+ */
+function Later({ children, first }: { children: React.ReactNode; first: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const f = requestAnimationFrame(() => { setTimeout(() => startTransition(() => setReady(true)), 0); });
+    return () => cancelAnimationFrame(f);
+  }, []);
+  return <>{ready ? children : first}</>;
+}
+
 export interface ColumnProps { place: Place; index: number; x: number; w: number; spine: boolean; last: boolean; teamOnLeft: boolean; flash: number; entering: boolean }
 
 export function Column({ place, index, x, w, spine, last, teamOnLeft, flash, entering }: ColumnProps) {
@@ -144,7 +157,7 @@ export function Column({ place, index, x, w, spine, last, teamOnLeft, flash, ent
           <ColumnScope index={index}>
             <Ruler place={place} index={index} name={name} last={last} filtering={filtering || !!filter} setFiltering={setFiltering} filter={filter} setFilter={setFilter} />
             <div data-body className="flex-1 min-h-0" onKeyDown={(e) => { if (e.key === '/' && FILTERED.has(place.kind) && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); setFiltering(true); } }}>
-              <Body place={place} width={w} filter={filter} teamOnLeft={teamOnLeft} />
+              <Later first={place.kind === 'teams' ? <div className="h-full overflow-hidden"><TeamsList filter={filter} /></div> : null}><Body place={place} width={w} filter={filter} teamOnLeft={teamOnLeft} /></Later>
             </div>
           </ColumnScope>
         )}

@@ -39,7 +39,6 @@ export function useSections(): Section[] {
   return useMemo(() => {
     const { has } = season;
     const live = season.liveMatch;
-    const next = season.nextMatch;
     const leader = season.leader;
     const bracketNext = season.bracket.find((m) => m.status === 'live') ?? season.bracket.find((m) => m.status === 'upcoming' && m.at !== null);
     const units = season.units.filter((u) => u.key.startsWith('r'));
@@ -52,7 +51,7 @@ export function useSections(): Section[] {
       [true, { place: { kind: 'tables' }, title: has.lan ? shared('places.table') : tablesName(season), line: leader ? t('leads', { team: leader.team.name, points: leader.points }) : season.drawn ? null : t('signedUp', { n: season.teams.length }), live: false, Icon: ListOrdered }],
       [has.lan, { place: { kind: 'lan' }, title: shared('places.lan'), line: bracketLine, live: bracketNext?.status === 'live', Icon: Trophy }],
       [has.bracket, { place: { kind: 'bracket' }, title: shared('places.bracket'), line: bracketLine, live: bracketNext?.status === 'live', Icon: GitFork }],
-      [true, { place: { kind: 'schedule' }, title: shared('places.schedule'), line: live ? liveText(t, season, live) : next?.at ? whenText(t, season, next.at, now) : null, live: !!live, Icon: CalendarDays }],
+      [true, { place: { kind: 'schedule' }, title: shared('places.schedule'), line: unit?.label ?? null, live: !!live, Icon: CalendarDays }],
       [true, { place: { kind: 'teams' }, title: shared('places.teams'), line: t('teamsCount', { n: season.teams.length }), live: false, Icon: Shield }],
       [true, { place: { kind: 'stats' }, title: shared('places.stats'), line: kills ? `${kills.text} ${shared('team.kills').toLowerCase()}, ${kills.name}` : null, live: false, Icon: BarChart3 }],
       [has.cards, { place: { kind: 'cards' }, title: shared('places.cards'), line: null, live: false, Icon: Layers }],

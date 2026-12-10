@@ -8,12 +8,12 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { heroName } from '@/lib/stats-lab/heroes';
-import { useNow, useSeason } from '../../_shared/context';
+import { useNow, usePersona, useSeason } from '../../_shared/context';
 import { PlaceLink } from '../../_shared/nav';
 import { FitText, HeroWide, LiveDot, Pane, PlayerAvatar, TeamCrest, useBox } from '../../_shared/pieces/basics';
 import { HeroMedia } from '../../_shared/pieces/HeroMedia';
 import { HeroButtons, SocialLinks, Sponsors } from '../../_shared/pieces/links';
-import { Countdown, useLiveGame, clockText, MiniTable } from '../../_shared/pieces/matches';
+import { MiniTable } from '../../_shared/pieces/matches';
 import { newestRecord, topPlayers } from '../../_shared/season/numbers';
 import type { SeasonMatch } from '../../_shared/season/season';
 import { words } from '../../_shared/season/time';
@@ -51,41 +51,19 @@ export function Line({ m, now }: { m: SeasonMatch; now: number }) {
   );
 }
 
-function Versus({ m }: { m: SeasonMatch }) {
-  const t = useTranslations('v3');
-  const season = useSeason();
-  const now = useNow(1000);
-  const game = useLiveGame(m);
-  const a = season.team(m.a);
-  const b = season.team(m.b);
-  const live = m.status === 'live';
-  return (
-    <PlaceLink to={m.place} className="kol-versus group block py-4">
-      <span className="flex items-center gap-2 text-[12px] mb-3" style={{ color: live ? 'var(--live)' : 'var(--ink-muted)' }}>{live && <LiveDot />}{live ? shared('common.live') : shared('schedule.next')}{live && game && <span className="ml-auto tabular-nums" style={{ color: 'var(--ink-muted)' }}>{shared('match.game', { n: game.number })} · {clockText(game.clock)}</span>}</span>
-      <span className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-        <span className="flex flex-col items-center gap-2 min-w-0"><TeamCrest team={a} size={64} /><span className="w-full"><FitText text={a?.name ?? shared('common.tbd')} max={14} min={10} lines={2} className="text-center font-logik-extended-bold uppercase" /></span></span>
-        <span className="text-center">
-          {m.scoreA !== null ? <span className="block font-logik-extended-bold tabular-nums text-[34px] leading-none" style={{ color: 'var(--ink-title)' }}>{m.scoreA}:{m.scoreB}</span>
-            : m.at !== null ? <><span className="block font-logik-extended-bold tabular-nums text-[22px] leading-none" style={{ color: 'var(--ink-title)' }}>{words(m.at, season.zone).time}</span><span className="block mt-1.5 text-[12px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{m.at - now < 86_400_000 ? <Countdown to={m.at} /> : whenText(t, season, m.at, now)}</span></> : shared('common.vs')}
-        </span>
-        <span className="flex flex-col items-center gap-2 min-w-0"><TeamCrest team={b} size={64} /><span className="w-full"><FitText text={b?.name ?? shared('common.tbd')} max={14} min={10} lines={2} className="text-center font-logik-extended-bold uppercase" /></span></span>
-      </span>
-    </PlaceLink>
-  );
-}
-
 function MatchesTrack() {
   const t = useTranslations('v3');
   const season = useSeason();
   const now = useNow(30_000);
-  const lead = season.liveMatch ?? season.nextMatch;
+  const persona = usePersona();
+  // The first column's "now" block already shows this one; it is not repeated here.
+  const lead = season.liveMatch ?? (persona.team ? season.nextOf(persona.team.id) : null) ?? season.nextMatch;
   const tonight = season.today.filter((m) => m.id !== lead?.id && m.status !== 'done');
   const soon = (tonight.length ? tonight : season.upcoming.filter((m) => m.id !== lead?.id && m.a && m.b)).slice(0, 4);
   const results = season.lastResults(6);
   return (
     <div>
-      {lead && <Versus m={lead} />}
-      {soon.length > 0 && <section className="mt-4"><Head>{tonight.length ? t('tonight') : t('upcoming')}</Head>{soon.slice(0, 5).map((m) => <Line key={m.id} m={m} now={now} />)}</section>}
+      {soon.length > 0 && <section><Head>{tonight.length ? t('tonight') : t('upcoming')}</Head>{soon.slice(0, 5).map((m) => <Line key={m.id} m={m} now={now} />)}</section>}
       {results.length > 0 && <section className="mt-6"><Head>{t('results')}</Head>{results.map((m) => <Line key={m.id} m={m} now={now} />)}</section>}
     </div>
   );
