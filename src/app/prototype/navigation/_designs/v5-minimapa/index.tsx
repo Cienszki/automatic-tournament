@@ -16,18 +16,19 @@ import { useIsLight, useNotifications, usePersona, useSeason } from '../../_shar
 import { DesignMessages } from '../../_shared/DesignMessages';
 import { PlaceLink, useEscapeUp, useFocusOnMove, useNav, useReducedMotion, useShortcuts } from '../../_shared/nav';
 import { usePickerCorner } from '../../_shared/picker';
-import { FitText, LiveDot, Pane, PlayerAvatar } from '../../_shared/pieces/basics';
+import { FitText, LiveDot, Pane, PlayerAvatar, TeamCrest } from '../../_shared/pieces/basics';
 import { HeroMedia } from '../../_shared/pieces/HeroMedia';
 import { HeroButtons, SocialLinks, Sponsors, TournamentLogo } from '../../_shared/pieces/links';
 import { Countdown, MatchRow } from '../../_shared/pieces/matches';
 import { pathOf, samePlace, type Place } from '../../_shared/places';
 import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
+import { ScheduleScreen } from '../../_shared/screens/ScheduleScreen';
 import { titleOf } from '../../_shared/season/resolve';
 import { words } from '../../_shared/season/time';
 import { t } from '../../_shared/text';
 import { MapArt } from './art';
 import type { Pt } from './geo';
-import { buildMap, cameraOf, runeMatches, type MapNode } from './nodes';
+import { buildMap, cameraOf, chainOf, runeMatches, type MapNode } from './nodes';
 import { pl } from './pl';
 import './minimapa.css';
 
@@ -50,21 +51,19 @@ function useMedia(query: string): boolean {
 type Dir = 'up' | 'down' | 'left' | 'right';
 const VEC: Record<Dir, Pt> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
-/** The nearest thing on the map in a direction (within 55 degrees of it). */
-function neighbourIn(nodes: MapNode[], from: Pt, dir: Dir, here: Place): MapNode | null {
+/** The neighbour in a direction, among the things of the same lane or jungle only; null when there is none that way. */
+function neighbourIn(chain: MapNode[], from: Pt, dir: Dir, here: Place): MapNode | null {
   const [vx, vy] = VEC[dir];
+  const i = chain.findIndex((n) => samePlace(n.place, here));
+  const near = i >= 0 ? [chain[i - 1], chain[i + 1]].filter((n): n is MapNode => !!n) : chain;
   let best: MapNode | null = null;
-  let score = Infinity;
-  for (const n of nodes) {
-    if (samePlace(n.place, here)) continue;
+  let score = -Infinity;
+  for (const n of near) {
     const dx = n.at[0] - from[0];
     const dy = n.at[1] - from[1];
-    const d = Math.hypot(dx, dy);
-    if (d < 12) continue;
+    const d = Math.hypot(dx, dy) || 1;
     const cos = (dx * vx + dy * vy) / d;
-    if (cos < Math.cos((55 * Math.PI) / 180)) continue;
-    const s = d * (2.2 - cos * 1.2) * (n.major ? 0.8 : 1);
-    if (s < score) { score = s; best = n; }
+    if (cos > 0.2 && cos - d / 4000 > score) { score = cos - d / 4000; best = n; }
   }
   return best;
 }
@@ -93,7 +92,8 @@ function Stage({ place, from, to, reduced, titled }: { place: Place; from: { at:
     el.animate([{ transform: `translate(${(dx / d) * push}px, ${(dy / d) * push}px) scale(${scale})`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.22,.9,.24,1)' });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per place
   }, [key]);
-  return <div ref={ref} key={key} className="absolute inset-0"><PlaceScreen place={place} title={titled} /></div>;
+  const live = !!useSeason().liveMatch;
+  return <div ref={ref} key={key} className="absolute inset-0">{place.kind === 'schedule' ? <ScheduleScreen unit={place.unit} live={!live} title={titled} /> : <PlaceScreen place={place} title={titled} />}</div>;
 }
 
 function Page() {
@@ -107,11 +107,13 @@ function Page() {
   const home = place.kind === 'start';
   const special = place.kind === 'card-game' || place.kind === 'caster';
   const ref = useFocusOnMove<HTMLDivElement>();
-  usePickerCorner(wide ? 'bottom-right' : 'top-right', 10, 10);
+  usePickerCorner('bottom-right', 10, 10);
 
   const { nodes, lanes, runeLabel } = useMap();
   const cam = cameraOf(season, place, nodes, lanes);
-  const current = nodes.find((n) => samePlace(n.place, place))?.id ?? null;
+  const currentNode = nodes.find((n) => samePlace(n.place, place)) ?? null;
+  const current = currentNode?.id ?? null;
+  const chain = chainOf(nodes, place, currentNode);
   const [overlay, setOverlay] = useState(false);
   const [hot, setHot] = useState<string | null>(null);
 
@@ -127,14 +129,14 @@ function Page() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per move
   }, [nav.moves]);
 
-  const walk = (dir: Dir) => { const n = neighbourIn(nodes, cam.at, dir, place); if (n) nav.go(n.place); };
+  const walk = (dir: Dir) => { const n = neighbourIn(chain, cam.at, dir, place); if (n) nav.go(n.place); };
   useShortcuts([
     { keys: 'm', label: tt('keys.map'), run: () => { if (!home) setOverlay((o) => !o); } },
     { keys: 'ArrowUp', label: tt('keys.up'), run: () => walk('up') },
     { keys: 'ArrowDown', label: tt('keys.down'), run: () => walk('down') },
     { keys: 'ArrowLeft', label: tt('keys.left'), run: () => walk('left') },
     { keys: 'ArrowRight', label: tt('keys.right'), run: () => walk('right') },
-  ], [pathOf(place), nodes]);
+  ], [pathOf(place), chain.map((n) => n.id).join()]);
   useEscapeUp(!overlay);
   useEffect(() => {
     if (!overlay) return;
@@ -153,7 +155,7 @@ function Page() {
             <Stage place={place} from={prev} to={cam} reduced={reduced} titled={!wide} />
           </main>
           {!special && (wide
-            ? <Rail nodes={nodes} hot={hot} setHot={setHot} current={current} cam={cam} trail={trail} lanes={lanes} openMap={() => setOverlay(true)} walk={walk} />
+            ? <Rail nodes={nodes} chain={chain} hot={hot} setHot={setHot} current={current} cam={cam} trail={trail} lanes={lanes} openMap={() => setOverlay(true)} />
             : <PhoneMap cam={cam} nodes={nodes} lanes={lanes} open={overlay} setOpen={setOverlay} map={art('phone')} />)}
           {wide && !special && (
             <div className="mm-sheet fixed inset-0 z-[9] grid place-items-center" data-open={overlay} style={{ background: 'color-mix(in srgb, var(--surface) 88%, transparent)' }} onMouseDown={(e) => { if (e.target === e.currentTarget) setOverlay(false); }}>
@@ -172,16 +174,22 @@ function Page() {
 }
 
 /** Live or registration: one action from everywhere. */
-function Call({ className }: { className?: string }) {
+function Call({ className, pill }: { className?: string; pill?: boolean }) {
   const season = useSeason();
   const persona = usePersona();
   const tt = useTranslations('v5');
   const live = season.liveMatch;
   if (live) {
-    const tag = (id: string | null) => { const x = season.team(id); return x?.tag || x?.name || ''; };
-    return <PlaceLink to={live.place} className={cn('flex items-center gap-2 py-2 text-[14px] hover:underline underline-offset-4', className)}><LiveDot /><b className="uppercase tracking-wide" style={{ color: 'var(--live)' }}>{tt('live')}</b><span className="truncate tabular-nums">{tag(live.a)} {live.scoreA}:{live.scoreB} {tag(live.b)}</span></PlaceLink>;
+    const a = season.team(live.a);
+    const b = season.team(live.b);
+    return (
+      <PlaceLink to={live.place} title={`${a?.name ?? ''} – ${b?.name ?? ''}`} className={cn('flex items-center gap-2 py-2 text-[14px] hover:underline underline-offset-4', className)} style={pill ? { background: 'var(--surface)', boxShadow: '0 0 0 1px var(--line-strong), 0 6px 18px rgba(0,0,0,.3)' } : undefined}>
+        <LiveDot /><b className="uppercase tracking-wide shrink-0" style={{ color: 'var(--live)' }}>{tt('live')}</b>
+        <TeamCrest team={a} size={20} /><b className="tabular-nums shrink-0" style={{ color: 'var(--ink-heading)' }}>{live.scoreA}:{live.scoreB}</b><TeamCrest team={b} size={20} />
+      </PlaceLink>
+    );
   }
-  if (season.registrationOpen && !persona.team) return <PlaceLink to={{ kind: 'account', tab: 'register' }} className={cn('flex items-center gap-2 py-2 text-[14px] hover:underline underline-offset-4', className)}><span className="w-2 h-2 rounded-full" style={{ background: 'var(--accent)' }} /><b className="uppercase tracking-wide" style={{ color: 'var(--mark)' }}>{tt('registration')}</b><Countdown to={season.registration.closes} /></PlaceLink>;
+  if (season.registrationOpen && !persona.team) return <PlaceLink to={{ kind: 'account', tab: 'register' }} className={cn('flex items-center gap-2 py-2 text-[14px] hover:underline underline-offset-4', className)} style={pill ? { background: 'var(--surface)', boxShadow: '0 0 0 1px var(--line-strong), 0 6px 18px rgba(0,0,0,.3)' } : undefined}><span className="w-2 h-2 rounded-full" style={{ background: 'var(--accent)' }} /><b className="uppercase tracking-wide" style={{ color: 'var(--mark)' }}>{tt('registration')}</b><Countdown to={season.registration.closes} /></PlaceLink>;
   return null;
 }
 
@@ -199,47 +207,48 @@ function You() {
   );
 }
 
-function Rail({ nodes, lanes, hot, setHot, current, cam, trail, openMap, walk }: { nodes: MapNode[]; lanes: ReturnType<typeof buildMap>['lanes']; hot: string | null; setHot: (h: string | null) => void; current: string | null; cam: { at: Pt; size: number }; trail: Pt[]; openMap: () => void; walk: (d: Dir) => void }) {
+function Rail({ nodes, chain, lanes, hot, setHot, current, cam, trail, openMap }: { nodes: MapNode[]; chain: MapNode[]; lanes: ReturnType<typeof buildMap>['lanes']; hot: string | null; setHot: (h: string | null) => void; current: string | null; cam: { at: Pt; size: number }; trail: Pt[]; openMap: () => void }) {
   const nav = useNav();
   const season = useSeason();
   const tt = useTranslations('v5');
   const title = titleOf(season, nav.place);
-  const node = nodes.find((n) => n.id === (hot ?? current));
-  const here = nodes.find((n) => n.id === current);
-  const dirs: Dir[] = ['up', 'left', 'right', 'down'];
-  const near = Object.fromEntries(dirs.map((d) => [d, neighbourIn(nodes, cam.at, d, nav.place)])) as Record<Dir, MapNode | null>;
-  const compass = (d: Dir) => {
-    const n = near[d];
-    if (!n) return <span />;
-    const arrow = { up: '↑', down: '↓', left: '←', right: '→' }[d];
-    return (
-      <button type="button" onClick={() => walk(d)} onMouseEnter={() => setHot(n.id)} onMouseLeave={() => setHot(null)} className={cn('min-w-0 flex items-center gap-1.5 py-1.5 text-[13px] leading-tight hover:text-[var(--ink-heading)]', d === 'right' && 'justify-end text-right', (d === 'up' || d === 'down') && 'justify-center col-span-2')} style={{ color: 'var(--ink-muted)' }}>
-        {d !== 'right' && <span aria-hidden className="font-bold" style={{ color: 'var(--mark)' }}>{arrow}</span>}<span className="truncate">{n.label}</span>{d === 'right' && <span aria-hidden className="font-bold" style={{ color: 'var(--mark)' }}>{arrow}</span>}
-      </button>
-    );
-  };
+  const pointed = hot ? nodes.find((n) => n.id === hot) : null;
+  const list = chain.length ? chain : nodes.filter((n) => n.kind === 'rune');
   return (
     <aside className="mm-rail fixed inset-y-0 left-0 z-[5] flex flex-col" style={{ width: 'clamp(272px, 18vw, 400px)', borderRight: '1px solid var(--line)', background: 'color-mix(in srgb, var(--surface) 55%, transparent)' }}>
       <PlaceLink to={{ kind: 'start' }} className="flex items-center gap-3 px-5 pt-5 pb-3 min-w-0" aria-label={season.world.bundle.config.name}>
         <TournamentLogo kind="organizer" height={34} className="rounded-full shrink-0" />
         <TournamentLogo kind="inline" height={22} className="min-w-0" />
       </PlaceLink>
-      <div className="px-5 pt-3 pb-2 min-w-0">
+      <div className="px-5 pt-3 pb-3 min-w-0">
         <h1 data-screen-title tabIndex={-1} key={pathOf(nav.place)} className="nav-in"><FitText text={title} max={30} min={15} lines={2} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} /></h1>
-        {here?.line && <p className="mt-1 text-[13px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{here.line}</p>}
       </div>
-      <div className="flex-1 min-h-0" />
-      <nav aria-label="Kompas" className="px-4 grid grid-cols-2 gap-x-2" style={{ borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
-        {compass('up')}{compass('left')}{compass('right')}{compass('down')}
+      {/* The place's own lane or jungle (or the day's matches): what the arrows walk through. */}
+      <nav aria-label={tt('along')} className="flex-1 min-h-0 overflow-y-auto nav-scroll px-3" style={{ borderTop: '1px solid var(--line)' }}>
+        <ol className="py-1">
+          {list.map((n) => {
+            const on = n.id === current;
+            return (
+              <li key={n.id}>
+                <PlaceLink to={n.place} onMouseEnter={() => setHot(n.id)} onMouseLeave={() => setHot(null)} className="flex items-center gap-2.5 min-h-[36px] px-2 text-[13px] leading-tight hover:bg-[var(--wash)]"
+                  style={on ? { background: 'var(--accent-wash)', boxShadow: 'inset 3px 0 0 var(--accent)', color: 'var(--ink-heading)' } : { color: 'var(--ink)' }}>
+                  {n.team ? <TeamCrest team={n.team} size={20} /> : <span aria-hidden className="w-5 text-center" style={{ color: n.live ? 'var(--live)' : n.fallen ? 'var(--ink-muted)' : 'var(--mark)' }}>{n.kind === 'camp' ? '▲' : n.kind === 'rune' ? '◆' : '■'}</span>}
+                  <span className={cn('flex-1 min-w-0 truncate', on && 'font-bold')}>{n.label}</span>
+                  {n.kind !== 'camp' && n.line && <span className="shrink-0 text-[12px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{n.line}</span>}
+                </PlaceLink>
+              </li>
+            );
+          })}
+        </ol>
       </nav>
-      <div className="px-5 pt-2"><Call /></div>
+      <div className="px-5 pt-2" style={{ borderTop: '1px solid var(--line)' }}><Call /></div>
       <div className="px-5 pb-2"><You /></div>
       <div className="px-3 pb-3">
-        <p className="h-10 px-2 flex flex-col justify-end text-[12px] leading-tight min-w-0">
-          {node && <><b className="truncate uppercase tracking-wide font-logik-extended-bold" style={{ color: 'var(--ink-heading)' }}>{node.label}</b>{node.line && <span className="truncate" style={{ color: 'var(--ink-muted)' }}>{node.line}</span>}</>}
+        <p className="h-9 px-2 flex flex-col justify-end text-[12px] leading-tight min-w-0" aria-hidden>
+          {pointed && <><b className="truncate uppercase tracking-wide font-logik-extended-bold" style={{ color: 'var(--ink-heading)' }}>{pointed.label}</b>{pointed.line && <span className="truncate" style={{ color: 'var(--ink-muted)' }}>{pointed.line}</span>}</>}
         </p>
         <div className="relative aspect-square w-full overflow-hidden" style={{ boxShadow: '0 0 0 1px var(--line-strong)' }}>
-          <MapArt nodes={nodes} lanes={lanes} mode="mini" hot={hot} setHot={setHot} current={current} camera={cam} trail={trail} title={tt('map')} />
+          <MapArt nodes={nodes} lanes={lanes} mode="mini" hot={hot} setHot={setHot} current={current} camera={cam} trail={trail} />
           <button type="button" onClick={openMap} aria-label={`${tt('openMap')} (M)`} title={`${tt('openMap')} (M)`} className="absolute right-1.5 top-1.5 w-9 h-9 grid place-items-center rounded-full" style={{ background: 'color-mix(in srgb, var(--surface) 80%, transparent)', color: 'var(--ink)' }}><MapIcon className="w-4 h-4" aria-hidden /></button>
         </div>
       </div>
@@ -255,7 +264,7 @@ function StartWide({ map }: { map: React.ReactNode }) {
     <div className="mm-start h-full grid grid-cols-[minmax(0,1fr)_auto] gap-[clamp(16px,2.5vw,56px)] pl-[clamp(20px,3vw,72px)] pr-3 py-3">
       <section className="min-w-0 min-h-0 flex flex-col gap-5 py-4">
         <div className="flex items-center gap-3 text-[13px]" style={{ color: 'var(--ink-muted)' }}><TournamentLogo kind="organizer" height={30} className="rounded-full" /><span className="first-letter:uppercase">{d.weekdayLong}, {d.dateLong}</span></div>
-        <Pane className="flex-1 min-h-[160px]"><HeroMedia className="h-full" /></Pane>
+        <Pane className="flex-1 min-h-[160px]"><HeroMedia mediaOnly className="h-full" /></Pane>
         <div className="min-w-0">
           <h2 className="font-logik-extended-bold uppercase text-[clamp(18px,1.7vw,34px)] leading-tight mb-2 [overflow-wrap:anywhere]" style={{ color: 'var(--ink-heading)' }}>{tournament?.heroTitle || tournament?.name}</h2>
           <p className="text-[clamp(14px,0.95vw,18px)] leading-relaxed max-w-[62ch]" style={{ color: 'var(--ink-muted)' }}>{tournament?.description?.replace(/\s*Zapisy do [\d.]+\s*$/i, '')}</p>
@@ -327,6 +336,9 @@ function PhoneMap({ cam, nodes, lanes, open, setOpen, map }: { cam: { at: Pt; si
         style={{ bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))', boxShadow: '0 0 0 2px var(--line-strong), 0 6px 18px rgba(0,0,0,.35)' }}>
         <span className="pointer-events-none absolute inset-0"><MapArt nodes={nodes} lanes={lanes} mode="mini" camera={cam} view={view} /></span>
       </button>
+      <div className="mm-round fixed left-[88px] right-[64px] z-[6] flex items-center" data-away={away && !open} style={{ bottom: 'calc(24px + env(safe-area-inset-bottom, 0px))' }}>
+        <Call className="max-w-full px-4 min-h-[44px] rounded-full !py-0" pill />
+      </div>
       <div className="mm-sheet fixed inset-x-0 bottom-0 z-[9] flex flex-col" data-open={open} style={{ background: 'var(--surface)', borderTop: '1px solid var(--line-strong)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <div className="flex items-center gap-2 px-4 h-14">
           <h2 className="min-w-0 flex-1"><FitText text={titleOf(season, nav.place)} max={20} min={13} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} /></h2>

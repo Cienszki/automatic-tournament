@@ -12,6 +12,9 @@ import type { Lane, MapNode } from './nodes';
 
 export type Mode = 'big' | 'mini' | 'phone';
 
+/** What the phone's map names: the few big things; the rest stays a tap away. */
+const PHONE_LABELS = ['ancient', 'fountain', 'pit', 'shop', 'throne'];
+
 const OURS = 'var(--mm-ours)';
 const THEIRS = 'var(--mm-theirs)';
 const GOLD = 'var(--mm-gold)';
@@ -112,22 +115,25 @@ export function MapArt({ nodes, lanes, mode, hot, setHot, current, camera, trail
   const label = (n: MapNode) => {
     const on = hot === n.id || current === n.id;
     if (!big || n.kind === 'area') return null;
-    if (mode === 'phone' ? !n.phone || n.kind === 'rune' || n.kind === 'creep' : !n.major && !on) return null;
+    if (mode === 'phone' ? !PHONE_LABELS.includes(n.kind) && !n.next : !n.major && !on) return null;
     const below = n.at[1] < 140;
     const dy = n.kind === 'pit' ? 62 : n.kind === 'ancient' ? 66 : 38;
     const y = below ? dy : -dy + 8;
-    const anchor = n.at[0] < 120 ? 'start' : n.at[0] > 880 ? 'end' : 'middle';
-    const x = anchor === 'start' ? -20 : anchor === 'end' ? 20 : 0;
+    // Keep the label inside the map: an estimate of its width (wide heading fonts included).
+    const width = Math.max(n.label.length * fs * 0.78, mode === 'phone' ? 0 : (n.line?.length ?? 0) * fs * 0.5);
+    const [cx] = n.at;
+    const anchor = cx - width / 2 < 8 ? 'start' : cx + width / 2 > 992 ? 'end' : 'middle';
+    const x = anchor === 'start' ? Math.max(8 - cx, -24) : anchor === 'end' ? Math.min(992 - cx, 24) : 0;
     return (
       <g className="mm-label" pointerEvents="none">
-        <text x={x} y={y} textAnchor={anchor} className="font-logik-extended-bold uppercase" fontSize={fs} fill={on ? 'var(--mark)' : 'var(--ink-title)'} paintOrder="stroke" stroke="var(--mm-halo)" strokeWidth={fs * 0.32} strokeLinejoin="round">{n.label}</text>
+        <text x={x} y={y} textAnchor={anchor} className="font-logik-extended-bold uppercase" fontSize={fs} fill={on || n.next ? 'var(--mark)' : 'var(--ink-title)'} paintOrder="stroke" stroke="var(--mm-halo)" strokeWidth={fs * 0.32} strokeLinejoin="round">{n.label}</text>
         {n.line && mode !== 'phone' && <text x={x} y={y + fs * 0.95} textAnchor={anchor} fontSize={fs * 0.74} fill="var(--ink-muted)" paintOrder="stroke" stroke="var(--mm-halo)" strokeWidth={fs * 0.28} strokeLinejoin="round">{n.line}</text>}
       </g>
     );
   };
   const camSize = camera ? Math.min(1000, camera.size) : 0;
   return (
-    <svg viewBox={view ? view.join(' ') : '0 0 1000 1000'} className={className} role={big ? 'img' : undefined} aria-label={title} style={{ display: 'block', width: '100%', height: '100%' }}
+    <svg viewBox={view ? view.join(' ') : '0 0 1000 1000'} className={className} role={big ? 'group' : undefined} aria-label={big ? title : undefined} aria-hidden={big ? undefined : true} style={{ display: 'block', width: '100%', height: '100%' }}
       onMouseLeave={() => setHot?.(null)}>
       <defs><clipPath id="mm-round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5" /></clipPath></defs>
       <Terrain light={light} detail={mode !== 'mini'} />
@@ -137,13 +143,20 @@ export function MapArt({ nodes, lanes, mode, hot, setHot, current, camera, trail
         </a>
       ))}
       {big && runeLabel && <text x={RIVER[2][0] - 40} y={RIVER[2][1] + 72} transform={`rotate(24 ${RIVER[2][0]} ${RIVER[2][1]})`} fontSize={mode === 'phone' ? 30 : 19} fill="var(--mm-rune)" className="font-logik-extended-bold uppercase" letterSpacing="0.1em" paintOrder="stroke" stroke="var(--mm-halo)" strokeWidth={6}>{runeLabel}</text>}
-      {shown.map((n) => (
+      {!big && shown.map((n) => (
+        <g key={n.id} transform={`translate(${n.at[0]},${n.at[1]})`} className="mm-node" data-kind={n.kind} onClick={() => { onGo?.(n); nav.go(n.place); }} onMouseEnter={() => setHot?.(n.id)}>
+          <circle r={30} fill="transparent" />
+          {n.live && <circle r={26 * s} fill="none" stroke="var(--live)" strokeWidth={4} className="mm-ping" />}
+          <g className="mm-shape"><Shape n={n} s={s} /></g>
+        </g>
+      ))}
+      {big && shown.map((n) => (
         <a key={n.id} href={nav.href(n.place)} onClick={(e) => go(e, n)} onMouseEnter={() => setHot?.(n.id)} onFocus={() => setHot?.(n.id)} onBlur={() => setHot?.(null)}
-          className="mm-node" data-kind={n.kind} aria-label={[n.label, n.line].filter(Boolean).join(', ')} aria-current={current === n.id ? 'page' : undefined} tabIndex={mode === 'mini' ? -1 : undefined}>
+          className="mm-node" data-kind={n.kind} aria-label={[n.label, n.line].filter(Boolean).join(', ')} aria-current={current === n.id ? 'page' : undefined}>
           <g transform={`translate(${n.at[0]},${n.at[1]})`}>
             {/* A target big enough to hit. */}
             <circle r={mode === 'phone' ? 46 : n.kind === 'area' ? 0 : 28} fill="transparent" />
-            {n.live && <circle r={26 * s} fill="none" stroke="var(--live)" strokeWidth={4} className="mm-ping" />}
+            {(n.live || n.next) && <circle r={26 * s} fill="none" stroke={n.live ? 'var(--live)' : 'var(--mark)'} strokeWidth={4} className="mm-ping" />}
             <g className="mm-shape"><Shape n={n} s={s} /></g>
             {n.kind === 'area' && big && <text textAnchor="middle" fontSize={mode === 'phone' ? 40 : 30} className="font-logik-extended-bold uppercase mm-area" fill="var(--ink-heading)" letterSpacing="0.16em" paintOrder="stroke" stroke="var(--mm-halo)" strokeWidth={8}>{n.label}</text>}
             {label(n)}

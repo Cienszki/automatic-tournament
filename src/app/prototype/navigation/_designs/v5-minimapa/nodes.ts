@@ -31,6 +31,8 @@ export interface MapNode {
   current?: boolean;
   /** Shown on the phone's map (big enough to tap). */
   phone?: boolean;
+  /** The next match: always labelled, it pings. */
+  next?: boolean;
 }
 
 export interface Lane { id: 'top' | 'mid' | 'bot'; label: string; line?: string; place: Place; at: Pt; angle: number }
@@ -99,13 +101,17 @@ export function buildMap(season: Season, persona: Persona, unread: number, tx: M
   const span = teams.length > 1 ? teams.length - 1 : 1;
   teams.forEach((x, i) => add({ id: `t:${x.id}`, kind: 'creep', place: x.place, at: along(BOT, 0.94 - (0.84 * i) / span).p, label: x.name, line: season.drawn && season.rankOf(x.id) < 999 ? t('team.place', { n: season.rankOf(x.id) }) : undefined, team: x }));
 
-  // The river: the day's matches as runes.
+  // The river: the day's matches as runes, and always the next match (yours, if you have a team).
   const runes = runeMatches(season);
+  const nextM = season.liveMatch ?? (persona.team ? season.nextOf(persona.team.id) : null) ?? season.nextMatch;
   const r = runes.list.slice(0, 8);
+  if (nextM && !r.some((m) => m.id === nextM.id)) r.unshift(nextM);
   r.forEach((m, i) => {
     const k = r.length === 1 ? 0.3 : i < Math.ceil(r.length / 2) ? 0.12 + (0.24 * i) / Math.max(1, Math.ceil(r.length / 2) - 1) : 0.64 + (0.26 * (i - Math.ceil(r.length / 2))) / Math.max(1, r.length - Math.ceil(r.length / 2) - 1);
-    const at = m.at ? words(m.at, season.zone).time : '';
-    add({ id: `m:${m.id}`, kind: 'rune', place: m.place, at: along(RIVER, k).p, label: pairOf(season, m), line: m.scoreA !== null ? `${m.scoreA}:${m.scoreB}` : at, live: m.status === 'live', phone: true, major: r.length <= 3 || m.status === 'live' && season.live.length <= 2 });
+    const w = m.at ? words(m.at, season.zone) : null;
+    const isNext = m.id === nextM?.id;
+    const when = w ? (runes.list.includes(m) ? w.time : `${w.weekday} ${w.date}, ${w.time}`) : '';
+    add({ id: `m:${m.id}`, kind: 'rune', place: m.place, at: along(RIVER, k).p, label: pairOf(season, m), line: m.scoreA !== null ? `${m.scoreA}:${m.scoreB}` : when, live: m.status === 'live', phone: true, major: isNext, next: isNext });
   });
 
   // Roshan's pit: the records.
@@ -170,5 +176,23 @@ export function cameraOf(season: Season, place: Place, nodes: MapNode[], lanes: 
     case 'rules': return { at: SPOTS.shopR, size: 220 };
     case 'prep': return { at: (node('prep') ?? node('pit')!).at, size: place.pair ? 150 : 220 };
     default: return byPlace ? { at: byPlace.at, size: 220 } : { at: [500, 500], size: 1000 };
+  }
+}
+
+/** The things of the same kind on the same lane or jungle, in their order: what the rail lists and the arrows walk. */
+export function chainOf(nodes: MapNode[], place: Place, current: MapNode | null): MapNode[] {
+  const of = (kind: Kind, dire?: boolean) => nodes.filter((n) => n.kind === kind && (dire === undefined || !!n.dire === dire));
+  if (current) {
+    if (current.kind === 'camp') return of('camp', !!current.dire);
+    if (['tower', 'creep', 'station', 'rune'].includes(current.kind)) return of(current.kind).filter((n) => current.kind !== 'tower' || n.id.startsWith('u:'));
+    return [];
+  }
+  switch (place.kind) {
+    case 'schedule': case 'match': return of('tower').filter((n) => n.id.startsWith('u:'));
+    case 'teams': case 'player': return of('creep');
+    case 'tables': case 'swiss': return of('station');
+    case 'stats': return of('camp', false);
+    case 'stats-advanced': return of('camp', true);
+    default: return [];
   }
 }

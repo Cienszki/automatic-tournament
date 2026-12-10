@@ -1,5 +1,6 @@
 export const pl = {
   map: 'Mapa turnieju',
+  along: 'Na tej linii',
   openMap: 'Pokaż mapę',
   closeMap: 'Zamknij mapę',
   unread: '{n, plural, one {# nowe} few {# nowe} many {# nowych} other {# nowego}}',
