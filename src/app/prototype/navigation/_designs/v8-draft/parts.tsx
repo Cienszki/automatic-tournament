@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { useNotifications, usePersona, useSeason } from '../../_shared/context';
 import { PlaceLink, type GoOptions } from '../../_shared/nav';
 import { FitText, LiveDot, PlayerAvatar, TeamCrest } from '../../_shared/pieces/basics';
-import { DiscordIcon, SocialLinks, TournamentLogo } from '../../_shared/pieces/links';
+import { DiscordIcon, SocialLinks, Sponsors } from '../../_shared/pieces/links';
 import { Countdown, useLiveGame } from '../../_shared/pieces/matches';
 import type { Place } from '../../_shared/places';
 import type { SeasonMatch } from '../../_shared/season/season';
@@ -103,10 +103,12 @@ export interface SideProps {
   open: Target | null;
   playerTarget: (p: Player) => Target;
   onEmpty: () => void;
+  /** The players list (not when the lens shows both line-ups). */
+  players?: boolean;
 }
 
 /** One side of the draft: the picked team with its players, or the empty slot. */
-export function Side({ side, team, player, wide, ghost, undo, open, playerTarget, onEmpty }: SideProps) {
+export function Side({ side, team, player, wide, ghost, undo, open, playerTarget, onEmpty, players = true }: SideProps) {
   const tt = useTranslations('v8');
   if (!team) {
     return (
@@ -137,7 +139,7 @@ export function Side({ side, team, player, wide, ghost, undo, open, playerTarget
         <FitText text={team.name} max={24} min={13} lines={2} className="mt-3 font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)', textAlign: side === 'b' ? 'right' : 'left' }} />
       </PlaceLink>
       <SideStats team={team} />
-      <ul className="mt-4 w-full min-h-0 overflow-y-auto nav-scroll" style={{ borderTop: '1px solid var(--line)' }}>
+      {players && <ul className="mt-4 w-full min-h-0 overflow-y-auto nav-scroll" style={{ borderTop: '1px solid var(--line)' }}>
         {team.players.filter((p) => !p.substitute).map((p) => {
           const { to, query } = playerTarget(p);
           const on = player?.id === p.id;
@@ -150,7 +152,7 @@ export function Side({ side, team, player, wide, ghost, undo, open, playerTarget
             </li>
           );
         })}
-      </ul>
+      </ul>}
     </div>
   );
 }
@@ -165,8 +167,8 @@ export function Suggested({ m, size = 'big' }: { m: SeasonMatch; size?: 'big' | 
   const w = m.at ? words(m.at, season.zone) : null;
   const crest = size === 'big' ? 40 : 28;
   return (
-    <PlaceLink to={m.place} title={`${a?.name ?? ''} – ${b?.name ?? ''}`} className="dr-suggest group inline-flex items-center gap-3 sm:gap-4 max-w-full px-3 py-2 outline-none">
-      {size === 'big' && <span className="min-w-0 flex-1 text-right font-logik-extended-bold uppercase text-[13px] sm:text-[15px] leading-tight line-clamp-2" style={{ color: 'var(--ink-title)' }}>{a?.name}</span>}
+    <PlaceLink to={m.place} title={`${a?.name ?? ''} – ${b?.name ?? ''}`} className="dr-suggest group inline-flex items-center gap-2 sm:gap-4 max-w-full px-2 sm:px-3 py-2 outline-none">
+      {size === 'big' && <span className="min-w-0 w-[clamp(84px,14vw,240px)]"><FitText text={a?.name ?? ''} max={16} min={9} lines={2} className="font-logik-extended-bold uppercase text-right" style={{ color: 'var(--ink-title)' }} /></span>}
       <TeamCrest team={a} size={crest} />
       <span className="flex flex-col items-center shrink-0">
         {m.status === 'live' ? <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: 'var(--live)' }}><LiveDot />{tt('live')}</span> : <span className="text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: 'var(--mark)' }}>{tt('next')}</span>}
@@ -174,7 +176,7 @@ export function Suggested({ m, size = 'big' }: { m: SeasonMatch; size?: 'big' | 
         <span className="text-[11px] tabular-nums mt-0.5" style={{ color: 'var(--ink-muted)' }}>{m.status === 'live' ? (game ? t('match.game', { n: game.number }) : '') : w ? `${w.weekday} ${w.date}` : ''}</span>
       </span>
       <TeamCrest team={b} size={crest} />
-      {size === 'big' && <span className="min-w-0 flex-1 font-logik-extended-bold uppercase text-[13px] sm:text-[15px] leading-tight line-clamp-2" style={{ color: 'var(--ink-title)' }}>{b?.name}</span>}
+      {size === 'big' && <span className="min-w-0 w-[clamp(84px,14vw,240px)]"><FitText text={b?.name ?? ''} max={16} min={9} lines={2} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} /></span>}
     </PlaceLink>
   );
 }
@@ -209,23 +211,23 @@ export function MarkSheet({ open, close }: { open: boolean; close: () => void })
     ...(season.has.otherEditions ? [{ to: { kind: 'editions' } as Place, label: t('places.editions') }] : []),
   ];
   return (
-    <div className="dr-sheet absolute bottom-[72px] left-1/2 z-20 w-[min(320px,calc(100vw-24px))] py-2" data-open={open} role="dialog" aria-label={season.world.bundle.config.name}
-      style={{ background: 'var(--surface)', boxShadow: '0 0 0 1px var(--line-strong), 0 18px 50px rgba(0,0,0,.45)' }}>
-      <div className="px-4 py-2 flex items-center gap-3"><TournamentLogo kind="inline" height={22} /></div>
-      <ul>
+    <div className="dr-sheet absolute inset-x-0 bottom-full z-20 px-4 pt-4 pb-3" data-open={open} role="dialog" aria-label={season.world.bundle.config.name}
+      style={{ background: 'color-mix(in srgb, var(--surface) 96%, transparent)', borderTop: '1px solid var(--line-strong)' }}>
+      <ul className="flex flex-wrap items-center justify-center gap-x-1 gap-y-1">
         {items.map((x) => (
           <li key={x.label}>
-            <PlaceLink to={x.to} onClick={close} className="flex items-center gap-3 px-4 min-h-[44px] hover:bg-[var(--wash)]" style={{ color: x.strong ? 'var(--ink-heading)' : 'var(--ink)' }}>
-              {x.strong && persona.key !== 'guest' && x.to.kind === 'account' && <PlayerAvatar player={{ name: persona.name ?? '', avatar: persona.avatar }} size={24} />}
-              <span className={cn('flex-1 text-[15px]', x.strong && 'font-semibold')}>{x.label}</span>
+            <PlaceLink to={x.to} onClick={close} className="dr-lens inline-flex items-center gap-2 px-3 py-2.5 font-logik-extended-bold uppercase tracking-[0.08em] whitespace-nowrap outline-none" style={x.strong ? { color: 'var(--ink-heading)' } : undefined}>
+              {x.strong && persona.key !== 'guest' && x.to.kind === 'account' && <PlayerAvatar player={{ name: persona.name ?? '', avatar: persona.avatar }} size={22} />}
+              {x.label}
               {!!x.badge && <span className="min-w-5 h-5 px-1.5 rounded-full grid place-items-center text-[11px] font-bold text-white" style={{ background: 'var(--live)' }}>{x.badge}</span>}
             </PlaceLink>
           </li>
         ))}
       </ul>
-      <div className="px-3 pt-2 mt-1 flex items-center gap-2" style={{ borderTop: '1px solid var(--line)' }}>
-        {tournament?.discordUrl && <a href={tournament.discordUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-1 py-2 text-[14px] font-semibold"><DiscordIcon width={18} height={18} style={{ color: '#5865F2' }} />Discord</a>}
-        <SocialLinks size={18} className="ml-auto gap-0" />
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+        {tournament?.discordUrl && <a href={tournament.discordUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-2 text-[14px] font-semibold"><DiscordIcon width={18} height={18} style={{ color: '#5865F2' }} />Discord</a>}
+        <SocialLinks size={18} className="gap-0" />
+        <Sponsors height={28} />
       </div>
     </div>
   );

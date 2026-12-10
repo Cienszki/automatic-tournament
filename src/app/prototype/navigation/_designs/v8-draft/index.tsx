@@ -13,10 +13,10 @@ import { usePersona, useSeason } from '../../_shared/context';
 import { DesignMessages } from '../../_shared/DesignMessages';
 import { PlaceLink, useFocusOnMove, useNav, useReducedMotion, useShortcuts } from '../../_shared/nav';
 import { usePickerCorner } from '../../_shared/picker';
-import { Pane, TeamCrest } from '../../_shared/pieces/basics';
+import { LiveDot, Pane, TeamCrest } from '../../_shared/pieces/basics';
 import { HeroMedia } from '../../_shared/pieces/HeroMedia';
-import { TournamentLogo } from '../../_shared/pieces/links';
-import { pathOf } from '../../_shared/places';
+import { Sponsors, TournamentLogo } from '../../_shared/pieces/links';
+import { pathOf, samePlace } from '../../_shared/places';
 import { titleOf } from '../../_shared/season/resolve';
 import type { Player, Team } from '../../_shared/season/world';
 import { LensBody, useLenses, type Lens } from './lens';
@@ -153,7 +153,7 @@ function Page() {
     <nav aria-label={tt('lenses')} className={cn('dr-lenses flex items-center gap-x-1 overflow-x-auto nav-noscroll', className)} style={{ justifyContent: 'safe center' }}>
       {l.map((x) => (
         <PlaceLink key={x.key} to={x.to} query={x.query} aria-current={x.key === picks.lens ? 'page' : undefined} data-on={x.key === picks.lens || undefined}
-          className="dr-lens shrink-0 px-3 py-2.5 font-logik-extended-bold uppercase text-[13px] tracking-[0.08em] whitespace-nowrap outline-none">{x.label}</PlaceLink>
+          className="dr-lens shrink-0 px-[0.9em] py-[0.75em] font-logik-extended-bold uppercase text-[clamp(13px,0.72vw,22px)] tracking-[0.08em] whitespace-nowrap outline-none">{x.label}</PlaceLink>
       ))}
     </nav>
   );
@@ -167,14 +167,15 @@ function Page() {
         <RegisterCall />
         <Grid groups={groups} taken={[a?.id, b?.id].filter((x): x is string => !!x)} rival={rival} target={target} size={phone ? 80 : cellSize(win, groups, season.teams.length)} cols={phone ? 1 : groupCols(win.w, groups.length)} perRow={phone ? 4 : undefined} />
         {lensBar(lenses, 'mt-2 justify-center max-w-full')}
-        {tournament?.description && <p className="max-w-[64ch] text-center text-[14px] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>{tournament.description.replace(/\s*Zapisy do [\d.]+\s*$/i, '')}</p>}
+        {tournament?.description && <p className="max-w-[64ch] text-center text-[clamp(14px,0.8vw,20px)] leading-relaxed" style={{ color: 'var(--ink-muted)' }}>{tournament.description.replace(/\s*Zapisy do [\d.]+\s*$/i, '')}</p>}
+        <Sponsors height={36} />
       </div>
     </div>
   );
 
   const body = picks.pick ? pickScreen : <div key={`${pathOf(place)}|${nav.query('l')}|${nav.query('vs')}|${nav.query('vp')}`} className="dr-lens-in absolute inset-0"><LensBody place={place} picks={picks} /></div>;
-  const sideA = <Side side="a" team={a} player={picks.pa} wide={wideSides} ghost={!!ghost && !picks.a} undo={undoA} open={ghost && !picks.a ? { to: { kind: 'account', tab: 'matches' } } : null} playerTarget={playerA} onEmpty={() => setGridOpen(true)} />;
-  const sideB = <Side side="b" team={b} player={picks.pb} wide={wideSides} undo={undoB} open={null} playerTarget={playerB} onEmpty={() => setGridOpen(true)} />;
+  const sideA = <Side side="a" team={a} player={picks.pa} wide={wideSides} players={picks.family !== 'two' || place.kind === 'player'} ghost={!!ghost && !picks.a} undo={undoA} open={ghost && !picks.a ? { to: { kind: 'account', tab: 'matches' } } : null} playerTarget={playerA} onEmpty={() => setGridOpen(true)} />;
+  const sideB = <Side side="b" team={b} player={picks.pb} wide={wideSides} players={picks.family !== 'two' || place.kind === 'player'} undo={undoB} open={null} playerTarget={playerB} onEmpty={() => setGridOpen(true)} />;
   const gridOverlay = (
     <div className="dr-grid-over absolute inset-0 z-10 overflow-y-auto nav-scroll px-4 py-8" data-open={gridOpen} style={{ background: 'color-mix(in srgb, var(--surface) 94%, transparent)' }}>
       {gridOpen && <Grid groups={groups} taken={[a?.id, b?.id].filter((x): x is string => !!x)} rival={rival} target={target} size={phone ? 80 : 96} cols={phone ? 1 : 2} perRow={phone ? 4 : undefined} />}
@@ -182,7 +183,6 @@ function Page() {
   );
   const markButton = (
     <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 z-20">
-      <MarkSheet open={mark} close={() => setMark(false)} />
       <button type="button" onClick={() => setMark((o) => !o)} aria-expanded={mark} aria-label={tt('more')} className="dr-mark w-14 h-14 rounded-full grid place-items-center outline-none">
         <TournamentLogo kind="organizer" height={44} className="rounded-full" />
       </button>
@@ -195,11 +195,12 @@ function Page() {
     return (
       <div ref={ref} className="dr relative h-dvh flex flex-col" style={{ color: 'var(--ink)' }}>
         <h1 data-screen-title tabIndex={-1} className="sr-only">{titleOf(season, place)}</h1>
-        {!picks.pick && <div className="shrink-0 pr-14" style={{ borderBottom: '1px solid var(--line)' }}>{lensBar(lenses, 'px-2')}</div>}
+        {!picks.pick && <div className="shrink-0 pr-14 flex items-center" style={{ borderBottom: '1px solid var(--line)' }}>{lensBar(lenses, 'px-2 flex-1 min-w-0')}{live && !samePlace(live.place, place) && <PlaceLink to={live.place} aria-label={`${tt('live')}: ${season.team(live.a)?.name ?? ''} – ${season.team(live.b)?.name ?? ''}`} className="shrink-0 h-11 px-2 inline-flex items-center gap-1.5 font-bold tabular-nums text-[13px]"><LiveDot /><TeamCrest team={season.team(live.a)} size={18} />{live.scoreA}:{live.scoreB}<TeamCrest team={season.team(live.b)} size={18} /></PlaceLink>}</div>}
         <main className="relative flex-1 min-h-0"><Flight token={token} reduced={reduced}>{body}{gridOverlay}</Flight></main>
         <footer className="dr-dock relative shrink-0 grid grid-cols-[minmax(0,1fr)_64px_minmax(0,1fr)] items-center h-[76px] px-2" style={{ borderTop: '1px solid var(--line-strong)', background: 'color-mix(in srgb, var(--surface) 92%, transparent)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           onTouchStart={(e) => { (e.currentTarget as HTMLElement).dataset.x = String(e.touches[0].clientX); }}
           onTouchEnd={(e) => { const x0 = Number((e.currentTarget as HTMLElement).dataset.x); const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 60 && !picks.pick) goLens(dx < 0 ? 1 : -1); }}>
+          <MarkSheet open={mark} close={() => setMark(false)} />
           <PhoneSlot team={a} side="a" undo={undoA} onEmpty={() => setGridOpen(true)} ghost={!!ghost && !picks.a} />
           <div className="relative h-full">{markButton}</div>
           <PhoneSlot team={b} side="b" undo={undoB} onEmpty={() => setGridOpen(true)} />
@@ -221,7 +222,7 @@ function Page() {
             </header>
           )}
           <div className="relative flex-1 min-h-0">{body}{gridOverlay}</div>
-          <footer className="relative shrink-0 h-[68px]" style={{ borderTop: '1px solid var(--line)' }}>{markButton}</footer>
+          <footer className="relative shrink-0 h-[68px]" style={{ borderTop: '1px solid var(--line)' }}><MarkSheet open={mark} close={() => setMark(false)} />{markButton}</footer>
         </main>
         <aside className="dr-side min-h-0" data-side="b" aria-label={b?.name ?? tt('pickB')}>{sideB}</aside>
       </Flight>

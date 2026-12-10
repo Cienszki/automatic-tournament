@@ -1,5 +1,8 @@
 export const pl = {
   team: 'Drużyna',
+  heroes: 'Bohaterowie',
+  rival: 'Rywal: {name}',
+  sponsor: 'Sponsor',
   matches: 'Mecze',
   roster: 'Skład',
   style: 'Styl gry',
