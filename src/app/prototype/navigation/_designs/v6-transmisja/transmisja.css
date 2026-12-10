@@ -128,5 +128,7 @@ a.tm-lt-main:hover { background: color-mix(in srgb, var(--accent) 28%, var(--tm-
 @media (min-width: 2200px) {
   .tm:not(.tm-phone) { --tm-top: 100px; --tm-bottom: 220px; }
   .tm-top, .tm-bottom, .tm-order { zoom: 1.35; }
+  /* The scene is laid out as on a 1900 px screen and drawn larger, with the chrome's room scaled back. */
+  .tm:not(.tm-phone) .tm-scene { zoom: 1.35; --tm-top: 74px; --tm-bottom: 164px; }
   .tm-order { width: 420px !important; }
 }

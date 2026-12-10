@@ -119,19 +119,21 @@ export function TableScene({ all }: { all?: boolean }) {
   const tables = season.tables.slice(0, box.w > 900 ? 3 : all ? 3 : 1);
   const longest = Math.max(1, ...tables.map((x) => x.rows.length));
   const rows = all ? longest : Math.max(4, Math.min(10, Math.floor((box.h - 40) / 46)));
+  // The Tabela place: rows as tall as the frame allows, so a short table still fills it.
+  const rowH = all && box.h && box.w >= 700 ? Math.max(38, Math.min(76, Math.floor((box.h - 60) / rows) - 4)) : 42;
   return (
     <Stage>
-      <div ref={ref} className="h-full grid gap-8 content-center" style={{ gridTemplateColumns: `repeat(${tables.length || 1}, minmax(0, 1fr))` }}>
+      <div ref={ref} className={cn('h-full grid gap-8', box.w < 700 ? 'content-start overflow-y-auto nav-noscroll' : 'content-center')} style={{ gridTemplateColumns: `repeat(${box.w < 700 ? 1 : tables.length || 1}, minmax(0, 1fr))` }}>
         {tables.map((x, n) => (
-          <section key={x.group.id} className="min-w-0 max-w-[620px] w-full mx-auto">
+          <section key={x.group.id} className={cn('min-w-0 w-full mx-auto', tables.length === 1 ? 'max-w-[980px]' : 'max-w-[620px]')}>
             {season.tables.length > 1 && <PlaceLink to={x.group.place} className="tm-tag tm-in-left inline-block mb-2 px-3 py-1 font-logik-extended-bold uppercase text-[13px] tracking-wider">{x.group.name}</PlaceLink>}
             <ol className="grid gap-1">
               {x.rows.slice(0, rows).map((r, i) => (
                 <li key={r.team.id} className="tm-in-left" style={{ animationDelay: `${n * 90 + i * 45}ms` }}>
-                  <PlaceLink to={r.team.place} className="tm-strap grid grid-cols-[44px_auto_minmax(0,1fr)_auto_auto] items-center gap-3 pr-4 h-[42px]">
+                  <PlaceLink to={r.team.place} className="tm-strap grid grid-cols-[44px_auto_minmax(0,1fr)_auto_auto] items-center gap-3 pr-4" style={{ height: rowH, fontSize: rowH > 56 ? 18 : 15 }}>
                     <span className="tm-rank h-full grid place-items-center font-logik-extended-bold tabular-nums">{r.place}</span>
                     <TeamCrest team={r.team} size={28} />
-                    <span className="truncate font-semibold text-[15px]">{r.team.name}</span>
+                    <span className="truncate font-semibold">{r.team.name}</span>
                     <span className="text-[12px] tabular-nums" style={{ color: r.move > 0 ? 'var(--win)' : r.move < 0 ? 'var(--loss)' : 'transparent' }}>{r.move > 0 ? '▲' : r.move < 0 ? '▼' : '·'}{r.move ? Math.abs(r.move) : ''}</span>
                     <span className="w-10 text-right font-logik-extended-bold tabular-nums text-[18px]">{r.points}</span>
                   </PlaceLink>

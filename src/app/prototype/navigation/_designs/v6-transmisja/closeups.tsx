@@ -27,7 +27,26 @@ export type TeamView = 'lineup' | 'matches' | 'style';
 
 /** The frame minus the bug and the lower third, as a column that fills it. */
 function Frame({ children, className, scroll }: { children: React.ReactNode; className?: string; scroll?: boolean }) {
-  return <div className={cn('tm-stage absolute inset-0 flex flex-col gap-[2.2vh] min-h-0', scroll ? 'overflow-y-auto overflow-x-hidden nav-scroll' : 'overflow-hidden', className)}>{children}</div>;
+  // The padding keeps the bug and the lower third clear; what does not fit scrolls inside, never under them.
+  return (
+    <div className="tm-stage absolute inset-0">
+      <div className={cn('h-full flex flex-col gap-[2.2vh] min-h-0 overflow-y-auto overflow-x-hidden nav-noscroll', scroll && 'nav-scroll', className)}>{children}</div>
+    </div>
+  );
+}
+
+/** A phone: the graphics are told top to bottom. */
+function usePhone(): boolean {
+  const [phone, setPhone] = React.useState(false);
+  React.useEffect(() => { const f = () => setPhone(window.innerWidth < 700); f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+  return phone;
+}
+
+/** The window's height, for type that must fit a low frame. */
+function useFrameHeight(): number {
+  const [h, setH] = React.useState(1000);
+  React.useEffect(() => { const f = () => setH(window.innerHeight); f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+  return h;
 }
 
 function Figure({ value, label, color }: { value: string; label: string; color?: string }) {
@@ -43,21 +62,37 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 const name = (team: Team | null | undefined) => team?.name ?? shared('common.tbd');
 
 /** A match as a strap: time or result, both crests and names. */
-function MatchStrap({ m, from }: { m: SeasonMatch; from?: Team }) {
+function MatchStrap({ m, from, height }: { m: SeasonMatch; from?: Team; height?: number }) {
   const t = useTranslations('v6');
   const season = useSeason();
   const now = useNow(60_000);
   const a = season.team(m.a);
   const b = season.team(m.b);
   const result = from ? season.resultFor(m, from.id) : null;
+  const big = (height ?? 0) > 80;
+  const phone = usePhone();
+  if (phone) {
+    const side = (team: Team | null, score: number | null, won: boolean) => (
+      <span className="flex items-center gap-2 min-w-0" style={{ opacity: m.status === 'done' && !won ? 0.6 : 1 }}>
+        <TeamCrest team={team} size={22} /><span className="flex-1 min-w-0 truncate font-semibold text-[14px]">{name(team)}</span>
+        {score !== null && <span className="font-logik-extended-bold tabular-nums">{score}</span>}
+      </span>
+    );
+    return (
+      <PlaceLink to={m.place} className="tm-strap grid grid-cols-[64px_minmax(0,1fr)] items-stretch gap-3 pr-3 min-h-[60px]">
+        <span className="grid place-items-center px-1 text-[11px] font-bold tabular-nums text-center leading-tight" style={{ background: m.status === 'live' ? 'var(--live)' : 'var(--accent)', color: '#fff' }}>{m.status === 'live' ? shared('common.live') : m.at !== null ? (m.status === 'done' ? words(m.at, season.zone).date : whenText(t, season, m.at, now)) : ''}</span>
+        <span className="grid gap-1 content-center py-1.5 min-w-0">{side(a, m.scoreA, m.winnerId === m.a)}{side(b, m.scoreB, m.winnerId === m.b)}</span>
+      </PlaceLink>
+    );
+  }
   return (
-    <PlaceLink to={m.place} className="tm-strap grid grid-cols-[minmax(76px,auto)_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 pr-4 min-h-[clamp(48px,6vh,64px)]">
+    <PlaceLink to={m.place} className="tm-strap grid grid-cols-[minmax(76px,auto)_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 pr-4 min-h-[clamp(48px,6vh,64px)]" style={height ? { height } : undefined}>
       <span className="h-full grid place-items-center px-3 text-[13px] font-bold tabular-nums" style={{ background: m.status === 'live' ? 'var(--live)' : result === 'W' ? 'color-mix(in srgb, var(--win) 70%, #0b0b10)' : result === 'L' ? 'color-mix(in srgb, var(--loss) 60%, #0b0b10)' : 'var(--accent)', color: '#fff' }}>
         {m.status === 'live' ? shared('common.live') : m.at !== null ? (m.status === 'done' ? words(m.at, season.zone).date : whenText(t, season, m.at, now)) : shared('schedule.toBeSet')}
       </span>
-      <span className="flex items-center justify-end gap-2.5 min-w-0"><span className="truncate font-logik-extended-bold uppercase text-[clamp(12px,1vw,16px)]" style={{ opacity: m.status === 'done' && m.winnerId !== m.a ? 0.6 : 1 }}>{name(a)}</span><TeamCrest team={a} size={30} /></span>
+      <span className="flex items-center justify-end gap-2.5 min-w-0"><span className="truncate font-logik-extended-bold uppercase" style={{ opacity: m.status === 'done' && m.winnerId !== m.a ? 0.6 : 1, fontSize: big ? 'clamp(14px,1.25vw,22px)' : 'clamp(12px,1vw,16px)' }}>{name(a)}</span><TeamCrest team={a} size={big ? 44 : 30} /></span>
       <span className="font-logik-extended-bold tabular-nums text-[clamp(16px,1.4vw,22px)] px-1">{m.scoreA !== null ? `${m.scoreA}:${m.scoreB}` : t('vs')}</span>
-      <span className="flex items-center gap-2.5 min-w-0"><TeamCrest team={b} size={30} /><span className="truncate font-logik-extended-bold uppercase text-[clamp(12px,1vw,16px)]" style={{ opacity: m.status === 'done' && m.winnerId !== m.b ? 0.6 : 1 }}>{name(b)}</span></span>
+      <span className="flex items-center gap-2.5 min-w-0"><TeamCrest team={b} size={big ? 44 : 30} /><span className="truncate font-logik-extended-bold uppercase" style={{ opacity: m.status === 'done' && m.winnerId !== m.b ? 0.6 : 1, fontSize: big ? 'clamp(14px,1.25vw,22px)' : 'clamp(12px,1vw,16px)' }}>{name(b)}</span></span>
     </PlaceLink>
   );
 }
@@ -83,6 +118,7 @@ function PlayerCard({ p, i }: { p: Player; i: number }) {
 
 function TeamHead({ team }: { team: Team }) {
   const season = useSeason();
+  const h = useFrameHeight();
   const x = statsTeam(season, team.id);
   const rec = season.recordOfTeam(team.id);
   const rank = season.rankOf(team.id);
@@ -92,7 +128,7 @@ function TeamHead({ team }: { team: Team }) {
       <TeamCrest team={team} size={200} className="tm-in-zoom !w-[clamp(72px,17vh,210px)] !h-[clamp(72px,17vh,210px)] drop-shadow-[0_18px_40px_rgba(0,0,0,.5)]" />
       <div className="min-w-0 tm-in-left">
         {kicker && <p className="text-[clamp(13px,1vw,17px)] whitespace-pre-wrap" style={{ color: 'var(--ink-muted)' }}>{kicker}</p>}
-        <FitText text={team.name} max={96} min={22} lines={2} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} />
+        <FitText text={team.name} max={Math.max(28, Math.min(96, h * 0.075))} min={20} lines={2} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} />
         {team.motto && <p className="mt-1 italic text-[clamp(13px,1vw,17px)] line-clamp-1" style={{ color: 'var(--ink-muted)' }}>„{team.motto}”</p>}
       </div>
       <div className="tm-in-right col-span-2 xl:col-span-1 flex flex-wrap gap-y-3">
@@ -107,14 +143,17 @@ function TeamHead({ team }: { team: Team }) {
 
 function TeamLineup({ team }: { team: Team }) {
   const season = useSeason();
+  const phone = usePhone();
   const next = season.nextOf(team.id);
   const last = season.lastOf(team.id);
   const players = team.players.slice(0, 6);
   return (
     <>
-      <div className="flex-1 min-h-[220px] grid gap-[1vw] max-md:grid-cols-2 max-md:auto-rows-[260px]" style={{ gridTemplateColumns: `repeat(${Math.max(1, players.length)}, minmax(0, 1fr))` }}>
-        {players.map((p, i) => <PlayerCard key={p.id} p={p} i={i} />)}
-      </div>
+      {phone ? <Lineup team={team} /> : (
+        <div className="flex-1 min-h-[180px] grid gap-[1vw]" style={{ gridTemplateColumns: `repeat(${Math.max(1, players.length)}, minmax(0, 1fr))` }}>
+          {players.map((p, i) => <PlayerCard key={p.id} p={p} i={i} />)}
+        </div>
+      )}
       {(next || last) && (
         <div className="shrink-0 grid gap-2 lg:grid-cols-2 tm-in-up" style={{ animationDelay: '300ms' }}>
           {next && <MatchStrap m={next} from={team} />}
@@ -165,7 +204,7 @@ function TeamStyleView({ team }: { team: Team }) {
         <Figure value={x.radiant.games ? pct(x.radiant.wins / x.radiant.games) : '–'} label="Radiant" />
         <Figure value={x.dire.games ? pct(x.dire.wins / x.dire.games) : '–'} label="Dire" />
       </div>
-      <div className="grid gap-[3vh] content-center tm-in-up">
+      <div className="grid gap-[3vh] [align-content:safe_center] tm-in-up">
         <HeroRow tall title={shared('team.picks')} items={x.heroPicks.map((h) => ({ heroId: h.heroId, n: h.games }))} />
         <HeroRow tall title={shared('team.bansAgainst')} items={x.bansAgainst.map((b) => ({ heroId: b.heroId, n: b.count }))} />
         <HeroRow tall title={shared('team.bansBy')} items={x.bansBy.map((b) => ({ heroId: b.heroId, n: b.count }))} />
@@ -191,6 +230,7 @@ export function TeamCloseUp({ id, view }: { id: string; view: TeamView }) {
 
 export function PlayerCloseUp({ teamId, id }: { teamId: string; id: string }) {
   const season = useSeason();
+  const h = useFrameHeight();
   const team = season.team(teamId);
   const player = season.player(teamId, id);
   const x = player ? statsPlayer(season, player.id) : null;
@@ -211,7 +251,7 @@ export function PlayerCloseUp({ teamId, id }: { teamId: string; id: string }) {
         <div className="shrink-0 flex items-center gap-[2.5vw] tm-in-left">
           <PlayerAvatar player={player} size={200} className="!w-[clamp(80px,20vh,220px)] !h-[clamp(80px,20vh,220px)]" ring="var(--team)" />
           <div className="min-w-0 flex-1">
-            <FitText text={player.name} max={110} min={26} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} />
+            <FitText text={player.name} max={Math.max(30, Math.min(110, h * 0.09))} min={22} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} />
             <p className="mt-2 flex flex-wrap items-center gap-x-3 text-[clamp(14px,1.1vw,19px)]" style={{ color: 'var(--ink-muted)' }}>
               <RoleIcon role={player.role} />{[player.role, player.mmr ? shared('common.mmr', { n: player.mmr }) : null].filter(Boolean).join(' · ')}
               <PlaceLink to={team.place} className="inline-flex items-center gap-2 font-semibold hover:underline underline-offset-4" style={{ color: 'var(--ink)' }}><TeamCrest team={team} size={22} />{team.name}</PlaceLink>
@@ -219,7 +259,7 @@ export function PlayerCloseUp({ teamId, id }: { teamId: string; id: string }) {
           </div>
         </div>
         <div className="flex-1 min-h-0 grid gap-[3vh] gap-x-[3vw] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          <div className="min-h-0 flex flex-col gap-[3vh] justify-center">
+          <div className="min-h-0 flex flex-col gap-[3vh] [justify-content:safe_center]">
             {x && n > 0 && (
               <div className="flex flex-wrap gap-y-3 tm-in-left" style={{ animationDelay: '80ms' }}>
                 <Figure value={`${x.wins}–${x.losses}`} label={shared('team.games')} />
@@ -228,17 +268,20 @@ export function PlayerCloseUp({ teamId, id }: { teamId: string; id: string }) {
                 {score !== null && <Figure value={score.toFixed(1)} label={shared('player.score')} />}
               </div>
             )}
-            <div className="tm-in-up" style={{ animationDelay: '140ms' }}><HeroRow title={x?.heroes.length ? shared('player.heroes') : shared('player.recent')} items={heroes} /></div>
+            <div className="tm-in-up grid gap-[2.5vh]" style={{ animationDelay: '140ms' }}>
+              <HeroRow tall title={x?.heroes.length ? shared('player.heroes') : shared('player.recent')} items={heroes} />
+              {x?.heroes.length ? <HeroRow tall title={shared('player.recent')} items={player.recentHeroes.map(([heroId, games]) => ({ heroId, n: games }))} /> : null}
+            </div>
           </div>
-          <div className="min-h-0 flex flex-col justify-center gap-1.5 overflow-hidden">
+          <div className="min-h-0 flex flex-col [justify-content:safe_center] gap-1.5">
             {perfs.slice(0, 7).map((p, i) => {
               const opp = p.radiant ? p.game.direTeam : p.game.radiantTeam;
               const m = season.match(p.game.matchId);
               const row = (
-                <span className="tm-strap tm-in-right grid grid-cols-[6px_auto_minmax(0,1fr)_auto_auto] items-center gap-3 pr-4 min-h-[clamp(40px,5vh,56px)]" style={{ animationDelay: `${160 + i * 40}ms` }}>
+                <span className="tm-strap tm-in-right grid grid-cols-[6px_auto_minmax(0,1fr)_auto_auto] items-center gap-3 pr-4 min-h-[clamp(44px,7vh,76px)]" style={{ animationDelay: `${160 + i * 40}ms` }}>
                   <span className="h-full" style={{ background: p.win ? 'var(--win)' : 'var(--loss)' }} />
-                  <HeroWide heroId={p.heroId} width={64} />
-                  <span className="truncate text-[clamp(13px,1vw,16px)] font-semibold">{opp?.name ?? '?'}</span>
+                  <HeroWide heroId={p.heroId} width={96} className="max-md:!w-16" />
+                  <span className="truncate text-[clamp(13px,1.1vw,18px)] font-semibold">{opp?.name ?? '?'}</span>
                   <span className="font-logik-extended-bold tabular-nums text-[clamp(13px,1.1vw,18px)]">{p.kills}/{p.deaths}/{p.assists}</span>
                   <span className="w-[72px] text-right text-[12px] tabular-nums text-white/60">{Math.round(p.gpm)} GPM</span>
                 </span>
@@ -269,23 +312,24 @@ function MatchSide({ m, side }: { m: SeasonMatch; side: 'a' | 'b' }) {
   return team ? <TeamColor team={team} className="min-w-0"><PlaceLink to={team.place} className="block">{body}</PlaceLink></TeamColor> : <div className="min-w-0">{body}</div>;
 }
 
-function Lineup({ team, game, right }: { team: Team; game?: { perfs: { tid: string; pid: string; heroId: number; kills: number; deaths: number; assists: number; player?: { name: string; avatar?: string | null } }[] } | null; right?: boolean }) {
+function Lineup({ team, game = null, right }: { team: Team; game?: { perfs: { tid: string; pid: string; heroId: number; kills: number; deaths: number; assists: number; player?: { name: string; avatar?: string | null } }[] } | null; right?: boolean }) {
   const season = useSeason();
+  const phone = usePhone();
   const rows = game
     ? game.perfs.filter((p) => p.tid === team.id).map((p) => ({ key: p.pid, player: season.world.playerById.get(p.pid) ?? null, name: p.player?.name ?? shared('match.unknown'), heroId: p.heroId, kda: `${p.kills}/${p.deaths}/${p.assists}`, score: null as number | null }))
     : team.players.filter((p) => !p.substitute).slice(0, 5).map((p) => ({ key: p.id, player: p, name: p.name, heroId: 0, kda: '', score: scoreOf(season, p.id) }));
   rows.sort((a, b) => ROLES.indexOf((a.player?.role ?? 'x') as (typeof ROLES)[number]) - ROLES.indexOf((b.player?.role ?? 'x') as (typeof ROLES)[number]));
   return (
-    <div className="grid gap-1.5 content-center min-h-0 h-full" style={{ gridTemplateRows: `repeat(${rows.length}, minmax(0, 84px))` }}>
+    <div className={cn('grid gap-1.5 content-center min-h-0', !phone && 'h-full')} style={phone ? undefined : { gridTemplateRows: `repeat(${rows.length}, minmax(0, 84px))` }}>
       {rows.map((r, i) => {
         const inner = (
-          <span className={cn('tm-strap h-full grid items-center gap-3 px-3 min-h-[40px]', right ? 'grid-cols-[auto_minmax(0,1fr)_auto] tm-in-right' : 'grid-cols-[auto_minmax(0,1fr)_auto] tm-in-left')} style={{ animationDelay: `${100 + i * 40}ms` }}>
+          <span className={cn('tm-strap h-full grid items-center gap-3 px-3 min-h-[52px]', right ? 'grid-cols-[auto_minmax(0,1fr)_auto] tm-in-right' : 'grid-cols-[auto_minmax(0,1fr)_auto] tm-in-left')} style={{ animationDelay: `${100 + i * 40}ms` }}>
             {r.heroId > 0 ? <HeroWide heroId={r.heroId} width={84} /> : <PlayerAvatar player={r.player ?? { name: r.name, avatar: null }} size={48} className="max-md:!w-9 max-md:!h-9" />}
             <span className="min-w-0"><span className="block truncate font-semibold text-[clamp(13px,1vw,17px)]">{r.name}</span>{r.heroId > 0 && <span className="block truncate text-[12px] text-white/60">{heroName(r.heroId)}</span>}{!r.heroId && r.player?.role && <span className="block truncate text-[12px] text-white/60">{r.player.role}</span>}</span>
             <span className="font-logik-extended-bold tabular-nums text-[clamp(13px,1.1vw,18px)]">{r.kda || (r.score !== null ? r.score.toFixed(1) : '')}</span>
           </span>
         );
-        return r.player ? <PlaceLink key={r.key} to={r.player.place} className="block min-h-0">{inner}</PlaceLink> : <span key={r.key} className="block min-h-0">{inner}</span>;
+        return r.player ? <PlaceLink key={r.key} to={r.player.place} className={cn('block', !phone && 'min-h-0')}>{inner}</PlaceLink> : <span key={r.key} className={cn('block', !phone && 'min-h-0')}>{inner}</span>;
       })}
     </div>
   );
@@ -336,7 +380,7 @@ export function MatchCloseUp({ id }: { id: string }) {
         </div>
       )}
       {a && b && (
-        <div className="flex-1 min-h-0 grid gap-x-[3vw] gap-y-4 md:grid-cols-2">
+        <div className="flex-1 min-h-[220px] max-md:flex-none grid gap-x-[3vw] gap-y-4 md:grid-cols-2">
           <Lineup team={a} game={lastGame} />
           <Lineup team={b} game={lastGame} right />
         </div>
@@ -357,11 +401,14 @@ export function ScheduleScene({ unit: key }: { unit?: string }) {
   const league = season.format === 'league' && unit.matches.some((m) => m.groupId) && season.tables.length > 1;
   const calendar = season.format === 'mmr-limited';
   // Days of a calendar: this one and the next ones, as many as make a full frame.
-  const days = calendar ? (() => { const out = [unit]; for (const u of units.slice(Math.max(0, at) + 1)) { if (out.length >= (box.w >= 1500 ? 4 : box.w >= 1000 ? 3 : 2) || out.reduce((n, x) => n + x.matches.length, 0) >= 12) break; out.push(u); } return out; })() : [];
+  const days = calendar ? (() => { const out = [unit]; for (const u of units.slice(Math.max(0, at) + 1)) { if (out.length >= (box.w >= 1700 ? 3 : 2) || out.reduce((n, x) => n + x.matches.length, 0) >= 12) break; out.push(u); } return out; })() : [];
   const columns: { title: string | null; list: SeasonMatch[] }[] = league
     ? season.tables.map(({ group }) => ({ title: group.name, list: unit.matches.filter((m) => m.groupId === group.id) }))
     : calendar ? days.map((d) => { const w = words(d.matches[0]?.at ?? d.start ?? 0, season.zone); return { title: `${w.weekdayLong} ${w.date}`, list: d.matches }; })
     : (() => { const half = box.w > 1100 && unit.matches.length > 5 ? Math.ceil(unit.matches.length / 2) : unit.matches.length; return [{ title: null, list: unit.matches.slice(0, half) }, ...(half < unit.matches.length ? [{ title: null, list: unit.matches.slice(half) }] : [])]; })();
+  // The straps grow with the frame, so a round of four still fills it.
+  const most = Math.max(1, ...columns.map((c) => c.list.length + (c.title ? 1 : 0)));
+  const rowH = box.h ? Math.max(48, Math.min(128, Math.floor(box.h * 0.8 / most) - 8)) : undefined;
   return (
     <Frame>
       <div className="shrink-0"><UnitStrip units={units} from={Math.max(0, at)} span={1} /></div>
@@ -369,7 +416,7 @@ export function ScheduleScene({ unit: key }: { unit?: string }) {
         {columns.map((c, n) => (
           <section key={n} className={cn('min-w-0 grid gap-2', calendar ? 'content-start' : 'content-center')}>
             {c.title && <h3 className="tm-tag self-start justify-self-start px-3 py-1 font-logik-extended-bold uppercase text-[13px] tracking-wider">{c.title}</h3>}
-            {c.list.map((m, i) => <div key={m.id} className="tm-in-left" style={{ animationDelay: `${n * 80 + i * 40}ms` }}><MatchStrap m={m} /></div>)}
+            {c.list.map((m, i) => <div key={m.id} className="tm-in-left" style={{ animationDelay: `${n * 80 + i * 40}ms` }}><MatchStrap m={m} height={rowH} /></div>)}
           </section>
         ))}
       </div>
