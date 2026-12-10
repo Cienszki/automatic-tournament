@@ -126,7 +126,8 @@ function Arrow({ to, side, label }: { to: Unit | undefined; side: 'left' | 'righ
   return <PlaceLink to={to.place} replace aria-label={`${label}: ${to.label}`} title={to.label} className={cn(cls, 'hover:bg-[var(--wash)]')} style={{ border: '1px solid var(--line)', color: 'var(--ink-heading)' }}><Icon className="w-5 h-5" aria-hidden /></PlaceLink>;
 }
 
-export function ScheduleScreen({ unit: key, ...props }: ScreenProps & { unit?: string }) {
+/** `live={false}`: without the line of what is on now, for a design that shows the live or next match itself. */
+export function ScheduleScreen({ unit: key, live = true, ...props }: ScreenProps & { unit?: string; live?: boolean }) {
   const season = useSeason();
   const [ref, box] = useBox<HTMLDivElement>();
   const units = season.units;
@@ -141,7 +142,7 @@ export function ScheduleScreen({ unit: key, ...props }: ScreenProps & { unit?: s
   const wide = !calendar && columns.length === 1 && columns[0].matches.length > 3 && box.w >= 980;
   const played = unit?.matches.filter((m) => m.status === 'done').length ?? 0;
   return (
-    <Screen {...props} heading={t('places.schedule')} under={<div className="mt-3"><NowLine /></div>}>
+    <Screen {...props} heading={t('places.schedule')} under={live ? <div className="mt-3"><NowLine /></div> : null}>
       <div ref={ref}>
         {units.length === 0 ? (
           <p className="py-16 flex flex-col items-center gap-3 text-center" style={{ color: 'var(--ink-muted)' }}><CalendarDays className="w-8 h-8" aria-hidden />{t('schedule.empty')}</p>
