@@ -1,0 +1,27 @@
+/* Wydanie: the sheet's measures, focus, and the index's slide. */
+.v1-gutter { padding-inline: clamp(16px, 3.2vw, 72px); }
+.v1-focus { outline: none; }
+.v1-focus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.v1-root a:focus-visible, .v1-root button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.v1-layer { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.v1-layer > .v1-inner { position: relative; min-height: 100%; }
+.v1-plate { position: absolute; inset: 0; background: var(--surface); opacity: 0; pointer-events: none; }
+.v1-screen { display: flex; flex-direction: column; }
+.v1-screen > * { flex: 1 1 auto; }
+.v1-screen [class~="nav-in"] { animation: none; }
+
+@keyframes v1-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes v1-down { from { transform: none; } to { transform: translateY(100%); } }
+.v1-spis-in { animation: v1-up 320ms cubic-bezier(.2,.75,.2,1) both; }
+.v1-spis-out { animation: v1-down 280ms cubic-bezier(.5,0,.8,.4) both; pointer-events: none; }
+@keyframes v1-fade { from { opacity: 0; } to { opacity: 1; } }
+.v1-head { animation: v1-fade 260ms ease-out 160ms both; }
+@media (prefers-reduced-motion: reduce) { .v1-spis-in, .v1-spis-out, .v1-head { animation: none; } }
+
+/* A wide window: the paper is set larger rather than left as a strip of small type. */
+@media (min-width: 1900px) { .v1-sheet, .v1-related, .v1-head-in { zoom: 1.14; } }
+@media (min-width: 2300px) { .v1-sheet, .v1-related, .v1-head-in { zoom: 1.32; } }
+
+/* The heading gets the focus after a move so that keys go on from there; it is not a control, so no ring. */
+.v1-root [data-screen-title]:focus-visible { outline: none; }

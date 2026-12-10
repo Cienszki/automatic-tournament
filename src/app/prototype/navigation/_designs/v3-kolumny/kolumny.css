@@ -1,0 +1,85 @@
+/* Kolumny: hairlines, spines and the light that runs from a chosen row to the column it opened. */
+
+.kol { color: var(--ink); }
+.kol a:focus-visible, .kol button:focus-visible, .kol input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* The first column: a quiet tint of the theme's surface, so the background still shows. */
+.kol-root, .kol-rail { background: color-mix(in srgb, var(--surface) 62%, transparent); border-right: 1px solid var(--line-strong); }
+.kol-flyout .kol-root { background: var(--surface); box-shadow: 18px 0 40px -20px rgba(0,0,0,.55); }
+.kol-foot { border-top: 1px solid var(--line); }
+.kol-search { border-bottom: 1px solid var(--line-strong); }
+.kol-search:focus-within { border-color: var(--accent); }
+.kol-word { color: var(--ink-muted); }
+.kol-word:hover, .kol-word[aria-current] { color: var(--ink); }
+
+.kol-now { padding: 12px 12px 13px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; }
+.kol-now:hover { background: var(--wash); }
+.kol-now::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; background: var(--accent); }
+.kol-now[data-live]::before { background: var(--live); }
+.kol-cta { color: var(--ink-heading); }
+
+/* A row. The one that opened the next column is lit, and its light touches the hairline. */
+.kol-row { position: relative; transition: background-color .12s; }
+.kol-row:hover { background: var(--wash); }
+.kol-row[aria-current] { background: var(--accent-wash); }
+.kol-row[aria-current]::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+.kol-row[data-mine] { box-shadow: inset 2px 0 0 var(--mark); }
+.kol-ico { color: var(--ink-muted); transition: color .12s; }
+.kol-row:hover .kol-ico, .kol-row[aria-current] .kol-ico { color: var(--ink-heading); }
+.kol-rail .kol-row[aria-current]::after { width: 3px; }
+.kol-group { color: var(--ink-muted); font-weight: 600; }
+
+/* Columns stand on hairlines; the newest one catches a little light at its edge. */
+.kol-col { border-left: 1px solid var(--line-strong); will-change: transform; }
+.kol-col:first-child { border-left-color: transparent; }
+.kol-col-last::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 120px; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 9%, transparent), transparent); }
+.kol-col-spine { background: color-mix(in srgb, var(--surface) 35%, transparent); }
+.kol-lit { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 2px var(--accent); opacity: 0; }
+
+.kol-ruler { border-bottom: 1px solid var(--line); position: relative; }
+.kol-title { font-size: 13.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-heading); }
+.kol-title { font-family: var(--tournament-header-font, inherit); font-weight: 700; }
+.kol-tool { width: 32px; height: 32px; display: inline-grid; place-items: center; color: var(--ink-muted); transition: color .12s, background-color .12s; }
+.kol-tool:hover { color: var(--ink); background: var(--wash); }
+.kol-tool[data-on] { color: var(--ink-heading); }
+
+.kol-spine { color: var(--ink-muted); transition: background-color .12s, color .12s; }
+.kol-spine:hover, .kol-spine:focus-visible { background: var(--wash); color: var(--ink); }
+.kol-spine-name { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-family: var(--tournament-header-font, inherit); font-weight: 700; font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; }
+
+/* Dziś. */
+.kol-track { border-left: 1px solid var(--line); }
+.kol-track-stack { border-top: 1px solid var(--line); }
+.kol-head { font-size: 13px; font-weight: 700; color: var(--ink-heading); border-bottom: 1px solid var(--line); }
+.kol-versus { border-bottom: 1px solid var(--line); }
+.kol-versus:hover { background: var(--wash); }
+.kol-timeline li::before { content: ''; position: absolute; left: 3px; top: 0; bottom: 0; width: 1px; background: var(--line-strong); }
+.kol-timeline li::after { content: ''; position: absolute; left: 0; top: 19px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+/* The rail opens the whole first column over the columns while the pointer or the focus is in it. */
+.kol-railbox { position: relative; }
+.kol-flyout { position: absolute; left: 0; top: 0; height: 100%; width: 236px; transform: translateX(-104%); opacity: 0; transition: transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s; pointer-events: none; }
+.kol-railbox:hover .kol-flyout { transition-delay: .18s; }
+.kol-railbox:hover .kol-flyout, .kol-railbox:focus-within .kol-flyout { transform: none; opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .kol-flyout { transition: none; } }
+
+/* Phone. */
+.kol-bar { background: color-mix(in srgb, var(--surface) 88%, transparent); border-top: 1px solid var(--line-strong); }
+.kol-crumb { color: var(--ink-muted); }
+.kol-crumb[aria-current] { color: var(--ink-heading); }
+.kol-sheet { background: var(--surface); }
+
+/* Inside the shared screens: the row that opened the next column. */
+.kol-col [data-body] li > a[aria-current="page"], .kol-col [data-body] a.group[aria-current="page"] { background: var(--accent-wash); box-shadow: inset -3px 0 0 var(--accent); }
+.kol-seam { background: var(--surface); color: var(--ink-heading); box-shadow: 0 0 0 1px var(--line-strong), 0 6px 18px -6px rgba(0,0,0,.5); transition: background-color .12s; }
+.kol-seam:hover { background: var(--accent); color: #fff; }
+
+/* A very wide screen draws the whole row larger rather than leaving small text in empty space. */
+@media (min-width: 2200px) { .kol:not(.kol-phone) { zoom: 1.2; } }
+
+/* The sections in a low window: tighter rows, then names only, so the list fits above the visitor's footer. */
+.kol-section { min-height: 50px; }
+@media (max-height: 820px) { .kol-section { min-height: 42px; padding-top: 5px !important; padding-bottom: 5px !important; } .kol-now { padding-top: 8px; padding-bottom: 9px; } }
+@media (max-height: 700px) { .kol-section:not(:has(.nav-live-dot)) .kol-line { display: none; } .kol-section { min-height: 38px; align-items: center; } .kol-section .kol-ico { margin-top: 0; } }
+/* More below: the list fades at its edge while it scrolls. */
+.kol-list { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent); }

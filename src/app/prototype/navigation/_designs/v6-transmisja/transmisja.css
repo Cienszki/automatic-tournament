@@ -1,0 +1,134 @@
+/* Transmisja: a broadcast package made from the tournament's theme. Straps are dark (#0b0b10) with
+   white type on every theme, as on air; the scene behind them speaks the theme's own colours. */
+
+.tm { --tm-top: 74px; --tm-bottom: 164px; --tm-side: clamp(20px, 4vw, 72px); --tm-ink: #fff; --tm-dark: #0b0b10; color: var(--ink); overflow: hidden; }
+.tm.tm-phone { --tm-top: 60px; --tm-bottom: 128px; --tm-side: 16px; }
+.tm a:focus-visible, .tm button:focus-visible, .tm input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tm [data-screen-title]:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 6px; }
+
+.tm-stage, .tm-stage-pad { padding: var(--tm-top) var(--tm-side) var(--tm-bottom); }
+.tm-stage.\!p-0 { padding: 0; }
+.tm-screen { top: var(--tm-top); bottom: var(--tm-bottom); left: 0; right: 0; }
+.tm-team .tm-screen { top: 0; }
+.tm-team-glow { background: radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--team) 32%, transparent), transparent 70%); }
+
+/* Cuts and close-ups. */
+@keyframes tm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tm-close { from { opacity: 0; transform: scale(1.045); } to { opacity: 1; transform: none; } }
+.tm-cut { animation: tm-fade .22s .06s ease-out both; }
+.tm-closeup { animation: tm-close .34s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes tm-in-left { from { opacity: 0; transform: translateX(-64px); } to { opacity: 1; transform: none; } }
+@keyframes tm-in-right { from { opacity: 0; transform: translateX(64px); } to { opacity: 1; transform: none; } }
+@keyframes tm-in-up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes tm-in-zoom { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+.tm-in-left { animation: tm-in-left .55s cubic-bezier(.2,.8,.2,1) both; }
+.tm-in-right { animation: tm-in-right .55s cubic-bezier(.2,.8,.2,1) both; }
+.tm-in-up { animation: tm-in-up .5s cubic-bezier(.2,.8,.2,1) both; }
+.tm-in-zoom { animation: tm-in-zoom .6s cubic-bezier(.2,.9,.2,1.05) both; }
+
+/* The bug. */
+.tm-top { top: 14px; right: 16px; }
+.tm-phone .tm-top { top: 8px; left: 8px; right: auto; }
+.tm-bug { background: var(--tm-dark); color: var(--tm-ink); box-shadow: 0 8px 24px -10px rgba(0,0,0,.6); }
+.tm-bug-mark { background: var(--surface); }
+.tm-bug-now { background: color-mix(in srgb, var(--accent) 88%, var(--tm-dark)); color: #fff; }
+.tm-bug-now:hover { filter: brightness(1.12); }
+.tm-onair { background: var(--live); }
+@keyframes tm-air { 0%, 100% { opacity: 1; } 50% { opacity: .82; } }
+.tm-onair { animation: tm-air 2.4s ease-in-out infinite; }
+
+/* The lower third. */
+.tm-lt-row { padding: 0 var(--tm-side) 12px; }
+.tm-lt-strap { position: relative; max-width: min(1100px, 70vw); }
+.tm-phone .tm-lt-strap { max-width: none; flex: 1; }
+.tm-lt-bar { width: 8px; background: var(--accent); }
+.tm-lt-main { background: var(--tm-dark); color: var(--tm-ink); padding: 0 24px 0 18px; height: 62px; font-size: clamp(20px, 2vw, 32px); letter-spacing: .02em; }
+.tm-lt-compact .tm-lt-main { height: 48px; font-size: 18px; padding: 0 14px 0 12px; }
+a.tm-lt-main:hover { background: color-mix(in srgb, var(--accent) 28%, var(--tm-dark)); }
+.tm-lt-sub { margin-left: 8px; background: color-mix(in srgb, var(--accent) 82%, var(--tm-dark)); color: #fff; padding: 0 18px; min-height: 34px; font-size: 15px; font-weight: 600; align-self: flex-start; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.tm-lt-compact .tm-lt-sub { min-height: 30px; font-size: 13px; padding: 0 12px; }
+.tm-lt-chip { display: inline-flex; align-items: center; height: 34px; padding: 0 2px; opacity: .78; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tm-lt-chip:hover, .tm-lt-chip-on { opacity: 1; border-color: #fff; }
+@keyframes tm-lt { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.tm-lt-in { animation: tm-lt .32s cubic-bezier(.2,.8,.2,1) both; }
+.tm-lt-in2 { animation: tm-lt .32s .08s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes tm-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tm-lt-progress { position: absolute; left: 8px; right: 0; top: 59px; height: 3px; background: color-mix(in srgb, var(--accent) 50%, #fff); transform-origin: left; animation: tm-progress linear both; }
+.tm-lt-compact .tm-lt-progress { top: 45px; }
+.tm-tool { height: 44px; background: color-mix(in srgb, var(--tm-dark) 88%, transparent); color: var(--tm-ink); font-size: 14px; font-weight: 600; transition: background-color .12s; }
+.tm-tool:hover { background: var(--accent); }
+.tm-resume { background: var(--accent); }
+.tm-phone .tm-lt-tools .tm-tool { height: 48px; }
+
+/* The ticker. */
+.tm-ticker { height: 40px; background: var(--tm-dark); color: var(--tm-ink); font-size: 14px; }
+.tm-phone .tm-ticker { height: 34px; font-size: 13px; }
+.tm-tick-label { background: var(--accent); color: #fff; }
+.tm-phone .tm-tick-label { width: 0; }
+.tm-tick-item:hover { color: color-mix(in srgb, var(--accent) 40%, #fff); }
+.tm-tick-dot { width: 6px; height: 6px; background: var(--accent); transform: rotate(45deg); flex-shrink: 0; }
+@keyframes tm-tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.tm-tick-moving { animation: tm-tick linear infinite; }
+.tm-tick-track:hover .tm-tick-moving, .tm-tick-track:focus-within .tm-tick-moving { animation-play-state: paused; }
+.tm-studio { border-left: 1px solid rgba(255,255,255,.14); background: var(--tm-dark); }
+.tm-studio a:hover { background: rgba(255,255,255,.08); }
+
+/* The running order. */
+.tm-order { background: color-mix(in srgb, var(--tm-dark) 97%, transparent); color: #fff; box-shadow: -24px 0 60px -20px rgba(0,0,0,.7); animation: tm-in-right .22s cubic-bezier(.2,.8,.2,1) both; }
+.tm-phone .tm-order { animation-name: tm-in-up; }
+.tm-order-head { border-bottom: 1px solid rgba(255,255,255,.14); }
+.tm-order-block { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: color-mix(in srgb, var(--accent) 45%, #fff); }
+.tm-order-item { font-size: 14.5px; }
+.tm-order-item:hover, .tm-order-item:focus-visible { background: rgba(255,255,255,.08); outline: none; }
+.tm-order-item[data-onair] { box-shadow: inset 4px 0 0 var(--live); background: rgba(255,255,255,.05); font-weight: 700; }
+.tm-onair-tag { font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; background: var(--live); color: #fff; padding: 2px 6px; }
+.tm-order-back { background: rgba(0,0,0,.35); animation: tm-fade .2s both; }
+
+/* The wipe. */
+.tm-wipe-bar { position: absolute; top: -10%; height: 120%; width: 46vw; left: 0; transform: translateX(-200%) skewX(-14deg); opacity: 0; }
+.tm-wipe-0 { background: var(--accent); }
+.tm-wipe-1 { background: var(--tm-dark); width: 30vw; }
+.tm-wipe-2 { background: var(--tournament-secondary, var(--mark)); width: 14vw; }
+
+/* Scene graphics. */
+.tm-half { position: absolute; top: -10%; bottom: -10%; width: 62%; }
+.tm-half > span { position: absolute; inset: 0; transform: skewX(-9deg); }
+.tm-half-a { left: -12%; }
+.tm-half-a > span { background: linear-gradient(90deg, color-mix(in srgb, var(--team) 52%, transparent), color-mix(in srgb, var(--team) 12%, transparent) 70%, transparent); animation: tm-in-left .7s cubic-bezier(.2,.8,.2,1) both; }
+.tm-half-b { right: -12%; }
+.tm-half-b > span { background: linear-gradient(270deg, color-mix(in srgb, var(--team) 52%, transparent), color-mix(in srgb, var(--team) 12%, transparent) 70%, transparent); animation: tm-in-right .7s cubic-bezier(.2,.8,.2,1) both; }
+.tm-glow { background: radial-gradient(ellipse 55% 80% at 18% 55%, color-mix(in srgb, var(--team) 50%, transparent), transparent 70%); animation: tm-fade .8s both; }
+@keyframes tm-spin { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+.tm-rays { background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--team) 34%, transparent) 0deg 6deg, transparent 6deg 18deg); transform: translate(-50%, -50%); animation: tm-spin 90s linear infinite; opacity: .55; -webkit-mask-image: radial-gradient(circle, #000 0, transparent 45%); mask-image: radial-gradient(circle, #000 0, transparent 45%); }
+.tm-strap { position: relative; min-height: 56px; background: color-mix(in srgb, var(--tm-dark) 86%, transparent); color: var(--tm-ink); transition: background-color .12s; }
+.tm-strap::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+.tm-strap:hover { background: var(--tm-dark); }
+.tm-score, .tm-rank, .tm-tag, .tm-cta { background: var(--accent); color: #fff; }
+.tm-rank { width: 44px; }
+.tm-cta:hover { filter: brightness(1.12); }
+.tm-render { -webkit-mask-image: linear-gradient(0deg, transparent, #000 22%); mask-image: linear-gradient(0deg, transparent, #000 22%); filter: drop-shadow(0 20px 40px rgba(0,0,0,.45)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-cut, .tm-closeup, .tm-in-left, .tm-in-right, .tm-in-up, .tm-in-zoom, .tm-lt-in, .tm-lt-in2, .tm-onair, .tm-rays, .tm-order, .tm-half > span, .tm-glow { animation: none !important; }
+}
+
+/* Phone: the tools stand above the strap, so the strap has the whole width; a versus is told top to bottom. */
+.tm-lt-compact { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+.tm-lt-compact .tm-lt-tools { margin-left: auto; }
+.tm.tm-phone { --tm-bottom: 176px; }
+@media (max-width: 699px) {
+  .tm-vs { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: minmax(0,1fr) auto minmax(0,1fr); }
+  .tm-vs-side > div { flex-direction: row !important; justify-content: flex-start; text-align: left; }
+  .tm-vs-side-b > div { flex-direction: row-reverse !important; }
+  .tm-vs-side .tm-crest { width: 92px !important; height: 92px !important; }
+  .tm-render { height: 46% !important; bottom: var(--tm-bottom) !important; opacity: .9; }
+}
+
+/* A very wide screen: the graphics grow with it (the scenes already follow the width). */
+@media (min-width: 2200px) {
+  .tm:not(.tm-phone) { --tm-top: 100px; --tm-bottom: 220px; }
+  .tm-top, .tm-bottom, .tm-order { zoom: 1.35; }
+  /* The scene is laid out as on a 1900 px screen and drawn larger, with the chrome's room scaled back. */
+  .tm:not(.tm-phone) .tm-scene { zoom: 1.35; --tm-top: 74px; --tm-bottom: 164px; }
+  .tm-order { width: 420px !important; }
+}

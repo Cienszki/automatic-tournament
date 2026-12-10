@@ -13,6 +13,7 @@ export const NEW_INSIDE_OLD = [
   'src/app/[tournamentSlug]/_parity',
   'src/app/[tournamentSlug]/schedule',
   'src/app/[tournamentSlug]/teams',
+  'src/app/prototype/navigation',
 ];
 
 /** True for a repository-relative path (forward slashes) that is one of them or under one. */
