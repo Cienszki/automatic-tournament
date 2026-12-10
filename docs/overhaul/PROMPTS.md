@@ -184,7 +184,7 @@ End as in PROMPTS.md.
 
 ## S12d: the owner's choice of navigation
 
-After S12b. The owner opens the prototypes (`npm run dev:local`, then `http://localhost:3100/prototype/navigation`), plays with them and writes down the choice: one design, or one with parts of others, and what to change.
+After S12b. The owner opens the prototypes (in PowerShell, in the `overhaul` worktree: `$env:NEXT_PUBLIC_UPLOAD_BUCKETS='tournament-tracker-f35tb.firebasestorage.app'; npx tsx scripts/db/dev-local.ts --start`, then `http://localhost:3100/prototype/navigation`), plays with them and writes down the choice: one design, or one with parts of others, and what to change.
 
 ```text
 Read docs/overhaul/BRIEF.md, docs/overhaul/SCREENS.md, docs/overhaul/STATUS.md "Next step", docs/overhaul/PROMPTS.md, docs/overhaul/ROADMAP.md sections WP-09, WP-10 and WP-69, and docs/overhaul/prototypes/navigation/CONCEPTS.md. You are running step S12d. I have played the navigation prototypes. My choice: <the design, what to take from others, what to change>.
