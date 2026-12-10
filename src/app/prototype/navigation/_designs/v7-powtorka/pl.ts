@@ -3,6 +3,8 @@ export const pl = {
   name: 'Powtórka',
   live: 'Na żywo',
   goLive: 'Wróć do teraz',
+  liveMatch: 'Mecz na żywo',
+  register: 'Zapisy',
   play: 'Odtwarzaj',
   pause: 'Zatrzymaj',
   speed: 'Szybkość {n}×',

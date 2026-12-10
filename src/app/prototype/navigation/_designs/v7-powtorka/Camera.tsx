@@ -43,6 +43,7 @@ export function Camera({ className, follow }: { className?: string; follow: { na
   const nav = useNav();
   const season = useSeason();
   const shots = useShots();
+  const persona = usePersona();
   const [more, setMore] = useState(false);
   const here = current(nav.place);
   const extra: { to: Place; label: string }[] = [
@@ -61,6 +62,9 @@ export function Camera({ className, follow }: { className?: string; follow: { na
           <PlaceLink to={follow.letGo} aria-label={t('camera.letGo')} className="grid place-items-center w-6 h-6 hover:bg-[var(--wash)]"><X className="w-3.5 h-3.5" aria-hidden /></PlaceLink>
         </span>
       )}
+      {season.registrationOpen && !persona.team && (
+        <PlaceLink to={{ kind: 'account', tab: 'register' }} className="v7-register shrink-0 px-3 h-8 grid place-items-center text-[14px] font-bold whitespace-nowrap mr-1">{t('register')}</PlaceLink>
+      )}
       {shots.map((s) => (
         <PlaceLink key={s.id} to={s.to} aria-keyshortcuts={s.key.toUpperCase()} className={cn('v7-shot shrink-0 px-2.5 h-8 grid place-items-center text-[14px] whitespace-nowrap', here === s.id && 'v7-shot-on')}>{s.label}</PlaceLink>
       ))}
@@ -76,18 +80,38 @@ export function Camera({ className, follow }: { className?: string; follow: { na
   );
 }
 
-export function You({ mineOn, onMine }: { mineOn: boolean; onMine: () => void }) {
+export function You({ mineOn, onMine, compact }: { mineOn: boolean; onMine: () => void; compact?: boolean }) {
   const t = useTranslations('v7');
   const persona = usePersona();
   const unread = useNotifications().filter((n) => n.unread).length;
   if (persona.key === 'guest') return <PlaceLink to={{ kind: 'signin' }} className="v7-shot px-2.5 h-8 grid place-items-center text-[14px] font-semibold whitespace-nowrap">{t('you.signIn')}</PlaceLink>;
   return (
     <span className="flex items-center gap-1">
-      {persona.team && <button type="button" aria-pressed={mineOn} onClick={onMine} className={cn('v7-shot flex items-center gap-1.5 px-2 h-8 text-[13px] whitespace-nowrap', mineOn && 'v7-shot-on')}><TeamCrest team={persona.team} size={18} />{t('you.mine')}</button>}
+      {persona.team && <button type="button" aria-pressed={mineOn} onClick={onMine} className={cn('v7-shot flex items-center gap-1.5 px-2 h-8 text-[13px] whitespace-nowrap', mineOn && 'v7-shot-on')}><TeamCrest team={persona.team} size={18} />{compact ? <span className="sr-only">{t('you.mine')}</span> : t('you.mine')}</button>}
       <PlaceLink to={{ kind: 'notifications' }} aria-label={shared('places.notifications')} className="relative grid place-items-center w-8 h-8 hover:bg-[var(--wash)]"><Bell className="w-4 h-4" aria-hidden />{unread > 0 && <span className="absolute top-0.5 right-0.5 min-w-[15px] h-[15px] px-1 rounded-full grid place-items-center text-[10px] font-bold text-white" style={{ background: 'var(--accent)' }}>{unread}</span>}</PlaceLink>
       <PlaceLink to={{ kind: 'account', tab: 'profile' }} title={persona.name ?? ''} className="grid place-items-center w-8 h-8"><PlayerAvatar player={{ name: persona.name ?? '', avatar: persona.avatar }} size={24} /></PlaceLink>
       {persona.isCaster && <PlaceLink to={{ kind: 'caster' }} className="v7-shot px-2 h-8 grid place-items-center text-[13px] whitespace-nowrap">{shared('places.caster')}</PlaceLink>}
       {persona.isOrganizer && <PlaceLink to={{ kind: 'admin' }} className="v7-shot px-2 h-8 grid place-items-center text-[13px] whitespace-nowrap">{shared('places.admin')}</PlaceLink>}
     </span>
+  );
+}
+
+/** On match day the live match, one action from wherever the camera is. */
+export function LivePill({ compact }: { compact?: boolean }) {
+  const t = useTranslations('v7');
+  const season = useSeason();
+  const { place } = useNav();
+  const m = season.liveMatch;
+  if (!m || (place.kind === 'match' && season.match(place.id)?.id === m.id)) return null;
+  const a = season.team(m.a);
+  const b = season.team(m.b);
+  const tag = (x: typeof a) => (x?.tag || x?.name.slice(0, 3) || '?').slice(0, 4).toUpperCase();
+  return (
+    <PlaceLink to={m.place} aria-label={t('liveMatch')} className="v7-livepill shrink-0 flex items-center gap-1.5 h-8 px-2 text-[13px] font-bold whitespace-nowrap">
+      <span aria-hidden className="nav-live-dot w-2 h-2 rounded-full" style={{ background: 'var(--live)' }} />
+      <TeamCrest team={a} size={18} />{!compact && <span>{tag(a)}</span>}
+      <span className="tabular-nums">{m.scoreA}:{m.scoreB}</span>
+      {!compact && <span>{tag(b)}</span>}<TeamCrest team={b} size={18} />
+    </PlaceLink>
   );
 }

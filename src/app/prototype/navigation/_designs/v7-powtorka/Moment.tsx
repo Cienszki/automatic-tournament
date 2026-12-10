@@ -37,8 +37,8 @@ export function Moment({ axis }: { axis: Axis }) {
     <Pane className="overflow-y-auto nav-scroll">
       <div className="site-gutter pt-5 pb-10 grid gap-x-12 gap-y-8 lg:grid-cols-12" style={{ color: 'var(--ink)' }}>
         <div className="lg:col-span-7 min-w-0">
-          <p className="text-[14px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{w.time}</p>
           <h1 data-screen-title tabIndex={-1} className="font-logik-extended-bold uppercase leading-[0.95] text-[clamp(32px,4.6vw,76px)] first-letter:uppercase [overflow-wrap:anywhere]" style={{ color: 'var(--ink-title)' }}>{w.weekdayLong}, {w.dateLong}</h1>
+          <p className="mt-2 text-[15px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{w.time}</p>
           {!season.drawn ? (
             <div className="mt-6">
               <p className="text-[16px] tabular-nums">{t('moment.closes', { date: closes.dateLong, time: closes.time })} · <Countdown to={season.registration.closes} className="font-bold" /></p>

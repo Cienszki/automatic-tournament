@@ -19,7 +19,7 @@ import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
 import { t as shared } from '../../_shared/text';
 import { buildAxis, type Axis } from './axis';
 import { Bar, type Mapping } from './Bar';
-import { Camera, You, useShots } from './Camera';
+import { Camera, LivePill, You, useShots } from './Camera';
 import { Moment } from './Moment';
 import { pl } from './pl';
 import { MovingTables } from './Tables';
@@ -83,12 +83,20 @@ function Replay() {
   }, [nav.moves]);
   const commit = useCallback((v: number | null) => { nav.setQuery({ at: v === null ? null : String(Math.round(v)) }); }, [nav]);
 
+  // The playhead moves every frame by itself; the rest of the page follows a few times a second.
+  const head = useRef<{ move: (t: number) => void } | null>(null);
+  const lastSet = useRef(0);
+  const setLater = useCallback((v: number | null, force = false) => {
+    const ts = performance.now();
+    if (force || ts - lastSet.current > 110) { lastSet.current = ts; setAt(v); }
+  }, []);
   const scrub = useCallback((v: number, done: boolean) => {
     setPlaying(false);
     const next = v >= now - MINUTE ? null : Math.max(axis.start, v);
-    setAt(next);
+    head.current?.move(next ?? now);
+    setLater(next, done);
     if (done) commit(next);
-  }, [now, axis.start, commit]);
+  }, [now, axis.start, commit, setLater]);
 
   // Playing: the playhead runs along the bar at a steady pace.
   const playRef = useRef({ at: shown, last: 0 });
@@ -104,15 +112,19 @@ function Replay() {
       const v = axis.t(u);
       if (v >= now - MINUTE) { setAt(null); setPlaying(false); commit(null); return; }
       playRef.current.at = v;
-      setAt(v);
+      head.current?.move(v);
+      setLater(v);
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [playing, speed, axis, now, commit]);
-  // Pausing writes the moment into the address.
+  }, [playing, speed, axis, now, commit, setLater]);
+  // Pausing settles the moment where the playhead is and writes it into the address.
   const paused = useRef(playing);
-  useEffect(() => { if (paused.current && !playing && at !== null) commit(at); paused.current = playing; }, [playing, at, commit]);
+  useEffect(() => {
+    if (paused.current && !playing && at !== null) { setAt(playRef.current.at); commit(playRef.current.at); }
+    paused.current = playing;
+  }, [playing, at, commit]);
 
   // The screen follows the moment in steps between events, a little behind the playhead when it is busy.
   const quantized = useMemo(() => {
@@ -121,6 +133,7 @@ function Replay() {
     return Math.max(axis.start, season.world.events[i - 1] ?? shown, shown - (shown % (10 * MINUTE)));
   }, [at, shown, season.world.events, axis.start]);
   const moment = useDeferredValue(quantized);
+  const markAt = quantized ?? now;
 
   // A match opens the bar into its games; a team or player is followed.
   const watched = nav.place.kind === 'match' ? season.match(nav.place.id) : null;
@@ -164,7 +177,7 @@ function Replay() {
     <div className="flex items-center gap-0.5 shrink-0">
       <button type="button" onClick={() => jump(-1)} aria-label={t('prev')} className="v7-btn"><SkipBack className="w-4 h-4" aria-hidden /></button>
       <button type="button" onClick={() => { if (at === null) setAt(axis.start); setPlaying(!playing); }} aria-label={playing ? t('pause') : t('play')} aria-keyshortcuts="Space" className="v7-btn v7-btn-main">{playing ? <Pause className="w-5 h-5" aria-hidden /> : <Play className="w-5 h-5" aria-hidden />}</button>
-      <button type="button" onClick={() => jump(1)} aria-label={t('next')} className="v7-btn"><SkipForward className="w-4 h-4" aria-hidden /></button>
+      <button type="button" onClick={() => { if (at === null) { const m = season.liveMatch ?? season.nextMatch; if (m) nav.go(m.place); } else jump(1); }} aria-label={t('next')} className="v7-btn"><SkipForward className="w-4 h-4" aria-hidden /></button>
       <button type="button" onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])} aria-label={t('speed', { n: speed })} className="v7-btn w-auto px-2 text-[12px] font-bold tabular-nums gap-1"><FastForward className="w-3.5 h-3.5" aria-hidden />{speed}×</button>
     </div>
   );
@@ -173,25 +186,27 @@ function Replay() {
       <span aria-hidden className="w-2 h-2 rounded-full" style={{ background: live ? 'var(--live)' : 'var(--line-strong)' }} />{t('live')}
     </button>
   );
-  const bar = <Bar axis={axis} map={map} at={shown} now={now} live={live} vertical={narrow} focus={focus} zoom={zoom} onScrub={scrub} />;
+  const bar = <Bar axis={axis} map={map} at={shown} now={now} live={live} vertical={narrow} focus={focus} zoom={zoom} onScrub={scrub} markAt={markAt} control={head} />;
   return (
     <div className={cn('v7-root', reduced && 'v7-reduced')} style={{ color: 'var(--ink)' }}>
-      <main ref={ref} className="fixed z-[1] min-h-0" style={narrow ? { top: 0, left: 0, right: 48, bottom: 56 } : { top: 0, left: 0, right: 0, bottom: 136 }}>
+      <main ref={ref} className="fixed z-[1] min-h-0" style={narrow ? { top: 0, left: 0, right: 48, bottom: 96 } : { top: 0, left: 0, right: 0, bottom: 'calc(136px * var(--v7-z))' }}>
         <div key={`${nav.moves}`} className="v7-in h-full min-h-0">
           {moment === null ? screen : <SeasonAt at={moment}>{screen}</SeasonAt>}
         </div>
       </main>
       {narrow ? (
         <>
-          <div className="v7-strip fixed right-0 top-0 z-[20] w-12" style={{ bottom: 56, ['--v7-top' as string]: '0px' }}><div className="absolute inset-y-3 inset-x-0">{bar}</div></div>
-          <div className="v7-deck fixed inset-x-0 bottom-0 z-[20] h-14 flex items-center gap-1 px-2 overflow-x-auto nav-noscroll">
-            {controls}{liveButton}<Camera follow={follow} className="ml-1 shrink-0" /><span className="shrink-0"><You mineOn={mineOn} onMine={() => setMineOn(!mineOn)} /></span>
+          <div className="v7-strip fixed right-0 top-0 z-[20] w-12" style={{ bottom: 96, ['--v7-top' as string]: '0px' }}><div className="absolute inset-y-3 inset-x-0">{bar}</div></div>
+          <div className="v7-deck fixed inset-x-0 bottom-0 z-[20] h-24 flex flex-col">
+            <div className="flex items-center gap-1 h-12 px-2 min-w-0">{controls}{liveButton}<span className="ml-auto flex items-center gap-1 min-w-0"><You compact mineOn={mineOn} onMine={() => setMineOn(!mineOn)} /></span></div>
+            <div className="h-12 px-1 overflow-x-auto nav-noscroll flex items-center gap-1"><LivePill compact /><Camera follow={follow} className="shrink-0" /></div>
           </div>
         </>
       ) : (
-        <div className="v7-deck fixed inset-x-0 bottom-0 z-[20] h-[136px] flex flex-col">
+        <div className="v7-deck v7-zoom fixed inset-x-0 bottom-0 z-[20] h-[136px] flex flex-col">
           <div className="flex items-center gap-2 h-11 px-4 min-w-0">
             <Camera follow={follow} className="flex-1 overflow-x-auto nav-noscroll" />
+            <LivePill />
             <You mineOn={mineOn} onMine={() => setMineOn(!mineOn)} />
           </div>
           <div className="flex-1 flex items-center gap-3 px-4 pb-2 min-h-0">
