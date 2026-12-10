@@ -44,6 +44,9 @@ export function AbilityIcon({ a }: { a: Ability }) {
   return typeof a.icon === 'string' ? <img src={a.icon} alt="" draggable={false} className="h-full w-full object-cover" /> : <>{a.icon}</>;
 }
 
+/** A name's size under an ability: its longest word fits on one line, so no word ever breaks. */
+const labelSize = (label: string): number => Math.min(10.5, 112 / Math.max(...label.split(/\s+/).map((w) => w.length)));
+
 /** One ability: the icon in its well, the key, the charge, the cooldown, the name under it, the tooltip over it. */
 export function AbilityButton({ a, size, tipSide = 'top', label = true }: { a: Ability; size: number; tipSide?: 'top' | 'left'; label?: boolean }) {
   const t = useTranslations('v4');
@@ -61,7 +64,7 @@ export function AbilityButton({ a, size, tipSide = 'top', label = true }: { a: A
         <span aria-hidden className="absolute left-0 top-0 min-w-[16px] h-[16px] px-[3px] grid place-items-center text-[10px] font-bold uppercase leading-none" style={{ background: 'rgba(0,0,0,.78)', color: '#fff' }}>{a.key}</span>
         {a.charge !== undefined && a.charge !== null && <span aria-hidden className="absolute right-0.5 bottom-0.5 min-w-[17px] h-[17px] px-1 grid place-items-center rounded-sm text-[11px] font-bold tabular-nums leading-none text-white" style={{ background: 'rgba(0,0,0,.8)', boxShadow: '0 0 0 1px rgba(255,255,255,.25)' }}>{a.charge}</span>}
       </span>
-      {label && <span className="mt-1 -mx-1 block h-[26px] overflow-hidden text-center text-[10.5px] font-semibold leading-[13px] [overflow-wrap:anywhere]" style={{ width: 'calc(100% + 8px)', color: here ? '#e7c35a' : 'var(--ink-muted)' }}>{a.label}</span>}
+      {label && <span className="mt-1 -mx-1 block h-[26px] overflow-hidden text-center font-semibold leading-[13px] hyphens-none" style={{ width: 'calc(100% + 8px)', fontSize: labelSize(a.label), color: here ? 'var(--hud-gold)' : 'var(--ink-muted)' }}>{a.label}</span>}
     </>
   );
   const cls = 'hud-press block outline-none';
@@ -191,7 +194,7 @@ export function StatBlock({ unit }: { unit: Unit }) {
     <ul className="grid gap-1.5 w-[112px] shrink-0">
       {unit.stats.map((s, i) => (
         <li key={s.k} title={s.k} className="flex items-center gap-2 text-[13px] tabular-nums">
-          <svg viewBox="0 0 20 20" aria-hidden className="w-4 h-4 shrink-0" fill="none" stroke="#e7c35a" strokeWidth="1.6" strokeLinejoin="round">{STAT_ICONS[i]}</svg>
+          <svg viewBox="0 0 20 20" aria-hidden className="w-4 h-4 shrink-0" fill="none" stroke="var(--hud-gold)" strokeWidth="1.6" strokeLinejoin="round">{STAT_ICONS[i]}</svg>
           <span className="sr-only">{s.k}</span><span className="truncate font-bold">{s.v}</span>
         </li>
       ))}

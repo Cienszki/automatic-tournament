@@ -35,7 +35,7 @@ export function Shop({ open, onClose, phone }: { open: boolean; onClose: () => v
   return (
     <aside ref={(el) => { if (el) el.inert = !open; }} aria-label={t('shop.title')} aria-hidden={!open}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } }}
-      className={cn('hud-shop fixed z-[25] flex flex-col', phone ? 'inset-x-0 bottom-0 top-[8dvh]' : 'right-3 top-3 w-[400px]', open ? 'hud-shop-open' : 'hud-shop-closed')}
+      className={cn('hud-shop fixed z-[25] flex flex-col', phone ? 'inset-x-0 bottom-0 top-[8dvh]' : 'right-3 top-14 w-[400px]', open ? 'hud-shop-open' : 'hud-shop-closed')}
       style={{ ...DARK, bottom: phone ? 0 : 'calc(var(--hud-h) * var(--hud-z) + 12px)' }}>
       <div className="flex items-center gap-2 px-3 pt-3 pb-2">
         <svg viewBox="0 0 20 20" aria-hidden className="w-5 h-5 shrink-0"><circle cx="10" cy="10" r="8" fill="#f2cf5b" stroke="#8a6a12" strokeWidth="1.5" /><circle cx="10" cy="10" r="4" fill="none" stroke="#8a6a12" strokeWidth="1.2" /></svg>
@@ -75,9 +75,11 @@ export function Shop({ open, onClose, phone }: { open: boolean; onClose: () => v
         })}
         {!shown.length && <p className="py-8 text-center text-[14px]" style={{ color: 'var(--ink-muted)' }}>{shared('search.empty')}</p>}
       </div>
-      <div className="min-h-[64px] px-3 py-2 text-[13px]" style={{ borderTop: '1px solid rgba(255,255,255,.12)', background: '#0b0b0f' }}>
-        {info ? <><p className="font-logik-extended-bold text-[14px]">{info.title}</p><p style={{ color: 'var(--ink-muted)' }}>{info.blurb}</p></> : null}
-      </div>
+      {info && (
+        <div className="px-3 py-2 text-[13px]" style={{ borderTop: '1px solid rgba(255,255,255,.12)', background: '#0b0b0f' }}>
+          <p className="font-logik-extended-bold text-[14px]">{info.title}</p><p style={{ color: 'var(--ink-muted)' }}>{info.blurb}</p>
+        </div>
+      )}
     </aside>
   );
 }

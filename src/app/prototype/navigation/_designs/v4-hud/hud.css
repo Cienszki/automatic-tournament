@@ -1,5 +1,5 @@
 /* HUD: dark metal, gold trim, wells for icons. Motion only on transform and opacity. */
-.hud-root { --hud-h: 154px; --hud-z: 1; --gold: #e7c35a; }
+.hud-root { --hud-h: 154px; --hud-z: 1; --gold: #e7c35a; --hud-gold: #e7c35a; }
 @media (max-height: 700px) { .hud-root { --hud-h: 132px; } }
 /* A wide window: the HUD grows with it, as the game's does with the resolution. */
 @media (min-width: 1900px) and (min-height: 900px) { .hud-root { --hud-z: 1.2; } }
@@ -60,3 +60,13 @@
 
 /* The phone's HUD stands on a quarter disc in the thumb's corner. */
 .hud-plate { width: 262px; height: 262px; border-top-left-radius: 100%; background: radial-gradient(circle at 100% 100%, #0c0c11 0%, color-mix(in srgb, var(--accent) 12%, #17171d) 70%, #1d1d25 100%); box-shadow: -1px -1px 0 #8a6a12, 0 0 40px rgba(0,0,0,.6); pointer-events: none; }
+
+/* A light theme: the chassis is the theme's own surface with its lines; the wells stay dark like the game's. */
+.hud-light .hud-chassis { --hud-gold: var(--mark); color: var(--ink); }
+.hud-light .hud-chassis-bg { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--surface)) 0%, var(--surface) 26%, color-mix(in srgb, var(--ink) 5%, var(--surface)) 100%); }
+.hud-light .hud-trim { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 40%, transparent) 70%, transparent); }
+.hud-light .hud-chassis .hud-btn { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong); }
+.hud-band { background: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: 0 -1px 0 var(--line-strong); color: var(--ink); }
+/* The heading takes the focus after a move so that keys continue from there; it is no control, so no ring. */
+.hud-root [data-screen-title]:focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) { .hud-root *, .hud-root *::before, .hud-root *::after { animation: none !important; transition: none !important; } }

@@ -68,7 +68,7 @@ export function Scoreboard({ compact }: { compact?: boolean }) {
     <span className={`flex items-center gap-[3px] ${right ? 'flex-row-reverse' : ''}`}>
       <TeamCrest team={team} size={compact ? 26 : 32} className="mx-1" />
       {!compact && list.slice(0, 5).map((h, i) => <span key={i} className="relative block overflow-hidden" style={{ width: 44, height: 25 }}><HeroWide heroId={h} width={44} /><span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px]" style={{ background: right ? '#c0432f' : '#46a641' }} /></span>)}
-      {(compact || !list.length) && <span className="max-w-[16vw] truncate text-[13px] font-bold">{team?.name}</span>}
+      {(compact || !list.length) && <span className="max-w-[16vw] truncate text-[13px] font-bold">{compact ? (team?.tag || team?.name.slice(0, 3) || '?').slice(0, 4).toUpperCase() : team?.name}</span>}
     </span>
   );
   return (

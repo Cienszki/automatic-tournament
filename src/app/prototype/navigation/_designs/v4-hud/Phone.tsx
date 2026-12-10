@@ -1,7 +1,8 @@
 'use client';
 
-// The phone's HUD: the portrait in the thumb's corner with four abilities on an arc around it; the
-// portrait pulled up (or tapped) is a sheet with everything else.
+// The phone's HUD: a band at the bottom with the unit's name and bars, the ultimate and the
+// portrait in the thumb's corner. A tap on the portrait fans the other abilities out on an arc
+// around it; pulling it up (or "Wszystko") opens a sheet with everything else.
 
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
@@ -10,41 +11,60 @@ import { AbilityButton, Bars, DARK, Inventory, Portrait, PortraitArt, ShopButton
 import { Talents } from './Talents';
 import type { Unit } from './units';
 
-/** Q above the portrait, then round to the left; the ultimate in the middle of the thumb's sweep. */
-const ARC = [98, 128, 190, 159];
+/** The other abilities, from above the portrait round to its left. */
+const ARC = [96, 124, 152, 180];
+/** Height of the band; the field above ends here. */
+export const PHONE_BAND = 96;
 
 export function PhoneHud({ unit, onShop, shopOpen }: { unit: Unit; onShop: () => void; shopOpen: boolean }) {
   const t = useTranslations('v4');
   const [open, setOpen] = useState(false);
+  const [fan, setFan] = useState(false);
   const { moves } = useNav();
   const start = useRef<number | null>(null);
-  useEffect(() => { setOpen(false); }, [moves]);
-  const four = unit.abilities.slice(0, 4);
-  const R = 118;
+  useEffect(() => { setOpen(false); setFan(false); }, [moves]);
+  const ult = unit.abilities.find((a) => a.ultimate) ?? null;
+  const rest = unit.abilities.filter((a) => a !== ult).slice(0, 4);
+  const R = 122;
   return (
     <>
-      <span aria-hidden className="hud-plate fixed right-0 bottom-0 z-[21]" />
-      <div className="fixed right-3 bottom-5 z-[22]" style={{ ...DARK, width: 84, height: 84 }}>
-        {four.map((a, i) => {
+      <div className="hud-band fixed inset-x-0 bottom-0 z-[21] flex items-center gap-3 pl-4" style={{ height: PHONE_BAND, paddingRight: 104 + (ult ? 70 : 0) }}>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-logik-extended-bold text-[15px] leading-tight" style={{ color: 'var(--ink-title)' }}>{unit.name}</p>
+          <div className="mt-1.5 max-w-[220px]"><Bars unit={unit} /></div>
+        </div>
+      </div>
+      {fan && <button type="button" aria-label={t('shop.close')} className="fixed inset-0 z-[21] cursor-default" onClick={() => setFan(false)} />}
+      {fan && <span aria-hidden className="hud-plate fixed right-0 bottom-0 z-[21]" />}
+      {ult && (
+        <div className="fixed z-[22] bottom-[10px]" style={{ right: 104 }}>
+          <AbilityButton a={ult} size={52} tipSide="left" />
+        </div>
+      )}
+      <div className="fixed right-3 bottom-3 z-[22]" style={{ ...DARK, width: 80, height: 80 }}>
+        {fan && rest.map((a, i) => {
           const rad = (ARC[i] * Math.PI) / 180;
-          const size = a.ultimate ? 56 : 50;
-          const x = 42 + R * Math.cos(rad);
-          const y = 42 - R * Math.sin(rad);
+          const size = 50;
+          const x = 40 + R * Math.cos(rad);
+          const y = 40 - R * Math.sin(rad);
           return (
             <React.Fragment key={`${unit.id}:${a.id}`}>
               <div className="hud-deal absolute" style={{ left: x - size / 2, top: y - size / 2, animationDelay: `${i * 35}ms` }}>
                 <AbilityButton a={a} size={size} tipSide="left" label={false} />
               </div>
-              <span aria-hidden className="hud-deal absolute w-[84px] text-[10.5px] font-semibold leading-tight pointer-events-none [text-shadow:0_1px_2px_#000]"
+              <span aria-hidden className="hud-deal absolute w-[84px] text-[10.5px] font-semibold leading-tight pointer-events-none"
                 style={ARC[i] < 115
-                  ? { left: x - 42, top: y - size / 2 - 18, textAlign: 'center', color: 'rgba(241,238,232,.9)', animationDelay: `${i * 35}ms` }
-                  : { left: x - size / 2 - 90, top: y - 7, textAlign: 'right', color: 'rgba(241,238,232,.9)', animationDelay: `${i * 35}ms` }}>{a.label}</span>
+                  ? { left: x - 42, top: y - size / 2 - 17, textAlign: 'center', animationDelay: `${i * 35}ms` }
+                  : { left: x - size / 2 - 90, top: y - 7, textAlign: 'right', animationDelay: `${i * 35}ms` }}>{a.label}</span>
             </React.Fragment>
           );
         })}
-        <button type="button" aria-expanded={open} aria-label={t('more')} onClick={() => setOpen((o) => !o)}
-          onPointerDown={(e) => { start.current = e.clientY; }} onPointerUp={(e) => { if (start.current !== null && start.current - e.clientY > 30) setOpen(true); start.current = null; }}
-          className="hud-press hud-portrait block rounded-full overflow-hidden" style={{ width: 84, height: 84, touchAction: 'none' }}>
+        {fan && (
+          <button type="button" onClick={() => { setFan(false); setOpen(true); }} className="hud-deal hud-btn absolute h-9 px-3 text-[12px] font-bold whitespace-nowrap" style={{ right: 0, top: -R - 70, animationDelay: '140ms' }}>{t('more')}</button>
+        )}
+        <button type="button" aria-expanded={fan} aria-label={unit.name} onClick={() => setFan((o) => !o)}
+          onPointerDown={(e) => { start.current = e.clientY; }} onPointerUp={(e) => { if (start.current !== null && start.current - e.clientY > 30) { setFan(false); setOpen(true); } start.current = null; }}
+          className="hud-press hud-portrait relative block rounded-full overflow-hidden" style={{ width: 80, height: 80, touchAction: 'none' }}>
           <span key={unit.id} className="hud-flip relative block h-full w-full"><PortraitArt unit={unit} /></span>
         </button>
       </div>
