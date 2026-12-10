@@ -12,13 +12,11 @@ import { HeroWide, TeamCrest } from '../../_shared/pieces/basics';
 import type { SeasonMatch } from '../../_shared/season/season';
 import type { Team } from '../../_shared/season/world';
 
-/* eslint-disable @next/next/no-img-element -- crests are the organizers' own files */
-
 export function Halftone({ className }: { className?: string }) {
   return <span aria-hidden className={cn('pointer-events-none absolute inset-0', className)} style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.09) 0.8px, transparent 1.3px)', backgroundSize: '4px 4px' }} />;
 }
 
-/** A team's crest, blurred into the light of its own colours. */
+/** A team's crest, in the light of its own colours. */
 function Glow({ team, side }: { team: Team | null; side: 'left' | 'right' | 'full' }) {
   const color = useLogoColor(team?.logoUrl ?? undefined) ?? 'var(--accent)';
   const clip = side === 'left' ? 'polygon(0 0, 58% 0, 42% 100%, 0 100%)' : side === 'right' ? 'polygon(58% 0, 100% 0, 100% 100%, 42% 100%)' : undefined;
