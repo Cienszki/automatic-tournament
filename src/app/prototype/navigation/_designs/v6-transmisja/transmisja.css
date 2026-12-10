@@ -64,7 +64,7 @@ a.tm-lt-main:hover { background: color-mix(in srgb, var(--accent) 28%, var(--tm-
 .tm-ticker { height: 40px; background: var(--tm-dark); color: var(--tm-ink); font-size: 14px; }
 .tm-phone .tm-ticker { height: 34px; font-size: 13px; }
 .tm-tick-label { background: var(--accent); color: #fff; }
-.tm-phone .tm-tick-label { display: none; }
+.tm-phone .tm-tick-label { width: 0; }
 .tm-tick-item:hover { color: color-mix(in srgb, var(--accent) 40%, #fff); }
 .tm-tick-dot { width: 6px; height: 6px; background: var(--accent); transform: rotate(45deg); flex-shrink: 0; }
 @keyframes tm-tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }

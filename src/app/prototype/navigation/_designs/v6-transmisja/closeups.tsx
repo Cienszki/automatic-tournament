@@ -122,7 +122,7 @@ function TeamHead({ team }: { team: Team }) {
   const x = statsTeam(season, team.id);
   const rec = season.recordOfTeam(team.id);
   const rank = season.rankOf(team.id);
-  const kicker = [team.tag && `[${team.tag}]`, season.has.groups ? team.group?.name : null, rank < 999 ? shared('team.place', { n: rank }) : null].filter(Boolean).join('  ');
+  const kicker = [team.tag && `[${team.tag}]`, season.has.groups && season.drawn ? team.group?.name : null, rank < 999 ? shared('team.place', { n: rank }) : null].filter(Boolean).join('  ');
   return (
     <div className="shrink-0 grid grid-cols-[auto_minmax(0,1fr)] xl:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-[3vw] gap-y-4">
       <TeamCrest team={team} size={200} className="tm-in-zoom !w-[clamp(72px,17vh,210px)] !h-[clamp(72px,17vh,210px)] drop-shadow-[0_18px_40px_rgba(0,0,0,.5)]" />
@@ -258,8 +258,8 @@ export function PlayerCloseUp({ teamId, id }: { teamId: string; id: string }) {
             </p>
           </div>
         </div>
-        <div className="flex-1 min-h-0 grid gap-[3vh] gap-x-[3vw] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-          <div className="min-h-0 flex flex-col gap-[3vh] [justify-content:safe_center]">
+        <div className="flex-1 min-h-0 max-lg:flex-none grid gap-[3vh] gap-x-[3vw] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+          <div className="lg:min-h-0 flex flex-col gap-[3vh] [justify-content:safe_center]">
             {x && n > 0 && (
               <div className="flex flex-wrap gap-y-3 tm-in-left" style={{ animationDelay: '80ms' }}>
                 <Figure value={`${x.wins}–${x.losses}`} label={shared('team.games')} />
@@ -273,7 +273,7 @@ export function PlayerCloseUp({ teamId, id }: { teamId: string; id: string }) {
               {x?.heroes.length ? <HeroRow tall title={shared('player.recent')} items={player.recentHeroes.map(([heroId, games]) => ({ heroId, n: games }))} /> : null}
             </div>
           </div>
-          <div className="min-h-0 flex flex-col [justify-content:safe_center] gap-1.5">
+          <div className="lg:min-h-0 flex flex-col [justify-content:safe_center] gap-1.5">
             {perfs.slice(0, 7).map((p, i) => {
               const opp = p.radiant ? p.game.direTeam : p.game.radiantTeam;
               const m = season.match(p.game.matchId);
@@ -401,20 +401,30 @@ export function ScheduleScene({ unit: key }: { unit?: string }) {
   const league = season.format === 'league' && unit.matches.some((m) => m.groupId) && season.tables.length > 1;
   const calendar = season.format === 'mmr-limited';
   // Days of a calendar: this one and the next ones, as many as make a full frame.
-  const days = calendar ? (() => { const out = [unit]; for (const u of units.slice(Math.max(0, at) + 1)) { if (out.length >= (box.w >= 1700 ? 3 : 2) || out.reduce((n, x) => n + x.matches.length, 0) >= 12) break; out.push(u); } return out; })() : [];
+  const days = calendar ? (() => { const out = [unit]; for (const u of units.slice(Math.max(0, at) + 1)) { if (out.length >= (box.w >= 1700 ? 3 : box.w >= 1400 ? 2 : 1) || out.reduce((n, x) => n + x.matches.length, 0) >= 12) break; out.push(u); } return out; })() : [];
   const columns: { title: string | null; list: SeasonMatch[] }[] = league
     ? season.tables.map(({ group }) => ({ title: group.name, list: unit.matches.filter((m) => m.groupId === group.id) }))
     : calendar ? days.map((d) => { const w = words(d.matches[0]?.at ?? d.start ?? 0, season.zone); return { title: `${w.weekdayLong} ${w.date}`, list: d.matches }; })
-    : (() => { const half = box.w > 1100 && unit.matches.length > 5 ? Math.ceil(unit.matches.length / 2) : unit.matches.length; return [{ title: null, list: unit.matches.slice(0, half) }, ...(half < unit.matches.length ? [{ title: null, list: unit.matches.slice(half) }] : [])]; })();
+    : (() => {
+      // A short round stands beside the round after it (or before it), so a wide frame is not half empty.
+      const i = Math.max(0, at);
+      const beside = box.w > 1100 && unit.matches.length <= 6 ? units[i + 1] ?? units[i - 1] : undefined;
+      if (beside && beside.matches.length) {
+        const pair = units.indexOf(beside) > i ? [unit, beside] : [beside, unit];
+        return pair.map((u) => ({ title: u.label, list: u.matches }));
+      }
+      const half = box.w > 1100 && unit.matches.length > 8 ? Math.ceil(unit.matches.length / 2) : unit.matches.length;
+      return [{ title: null, list: unit.matches.slice(0, half) }, ...(half < unit.matches.length ? [{ title: null, list: unit.matches.slice(half) }] : [])];
+    })();
   // The straps grow with the frame, so a round of four still fills it.
   const most = Math.max(1, ...columns.map((c) => c.list.length + (c.title ? 1 : 0)));
   const rowH = box.h ? Math.max(48, Math.min(128, Math.floor(box.h * 0.8 / most) - 8)) : undefined;
   return (
     <Frame>
       <div className="shrink-0"><UnitStrip units={units} from={Math.max(0, at)} span={1} /></div>
-      <div ref={ref} className="flex-1 min-h-0 grid gap-x-[2vw] gap-y-6 content-center overflow-y-auto nav-scroll" style={{ gridTemplateColumns: `repeat(${box.w < 760 ? 1 : columns.length}, minmax(0, 1fr))` }}>
+      <div ref={ref} className={cn('flex-1 min-h-0 grid gap-x-[2vw] gap-y-6 [align-content:safe_center] overflow-y-auto nav-scroll', columns.length === 1 && 'w-full max-w-[1400px] mx-auto')} style={{ gridTemplateColumns: `repeat(${box.w < 760 ? 1 : columns.length}, minmax(0, 1fr))` }}>
         {columns.map((c, n) => (
-          <section key={n} className={cn('min-w-0 grid gap-2', calendar ? 'content-start' : 'content-center')}>
+          <section key={n} className={cn('min-w-0 grid gap-2', calendar ? 'content-start' : '[align-content:safe_center]')}>
             {c.title && <h3 className="tm-tag self-start justify-self-start px-3 py-1 font-logik-extended-bold uppercase text-[13px] tracking-wider">{c.title}</h3>}
             {c.list.map((m, i) => <div key={m.id} className="tm-in-left" style={{ animationDelay: `${n * 80 + i * 40}ms` }}><MatchStrap m={m} height={rowH} /></div>)}
           </section>

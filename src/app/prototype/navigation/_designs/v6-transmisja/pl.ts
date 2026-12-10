@@ -27,6 +27,6 @@ export const pl = {
   signIn: 'Zaloguj się',
   myTeam: 'Moja drużyna',
   bell: '{n, plural, =0 {Powiadomienia} one {# nowe powiadomienie} few {# nowe powiadomienia} other {# nowych powiadomień}}',
-  ticker: 'Wiadomości',
+  ticker: 'Pasek wyników',
   keys: { order: 'Ramówka', prev: 'Poprzednia scena', next: 'Następna scena', play: 'Program: graj lub zatrzymaj', up: 'Wróć do sceny wyżej', cut: 'Scena {n}' },
 };

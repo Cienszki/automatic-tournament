@@ -88,7 +88,8 @@ export function useLine(place: Place): string | null {
     switch (place.kind) {
       case 'tables': case 'group': { const row = place.kind === 'group' ? season.table(place.id)?.rows[0] : season.leader; return row && row.played ? t('lines.leads', { team: row.team.name, points: row.points }) : null; }
       case 'swiss': { const u = season.units[season.unitIndex]; const all = season.units.filter((x) => x.key.startsWith('r')).length; return u?.key.startsWith('r') ? t('lines.round', { n: Number(u.key.slice(1)), all }) : null; }
-      case 'schedule': { const m = season.liveMatch ?? season.nextMatch; return place.unit ? season.unit(place.unit)?.label ?? null : m?.at ? (m.status === 'live' ? `${shared('common.live')}: ${titleOf(season, m.place)}` : `${whenText(t, season, m.at, now)}: ${titleOf(season, m.place)}`) : null; }
+      // The step shown, not the live or next match: the bug and the rows already name it.
+      case 'schedule': { const u = place.unit ? season.unit(place.unit) : season.units[season.unitIndex]; return u && season.format !== 'mmr-limited' ? u.label : null; }
       case 'teams': return season.drawn ? t('lines.teams', { n: season.teams.length }) : t('lines.signed', { n: season.teams.length });
       case 'team': { const r = season.recordOfTeam(place.id); const team = season.team(place.id); const rank = team ? season.rankOf(team.id) : 999; return [rank < 999 ? shared('team.place', { n: rank }) : null, r.w + r.l + r.d ? t('lines.played', { w: r.w, l: r.l }) : null, team?.tag].filter(Boolean).join(' · ') || null; }
       case 'player': { const p = season.player(place.team, place.id); return p ? [p.role, season.team(place.team)?.name].filter(Boolean).join(' · ') : null; }

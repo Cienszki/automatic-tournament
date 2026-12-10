@@ -14,6 +14,9 @@ import { LiveDot, PlayerAvatar, TeamCrest } from '../../_shared/pieces/basics';
 import { TournamentLogo } from '../../_shared/pieces/links';
 import { Countdown, useLiveGame, clockText } from '../../_shared/pieces/matches';
 import { fold } from '../../_shared/season/slugs';
+import type { Team } from '../../_shared/season/world';
+import { ResizedImage } from '@/ui/resized-image';
+import { teamLogoSource } from '@/ui/image-copies';
 import { t as shared } from '../../_shared/text';
 import { whenText, type Block } from './order';
 
@@ -157,7 +160,7 @@ export function Ticker({ compact }: { compact?: boolean }) {
   const seconds = Math.max(30, stories.reduce((n, s) => n + s.text.length, 0) * 0.28);
   return (
     <div className="tm-ticker flex items-stretch">
-      <span className="tm-tick-label shrink-0 flex items-center px-4 font-bold uppercase tracking-[.16em] text-[11.5px]">{t('ticker')}</span>
+      <span className="tm-tick-label shrink-0 w-2" aria-hidden />
       <div className={cn('tm-tick-track relative flex-1 min-w-0 overflow-hidden', reduced && 'overflow-x-auto nav-noscroll')} aria-label={t('ticker')}>
         <div className={cn('tm-tick-run flex w-max items-stretch h-full', !reduced && 'tm-tick-moving')} style={{ animationDuration: `${seconds}s` }}>
           <div className="flex items-stretch">{items}</div>
@@ -167,6 +170,13 @@ export function Ticker({ compact }: { compact?: boolean }) {
       {!compact && <Studio />}
     </div>
   );
+}
+
+/** A crest in the running order: the site's small copy, loaded at once (the list opens all of them together). */
+function OrderCrest({ team }: { team: Team }) {
+  const [failed, setFailed] = useState(false);
+  if (!team.logoUrl || failed) return <TeamCrest team={team} size={22} />;
+  return <ResizedImage source={teamLogoSource(team.logoUrl)} sizes="22px" alt="" loading="eager" decoding="async" onError={() => setFailed(true)} className="w-[22px] h-[22px] object-contain shrink-0" />;
 }
 
 export interface OrderHandle { focusFilter: () => void }
@@ -213,7 +223,7 @@ export const RunningOrder = forwardRef<OrderHandle, { blocks: Block[]; here: Pla
                   <li key={`${b.id}:${x.title}:${x.place.kind}`}>
                     <PlaceLink to={x.place} data-onair={on || undefined} onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); onPick(x.place); } }}
                       className={cn('tm-order-item flex items-center gap-3 px-4', phone ? 'min-h-[52px]' : 'min-h-[40px]')}>
-                      {x.team ? <TeamCrest team={x.team} size={22} /> : <span className="w-[22px] shrink-0" aria-hidden />}
+                      {x.team ? <OrderCrest team={x.team} /> : <span className="w-[22px] shrink-0" aria-hidden />}
                       <span className="flex-1 min-w-0 truncate">{x.title}</span>
                       {x.live && <LiveDot className="w-1.5 h-1.5" />}
                       {on && <span className="tm-onair-tag shrink-0">{t('here')}</span>}
