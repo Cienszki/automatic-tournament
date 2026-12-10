@@ -22,8 +22,9 @@ Two rules every session keeps:
 | S10 | WP-07 platform kernel | **done 2026-11-30** | Merged after an Opus review (merge after small fixes, all applied, then a second pass: merge): `defineCommand` with permission, audit and jobs in one transaction, codes not text, `tagsForChange`, drafts leave the cached lookups, ops invalidation and probe endpoints for `scripts/measure`, boundary lint proven failing, a ratchet in CI |
 | S11 | WP-08 server-rendered shell | **done 2026-12-01** | Merged after an Opus review (merge after small fixes, all applied; second pass: merge): server layout through `platform/tenancy` in 2 statements, old pages in the `(legacy)` route group, no loading gate, no Firestore or full catalogue in the shell, unknown slug 404, no font preloads, preview image, Playwright flow 1 (`npm run flow:shell`). Open: a made-up slug's 404 is stored; 43 site requests per cold view |
 | S12 | WP-09a teams and schedule | **done 2026-12-03** | Merged after an Opus review (merge after small fixes, all applied; second pass: merge). First paint: preloaded woff2 fonts and a background preview, no font jump and no late background on a throttled phone (filmstrips). Teams, schedule with its match dialog, team and player addresses on PostgreSQL; a parity test compares every field with the old pages for all four tournaments, 0 differences without a proven cause. Question 46 for the owner |
-| S12b | WP-69 navigation prototypes | **next** | [SCREENS.md](SCREENS.md) holds the real screens and the owner's decisions of 2026-12-03 |
-| S12c | WP-70 relics out | **next** (beside S12b) | |
+| S12b | WP-69 navigation prototypes | **done 2026-12-10** | Merged: eight navigations of the public site at `/prototype/navigation` on the four imported tournaments, every state and visitor in a picker; concept board of twenty ideas and actions to targets in `docs/overhaul/prototypes/navigation/CONCEPTS.md`; Opus review played them (merge after fixes, all applied) |
+| S12c | WP-70 relics out | **next** (beside S12d) | |
+| S12d | The owner's choice of navigation, folded into the plan | **next**, when the owner has chosen | Rewrites WP-09b, WP-09c, WP-10 and the prompts S13 to S17 |
 | S13 | WP-09b standings and playoffs | **on hold: do not paste** | Its prompt copies retired pages; S13 to S17 are rewritten when the owner has chosen a navigation |
 | S14 | WP-09c content pages | **on hold: do not paste** | As S13 |
 | S15 | WP-10 home page and deep links | after S13, S14 and S8 | |
@@ -181,9 +182,24 @@ End as in PROMPTS.md.
 
 ---
 
+## S12d: the owner's choice of navigation
+
+After S12b. The owner opens the prototypes (`npm run dev:local`, then `http://localhost:3100/prototype/navigation`), plays with them and writes down the choice: one design, or one with parts of others, and what to change.
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/SCREENS.md, docs/overhaul/STATUS.md "Next step", docs/overhaul/PROMPTS.md, docs/overhaul/ROADMAP.md sections WP-09, WP-10 and WP-69, and docs/overhaul/prototypes/navigation/CONCEPTS.md. You are running step S12d. I have played the navigation prototypes. My choice: <the design, what to take from others, what to change>.
+1. Write the chosen navigation down as the design of the public site in docs/overhaul/NAVIGATION.md: what is always visible, every place and its address, how each moves, depth, the phone, keys, states, motion, and what the prototype got wrong that the real build must not copy. Ask me only what my choice leaves open, with your recommendation.
+2. Rewrite ROADMAP.md WP-09b, WP-09c and WP-10 (and split them where it helps) so that they build the chosen navigation on server data, screen by screen, compared with the pictures in SCREENS.md and with the prototype; what the prototype's shared part (places, the season at a moment, the screens fitting their pane) can become in src/features; the old one-page home and its snap sections leave in the same packages.
+3. Rewrite the prompts of S13 to S17 in PROMPTS.md to match, and take them off hold.
+4. The prototypes stay at /prototype/navigation until the real navigation is merged; WP-70 or the last of these packages deletes them.
+End as in PROMPTS.md.
+```
+
+---
+
 ## S13 WP-09b: standings and playoffs
 
-**On hold, do not paste** (2026-12-03): this prompt and those of S14 to S17 are rewritten after S12b.
+**On hold, do not paste** (2026-12-03): this prompt and those of S14 to S17 are rewritten in S12d, after the owner has chosen a navigation.
 
 ```text
 Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-09 (part 09b). You are running step S13: WP-09b.
