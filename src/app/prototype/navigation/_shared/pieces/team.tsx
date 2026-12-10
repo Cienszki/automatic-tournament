@@ -101,7 +101,7 @@ export function TeamBand({ team, compact }: { team: Team; compact?: boolean }) {
   const played = rec.w + rec.d + rec.l > 0;
   const next = season.nextOf(team.id);
   const last = season.lastOf(team.id);
-  const kicker = [team.tag && `[${team.tag}]`, season.has.groups ? team.group?.name : null, row && row.played > 0 ? t('team.place', { n: season.rankOf(team.id) }) : null].filter(Boolean).join('  ');
+  const kicker = [team.tag && `[${team.tag}]`, season.has.groups && season.drawn ? team.group?.name : null, row && row.played > 0 ? t('team.place', { n: season.rankOf(team.id) }) : null].filter(Boolean).join('  ');
   return (
     <section className="relative overflow-hidden text-white shrink-0" style={{ background: '#0b0b10' }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
