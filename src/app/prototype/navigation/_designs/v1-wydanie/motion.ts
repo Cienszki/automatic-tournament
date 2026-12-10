@@ -37,18 +37,18 @@ const full = (): Rect => ({ left: 0, top: 0, width: window.innerWidth, height: w
 export interface LayerEls { outer: HTMLElement; inner: HTMLElement; plate: HTMLElement | null }
 
 /** The new page's layer opens from `from`; returns every animation it started. */
-export function grow(layer: LayerEls, from: Rect, origin: HTMLElement | null, under: HTMLElement | null): Animation[] {
+export function grow(layer: LayerEls, from: Rect, origin: HTMLElement | null, under: HTMLElement | null, scroll = 0): Animation[] {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const { outer, inner } = windowFrames(from, full(), W, H, easeOut);
   const timing: KeyframeAnimationOptions = { duration: GROW_MS, easing: 'linear', fill: 'both' };
   const out: Animation[] = [];
   layer.outer.style.transformOrigin = '0 0';
-  layer.inner.style.transformOrigin = `0 ${layer.outer.scrollTop}px`;
+  layer.inner.style.transformOrigin = `0 ${scroll}px`;
   out.push(layer.outer.animate(outer, timing), layer.inner.animate(inner, timing));
   out.push(layer.inner.animate([{ opacity: 0 }, { opacity: 1, offset: 0.42 }, { opacity: 1 }], { duration: GROW_MS, fill: 'both' }));
   if (layer.plate) out.push(layer.plate.animate([{ opacity: 1 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }], { duration: GROW_MS, fill: 'both' }));
-  if (under) out.push(under.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.985)' }], { duration: GROW_MS * 0.7, easing: 'ease-in', fill: 'both' }));
+  if (under) out.push(under.animate([{ opacity: 1 }, { opacity: 0 }], { duration: GROW_MS * 0.7, easing: 'ease-in', fill: 'both' }));
   if (origin) {
     const ghost = origin.cloneNode(true) as HTMLElement;
     ghost.querySelectorAll('video, iframe').forEach((x) => x.remove());
@@ -71,16 +71,16 @@ export function grow(layer: LayerEls, from: Rect, origin: HTMLElement | null, un
 }
 
 /** The page that is left goes back into its slot `to`, over the place it returns to. */
-export function shrink(layer: LayerEls, to: Rect, under: HTMLElement | null): Animation[] {
+export function shrink(layer: LayerEls, to: Rect, under: HTMLElement | null, scroll = 0): Animation[] {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const { outer, inner } = windowFrames(full(), to, W, H, easeInOut);
   const timing: KeyframeAnimationOptions = { duration: SHRINK_MS, easing: 'linear', fill: 'both' };
   layer.outer.style.transformOrigin = '0 0';
-  layer.inner.style.transformOrigin = `0 ${layer.outer.scrollTop}px`;
+  layer.inner.style.transformOrigin = `0 ${scroll}px`;
   const out = [layer.outer.animate(outer, timing), layer.inner.animate(inner, timing), layer.inner.animate([{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], { duration: SHRINK_MS, fill: 'both' })];
   if (layer.plate) out.push(layer.plate.animate([{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }], { duration: SHRINK_MS, fill: 'both' }));
-  if (under) out.push(under.animate([{ opacity: 0, transform: 'scale(.985)' }, { opacity: 1, transform: 'scale(1)' }], { duration: SHRINK_MS * 0.8, easing: 'ease-out', fill: 'both' }));
+  if (under) out.push(under.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SHRINK_MS * 0.8, easing: 'ease-out', fill: 'both' }));
   return out;
 }
 
@@ -95,15 +95,4 @@ export function rise(incoming: HTMLElement, leaving: HTMLElement | null, down = 
   const out = [incoming.animate([{ transform: `translateY(${down ? -14 : 22}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' })];
   if (leaving) out.push(leaving.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${down ? 18 : -8}px)` }], { duration: 200, easing: 'ease-in', fill: 'both' }));
   return out;
-}
-
-/** The slot on a page that leads to `path`, if it is on screen. */
-export function slotFor(root: HTMLElement, path: string): HTMLElement | null {
-  const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('a[href]')).filter((a) => { try { return new URL(a.href).pathname === path; } catch { return false; } });
-  for (const a of links) {
-    const el = (a.closest('[data-story]') as HTMLElement | null) ?? a;
-    const r = el.getBoundingClientRect();
-    if (r.width > 8 && r.height > 8 && r.bottom > 0 && r.top < window.innerHeight) return el;
-  }
-  return null;
 }

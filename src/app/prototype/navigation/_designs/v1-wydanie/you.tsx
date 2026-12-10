@@ -7,7 +7,8 @@ import { Bell } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { createContext, useContext } from 'react';
 import { cn } from '@/lib/utils';
-import { useNotifications, usePersona } from '../../_shared/context';
+import { useNotifications, useNow, usePersona, useSeason } from '../../_shared/context';
+import { t as shared } from '../../_shared/text';
 import { PlaceLink } from '../../_shared/nav';
 import { PlayerAvatar } from '../../_shared/pieces/basics';
 
@@ -54,4 +55,16 @@ export function You({ className }: { className?: string }) {
       </PlaceLink>
     </span>
   );
+}
+
+/** While registration is open and you have no team: the way to sign up, from every page, with the time left. */
+export function RegisterLink({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  const t = useTranslations('v1');
+  const season = useSeason();
+  const persona = usePersona();
+  const now = useNow(60_000);
+  if (!season.registrationOpen || persona.team) return null;
+  const ms = season.registration.closes - now;
+  const left = ms > 36 * 3600_000 ? shared('common.days', { n: Math.round(ms / 86400_000) }) : shared('common.hours', { n: Math.max(1, Math.round(ms / 3600_000)) });
+  return <PlaceLink to={{ kind: 'account', tab: 'register' }} className={cn('v1-focus inline-flex items-center h-9 px-3 font-logik-extended-bold text-[14px] text-white whitespace-nowrap transition-transform active:scale-95', className)} style={{ background: 'var(--accent)', ...style }}>{t('register', { left })}</PlaceLink>;
 }

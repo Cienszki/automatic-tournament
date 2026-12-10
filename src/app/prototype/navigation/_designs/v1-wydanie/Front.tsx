@@ -82,7 +82,7 @@ function MatchLead({ lead }: { lead: Extract<Lead, { kind: 'match' }> }) {
   const a = season.team(m.a)?.name ?? shared('common.tbd');
   const b = season.team(m.b)?.name ?? shared('common.tbd');
   const w = words(m.at ?? m.start, season.zone);
-  const context = lead.bracket ? [matchContext(season, m)] : [matchContext(season, m)];
+  const context = [matchContext(season, m)];
   const center = lead.live
     ? <span className="font-logik-extended-bold tabular-nums leading-none text-[clamp(40px,6.4vw,124px)] drop-shadow-[0_6px_30px_rgba(0,0,0,.8)]">{m.scoreA}:{m.scoreB}</span>
     : <span className="flex flex-col items-center leading-none drop-shadow-[0_6px_30px_rgba(0,0,0,.8)]"><span className="font-logik-extended-bold tabular-nums text-[clamp(30px,4.2vw,92px)]">{w.time}</span><span className="mt-2 text-[clamp(13px,1.2vw,20px)] text-white/80 first-letter:uppercase">{w.weekdayLong}</span></span>;

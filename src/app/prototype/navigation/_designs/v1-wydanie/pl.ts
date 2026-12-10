@@ -6,6 +6,7 @@ export const pl = {
   find: 'Szukaj gracza, drużyny, rundy',
   nothing: 'Nic takiego tu nie ma',
   signIn: 'Zaloguj się',
+  register: 'Zapisy · {left}',
   bell: '{n, plural, =0 {Powiadomienia} one {# nowe powiadomienie} few {# nowe powiadomienia} many {# nowych powiadomień} other {# nowego powiadomienia}}',
   prev: 'Poprzednia: {name}',
   next: 'Następna: {name}',

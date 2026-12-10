@@ -25,7 +25,7 @@ function Glow({ team, side }: { team: Team | null; side: 'left' | 'right' | 'ful
   return (
     <span aria-hidden className="absolute inset-0" style={{ clipPath: clip }}>
       <span className="absolute inset-0" style={{ background: `radial-gradient(ellipse 70% 90% at ${side === 'left' ? '22%' : side === 'right' ? '78%' : '50%'} 55%, color-mix(in srgb, ${color} 62%, transparent), transparent 75%)` }} />
-      {team?.logoUrl && <img src={team.logoUrl} alt="" className="absolute h-[160%] w-1/2 object-cover opacity-40" style={{ top: '-30%', left: side === 'right' ? '50%' : side === 'left' ? '0' : '25%', filter: 'blur(38px) saturate(1.5)' }} />}
+      <span className="absolute inset-0" style={{ background: `radial-gradient(ellipse 40% 60% at ${side === 'left' ? '30%' : side === 'right' ? '70%' : '50%'} 40%, color-mix(in srgb, ${color} 40%, transparent), transparent 70%)` }} />
     </span>
   );
 }

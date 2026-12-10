@@ -13,7 +13,7 @@ import { useSeason } from '../../_shared/context';
 import { DesignMessages } from '../../_shared/DesignMessages';
 import { PlaceLink, useFocusOnMove, useNav, useReducedMotion, useShortcuts } from '../../_shared/nav';
 import { usePickerCorner } from '../../_shared/picker';
-import { BASE, pathOf, samePlace, sectionOf, type Place } from '../../_shared/places';
+import { pathOf, samePlace, sectionOf, type Place } from '../../_shared/places';
 import { LiveDot, TeamCrest } from '../../_shared/pieces/basics';
 import { TournamentLogo } from '../../_shared/pieces/links';
 import { useLiveGame } from '../../_shared/pieces/matches';
@@ -22,11 +22,11 @@ import { tablesName } from '../../_shared/season/search';
 import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
 import { t as shared } from '../../_shared/text';
 import { Front } from './Front';
-import { grow, rise, shrink, slide, slotFor, type LayerEls } from './motion';
+import { grow, rise, shrink, slide, type LayerEls } from './motion';
 import { pl } from './pl';
 import { Related } from './Related';
 import { Spis } from './Spis';
-import { SpisButton, SpisContext, SpisMark, You, useSpis } from './you';
+import { RegisterLink, SpisButton, SpisContext, SpisMark, You, useSpis } from './you';
 import './wydanie.css';
 
 const FIT = new Set(['stats', 'stats-advanced', 'swiss', 'bracket', 'lan']);
@@ -82,6 +82,7 @@ function RunningHead() {
           {next ? <PlaceLink to={next} aria-label={t('next', { name: titleOf(season, next) })} title={titleOf(season, next)} className={arrow} style={{ color: 'var(--ink-heading)' }}>›</PlaceLink> : <span className="w-9" />}
         </span>
       )}
+      <RegisterLink className="hidden sm:inline-flex shrink-0" />
       <You className="shrink-0" />
       <SpisButton className="hidden sm:inline-flex shrink-0" />
     </header>
@@ -126,13 +127,14 @@ function ThumbBar() {
   const { place } = useNav();
   const m = season.liveMatch && !(place.kind === 'match' && season.match(place.id)?.id === season.liveMatch.id) ? season.liveMatch : null;
   return (
-    <div className="sm:hidden fixed inset-x-0 bottom-0 z-[30] h-[68px] pb-[env(safe-area-inset-bottom)] flex items-center justify-center pointer-events-none">
+    <div className="sm:hidden fixed inset-x-0 bottom-0 z-[30] h-[68px] pb-[env(safe-area-inset-bottom)] flex items-center justify-center gap-2 px-3 pointer-events-none">
       {m && (
-        <PlaceLink to={m.place} aria-label={t('live.open')} className="v1-focus pointer-events-auto absolute right-3 flex items-center gap-1.5 h-11 pl-2.5 pr-3 rounded-full" style={{ background: 'var(--surface)', boxShadow: '0 0 0 1px var(--line-strong)', color: 'var(--ink)' }}>
+        <PlaceLink to={m.place} aria-label={t('live.open')} className="v1-focus pointer-events-auto order-last flex items-center gap-1.5 h-12 pl-2.5 pr-3 rounded-full" style={{ background: 'var(--surface)', boxShadow: '0 0 0 1px var(--line-strong)', color: 'var(--ink)' }}>
           <LiveDot /><TeamCrest team={season.team(m.a)} size={20} /><b className="tabular-nums text-[14px]">{m.scoreA}:{m.scoreB}</b><TeamCrest team={season.team(m.b)} size={20} />
         </PlaceLink>
       )}
-      <button type="button" onClick={() => setOpen(true)} className="v1-focus pointer-events-auto flex items-center gap-2.5 h-12 px-6 rounded-full font-logik-extended-bold text-[16px] text-white active:scale-95 transition-transform"
+      <RegisterLink className="pointer-events-auto !h-12 rounded-full !px-4" />
+      <button type="button" onClick={() => setOpen(true)} className="v1-focus pointer-events-auto flex items-center gap-2.5 h-12 px-5 rounded-full font-logik-extended-bold text-[16px] text-white active:scale-95 transition-transform"
         style={{ background: 'var(--accent)', boxShadow: '0 8px 24px rgba(0,0,0,.35)' }}>
         <SpisMark />{t('contents')}
       </button>
@@ -154,11 +156,22 @@ function usePhone(): boolean {
 
 // ---------------------------------------------------------------- layers
 
-interface LayerItem { key: string; place: Place }
+interface LayerItem { key: string; place: Place; /** Mounted by a move: its screen comes a frame later. */ fresh: boolean; scroll: number }
 
-const Layer = React.forwardRef<HTMLDivElement, { place: Place; top: boolean; onSwipe: (sign: 1 | -1) => void }>(function Layer({ place, top, onSwipe }, ref) {
+const Layer = React.memo(React.forwardRef<HTMLDivElement, { place: Place; top: boolean; fresh: boolean; scroll: number; onSwipe: (sign: 1 | -1) => void }>(function Layer({ place, top, fresh, scroll, onSwipe }, ref) {
   const start = useRef<{ x: number; y: number } | null>(null);
   const own = useRef<HTMLDivElement | null>(null);
+  // The frame of the input shows the layer at once; the screen, which may be heavy, follows a frame later.
+  const [ready, setReady] = useState(!fresh);
+  useEffect(() => {
+    if (ready) return;
+    // After the next paint, not before it.
+    let timer = 0;
+    let g = 0;
+    const f = requestAnimationFrame(() => { g = requestAnimationFrame(() => { timer = window.setTimeout(() => setReady(true), 0); }); });
+    return () => { cancelAnimationFrame(f); cancelAnimationFrame(g); window.clearTimeout(timer); };
+  }, [ready]);
+  useLayoutEffect(() => { if (ready && scroll && own.current) own.current.scrollTop = scroll; }, [ready, scroll]);
   // A layer that is leaving cannot be reached by keys or clicks.
   useEffect(() => { if (own.current) own.current.inert = !top; }, [top]);
   const setRef = (el: HTMLDivElement | null) => { own.current = el; if (typeof ref === 'function') ref(el); else if (ref) ref.current = el; };
@@ -178,20 +191,20 @@ const Layer = React.forwardRef<HTMLDivElement, { place: Place; top: boolean; onS
       <div className="v1-inner">
         <div className="v1-plate" data-plate />
         <div className="relative">
-          {front ? <Front /> : (
+          {front ? (ready ? <Front /> : <div className="h-dvh" />) : (
             <>
               <div className="h-12 sm:h-14" />
               <section className="v1-screen" style={fit ? { height: 'calc(100dvh - 56px)' } : { minHeight: 'calc(100dvh - 56px)' }}>
-                <PlaceScreen place={place} />
+                {ready && <PlaceScreen place={place} />}
               </section>
-              <Related place={place} />
+              {ready && <Related place={place} />}
             </>
           )}
         </div>
       </div>
     </div>
   );
-});
+}));
 
 function Paper() {
   const nav = useNav();
@@ -200,19 +213,24 @@ function Paper() {
   const reduced = useReducedMotion();
   const focusRef = useFocusOnMove<HTMLDivElement>();
   const key = pathOf(nav.place) || '/';
+  const scrolls = useRef(new Map<string, number>());
 
   // The current layer and, while it moves, the one before it.
-  const [layers, setLayers] = useState<LayerItem[]>([{ key, place: nav.place }]);
-  if (layers[layers.length - 1].key !== key) setLayers((l) => [...l.filter((x) => x.key !== key).slice(-1), { key, place: nav.place }]);
-  else if (layers[layers.length - 1].place !== nav.place && !samePlace(layers[layers.length - 1].place, nav.place)) setLayers((l) => [...l.slice(0, -1), { key, place: nav.place }]);
+  const [layers, setLayers] = useState<LayerItem[]>([{ key, place: nav.place, fresh: false, scroll: 0 }]);
+  if (layers[layers.length - 1].key !== key) {
+    const returning = nav.direction === 'back' || nav.direction === 'up' || nav.direction === 'forward';
+    const item: LayerItem = { key, place: nav.place, fresh: true, scroll: returning ? scrolls.current.get(key) ?? 0 : 0 };
+    setLayers((l) => [...l.filter((x) => x.key !== key).slice(-1), item]);
+  } else if (layers[layers.length - 1].place !== nav.place && !samePlace(layers[layers.length - 1].place, nav.place)) setLayers((l) => [...l.slice(0, -1), { ...l[l.length - 1], place: nav.place }]);
 
   const els = useRef(new Map<string, HTMLDivElement>());
-  const scrolls = useRef(new Map<string, number>());
   const running = useRef<Animation[]>([]);
   const click = useRef<{ el: HTMLElement; rect: DOMRect; at: number } | null>(null);
+  /** Where each page grew from, so that going back shrinks it there without measuring anything. */
+  const slots = useRef(new Map<string, { from: string; rect: DOMRect }>());
   const slideSign = useRef<1 | -1 | null>(null);
 
-  // Where the last click came from: the story that will grow.
+  // Where the last click came from: the story that will grow. Measured in the input's own frame.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLElement | null;
@@ -225,13 +243,17 @@ function Paper() {
   }, []);
 
   // Every layer's scroll, kept by its address.
-  const remember = useCallback((k: string) => (el: HTMLDivElement | null) => {
-    const map = els.current;
-    if (el) {
-      if (map.get(k) === el) return;
-      map.set(k, el);
-      el.onscroll = () => { scrolls.current.set(k, el.scrollTop); };
-    } else map.delete(k);
+  const refs = useRef(new Map<string, (el: HTMLDivElement | null) => void>());
+  const remember = useCallback((k: string) => {
+    let f = refs.current.get(k);
+    if (!f) {
+      f = (el: HTMLDivElement | null) => {
+        const map = els.current;
+        if (el) { map.set(k, el); el.onscroll = () => { scrolls.current.set(k, el.scrollTop); }; } else { map.delete(k); refs.current.delete(k); }
+      };
+      refs.current.set(k, f);
+    }
+    return f;
   }, []);
 
   const moves = nav.moves;
@@ -242,28 +264,27 @@ function Paper() {
     const top = els.current.get(key);
     if (!top) return;
     const back = nav.direction === 'back' || nav.direction === 'up';
-    const kept = scrolls.current.get(key);
-    top.scrollTop = back || nav.direction === 'forward' ? kept ?? 0 : 0;
     if (!back) scrolls.current.set(key, 0);
     const prevItem = layers.length > 1 ? layers[layers.length - 2] : null;
     const under = prevItem ? els.current.get(prevItem.key) ?? null : null;
     const finish = () => setLayers((l) => (l.length > 1 && l[l.length - 1].key === key ? l.slice(-1) : l));
-    if (reduced || !under) { finish(); click.current = null; return; }
+    if (reduced || !under || !prevItem) { finish(); click.current = null; return; }
     const parts = (el: HTMLDivElement): LayerEls => ({ outer: el, inner: el.firstElementChild as HTMLElement, plate: el.querySelector<HTMLElement>('[data-plate]') });
     const c = click.current;
     click.current = null;
     let anims: Animation[];
     const sign = slideSign.current;
     slideSign.current = null;
+    const slot = slots.current.get(prevItem.key);
     if (sign) anims = slide(top, under, sign);
-    else if (back && prevItem) {
-      // The page we leave goes back into its slot, if the place we return to shows one.
-      const slot = slotFor(top, `${BASE}${pathOf(prevItem.place)}`);
-      if (slot) {
+    else if (back) {
+      // The page we leave goes back into the slot it grew from, if we return to where it came from.
+      if (slot && slot.from === key) {
         under.style.zIndex = '3';
-        anims = shrink(parts(under), slot.getBoundingClientRect(), top);
+        anims = shrink(parts(under), slot.rect, top, scrolls.current.get(prevItem.key) ?? 0);
       } else anims = rise(top, under, true);
     } else if (c && performance.now() - c.at < 800 && c.rect.width > 4) {
+      slots.current.set(key, { from: prevItem.key, rect: c.rect });
       anims = grow(parts(top), c.rect, c.el, under);
     } else anims = rise(top, under);
     running.current = anims;
@@ -284,6 +305,10 @@ function Paper() {
     nav.go(to);
   }, [season, nav]);
 
+  const goRef = useRef(go);
+  goRef.current = go;
+  const onSwipe = useCallback((sign: 1 | -1) => goRef.current(sign), []);
+
   const t = useTranslations('v1');
   useShortcuts([
     { keys: 's', label: t('contents'), run: () => setOpen(!open) },
@@ -297,14 +322,14 @@ function Paper() {
 
   const live = !!useLiveElsewhere();
   const phone = usePhone();
-  usePickerCorner('bottom-right', 10, phone ? 78 : live ? 54 : 10);
+  usePickerCorner(phone ? 'top-right' : 'bottom-right', 10, phone ? 58 : live ? 54 : 10);
 
   if (OWN_FRAME.has(nav.place.kind)) return <main><PlaceScreen place={nav.place} /></main>;
   const items = [...layers].reverse();
   return (
     <div className="v1-root" style={{ color: 'var(--ink)' }}>
       <div ref={focusRef}>
-        {items.map((l, i) => <Layer key={l.key} ref={remember(l.key)} place={l.place} top={i === 0} onSwipe={go} />)}
+        {items.map((l, i) => <Layer key={l.key} ref={remember(l.key)} place={l.place} fresh={l.fresh} scroll={l.scroll} top={i === 0} onSwipe={onSwipe} />)}
       </div>
       {nav.place.kind !== 'start' && <RunningHead />}
       <LiveLine />
