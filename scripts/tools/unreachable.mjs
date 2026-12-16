@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // scripts/tools/unreachable.mjs
 //
 // Prints the source files under src/ (and the root server/ folder) that no entry
