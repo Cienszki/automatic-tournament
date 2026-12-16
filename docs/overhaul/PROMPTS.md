@@ -1,6 +1,6 @@
 # Session prompts
 
-**How the overhaul is worked on (owner, 2026-11-23).** One step per session, because a long session gets expensive. The owner opens a new session, pastes the step's prompt (one message, sometimes a second with answers), the session does the step, and its last message says the step is done and which prompt to paste next. Start every session with Claude Code opened in the worktree folder `.claude/worktrees/overhaul`, so the agents in `.claude/agents/` load. Model: **Opus 5.5 for everything** (Fable can no longer be used). Effort: `high`.
+**How the overhaul is worked on (owner, 2026-11-23).** One step per session, because a long session gets expensive. The owner opens a new session, pastes the step's prompt (one message, sometimes a second with answers), the session does the step, and its last message says the step is done and which prompt to paste next. Start every session with Claude Code opened in the worktree folder `.claude/worktrees/overhaul`, so the agents in `.claude/agents/` load. Model: **Opus 5.5** for the session, implementers and reviewers; explorers run on Sonnet (Fable can no longer be used). Effort: `high`.
 
 Two rules every session keeps:
 1. **The step log below is always true.** A session marks its step done there before it ends. This is the most important rule.
