@@ -83,11 +83,11 @@ The agents in `.claude/agents/`, with their default models:
 - Run subagents in parallel only when they do not edit the same files. Each implementer that runs in parallel gets its own worktree.
 - Explorer reports are summaries. Before a decision depends on a claim, check the important claims yourself, or have an explorer quote the code.
 
-**Every session must be resumable by the other model alone,** because either quota can run out mid-session:
+**Every session must be resumable by a fresh session alone,** because the 5-hour or the weekly limit can stop it at any point:
 
 - Write outputs to files as you go, not at the end. Commit after each finished section.
 - Keep `STATUS.md` current: what is done, what is next, and open questions.
-- If you are Opus continuing a session that Fable started, read `STATUS.md` and continue from "Next step". If you write sections of a document that was assigned to Fable, mark them "(drafted by Opus)" so the owner reviews them more closely.
+- A session that picks up stopped work reads `STATUS.md` and continues from "Next step".
 
 ### Limits, and the reason for each
 
