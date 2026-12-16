@@ -6,12 +6,8 @@ import {
   Shield,
   CalendarDays,
   GitFork,
-  ScrollText,
   GalleryVerticalEnd,
-  HelpCircle,
   BarChart2,
-  Crown,
-  Users,
   ClipboardCheck,
   Settings,
   ChevronDown,
@@ -29,7 +25,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useTournament, useTournamentType } from '@/context/TournamentContext';
-import type { TournamentType } from '@/types/tournament';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useAuth } from '@/context/AuthContext';
 import { NotificationBell } from '@/components/notify/NotificationBell';
@@ -134,20 +129,6 @@ function NavbarSponsor({
   );
 }
 
-
-
-interface NavItem {
-  href: string;
-  label: string;
-  icon: React.ElementType;
-  /**
-   * Which tournament types this item applies to. 'all' shows it everywhere;
-   * otherwise list the types explicitly. Listing types beats a negation, which
-   * would leak MMR-only items into Swiss tournaments.
-   */
-  showFor?: 'all' | TournamentType[];
-}
-
 export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -186,37 +167,6 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
   if (!tournament) {
     return null;
   }
-
-  // Navigation items - some are tournament-type specific
-  const navItems: NavItem[] = [
-    { href: '/my-team', label: 'Moja drużyna', icon: Users, showFor: 'all' },
-    // Divisions - shown for all tournament types (used in mobile remaining items)
-    { href: '/divisions', label: 'Dywizje', icon: Layers, showFor: 'all' },
-    // Common page links
-    { href: '/teams', label: 'Drużyny', icon: Shield, showFor: 'all' },
-    { href: '/schedule', label: 'Terminarz', icon: CalendarDays, showFor: 'all' },
-    { href: '/playoffs', label: 'Playoffs', icon: GitFork, showFor: 'all' },
-    { href: '/fantasy', label: 'Fantasy', icon: Crown, showFor: 'all' },
-    { href: '/pickem', label: 'Pick\'em', icon: ClipboardCheck, showFor: 'all' },
-    { href: '/stats', label: 'Statystyki', icon: BarChart2, showFor: 'all' },
-    { href: '/rules', label: 'Regulamin', icon: ScrollText, showFor: 'all' },
-    { href: '/prizes', label: 'Nagrody', icon: Gift, showFor: 'all' },
-    { href: '/faq', label: 'FAQ', icon: HelpCircle, showFor: 'all' },
-    { href: '/admin', label: 'Admin', icon: Settings, showFor: 'all' },
-  ];
-
-  // Filter nav items based on tournament type and enabled features
-  const filteredNavItems = navItems.filter(item => {
-    if (
-      item.showFor &&
-      item.showFor !== 'all' &&
-      !(tournament.type && item.showFor.includes(tournament.type))
-    ) return false;
-    if (item.href === '/fantasy' && !tournament.fantasy?.enabled) return false;
-    if (item.href === '/pickem' && !tournament.pickem?.enabled) return false;
-    if (item.href === '/prizes' && !tournament.prizesEnabled) return false;
-    return true;
-  });
 
   const isActive = (href: string) => {
     const fullPath = getTournamentPath(href);
