@@ -85,7 +85,12 @@ export function Frame() {
   const onMove = useCallback((m: Move) => { lastMove.current = m; }, []);
   const go = useMotionGo(nav, season, place, reduced, onMove);
   const isCurrent = useCallback((to: Place) => same(to, bg) || same(to, place), [bg, place]);
-  const over = useMemo<Partial<Nav>>(() => ({ go, isCurrent }), [go, isCurrent]);
+  // Another edition is the only move that waits for the server: a 2 px line along the header says so.
+  const [loading, setLoading] = useState(false);
+  const slug = season.world.slug;
+  useEffect(() => { setLoading(false); }, [slug]);
+  const choose = useCallback<Nav['choose']>((change, to) => { if (change.t && change.t !== slug) setLoading(true); nav.choose(change, to); }, [nav, slug]);
+  const over = useMemo<Partial<Nav>>(() => ({ go, isCurrent, choose }), [go, isCurrent, choose]);
   const entrance = useRef<{ key: string; cls: string }>({ key: '', cls: '' });
   if (entrance.current.key !== bgKey) {
     const m = lastMove.current;
@@ -204,6 +209,7 @@ export function Frame() {
             </div>
           </header>
           <header className="v9-bar lg:hidden"><PhoneTop onSearch={openSearch} /></header>
+          {loading && <span aria-hidden className="v9-loading absolute left-0 right-0 bottom-0 h-[2px] overflow-hidden"><span /></span>}
           {row && <div className="v9-second"><div key={word} className="v9-gutter-row h-full">{row}</div></div>}
         </div>
 

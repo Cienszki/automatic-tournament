@@ -40,6 +40,8 @@ html.v9-locked { overflow: hidden; }
 .v9-word:hover, .v9-word:focus-visible { color: var(--ink); }
 .v9-word[aria-current="page"] { color: var(--ink-heading); }
 .v9-word:focus-visible::before { content: ""; position: absolute; inset: 8px 4px; border-radius: 3px; box-shadow: 0 0 0 2px var(--accent); }
+.v9-loading > span { display: block; height: 100%; width: 40%; background: var(--accent); animation: v9-loading 900ms 150ms ease-in-out infinite both; }
+@keyframes v9-loading { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 .v9-underline-moves { transition: transform 240ms var(--v9-ease), opacity 150ms; }
 
 .v9-tab { color: var(--ink-muted); transition: color 150ms, background-color 150ms; }
