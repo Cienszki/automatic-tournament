@@ -265,7 +265,7 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 
 - **Goal.** The owner plays with eight vastly different navigations of a tournament's public site and chooses one, before any more pages are moved (owner, 2026-12-03).
 - **Files.** `src/app/prototype/navigation/`, `docs/overhaul/prototypes/navigation/CONCEPTS.md`. Nothing else changes.
-- **Design.** The whole brief is the S12b prompt in `PROMPTS.md`: real content from the imported tournaments, the live section components, the places every design must have, the states, and what makes two designs too alike.
+- **Design.** The whole brief is the S12b prompt in `PROMPTS-DONE.md`: real content from the imported tournaments, the live section components, the places every design must have, the states, and what makes two designs too alike.
 - **Acceptance.** Eight designs, three classic and five creative, none of which shares three of the five answers of the concept board with another; every place and state of the prompt reachable in each, at 390 to 2560 px, on a dark and a light theme; addresses, back button and keyboard work; no Firestore request; the owner can open them with one command.
 - **Review.** Opus, by playing them; then the owner chooses.
 
