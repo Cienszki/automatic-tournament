@@ -7,7 +7,7 @@ const one = <T extends string>(list: readonly T[], value: string | null | undefi
 export function choiceOf(q: URLSearchParams): Choice {
   const v = Number(q.get('v'));
   return {
-    v: Number.isInteger(v) && v >= 0 && v <= 8 && q.get('v') !== null ? v : -1,
+    v: Number.isInteger(v) && v >= 0 && v <= 9 && q.get('v') !== null ? v : -1,
     t: one(TOURNAMENTS, q.get('t'), 'pdl-s2'),
     s: one(STATES, q.get('s'), 'season'),
     u: one(USERS, q.get('u'), 'guest'),

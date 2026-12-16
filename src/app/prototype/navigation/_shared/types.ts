@@ -14,7 +14,7 @@ export type FeatureKey = (typeof FEATURES)[number];
 
 /** What the picker chooses; carried by every address inside the prototype. */
 export interface Choice {
-  /** The design: 1 to 8, 0 the bare one. */
+  /** The design: 1 to 9, 0 the bare one. */
   v: number;
   t: TournamentSlug;
   s: StateKey;
