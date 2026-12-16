@@ -37,9 +37,13 @@ html.v9-locked { overflow: hidden; }
 .v9-second { height: var(--v9-row); background: var(--surface); border-bottom: 1px solid var(--line); }
 .v9-scrolled .v9-head { box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .45); }
 
-.v9-word { color: var(--ink-muted); transition: color 150ms; outline: none; }
+.v9-word {
+  font-size: var(--v9-word, 14px); padding-inline: var(--v9-wpad, 16px);
+  color: color-mix(in srgb, var(--ink) 74%, transparent); transition: color 150ms; outline: none;
+}
 .v9-word:hover, .v9-word:focus-visible { color: var(--ink); }
 .v9-word[aria-current="page"] { color: var(--ink-heading); }
+@media (max-width: 1023px) { .v9-word { font-size: 13px; } }
 .v9-word:focus-visible::before { content: ""; position: absolute; inset: 8px 4px; border-radius: 3px; box-shadow: 0 0 0 2px var(--accent); }
 .v9-loading > span { display: block; height: 100%; width: 40%; background: var(--accent); animation: v9-loading 900ms 150ms ease-in-out infinite both; }
 @keyframes v9-loading { from { transform: translateX(-100%); } to { transform: translateX(260%); } }

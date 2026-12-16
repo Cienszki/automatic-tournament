@@ -32,7 +32,18 @@ export function Words({ here, className }: { here: Place; className?: string }) 
   useLayoutEffect(() => {
     const box = nav.current;
     if (!box) return;
+    // As large as the header allows: 14 px, smaller only when a wide heading font would not fit.
+    const fit = () => {
+      const row = box.parentElement;
+      if (!row) return;
+      for (const [size, pad] of [[14, 16], [13.5, 13], [13, 10], [12, 8], [11, 6]]) {
+        box.style.setProperty('--v9-word', `${size}px`);
+        box.style.setProperty('--v9-wpad', `${pad}px`);
+        if (row.scrollWidth <= row.clientWidth) break;
+      }
+    };
     const place = () => {
+      fit();
       const el = box.querySelector<HTMLElement>('[aria-current="page"]');
       const u = line.current;
       if (!u) return;
@@ -42,7 +53,7 @@ export function Words({ here, className }: { here: Place; className?: string }) 
     };
     place();
     const ro = new ResizeObserver(place);
-    ro.observe(box);
+    ro.observe(box.parentElement ?? box);
     void document.fonts?.ready.then(place);
     const frame = requestAnimationFrame(() => setReady(true));
     return () => { ro.disconnect(); cancelAnimationFrame(frame); };
@@ -51,11 +62,11 @@ export function Words({ here, className }: { here: Place; className?: string }) 
     <nav ref={nav} aria-label={t('phone.tabs')} className={cn('relative flex items-stretch h-full', className)}>
       {WORDS.map((w) => (
         <PlaceLink key={w} to={wordPlace(season, w)} aria-current={w === current ? 'page' : undefined} data-word={w}
-          className="v9-word relative flex items-center px-2.5 xl:px-4 font-logik-extended-bold uppercase text-[12px] xl:text-[12.5px] tracking-[0.08em] whitespace-nowrap">
+          className="v9-word relative flex items-center font-logik-extended-bold uppercase tracking-[0.09em] whitespace-nowrap">
           {t(`words.${w}`)}
         </PlaceLink>
       ))}
-      <span ref={line} aria-hidden className={cn('v9-underline absolute left-0 bottom-0 h-[2px] w-[100px] origin-left', ready && 'v9-underline-moves')} style={{ background: 'var(--accent)', opacity: 0 }} />
+      <span ref={line} aria-hidden className={cn('v9-underline absolute left-0 bottom-0 h-[3px] w-[100px] origin-left', ready && 'v9-underline-moves')} style={{ background: 'var(--accent)', opacity: 0, boxShadow: '0 0 14px color-mix(in srgb, var(--accent) 70%, transparent)' }} />
     </nav>
   );
 }
