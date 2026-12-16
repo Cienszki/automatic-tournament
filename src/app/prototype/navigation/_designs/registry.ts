@@ -1,4 +1,4 @@
-// The eight designs (and the bare v0): what the index page shows. The code of each is loaded apart
+// The designs (and the bare v0): what the index page shows. The code of each is loaded apart
 // (load.tsx), and its picture is a static import from its own folder.
 
 import tytulPicture from './v2-tytul/picture.webp';
@@ -21,6 +21,7 @@ export interface DesignInfo {
 }
 
 export const DESIGNS: DesignInfo[] = [
+  { v: 9, name: 'Klasyka', kind: 'classic', sentence: 'Pięć stałych miejsc, pod nimi rząd z ich własnej treści, a jeden mały element zawsze wie, co dzieje się teraz.' },
   { v: 1, name: 'Wydanie', kind: 'classic', sentence: 'Start jak pierwsza strona gazety sportowej: najważniejsze historie dnia są największe, a każda rozrasta się w swoją stronę.', picture: wydaniePicture },
   { v: 2, name: 'Tytuł', kind: 'classic', sentence: 'Tytuł jest menu: wybrane słowo wędruje z listy na górę strony, a kliknięte znów rozwija resztę.', picture: tytulPicture },
   { v: 3, name: 'Kolumny', kind: 'classic', sentence: 'Nic się nie zamyka: każde miejsce otwiera się obok poprzedniego, starsze zwijają się w grzbiety.', picture: kolumny },
