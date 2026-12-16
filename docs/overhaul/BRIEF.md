@@ -89,6 +89,14 @@ The agents in `.claude/agents/`, with their default models:
 - Keep `STATUS.md` current: what is done, what is next, and open questions.
 - A session that picks up stopped work reads `STATUS.md` and continues from "Next step".
 
+### Reading, and what it costs
+
+An agent pays again for everything it has read on each of its later steps, and every new agent starts by reading. So read what the task needs:
+
+- `STATUS.md` and `PROMPTS.md` hold only what is current. The history (earlier next steps, the full notes of each work package, answered questions, the log, the prompts of finished steps) is in `STATUS-HISTORY.md` and `PROMPTS-DONE.md`; read those only when a task needs the past.
+- Read the large design documents (`ROADMAP.md`, `ARCHITECTURE.md`, `SCHEMA.md`, `ORGANIZER_UX.md`, `GAME_DESIGN.md`, `GAME_MECHANICS.md`, `TEST_STRATEGY.md`) only at the sections your prompt or brief names: find the heading with grep, then read that range.
+- Look at screenshots as contact sheets: several pages, scaled down, in one image. Open one at full size only to check a detail. An image costs about as much as a page of text.
+
 ### Limits, and the reason for each
 
 - **Never delete, move or force-push the restore points:** the `restore/*` tags and the `backup/*` branches, locally or on GitHub, in any of the three repos. They are the owner's way back to the state before the overhaul.
