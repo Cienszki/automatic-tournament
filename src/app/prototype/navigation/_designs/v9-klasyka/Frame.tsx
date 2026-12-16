@@ -195,7 +195,7 @@ export function Frame() {
 
   return (
     <NavScope over={over}>
-      <div className={cn('v9 relative', scrolled && 'v9-scrolled')} data-row={row ? '' : undefined}>
+      <div className={cn('v9 relative', scrolled && 'v9-scrolled')} data-row={row ? (word === 'teams' ? 'tall' : '') : undefined}>
         <div className="v9-head sticky z-30">
           <header className="v9-bar max-lg:hidden">
             <div className="v9-gutter h-full flex items-center gap-4">

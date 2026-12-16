@@ -12,6 +12,7 @@
   color: var(--ink);
 }
 .v9[data-row] { --v9-row: 44px; }
+@media (min-width: 1024px) { .v9[data-row="tall"] { --v9-row: 64px; } }
 @media (max-width: 1023px) {
   .v9 { --v9-head: 52px; --v9-shrink: 0px; --v9-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
 }
@@ -55,9 +56,18 @@ html.v9-locked { overflow: hidden; }
 .v9-tab[aria-current="page"]::after { transform: scaleX(1); }
 .v9-unit::after { left: 8px; right: 8px; }
 
-.v9-crest img, .v9-crest > span:first-child { opacity: .5; }
-.v9-crest:hover img, .v9-crest:focus-visible img, .v9-crest:hover > span:first-child, .v9-crest[aria-current="page"] img, .v9-crest[aria-current="page"] > span:first-child { opacity: 1; }
-.v9-crest:hover img { transform: scale(1.08); }
+.v9-crest img, .v9-crest > span:first-child { opacity: .42; }
+.v9-crest:hover img, .v9-crest:focus-visible img, .v9-crest:hover > span:first-child, .v9-crest:focus-visible > span:first-child { opacity: .85; }
+.v9-crest[aria-current="page"] img, .v9-crest[aria-current="page"] > span:first-child { opacity: 1; transform: scale(1.08); }
+.v9-crest[aria-current="page"]::before {
+  content: ""; position: absolute; inset: 6px 4px 3px; border-radius: 6px; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%);
+}
+@media (min-width: 1024px) {
+  .v9-crest { width: var(--v9-cell, 58px) !important; }
+  .v9-crest img, .v9-crest > span:first-child { width: var(--v9-crest, 40px) !important; height: var(--v9-crest, 40px) !important; }
+  .v9-crest::after { left: 12px; right: 12px; height: 3px; }
+}
 .v9-crest::after {
   content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px;
   background: var(--accent); transform: scaleX(0); transition: transform 200ms var(--v9-ease);
@@ -224,6 +234,7 @@ html[data-v9-move="crest"] .v9-band section > div.relative > :first-child { view
 @media (min-width: 1900px) {
   .v9 { --v9-head: 64px; --v9-shrink: 11px; }
   .v9[data-row] { --v9-row: 50px; }
+  .v9[data-row="tall"] { --v9-row: 70px; }
   .v9-bar > div, .v9-second > div, .v9-footer > div { zoom: 1.15; }
   .v9 { --v9-z: 1.15; }
 }

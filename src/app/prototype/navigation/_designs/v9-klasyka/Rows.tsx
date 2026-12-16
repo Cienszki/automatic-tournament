@@ -49,8 +49,21 @@ function CrestRow({ here }: { here: Place }) {
     const r = e.currentTarget.getBoundingClientRect();
     setTip({ name, x: r.left + r.width / 2 - box.left });
   };
+  // On a computer every crest fits in one row: as large as 40 px, smaller only when there are many teams.
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    const set = () => setWidth(el.clientWidth);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const cell = width ? Math.max(38, Math.min(58, Math.floor(width / Math.max(1, season.teams.length)))) : 58;
+  const size = Math.min(40, cell - 8);
   return (
-    <div className="relative h-full min-w-0" onPointerLeave={() => setTip(null)}>
+    <div className="relative h-full min-w-0" onPointerLeave={() => setTip(null)} style={{ ['--v9-cell' as string]: `${cell}px`, ['--v9-crest' as string]: `${size}px` }}>
       <div ref={strip} className="v9-strip h-full flex items-stretch overflow-x-auto nav-noscroll" onScroll={() => setTip(null)}>
         <div className="flex items-stretch mx-auto">
           {season.teams.map((x) => (
@@ -58,7 +71,7 @@ function CrestRow({ here }: { here: Place }) {
               onPointerEnter={(e) => show(e, x.name)} onFocus={(e) => show(e, x.name)} onBlur={() => setTip(null)}
               className="v9-crest relative shrink-0 w-11 h-full grid place-items-center outline-none">
               <TeamCrest team={x} size={28} className="transition-[opacity,transform] duration-200" />
-              {x.id === mine && <span aria-hidden className="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full" style={{ background: 'var(--accent)' }} />}
+              {x.id === mine && <span aria-hidden className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full z-[1]" style={{ background: 'var(--accent)' }} />}
             </PlaceLink>
           ))}
         </div>
