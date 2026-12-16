@@ -29,7 +29,7 @@ export function StatsPage({ id }: { id: string }) {
       {page && (
         <header className="v9-gutter shrink-0 flex items-end gap-3 pt-5 pb-3">
           <div className="min-w-0 flex-1">
-            {category && <p className="text-[11px] uppercase tracking-[0.18em]" style={{ color: 'var(--ink-muted)' }}>{t(`stats.categories.${category}`)}</p>}
+            {category && t(`stats.categories.${category}`) !== pageTitle(page, season.format) && <p className="text-[11px] uppercase tracking-[0.18em]" style={{ color: 'var(--ink-muted)' }}>{t(`stats.categories.${category}`)}</p>}
             <h1 data-screen-title tabIndex={-1} className="font-logik-extended-bold uppercase text-[22px] sm:text-[26px] leading-tight mt-1 [overflow-wrap:anywhere]" style={{ color: 'var(--ink-title)' }}>{pageTitle(page, season.format)}</h1>
           </div>
           <span className="lg:hidden flex gap-2 shrink-0">{arrow(prev, 'left')}{arrow(next, 'right')}</span>

@@ -13,7 +13,6 @@ import { LiveDot } from '../../_shared/pieces/basics';
 import type { Place } from '../../_shared/places';
 import { matchContext, MatchScreen } from '../../_shared/screens/MatchScreen';
 import { neighbours } from '../../_shared/season/resolve';
-import { words } from '../../_shared/season/time';
 import { arrivedInTransition } from './motion';
 
 export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; onClose: () => void; closing: boolean; setClosing: (on: boolean) => void }) {
@@ -38,7 +37,6 @@ export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; o
 
   const close = () => { if (reduced) onClose(); else setClosing(true); };
   const { prev, next } = m ? neighbours(season, m.place) : { prev: null, next: null };
-  const when = m?.at != null ? words(m.at, season.zone) : null;
   const arrow = (to: Place | null, side: 'left' | 'right') => {
     const Icon = side === 'left' ? ChevronLeft : ChevronRight;
     const cls = 'w-9 h-9 inline-flex items-center justify-center rounded-full transition-colors hover:bg-[var(--wash)]';
@@ -76,9 +74,6 @@ export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; o
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <span aria-hidden className="v9-handle lg:hidden absolute left-1/2 top-1.5 -translate-x-1/2 w-10 h-1 rounded-full" style={{ background: 'var(--line-strong)' }} />
           {m?.status === 'live' && <LiveDot />}
-          <span className="min-w-0 truncate text-[13px]" style={{ color: 'var(--ink-muted)' }}>
-            {m && [matchContext(season, m), when ? `${when.weekday} ${when.date}, ${when.time}` : null].filter(Boolean).join(' · ')}
-          </span>
           <span className="ml-auto flex items-center shrink-0">
             {arrow(prev, 'left')}{arrow(next, 'right')}
             <button type="button" onClick={close} aria-label={t('match.close')} className="w-9 h-9 inline-flex items-center justify-center rounded-full transition-colors hover:bg-[var(--wash)]"><X className="w-[18px] h-[18px]" aria-hidden /></button>

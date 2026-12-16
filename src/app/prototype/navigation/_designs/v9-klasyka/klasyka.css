@@ -9,6 +9,7 @@
   --v9-top: calc(var(--v9-head) + var(--v9-row));
   --v9-ease: cubic-bezier(.2, .8, .2, 1);
   padding-bottom: var(--v9-bottom);
+  color: var(--ink);
 }
 .v9[data-row] { --v9-row: 44px; }
 @media (max-width: 1023px) {
@@ -109,9 +110,11 @@ html.v9-locked { overflow: hidden; }
 /* -- Start --------------------------------------------------------------------------------------- */
 
 @media (min-width: 1024px) {
-  .v9-hero { height: calc(100dvh - var(--v9-top)); min-height: 600px; max-height: 1040px; }
+  .v9-hero { height: calc((100dvh - var(--v9-top)) / var(--v9-z, 1)); min-height: 600px; max-height: 1040px; }
 }
+.v9-start { zoom: var(--v9-z, 1); }
 .v9-moment {
+  color: var(--ink);
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   border: 1px solid var(--line);
   border-top: 2px solid var(--accent);
@@ -210,3 +213,14 @@ html[data-v9-move="crest"] .v9-band section > div.relative > :first-child { view
   .v9 *, .v9 *::before, .v9 *::after, .v9-search-panel { animation-duration: 1ms !important; transition-duration: 1ms !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* -- Large windows: drawn larger, as the live site and the shared screens are (README, "Panes"). -- */
+
+@media (min-width: 1900px) {
+  .v9 { --v9-head: 64px; --v9-shrink: 11px; }
+  .v9[data-row] { --v9-row: 50px; }
+  .v9-bar > div, .v9-second > div, .v9-footer > div { zoom: 1.15; }
+  .v9 { --v9-z: 1.15; }
+}
+@media (min-width: 2200px) { .v9 { --v9-z: 1.3; } }
+@media (min-width: 2500px) { .v9 { --v9-z: 1.45; } }

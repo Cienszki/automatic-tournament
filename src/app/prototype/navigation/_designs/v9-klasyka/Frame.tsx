@@ -195,7 +195,7 @@ export function Frame() {
           <header className="v9-bar max-lg:hidden">
             <div className="v9-gutter h-full flex items-center gap-4">
               <Mark className="shrink-0" />
-              <Words here={bg} className="ml-2 xl:ml-6" />
+              <Words here={bg} className="xl:ml-4" />
               <div className="ml-auto flex items-center gap-2.5 shrink-0">
                 <LiveElement />
                 <SearchButton onOpen={openSearch} />

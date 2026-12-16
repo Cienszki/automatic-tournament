@@ -33,7 +33,7 @@ export function Footer({ community = true, className }: { /** Socials and sponso
               : <PlaceLink key={e.slug} to={{ kind: 'editions' }} className={link}>{e.name}</PlaceLink>))}
           </nav>
         )}
-        {community && <div className="flex items-center gap-6 md:ml-auto"><SocialLinks size={18} className="gap-1" /><Sponsors height={26} /></div>}
+        {community && <div className="flex flex-wrap items-center gap-x-6 gap-y-2 min-w-0 md:ml-auto"><SocialLinks size={18} className="gap-1" /><Sponsors height={26} /></div>}
       </div>
     </footer>
   );

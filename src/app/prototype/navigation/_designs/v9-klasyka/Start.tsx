@@ -140,7 +140,7 @@ function RegistrationCard() {
   return (
     <>
       <Kicker right={t('start.closes', { date: closes.dateLong, time: closes.time })}>{t('start.registration')}</Kicker>
-      <Countdown to={season.registration.closes} className="block mt-3 font-logik-extended-bold text-[40px] leading-none" />
+      <Countdown to={season.registration.closes} className="block mt-3 font-logik-extended-bold text-[40px] leading-none text-[color:var(--ink-heading)]" />
       {teams.length > 0 && (
         <PlaceLink to={{ kind: 'teams' }} className="group flex items-center gap-3 mt-4">
           <span className="flex -space-x-1.5">{shown.map((x) => <TeamCrest key={x.id} team={x} size={26} className="rounded-full" />)}</span>
@@ -163,7 +163,7 @@ function DrawCard() {
   return (
     <>
       <Kicker right={t('start.drawAt', { date: w.dateLong, time: w.time })}>{t('start.draw')}</Kicker>
-      <Countdown to={season.registration.draw} className="block mt-3 font-logik-extended-bold text-[40px] leading-none" />
+      <Countdown to={season.registration.draw} className="block mt-3 font-logik-extended-bold text-[40px] leading-none text-[color:var(--ink-heading)]" />
       <PlaceLink to={{ kind: 'teams' }} className="group flex items-center gap-3 mt-4">
         <span className="flex -space-x-1.5">{season.signedUp.slice(0, 11).map((x) => <TeamCrest key={x.id} team={x} size={26} className="rounded-full" />)}</span>
         <span className="text-[13px] group-hover:underline underline-offset-4" style={{ color: 'var(--ink-muted)' }}>{t('start.in', { n: season.signedUp.length })}</span>
@@ -253,7 +253,7 @@ function Block({ title, to, children }: { title: string; to: Place; children: Re
         <h2 className="text-[12px] font-logik-extended-bold uppercase tracking-[0.18em]" style={{ color: 'var(--ink-heading)' }}>{title}</h2>
         <ArrowRight className="w-3.5 h-3.5 ml-auto opacity-0 -translate-x-1 transition-[opacity,transform] duration-200 group-hover:opacity-70 group-hover:translate-x-0 group-focus-visible:opacity-70" aria-hidden />
       </PlaceLink>
-      {children}
+      <Pane className="!h-auto">{children}</Pane>
     </section>
   );
 }
@@ -318,7 +318,7 @@ function EditionOfTheDay() {
   if (!blocks.length) return null;
   return (
     <Pane className="!h-auto">
-      <div className="site-gutter py-10 grid gap-x-10 gap-y-10 grid-cols-1 md:grid-cols-2 xl:grid-cols-4">{blocks}</div>
+      <div className="site-gutter py-10 grid gap-x-10 gap-y-10 grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">{blocks}</div>
     </Pane>
   );
 }

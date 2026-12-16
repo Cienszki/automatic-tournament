@@ -51,7 +51,7 @@ export function Words({ here, className }: { here: Place; className?: string }) 
     <nav ref={nav} aria-label={t('phone.tabs')} className={cn('relative flex items-stretch h-full', className)}>
       {WORDS.map((w) => (
         <PlaceLink key={w} to={wordPlace(season, w)} aria-current={w === current ? 'page' : undefined} data-word={w}
-          className="v9-word relative flex items-center px-3.5 xl:px-4 font-logik-extended-bold uppercase text-[12.5px] tracking-[0.09em] whitespace-nowrap">
+          className="v9-word relative flex items-center px-2.5 xl:px-4 font-logik-extended-bold uppercase text-[12px] xl:text-[12.5px] tracking-[0.08em] whitespace-nowrap">
           {t(`words.${w}`)}
         </PlaceLink>
       ))}
@@ -101,7 +101,7 @@ export function LiveContent({ live, compact }: { live: Exclude<LiveState, null>;
     const w = words(live.match.at!, season.zone);
     return (
       <>
-        {!compact && <span style={{ color: 'var(--ink-muted)' }}>{t(live.mine ? 'live.yours' : 'live.next')}</span>}
+        {!compact && <span className="max-xl:hidden" style={{ color: 'var(--ink-muted)' }}>{t(live.mine ? 'live.yours' : 'live.next')}</span>}
         <TeamCrest team={season.team(live.match.a)} size={18} />
         <TeamCrest team={season.team(live.match.b)} size={18} />
         <span className="tabular-nums font-semibold" style={{ color: 'var(--ink-heading)' }}>{w.weekday} {w.time}</span>
@@ -319,7 +319,7 @@ export function Mark({ height = 26, className }: { height?: number; className?: 
     <div ref={pop.box} className={cn('relative', className)}>
       <button ref={pop.trigger} type="button" aria-expanded={pop.open} aria-label={t('sheet.open')} onClick={pop.toggle}
         className="v9-mark group flex items-center gap-1.5 h-10 pr-1.5 outline-none focus-visible:ring-2 ring-[var(--accent)] rounded-sm">
-        <TournamentLogo height={height} className="max-w-[180px]" />
+        <TournamentLogo height={height} className="max-w-[150px] xl:max-w-[190px]" />
         <ChevronDown className={cn('w-3.5 h-3.5 shrink-0 transition-transform duration-200 opacity-60 group-hover:opacity-100', pop.open && 'rotate-180')} aria-hidden />
       </button>
       {pop.open && <Panel aria-label={t('sheet.open')} className="w-[min(420px,calc(100vw-24px))]"><TournamentSheet onPick={() => pop.setOpen(false)} /></Panel>}
