@@ -41,9 +41,9 @@ Extract key information from user request:
 - **Industry**: healthcare, fintech, gaming, education, etc.
 - **Stack**: React, Vue, Next.js, or default to `html-tailwind`
 
-### Step 2: Generate Design System (REQUIRED)
+### Step 2: Generate the design system
 
-**Always start with `--design-system`** to get comprehensive recommendations with reasoning:
+Start with `--design-system`: it returns a complete set of recommendations with its reasoning:
 
 ```bash
 python3 .shared/ui-ux-pro-max/scripts/search.py "<product_type> <industry> <keywords>" --design-system [-p "Project Name"]
@@ -159,7 +159,7 @@ Available stacks: `html-tailwind`, `react`, `nextjs`, `vue`, `svelte`, `swiftui`
 - Industry: Beauty/Wellness
 - Stack: html-tailwind (default)
 
-### Step 2: Generate Design System (REQUIRED)
+### Step 2: Generate the design system
 
 ```bash
 python3 .shared/ui-ux-pro-max/scripts/search.py "beauty spa wellness service elegant" --design-system -p "Serenity Spa"
@@ -238,9 +238,9 @@ These are frequently overlooked issues that make UI look unprofessional:
 | Rule | Do | Don't |
 |------|----|----- |
 | **Glass card light mode** | Use `bg-white/80` or higher opacity | Use `bg-white/10` (too transparent) |
-| **Text contrast light** | Use `#0F172A` (slate-900) for text | Use `#94A3B8` (slate-400) for body text |
-| **Muted text light** | Use `#475569` (slate-600) minimum | Use gray-400 or lighter |
-| **Border visibility** | Use `border-gray-200` in light mode | Use `border-white/10` (invisible) |
+| **Text contrast light** | Use the theme's text variable, at 4.5:1 or more against its background | Hard-code a colour for body text |
+| **Muted text light** | Use the theme's muted-text variable, at 4.5:1 or more | Hard-code gray-400 or lighter |
+| **Border visibility** | Use the theme's line variable, visible on light and dark themes | Use `border-white/10` (invisible) |
 
 ### Layout & Spacing
 
@@ -261,7 +261,7 @@ Before delivering UI code, verify these items:
 - [ ] All icons from consistent icon set (Heroicons/Lucide)
 - [ ] Brand logos are correct (verified from Simple Icons)
 - [ ] Hover states don't cause layout shift
-- [ ] Use theme colors directly (bg-primary) not var() wrapper
+- [ ] Colours come from the theme's CSS variables; nothing is hard-coded
 
 ### Interaction
 - [ ] All clickable elements have `cursor-pointer`
