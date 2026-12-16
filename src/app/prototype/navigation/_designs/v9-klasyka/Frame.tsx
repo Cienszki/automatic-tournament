@@ -48,7 +48,7 @@ function Content({ here }: { here: Place }) {
     case 'teams': return <TeamsIndex />;
     case 'team': return <TeamPage id={here.id} />;
     case 'player': return <TeamPage id={here.team} player={here.id} />;
-    case 'schedule': return <ScheduleScreen unit={here.unit} title={false} live={false} strip={false} />;
+    case 'schedule': return <ScheduleScreen unit={here.unit} title={false} live={false} strip={false} column={560} />;
     case 'tables': return <TablesScreen title={false} views={false} />;
     case 'group': return <GroupScreen id={here.id} title={false} />;
     case 'bracket': return <BracketScreen title={false} views={false} />;
