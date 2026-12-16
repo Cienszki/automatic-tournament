@@ -129,13 +129,14 @@ function Arrow({ to, side, label }: { to: Unit | undefined; side: 'left' | 'righ
 /**
  * `live={false}`: without the line of what is on now, for a design that shows the live or next match itself.
  * `strip={false}`: without the strip of steps and its arrows, for a design that draws the steps in its own frame.
+ * `column`: the narrowest a column of days may be (px); wider gives fewer, wider days.
  */
-export function ScheduleScreen({ unit: key, live = true, strip = true, ...props }: ScreenProps & { unit?: string; live?: boolean; strip?: boolean }) {
+export function ScheduleScreen({ unit: key, live = true, strip = true, column = 420, ...props }: ScreenProps & { unit?: string; live?: boolean; strip?: boolean; column?: number }) {
   const season = useSeason();
   const [ref, box] = useBox<HTMLDivElement>();
   const units = season.units;
   const calendar = season.format === 'mmr-limited';
-  const span = calendar ? Math.max(1, Math.min(4, units.length, Math.floor((box.w || 420) / 420))) : 1;
+  const span = calendar ? Math.max(1, Math.min(4, units.length, Math.floor((box.w || column) / column))) : 1;
   const chosen = key ? units.findIndex((u) => u.key === key) : season.unitIndex;
   if (key && chosen < 0) return <NotFoundScreen {...props} />;
   const from = Math.max(0, Math.min(chosen - Math.floor((span - 1) / 2), units.length - span));
@@ -168,7 +169,7 @@ export function ScheduleScreen({ unit: key, live = true, strip = true, ...props 
                 <p className="mt-2" style={{ color: 'var(--ink-muted)' }}>{t('schedule.pending', { n: unit.pending + 1, prev: unit.pending })}</p>
               </div>
             ) : (
-              <div key={unit?.key} className={cn('grid gap-x-10 gap-y-8 nav-in', calendar && 'mt-5')} style={{ gridTemplateColumns: `repeat(${box.w < 640 ? 1 : Math.min(columns.length, Math.max(1, Math.floor(box.w / 380)))}, minmax(0, 1fr))` }}>
+              <div key={unit?.key} className={cn('grid gap-x-10 gap-y-8 nav-in', calendar && 'mt-5')} style={{ gridTemplateColumns: `repeat(${box.w < 640 ? 1 : Math.min(columns.length, Math.max(1, Math.floor(box.w / Math.min(380, column))))}, minmax(0, 1fr))` }}>
                 {columns.map((c) => (
                   <section key={c.key} className="min-w-0">
                     {(calendar || columns.length > 1) && (calendar ? (
