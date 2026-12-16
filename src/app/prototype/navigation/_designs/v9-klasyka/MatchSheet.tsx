@@ -46,7 +46,7 @@ export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; o
   const onDown = (e: React.PointerEvent) => {
     if (e.pointerType === 'mouse' || window.innerWidth >= 1024) return;
     drag.current = { y: e.clientY, dy: 0 };
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* a pointer that is already gone */ }
     setDragging(true);
   };
   const onMove = (e: React.PointerEvent) => {
