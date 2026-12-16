@@ -57,9 +57,6 @@ const RESOLVE_EXT = [...CODE_EXT, '.json'];
  * @type {Record<string, string>}
  */
 export const KEEP = {
-  'src/components/tournament/MmrTournamentHomePage.tsx':
-    'WP-13a reads its group ranking rule (sortGroupStandings) as a source',
-  'src/components/app/GroupTable.tsx': 'WP-13a reads its ranking rule (lines 15-52) as a source',
   'src/components/fantasy/FantasyScoreCalculator.tsx':
     'WP-16 reads it as a source (the role-based fantasy formula copied into viewer copy)',
   'src/features/cards/domain/v2/first-match.ts':
