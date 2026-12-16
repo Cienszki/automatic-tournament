@@ -70,6 +70,7 @@ One line per WP: id, name, branch, state (planned / in progress / in review / me
 | WP-09a | Teams, team and player addresses, schedule; first paint | `wp/09a-teams-schedule` (with `wp/09a-first-paint`) | merged 2026-12-03 | **Open:** F15 (a card links to the redirecting address; WP-10); warm the preview when a theme is saved, copies at upload, stored image sizes (WP-18); a profile change must invalidate match details (WP-38); multi-stage tournaments (WP-34); Letnia's 26 imported logo addresses no longer answer (import) Full notes: [STATUS-HISTORY.md](STATUS-HISTORY.md). |
 | WP-69 | Prototypes of the navigation | `wp/69-navigation-prototypes` | merged 2026-12-10 | Open: the owner's choice (step S12d) Full notes: [STATUS-HISTORY.md](STATUS-HISTORY.md). |
 | WP-70 | Relics out, and a check that keeps them out | `wp/70-relics` | planned | Step S12c; M, Opus review |
+| WP-71 | Klasyka: the classic navigation as prototype v9 | `wp/71-navigation-classic` | built, in review | `?v=9`, first on the index; spec `docs/overhaul/prototypes/navigation/CLASSIC.md`. Open: the owner plays with it and corrects it |
 | WP-09 | Public subpages on cached queries (09b, 09c): on hold until WP-69 is chosen | `wp/09b-standings-playoffs`, `wp/09c-content` | planned | L, Opus review; Fable for 09b |
 | WP-10 | Home page on server data, deep links without redirects | `wp/10-home-server-data` | planned | L, Fable review |
 | WP-11 | Performance budgets in CI, lighter bundle | `wp/11-perf-budgets` | planned | M, Opus review |
