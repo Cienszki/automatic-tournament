@@ -136,5 +136,5 @@ describe('unreachable.mjs', () => {
     const result = analyse();
     expect(result.dead).toEqual([]);
     expect(result.staleKeep).toEqual([]);
-  });
+  }, 60_000); // reads the whole tree; under a full parallel run it takes longer than vitest's 5 s
 });
