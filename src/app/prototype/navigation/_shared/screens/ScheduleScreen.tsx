@@ -126,13 +126,17 @@ function Arrow({ to, side, label }: { to: Unit | undefined; side: 'left' | 'righ
   return <PlaceLink to={to.place} replace aria-label={`${label}: ${to.label}`} title={to.label} className={cn(cls, 'hover:bg-[var(--wash)]')} style={{ border: '1px solid var(--line)', color: 'var(--ink-heading)' }}><Icon className="w-5 h-5" aria-hidden /></PlaceLink>;
 }
 
-/** `live={false}`: without the line of what is on now, for a design that shows the live or next match itself. */
-export function ScheduleScreen({ unit: key, live = true, ...props }: ScreenProps & { unit?: string; live?: boolean }) {
+/**
+ * `live={false}`: without the line of what is on now, for a design that shows the live or next match itself.
+ * `strip={false}`: without the strip of steps and its arrows, for a design that draws the steps in its own frame.
+ * `column`: the narrowest a column of days may be (px); wider gives fewer, wider days.
+ */
+export function ScheduleScreen({ unit: key, live = true, strip = true, column = 420, ...props }: ScreenProps & { unit?: string; live?: boolean; strip?: boolean; column?: number }) {
   const season = useSeason();
   const [ref, box] = useBox<HTMLDivElement>();
   const units = season.units;
   const calendar = season.format === 'mmr-limited';
-  const span = calendar ? Math.max(1, Math.min(4, units.length, Math.floor((box.w || 420) / 420))) : 1;
+  const span = calendar ? Math.max(1, Math.min(4, units.length, Math.floor((box.w || column) / column))) : 1;
   const chosen = key ? units.findIndex((u) => u.key === key) : season.unitIndex;
   if (key && chosen < 0) return <NotFoundScreen {...props} />;
   const from = Math.max(0, Math.min(chosen - Math.floor((span - 1) / 2), units.length - span));
@@ -148,13 +152,13 @@ export function ScheduleScreen({ unit: key, live = true, ...props }: ScreenProps
           <p className="py-16 flex flex-col items-center gap-3 text-center" style={{ color: 'var(--ink-muted)' }}><CalendarDays className="w-8 h-8" aria-hidden />{t('schedule.empty')}</p>
         ) : (
           <>
-            <div className="flex items-center gap-2">
+            {strip && <div className="flex items-center gap-2">
               <Arrow to={units[from - 1]} side="left" label={t('schedule.earlier')} />
               <UnitStrip units={units} from={from} span={span} className="flex-1 min-w-0" />
               <Arrow to={units[from + span]} side="right" label={t('schedule.later')} />
-            </div>
+            </div>}
             {!calendar && unit && (
-              <div className="flex items-baseline gap-3 mt-5 mb-3">
+              <div className={cn('flex items-baseline gap-3 mb-3', strip ? 'mt-5' : 'mt-1')}>
                 <h2 className="font-logik-extended-bold uppercase text-xl sm:text-2xl leading-none" style={{ color: 'var(--ink-title)' }}>{unit.label}</h2>
                 {unit.matches.length > 0 && <span className="ml-auto text-[13px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{t('schedule.played')} <span style={{ color: 'var(--ink-heading)' }}>{played}</span> / {unit.matches.length}</span>}
               </div>
@@ -165,7 +169,7 @@ export function ScheduleScreen({ unit: key, live = true, ...props }: ScreenProps
                 <p className="mt-2" style={{ color: 'var(--ink-muted)' }}>{t('schedule.pending', { n: unit.pending + 1, prev: unit.pending })}</p>
               </div>
             ) : (
-              <div key={unit?.key} className={cn('grid gap-x-10 gap-y-8 nav-in', calendar && 'mt-5')} style={{ gridTemplateColumns: `repeat(${box.w < 640 ? 1 : Math.min(columns.length, Math.max(1, Math.floor(box.w / 380)))}, minmax(0, 1fr))` }}>
+              <div key={unit?.key} className={cn('grid gap-x-10 gap-y-8 nav-in', calendar && 'mt-5')} style={{ gridTemplateColumns: `repeat(${box.w < 640 ? 1 : Math.min(columns.length, Math.max(1, Math.floor(box.w / Math.min(380, column))))}, minmax(0, 1fr))` }}>
                 {columns.map((c) => (
                   <section key={c.key} className="min-w-0">
                     {(calendar || columns.length > 1) && (calendar ? (

@@ -96,7 +96,7 @@ Functions: `recordOf(season, 'kills')`, `records`, `newestRecord`, `bestOf`, `to
 |---|---|---|
 | `StartScreen` (`StartCopy`) | | rebuilt, live `HeroVideo` |
 | `TablesScreen`, `GroupScreen`, `SwissScreen`, `LanScreen`, `BracketScreen` | `views={false}` hides the Grupy/Playoffy or Swiss/Tabela/LAN links (`<TableViews>` if you place them) | rebuilt; Swiss is the live `FormatFlow`; brackets use the live layout |
-| `ScheduleScreen` (`UnitStrip`) | `unit` | rebuilt in the live look; the step is in the address |
+| `ScheduleScreen` (`UnitStrip`) | `unit`; `live={false}` hides the line of what is on; `strip={false}` hides the strip of steps; `column` the narrowest day column | rebuilt in the live look; the step is in the address |
 | `MatchScreen` | | rebuilt (the live window reads Firestore) |
 | `TeamsScreen`, `TeamScreen`, `PlayerScreen` | `band={false}` only the wall; `wall` crests above a team; `roster={false}` | rebuilt in the live look |
 | `StatsScreen`, `StatsAdvancedScreen`, `StatsPageScreen` (`Rankings`) | | **live**, at the moment; Rankingi rebuilt |
