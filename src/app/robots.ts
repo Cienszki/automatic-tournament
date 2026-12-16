@@ -27,8 +27,6 @@ export default function robots(): MetadataRoute.Robots {
           '/*/pickem',
           // Internal API
           '/api/',
-          // Dev endpoints
-          '/api/dev/',
         ],
       },
     ],
