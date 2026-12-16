@@ -150,7 +150,7 @@ export function TeamPage({ id, player }: { id: string; player?: string }) {
         <TeamColor team={team}>
           <div className="v9-band"><TeamBand team={team} /></div>
           <Tabs team={team} tab={tab} />
-          <div key={tab} className="site-gutter pt-6 pb-12 mx-auto max-w-[1100px] nav-in">
+          <div key={tab} className={`v9-teamtab v9-teamtab-${tab} site-gutter pt-5 pb-12 mx-auto max-w-[1100px] v9-fade`}>
             {tab === 'roster' && <RosterList team={team} selected={player ?? null} />}
             {tab === 'matches' && <TeamMatches team={team} />}
             {tab === 'style' && <TeamStyle team={team} />}

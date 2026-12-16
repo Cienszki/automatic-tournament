@@ -6,7 +6,8 @@
 
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { useMyTeam, useSeason } from '../../_shared/context';
 import { PlaceLink, useNav } from '../../_shared/nav';
@@ -146,9 +147,23 @@ function TableRow({ here }: { here: Place }) {
 
 // -- Statystyki ------------------------------------------------------------------------------------
 
+/** On a phone the row is a strip that clips; its menus are drawn over the page instead. */
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const q = window.matchMedia('(max-width: 1023px)');
+    const set = () => setPhone(q.matches);
+    set();
+    q.addEventListener('change', set);
+    return () => q.removeEventListener('change', set);
+  }, []);
+  return phone;
+}
+
 function CategoryMenu({ category, current, here }: { category: Category; current: boolean; here: Place }) {
   const t = useTranslations('v9');
   const pop = usePopover();
+  const phone = usePhone();
   const name = t(`stats.categories.${category.id}`);
   const timer = useRef(0);
   if (category.pages.length === 1) {
@@ -162,16 +177,16 @@ function CategoryMenu({ category, current, here }: { category: Category; current
   return (
     <div ref={pop.box} className="relative h-full" onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
       <button ref={pop.trigger} type="button" aria-expanded={pop.open} aria-current={current ? 'page' : undefined} onClick={pop.toggle}
-        onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); pop.setOpen(true); requestAnimationFrame(() => pop.box.current?.querySelector<HTMLElement>('[role="dialog"] a')?.focus()); } }}
+        onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); pop.setOpen(true); requestAnimationFrame(() => pop.panel.current?.querySelector<HTMLElement>('a')?.focus()); } }}
         className={cn(item, 'gap-1')}>
         {name}<ChevronDown className={cn('w-3 h-3 opacity-50 transition-transform duration-200', pop.open && 'rotate-180')} aria-hidden />
       </button>
-      {pop.open && (
-        <Panel aria-label={t('row.pages', { name })} className="v9-catmenu w-[min(340px,calc(100vw-16px))] py-1.5 mt-0"
+      {pop.open && (phone && pop.box.current?.closest('.v9') ? (node: React.ReactNode) => createPortal(node, pop.box.current!.closest('.v9')!) : (node: React.ReactNode) => node)(
+        <Panel ref={pop.panel} aria-label={t('row.pages', { name })} className="v9-catmenu w-[min(340px,calc(100vw-16px))] py-1.5 mt-0"
           onKeyDown={(e) => {
             if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
             e.preventDefault();
-            const links = [...(pop.box.current?.querySelectorAll<HTMLElement>('[role="dialog"] a') ?? [])];
+            const links = [...(pop.panel.current?.querySelectorAll<HTMLElement>('a') ?? [])];
             const i = links.indexOf(document.activeElement as HTMLElement);
             links[(i + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length]?.focus();
           }}>
@@ -181,7 +196,7 @@ function CategoryMenu({ category, current, here }: { category: Category; current
               {p.blurb && <span className="text-[12.5px] leading-snug" style={{ color: 'var(--ink-muted)' }}>{p.blurb}</span>}
             </PlaceLink>
           ))}
-        </Panel>
+        </Panel>,
       )}
     </div>
   );
