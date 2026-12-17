@@ -23,7 +23,7 @@ Two rules every session keeps:
 | S11 | WP-08 server-rendered shell | **done 2026-12-01** | Merged after an Opus review (merge after small fixes, all applied; second pass: merge): server layout through `platform/tenancy` in 2 statements, old pages in the `(legacy)` route group, no loading gate, no Firestore or full catalogue in the shell, unknown slug 404, no font preloads, preview image, Playwright flow 1 (`npm run flow:shell`). Open: a made-up slug's 404 is stored; 43 site requests per cold view |
 | S12 | WP-09a teams and schedule | **done 2026-12-03** | Merged after an Opus review (merge after small fixes, all applied; second pass: merge). First paint: preloaded woff2 fonts and a background preview, no font jump and no late background on a throttled phone (filmstrips). Teams, schedule with its match dialog, team and player addresses on PostgreSQL; a parity test compares every field with the old pages for all four tournaments, 0 differences without a proven cause. Question 46 for the owner |
 | S12b | WP-69 navigation prototypes | **done 2026-12-10** | Merged: eight navigations of the public site at `/prototype/navigation` on the four imported tournaments, every state and visitor in a picker; concept board of twenty ideas and actions to targets in `docs/overhaul/prototypes/navigation/CONCEPTS.md`; Opus review played them (merge after fixes, all applied) |
-| S12c | WP-70 relics out | **next** (beside S12d) | |
+| S12c | WP-70 relics out | **done 2026-12-17** | Merged after an Opus review (merge after small fixes, all applied): SCREENS.md 4.1, news and caster versions 2 to 5 gone, old addresses redirect; `check:unreachable` starts from addresses with reasons and API routes with real callers (`scripts/tools/entries.mjs`); site map lists home and rules |
 | S12d | The owner's choice of navigation, folded into the plan | **next**, when the owner has chosen | Rewrites WP-09b, WP-09c, WP-10 and the prompts S13 to S17 |
 | S13 | WP-09b standings and playoffs | **on hold: do not paste** | Its prompt copies retired pages; S13 to S17 are rewritten when the owner has chosen a navigation |
 | S14 | WP-09c content pages | **on hold: do not paste** | As S13 |
@@ -51,20 +51,6 @@ Rules inside every step: implementation goes to `implementer` agents, and every 
 
 ---
 
-## S12c WP-70: relics out
-
-Can run beside S12b, in its own worktree.
-
-```text
-Read docs/overhaul/BRIEF.md, docs/overhaul/SCREENS.md, docs/overhaul/STATUS.md "Next step", docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-70. You are running step S12c: relics out.
-1. Implementer agent on branch wp/70-relics from overhaul, exactly as WP-70 says: only what SCREENS.md 4.1 lists, plus news whole and the caster corner's versions 2 to 5 (decision 20); each group searched for in ROADMAP.md, ORGANIZER_UX.md, the bot, the community site and the captures before it goes; one commit per group; anything a planned package reads stays (4.2). Then the reachability check that starts from what people can reach, and the site map.
-2. Opus reviewer with this list besides the acceptance criteria: for every deleted file, could anything planned, any organizer setting (also one no tournament has switched on yet, such as fantasy, pick'em, the LAN format) or a shared link need it; the main page, the admin panel, the account, the caster corner, the card game and registration still build and render; nothing of S12's queries, match dialog, fonts or background is lost; no live-site file or deploy setting is touched; the new check really fails on a page without a reason and on an API route without a caller.
-3. Fixes, merge with --no-ff, full checks. The last message lists what went (in plain words, per group) and what stayed and why.
-End as in PROMPTS.md.
-```
-
----
-
 ## S12d: the owner's choice of navigation
 
 After S12b. The owner opens the prototypes (in PowerShell, in the `overhaul` worktree: `$env:NEXT_PUBLIC_UPLOAD_BUCKETS='tournament-tracker-f35tb.firebasestorage.app'; npx tsx scripts/db/dev-local.ts --start`, then `http://localhost:3100/prototype/navigation`), plays with them and writes down the choice: one design, or one with parts of others, and what to change.
@@ -74,7 +60,7 @@ Read docs/overhaul/BRIEF.md, docs/overhaul/SCREENS.md, docs/overhaul/STATUS.md "
 1. Write the chosen navigation down as the design of the public site in docs/overhaul/NAVIGATION.md: what is always visible, every place and its address, how each moves, depth, the phone, keys, states, motion, and what the prototype got wrong that the real build must not copy. Ask me only what my choice leaves open, with your recommendation.
 2. Rewrite ROADMAP.md WP-09b, WP-09c and WP-10 (and split them where it helps) so that they build the chosen navigation on server data, screen by screen, compared with the pictures in SCREENS.md and with the prototype; what the prototype's shared part (places, the season at a moment, the screens fitting their pane) can become in src/features; the old one-page home and its snap sections leave in the same packages.
 3. Rewrite the prompts of S13 to S17 in PROMPTS.md to match, and take them off hold.
-4. The prototypes stay at /prototype/navigation until the real navigation is merged; WP-70 or the last of these packages deletes them.
+4. The prototypes stay at /prototype/navigation until the real navigation is merged; the last of these packages deletes them. Carry WP-70's leftovers into the packages (docs/overhaul/spikes/WP-70.md, "Left for later"): the S12 views of /teams and /schedule go when the real screens replace them; /teams, /schedule and /prizes (only where prizes are on) go back into the site map once they show real screens; /newcaptain goes with the hand-over of the captain's role; every new page and API route gets its entry in scripts/tools/entries.mjs.
 End as in PROMPTS.md.
 ```
 

@@ -123,6 +123,20 @@ Finish by merging into overhaul (--no-ff, checks green). Your last message: the 
 
 ---
 
+## S12c WP-70: relics out
+
+Done 2026-12-17.
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/SCREENS.md, docs/overhaul/STATUS.md "Next step", docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-70. You are running step S12c: relics out.
+1. Implementer agent on branch wp/70-relics from overhaul, exactly as WP-70 says: only what SCREENS.md 4.1 lists, plus news whole and the caster corner's versions 2 to 5 (decision 20); each group searched for in ROADMAP.md, ORGANIZER_UX.md, the bot, the community site and the captures before it goes; one commit per group; anything a planned package reads stays (4.2). Then the reachability check that starts from what people can reach, and the site map.
+2. Opus reviewer with this list besides the acceptance criteria: for every deleted file, could anything planned, any organizer setting (also one no tournament has switched on yet, such as fantasy, pick'em, the LAN format) or a shared link need it; the main page, the admin panel, the account, the caster corner, the card game and registration still build and render; nothing of S12's queries, match dialog, fonts or background is lost; no live-site file or deploy setting is touched; the new check really fails on a page without a reason and on an API route without a caller.
+3. Fixes, merge with --no-ff, full checks. The last message lists what went (in plain words, per group) and what stayed and why.
+End as in PROMPTS.md.
+```
+
+---
+
 ## Earlier prompts (sessions S0 to S5, done; kept for reference)
 
 ### S0 Groundwork (Opus)

@@ -100,6 +100,8 @@ They still answer at their addresses, and production's site map lists `/teams`, 
 
 ### 4.1 Can go: nothing live uses it and no planned package needs it
 
+**Done in WP-70 (2026-12-17)**, except the S12 views of `/teams` and `/schedule`, which go when the chosen navigation replaces them. What went and what stayed: `spikes/WP-70.md`.
+
 | What | Why it is safe |
 |---|---|
 | The old look of `/teams` and `/schedule` (the views S12 built) | The crest wall and the newer Terminarz replaced them. The **addresses stay** and open the real screens. Kept from S12: queries, match dialog, fonts and background, the parity test's method |
@@ -119,7 +121,7 @@ They still answer at their addresses, and production's site map lists `/teams`, 
 | `/diploma` and `PrintableDiploma` | WP-18 moves it |
 | `unified-game-save.ts`, `import-match`, `post-sync-recalculations.ts`, `admin-actions.ts` | WP-13b and WP-18 read them for rules. Each function is checked against the live result code first; what only the relic does is not copied |
 | `pickem` | Live on the main page where switched on |
-| News: the page, the admin tab, the notification | Decided: dropped. Deleted in WP-70 together, so that no half of it stays |
+| News: the page, the admin tab, the notification | Decided: dropped. **Deleted in WP-70** (2026-12-17); the database table goes in a later migration |
 | Letnia's old code paths | Go when Letnia's data is served from PostgreSQL, with the last legacy screen |
 
 ### 4.3 Corrections to what I said earlier
