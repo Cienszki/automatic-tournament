@@ -35,7 +35,7 @@ export default function Broadcast() {
 }
 ```
 
-Then change two lines: your entry in `_designs/registry.ts` (name, sentence, `picture: import of a file in your folder`) and in `_designs/load.tsx` (`3: dynamic(() => import('./v3-broadcast'))`).
+Then change two lines (and the highest design number, `LAST_DESIGN` in `choice.ts`, for a new one): your entry in `_designs/registry.ts` (name, sentence, `picture: import of a file in your folder`) and in `_designs/load.tsx` (`3: dynamic(() => import('./v3-broadcast'))`).
 
 - Text: `_designs/vN-name/pl.ts`, through `<DesignMessages>` and `useTranslations('v3')`. Text that exists here: `t('places.schedule')` from `_shared/text`.
 - `card-game` and `caster` bring their own full-window frame (`position: fixed`, z 60). Draw nothing over them.
@@ -65,7 +65,9 @@ Then change two lines: your entry in `_designs/registry.ts` (name, sentence, `pi
 | `useFocusOnMove()` | ref for your `<main>`: after a move the screen's heading gets the focus |
 | `useReducedMotion()` | the visitor's setting |
 
-A move is `history.pushState`; only another tournament asks the server. Your own state that a shared link should keep (an open panel, a scrubbed time) goes in the query through `setQuery`. Parameters `v t s u on` are taken. A move drops your parameters unless `keepQuery`.
+A move is `history.pushState`; only another tournament asks the server. Your own state that a shared link should keep (an open panel, a scrubbed time) goes in the query through `setQuery`. Parameters `v t s u on side flow` are taken: `side` (a variant of a design's side navigation, v10) and `flow` (the places one under another, v9 and v10) are picker choices like the others, written only when chosen and kept on every move. A move drops your parameters unless `keepQuery`.
+
+A design adds its own rows to the picker with `usePickerOptions([{ label, values: [{ value, text }], value, pick }])` (`picker.tsx`); several parts of a design may each add theirs.
 
 ## The season at its moment (`context.tsx`, `season/`)
 
@@ -96,7 +98,7 @@ Functions: `recordOf(season, 'kills')`, `records`, `newestRecord`, `bestOf`, `to
 |---|---|---|
 | `StartScreen` (`StartCopy`) | | rebuilt, live `HeroVideo` |
 | `TablesScreen`, `GroupScreen`, `SwissScreen`, `LanScreen`, `BracketScreen` | `views={false}` hides the Grupy/Playoffy or Swiss/Tabela/LAN links (`<TableViews>` if you place them) | rebuilt; Swiss is the live `FormatFlow`; brackets use the live layout |
-| `ScheduleScreen` (`UnitStrip`) | `unit`; `live={false}` hides the line of what is on; `strip={false}` hides the strip of steps; `column` the narrowest day column | rebuilt in the live look; the step is in the address |
+| `ScheduleScreen` (`UnitStrip`) | `unit`; `live={false}` hides the line of what is on; `strip={false}` hides the strip of steps; `heading={false}` hides the step's name and its played count; `column` the narrowest day column | rebuilt in the live look; the step is in the address |
 | `MatchScreen` | | rebuilt (the live window reads Firestore) |
 | `TeamsScreen`, `TeamScreen`, `PlayerScreen` | `band={false}` only the wall; `wall` crests above a team; `roster={false}` | rebuilt in the live look |
 | `StatsScreen`, `StatsAdvancedScreen`, `StatsPageScreen` (`Rankings`) | | **live**, at the moment; Rankingi rebuilt |
@@ -109,7 +111,7 @@ Functions: `recordOf(season, 'kills')`, `records`, `newestRecord`, `bestOf`, `to
 
 ## Pieces (`pieces/`)
 
-`basics`: `Pane`, `useBox`, `ScreenTitle`, `Label`, `Empty`, `FitText` (shrinks, never cuts), `TeamCrest`, `PlayerAvatar`, `HeroIcon`, `HeroWide`, `Form`, `LiveDot`, `LiveBadge`. `matches`: `MatchRow`, `MatchLine`, `LiveScore`, `useLiveGame`, `useSideName`, `Countdown`, `untilText`, `clockText`, `MiniTable`, `RecordCard`. `team`: `CrestWall`, `TeamColor` (sets `--team`), `TeamBand`, `RosterList`, `TeamMatches`, `TeamStyle`, `PlayerPanel`, `HeroStrip`, `RoleIcon`, `scoreOf`. `GroupTable`: `PlainTable`, `FullTable`, `Crossbox`, `groupColor`. `links`: `TournamentLogo`, `SocialLinks`, `useSocialLinks`, `Sponsors`, `HeroButtons`, `PrimaryLink`, `PrimaryButton`, icons. `HeroMedia` (`mediaOnly`), `BackgroundLayer` (already on the page; `variant` moves the lights).
+`basics`: `Pane`, `useBox`, `ScreenTitle`, `Label`, `Empty`, `FitText` (shrinks, never cuts), `TeamCrest`, `PlayerAvatar`, `HeroIcon`, `HeroWide`, `Form`, `LiveDot`, `LiveBadge`. `matches`: `MatchRow`, `MatchLine`, `LiveScore`, `useLiveGame`, `useSideName`, `Countdown`, `untilText`, `clockText`, `MiniTable`, `RecordCard`. `team`: `CrestWall`, `TeamColor` (sets `--team`), `TeamBand`, `RosterList`, `TeamMatches`, `TeamStyle`, `PlayerPanel`, `HeroStrip`, `RoleIcon`, `scoreOf`. `GroupTable`: `PlainTable`, `FullTable`, `Crossbox`, `groupColor`. `links`: `TournamentLogo`, `SocialLinks`, `useSocialLinks`, `Sponsors`, `HeroButtons`, `PrimaryLink`, `PrimaryButton`, icons. `HeroMedia` (`mediaOnly`; `align="center"`: a logo and its promo meet in the middle), `BackgroundLayer` (already on the page; `variant` moves the lights).
 
 ## Panes
 

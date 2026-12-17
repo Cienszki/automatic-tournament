@@ -5,7 +5,7 @@
 
 import { SlidersHorizontal, X } from 'lucide-react';
 import Link from 'next/link';
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { DESIGNS } from '../_designs/registry';
 import { useSeason } from './context';
 import { useNav } from './nav';
@@ -16,28 +16,30 @@ export type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 interface Spot { corner: Corner; x: number; y: number }
 /** A design's own choice in the picker (a variant, a switch): one row of buttons. */
 export interface PickerOption { label: string; values: readonly { value: string; text: string }[]; value: string; pick: (value: string) => void }
-const CornerContext = createContext<{ spot: Spot; set: (spot: Spot) => void; options: readonly PickerOption[]; setOptions: (list: readonly PickerOption[]) => void } | null>(null);
+type Register = (list: readonly PickerOption[]) => () => void;
+const CornerContext = createContext<{ spot: Spot; set: (spot: Spot) => void; options: readonly PickerOption[]; register: Register } | null>(null);
 const DEFAULT: Spot = { corner: 'bottom-right', x: 10, y: 10 };
-const NONE: readonly PickerOption[] = [];
 
 export function PickerCornerProvider({ children }: { children: React.ReactNode }) {
   const [spot, set] = useState<Spot>(DEFAULT);
-  const [options, setOptions] = useState<readonly PickerOption[]>(NONE);
-  const value = useMemo(() => ({ spot, set, options, setOptions }), [spot, options]);
+  const [groups, setGroups] = useState<readonly (readonly PickerOption[])[]>([]);
+  const register = useCallback<Register>((list) => {
+    setGroups((g) => [...g, list]);
+    return () => setGroups((g) => g.filter((x) => x !== list));
+  }, []);
+  const options = useMemo(() => groups.flat(), [groups]);
+  const value = useMemo(() => ({ spot, set, options, register }), [spot, options, register]);
   return <CornerContext.Provider value={value}>{children}</CornerContext.Provider>;
 }
 
-/** Adds a design's own rows to the picker while the design is mounted. */
+/** Adds a design's own rows to the picker while the part of the design that calls it is mounted. */
 export function usePickerOptions(list: readonly PickerOption[]): void {
   const ctx = useContext(CornerContext);
-  const setOptions = ctx?.setOptions;
+  const register = ctx?.register;
   const latest = useRef(list);
   latest.current = list;
   const key = list.map((o) => `${o.label}=${o.value}:${o.values.map((x) => x.value + x.text).join(',')}`).join('|');
-  useEffect(() => {
-    setOptions?.(latest.current.map((o, i) => ({ ...o, pick: (v: string) => latest.current[i]?.pick(v) })));
-    return () => setOptions?.(NONE);
-  }, [setOptions, key]);
+  useEffect(() => register?.(latest.current.map((o, i) => ({ ...o, pick: (v: string) => latest.current[i]?.pick(v) }))), [register, key]);
 }
 
 /** Tells the picker which corner a design leaves free, and how far from the edges (its own bars' size). */
