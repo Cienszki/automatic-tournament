@@ -22,8 +22,6 @@ export const FACT_KIND_LABEL: Record<FactKind, string> = {
 };
 /** When in a broadcast a fact fits */
 export type Phase = 'intro' | 'draft' | 'laning' | 'game' | 'break';
-export const PHASE_LABEL: Record<Phase, string> = { intro: 'Zapowiedź', draft: 'Draft', laning: 'Faza linii', game: 'W trakcie gry', break: 'Przerwa' };
-export const PHASES: Phase[] = ['intro', 'draft', 'laning', 'game', 'break'];
 
 export interface Fact {
   /** Stable across reloads (the caster's ticks and pins are stored by it) */
@@ -125,8 +123,6 @@ export interface TeamBrief {
 /** A lane as both sides play it; `owner` = whose carry plays there (mid has none) */
 export interface Lane { key: string; label: string; owner?: 'a' | 'b'; a: PlayerBrief[]; b: PlayerBrief[] }
 /** "Mid", "← Linia carry", "Linia carry →" — the arrow points at the team (A left, B right) whose carry lane it is */
-export const laneTitle = (l: Lane) => (l.owner === 'a' ? `← ${l.label}` : l.owner === 'b' ? `${l.label} →` : l.label);
-
 export interface Meetings { games: number; aWins: number; tournaments: string[] }
 
 export interface MatchBrief {

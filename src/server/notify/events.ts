@@ -151,23 +151,6 @@ export async function standinEvent(tournamentId: string, requestId: string) {
   return 0;
 }
 
-// ── Announcements ───────────────────────────────────────────────────────────
-
-/** An organizers' post went public: everyone on a team of the tournament hears about it, once */
-export async function announcementEvent(tournamentId: string, postId: string) {
-  const tRef = db().collection('tournaments').doc(tournamentId);
-  const [post, t, teams] = await Promise.all([tRef.collection('announcements').doc(postId).get(), tournamentInfo(tournamentId), tRef.collection('teams').select().get()]);
-  const p = post.data();
-  if (!p?.published || !t) return 0;
-  const people = (await Promise.all(teams.docs.map(async d => teamUids(await teamInfo(tournamentId, d.id), 'all')))).flat();
-  const text = String(p.excerpt || p.content || '').replace(/\s+/g, ' ').trim();
-  return notify(people, {
-    type: 'announcement', key: `announcement:${postId}`, href: `/${t.slug}/news`, tournament: t,
-    title: String(p.title || 'Ogłoszenie'),
-    body: text.length > 280 ? `${text.slice(0, 277)}…` : text,
-  });
-}
-
 // ── Reminders (from the Conductor's 5-minute call to /api/manage/bot/orchestrate) ─
 
 const SOON_MS = 60 * 60 * 1000;

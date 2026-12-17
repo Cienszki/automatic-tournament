@@ -1,18 +1,18 @@
 'use client';
 
-// Pieces every version of the caster corner shares: the series switcher, word pickers (the
-// site's underlined words, never generic pills), notes, the "Zapytaj" question builder, hero
-// chips, sparklines, talking-point rows and the hidden version picker.
+// Pieces of the caster corner's board: the series switcher, word pickers (the site's underlined
+// words, never generic pills), notes, the "Zapytaj" question builder, hero chips, sparklines and
+// talking-point rows.
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, Pin, Search, X } from 'lucide-react';
+import { Check, ChevronDown, Pin, Search } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Avatar, C, HeroImg, ink, mix, TeamLogo, Tip, useHeaderFont } from '@/components/stats-lab/kit';
+import { Avatar, C, HeroImg, ink, TeamLogo, Tip, useHeaderFont } from '@/components/stats-lab/kit';
 import { heroName } from '@/lib/stats-lab/heroes';
 import { cn } from '@/lib/utils';
 import { count } from '@/lib/plural';
-import { answer, AGG_LABEL, ASK_METRICS, askMetric, defaultQuestion, scopeLabel, type AskAgg, type Question } from '@/lib/caster-corner/ask';
-import { FACT_KIND_LABEL, lc, type Fact, type PlayerBrief, type TeamBrief } from '@/lib/caster-corner/brief';
+import { answer, AGG_LABEL, ASK_METRICS, askMetric, defaultQuestion, type AskAgg, type Question } from '@/lib/caster-corner/ask';
+import { FACT_KIND_LABEL, type Fact, type PlayerBrief, type TeamBrief } from '@/lib/caster-corner/brief';
 import type { CornerMatch } from '@/lib/caster-corner/types';
 import { useFitText } from '@/components/teams-section/fit';
 import { useCorner } from './data';
@@ -257,59 +257,6 @@ export function AskBuilder({ initial, onSave, compact, className, autoSubject }:
         )}
       </div>
       {res.ok && !compact && <div className="mt-3 text-[13px] leading-snug" style={{ color: C.text }}>{res.sentence}</div>}
-    </div>
-  );
-}
-
-/** A saved question, answered live */
-export function SavedQuestion({ q, onRemove, compact }: { q: Question; onRemove: () => void; compact?: boolean }) {
-  const { model, careers } = useCorner();
-  const font = useHeaderFont();
-  if (!model) return null;
-  const res = answer(q, model, careers);
-  const name = q.subject.kind === 'player' ? model.playerById.get(q.subject.id)?.name : model.teamById.get(q.subject.id)?.name;
-  const scope = scopeLabel(q, model);
-  return (
-    <div className="group flex items-center gap-4 py-2.5 border-b" style={{ borderColor: ink(8) }}>
-      <div className="min-w-0 flex-1">
-        <div className={cn('truncate', compact ? 'text-[12.5px]' : 'text-[13.5px]')} style={{ color: C.heading }}><b>{name ?? '?'}</b> · {AGG_LABEL[q.agg]} · {lc(askMetric(q.metric)?.label ?? '')}</div>
-        {scope && <div className="text-[11px] truncate" style={{ color: C.muted }}>{scope}</div>}
-      </div>
-      {res.series.length > 2 && !compact && <Spark values={res.series} w={64} h={20} />}
-      <div className="text-right shrink-0">
-        <div className="font-logik-extended-bold tabular-nums text-[20px] leading-none" style={{ color: C.heading, ...font }}>{res.text}</div>
-        {res.rank && <div className="text-[10px] mt-1" style={{ color: C.muted }}>{res.rank.rank}. z {res.rank.of}</div>}
-      </div>
-      <button type="button" onClick={onRemove} aria-label="Usuń pytanie" className="opacity-0 group-hover:opacity-60 hover:!opacity-100 shrink-0"><X className="w-3.5 h-3.5" /></button>
-    </div>
-  );
-}
-
-// ── Version picker (prototype only) ────────────────────────────────────────
-
-/**
- * Collapsed into a faint dot in the bottom-right corner so it never takes space, never moves
- * anything and stays out of screenshots; click to open the list.
- */
-export function VersionPicker({ versions, value, onChange }: { versions: Array<{ n: number; name: string }>; value: number; onChange: (n: number) => void }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="fixed right-2 bottom-2 z-[60]" onMouseLeave={() => setOpen(false)}>
-      {open ? (
-        <div className="rounded-lg py-1.5 shadow-2xl text-[12px] min-w-[190px]" style={{ background: 'rgba(10,10,14,0.94)', border: `1px solid ${ink(12)}`, color: '#fff' }}>
-          {versions.map(v => (
-            <button key={v.n} type="button" onClick={() => { onChange(v.n); setOpen(false); }}
-              className="w-full flex items-center gap-2.5 px-3 py-1.5 text-left hover:bg-white/10" style={{ fontWeight: v.n === value ? 700 : 400 }}>
-              <span className="w-4 tabular-nums opacity-60">{v.n}</span>{v.name}
-              {v.n === value && <Check className="w-3.5 h-3.5 ml-auto" />}
-            </button>
-          ))}
-        </div>
-      ) : (
-        <button type="button" onClick={() => setOpen(true)} aria-label="Wersja" title="Wersja"
-          className="w-5 h-5 rounded-full text-[9px] font-bold flex items-center justify-center opacity-20 hover:opacity-90 transition-opacity"
-          style={{ background: mix('#000', 60), color: '#fff', border: `1px solid ${ink(20)}` }}>{value}</button>
-      )}
     </div>
   );
 }

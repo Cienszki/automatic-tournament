@@ -248,13 +248,6 @@ export default function MyTeamView({ embedded = false, banner, linkedDiscord, no
   // before the bot actually creates the session. Empty when auto-generated per match.
   const [fixedLobbyPassword, setFixedLobbyPassword] = React.useState('');
   const [refreshingMatches, setRefreshingMatches] = React.useState(false);
-  const [adminAnnouncements, setAdminAnnouncements] = React.useState<Array<{
-    id: string;
-    title: string;
-    message: string;
-    createdAt: string;
-    urgent?: boolean;
-  }>>([]);
 
   // Build captain actions (must be at top level for hooks rules)
   const captainActions = React.useMemo(() => {
@@ -599,20 +592,6 @@ export default function MyTeamView({ embedded = false, banner, linkedDiscord, no
               setDivisionInfo(fallbackDivision || null);
             }
           }
-
-          // Fetch admin announcements
-          try {
-            const announcementsRef = collection(db, 'tournaments', tournament.id, 'announcements');
-            const announcementsSnap = await getDocs(announcementsRef);
-            const announcements = announcementsSnap.docs
-              .map(d => ({ id: d.id, ...d.data() } as any))
-              .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-              .slice(0, 5); // Last 5 announcements
-            setAdminAnnouncements(announcements);
-          } catch {
-            // Collection may not exist
-          }
-
         } else {
           setHasTeam(false);
         }

@@ -256,8 +256,6 @@ function FullScreenSection({
 
 // ─── Main Component ──────────────────────────────────────────────────
 
-export { TournamentHomePage as MmrTournamentHomePage };
-
 export function TournamentHomePage() {
   const { tournament, getTournamentPath, theme, isLegacyTournament } = useTournament();
   const { isLeague, isMmrLimited, isSwiss } = useTournamentType();

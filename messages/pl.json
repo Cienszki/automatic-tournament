@@ -1157,13 +1157,7 @@
     "notFound": {
       "heading": "Nie znaleziono strony",
       "description": "Strona, której szukasz, nie istnieje lub została przeniesiona.",
-      "homeButton": "Strona główna",
-      "browseTeams": "Przeglądaj drużyny",
-      "searchSuggestion": "Może szukasz jednej z tych stron?",
-      "schedule": "Harmonogram",
-      "groups": "Grupy",
-      "stats": "Statystyki",
-      "rules": "Zasady"
+      "homeButton": "Strona główna"
     }
   },
   "prizes": {

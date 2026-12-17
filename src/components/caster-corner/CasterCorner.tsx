@@ -1,44 +1,18 @@
 'use client';
 
 // The caster corner (/[slug]/caster): everything a caster needs to talk about a series as if
-// they had followed the whole tournament. Five prototype versions share one brief (see
-// src/lib/caster-corner/brief.ts) and differ in how it is laid out and used; the picker is a faint
-// dot in the corner. Casters and admins of the tournament only — anyone else can ask to cast.
+// they had followed the whole tournament, laid out as one board (built from the brief in
+// src/lib/caster-corner/brief.ts). Casters and admins of the tournament only — anyone else can ask
+// to cast. The owner kept this version, the first of five prototypes (2026-12-03, WP-70).
 
-import React, { useCallback, useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
+import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useTournament } from '@/context/TournamentContext';
 import { C, useHeaderFont } from '@/components/stats-lab/kit';
 import { FitStage } from '@/components/team/ui';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CornerProvider } from './data';
-import { VersionPicker } from './ui';
-
-const VERSIONS = [
-  { n: 1, name: 'Tablica', C: dynamic(() => import('./versions/V1Board')) },
-  { n: 2, name: 'Scenariusz', C: dynamic(() => import('./versions/V2RunSheet')) },
-  { n: 3, name: 'Raport', C: dynamic(() => import('./versions/V3Notes')) },
-  { n: 4, name: 'Analityk', C: dynamic(() => import('./versions/V4Desk')) },
-  { n: 5, name: 'Fiszki', C: dynamic(() => import('./versions/V5Cards')) },
-];
-const VKEY = 'caster-corner:version';
-
-function useVersion(): [number, (n: number) => void] {
-  const [v, setV] = useState(1);
-  useEffect(() => {
-    const q = Number(new URLSearchParams(window.location.search).get('v'));
-    let saved = 0; try { saved = Number(localStorage.getItem(VKEY)); } catch { /* */ }
-    const n = [q, saved].find(x => VERSIONS.some(y => y.n === x));
-    if (n) setV(n);
-  }, []);
-  const set = useCallback((n: number) => {
-    setV(n);
-    try { localStorage.setItem(VKEY, String(n)); } catch { /* */ }
-    const u = new URL(window.location.href); u.searchParams.set('v', String(n)); window.history.replaceState(null, '', u.toString());
-  }, []);
-  return [v, set];
-}
+import V1Board from './versions/V1Board';
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <div className="h-full flex flex-col items-center justify-center gap-5 text-center px-6" style={{ color: C.muted }}>{children}</div>;
@@ -75,9 +49,7 @@ function AskToCast({ error }: { error: string }) {
 
 export default function CasterCorner() {
   const { user, loading, signIn } = useAuth();
-  const [v, setV] = useVersion();
   const font = useHeaderFont();
-  const Version = VERSIONS.find(x => x.n === v)!.C;
   const frame = (children: React.ReactNode) => <div className="w-full" style={{ height: 'calc(100svh - 3.5rem)' }}>{children}</div>;
   if (loading) return null;
   if (!user) {
@@ -94,12 +66,7 @@ export default function CasterCorner() {
           : s.state === 'error' ? <Centered><span style={{ color: C.loss }}>{s.error}</span></Centered>
           : <Centered><div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2" style={{ borderColor: C.primary }} /></Centered>
       )}>
-        {() => (
-          <>
-            <FitStage><Version /></FitStage>
-            <VersionPicker versions={VERSIONS} value={v} onChange={setV} />
-          </>
-        )}
+        {() => <FitStage><V1Board /></FitStage>}
       </CornerProvider>
     </TooltipProvider>,
   );

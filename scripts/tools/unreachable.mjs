@@ -1,27 +1,27 @@
-#!/usr/bin/env node
 // scripts/tools/unreachable.mjs
 //
-// Prints the source files under src/ (and the root server/ folder) that no entry
-// point can reach through imports, and exits with code 1 if there are any. CI runs
-// it as a failing check, so dead files cannot pile up again.
+// Checks that everything under src/ (and the root server/ folder) is there because people can
+// reach it, and exits with code 1 if not. CI runs it as a failing check (npm run
+// check:unreachable), so retired screens and dead files cannot come back unnoticed.
 //
-//   node scripts/tools/unreachable.mjs          # list unreachable files, exit 1 if any
-//   node scripts/tools/unreachable.mjs --lines  # also print line counts
+//   node scripts/tools/unreachable.mjs          # report, exit 1 on any failure
+//   node scripts/tools/unreachable.mjs --lines  # also print line counts of dead files
 //   node scripts/tools/unreachable.mjs --json   # machine-readable result
 //
-// How it works. Imports are read with TypeScript's own pre-processor
-// (`ts.preProcessFile`), which finds `import ... from`, `export ... from`,
-// side-effect imports, `import type`, dynamic `import('...')` and `require('...')`
-// without being fooled by comments or strings. TypeScript is already a dev
-// dependency, so this script adds none. Specifiers are resolved like the
-// bundler does: relative paths, the `@/` alias for `src/`, the usual extensions
-// and `index` files. Bare package names are ignored.
+// Step 1, the addresses (WP-70). Every page, route handler and metadata file under src/app must
+// have its address in scripts/tools/entries.mjs with a reason; API routes name their caller there.
+// It fails on:
+//   - a page, route or metadata file whose address is not listed ("page without a reason");
+//   - an API route that is not listed ("API route without a caller");
+//   - a listed address with no file (the list cannot go stale);
+//   - an API entry that names no caller, external caller or planned package, or has no reason;
+//   - a named caller file that is missing or does not contain the route's path (or its `via`).
 //
-// Entry points are what Next.js, vitest and the npm scripts load without an import:
-//   - Next's file conventions under src/app: page, layout, template, default,
-//     route, loading, error, global-error, not-found, forbidden, unauthorized,
-//     and the metadata files (sitemap, robots, manifest, icon, apple-icon,
-//     opengraph-image, twitter-image). Folders starting with `_` are private.
+// Step 2, the imports. Starting from the listed addresses, imports are followed and every file
+// no start can reach is reported. The starts are:
+//   - the page, route and metadata files of the listed addresses, and the layout, template,
+//     default, loading, error, global-error, not-found, forbidden and unauthorized files of every
+//     folder that holds a listed address at or below it. Folders starting with `_` are private.
 //   - src/middleware.ts, src/instrumentation.ts, src/instrumentation-client.ts
 //     (and the same names at the repo root).
 //   - Test files that vitest picks up (src/**/*.test.* and *.spec.*).
@@ -31,8 +31,13 @@
 //     imports or names in a string literal such as './src/i18n/request.ts',
 //     and every such path named in a package.json script (for example the
 //     genkit entry `src/ai/dev.ts`).
-// A dynamic import whose path is a template literal (`import(\`./x/${y}\`)`)
-// cannot be resolved; every code file under its static prefix counts as reached.
+// Imports are read with TypeScript's own pre-processor (`ts.preProcessFile`), which finds
+// `import ... from`, `export ... from`, side-effect imports, `import type`, dynamic `import('...')`
+// and `require('...')` without being fooled by comments or strings. Specifiers are resolved like
+// the bundler does: relative paths, the `@/` alias for `src/`, the usual extensions and `index`
+// files. Bare package names are ignored. A dynamic import whose path is a template literal
+// (`import(\`./x/${y}\`)`) cannot be resolved; every code file under its static prefix counts as
+// reached.
 //
 // KEEP lists files that are unreachable today but that a later work package in
 // docs/overhaul/ROADMAP.md names as its source. They are reported separately and
@@ -44,6 +49,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { API, PAGES } from './entries.mjs';
 
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
@@ -58,9 +64,6 @@ const RESOLVE_EXT = [...CODE_EXT, '.json'];
  * @type {Record<string, string>}
  */
 export const KEEP = {
-  'src/components/tournament/MmrTournamentHomePage.tsx':
-    'WP-13a reads its group ranking rule (sortGroupStandings) as a source',
-  'src/components/app/GroupTable.tsx': 'WP-13a reads its ranking rule (lines 15-52) as a source',
   'src/components/fantasy/FantasyScoreCalculator.tsx':
     'WP-16 reads it as a source (the role-based fantasy formula copied into viewer copy)',
   'src/features/cards/domain/v2/first-match.ts':
@@ -69,11 +72,12 @@ export const KEEP = {
     'WP-07 kernel: upload addresses for the first command that takes a file (team logos, WP-18 and S2); tested by upload.test.ts',
 };
 
-const NEXT_APP_CONVENTIONS = new Set([
-  'page', 'layout', 'template', 'default', 'route', 'loading', 'error', 'global-error',
-  'not-found', 'forbidden', 'unauthorized',
-  'sitemap', 'robots', 'manifest', 'icon', 'apple-icon', 'opengraph-image', 'twitter-image',
-]);
+/** Files that answer at an address: pages, route handlers and metadata routes. */
+const ADDRESS_FILES = new Set(['page', 'route', 'sitemap', 'robots', 'manifest', 'icon', 'apple-icon', 'opengraph-image', 'twitter-image']);
+/** Files Next wraps around the addresses of their folder and below. */
+const WRAPPER_FILES = new Set(['layout', 'template', 'default', 'loading', 'error', 'global-error', 'not-found', 'forbidden', 'unauthorized']);
+/** What a metadata file serves, after its folder's address. */
+const METADATA_ADDRESS = { sitemap: 'sitemap.xml', robots: 'robots.txt', manifest: 'manifest.webmanifest' };
 const ROOT_ENTRY_NAMES = ['middleware', 'instrumentation', 'instrumentation-client'];
 const CONFIG_FILE = /^(next|vitest|tailwind|postcss|eslint)\.config\.(m?[jt]s|cjs)$/;
 const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
@@ -118,11 +122,153 @@ function readImports(file) {
 }
 
 /**
- * Builds the import graph of the repository at `root` and returns what is unreachable.
- * `keep` maps repo-relative paths to the reason they are kept.
- * @param {{ root?: string, keep?: Record<string, string> }} [options]
+ * The address a file under src/app answers at, or null for any other file. `appPath` is the path
+ * below src/app with `/`. Route groups `(x)` and slots `@x` are left out; private folders `_x`
+ * answer nothing.
+ * @param {string} appPath
+ * @returns {{ address: string, folder: string, api: boolean } | null}
  */
-export function analyse({ root = REPO_ROOT, keep = KEEP } = {}) {
+export function addressOf(appPath) {
+  const parts = appPath.split('/');
+  const file = parts.pop();
+  const base = path.basename(file, path.extname(file));
+  if (!ADDRESS_FILES.has(base) || !isCode(file) || TEST_FILE.test(file)) return null;
+  if (parts.some((p) => p.startsWith('_'))) return null;
+  const segments = parts.filter((p) => !(p.startsWith('(') && p.endsWith(')')) && !p.startsWith('@'));
+  const folder = '/' + segments.join('/');
+  const tail = base === 'page' || base === 'route' ? '' : METADATA_ADDRESS[base] ?? base;
+  const address = '/' + [...segments, tail].filter(Boolean).join('/');
+  return { address, folder: '/' + parts.join('/'), api: segments[0] === 'api' };
+}
+
+/** The text a caller of an API route must contain: the path up to its first dynamic segment. */
+const staticPath = (address) => {
+  const at = address.indexOf('/[');
+  return at === -1 ? address : address.slice(0, at + 1);
+};
+
+/**
+ * Checks the addresses under src/app against the entry list (step 1). Returns the route files of
+ * listed addresses and every problem found.
+ * @param {string} root
+ * @param {string[]} files absolute paths of every code file scanned
+ * @param {{ pages: Record<string, string>, api: Record<string, any> }} entries
+ */
+function checkAddresses(root, files, entries) {
+  const rel = (abs) => path.relative(root, abs).split(path.sep).join('/');
+  const found = new Map(); // address -> files
+  const routeFiles = [];
+  for (const file of files) {
+    const relPath = rel(file);
+    if (!relPath.startsWith('src/app/')) continue;
+    const at = addressOf(relPath.slice('src/app/'.length));
+    if (!at) continue;
+    routeFiles.push({ file, ...at });
+    found.set(at.address, [...(found.get(at.address) ?? []), relPath]);
+  }
+  const listed = (r) => (r.api ? entries.api : entries.pages)[r.address] !== undefined;
+  const unlisted = routeFiles.filter((r) => !listed(r)).map((r) => ({ address: r.address, file: rel(r.file), kind: /** @type {'page' | 'api'} */ (r.api ? 'api' : 'page') }));
+  const staleEntries = [...Object.keys(entries.pages), ...Object.keys(entries.api)].filter((a) => !found.has(a)).sort();
+
+  const badEntries = [];
+  for (const [address, reason] of Object.entries(entries.pages)) {
+    if (address.startsWith('/api/')) badEntries.push(`${address}: an API route belongs in API, with its caller`);
+    if (typeof reason !== 'string' || !reason.trim()) badEntries.push(`${address}: no reason`);
+  }
+  for (const [address, e] of Object.entries(entries.api)) {
+    if (!address.startsWith('/api/')) badEntries.push(`${address}: not an API address; pages belong in PAGES`);
+    if (!e?.reason?.trim()) badEntries.push(`${address}: no reason`);
+    if (!e?.callers?.length && !e?.external?.trim() && !e?.planned?.trim()) badEntries.push(`${address}: names no caller (callers, external or planned)`);
+  }
+
+  const listedRoutes = routeFiles.filter(listed);
+  const listedFolders = listedRoutes.map((r) => r.folder);
+  const holdsListed = (folder) => listedFolders.some((f) => f === folder || f.startsWith(folder === '/' ? '/' : folder + '/'));
+  const starts = listedRoutes.map((r) => r.file);
+  for (const file of files) {
+    const relPath = rel(file);
+    if (!relPath.startsWith('src/app/')) continue;
+    const parts = relPath.slice('src/app/'.length).split('/');
+    const base = path.basename(parts.pop(), path.extname(file));
+    if (!WRAPPER_FILES.has(base) || parts.some((p) => p.startsWith('_'))) continue;
+    if (holdsListed('/' + parts.join('/'))) starts.push(file);
+  }
+  return { starts, unlisted, staleEntries, badEntries: badEntries.sort() };
+}
+
+/** Words in a text, for telling a named external caller from a placeholder such as '-'. */
+const words = (text) => (text.match(/[\p{L}\p{N}]{2,}/gu) ?? []).length;
+
+/** The work packages that have a heading in docs/overhaul/ROADMAP.md (`### WP-16. ...`). */
+function roadmapPackages(root) {
+  const file = path.join(root, 'docs', 'overhaul', 'ROADMAP.md');
+  if (!fs.existsSync(file)) return new Set();
+  return new Set([...fs.readFileSync(file, 'utf8').matchAll(/^#{2,4} (WP-\d+[a-z]?)\b/gm)].map((m) => m[1]));
+}
+
+/**
+ * What a code file says outside its comments: the text of every string and template literal, and
+ * every identifier. A route path a caller fetches is in a literal; an environment variable that
+ * holds the address (`via`) is an identifier.
+ */
+const codeTextsCache = new Map();
+function codeTexts(abs) {
+  const known = codeTextsCache.get(abs);
+  if (known) return known;
+  const kind = abs.endsWith('x') ? ts.ScriptKind.TSX : abs.endsWith('.js') || abs.endsWith('.mjs') || abs.endsWith('.cjs') ? ts.ScriptKind.JS : ts.ScriptKind.TS;
+  const source = ts.createSourceFile(abs, fs.readFileSync(abs, 'utf8'), ts.ScriptTarget.Latest, false, kind);
+  const literals = [];
+  const identifiers = new Set();
+  const visit = (node) => {
+    if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) literals.push(node.text);
+    else if (ts.isIdentifier(node)) identifiers.add(node.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  const texts = { literals, identifiers };
+  codeTextsCache.set(abs, texts);
+  return texts;
+}
+
+/**
+ * Checks the callers an API entry names (step 1, after the imports are known): a caller is a code
+ * file that is not a test, reached from a listed address when it lives in src/ or server/, and it
+ * holds the route's path in a string or template literal (or `via`, also as an identifier), not in
+ * a comment. A planned package must have a heading in ROADMAP.md; an external caller is a few words.
+ */
+function checkCallers(root, api, reached) {
+  const bad = [];
+  const packages = roadmapPackages(root);
+  for (const [address, e] of Object.entries(api)) {
+    if (e?.planned !== undefined) {
+      const named = e.planned.match(/WP-\d+[a-z]?/g) ?? [];
+      if (!named.length) bad.push(`${address}: planned names no work package (WP-NN)`);
+      for (const wp of named) if (!packages.has(wp)) bad.push(`${address}: planned names ${wp}, which has no heading in docs/overhaul/ROADMAP.md`);
+    }
+    if (e?.external !== undefined && words(e.external) < 3) bad.push(`${address}: external caller "${e.external}" does not say who calls it`);
+    for (const named of e?.callers ?? []) {
+      const caller = typeof named === 'string' ? named : named.file;
+      const abs = path.join(root, caller);
+      const needle = (typeof named === 'string' ? undefined : named.via) ?? e.via ?? staticPath(address);
+      if (!fs.existsSync(abs)) { bad.push(`${address}: its caller ${caller} does not exist`); continue; }
+      if (!isCode(caller) || caller.endsWith('.d.ts')) { bad.push(`${address}: its caller ${caller} is not a code file`); continue; }
+      if (TEST_FILE.test(caller)) { bad.push(`${address}: its caller ${caller} is a test`); continue; }
+      if (/^(src|server)\//.test(caller) && !reached.has(abs)) { bad.push(`${address}: its caller ${caller} is not reached from any listed address`); continue; }
+      if (!fs.readFileSync(abs, 'utf8').includes(needle)) { bad.push(`${address}: its caller ${caller} does not use "${needle}" outside its comments`); continue; }
+      const { literals, identifiers } = codeTexts(abs);
+      if (!literals.some((t) => t.includes(needle)) && !identifiers.has(needle)) bad.push(`${address}: its caller ${caller} does not use "${needle}" outside its comments`);
+    }
+  }
+  return bad;
+}
+
+/**
+ * Checks the addresses and builds the import graph of the repository at `root`; returns what is
+ * unlisted, stale or unreachable. `keep` maps repo-relative paths to the reason they are kept;
+ * `entries` is the address list (scripts/tools/entries.mjs by default).
+ * @param {{ root?: string, keep?: Record<string, string>, entries?: { pages: Record<string, string>, api: Record<string, any> } }} [options]
+ */
+export function analyse({ root = REPO_ROOT, keep = KEEP, entries = { pages: PAGES, api: API } } = {}) {
   const rel = (abs) => path.relative(root, abs).split(path.sep).join('/');
 
   /** Resolves an import specifier from `fromFile`, or returns null for packages. */
@@ -131,13 +277,6 @@ export function analyse({ root = REPO_ROOT, keep = KEEP } = {}) {
     if (clean.startsWith('@/')) return tryFile(path.join(root, 'src', clean.slice(2)));
     if (clean.startsWith('./') || clean.startsWith('../')) return tryFile(path.resolve(path.dirname(fromFile), clean));
     return null;
-  };
-
-  const isAppConvention = (absFile) => {
-    const relPath = rel(absFile);
-    if (!relPath.startsWith('src/app/')) return false;
-    if (relPath.split('/').slice(2, -1).some((p) => p.startsWith('_'))) return false;
-    return NEXT_APP_CONVENTIONS.has(path.basename(absFile, path.extname(absFile)));
   };
 
   /** Paths under src/ or server/ named by root config files and package.json scripts. */
@@ -168,20 +307,20 @@ export function analyse({ root = REPO_ROOT, keep = KEEP } = {}) {
   };
 
   const files = SCAN_DIRS.flatMap((d) => walk(path.join(root, d)));
-  const entries = new Set();
+  const addresses = checkAddresses(root, files, entries);
+  const starts = new Set(addresses.starts);
   for (const file of files) {
     const base = path.basename(file);
-    if (isAppConvention(file)) entries.add(file);
-    else if (TEST_FILE.test(base) && rel(file).startsWith('src/')) entries.add(file);
-    else if (base.endsWith('.d.ts')) entries.add(file);
+    if (TEST_FILE.test(base) && rel(file).startsWith('src/')) starts.add(file);
+    else if (base.endsWith('.d.ts')) starts.add(file);
   }
   for (const name of ROOT_ENTRY_NAMES) {
     for (const dir of [path.join(root, 'src'), root]) {
       const target = tryFile(path.join(dir, name));
-      if (target && isCode(target)) entries.add(target);
+      if (target && isCode(target)) starts.add(target);
     }
   }
-  for (const target of configEntries()) if (isCode(target)) entries.add(target);
+  for (const target of configEntries()) if (isCode(target)) starts.add(target);
 
   const unresolved = [];
   const visit = (starts, reached) => {
@@ -207,21 +346,29 @@ export function analyse({ root = REPO_ROOT, keep = KEEP } = {}) {
     return reached;
   };
 
-  const reached = visit(entries, new Set());
+  const reached = visit(starts, new Set());
   const unreachable = files.filter((f) => !reached.has(f)).map(rel).sort();
   const staleKeep = Object.keys(keep).filter((f) => !unreachable.includes(f));
   const keepStarts = Object.keys(keep).filter((f) => !staleKeep.includes(f)).map((f) => path.join(root, f));
   const keptClosure = visit(keepStarts, new Set(reached));
   return {
     scanned: files.length,
-    entries: entries.size,
+    entries: starts.size,
     reached: reached.size,
+    unlisted: addresses.unlisted,
+    staleEntries: addresses.staleEntries,
+    badEntries: [...addresses.badEntries, ...checkCallers(root, entries.api, reached)].sort(),
     dead: unreachable.filter((f) => !keptClosure.has(path.join(root, f))),
     kept: unreachable.filter((f) => keptClosure.has(path.join(root, f))),
     staleKeep,
     unresolved: [...new Set(unresolved)].sort(),
   };
 }
+
+/** True when the result must fail the check. */
+export const failed = (result) =>
+  result.unlisted.length + result.staleEntries.length + result.badEntries.length + result.dead.length + result.staleKeep.length > 0;
+
 
 function main() {
   const args = new Set(process.argv.slice(2));
@@ -232,6 +379,24 @@ function main() {
   } else {
     const show = (f) => (args.has('--lines') ? `${String(lineCount(f)).padStart(6)}  ${f}` : `  ${f}`);
     console.log(`Scanned ${result.scanned} files from ${result.entries} entry points; ${result.reached} reachable.`);
+    const pages = result.unlisted.filter((u) => u.kind === 'page');
+    const apis = result.unlisted.filter((u) => u.kind === 'api');
+    if (pages.length) {
+      console.log(`\nPage without a reason (${pages.length}). Delete it, or add its address to PAGES in scripts/tools/entries.mjs with who reaches it and why:`);
+      for (const u of pages) console.log(`  ${u.address}  (${u.file})`);
+    }
+    if (apis.length) {
+      console.log(`\nAPI route without a caller (${apis.length}). Delete it, or add it to API in scripts/tools/entries.mjs with the file or service that calls it:`);
+      for (const u of apis) console.log(`  ${u.address}  (${u.file})`);
+    }
+    if (result.staleEntries.length) {
+      console.log(`\nListed addresses with no page or route; remove them from scripts/tools/entries.mjs (${result.staleEntries.length}):`);
+      for (const a of result.staleEntries) console.log(`  ${a}`);
+    }
+    if (result.badEntries.length) {
+      console.log(`\nEntries in scripts/tools/entries.mjs that do not hold (${result.badEntries.length}):`);
+      for (const b of result.badEntries) console.log(`  ${b}`);
+    }
     if (result.unresolved.length) {
       console.log(`\nImports that point at a missing file (${result.unresolved.length}; not an error here, tsc reports them):`);
       for (const u of result.unresolved) console.log(`  ${u}`);
@@ -244,6 +409,11 @@ function main() {
       console.log(`\nKEEP entries that are missing or now reachable; remove them from scripts/tools/unreachable.mjs (${result.staleKeep.length}):`);
       for (const f of result.staleKeep) console.log(`  ${f}`);
     }
+    const planned = Object.entries(API).filter(([, e]) => e.planned && !e.callers?.length && !e.external);
+    if (planned.length && !result.unlisted.length) {
+      console.log(`\nAPI routes with no caller yet, kept for a planned package (${planned.length}):`);
+      for (const [a, e] of planned) console.log(`  ${a}  (${e.planned})`);
+    }
     if (result.dead.length) {
       console.log(`\nUnreachable files (${result.dead.length}). Delete them, import them, or add them to KEEP with a reason:`);
       for (const f of result.dead) console.log(show(f));
@@ -251,8 +421,9 @@ function main() {
     } else {
       console.log('\nNo unreachable files.');
     }
+    if (!failed(result)) console.log('Every page, route and metadata file has a listed address; every API route a caller.');
   }
-  process.exitCode = result.dead.length || result.staleKeep.length ? 1 : 0;
+  process.exitCode = failed(result) ? 1 : 0;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

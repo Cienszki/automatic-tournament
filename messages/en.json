@@ -1056,13 +1056,7 @@
     "notFound": {
       "heading": "Page not found",
       "description": "The page you're looking for doesn't exist or has been moved.",
-      "homeButton": "Home page",
-      "browseTeams": "Browse teams",
-      "searchSuggestion": "Maybe you're looking for one of these pages?",
-      "schedule": "Schedule",
-      "groups": "Groups",
-      "stats": "Statistics",
-      "rules": "Rules"
+      "homeButton": "Home page"
     }
   },
   "prizes": {

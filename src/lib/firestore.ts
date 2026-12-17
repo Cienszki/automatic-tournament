@@ -2,7 +2,7 @@
 import { collection, getDocs, doc, getDoc, setDoc, query, where, orderBy, addDoc, writeBatch, updateDoc, serverTimestamp, deleteDoc, Timestamp, arrayUnion, deleteField, arrayRemove } from "firebase/firestore";
 import { db, isFirebaseInitialized } from "./firebase";
 import type { User } from "firebase/auth";
-import type { Team, Match, PlayoffData, FantasyLineup, FantasyData, TournamentPlayer, PickemPrediction, Player, CategoryDisplayStats, TournamentHighlightRecord, CategoryRankingDetail, PlayerPerformanceInGame, Announcement, Group, GroupStanding, Pickem, UserProfile, PlayerRole, Game, Standin } from "./definitions";
+import type { Team, Match, PlayoffData, FantasyLineup, FantasyData, TournamentPlayer, PickemPrediction, Player, CategoryDisplayStats, TournamentHighlightRecord, CategoryRankingDetail, PlayerPerformanceInGame, Group, GroupStanding, Pickem, UserProfile, PlayerRole, Game, Standin } from "./definitions";
 
 // Helper function to check if Firebase is properly initialized
 function ensureFirebaseInitialized(): void {
@@ -141,41 +141,6 @@ export async function isRegistrationOpen(): Promise<boolean> {
     return status?.roundId === 'initial';
 }
 
-export async function saveTeam(teamData: Omit<Team, 'id' | 'createdAt'>, user?: any): Promise<void> {
-    // Defensive: Require user with valid uid for all writes
-    if (!user || !user.uid || typeof user.uid !== "string" || user.uid.trim() === "") {
-        console.error('[FATAL] saveTeam: Missing or invalid user object for Firestore write:', user);
-        throw new Error('You must be logged in to register a team. (No valid user for Firestore write)');
-    }
-    
-    // Security: Ensure user can only register teams where they are the captain
-    if (teamData.captainId !== user.uid) {
-        throw new Error('You can only register teams where you are the captain');
-    }
-    
-    const batch = writeBatch(db);
-    const teamRef = doc(collection(db, "teams"));
-    const { players, ...teamDetails } = teamData;
-    const teamPayload = { 
-        ...teamDetails, 
-        id: teamRef.id, 
-        captainId: user.uid, // Force captain to be current user for security
-        status: 'pending', 
-        createdAt: serverTimestamp() 
-    };
-    batch.set(teamRef, teamPayload);
-    const playersCollectionRef = collection(db, "teams", teamRef.id, "players");
-    // Defensive log: print all player objects
-    console.log('saveTeam: players for team', teamPayload.name, players.map(p => ({nickname: p.nickname})));
-    // Add each player with Firestore auto-ID and store the ID back to the player object
-    for (const player of players) {
-        const playerDocRef = doc(playersCollectionRef);
-        const playerWithId = { ...player, id: playerDocRef.id };
-        batch.set(playerDocRef, playerWithId);
-    }
-    await batch.commit();
-}
-
 export async function getAllTeams(): Promise<Team[]> {
     ensureFirebaseInitialized();
     
@@ -310,24 +275,6 @@ export async function getAllGroups(): Promise<Group[]> {
         } as Group;
     });
     return groups;
-}
-
-export async function getAnnouncements(): Promise<Announcement[]> {
-    const announcementsCollection = collection(db, "announcements");
-    const q = query(announcementsCollection, orderBy("createdAt", "desc"));
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => {
-        const data = doc.data();
-        const firestoreTimestamp = data.createdAt as Timestamp | undefined;
-        return {
-            id: doc.id,
-            title: data.title, 
-            content: data.content,
-            authorId: data.authorId || '',
-            authorName: data.authorName || 'N/A',
-            createdAt: firestoreTimestamp ? firestoreTimestamp.toDate() : new Date(0),
-        } as Announcement;
-    });
 }
 
 export async function updateMatchScores(matchId: string, teamAScore: number, teamBScore: number): Promise<void> {

@@ -3,8 +3,8 @@
 // The caster corner's data: the tournament (GET /api/caster-corner, casters and admins only), its
 // stats model, the stats of earlier tournaments (the players' history), the ten players' public
 // match histories, and the caster's own things kept in this browser — notes per player / team /
-// series, how to say a nick, ticked and pinned talking points, own talking points and saved
-// questions. Every version of the corner reads all of it through useCorner().
+// series, how to say a nick, ticked and pinned talking points. The board reads all of it through
+// useCorner().
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
@@ -12,8 +12,7 @@ import { useTournament } from '@/context/TournamentContext';
 import { loadStatsModel, useStatsKey } from '@/components/stats-lab/kit';
 import type { Model } from '@/lib/stats-lab/derive';
 import type { DpHistory } from '@/lib/draft-prep/types';
-import { buildBrief, type CareerModel, type MatchBrief, type Phase } from '@/lib/caster-corner/brief';
-import type { Question } from '@/lib/caster-corner/ask';
+import { buildBrief, type CareerModel, type MatchBrief } from '@/lib/caster-corner/brief';
 import type { CornerData, CornerMatch } from '@/lib/caster-corner/types';
 
 // ── Browser storage (never required: everything renders without it) ───────
@@ -31,8 +30,6 @@ export function useLocal<T>(key: string, fallback: T): [T, (v: T | ((p: T) => T)
   return [v, set];
 }
 
-export interface OwnPoint { id: string; text: string; phase: Phase }
-
 export interface Corner {
   data: CornerData;
   model: Model | null;
@@ -48,11 +45,7 @@ export interface Corner {
   toggleUsed: (id: string) => void;
   pins: string[];
   togglePin: (id: string) => void;
-  own: OwnPoint[];
-  setOwn: (v: OwnPoint[] | ((p: OwnPoint[]) => OwnPoint[])) => void;
-  questions: Question[];
-  setQuestions: (v: Question[] | ((p: Question[]) => Question[])) => void;
-  /** localStorage key prefix for this tournament (versions keep their layout choices under it) */
+  /** localStorage key prefix for this tournament (the board keeps its layout choices under it) */
   store: string;
 }
 
@@ -149,8 +142,6 @@ export function CornerProvider({ children, fallback }: { children: (c: Corner) =
   const [notes, setNotes] = useLocal<Record<string, string>>(`${store}:notes`, {});
   const [usedList, setUsed] = useLocal<string[]>(`${store}:used:${match?.id ?? ''}`, []);
   const [pins, setPins] = useLocal<string[]>(`${store}:pins:${match?.id ?? ''}`, []);
-  const [own, setOwn] = useLocal<OwnPoint[]>(`${store}:own:${match?.id ?? ''}`, []);
-  const [questions, setQuestions] = useLocal<Question[]>(`${store}:questions`, []);
 
   const used = useMemo(() => new Set(usedList), [usedList]);
   const value: Corner | null = data && match && brief ? {
@@ -158,7 +149,7 @@ export function CornerProvider({ children, fallback }: { children: (c: Corner) =
     notes, setNote: (k, t) => setNotes(p => { const n = { ...p }; if (t.trim()) n[k] = t; else delete n[k]; return n; }),
     used, toggleUsed: id => setUsed(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id])),
     pins, togglePin: id => setPins(p => (p.includes(id) ? p.filter(x => x !== id) : [id, ...p])),
-    own, setOwn, questions, setQuestions, store,
+    store,
   } : null;
 
   if (!value) {

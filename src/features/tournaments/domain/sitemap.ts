@@ -1,6 +1,10 @@
 // The sitemap's entries for the listed tournaments: their pages, how often they change and how
-// much they matter. Pure, so the rules are tested without a database. The same pages and weights
-// as the sitemap the old site generated from Firestore.
+// much they matter. Pure, so the rules are tested without a database. The weights are the old
+// site's. Only addresses that show a real screen are listed (WP-70, SCREENS.md): the tournament's
+// home page, which holds the tables, schedule, teams and stats sections, and its rules. Not listed:
+// the addresses that redirect to a home-page section (/stats, /groups, /divisions, /playoffs,
+// /about, /faq, /news), and /teams and /schedule, which show S12's retired views until the chosen
+// navigation replaces them (that package adds the addresses it makes real screens).
 
 export type ChangeFrequency = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
 
@@ -21,21 +25,10 @@ export interface SitemapEntry {
 
 interface PageDef { path: string; changeFrequency: ChangeFrequency; priority: number }
 
-const COMMON_PAGES: PageDef[] = [
+const PAGES: PageDef[] = [
   { path: '', changeFrequency: 'weekly', priority: 1.0 },
-  { path: '/teams', changeFrequency: 'weekly', priority: 0.9 },
-  { path: '/schedule', changeFrequency: 'daily', priority: 0.9 },
-  { path: '/playoffs', changeFrequency: 'weekly', priority: 0.8 },
-  { path: '/stats', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/rules', changeFrequency: 'monthly', priority: 0.7 },
-  { path: '/faq', changeFrequency: 'monthly', priority: 0.6 },
-  { path: '/news', changeFrequency: 'weekly', priority: 0.7 },
-  { path: '/about', changeFrequency: 'monthly', priority: 0.5 },
 ];
-const PRESET_PAGES: Partial<Record<ListedTournament['formatPreset'], PageDef[]>> = {
-  league: [{ path: '/divisions', changeFrequency: 'daily', priority: 0.9 }],
-  'mmr-limited': [{ path: '/groups', changeFrequency: 'daily', priority: 0.9 }],
-};
 
 /** Running tournaments rank above finished ones. */
 function statusWeight(status: ListedTournament['status']): number {
@@ -55,7 +48,7 @@ export function sitemapEntries(baseUrl: string, tournaments: readonly ListedTour
   for (const t of tournaments) {
     if (t.status === 'draft') continue;
     const weight = statusWeight(t.status);
-    for (const page of [...COMMON_PAGES, ...(PRESET_PAGES[t.formatPreset] ?? [])]) {
+    for (const page of PAGES) {
       entries.push({
         url: `${baseUrl}/${t.slug}${page.path}`,
         lastModified: t.updatedAt.toISOString(),
