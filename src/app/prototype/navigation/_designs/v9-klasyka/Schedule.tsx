@@ -88,7 +88,7 @@ export function SchedulePage({ unit }: { unit?: string }) {
   return (
     <div>
       {season.units.length > 0 && at >= 0 && <div className="v9-zoom v9-gutter pt-6 pb-2"><Chips at={at} /></div>}
-      <div className="v9-schedule mx-auto max-w-[1760px]">
+      <div className="v9-schedule">
         <ScheduleScreen unit={unit} title={false} live={false} strip={false} heading={false} column={560} />
       </div>
     </div>

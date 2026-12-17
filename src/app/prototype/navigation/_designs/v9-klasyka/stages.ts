@@ -2,7 +2,7 @@
 // one is on, and what matters now in its format (Swiss records, group leaders and the line that
 // qualifies, a single table, the playoffs' current round and the way to the final, the placings).
 
-import { roundName } from '../../_shared/screens/BracketScreens';
+import { roundName } from '../../_shared/season/rounds';
 import type { Season, SeasonMatch, Table, TableRow } from '../../_shared/season/season';
 import type { Group, Team } from '../../_shared/season/world';
 

@@ -17,6 +17,9 @@ import { words } from '../season/time';
 import { t } from '../text';
 import { TableViews } from './TablesScreens';
 import { Screen, type ScreenProps } from './Screen';
+import { roundName } from '../season/rounds';
+
+export { roundName };
 
 
 function CardSide({ m, side, hover, onHover, compact }: { m: SeasonMatch; side: 'a' | 'b'; hover: string | null; onHover: (id: string | null) => void; compact?: boolean }) {
@@ -59,17 +62,6 @@ const toLayout = (m: SeasonMatch): PlayoffMatch => ({
   id: m.id, bracketType: (m.side ?? 'upper') as PlayoffMatch['bracketType'], round: m.round, position: m.position, code: m.code ?? undefined, format: 'bo3', status: 'scheduled', createdAt: '', updatedAt: '',
   ...(m.nextWinner ? { nextWinnerMatchId: m.nextWinner.matchId, nextWinnerSlot: asSlot(m.nextWinner.slot) } : {}),
 });
-
-/** A round's name: the final, the semifinals, or its number on its side. */
-export function roundName(m: Pick<SeasonMatch, 'side' | 'round' | 'nextWinner'>, season: Season): string {
-  if (!m.nextWinner && m.side !== 'third_place') return t('bracket.final');
-  if (m.side === 'third_place') return t('bracket.third');
-  const final = season.bracket.find((x) => !x.nextWinner && x.side !== 'third_place');
-  const intoFinal = season.bracket.filter((x) => x.nextWinner?.matchId === final?.id);
-  const double = season.bracket.some((x) => x.side === 'lower');
-  if (!double && intoFinal.length === 2 && m.nextWinner?.matchId === final?.id) return t('bracket.semi');
-  return t(m.side === 'lower' ? 'bracket.lower' : m.side === 'wildcard' ? 'bracket.wildcard' : double ? 'bracket.upper' : 'bracket.round', { n: m.round });
-}
 
 /** The live layout, without the empty columns it leaves when one half is deeper than the other. */
 function layoutOf(matches: SeasonMatch[]) {

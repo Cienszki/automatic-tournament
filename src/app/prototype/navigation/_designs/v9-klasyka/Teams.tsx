@@ -20,6 +20,7 @@ import type { Team } from '../../_shared/season/world';
 import { t as shared } from '../../_shared/text';
 import { NotFoundScreen } from '../../_shared/screens/NotFoundScreen';
 import { arrivedInTransition } from './motion';
+import { useCentered } from './Rows';
 
 /** A player as a panel over the right of the team's page; the team stays in view. */
 function PlayerDrawer({ team, id }: { team: Team; id: string }) {
@@ -57,6 +58,23 @@ function PlayerDrawer({ team, id }: { team: Team; id: string }) {
   );
 }
 
+/** On a phone: one row of crests to swipe, the chosen one kept in the middle. */
+function CrestStrip({ selected }: { selected: string }) {
+  const season = useSeason();
+  const strip = useRef<HTMLDivElement>(null);
+  useCentered(strip, selected);
+  return (
+    <div ref={strip} className="sm:hidden v9-crest-strip py-3">
+      {season.teams.map((x) => (
+        <PlaceLink key={x.id} to={x.place} aria-current={x.id === selected ? 'page' : undefined}>
+          <TeamCrest team={x} size={40} />
+          <span className="w-full text-center text-[10.5px] font-semibold leading-tight line-clamp-2" style={{ color: 'var(--ink)' }}>{x.name}</span>
+        </PlaceLink>
+      ))}
+    </div>
+  );
+}
+
 /** `strip={false}`: without the crests above (a side column lists the teams itself). */
 export function TeamsPage({ id, player, strip = true }: { id?: string; player?: string; strip?: boolean }) {
   const season = useSeason();
@@ -82,7 +100,12 @@ export function TeamsPage({ id, player, strip = true }: { id?: string; player?: 
               const to = dx < 0 ? next : prev;
               if (to) nav.go(to);
             }}>
-            {strip && <div data-v9-crests="" className="v9-crests site-gutter pt-5 pb-4"><CrestWall selected={team.id} maxHeight={season.teams.length > 16 ? 236 : 150} /></div>}
+            {strip && (
+              <div data-v9-crests="" className="v9-crests">
+                <div className="max-sm:hidden site-gutter pt-5 pb-4"><CrestWall selected={team.id} maxHeight={season.teams.length > 16 ? 236 : 150} /></div>
+                <CrestStrip selected={team.id} />
+              </div>
+            )}
             <TeamColor team={team}>
               <div className="v9-band"><TeamBand team={team} /></div>
               <div className="v9-teamcols v9-fade" key={team.id}><TeamColumns team={team} /></div>

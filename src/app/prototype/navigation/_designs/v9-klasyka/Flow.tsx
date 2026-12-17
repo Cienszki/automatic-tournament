@@ -41,7 +41,8 @@ export function Flow({ model, here, layout }: { model: NavigationModel; here: Pl
   const placeOf = (w: Word): Place => (w === 'start' ? model.home.place : model.places.find((p) => p.id === w)!.place);
   const current = wordOf(here);
   const els = useRef(new Map<Word, HTMLElement>());
-  const [near, setNear] = useState<ReadonlySet<Word>>(() => new Set(current ? [current] : ['start']));
+  // The places above the one an address opens are drawn at once, so it starts exactly at its place.
+  const [near, setNear] = useState<ReadonlySet<Word>>(() => new Set(current ? words.slice(0, words.indexOf(current) + 1) : ['start']));
 
   // Drawn once near the window, and kept.
   const observer = useRef<IntersectionObserver | null>(null);
@@ -101,8 +102,21 @@ export function Flow({ model, here, layout }: { model: NavigationModel; here: Pl
     if (!el) return;
     setNear((s) => (s.has(current) ? s : new Set([...s, current])));
     if (!first.current && was === current) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
-    if (first.current) { first.current = false; window.scrollTo(0, top); return; }
+    const topOf = () => el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+    const top = topOf();
+    if (first.current) {
+      first.current = false;
+      window.scrollTo(0, top);
+      // What is above may still grow (pictures, the stats): stay at the place until the visitor moves.
+      const list = el.parentElement;
+      if (!list) return;
+      const hold = new ResizeObserver(() => { scrolling.current = true; window.scrollTo(0, topOf()); requestAnimationFrame(() => { scrolling.current = false; }); });
+      hold.observe(list);
+      const stop = () => { hold.disconnect(); window.clearTimeout(timer); ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => window.removeEventListener(e, stop)); };
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => window.addEventListener(e, stop, { passive: true }));
+      const timer = window.setTimeout(stop, 4000);
+      return;
+    }
     scrolling.current = true;
     window.scrollTo({ top, behavior: 'smooth' });
     let timer = 0;
