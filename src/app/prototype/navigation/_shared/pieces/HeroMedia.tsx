@@ -19,9 +19,11 @@ export interface HeroMediaProps {
   className?: string;
   /** Only the picture or video, without the logo over or beside it. */
   mediaOnly?: boolean;
+  /** `center`: a logo and a promo beside it meet in the middle instead of standing at the two edges. */
+  align?: 'edges' | 'center';
 }
 
-export function HeroMedia({ className, mediaOnly }: HeroMediaProps) {
+export function HeroMedia({ className, mediaOnly, align = 'edges' }: HeroMediaProps) {
   const { tournament } = useTournament();
   const layout = resolveHeroLayout(tournament);
   const crt = tournament?.heroVideoCrt !== false;
@@ -62,10 +64,10 @@ export function HeroMedia({ className, mediaOnly }: HeroMediaProps) {
   if (mediaOnly) return <div className={cn('h-full w-full min-h-0 grid place-items-center', className)}>{promoMedia ?? logo}</div>;
   return (
     <div className={cn('lg:h-full w-full min-h-0 flex flex-col md:flex-row items-center justify-center gap-6 lg:gap-12', className)}>
-      <div className={cn('min-h-0 min-w-0 w-full md:flex-1 md:basis-0 lg:h-full max-lg:[&_img]:max-h-[250px] grid place-items-center', promoMedia && 'md:justify-items-start')}>
+      <div className={cn('min-h-0 min-w-0 w-full md:flex-1 md:basis-0 lg:h-full max-lg:[&_img]:max-h-[250px] grid place-items-center', promoMedia && (align === 'center' ? 'md:justify-items-end' : 'md:justify-items-start'))}>
         {video('logo', undefined, 'aspect-video w-full') ?? logo}
       </div>
-      {promoMedia && <div className="min-w-0 w-full md:flex-1 md:basis-0 grid place-items-center md:justify-items-end max-h-full">{promoMedia}</div>}
+      {promoMedia && <div className={cn('min-w-0 w-full md:flex-1 md:basis-0 grid place-items-center max-h-full', align === 'center' ? 'md:justify-items-start' : 'md:justify-items-end')}>{promoMedia}</div>}
     </div>
   );
 }

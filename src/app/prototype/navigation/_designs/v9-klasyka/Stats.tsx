@@ -1,7 +1,7 @@
 'use client';
 
 // A stats page: a quiet heading with its category, ← → to its neighbours (on a phone here; on a
-// computer they stand in the second row), then the live page itself.
+// computer they stand in the second row, or here too when there is none), then the live page itself.
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -13,7 +13,7 @@ import { StatsPageScreen } from '../../_shared/screens/StatsScreens';
 import { categoryOf } from './model';
 import { useStatsNeighbours } from './Rows';
 
-export function StatsPage({ id }: { id: string }) {
+export function StatsPage({ id, arrows = 'phone' }: { id: string; arrows?: 'phone' | 'always' }) {
   const season = useSeason();
   const t = useTranslations('v9');
   const page = PAGE_BY_ID.get(id);
@@ -32,7 +32,7 @@ export function StatsPage({ id }: { id: string }) {
             {category && t(`stats.categories.${category}`) !== pageTitle(page, season.format) && <p className="text-[11px] uppercase tracking-[0.18em]" style={{ color: 'var(--ink-muted)' }}>{t(`stats.categories.${category}`)}</p>}
             <h1 data-screen-title tabIndex={-1} className="font-logik-extended-bold uppercase text-[22px] sm:text-[26px] leading-tight mt-1 [overflow-wrap:anywhere]" style={{ color: 'var(--ink-title)' }}>{pageTitle(page, season.format)}</h1>
           </div>
-          <span className="lg:hidden flex gap-2 shrink-0">{arrow(prev, 'left')}{arrow(next, 'right')}</span>
+          <span className={cn('flex gap-2 shrink-0', arrows === 'phone' && 'lg:hidden')}>{arrow(prev, 'left')}{arrow(next, 'right')}</span>
         </header>
       )}
       <div className="flex-1 min-h-0"><StatsPageScreen id={id} title={false} /></div>

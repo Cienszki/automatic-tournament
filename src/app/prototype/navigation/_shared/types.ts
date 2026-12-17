@@ -14,13 +14,17 @@ export type FeatureKey = (typeof FEATURES)[number];
 
 /** What the picker chooses; carried by every address inside the prototype. */
 export interface Choice {
-  /** The design: 1 to 9, 0 the bare one. */
+  /** The design: 1 to 10, 0 the bare one. */
   v: number;
   t: TournamentSlug;
   s: StateKey;
   u: UserKey;
   /** Features forced on. */
   on: FeatureKey[];
+  /** A design's variant of its side navigation (v10); 0 when not chosen. */
+  side: number;
+  /** The places one under another instead of one at a time (v9, v10). */
+  flow: boolean;
 }
 
 export type Position = 'carry' | 'mid' | 'offlane' | 'soft_support' | 'hard_support';

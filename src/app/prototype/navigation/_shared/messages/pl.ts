@@ -45,7 +45,7 @@ export const pl = {
     organizer: '{n, plural, one {# mecz} few {# mecze} many {# meczów} other {# meczu}} do obsadzenia', empty: 'Nie ma nic nowego',
   },
   account: {
-    tabs: { profile: 'Profil', matches: 'Mecze', roster: 'Skład', availability: 'Dostępność', register: 'Zapisz drużynę' },
+    tabs: { profile: 'Profil', matches: 'Mecze', roster: 'Skład', availability: 'Dostępność', register: 'Zapisz drużynę', team: 'Moja drużyna' },
     role: { organizer: 'Organizator', caster: 'Caster', captain: 'Kapitan', player: 'Gracz', viewer: 'Bez drużyny' },
     fields: { nick: 'Nick', discord: 'Discord', steam: 'Steam', position: 'Pozycja', mmr: 'MMR' },
     player: 'Gracz', linked: 'Połączony', notLinked: 'Niepołączony', signOut: 'Wyloguj się', notify: 'Powiadomienia na Discordzie',

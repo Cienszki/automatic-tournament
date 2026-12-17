@@ -31,11 +31,15 @@ export function usePopover() {
   return { open, setOpen, box, trigger, panel, toggle: () => setOpen((o) => !o) };
 }
 
+/** Where a menu opens: under its button (left edge, right edge, centred), or beside it, rising from its bottom (a side column). */
+export type PanelAlign = 'left' | 'right' | 'center' | 'beside';
+const ALIGN: Record<PanelAlign, string> = { left: 'top-full mt-2 left-0', right: 'top-full mt-2 right-0', center: 'top-full mt-2 left-1/2 -translate-x-1/2', beside: 'bottom-0 left-full ml-3' };
+
 /** The panel of a menu: the theme's surface, one hairline, a soft shadow. */
-export const Panel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { align?: 'left' | 'right' | 'center' }>(function Panel({ className, style, children, align = 'left', ...rest }, ref) {
+export const Panel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { align?: PanelAlign }>(function Panel({ className, style, children, align = 'left', ...rest }, ref) {
   return (
     <div ref={ref} role="dialog" {...rest}
-      className={cn('v9-pop absolute top-full z-50 mt-2 text-left', align === 'right' ? 'right-0' : align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-0', className)}
+      className={cn('v9-pop absolute z-50 text-left', ALIGN[align], className)}
       style={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--line-strong)', boxShadow: '0 24px 60px -12px rgba(0,0,0,.45)', ...style }}>
       {children}
     </div>

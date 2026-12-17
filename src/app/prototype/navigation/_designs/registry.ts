@@ -11,6 +11,7 @@ import wydaniePicture from './v1-wydanie/picture.webp';
 import hudPicture from './v4-hud/picture.webp';
 import powtorkaPicture from './v7-powtorka/picture.webp';
 import klasykaPicture from './v9-klasyka/picture.webp';
+import klasykaZBokuPicture from './v10-klasyka-z-boku/picture.webp';
 
 export interface DesignInfo {
   v: number;
@@ -22,7 +23,8 @@ export interface DesignInfo {
 }
 
 export const DESIGNS: DesignInfo[] = [
-  { v: 9, name: 'Klasyka', kind: 'classic', sentence: 'Pięć stałych miejsc, pod nimi rząd z ich własnej treści, a jeden mały element zawsze wie, co dzieje się teraz.', picture: klasykaPicture },
+  { v: 9, name: 'Klasyka', kind: 'classic', sentence: 'Stałe miejsca w jednym pasku, pod nimi rząd z ich własnej treści, a jeden mały element zawsze wie, co dzieje się teraz.', picture: klasykaPicture },
+  { v: 10, name: 'Klasyka z boku', kind: 'classic', sentence: 'Te same strony co Klasyka, a nawigacja w kolumnie po lewej: miejsca z ikonami i pod bieżącym jego rundy, drużyny albo kategorie.', picture: klasykaZBokuPicture },
   { v: 1, name: 'Wydanie', kind: 'classic', sentence: 'Start jak pierwsza strona gazety sportowej: najważniejsze historie dnia są największe, a każda rozrasta się w swoją stronę.', picture: wydaniePicture },
   { v: 2, name: 'Tytuł', kind: 'classic', sentence: 'Tytuł jest menu: wybrane słowo wędruje z listy na górę strony, a kliknięte znów rozwija resztę.', picture: tytulPicture },
   { v: 3, name: 'Kolumny', kind: 'classic', sentence: 'Nic się nie zamyka: każde miejsce otwiera się obok poprzedniego, starsze zwijają się w grzbiety.', picture: kolumny },

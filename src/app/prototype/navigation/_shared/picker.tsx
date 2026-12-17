@@ -5,7 +5,7 @@
 
 import { SlidersHorizontal, X } from 'lucide-react';
 import Link from 'next/link';
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { DESIGNS } from '../_designs/registry';
 import { useSeason } from './context';
 import { useNav } from './nav';
@@ -14,13 +14,32 @@ import { FEATURES, STATES, TOURNAMENTS, USERS, type FeatureKey, type StateKey, t
 
 export type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 interface Spot { corner: Corner; x: number; y: number }
-const CornerContext = createContext<{ spot: Spot; set: (spot: Spot) => void } | null>(null);
+/** A design's own choice in the picker (a variant, a switch): one row of buttons. */
+export interface PickerOption { label: string; values: readonly { value: string; text: string }[]; value: string; pick: (value: string) => void }
+type Register = (list: readonly PickerOption[]) => () => void;
+const CornerContext = createContext<{ spot: Spot; set: (spot: Spot) => void; options: readonly PickerOption[]; register: Register } | null>(null);
 const DEFAULT: Spot = { corner: 'bottom-right', x: 10, y: 10 };
 
 export function PickerCornerProvider({ children }: { children: React.ReactNode }) {
   const [spot, set] = useState<Spot>(DEFAULT);
-  const value = useMemo(() => ({ spot, set }), [spot]);
+  const [groups, setGroups] = useState<readonly (readonly PickerOption[])[]>([]);
+  const register = useCallback<Register>((list) => {
+    setGroups((g) => [...g, list]);
+    return () => setGroups((g) => g.filter((x) => x !== list));
+  }, []);
+  const options = useMemo(() => groups.flat(), [groups]);
+  const value = useMemo(() => ({ spot, set, options, register }), [spot, options, register]);
   return <CornerContext.Provider value={value}>{children}</CornerContext.Provider>;
+}
+
+/** Adds a design's own rows to the picker while the part of the design that calls it is mounted. */
+export function usePickerOptions(list: readonly PickerOption[]): void {
+  const ctx = useContext(CornerContext);
+  const register = ctx?.register;
+  const latest = useRef(list);
+  latest.current = list;
+  const key = list.map((o) => `${o.label}=${o.value}:${o.values.map((x) => x.value + x.text).join(',')}`).join('|');
+  useEffect(() => register?.(latest.current.map((o, i) => ({ ...o, pick: (v: string) => latest.current[i]?.pick(v) }))), [register, key]);
 }
 
 /** Tells the picker which corner a design leaves free, and how far from the edges (its own bars' size). */
@@ -85,6 +104,7 @@ export function Picker() {
       <Row label="Turniej" options={TOURNAMENTS} value={choice.t} text={(o) => TOURNAMENT[o]} pick={(t) => choose({ t })} />
       <Row label="Moment" options={STATES} value={choice.s} text={(o) => STATE[o]} pick={(s) => choose({ s })} />
       <Row label="Kto patrzy" options={USERS} value={choice.u} text={(o) => USER[o]} pick={(u) => choose({ u })} />
+      {ctx?.options.map((o) => <Row key={o.label} label={o.label} options={o.values.map((x) => x.value)} value={o.value} text={(v) => o.values.find((x) => x.value === v)?.text ?? v} pick={o.pick} />)}
       <fieldset className="mt-3 flex gap-4">
         <legend className="text-[11px] opacity-60 mb-1">Włączone</legend>
         {FEATURES.map((f) => (

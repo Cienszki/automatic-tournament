@@ -1,4 +1,4 @@
-// v9 Klasyka, without React: the five words and where each opens, what each second row is made of,
+// v9 Klasyka, without React: the places and where each opens, what each second row is made of,
 // the stats categories, and which places are drawn as a sheet, a panel or a page.
 
 import { PAGE_BY_ID, pageTitle } from '@/components/stats-hub/catalog';
@@ -7,17 +7,31 @@ import { tablesName } from '../../_shared/season/search';
 import type { Season, SeasonMatch } from '../../_shared/season/season';
 import { t } from '../../_shared/text';
 
-export const WORDS = ['start', 'schedule', 'tables', 'teams', 'stats'] as const;
+/** Every place of the frame, in the order the words stand; a visitor sees the ones `shownWords` gives. */
+export const WORDS = ['start', 'schedule', 'tables', 'teams', 'stats', 'cards', 'myteam'] as const;
 export type Word = (typeof WORDS)[number];
 
-/** The word a place lives under; null for the places beside the five (rules, account…). */
+/** Moja drużyna's own address. */
+export const MY_TEAM: Place = { kind: 'account', tab: 'team' };
+
+/**
+ * The words a visitor sees, in order. Start is a word only when the organizer has no inline logo
+ * (the logo is the way to Start); Gra karciana when the card game is on; Moja drużyna for a member.
+ */
+export function shownWords(season: Season, options: { logo: boolean; team: boolean }): Word[] {
+  return WORDS.filter((w) => (w === 'start' ? !options.logo : w === 'cards' ? season.has.cards : w === 'myteam' ? options.team : true));
+}
+
+/** The word a place lives under; null for the places beside them (rules, profile…). */
 export function wordOf(place: Place): Word | null {
   switch (place.kind) {
     case 'start': return 'start';
     case 'schedule': case 'match': return 'schedule';
     case 'tables': case 'group': case 'bracket': case 'swiss': case 'lan': return 'tables';
     case 'teams': case 'team': case 'player': return 'teams';
-    case 'stats': case 'stats-advanced': case 'stats-page': case 'prep': case 'cards': case 'pickem': case 'fantasy': return 'stats';
+    case 'stats': case 'stats-advanced': case 'stats-page': case 'prep': case 'pickem': case 'fantasy': return 'stats';
+    case 'cards': case 'card-game': return 'cards';
+    case 'account': return place.tab === 'team' || place.tab === 'roster' || place.tab === 'availability' || place.tab === 'matches' ? 'myteam' : null;
     default: return null;
   }
 }
@@ -29,6 +43,8 @@ export function wordPlace(season: Season, word: Word): Place {
     case 'schedule': return { kind: 'schedule' };
     case 'teams': return { kind: 'teams' };
     case 'stats': return { kind: 'stats' };
+    case 'cards': return { kind: 'cards' };
+    case 'myteam': return MY_TEAM;
     case 'tables': {
       const late = season.phase === 'bracket' || season.phase === 'over';
       if (season.has.lan) return late && season.lan ? { kind: 'lan' } : { kind: 'swiss' };
@@ -82,8 +98,8 @@ export function categories(season: Season, text: (key: string) => string): Categ
       return { id, pages: [{ place: { kind: 'stats' }, title: text('stats.season'), blurb: '' }, ...pages, { place: { kind: 'stats-advanced' }, title: text('stats.advanced'), blurb: '' }] };
     }
     if (id === 'play') {
+      // The card game has its own place in the frame.
       const games: CategoryPage[] = [
-        { place: { kind: 'cards' }, title: t('places.cards'), blurb: '' },
         ...(season.has.pickem ? [{ place: { kind: 'pickem' } as Place, title: t('places.pickem'), blurb: '' }] : []),
         ...(season.has.fantasy ? [{ place: { kind: 'fantasy' } as Place, title: t('places.fantasy'), blurb: '' }] : []),
       ];
@@ -97,7 +113,7 @@ export function categoryOf(place: Place): CategoryId | null {
   switch (place.kind) {
     case 'stats': case 'stats-advanced': return 'overview';
     case 'prep': return 'prep';
-    case 'cards': case 'card-game': case 'pickem': case 'fantasy': return 'play';
+    case 'pickem': case 'fantasy': return 'play';
     case 'stats-page': return (Object.keys(PAGE_IDS) as (keyof typeof PAGE_IDS)[]).find((k) => PAGE_IDS[k].includes(place.id)) ?? null;
     default: return null;
   }

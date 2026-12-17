@@ -51,7 +51,7 @@ function clickedLink(to: Place): HTMLAnchorElement | null {
   const path = (lastLink.getAttribute('href') ?? '').split('?')[0];
   return pathOf(parsePath(path)) === pathOf(to) ? lastLink : null;
 }
-export const clickedCrest = (to: Place): boolean => !!clickedLink(to)?.hasAttribute('data-v9-crest');
+export const clickedCrest = (to: Place): boolean => !!clickedLink(to)?.closest('[data-v9-crests]');
 
 /** Whether the screen now being drawn arrived inside a View Transition (then its own CSS entrance is off). */
 let inTransition = false;

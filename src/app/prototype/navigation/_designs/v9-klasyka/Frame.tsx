@@ -1,33 +1,50 @@
 'use client';
 
-// The whole frame of v9 Klasyka: header and second row (or the phone's bars), the page under them,
-// the footer, and what opens over the page (a match's sheet, a player's panel, search, hover cards).
+// The whole frame of v9 Klasyka (and of v10, its side-navigation twin): the navigation (a header
+// with its second row, a side column, or the phone's bars), the page under it, and what opens over
+// the page (a match's sheet, a player's panel, search, hover cards). With "jedna pod drugą" in the
+// picker the places stand one under another (Flow.tsx).
 
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { useSeason } from '../../_shared/context';
+import { useMyTeam, useSeason } from '../../_shared/context';
 import { NavScope, useFocusOnMove, useNav, useReducedMotion, useShortcuts, type Nav } from '../../_shared/nav';
-import { usePickerCorner } from '../../_shared/picker';
+import { usePickerCorner, usePickerOptions, type PickerOption } from '../../_shared/picker';
 import { parentOf, pathOf, type Place } from '../../_shared/places';
 import { BracketScreen, LanScreen } from '../../_shared/screens/BracketScreens';
 import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
-import { ScheduleScreen } from '../../_shared/screens/ScheduleScreen';
 import { StatsAdvancedScreen, StatsScreen } from '../../_shared/screens/StatsScreens';
 import { GroupScreen, SwissScreen, TablesScreen } from '../../_shared/screens/TablesScreens';
 import { neighbours } from '../../_shared/season/resolve';
-import { Footer } from './Footer';
-import { Account, LiveElement, Mark, SearchButton, Words } from './Header';
+import { Flow } from './Flow';
+import { Account, HomeLogo, LiveElement, SearchButton, Words } from './Header';
 import { HoverCards } from './HoverCard';
+import { useSharedKept } from './kept';
 import { MatchSheet } from './MatchSheet';
-import { isBoxed, isSheet, same, scheduleOf, statsOrder, tableItems, WORDS, wordOf, wordPlace } from './model';
+import { isBoxed, isSheet, MY_TEAM, same, scheduleOf, statsOrder, tableItems, wordOf, type Word } from './model';
 import { arrivedInTransition, useClickMemory, useMotionGo, type Move } from './motion';
+import { MyTeamPage } from './MyTeam';
+import { FoldProvider, teamShown, useNavigation, type NavigationModel } from './navigation';
 import { LivePill, PhoneTop, TabBar } from './Phone';
 import { useSecondRow, useStatsCategories } from './Rows';
+import { SchedulePage } from './Schedule';
 import { SearchDialog } from './Search';
 import { Start } from './Start';
 import { StatsPage } from './Stats';
-import { TeamPage, TeamsIndex } from './Teams';
+import { TeamsPage } from './Teams';
+
+/** A side navigation (v10): its widths and the component that draws it from the navigation model. */
+export interface SideVariant {
+  /** Its name in the picker. */
+  name: string;
+  /** The column's width, open and folded to icons (px, before the large-window zoom). */
+  width: number;
+  folded: number;
+  Component: React.ComponentType<{ model: NavigationModel }>;
+}
+
+export type Layout = 'top' | 'side';
 
 function useIsPhone(): boolean {
   const [phone, setPhone] = useState(false);
@@ -41,14 +58,14 @@ function useIsPhone(): boolean {
   return phone;
 }
 
-/** The page under everything: the five sections drawn without their own titles (the frame names them). */
-function Content({ here }: { here: Place }) {
+/** The page of a place, drawn without its own title where the frame names it. */
+export function Content({ here, layout }: { here: Place; layout: Layout }) {
   switch (here.kind) {
     case 'start': return <Start />;
-    case 'teams': return <TeamsIndex />;
-    case 'team': return <TeamPage id={here.id} />;
-    case 'player': return <TeamPage id={here.team} player={here.id} />;
-    case 'schedule': return <ScheduleScreen unit={here.unit} title={false} live={false} strip={false} column={560} />;
+    case 'teams': return <TeamsPage strip={layout === 'top'} />;
+    case 'team': return <TeamsPage id={here.id} strip={layout === 'top'} />;
+    case 'player': return <TeamsPage id={here.team} player={here.id} strip={layout === 'top'} />;
+    case 'schedule': return <SchedulePage unit={here.unit} />;
     case 'tables': return <TablesScreen title={false} views={false} />;
     case 'group': return <GroupScreen id={here.id} title={false} />;
     case 'bracket': return <BracketScreen title={false} views={false} />;
@@ -56,28 +73,57 @@ function Content({ here }: { here: Place }) {
     case 'lan': return <LanScreen title={false} views={false} />;
     case 'stats': return <StatsScreen title={false} />;
     case 'stats-advanced': return <StatsAdvancedScreen title={false} />;
-    case 'stats-page': return <StatsPage id={here.id} />;
+    case 'stats-page': return <StatsPage id={here.id} arrows={layout === 'side' ? 'always' : 'phone'} />;
+    case 'account': return here.tab === 'team' ? <MyTeamPage /> : <PlaceScreen place={here} />;
     default: return <PlaceScreen place={here} />;
   }
 }
 
-const typing = (target: EventTarget | null) => target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+/** The folded state of a side column: by the window's width, unless the visitor folded or unfolded it. */
+function useFold(): { folded: boolean; toggle: () => void } {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const q = window.matchMedia('(max-width: 1439px)');
+    const set = () => setNarrow(q.matches);
+    set();
+    q.addEventListener('change', set);
+    return () => q.removeEventListener('change', set);
+  }, []);
+  const [chosen, setChosen] = useSharedKept<boolean | null>('v10-folded', null);
+  const folded = chosen ?? narrow;
+  return useMemo(() => ({ folded, toggle: () => setChosen(folded === narrow ? !folded : null) }), [folded, narrow, setChosen]);
+}
 
-export function Frame() {
+export function Frame({ layout = 'top', side }: { layout?: Layout; side?: SideVariant }) {
+  const fold = useFold();
+  return <FoldProvider value={fold}><FrameBody layout={layout} side={side} folded={fold.folded} /></FoldProvider>;
+}
+
+function FrameBody({ layout, side, folded }: { layout: Layout; side?: SideVariant; folded: boolean }) {
   const nav = useNav();
   const season = useSeason();
   const t = useTranslations('v9');
-  const reduced = useReducedMotion();
+  const reducedMotion = useReducedMotion();
   const phone = useIsPhone();
+  const mine = useMyTeam();
+  const flow = nav.choice.flow;
+  // One place at a time moves inside View Transitions; one under another they would freeze the scroll.
+  const reduced = reducedMotion || flow;
   const { place } = nav;
   useClickMemory();
   usePickerCorner('bottom-right', 10, phone ? 74 : 10);
+  const options = useMemo<PickerOption[]>(() => [{
+    label: t('picker.pages'), value: flow ? '1' : '0',
+    values: [{ value: '0', text: t('picker.apart') }, { value: '1', text: t('picker.flow') }],
+    pick: (v) => nav.choose({ flow: v === '1' }),
+  }], [flow, nav, t]);
+  usePickerOptions(options);
 
-  // A match opens over the page it was opened from; a shared link opens it over its day in Terminarz.
+  // A match opens over the page it was opened from; a shared link opens it over its round in Terminarz.
   const under = useRef<Place | null>(null);
   if (!isSheet(place)) under.current = place;
   const bg: Place = isSheet(place) ? under.current ?? scheduleOf(season, season.match(place.kind === 'match' ? place.id : '')) : place;
-  const bgKey = bg.kind === 'player' ? pathOf({ kind: 'team', id: bg.team }) : pathOf(bg);
+  const bgKey = bg.kind === 'player' ? pathOf({ kind: 'team', id: bg.team }) : bg.kind === 'teams' ? pathOf(teamShown(season, bg, mine)?.place ?? bg) : pathOf(bg);
   const word = wordOf(bg);
 
   // Motion: every link inside goes through a View Transition.
@@ -95,7 +141,7 @@ export function Frame() {
   if (entrance.current.key !== bgKey) {
     const m = lastMove.current;
     const by = nav.direction === 'back' ? 'left' : nav.direction === 'forward' ? 'right' : m;
-    entrance.current = { key: bgKey, cls: arrivedInTransition() || nav.direction === 'first' ? '' : `v9-in v9-in-${by === 'sheet' || by === 'swap' || by === 'panel' || by === 'none' ? 'deeper' : by}` };
+    entrance.current = { key: bgKey, cls: arrivedInTransition() || nav.direction === 'first' || flow ? '' : `v9-in v9-in-${by === 'sheet' || by === 'swap' || by === 'panel' || by === 'none' ? 'deeper' : by}` };
   }
 
   // Search.
@@ -109,6 +155,12 @@ export function Frame() {
     return () => window.removeEventListener('keydown', on);
   }, []);
 
+  // One under another, each place keeps where the visitor left it; a word opens that.
+  const kept = useRef(new Map<Word, Place>());
+  if (flow && word) kept.current.set(word, bg);
+  const placeOf = useCallback((w: Word) => (flow ? kept.current.get(w) ?? null : null), [flow]);
+  const model = useNavigation(bg, { openSearch, placeOf });
+
   // The match's sheet: Escape, the ×, the scrim or a drag closes it, back to exactly where you were.
   const [closing, setClosing] = useState(false);
   useEffect(() => { setClosing(false); }, [place]);
@@ -118,7 +170,7 @@ export function Frame() {
     else nav.go(bg);
   }, [nav, bg]);
 
-  // ← and →: the neighbours of what is open (matches of a day, players, teams, days, stats pages, groups).
+  // ← and →: the neighbours of what is open (matches of a round, players, teams, rounds, stats pages, groups).
   const cats = useStatsCategories();
   const step = (dir: -1 | 1) => {
     const tab = nav.query('tab');
@@ -128,10 +180,12 @@ export function Frame() {
       const to = i >= 0 ? list[i + dir] : null;
       if (to) go(to, options);
     };
-    if (place.kind === 'match' || place.kind === 'player' || place.kind === 'team' || (place.kind === 'rules' && place.section)) {
-      const n = neighbours(season, place);
+    const shown = place.kind === 'teams' ? teamShown(season, place, mine) : null;
+    const from = shown ? shown.place : place;
+    if (from.kind === 'match' || from.kind === 'player' || from.kind === 'team' || (from.kind === 'rules' && from.section)) {
+      const n = neighbours(season, from);
       const to = dir < 0 ? n.prev : n.next;
-      if (to) go(to, place.kind === 'match' ? { replace: true } : keep);
+      if (to) go(to, from.kind === 'match' ? { replace: true } : keep);
       return;
     }
     if (word === 'schedule') {
@@ -147,11 +201,13 @@ export function Frame() {
   const escape = () => {
     if (place.kind === 'match') { if (reduced) closeSheet(); else setClosing(true); return; }
     if (place.kind === 'player') { const tab = nav.query('tab'); go({ kind: 'team', id: place.team }, tab ? { query: { tab } } : undefined); return; }
+    if (wordOf(place) === 'myteam' && !same(place, MY_TEAM)) { go(MY_TEAM); return; }
     const up = parentOf(place);
     if (up) go(up);
   };
   useShortcuts([
-    ...WORDS.map((w, i) => ({ keys: String(i + 1), label: t(`keys.s${i + 1}`), run: () => go(wordPlace(season, w)) })),
+    ...(model.home.logo ? [{ keys: '0', label: t('words.start'), run: () => go(model.home.place) }] : []),
+    ...model.places.map((w) => ({ keys: w.key, label: w.label, run: () => go(w.place) })),
     { keys: '/', label: t('keys.search'), run: openSearch },
     { keys: 'ArrowLeft', label: t('keys.prev'), run: () => step(-1) },
     { keys: 'ArrowRight', label: t('keys.next'), run: () => step(1) },
@@ -171,6 +227,7 @@ export function Frame() {
   useLayoutEffect(() => {
     if (lastKey.current === bgKey) return;
     lastKey.current = bgKey;
+    if (flow) return;
     if (nav.direction === 'back' || nav.direction === 'forward') {
       const y = memory.current.get(window.location.pathname + window.location.search) ?? 0;
       window.scrollTo(0, y);
@@ -178,7 +235,7 @@ export function Frame() {
       return () => cancelAnimationFrame(frame);
     }
     window.scrollTo(0, 0);
-  }, [bgKey, nav.direction]);
+  }, [bgKey, nav.direction, flow]);
 
   // The header shrinks a little once the page has moved.
   const [scrolled, setScrolled] = useState(false);
@@ -189,37 +246,45 @@ export function Frame() {
     return () => window.removeEventListener('scroll', on);
   }, []);
 
-  const row = useSecondRow(bg);
+  const row = useSecondRow(bg, layout);
   const main = useFocusOnMove<HTMLElement>();
   const boxed = isBoxed(bg, season);
+  const Side = side?.Component;
 
   return (
     <NavScope over={over}>
-      <div className={cn('v9 relative', scrolled && 'v9-scrolled')} data-row={row ? (word === 'teams' ? 'tall' : '') : undefined}>
+      <div className={cn('v9 relative', scrolled && 'v9-scrolled', flow && 'v9-flowing')} data-layout={layout} data-folded={folded ? '' : undefined} data-row={row && !(flow && word) ? '' : undefined}
+        style={side ? { ['--v9-side-open' as string]: `${side.width}px`, ['--v9-side-folded' as string]: `${side.folded}px` } : undefined}>
+        {Side && <aside className="v9-side max-lg:hidden"><Side model={model} /></aside>}
         <div className="v9-head sticky z-30">
-          <header className="v9-bar max-lg:hidden">
-            <div className="v9-gutter h-full flex items-center gap-4">
-              <Mark className="shrink-0" />
-              <Words here={bg} className="xl:ml-4" />
-              <div className="ml-auto flex items-center gap-2.5 shrink-0">
-                <LiveElement />
-                <SearchButton onOpen={openSearch} />
-                <Account />
+          {layout === 'top' && (
+            <header className="v9-bar max-lg:hidden">
+              <div className="v9-gutter h-full flex items-center gap-4">
+                {model.home.logo && <HomeLogo className="shrink-0" />}
+                <Words model={model} className={model.home.logo ? 'xl:ml-4' : '-ml-3'} />
+                <div className="ml-auto flex items-center gap-2.5 shrink-0">
+                  <LiveElement live={model.live} />
+                  <SearchButton onOpen={openSearch} />
+                  <Account />
+                </div>
               </div>
-            </div>
-          </header>
-          <header className="v9-bar lg:hidden"><PhoneTop onSearch={openSearch} /></header>
+            </header>
+          )}
+          <header className="v9-bar lg:hidden"><PhoneTop model={model} /></header>
           {loading && <span aria-hidden className="v9-loading absolute left-0 right-0 bottom-0 h-[2px] overflow-hidden"><span /></span>}
-          {row && <div className="v9-second"><div key={word} className="v9-gutter-row h-full">{row}</div></div>}
+          {row && !(flow && word) && <div className="v9-second"><div key={word} className="v9-gutter-row h-full">{row}</div></div>}
         </div>
 
-        <main ref={main} key={bgKey} className={cn('v9-main relative z-[1] [&_.nav-in]:animate-none', entrance.current.cls, boxed ? 'v9-boxed' : 'v9-flow')}>
-          <Content here={bg} />
-        </main>
-        <Footer community={bg.kind !== 'start'} />
+        {flow && word
+          ? <main ref={main} className="v9-main relative z-[1]"><Flow model={model} here={bg} layout={layout} /></main>
+          : (
+            <main ref={main} key={bgKey} className={cn('v9-main relative z-[1] [&_.nav-in]:animate-none', entrance.current.cls, boxed ? 'v9-boxed' : 'v9-flow')}>
+              <Content here={bg} layout={layout} />
+            </main>
+          )}
 
         {place.kind === 'match' && <MatchSheet id={place.id} closing={closing} setClosing={setClosing} onClose={closeSheet} />}
-        <div className="lg:hidden"><TabBar here={bg} /><LivePill hidden={place.kind === 'match' || (bg.kind === 'start' && !phone)} /></div>
+        <div className="lg:hidden"><TabBar model={model} /><LivePill live={model.live} hidden={place.kind === 'match'} /></div>
         <HoverCards />
         <SearchDialog open={searching} onClose={() => setSearching(false)} />
       </div>

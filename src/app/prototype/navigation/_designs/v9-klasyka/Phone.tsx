@@ -1,55 +1,43 @@
 'use client';
 
-// The phone: a compact top bar (mark, search, avatar), the five places under the thumb, and the live
-// element floating as a pill just above them.
+// The phone: a compact top bar (the logo, the way to Start; search; the account), the places under
+// the thumb, and the live element floating as a pill just above them.
 
-import { BarChart3, CalendarDays, Home, ListOrdered, Shield } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { useSeason } from '../../_shared/context';
 import { PlaceLink } from '../../_shared/nav';
-import type { Place } from '../../_shared/places';
-import { Account, LiveContent, LiveList, livePlace, Mark, SearchButton, useLive } from './Header';
-import { WORDS, wordOf, wordPlace, type Word } from './model';
+import { Account, Dot, HomeLogo, LiveContent, LiveList, livePlace, SearchButton, type LiveState } from './Header';
+import type { NavigationModel } from './navigation';
 import { Panel, usePopover } from './Popover';
 
-const ICON: Record<Word, React.ComponentType<{ className?: string }>> = { start: Home, schedule: CalendarDays, tables: ListOrdered, teams: Shield, stats: BarChart3 };
-
-export function PhoneTop({ onSearch }: { onSearch: () => void }) {
+export function PhoneTop({ model }: { model: NavigationModel }) {
   return (
     <div className="v9-gutter flex items-center gap-2 h-full">
-      <Mark height={22} className="min-w-0" />
+      <HomeLogo height={22} className="min-w-0" />
       <span className="ml-auto" />
-      <SearchButton onOpen={onSearch} />
+      <SearchButton onOpen={model.search.open} />
       <Account />
     </div>
   );
 }
 
-export function TabBar({ here }: { here: Place }) {
-  const season = useSeason();
+export function TabBar({ model }: { model: NavigationModel }) {
   const t = useTranslations('v9');
-  const current = wordOf(here);
   return (
-    <nav aria-label={t('phone.tabs')} className="v9-tabbar fixed inset-x-0 bottom-0 z-30 grid grid-cols-5">
-      {WORDS.map((w) => {
-        const Icon = ICON[w];
-        const on = w === current;
-        return (
-          <PlaceLink key={w} to={wordPlace(season, w)} aria-current={on ? 'page' : undefined} className="v9-tabbar-item relative flex flex-col items-center justify-center gap-1 h-[58px] outline-none">
-            <Icon className="w-[21px] h-[21px]" />
-            <span className="text-[10.5px] font-semibold leading-none">{t(`words.${w}`)}</span>
-          </PlaceLink>
-        );
-      })}
+    <nav aria-label={t('phone.tabs')} className="v9-tabbar fixed inset-x-0 bottom-0 z-30 grid" style={{ gridTemplateColumns: `repeat(${model.places.length}, minmax(0, 1fr))` }}>
+      {model.places.map((w) => (
+        <PlaceLink key={w.id} to={w.place} aria-current={w.current ? 'page' : undefined} className="v9-tabbar-item relative flex flex-col items-center justify-center gap-1 h-[58px] px-0.5 outline-none">
+          <span className="relative"><w.Icon className="w-[21px] h-[21px]" />{w.dot && <Dot className="absolute -top-0.5 -right-1.5" />}</span>
+          <span className="text-[10px] font-semibold leading-[1.05] text-center max-w-full [overflow-wrap:anywhere]">{t(`phone.words.${w.id}`)}</span>
+        </PlaceLink>
+      ))}
     </nav>
   );
 }
 
-/** The live element as a pill above the tab bar, one tap away on every screen. */
-export function LivePill({ hidden }: { hidden: boolean }) {
-  const live = useLive();
+/** The live element as a pill above the tab bar, one tap away on every screen but Start. */
+export function LivePill({ live, hidden }: { live: LiveState; hidden: boolean }) {
   const pop = usePopover();
   const t = useTranslations('v9');
   if (!live || hidden) return null;

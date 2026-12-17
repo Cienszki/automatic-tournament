@@ -166,7 +166,7 @@ const HOURS = [18, 19, 20, 21, 22];
 const matesIn = (cell: string, names: string[]) => names.filter((n, i) => ((cell.charCodeAt(0) * 7 + Number(cell.slice(2)) * 3 + i * 5 + n.length) % 10) < 6).length;
 
 /** Who can play when: a week of evenings; a visitor sets their own row. */
-function Availability({ team, me }: { team: Team; me: string | null }) {
+export function Availability({ team, me }: { team: Team; me: string | null }) {
   const season = useSeason();
   const start = Math.floor(season.now / DAY) * DAY + 12 * HOUR;
   const days = Array.from({ length: 7 }, (_, i) => words(start + i * DAY, season.zone));
