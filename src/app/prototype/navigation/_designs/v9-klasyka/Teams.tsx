@@ -65,7 +65,7 @@ function CrestStrip({ selected }: { selected: string }) {
   const strip = useRef<HTMLDivElement>(null);
   useCentered(strip, selected);
   return (
-    <div ref={strip} className="sm:hidden v9-crest-strip py-3">
+    <div ref={strip} className="v9-crest-strip py-3">
       {season.teams.map((x) => (
         <PlaceLink key={x.id} to={x.place} aria-current={x.id === selected ? 'page' : undefined}>
           <TeamCrest team={x} size={40} />
@@ -104,7 +104,8 @@ export function TeamsPage({ id, player, strip = true }: { id?: string; player?: 
             {strip && (
               <div data-v9-crests="" className="v9-crests">
                 <div className="max-sm:hidden site-gutter pt-4 pb-3"><TeamPicker selected={team.id} /></div>
-                <CrestStrip selected={team.id} />
+                {/* The strip's own display (klasyka.css) would beat sm:hidden on its element. */}
+                <div className="sm:hidden"><CrestStrip selected={team.id} /></div>
               </div>
             )}
             <TeamColor team={team}>

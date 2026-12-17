@@ -41,7 +41,7 @@ export function TeamPicker({ selected, className }: { selected: string | null; c
   if (teams.length < 2) return null;
   const s = sizing(teams.length);
   return (
-    <ul className={cn('v9-teampick grid gap-x-1 gap-y-1', className)} style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${s.cell}px, 1fr))` }}>
+    <ul className={cn('v9-teampick grid gap-x-1 gap-y-1', className)} style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${s.cell}px, 1fr))` }}>
       {teams.map(({ team, key }) => {
         // Repeated by `fill`, only the team's first crest is the chosen one.
         const on = team.id === selected && teams.find((x) => x.team.id === team.id)?.key === key;
