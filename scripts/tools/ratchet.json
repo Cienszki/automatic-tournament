@@ -3,14 +3,14 @@
   "folders": {
     "src/lib": {
       "files": 112,
-      "lines": 28563,
-      "any": 292,
+      "lines": 28526,
+      "any": 291,
       "useClient": 3,
       "lintWarnings": 0
     },
     "src/components": {
       "files": 174,
-      "lines": 38098,
+      "lines": 38097,
       "any": 44,
       "useClient": 150,
       "lintWarnings": 32
@@ -38,7 +38,7 @@
     },
     "src/app": {
       "files": 151,
-      "lines": 31738,
+      "lines": 31711,
       "any": 60,
       "useClient": 56,
       "lintWarnings": 23
