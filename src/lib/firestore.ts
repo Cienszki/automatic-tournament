@@ -2,7 +2,7 @@
 import { collection, getDocs, doc, getDoc, setDoc, query, where, orderBy, addDoc, writeBatch, updateDoc, serverTimestamp, deleteDoc, Timestamp, arrayUnion, deleteField, arrayRemove } from "firebase/firestore";
 import { db, isFirebaseInitialized } from "./firebase";
 import type { User } from "firebase/auth";
-import type { Team, Match, PlayoffData, FantasyLineup, FantasyData, TournamentPlayer, PickemPrediction, Player, CategoryDisplayStats, TournamentHighlightRecord, CategoryRankingDetail, PlayerPerformanceInGame, Announcement, Group, GroupStanding, Pickem, UserProfile, PlayerRole, Game, Standin } from "./definitions";
+import type { Team, Match, PlayoffData, FantasyLineup, FantasyData, TournamentPlayer, PickemPrediction, Player, CategoryDisplayStats, TournamentHighlightRecord, CategoryRankingDetail, PlayerPerformanceInGame, Group, GroupStanding, Pickem, UserProfile, PlayerRole, Game, Standin } from "./definitions";
 
 // Helper function to check if Firebase is properly initialized
 function ensureFirebaseInitialized(): void {
@@ -310,24 +310,6 @@ export async function getAllGroups(): Promise<Group[]> {
         } as Group;
     });
     return groups;
-}
-
-export async function getAnnouncements(): Promise<Announcement[]> {
-    const announcementsCollection = collection(db, "announcements");
-    const q = query(announcementsCollection, orderBy("createdAt", "desc"));
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => {
-        const data = doc.data();
-        const firestoreTimestamp = data.createdAt as Timestamp | undefined;
-        return {
-            id: doc.id,
-            title: data.title, 
-            content: data.content,
-            authorId: data.authorId || '',
-            authorName: data.authorName || 'N/A',
-            createdAt: firestoreTimestamp ? firestoreTimestamp.toDate() : new Date(0),
-        } as Announcement;
-    });
 }
 
 export async function updateMatchScores(matchId: string, teamAScore: number, teamBScore: number): Promise<void> {

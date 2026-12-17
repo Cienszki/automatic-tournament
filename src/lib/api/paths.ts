@@ -75,14 +75,6 @@ export function tournamentRefs(tournamentId: string) {
     swissRound: (round: number): DocumentReference =>
       doc(db, 'tournaments', tournamentId, 'swissRounds', String(round)),
 
-    // ── Announcements ──────────────────────────────────
-    /** tournaments/{id}/announcements */
-    announcements: (): CollectionReference =>
-      collection(db, 'tournaments', tournamentId, 'announcements'),
-    /** tournaments/{id}/announcements/{announcementId} */
-    announcement: (announcementId: string): DocumentReference =>
-      doc(db, 'tournaments', tournamentId, 'announcements', announcementId),
-
     // ── Standings ──────────────────────────────────────
     /** tournaments/{id}/standings */
     standings: (): CollectionReference =>

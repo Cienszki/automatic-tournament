@@ -1,7 +1,7 @@
 // The kinds of notifications an account can get. Every one lands in the site's inbox (the bell);
 // each person picks which of them also come as a Discord DM. Shared by the server and the bell.
 
-export type NotifyType = 'schedule' | 'standin' | 'match_soon' | 'caster' | 'cast_schedule' | 'duel' | 'packs' | 'announcement';
+export type NotifyType = 'schedule' | 'standin' | 'match_soon' | 'caster' | 'cast_schedule' | 'duel' | 'packs';
 
 export const NOTIFY_TYPES: Record<NotifyType, { label: string; hint: string; discord: boolean }> = {
   schedule: { label: 'Terminy meczów', hint: 'Propozycje nowego terminu i odpowiedzi na twoje', discord: true },
@@ -11,7 +11,6 @@ export const NOTIFY_TYPES: Record<NotifyType, { label: string; hint: string; dis
   cast_schedule: { label: 'Mecze do castowania', hint: 'Nowe mecze i zmiany terminów w turniejach, które castujesz', discord: true },
   duel: { label: 'Wyzwania w kartach', hint: 'Ktoś wyzywa cię na pojedynek', discord: true },
   packs: { label: 'Paczki kart', hint: 'Nowe paczki po kolejce i od organizatorów', discord: false },
-  announcement: { label: 'Ogłoszenia', hint: 'Wiadomości od organizatorów', discord: false },
 };
 export const NOTIFY_ORDER = Object.keys(NOTIFY_TYPES) as NotifyType[];
 export const isNotifyType = (t: unknown): t is NotifyType => typeof t === 'string' && t in NOTIFY_TYPES;

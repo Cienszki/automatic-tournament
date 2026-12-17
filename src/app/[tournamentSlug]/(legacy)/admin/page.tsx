@@ -22,7 +22,6 @@ import {
   ArrowLeftRight,
   Gamepad2,
   Crown,
-  Newspaper,
   BarChart3,
   ScrollText,
   Building2,
@@ -44,7 +43,6 @@ import { TransfersTab } from './tabs/TransfersTab';
 import { StandinsTab } from './tabs/StandinsTab';
 import { MatchesTab } from './tabs/MatchesTab';
 import { FantasyPickemTab } from './tabs/FantasyPickemTab';
-import { NewsTab } from './tabs/NewsTab';
 import { StatsTab } from './tabs/StatsTab';
 import { RulesTab } from './tabs/RulesTab';
 import { PrizesTab } from './tabs/PrizesTab';
@@ -170,7 +168,6 @@ function AdminPanel() {
     { id: 'matches', label: 'Mecze', icon: Gamepad2 },
     { id: 'fantasy', label: 'Fantasy', icon: Crown },
     { id: 'playoffs', label: 'Playoffs', icon: Trophy },
-    { id: 'news', label: 'Aktualności', icon: Newspaper },
     { id: 'stats', label: 'Statystyki', icon: BarChart3 },
     { id: 'rules', label: 'Regulamin', icon: ScrollText },
     { id: 'prizes', label: 'Nagrody', icon: Gift },
@@ -273,10 +270,6 @@ function AdminPanel() {
           
           <TabsContent value="playoffs" className="mt-0">
             <PlayoffsTab />
-          </TabsContent>
-          
-          <TabsContent value="news" className="mt-0">
-            <NewsTab />
           </TabsContent>
           
           <TabsContent value="stats" className="mt-0">
