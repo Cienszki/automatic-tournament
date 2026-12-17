@@ -1,6 +1,6 @@
 'use client';
 
-// Drużyny, laid out as the live site: a strip of every crest with its name, then one team: its band
+// Drużyny, laid out as the live site: the team selector (Selectors.tsx), then one team: its band
 // (crest, name, tag, record, games, win %, captain, next match, last series), then Skład, Mecze and
 // Styl gry side by side (stacked on a phone). /teams opens a team at once: the visitor's own, else
 // the first. A player opens as a panel over the right of the team's page.
@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { useMyTeam, useSeason } from '../../_shared/context';
 import { PlaceLink, useNav } from '../../_shared/nav';
 import { Empty, Pane, TeamCrest } from '../../_shared/pieces/basics';
-import { CrestWall, PlayerPanel, TeamBand, TeamColor } from '../../_shared/pieces/team';
+import { PlayerPanel, TeamBand, TeamColor } from '../../_shared/pieces/team';
 import type { Place } from '../../_shared/places';
 import { TeamColumns } from '../../_shared/screens/TeamScreens';
 import { neighbours } from '../../_shared/season/resolve';
@@ -21,6 +21,7 @@ import { t as shared } from '../../_shared/text';
 import { NotFoundScreen } from '../../_shared/screens/NotFoundScreen';
 import { arrivedInTransition } from './motion';
 import { useCentered } from './Rows';
+import { TeamPicker } from './Selectors';
 
 /** A player as a panel over the right of the team's page; the team stays in view. */
 function PlayerDrawer({ team, id }: { team: Team; id: string }) {
@@ -64,7 +65,7 @@ function CrestStrip({ selected }: { selected: string }) {
   const strip = useRef<HTMLDivElement>(null);
   useCentered(strip, selected);
   return (
-    <div ref={strip} className="sm:hidden v9-crest-strip py-3">
+    <div ref={strip} className="v9-crest-strip py-3">
       {season.teams.map((x) => (
         <PlaceLink key={x.id} to={x.place} aria-current={x.id === selected ? 'page' : undefined}>
           <TeamCrest team={x} size={40} />
@@ -75,7 +76,7 @@ function CrestStrip({ selected }: { selected: string }) {
   );
 }
 
-/** `strip={false}`: without the crests above (a side column lists the teams itself). */
+/** `strip={false}`: without the team selector above (a side column that lists the teams itself). */
 export function TeamsPage({ id, player, strip = true }: { id?: string; player?: string; strip?: boolean }) {
   const season = useSeason();
   const nav = useNav();
@@ -102,8 +103,9 @@ export function TeamsPage({ id, player, strip = true }: { id?: string; player?: 
             }}>
             {strip && (
               <div data-v9-crests="" className="v9-crests">
-                <div className="max-sm:hidden site-gutter pt-5 pb-4"><CrestWall selected={team.id} maxHeight={season.teams.length > 16 ? 236 : 150} /></div>
-                <CrestStrip selected={team.id} />
+                <div className="max-sm:hidden site-gutter pt-4 pb-3"><TeamPicker selected={team.id} /></div>
+                {/* The strip's own display (klasyka.css) would beat sm:hidden on its element. */}
+                <div className="sm:hidden"><CrestStrip selected={team.id} /></div>
               </div>
             )}
             <TeamColor team={team}>

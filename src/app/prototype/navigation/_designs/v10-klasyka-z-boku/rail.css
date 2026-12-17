@@ -1,0 +1,95 @@
+/* 13 to 22 (WP-74): rails that stand on the page itself (rail.tsx). Every row is a 40 px slot 12 px
+   from the left edge and a word after it; the slot is never centred, never moved, never laid out
+   again. Only the words change: opacity, a short slide, a turn. Nothing is slower than 120 ms. No
+   panel, no divider; where open words cross the page, a variant brings its own answer. */
+
+.v10r { --v10r-w: 232px; position: absolute; left: 0; top: 0; bottom: 0; z-index: 40; width: 64px; display: flex; flex-direction: column; color: var(--ink); }
+.v10r[data-open] { width: var(--v10r-w); }
+
+/* The rows. */
+.v10r-row { position: relative; display: flex; align-items: center; flex: none; width: 100%; height: 44px; padding-left: 12px; color: color-mix(in srgb, var(--ink) 76%, transparent); outline: none; text-align: left; }
+.v10r-slot { position: relative; flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; transition: background-color 120ms, color 120ms; }
+.v10r-slot > * { transition: opacity 90ms, scale 100ms; }
+.v10r-word { display: inline-flex; align-items: center; gap: 8px; margin-left: 14px; white-space: nowrap; font-size: 14.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 90ms; }
+.v10r[data-open] .v10r-word, .v10r-row[data-keep] .v10r-word { opacity: 1; pointer-events: auto; }
+.v10r-row:hover, .v10r-row:focus-visible { color: var(--ink); }
+.v10r-row:hover .v10r-slot, .v10r-row:focus-visible .v10r-slot { background: var(--wash); }
+.v10r-row:focus-visible .v10r-slot { box-shadow: inset 0 0 0 2px var(--accent); }
+.v10r-place[aria-current="page"] { color: var(--ink-heading); }
+.v10r-place[aria-current="page"] .v10r-slot { background: var(--accent-wash); color: var(--ink-heading); }
+.v10r-place[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.v10r-key { font: inherit; font-size: 11px; min-width: 20px; padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 4px; text-align: center; color: var(--ink-muted); }
+.v10r-ring { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink-heading); }
+.v10r-live-word { font-size: 13px; font-weight: 400; }
+
+/* The logo: the tournament's mark in the slot, the inline logo from the same left point. */
+.v10r-markrow { position: relative; flex: none; display: flex; align-items: center; height: 64px; }
+.v10r-mark { position: relative; display: flex; align-items: center; height: 64px; padding-left: 12px; outline: none; }
+.v10r-mark:focus-visible .v10r-slot { box-shadow: inset 0 0 0 2px var(--accent); }
+.v10r-mark-small { width: 34px; height: 34px; display: grid; place-items: center; overflow: hidden; border-radius: 8px; transition: opacity 90ms, scale 100ms; }
+.v10r-mark-wide { position: absolute; left: 15px; top: 50%; translate: 0 -50%; display: flex; align-items: center; opacity: 0; pointer-events: none; white-space: nowrap; transition: opacity 90ms; }
+.v10r[data-open] .v10r-mark[data-morph="open"] .v10r-mark-small, .v10r-mark[data-morph="hover"]:is(:hover, :focus-visible) .v10r-mark-small { opacity: 0; scale: .8; }
+.v10r[data-open] .v10r-mark[data-morph="open"] .v10r-mark-wide, .v10r-mark[data-morph="hover"]:is(:hover, :focus-visible) .v10r-mark-wide { opacity: 1; }
+.v10r-mark[data-morph="hover"] .v10r-mark-wide { filter: drop-shadow(0 0 6px var(--surface)) drop-shadow(0 0 12px var(--surface)); }
+
+.v10r-places { flex: none; display: grid; align-content: start; gap: 2px; margin-top: 6px; }
+.v10r-center { flex: 1; align-content: center; margin-top: 0; }
+.v10r-bottom { margin-top: auto; flex: none; display: grid; gap: 2px; padding-bottom: 12px; }
+
+/* The pin (13): only while open, at the right of the logo. */
+.v10r-pin { position: absolute; left: 186px; top: 50%; translate: 0 -50%; opacity: 0; pointer-events: none; transition: opacity 90ms; }
+.v10r[data-open] .v10r-pin { opacity: 1; pointer-events: auto; }
+
+/* Behind open words: the page's own colour, fading to nothing (13, 18, 21, 22). Not a panel: no edge. */
+.v10r-fade::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--v10r-w) + 140px); background: linear-gradient(90deg, var(--surface) 0, color-mix(in srgb, var(--surface) 92%, transparent) 50%, color-mix(in srgb, var(--surface) 55%, transparent) 75%, transparent); opacity: 0; pointer-events: none; transition: opacity 90ms; }
+.v10r-fade[data-open]::before { opacity: 1; }
+
+/* One row at a time (15, 16, 17, 20): only the hovered row shows its word, with a halo of the page's colour. */
+.v10r-items .v10r-row[data-item]:is(:hover, :focus-visible) .v10r-word { opacity: 1; pointer-events: auto; }
+.v10r-items .v10r-word { text-shadow: 0 0 3px var(--surface), 0 0 8px var(--surface), 0 0 16px var(--surface), 0 0 24px var(--surface); }
+/* Morph (15, 17, 20): the word takes the icon's place, from the icon's left edge; the icon shrinks away. */
+.v10r-morph .v10r-row[data-item]:not(.v10r-acc) .v10r-word { position: absolute; left: 22px; margin-left: 0; }
+.v10r-morph .v10r-row[data-item]:not(.v10r-acc):is(:hover, :focus-visible) .v10r-slot { background: transparent; box-shadow: none; }
+.v10r-morph .v10r-row[data-item]:not(.v10r-acc):is(:hover, :focus-visible) .v10r-slot > * { opacity: 0; scale: .4; }
+/* Slide (16): the icon stays, its word slides out beside it. */
+.v10r-slide .v10r-row[data-item] .v10r-word { translate: -10px 0; transition: opacity 90ms, translate 110ms var(--v9-ease); }
+.v10r-slide .v10r-row[data-item]:is(:hover, :focus-visible) .v10r-word { translate: 0 0; }
+
+/* 14 "Przesuwana": open, the page moves right to make room (100 ms). */
+@media (min-width: 1024px) {
+  .v9[data-layout="side"]:has(.v10r-push) { transition-duration: 100ms; }
+  .v9:has(.v10r-push) .v9-side { transition-duration: 100ms; }
+  .v9[data-layout="side"]:has(.v10r-push[data-open]) { --v9-side: 216px; }
+}
+.v10r-push { --v10r-w: 216px; }
+
+/* 17 "Zawsze słowa": from 1600 px the words stand in a reserved gutter. */
+@media (min-width: 1600px) {
+  .v9[data-layout="side"]:has(.v10r-always) { --v9-side: 200px; }
+}
+.v10r-always { --v10r-w: 200px; }
+
+/* 18 "Inicjały": a place's first letters in a display font, the rest of the word after them. */
+.v10r-initials .v10r-place .v10r-slot { width: auto; min-width: 0; display: flex; justify-content: flex-start; padding-left: 4px; background: none !important; box-shadow: none; }
+.v10r-initials .v10r-place .v10r-word { margin-left: 0; }
+.v10r-ini { font-family: var(--font-logik-extended-bold, inherit); font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: .01em; }
+.v10r-initials .v10r-place[aria-current="page"] .v10r-ini { color: var(--accent); text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent); }
+.v10r-initials .v10r-place:not([aria-current="page"]) .v10r-slot .v10r-ini { color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.v10r-initials .v10r-place:hover .v10r-slot .v10r-ini { color: var(--ink-heading); }
+
+/* 19 "Pionowe słowa": upright words reading bottom-up; the hovered one turns flat about its first letter. */
+.v10r-vlist { flex: none; display: grid; align-content: start; margin-top: 6px; }
+.v10r-vword { position: relative; display: block; width: 64px; outline: none; color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.v10r-vsize { display: block; visibility: hidden; writing-mode: vertical-rl; padding: 10px 0 12px; line-height: 18px; }
+.v10r-vtext, .v10r-vsize { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; white-space: nowrap; }
+.v10r-vtext { position: absolute; left: 32px; bottom: 3px; height: 18px; line-height: 18px; transform-origin: 0 50%; rotate: -90deg; translate: 0 0; transition: rotate 100ms var(--v9-ease), color 100ms; }
+.v10r-vtext::before { content: ""; position: absolute; left: -9px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: transparent; }
+.v10r-vanchor { position: absolute; left: 32px; bottom: 12px; width: 0; height: 0; }
+.v10r-vword:is(:hover, :focus-visible) .v10r-vtext { rotate: 0deg; color: var(--ink-heading); text-shadow: 0 0 3px var(--surface), 0 0 8px var(--surface), 0 0 16px var(--surface), 0 0 24px var(--surface); }
+.v10r-vword[aria-current="page"] { color: var(--ink-heading); }
+.v10r-vword[aria-current="page"] .v10r-vtext::before { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.v10r-vword[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+
+/* 22 "Kaskada": the words come in from the top, one after another, and leave in reverse. */
+.v10r-cascade .v10r-word, .v10r-cascade .v10r-mark-wide { transition-delay: calc((var(--n) - 1 - var(--i, 0)) * 16ms); }
+.v10r-cascade[data-open] .v10r-word, .v10r-cascade[data-open] .v10r-mark-wide { transition-delay: calc(var(--i, 0) * 16ms); }

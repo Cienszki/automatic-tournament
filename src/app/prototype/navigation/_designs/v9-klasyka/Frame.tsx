@@ -30,6 +30,7 @@ import { LivePill, PhoneTop, TabBar } from './Phone';
 import { useSecondRow, useStatsCategories } from './Rows';
 import { SchedulePage } from './Schedule';
 import { SearchDialog } from './Search';
+import { StageTabs } from './Selectors';
 import { Start } from './Start';
 import { StatsPage } from './Stats';
 import { TeamsPage } from './Teams';
@@ -42,6 +43,11 @@ export interface SideVariant {
   width: number;
   folded: number;
   Component: React.ComponentType<{ model: NavigationModel }>;
+  /**
+   * The page carries its own selectors (WP-74): Drużyny its teams, Tabela its stages, Statystyki its
+   * row of categories; the column then lists none of them.
+   */
+  selectors?: boolean;
 }
 
 export type Layout = 'top' | 'side';
@@ -58,22 +64,28 @@ function useIsPhone(): boolean {
   return phone;
 }
 
-/** The page of a place, drawn without its own title where the frame names it. */
-export function Content({ here, layout }: { here: Place; layout: Layout }) {
+/**
+ * The page of a place, drawn without its own title where the frame names it. `selectors`: a side
+ * layout whose page carries its own team and stage selectors (SideVariant.selectors).
+ */
+export function Content({ here, layout, selectors = false }: { here: Place; layout: Layout; selectors?: boolean }) {
+  const own = layout === 'top' || selectors;
+  // Tabela's stages on a computer; a phone has them in its second row.
+  const stages = selectors ? <StageTabs here={here} className="max-lg:hidden mb-4" /> : false;
   switch (here.kind) {
     case 'start': return <Start />;
-    case 'teams': return <TeamsPage strip={layout === 'top'} />;
-    case 'team': return <TeamsPage id={here.id} strip={layout === 'top'} />;
-    case 'player': return <TeamsPage id={here.team} player={here.id} strip={layout === 'top'} />;
+    case 'teams': return <TeamsPage strip={own} />;
+    case 'team': return <TeamsPage id={here.id} strip={own} />;
+    case 'player': return <TeamsPage id={here.team} player={here.id} strip={own} />;
     case 'schedule': return <SchedulePage unit={here.unit} />;
-    case 'tables': return <TablesScreen title={false} views={false} />;
-    case 'group': return <GroupScreen id={here.id} title={false} />;
-    case 'bracket': return <BracketScreen title={false} views={false} />;
-    case 'swiss': return <SwissScreen title={false} views={false} />;
-    case 'lan': return <LanScreen title={false} views={false} />;
+    case 'tables': return <TablesScreen title={false} views={stages} />;
+    case 'group': return <GroupScreen id={here.id} title={false} views={stages || undefined} />;
+    case 'bracket': return <BracketScreen title={false} views={stages} />;
+    case 'swiss': return <SwissScreen title={false} views={stages} />;
+    case 'lan': return <LanScreen title={false} views={stages} />;
     case 'stats': return <StatsScreen title={false} />;
     case 'stats-advanced': return <StatsAdvancedScreen title={false} />;
-    case 'stats-page': return <StatsPage id={here.id} arrows={layout === 'side' ? 'always' : 'phone'} />;
+    case 'stats-page': return <StatsPage id={here.id} arrows={layout === 'side' && !selectors ? 'always' : 'phone'} />;
     case 'account': return here.tab === 'team' ? <MyTeamPage /> : <PlaceScreen place={here} />;
     default: return <PlaceScreen place={here} />;
   }
@@ -246,7 +258,8 @@ function FrameBody({ layout, side, folded }: { layout: Layout; side?: SideVarian
     return () => window.removeEventListener('scroll', on);
   }, []);
 
-  const row = useSecondRow(bg, layout);
+  const selectors = layout === 'side' && !!side?.selectors;
+  const row = useSecondRow(bg, layout, selectors);
   const main = useFocusOnMove<HTMLElement>();
   const boxed = isBoxed(bg, season);
   const Side = side?.Component;
@@ -279,7 +292,7 @@ function FrameBody({ layout, side, folded }: { layout: Layout; side?: SideVarian
           ? <main ref={main} className="v9-main relative z-[1]"><Flow model={model} here={bg} layout={layout} /></main>
           : (
             <main ref={main} key={bgKey} className={cn('v9-main relative z-[1] [&_.nav-in]:animate-none', entrance.current.cls, boxed ? 'v9-boxed' : 'v9-flow')}>
-              <Content here={bg} layout={layout} />
+              <Content here={bg} layout={layout} selectors={selectors} />
             </main>
           )}
 

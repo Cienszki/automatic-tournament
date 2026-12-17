@@ -58,6 +58,19 @@ v10 "Klasyka z boku" draws v9's pages with a column on the left, chosen by `?sid
 11. Szuflada: the page at full width, a thin strip with a menu button that opens a big drawer (Escape closes).
 12. Zakładki: vertical folder tabs with upright words; the current tab joins the page.
 
+13 to 22 (WP-74) follow the owner's rules for the side navigation (CLASSIC.md, "Round 4"): icons that never move, opening at once, no panel, and nothing the page already shows. They all draw the rail in `rail.tsx` (a 40 px slot 12 px from the left edge, and a word after it; only the words change) and set `selectors: true`, so Drużyny shows its team selector, Tabela its stage tabs and Statystyki its row (`v9-klasyka/Selectors.tsx`). 13 is v10's default. `&fill=32` repeats the teams to 32 in the team selector.
+
+13. Rozwijana 2: opens on hover at once, the words over a soft fade of the page's colour; a pin.
+14. Przesuwana: opens on hover and moves the page right to make room.
+15. Pojedyncza: never opens; a hovered icon turns into its word in its place.
+16. Wysuwka: never opens; a hovered icon's word slides out beside it, with a halo.
+17. Zawsze słowa: icons and words in a reserved gutter from 1600 px; narrower, as 15.
+18. Inicjały: first letters in a display font; the rest of each word appears on hover.
+19. Pionowe słowa: upright words; a hovered word turns flat about its first letter.
+20. Bieżąca: the current place shows its word; the others as 15.
+21. Środek: the places in the middle of the window; the rail opens every word on hover.
+22. Kaskada: as 13, the words coming in one after another.
+
 ## Places (`places.ts`)
 
 `Place` is a union: `start, tables, group(id), bracket, swiss, lan, schedule(unit?), match(id), teams, team(id), player(team, id), stats, stats-advanced, stats-page(id), prep(pair?), cards, card-game, pickem, fantasy, rules(section?), prizes, privacy, account(tab), signin, notifications, caster, admin, editions, unknown`. Ids are readable slugs (real ids work too). **Entities carry their place:** `team.place`, `player.place`, `match.place`, `group.place`, `unit.place`, `record.place`, `story.place`. Never build a path by hand.

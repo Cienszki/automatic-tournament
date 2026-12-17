@@ -24,3 +24,5 @@ export { AccountMini, groupsOf, ItemRows, Items, MatchCard, PlaceIcon, RoundChip
 import type { SideVariant } from '../v9-klasyka';
 
 export const defineSide = (variant: SideVariant): SideVariant => variant;
+// Added for side navigations 13 to 22 (WP-74): the shared rail.
+export { initialsOf, Rail, RailAccount, RailLive, RailMark, railPlaces, RailSearch, useRailOpen, useWide } from './rail';
