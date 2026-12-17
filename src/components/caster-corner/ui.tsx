@@ -1,8 +1,8 @@
 'use client';
 
-// Pieces every version of the caster corner shares: the series switcher, word pickers (the
-// site's underlined words, never generic pills), notes, the "Zapytaj" question builder, hero
-// chips, sparklines, talking-point rows and the hidden version picker.
+// Pieces of the caster corner's board: the series switcher, word pickers (the site's underlined
+// words, never generic pills), notes, the "Zapytaj" question builder, hero chips, sparklines and
+// talking-point rows.
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Pin, Search } from 'lucide-react';

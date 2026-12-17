@@ -45,7 +45,7 @@ export interface Corner {
   toggleUsed: (id: string) => void;
   pins: string[];
   togglePin: (id: string) => void;
-  /** localStorage key prefix for this tournament (versions keep their layout choices under it) */
+  /** localStorage key prefix for this tournament (the board keeps its layout choices under it) */
   store: string;
 }
 
