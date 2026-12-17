@@ -122,3 +122,18 @@ li:hover > .v10-guild-pill { height: 18px; }
 .v10-expand:not(.v10-expand-open) .v10-search { justify-content: center; padding: 0 !important; }
 .v10-expand:not(.v10-expand-open) .v10-place { justify-content: center; padding: 0 !important; }
 .v10-expand:not(.v10-expand-open) .v10-bottom { justify-items: center; }
+
+/* 11 "Szuflada": a drawer over the page. */
+.v10-drawer-back { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .58); backdrop-filter: blur(2px); animation: v9-fade-in 180ms both; }
+.v10-drawer { position: fixed; top: 0; bottom: 0; left: 0; z-index: 61; width: min(1180px, calc(100vw - 120px)); display: flex; flex-direction: column; background: var(--surface); color: var(--ink); border-right: 1px solid var(--line-strong); box-shadow: 40px 0 120px -30px rgba(0, 0, 0, .8); animation: v10-drawer-in 240ms var(--v9-ease) both; }
+@keyframes v10-drawer-in { from { translate: -40px 0; opacity: 0; } }
+.v10-drawer-word { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-family: var(--font-logik-extended-bold, inherit); font-weight: 800; text-transform: uppercase; font-size: 24px; letter-spacing: .03em; color: var(--ink-heading); outline: none; }
+.v10-drawer-word:hover, .v10-drawer-word:focus-visible { color: var(--accent); }
+.v10-drawer-word[aria-current="page"] { color: var(--accent); }
+
+/* 12 "Zakładki": folder tabs. */
+.v10-tabs { background: color-mix(in srgb, var(--surface) 62%, #000); box-shadow: inset -1px 0 0 var(--line-strong); color: var(--ink); }
+.v10-tab { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-left: 10px; margin-right: 6px; padding: 14px 0; border-radius: 12px 0 0 12px; color: var(--ink-muted); background: color-mix(in srgb, var(--surface) 82%, #000); border: 1px solid var(--line); border-right: 0; outline: none; transition: background-color 150ms, color 150ms, margin 150ms; }
+.v10-tab:hover, .v10-tab:focus-visible { color: var(--ink); background: color-mix(in srgb, var(--surface) 92%, #000); margin-left: 6px; }
+.v10-tab[aria-current="page"] { margin-left: 4px; margin-right: -1px; color: var(--ink-heading); background: var(--surface); border-color: var(--line-strong); box-shadow: -6px 0 18px -8px rgba(0, 0, 0, .7), inset 3px 0 0 var(--accent); }
+.v10-tab-word { writing-mode: vertical-rl; rotate: 180deg; font-size: 12.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }

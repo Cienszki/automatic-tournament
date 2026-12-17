@@ -5,11 +5,13 @@
 import type { SideVariant } from '../kit';
 import crests from './Crests';
 import dock from './Dock';
+import drawer from './Drawer';
 import expand from './Expand';
 import list from './List';
 import magazine from './Magazine';
 import now from './Now';
 import rail from './Rail';
+import tabs from './Tabs';
 import timeline from './Timeline';
 import tree from './Tree';
 import twoColumns from './TwoColumns';
@@ -25,4 +27,6 @@ export const SIDES: Record<number, SideVariant> = {
   8: magazine,
   9: now,
   10: expand,
+  11: drawer,
+  12: tabs,
 };
