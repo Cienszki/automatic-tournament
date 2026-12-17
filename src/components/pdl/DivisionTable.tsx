@@ -49,7 +49,7 @@ export function DivisionTable({ divisionName, divisionColor, teams, divisionId, 
     if (isHomeActive()) {
       goToGroup(divisionId);
     } else {
-      router.push(getTournamentPath(`/divisions/${divisionId}`));
+      router.push(`${getTournamentPath('')}?view=groups&group=${encodeURIComponent(divisionId)}`);
     }
   };
 

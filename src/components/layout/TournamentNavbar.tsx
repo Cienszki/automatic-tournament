@@ -442,10 +442,11 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
 
             {/* ── Groups / Divisions — split button ─────────────── */}
             {(() => {
-              const isGroupsActive = isActive('/divisions') || isActive('/groups');
+              // The tables have no address of their own (the old /groups and /divisions redirect to
+              // the home page's section), so this button is never shown as the current page.
               const groupsLabel = isMmrLimited ? 'Grupy' : isSwiss ? 'Tabela' : 'Dywizje';
               const textStyle = {
-                color: isGroupsActive ? theme.primaryColor : navTextColor,
+                color: navTextColor,
                 '--nav-hover-bg': getColorWithOpacity(theme.primaryColor, 10),
                 '--nav-hover-text': theme.primaryColor,
               } as React.CSSProperties;
@@ -460,7 +461,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
                       isSwiss ? "pr-3" : "pr-1",
                       "hover:text-[var(--nav-hover-text)]",
                       "focus-visible:outline-none focus-visible:ring-0",
-                      !isGroupsActive && "text-muted-foreground",
+                      "text-muted-foreground",
                     )}
                     style={textStyle}
                   >
@@ -469,7 +470,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
                     <span
                       className={cn(
                         "absolute bottom-2 left-0 h-0.5 w-full transform transition-transform duration-300 ease-out",
-                        isGroupsActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
+                        "scale-x-0 group-hover:scale-x-100",
                       )}
                       style={{ backgroundColor: theme.primaryColor }}
                     />
@@ -484,7 +485,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
                           "text-sm font-medium shrink-0 px-1 py-2 transition-all duration-200 flex items-center",
                           "hover:text-[var(--nav-hover-text)]",
                           "focus-visible:outline-none focus-visible:ring-0",
-                          !isGroupsActive && "text-muted-foreground",
+                          "text-muted-foreground",
                         )}
                         style={textStyle}
                         aria-label="Otwórz listę grup/dywizji"
@@ -524,7 +525,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
 
             {/* ── Playoffs — only when started ──────────────────── */}
             {playoffsStarted && (() => {
-              const active = isActive('/playoffs');
+              // The bracket has no address of its own (the old /playoffs redirects to the home page).
               return (
                 <button
                   key="playoffs"
@@ -534,10 +535,10 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
                     "relative text-sm font-medium shrink-0 px-3 py-2 transition-all duration-200 group flex items-center gap-2",
                     "hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-text)]",
                     "focus-visible:outline-none focus-visible:ring-0",
-                    !active && "text-muted-foreground",
+                    "text-muted-foreground",
                   )}
                   style={{
-                    color: active ? theme.primaryColor : navTextColor,
+                    color: navTextColor,
                     '--nav-hover-bg': getColorWithOpacity(theme.primaryColor, 10),
                     '--nav-hover-text': theme.primaryColor,
                   } as React.CSSProperties}
@@ -547,7 +548,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
                   <span
                     className={cn(
                       "absolute bottom-2 left-0 h-0.5 w-full transform transition-transform duration-300 ease-out",
-                      active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
+                      "scale-x-0 group-hover:scale-x-100",
                     )}
                     style={{ backgroundColor: theme.primaryColor }}
                   />
