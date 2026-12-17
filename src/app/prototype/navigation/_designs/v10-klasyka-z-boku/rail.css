@@ -70,7 +70,7 @@
 .v10r-always { --v10r-w: 200px; }
 
 /* 18 "Inicjały": a place's first letters in a display font, the rest of the word after them. */
-.v10r-initials .v10r-place .v10r-slot { width: auto; min-width: 40px; display: flex; justify-content: flex-start; padding-left: 4px; background: none !important; box-shadow: none; }
+.v10r-initials .v10r-place .v10r-slot { width: auto; min-width: 0; display: flex; justify-content: flex-start; padding-left: 4px; background: none !important; box-shadow: none; }
 .v10r-initials .v10r-place .v10r-word { margin-left: 0; }
 .v10r-ini { font-family: var(--font-logik-extended-bold, inherit); font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: .01em; }
 .v10r-initials .v10r-place[aria-current="page"] .v10r-ini { color: var(--accent); text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent); }

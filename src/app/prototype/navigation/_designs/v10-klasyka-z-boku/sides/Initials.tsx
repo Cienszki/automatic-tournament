@@ -5,11 +5,11 @@
 // letters never move. The logo's mark becomes the inline logo.
 
 import React, { useMemo } from 'react';
-import { defineSide, initialsOf, Rail, useRailOpen, type NavigationModel } from '../kit';
+import { defineSide, initialsOf, Rail, railPlaces, useRailOpen, type NavigationModel } from '../kit';
 
 function InitialsSide({ model }: { model: NavigationModel }) {
   const { open, handlers } = useRailOpen();
-  const heads = useMemo(() => initialsOf(model.places.map((p) => p.label)), [model.places]);
+  const heads = useMemo(() => initialsOf(railPlaces(model).map((p) => p.label)), [model]);
   return (
     <Rail model={model} open={open} className="v10r-fade v10r-initials" {...handlers}
       slot={(p, i) => <span className="v10r-ini">{heads[i]}</span>}

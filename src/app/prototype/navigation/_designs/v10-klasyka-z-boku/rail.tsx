@@ -145,6 +145,9 @@ export function RailAccount({ model, i }: { model: NavigationModel; i?: number }
   );
 }
 
+/** The places a rail lists: the logo is always Start, so never the word "Start" as well. */
+export const railPlaces = (model: NavigationModel): NavEntry[] => model.places.filter((p) => p.id !== 'start');
+
 /** The shortest start of each word that tells it from the others ("Te", "Ta", "D"). */
 export function initialsOf(labels: string[]): string[] {
   return labels.map((label) => {
@@ -168,14 +171,15 @@ export function Rail({ model, open, className, center, pin, items, keep, slot, w
   rootRef?: React.Ref<HTMLDivElement>; style?: React.CSSProperties;
 } & Partial<ReturnType<typeof useRailOpen>['handlers']>) {
   const t = useTranslations('v9');
-  const n = model.places.length + 4;
+  const places = railPlaces(model);
+  const n = places.length + 4;
   return (
     <nav aria-label={t('phone.tabs')} className="relative h-full">
       <div ref={rootRef} className={cn('v10r', items && 'v10r-items', className)} data-open={open ? '' : undefined} style={{ ['--n' as string]: n, ...style }} {...handlers}>
         <RailMark model={model} morph={items ? 'hover' : 'open'} after={pin} />
         <RailSearch model={model} i={1} />
         <div className={cn('v10r-places', center && 'v10r-center')}>
-          {model.places.map((p, k) => <RailPlace key={p.id} entry={p} i={k + 2} slot={slot?.(p, k)} word={word?.(p, k)} keep={keep?.(p)} />)}
+          {places.map((p, k) => <RailPlace key={p.id} entry={p} i={k + 2} slot={slot?.(p, k)} word={word?.(p, k)} keep={keep?.(p)} />)}
         </div>
         <div className="v10r-bottom">
           <RailLive model={model} i={n - 2} />

@@ -6,7 +6,7 @@
 
 import { useTranslations } from 'next-intl';
 import React from 'react';
-import { defineSide, PlaceLink, RailAccount, RailLive, RailMark, RailSearch, type NavigationModel } from '../kit';
+import { defineSide, PlaceLink, RailAccount, RailLive, RailMark, railPlaces, RailSearch, type NavigationModel } from '../kit';
 
 function VerticalSide({ model }: { model: NavigationModel }) {
   const t = useTranslations('v9');
@@ -16,7 +16,7 @@ function VerticalSide({ model }: { model: NavigationModel }) {
         <RailMark model={model} morph="hover" />
         <RailSearch model={model} />
         <div className="v10r-vlist">
-          {model.places.map((p) => (
+          {railPlaces(model).map((p) => (
             <PlaceLink key={p.id} to={p.place} aria-current={p.current ? 'page' : undefined} aria-label={p.label} className="v10r-vword">
               <span aria-hidden className="v10r-vsize">{p.label}</span>
               <span aria-hidden className="v10r-vtext">{p.label}</span>
