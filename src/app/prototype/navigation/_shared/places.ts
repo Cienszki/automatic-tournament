@@ -7,7 +7,7 @@
 // is called and what stands beside it depends on the tournament, so titleOf and siblingsOf live in
 // resolve.ts.
 
-export const ACCOUNT_TABS = ['profile', 'matches', 'roster', 'availability', 'register'] as const;
+export const ACCOUNT_TABS = ['profile', 'matches', 'roster', 'availability', 'register', 'team'] as const;
 export type AccountTab = (typeof ACCOUNT_TABS)[number];
 
 export type Place =

@@ -130,8 +130,9 @@ function Arrow({ to, side, label }: { to: Unit | undefined; side: 'left' | 'righ
  * `live={false}`: without the line of what is on now, for a design that shows the live or next match itself.
  * `strip={false}`: without the strip of steps and its arrows, for a design that draws the steps in its own frame.
  * `column`: the narrowest a column of days may be (px); wider gives fewer, wider days.
+ * `heading={false}`: without the step's name and its count of played matches, for a design whose own strip is the heading.
  */
-export function ScheduleScreen({ unit: key, live = true, strip = true, column = 420, ...props }: ScreenProps & { unit?: string; live?: boolean; strip?: boolean; column?: number }) {
+export function ScheduleScreen({ unit: key, live = true, strip = true, column = 420, heading = true, ...props }: ScreenProps & { unit?: string; live?: boolean; strip?: boolean; column?: number; heading?: boolean }) {
   const season = useSeason();
   const [ref, box] = useBox<HTMLDivElement>();
   const units = season.units;
@@ -157,7 +158,7 @@ export function ScheduleScreen({ unit: key, live = true, strip = true, column = 
               <UnitStrip units={units} from={from} span={span} className="flex-1 min-w-0" />
               <Arrow to={units[from + span]} side="right" label={t('schedule.later')} />
             </div>}
-            {!calendar && unit && (
+            {!calendar && unit && heading && (
               <div className={cn('flex items-baseline gap-3 mb-3', strip ? 'mt-5' : 'mt-1')}>
                 <h2 className="font-logik-extended-bold uppercase text-xl sm:text-2xl leading-none" style={{ color: 'var(--ink-title)' }}>{unit.label}</h2>
                 {unit.matches.length > 0 && <span className="ml-auto text-[13px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{t('schedule.played')} <span style={{ color: 'var(--ink-heading)' }}>{played}</span> / {unit.matches.length}</span>}

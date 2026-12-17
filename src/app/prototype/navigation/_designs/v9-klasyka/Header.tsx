@@ -1,31 +1,30 @@
 'use client';
 
-// The frame's top on a computer: the tournament's mark with its sheet, the five words with their
-// underline, the live element, search and the avatar.
+// The frame's top on a computer: the tournament's logo (the way to Start), the words with their
+// underline, the live element, search and the account. Every part reads the navigation model.
 
-import { ChevronDown, Mic, Search, Settings2 } from 'lucide-react';
+import { ExternalLink, Mic, Search, Settings2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { useTournament } from '@/context/TournamentContext';
 import { useNotifications, useNow, usePersona, useSeason } from '../../_shared/context';
 import { PlaceLink, useNav } from '../../_shared/nav';
 import { LiveDot, PlayerAvatar, TeamCrest } from '../../_shared/pieces/basics';
-import { SocialLinks, Sponsors, TournamentLogo } from '../../_shared/pieces/links';
+import { TournamentLogo } from '../../_shared/pieces/links';
 import type { Place } from '../../_shared/places';
+import { SignInButtons } from '../../_shared/screens/AccountScreens';
 import type { SeasonMatch } from '../../_shared/season/season';
 import { DAY, HOUR, words } from '../../_shared/season/time';
 import { t as shared } from '../../_shared/text';
-import { TOURNAMENTS, type TournamentSlug } from '../../_shared/types';
-import { WORDS, wordOf, wordPlace } from './model';
-import { menuRow, Panel, usePopover } from './Popover';
+import type { NavigationModel } from './navigation';
+import { menuRow, Panel, usePopover, type PanelAlign } from './Popover';
+import { useTasks } from './tasks';
 
-// -- The five words ------------------------------------------------------------------------------
+// -- The words -----------------------------------------------------------------------------------
 
-export function Words({ here, className }: { here: Place; className?: string }) {
-  const season = useSeason();
+export function Words({ model, className }: { model: NavigationModel; className?: string }) {
   const t = useTranslations('v9');
-  const current = wordOf(here);
+  const current = model.current;
   const nav = useRef<HTMLElement>(null);
   const line = useRef<HTMLSpanElement>(null);
   const [ready, setReady] = useState(false);
@@ -57,13 +56,14 @@ export function Words({ here, className }: { here: Place; className?: string }) 
     void document.fonts?.ready.then(place);
     const frame = requestAnimationFrame(() => setReady(true));
     return () => { ro.disconnect(); cancelAnimationFrame(frame); };
-  }, [current]);
+  }, [current, model.places.length]);
   return (
     <nav ref={nav} aria-label={t('phone.tabs')} className={cn('relative flex items-stretch h-full', className)}>
-      {WORDS.map((w) => (
-        <PlaceLink key={w} to={wordPlace(season, w)} aria-current={w === current ? 'page' : undefined} data-word={w}
-          className="v9-word relative flex items-center font-logik-extended-bold uppercase tracking-[0.09em] whitespace-nowrap">
-          {t(`words.${w}`)}
+      {model.places.map((w) => (
+        <PlaceLink key={w.id} to={w.place} aria-current={w.current ? 'page' : undefined} data-word={w.id}
+          className="v9-word relative flex items-center gap-1.5 font-logik-extended-bold uppercase tracking-[0.09em] whitespace-nowrap">
+          {w.label}
+          {w.dot && <Dot className="-mt-2" />}
         </PlaceLink>
       ))}
       <span ref={line} aria-hidden className={cn('v9-underline absolute left-0 bottom-0 h-[3px] w-[100px] origin-left', ready && 'v9-underline-moves')} style={{ background: 'var(--accent)', opacity: 0, boxShadow: '0 0 14px color-mix(in srgb, var(--accent) 70%, transparent)' }} />
@@ -162,17 +162,17 @@ export function LiveList({ matches, onPick }: { matches: SeasonMatch[]; onPick?:
   );
 }
 
-export function LiveElement() {
-  const live = useLive();
+/** The live element of the model (nothing on Start). `align`: where the list of several opens. */
+export function LiveElement({ live, align = 'right', className, compact }: { live: LiveState; align?: PanelAlign; className?: string; compact?: boolean }) {
   const t = useTranslations('v9');
   const pop = usePopover();
   if (!live) return null;
   const to = livePlace(live);
-  if (to) return <PlaceLink to={to} className={pill} style={{ border: '1px solid var(--line)' }} title={live.kind === 'live' ? t('live.open') : undefined}><LiveContent live={live} /></PlaceLink>;
+  if (to) return <PlaceLink to={to} className={cn(pill, className)} style={{ border: '1px solid var(--line)' }} title={live.kind === 'live' ? t('live.open') : undefined}><LiveContent live={live} compact={compact} /></PlaceLink>;
   return (
     <div ref={pop.box} className="relative">
-      <button ref={pop.trigger} type="button" aria-expanded={pop.open} onClick={pop.toggle} className={pill} style={{ border: '1px solid var(--line)' }}><LiveContent live={live} /></button>
-      {pop.open && live.kind === 'lives' && <Panel align="right" aria-label={t('live.list')} className="w-[min(420px,calc(100vw-24px))]"><LiveList matches={live.matches} onPick={() => pop.setOpen(false)} /></Panel>}
+      <button ref={pop.trigger} type="button" aria-expanded={pop.open} onClick={pop.toggle} className={cn(pill, className)} style={{ border: '1px solid var(--line)' }}><LiveContent live={live} compact={compact} /></button>
+      {pop.open && live.kind === 'lives' && <Panel align={align} aria-label={t('live.list')} className="w-[min(420px,calc(100vw-24px))]"><LiveList matches={live.matches} onPick={() => pop.setOpen(false)} /></Panel>}
     </div>
   );
 }
@@ -191,29 +191,25 @@ export function SearchButton({ onOpen, className }: { onOpen: () => void; classN
 
 // -- The avatar ----------------------------------------------------------------------------------
 
-/** A captain's to-dos before the next match: the line-up and the availability. */
+/** A captain's open to-dos before the next match: the line-up and the availability. */
 export function useTodos(): { roster: boolean; availability: boolean } {
-  const season = useSeason();
-  const persona = usePersona();
-  const next = persona.isCaptain && persona.team && season.drawn ? season.nextOf(persona.team.id) : null;
-  const on = next?.status === 'upcoming';
-  return { roster: on, availability: on };
+  const { list } = useTasks();
+  return { roster: list.some((x) => x.id === 'roster' && !x.done), availability: list.some((x) => x.id === 'availability' && !x.done) };
 }
 
-const Dot = ({ className }: { className?: string }) => <span aria-hidden className={cn('inline-block w-2 h-2 rounded-full', className)} style={{ background: 'var(--accent)', boxShadow: '0 0 0 2px var(--surface)' }} />;
+export const Dot = ({ className }: { className?: string }) => <span aria-hidden className={cn('inline-block w-2 h-2 rounded-full', className)} style={{ background: 'var(--accent)', boxShadow: '0 0 0 2px var(--surface)' }} />;
 
+/** The person's own things: profile, Steam, notifications, privacy; the organizer's and the caster's doors; sign out. */
 export function AccountMenuItems({ onPick }: { onPick?: () => void }) {
   const t = useTranslations('v9');
-  const season = useSeason();
   const persona = usePersona();
   const nav = useNav();
   const unread = useNotifications().filter((n) => n.unread).length;
-  const todos = useTodos();
   const role = persona.isOrganizer ? 'organizer' : persona.isCaster ? 'caster' : persona.isCaptain ? 'captain' : persona.player ? 'player' : 'viewer';
-  const sub = 'inline-flex items-center gap-1.5 px-2 py-1.5 text-[13px] rounded-sm transition-colors hover:bg-[var(--wash)] focus-visible:bg-[var(--wash)] outline-none';
   const link = (to: Place, label: React.ReactNode, extra?: React.ReactNode) => (
     <PlaceLink to={to} onClick={onPick} className={menuRow}>{label}{extra}</PlaceLink>
   );
+  const steam = persona.player && /^\d{17}$/.test(persona.player.id) ? `https://steamcommunity.com/profiles/${persona.player.id}` : null;
   return (
     <div className="py-1.5">
       <div className="flex items-center gap-3 px-4 pt-2 pb-3" style={{ borderBottom: '1px solid var(--line)' }}>
@@ -224,23 +220,12 @@ export function AccountMenuItems({ onPick }: { onPick?: () => void }) {
         </div>
       </div>
       <div className="py-1">
-        {link({ kind: 'account', tab: 'profile' }, t('account.profile'))}
-        {persona.team && (
-          <div className="pb-1">
-            <PlaceLink to={persona.team.place} onClick={onPick} className={menuRow}><span className="flex-1">{t('account.team')}</span><TeamCrest team={persona.team} size={20} /></PlaceLink>
-            {season.drawn && (
-              <div className="flex flex-wrap gap-x-1 pl-3 pr-4 -mt-1">
-                <PlaceLink to={{ kind: 'account', tab: 'matches' }} onClick={onPick} className={sub}>{t('account.matches')}</PlaceLink>
-                <PlaceLink to={{ kind: 'account', tab: 'roster' }} onClick={onPick} className={sub}>{t('account.roster')}{todos.roster && <Dot />}</PlaceLink>
-                <PlaceLink to={{ kind: 'account', tab: 'availability' }} onClick={onPick} className={sub}>{t('account.availability')}{todos.availability && <Dot />}</PlaceLink>
-              </div>
-            )}
-          </div>
-        )}
-        {season.registrationOpen && !persona.team && link({ kind: 'account', tab: 'register' }, <span className="flex-1">{t('account.register')}</span>)}
+        {link({ kind: 'account', tab: 'profile' }, <span className="flex-1">{t('account.profile')}</span>)}
+        {steam && <a href={steam} target="_blank" rel="noopener noreferrer" onClick={onPick} className={menuRow}><span className="flex-1">{t('account.steam')}</span><ExternalLink className="w-3.5 h-3.5 opacity-60" aria-hidden /></a>}
         {link({ kind: 'notifications' }, <span className="flex-1">{t('account.notifications')}</span>, unread > 0 && <span className="text-[12px] font-semibold tabular-nums" style={{ color: 'var(--mark)' }}>{t('account.unread', { n: unread })}</span>)}
         {persona.isOrganizer && link({ kind: 'admin' }, <><Settings2 className="w-4 h-4 opacity-70" aria-hidden /><span className="flex-1">{t('account.admin')}</span></>)}
         {persona.isCaster && link({ kind: 'caster' }, <><Mic className="w-4 h-4 opacity-70" aria-hidden /><span className="flex-1">{t('account.caster')}</span></>)}
+        {link({ kind: 'privacy' }, <span className="flex-1">{t('account.privacy')}</span>)}
       </div>
       <div className="pt-1" style={{ borderTop: '1px solid var(--line)' }}>
         <button type="button" onClick={() => { onPick?.(); nav.choose({ u: 'guest' }); }} className={cn(menuRow, 'opacity-80')}>{t('account.signOut')}</button>
@@ -249,92 +234,61 @@ export function AccountMenuItems({ onPick }: { onPick?: () => void }) {
   );
 }
 
-/** "Zaloguj się", or the avatar with its dot and menu. */
-export function Account({ className }: { className?: string }) {
+/** A guest's menu: both ways in, and the privacy note. */
+function SignInMenu({ onPick }: { onPick?: () => void }) {
+  const t = useTranslations('v9');
+  const nav = useNav();
+  return (
+    <div className="p-4 grid gap-3">
+      <p className="text-[13px]" style={{ color: 'var(--ink-muted)' }}>{t('account.signInWith')}</p>
+      <SignInButtons after={nav.place} className="v9-signin-buttons grid" />
+      <PlaceLink to={{ kind: 'privacy' }} onClick={onPick} className="justify-self-start py-1.5 text-[13px] hover:underline underline-offset-4" style={{ color: 'var(--ink-muted)' }}>{t('account.privacy')}</PlaceLink>
+    </div>
+  );
+}
+
+/** "Zaloguj się" with its menu, or the avatar with its dot and menu. `align`: where the menu opens. */
+export function Account({ className, align = 'right', wide }: { className?: string; align?: PanelAlign; /** The name beside the avatar (a side column). */ wide?: boolean }) {
   const t = useTranslations('v9');
   const persona = usePersona();
   const pop = usePopover();
   const unread = useNotifications().some((n) => n.unread);
-  const todos = useTodos();
   if (persona.key === 'guest') {
-    return <PlaceLink to={{ kind: 'signin' }} className={cn('v9-signin inline-flex items-center h-9 px-3.5 text-[13px] font-semibold whitespace-nowrap rounded-full transition-colors hover:bg-[var(--wash)]', className)} style={{ border: '1px solid var(--line-strong)', color: 'var(--ink-heading)' }}>{t('account.signIn')}</PlaceLink>;
+    return (
+      <div ref={pop.box} className={cn('relative', className)}>
+        <button ref={pop.trigger} type="button" aria-expanded={pop.open} onClick={pop.toggle}
+          className={cn('v9-signin inline-flex items-center h-9 px-3.5 text-[13px] font-semibold whitespace-nowrap rounded-full transition-colors hover:bg-[var(--wash)]', wide && 'w-full justify-center')} style={{ border: '1px solid var(--line-strong)', color: 'var(--ink-heading)' }}>
+          {t('account.signIn')}
+        </button>
+        {pop.open && <Panel align={align} aria-label={t('account.signIn')} className="w-[min(300px,calc(100vw-24px))]"><SignInMenu onPick={() => pop.setOpen(false)} /></Panel>}
+      </div>
+    );
   }
   return (
     <div ref={pop.box} className={cn('relative', className)}>
       <button ref={pop.trigger} type="button" aria-expanded={pop.open} aria-label={t('account.menu')} onClick={pop.toggle}
-        className="relative w-9 h-9 inline-flex items-center justify-center rounded-full outline-none focus-visible:ring-2 ring-[var(--accent)] transition-[box-shadow]" style={{ boxShadow: pop.open ? '0 0 0 2px var(--accent)' : undefined }}>
-        <PlayerAvatar player={{ name: persona.name ?? '', avatar: persona.avatar }} size={32} />
-        {(unread || todos.roster) && <Dot className="absolute top-0 right-0" />}
+        className={cn('relative inline-flex items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 ring-[var(--accent)] transition-[box-shadow,background-color]', wide ? 'w-full h-11 px-1.5 hover:bg-[var(--wash)]' : 'w-9 h-9 justify-center')} style={{ boxShadow: pop.open ? '0 0 0 2px var(--accent)' : undefined }}>
+        <span className="relative shrink-0">
+          <PlayerAvatar player={{ name: persona.name ?? '', avatar: persona.avatar }} size={32} />
+          {unread && <Dot className="absolute top-0 right-0" />}
+        </span>
+        {wide && <span className="v9-side-label min-w-0 flex-1 text-left text-[13.5px] font-semibold truncate">{persona.name}</span>}
       </button>
-      {pop.open && <Panel align="right" aria-label={t('account.menu')} className="w-[min(300px,calc(100vw-24px))]"><AccountMenuItems onPick={() => pop.setOpen(false)} /></Panel>}
+      {pop.open && <Panel align={align} aria-label={t('account.menu')} className="w-[min(300px,calc(100vw-24px))]"><AccountMenuItems onPick={() => pop.setOpen(false)} /></Panel>}
     </div>
   );
 }
 
-// -- The tournament's mark and its sheet ---------------------------------------------------------
+// -- The way to Start ------------------------------------------------------------------------------
 
-export function TournamentSheet({ onPick }: { onPick?: () => void }) {
+/** The organizer's inline logo, the link to Start; without one, nothing (Start is a word then). */
+export function HomeLogo({ height = 26, className }: { height?: number; className?: string }) {
   const t = useTranslations('v9');
-  const { tournament } = useTournament();
-  const season = useSeason();
   const nav = useNav();
-  const others = season.world.bundle.editions.filter((e) => e.slug !== season.world.slug);
-  const link = 'inline-flex items-center min-h-[36px] text-[14px] font-semibold hover:underline underline-offset-4';
   return (
-    <div className="p-5 grid gap-4">
-      {tournament?.description && <p className="text-[14px] leading-relaxed line-clamp-4" style={{ color: 'var(--ink-muted)' }}>{tournament.description.replace(/\s*Zapisy do [\d.]+\s*$/i, '')}</p>}
-      <div className="flex flex-wrap gap-x-5" style={{ color: 'var(--ink-heading)' }}>
-        <PlaceLink to={{ kind: 'rules' }} onClick={onPick} className={link}>{t('sheet.rules')}</PlaceLink>
-        {season.has.prizes && <PlaceLink to={{ kind: 'prizes' }} onClick={onPick} className={link}>{t('sheet.prizes')}</PlaceLink>}
-        <PlaceLink to={{ kind: 'privacy' }} onClick={onPick} className={link}>{t('sheet.privacy')}</PlaceLink>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-3" style={{ borderTop: '1px solid var(--line)' }}>
-        <SocialLinks size={20} className="-ml-1.5 gap-1" />
-        <Sponsors height={30} />
-      </div>
-      {others.length > 0 && (
-        <div className="pt-3" style={{ borderTop: '1px solid var(--line)' }}>
-          <p className="text-[11px] uppercase tracking-[0.16em] mb-1" style={{ color: 'var(--ink-muted)' }}>{t('sheet.editions')}</p>
-          <ul>
-            {others.map((e) => {
-              const known = (TOURNAMENTS as readonly string[]).includes(e.slug);
-              const body = (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {e.logoUrl ? <img src={e.logoUrl} alt="" className="w-8 h-8 object-contain shrink-0" /> : <span className="w-8 h-8 shrink-0 rounded-full" style={{ background: e.primary }} />}
-                  <span className="flex-1 min-w-0">
-                    <span className="block font-semibold truncate">{e.name}</span>
-                    <span className="block text-[12.5px] truncate" style={{ color: 'var(--ink-muted)' }}>{[t('sheet.teams', { n: e.teams }), e.champion ? t('sheet.champion', { name: e.champion }) : null].filter(Boolean).join(' · ')}</span>
-                  </span>
-                </>
-              );
-              return (
-                <li key={e.slug}>
-                  {known
-                    ? <button type="button" className={cn(menuRow, '-mx-4 w-[calc(100%+2rem)]')} onClick={() => { onPick?.(); nav.choose({ t: e.slug as TournamentSlug }, { kind: 'start' }); }}>{body}</button>
-                    : <PlaceLink to={{ kind: 'editions' }} onClick={onPick} className={cn(menuRow, '-mx-4 w-[calc(100%+2rem)]')}>{body}</PlaceLink>}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-    </div>
+    <PlaceLink to={{ kind: 'start' }} aria-label={t('words.start')} aria-current={nav.place.kind === 'start' ? 'page' : undefined}
+      className={cn('v9-mark flex items-center h-10 outline-none focus-visible:ring-2 ring-[var(--accent)] rounded-sm', className)}>
+      <TournamentLogo height={height} className="max-w-[170px] xl:max-w-[210px]" />
+    </PlaceLink>
   );
 }
-
-export function Mark({ height = 26, className }: { height?: number; className?: string }) {
-  const t = useTranslations('v9');
-  const pop = usePopover();
-  return (
-    <div ref={pop.box} className={cn('relative', className)}>
-      <button ref={pop.trigger} type="button" aria-expanded={pop.open} aria-label={t('sheet.open')} onClick={pop.toggle}
-        className="v9-mark group flex items-center gap-1.5 h-10 pr-1.5 outline-none focus-visible:ring-2 ring-[var(--accent)] rounded-sm">
-        <TournamentLogo height={height} className="max-w-[150px] xl:max-w-[190px]" />
-        <ChevronDown className={cn('w-3.5 h-3.5 shrink-0 transition-transform duration-200 opacity-60 group-hover:opacity-100', pop.open && 'rotate-180')} aria-hidden />
-      </button>
-      {pop.open && <Panel aria-label={t('sheet.open')} className="w-[min(420px,calc(100vw-24px))]"><TournamentSheet onPick={() => pop.setOpen(false)} /></Panel>}
-    </div>
-  );
-}
-

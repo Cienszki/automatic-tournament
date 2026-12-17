@@ -1,29 +1,35 @@
 'use client';
 
-// Start: the hero with one moment card that answers "what now?", the visitor's own line, the edition
-// of the day (each block a door into its section), then the community.
+// Start: one composed first screen (the organizer's media, title, description, the links row and the
+// moment card that answers "what now?"), then Etap turnieju, the latest results and records, and the
+// sponsors at the end. Every block is a door into its section.
 
-import { ArrowRight, Tv, Youtube } from 'lucide-react';
+import { ChevronDown, Tv, Youtube } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 import { CHAMFER_CLIP as CHAMFER } from '@/components/ui/chamfer';
 import { cn } from '@/lib/utils';
 import { useTournament } from '@/context/TournamentContext';
 import { useNow, usePersona, useSeason } from '../../_shared/context';
-import { PlaceLink } from '../../_shared/nav';
-import { FitText, Form, LiveBadge, Pane, TeamCrest } from '../../_shared/pieces/basics';
+import { PlaceLink, useNav } from '../../_shared/nav';
+import { FitText, HeroWide, LiveBadge, PlayerAvatar, TeamCrest } from '../../_shared/pieces/basics';
 import { HeroMedia } from '../../_shared/pieces/HeroMedia';
 import { DiscordIcon, PrimaryLink, SocialLinks, Sponsors } from '../../_shared/pieces/links';
-import { clockText, Countdown, MatchRow, MiniTable, RecordCard, untilText, useLiveGame } from '../../_shared/pieces/matches';
+import { clockText, Countdown, MatchRow, untilText, useLiveGame } from '../../_shared/pieces/matches';
 import type { Place } from '../../_shared/places';
 import { roundName } from '../../_shared/screens/BracketScreens';
 import { matchContext } from '../../_shared/screens/MatchScreen';
-import { newestRecord } from '../../_shared/season/numbers';
-import type { SeasonMatch } from '../../_shared/season/season';
+import { records } from '../../_shared/season/numbers';
+import type { Season, SeasonMatch } from '../../_shared/season/season';
 import { words } from '../../_shared/season/time';
 import type { Team } from '../../_shared/season/world';
 import { t as shared } from '../../_shared/text';
-import { useTodos } from './Header';
+import { TOURNAMENTS, type TournamentSlug } from '../../_shared/types';
+import { menuRow, Panel, usePopover } from './Popover';
+import { StagePart } from './Stage';
+
+/** Where a match stands, in plain words: its round of the playoffs, else its group and round. */
+const contextOf = (season: Season, m: SeasonMatch) => (m.stageKind === 'bracket' ? roundName(m, season) : matchContext(season, m));
 
 // -- The moment card -------------------------------------------------------------------------------
 
@@ -36,11 +42,11 @@ function Kicker({ children, right }: { children: React.ReactNode; right?: React.
   );
 }
 
-function Face({ team, text, right }: { team: Team | null; text: string; right?: boolean }) {
+function Face({ team, text }: { team: Team | null; text: string }) {
   return (
-    <span className={cn('flex flex-col items-center gap-2 min-w-0 flex-1 basis-0')}>
+    <span className="flex flex-col items-center gap-2 min-w-0 flex-1 basis-0">
       <TeamCrest team={team} size={64} className="drop-shadow-[0_8px_18px_rgba(0,0,0,.35)]" />
-      <span className={cn('w-full text-center', right && '')}><FitText text={text} max={15} min={11} lines={2} className="font-logik-extended-bold uppercase leading-tight" style={{ color: 'var(--ink-title)' }} /></span>
+      <span className="w-full text-center"><FitText text={text} max={15} min={11} lines={2} className="font-logik-extended-bold uppercase leading-tight" style={{ color: 'var(--ink-title)' }} /></span>
     </span>
   );
 }
@@ -53,7 +59,7 @@ function Versus({ m, middle }: { m: SeasonMatch; middle: React.ReactNode }) {
     <PlaceLink to={m.place} className="v9-versus group flex items-center gap-3 mt-4 -mx-2 px-2 py-2 rounded-[4px] transition-colors hover:bg-[var(--wash)]">
       <Face team={a} text={a?.name ?? shared('common.tbd')} />
       <span className="shrink-0 flex flex-col items-center text-center min-w-[96px]">{middle}</span>
-      <Face team={b} text={b?.name ?? shared('common.tbd')} right />
+      <Face team={b} text={b?.name ?? shared('common.tbd')} />
     </PlaceLink>
   );
 }
@@ -68,7 +74,7 @@ function LiveCard({ m }: { m: SeasonMatch }) {
   const others = season.live.filter((x) => x.id !== m.id);
   return (
     <>
-      <Kicker right={matchContext(season, m)}><LiveBadge>{t('start.live')}</LiveBadge></Kicker>
+      <Kicker right={contextOf(season, m)}><LiveBadge>{t('start.live')}</LiveBadge></Kicker>
       <Versus m={m} middle={(
         <>
           <span className="font-logik-extended-bold tabular-nums text-[44px] leading-none" style={{ color: 'var(--ink-heading)' }}>{m.scoreA ?? 0}<span className="mx-1.5 opacity-40">:</span>{m.scoreB ?? 0}</span>
@@ -99,21 +105,9 @@ function NextCard({ m }: { m: SeasonMatch }) {
   const a = season.team(m.a);
   const b = season.team(m.b);
   const ours = persona.team && (m.a === persona.team.id || m.b === persona.team.id);
-  const bracket = season.phase === 'bracket' ? [...new Set(season.bracket.filter((x) => x.status !== 'bye').map((x) => roundName(x, season)))] : [];
-  const here = m.stageKind === 'bracket' ? roundName(m, season) : null;
   return (
     <>
-      <Kicker right={matchContext(season, m)}>{bracket.length ? t('start.path') : t('start.next')}</Kicker>
-      {bracket.length > 1 && (
-        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-3 text-[12px]">
-          {bracket.map((r, i) => (
-            <li key={r} className="flex items-center gap-2">
-              {i > 0 && <span aria-hidden className="w-3 h-px" style={{ background: 'var(--line-strong)' }} />}
-              <span className={cn('whitespace-nowrap', r === here ? 'font-bold' : '')} style={{ color: r === here ? 'var(--ink-heading)' : 'var(--ink-muted)' }}>{r}</span>
-            </li>
-          ))}
-        </ol>
-      )}
+      <Kicker right={contextOf(season, m)}>{t('start.next')}</Kicker>
       <Versus m={m} middle={w ? (
         <>
           <span className="text-[12px] uppercase tracking-[0.12em]" style={{ color: 'var(--ink-muted)' }}>{w.weekdayLong}</span>
@@ -209,140 +203,145 @@ function MomentCard({ className }: { className?: string }) {
     if (next) body = <NextCard m={next} />;
   }
   if (!body) return null;
-  return (
-    <section className={cn('v9-moment relative p-5 sm:p-6', className)} aria-live="polite">
-      {body}
-    </section>
-  );
+  return <section className={cn('v9-moment relative p-5 sm:p-6', className)} aria-live="polite">{body}</section>;
 }
 
-// -- The visitor's own line ------------------------------------------------------------------------
+// -- The links row ---------------------------------------------------------------------------------
 
-function MyLine() {
+function Editions() {
   const t = useTranslations('v9');
   const season = useSeason();
-  const persona = usePersona();
-  const todos = useTodos();
-  const team = persona.team;
-  if (!team || !season.drawn) return null;
-  const m = season.nextOf(team.id);
-  const opp = m ? season.opponent(m, team.id) : null;
-  if (!m || !opp) return null;
-  const w = m.at === null ? null : words(m.at, season.zone);
+  const nav = useNav();
+  const pop = usePopover();
+  const others = season.world.bundle.editions.filter((e) => e.slug !== season.world.slug);
+  if (!others.length) return null;
   return (
-    <div className="site-gutter">
-      <p className="v9-myline flex flex-wrap items-center gap-x-3 gap-y-1 py-3 text-[14px]" style={{ borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
-        <TeamCrest team={team} size={22} />
-        <span style={{ color: 'var(--ink-muted)' }}>{t('start.mine')}:</span>
-        <PlaceLink to={m.place} className="font-semibold hover:underline underline-offset-4 tabular-nums">
-          {m.status === 'live' ? t('start.mineLive', { team: opp.name }) : t('start.mineNext', { team: opp.name, day: w?.weekday ?? '', time: w?.time ?? '' })}
-        </PlaceLink>
-        {persona.isCaptain && todos.roster && <><span aria-hidden style={{ color: 'var(--ink-muted)' }}>·</span><PlaceLink to={{ kind: 'account', tab: 'roster' }} className="font-semibold hover:underline underline-offset-4" style={{ color: 'var(--mark)' }}>{t('start.setRoster')}</PlaceLink></>}
-        {persona.isCaptain && todos.availability && <><span aria-hidden style={{ color: 'var(--ink-muted)' }}>·</span><PlaceLink to={{ kind: 'account', tab: 'availability' }} className="font-semibold hover:underline underline-offset-4" style={{ color: 'var(--mark)' }}>{t('start.setAvailability')}</PlaceLink></>}
-      </p>
+    <div ref={pop.box} className="relative">
+      <button ref={pop.trigger} type="button" aria-expanded={pop.open} onClick={pop.toggle} className="v9-link inline-flex items-center gap-1.5 min-h-[40px]">
+        {t('links.editions')}<ChevronDown className={cn('w-3.5 h-3.5 opacity-60 transition-transform duration-200', pop.open && 'rotate-180')} aria-hidden />
+      </button>
+      {pop.open && (
+        <Panel aria-label={t('links.editions')} className="w-[min(340px,calc(100vw-24px))] py-1.5">
+          <ul>
+            {others.map((e) => {
+              const known = (TOURNAMENTS as readonly string[]).includes(e.slug);
+              const body = (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {e.logoUrl ? <img src={e.logoUrl} alt="" className="w-8 h-8 object-contain shrink-0" /> : <span className="w-8 h-8 shrink-0 rounded-full" style={{ background: e.primary }} />}
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-semibold truncate">{e.name}</span>
+                    <span className="block text-[12.5px] truncate" style={{ color: 'var(--ink-muted)' }}>{[t('links.teams', { n: e.teams }), e.champion ? t('links.champion', { name: e.champion }) : null].filter(Boolean).join(' · ')}</span>
+                  </span>
+                </>
+              );
+              return (
+                <li key={e.slug}>
+                  {known
+                    ? <button type="button" className={menuRow} onClick={() => { pop.setOpen(false); nav.choose({ t: e.slug as TournamentSlug }, { kind: 'start' }); }}>{body}</button>
+                    : <PlaceLink to={{ kind: 'editions' }} onClick={() => pop.setOpen(false)} className={menuRow}>{body}</PlaceLink>}
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
     </div>
   );
 }
 
-// -- The edition of the day ------------------------------------------------------------------------
-
-function Block({ title, to, children }: { title: string; to: Place; children: React.ReactNode }) {
+/** Discord, Zwiastun, Regulamin, Nagrody, Poprzednie edycje and the socials, on the first screen. */
+function LinksRow() {
+  const t = useTranslations('v9');
+  const season = useSeason();
+  const { tournament } = useTournament();
   return (
-    <section className="v9-block min-w-0">
-      <PlaceLink to={to} className="group flex items-center gap-2 pb-2 mb-1" style={{ borderBottom: '1px solid var(--line)' }}>
-        <h2 className="text-[12px] font-logik-extended-bold uppercase tracking-[0.18em]" style={{ color: 'var(--ink-heading)' }}>{title}</h2>
-        <ArrowRight className="w-3.5 h-3.5 ml-auto opacity-0 -translate-x-1 transition-[opacity,transform] duration-200 group-hover:opacity-70 group-hover:translate-x-0 group-focus-visible:opacity-70" aria-hidden />
-      </PlaceLink>
-      <Pane className="!h-auto">{children}</Pane>
+    <div className="v9-links flex flex-wrap items-center gap-x-6 gap-y-3 mt-5 text-[14px] font-semibold" style={{ color: 'var(--ink-heading)' }}>
+      {tournament?.discordUrl && (
+        <a href={tournament.discordUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 px-5 h-11 font-logik-extended-bold text-[12px] uppercase tracking-wider text-white hover:brightness-110" style={{ background: '#5865F2', clipPath: CHAMFER }}>
+          <DiscordIcon width={18} height={18} />{t('links.discord')}
+        </a>
+      )}
+      {tournament?.trailerUrl && <a href={tournament.trailerUrl} target="_blank" rel="noopener noreferrer" className="v9-link inline-flex items-center gap-2 min-h-[40px]"><Youtube className="w-4 h-4" aria-hidden />{t('links.trailer')}</a>}
+      {season.has.rules && <PlaceLink to={{ kind: 'rules' }} className="v9-link inline-flex items-center min-h-[40px]">{t('links.rules')}</PlaceLink>}
+      {season.has.prizes && <PlaceLink to={{ kind: 'prizes' }} className="v9-link inline-flex items-center min-h-[40px]">{t('links.prizes')}</PlaceLink>}
+      <Editions />
+      <SocialLinks size={19} className="gap-0.5 -ml-1.5" />
+    </div>
+  );
+}
+
+// -- Below the first screen ------------------------------------------------------------------------
+
+function Block({ title, to, children, className }: { title: string; to: Place; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={cn('v9-block min-w-0', className)}>
+      <PlaceLink to={to} className="v9-kicker font-logik-extended-bold block pb-2 mb-1 hover:underline underline-offset-4" style={{ borderBottom: '1px solid var(--line)' }}>{title}</PlaceLink>
+      {children}
     </section>
   );
 }
 
-function FormTeam() {
+/** On a match day that day's matches (live, then to come, then played); otherwise the latest results, any stage. */
+function Results() {
   const t = useTranslations('v9');
   const season = useSeason();
-  const best = season.teams.map((x) => ({ x, s: season.streakOf(x.id) })).filter((y) => y.s?.result === 'W').sort((a, b) => b.s!.length - a.s!.length)[0];
-  if (!best) return null;
-  const row = season.tableOf(best.x.id)?.rows.find((r) => r.team.id === best.x.id);
-  const next = season.nextOf(best.x.id);
-  const opp = next ? season.opponent(next, best.x.id) : null;
+  const rank = (m: SeasonMatch) => (m.status === 'live' ? 0 : m.status === 'upcoming' ? 1 : 2);
+  const today = season.today.filter((m) => m.status !== 'bye').sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? b.end - a.end : (a.at ?? 0) - (b.at ?? 0)));
+  const matchday = today.length > 0;
+  const list = matchday ? today : season.lastResults(6);
+  if (!list.length) return null;
   return (
-    <Block title={t('start.form')} to={best.x.place}>
-      <PlaceLink to={best.x.place} className="flex items-center gap-4 pt-3 group">
-        <TeamCrest team={best.x} size={56} />
-        <span className="min-w-0 flex-1">
-          <FitText text={best.x.name} max={18} min={13} lines={2} className="font-logik-extended-bold uppercase group-hover:underline underline-offset-4" style={{ color: 'var(--ink-title)' }} />
-          <span className="block text-[13px] mt-1" style={{ color: 'var(--mark)' }}>{t('start.streak', { n: best.s!.length })}</span>
-        </span>
-      </PlaceLink>
-      <div className="flex items-center justify-between gap-3 mt-3 text-[13px]" style={{ color: 'var(--ink-muted)' }}>
-        {row && row.form.length > 0 && <Form results={row.form} />}
-        {opp && next && <span className="truncate">{shared('common.vs')} {opp.name}{next.at !== null && `, ${words(next.at, season.zone).weekday} ${words(next.at, season.zone).time}`}</span>}
-      </div>
+    <Block title={matchday ? t('start.today') : t('start.results')} to={{ kind: 'schedule' }}>
+      <div className="v9-results">{list.map((m, i) => <MatchRow key={m.id} match={m} showDay={!matchday} className={cn('!min-h-[54px]', !matchday && i >= 4 && 'v9-wide-only')} />)}</div>
     </Block>
   );
 }
 
-function EditionOfTheDay() {
+function Records() {
   const t = useTranslations('v9');
   const season = useSeason();
-  const persona = usePersona();
-  const blocks: React.ReactNode[] = [];
-  if (!season.drawn) {
-    if (season.signedUp.length) {
-      blocks.push(
-        <Block key="teams" title={t('start.signedUp')} to={{ kind: 'teams' }}>
-          <ul className="grid grid-cols-4 gap-2 pt-3">{season.signedUp.slice(-12).reverse().map((x) => <li key={x.id}><PlaceLink to={x.place} title={x.name} className="grid place-items-center p-1.5 rounded-[4px] hover:bg-[var(--wash)]"><TeamCrest team={x} size={40} /></PlaceLink></li>)}</ul>
-        </Block>,
-      );
-    }
-    const prizes = season.world.bundle.prizes;
-    if (season.has.prizes && prizes.length) {
-      blocks.push(<Block key="prizes" title={t('start.prizes')} to={{ kind: 'prizes' }}><ul>{prizes.slice(0, 4).map((p) => <li key={p.id} className="py-2 text-[14px]" style={{ borderBottom: '1px solid var(--line)' }}><span className="block text-[11px] uppercase tracking-[0.14em]" style={{ color: 'var(--ink-muted)' }}>{p.category}</span>{p.description}</li>)}</ul></Block>);
-    }
-    const rules = season.world.bundle.rules;
-    if (rules.length) {
-      blocks.push(<Block key="rules" title={t('start.rules')} to={{ kind: 'rules' }}><ol>{rules.slice(0, 5).map((s, i) => <li key={s.id} className="flex gap-3 py-2 text-[14px]" style={{ borderBottom: '1px solid var(--line)' }}><span className="tabular-nums w-4 text-right" style={{ color: 'var(--ink-muted)' }}>{i + 1}</span><span className="min-w-0">{s.title}</span></li>)}</ol></Block>);
-    }
-  } else {
-    const results = season.lastResults(4);
-    if (results.length) blocks.push(<Block key="results" title={t('start.results')} to={{ kind: 'schedule' }}>{results.map((m) => <MatchRow key={m.id} match={m} className="!min-h-[52px]" />)}</Block>);
-    else if (season.upcoming.length) blocks.push(<Block key="next" title={shared('schedule.next')} to={{ kind: 'schedule' }}>{season.upcoming.slice(0, 4).map((m) => <MatchRow key={m.id} match={m} className="!min-h-[52px]" />)}</Block>);
-    const table = (persona.team && season.tableOf(persona.team.id)) || season.tables[0];
-    if (table) blocks.push(<Block key="table" title={season.tables.length > 1 ? table.group.name : t('start.table')} to={season.tables.length > 1 ? table.group.place : { kind: 'tables' }}><MiniTable table={table} rows={5} around={persona.team?.id} title={false} /></Block>);
-    const record = season.hasStats ? newestRecord(season) : null;
-    if (record) blocks.push(<Block key="record" title={t('start.record')} to={{ kind: 'stats-page', id: 'rekordy' }}><RecordCard record={record} className="mt-3 rounded-[4px]" /></Block>);
-    const form = <FormTeam key="form" />;
-    blocks.push(form);
-  }
-  if (!blocks.length) return null;
+  const list = season.hasStats ? [...records(season)].sort((a, b) => b.at - a.at).slice(0, 3) : [];
+  if (!list.length) return null;
   return (
-    <Pane className="!h-auto">
-      <div className="site-gutter py-10 grid gap-x-10 gap-y-10 grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">{blocks}</div>
-    </Pane>
+    <Block title={t('start.records')} to={{ kind: 'stats-page', id: 'rekordy' }}>
+      <ul>
+        {list.map((r) => {
+          const w = words(r.at, season.zone);
+          return (
+            <li key={r.key} style={{ borderBottom: '1px solid var(--line)' }}>
+              <PlaceLink to={r.match?.place ?? r.place} className="group flex items-center gap-3 py-2.5 transition-colors hover:bg-[var(--wash)]">
+                <HeroWide heroId={r.heroId} width={64} className="shrink-0 rounded-[2px]" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline gap-2"><span className="text-[12.5px]" style={{ color: 'var(--ink-muted)' }}>{r.label}</span><span className="font-logik-extended-bold tabular-nums text-[18px]" style={{ color: 'var(--ink-heading)' }}>{r.text}</span></span>
+                  <span className="flex items-center gap-1.5 min-w-0 text-[13px]"><PlayerAvatar player={{ name: r.name, avatar: r.avatar }} size={18} /><span className="font-semibold truncate">{r.name}</span></span>
+                  <span className="block text-[12px] truncate tabular-nums group-hover:underline underline-offset-4" style={{ color: 'var(--ink-muted)' }}>{[r.team && r.opponent ? `${r.team.name} vs ${r.opponent.name}` : null, w.dateLong].filter(Boolean).join(' · ')}</span>
+                </span>
+              </PlaceLink>
+            </li>
+          );
+        })}
+      </ul>
+    </Block>
   );
 }
 
-// -- Community -------------------------------------------------------------------------------------
-
-function Community() {
+/** Before the draw: the teams already in, the prizes, the rules, as they were. */
+function SignUps() {
   const t = useTranslations('v9');
-  const { tournament } = useTournament();
+  const season = useSeason();
+  const prizes = season.world.bundle.prizes;
+  const rules = season.world.bundle.rules;
   return (
-    <div className="site-gutter">
-      <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5 py-7" style={{ borderTop: '1px solid var(--line)' }}>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          {tournament?.discordUrl && (
-            <a href={tournament.discordUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 px-5 py-3 font-logik-extended-bold text-[12.5px] uppercase tracking-wider text-white hover:brightness-110" style={{ background: '#5865F2', clipPath: CHAMFER }}>
-              <DiscordIcon width={18} height={18} />{t('start.discord')}
-            </a>
-          )}
-          {tournament?.trailerUrl && <a href={tournament.trailerUrl} target="_blank" rel="noopener noreferrer" className={ghost} style={{ color: 'var(--ink-heading)', border: '1px solid var(--line)' }}><Youtube className="w-4 h-4" aria-hidden />{shared('start.trailer')}</a>}
-          <SocialLinks size={22} />
-        </div>
-        <Sponsors height={40} />
-      </div>
-    </div>
+    <>
+      {season.signedUp.length > 0 && (
+        <Block title={t('start.signedUp')} to={{ kind: 'teams' }}>
+          <ul className="grid grid-cols-4 sm:grid-cols-6 gap-2 pt-3">{season.signedUp.slice(-12).reverse().map((x) => <li key={x.id}><PlaceLink to={x.place} title={x.name} className="grid place-items-center p-1.5 rounded-[4px] hover:bg-[var(--wash)]"><TeamCrest team={x} size={40} /></PlaceLink></li>)}</ul>
+        </Block>
+      )}
+      {season.has.prizes && prizes.length > 0 && <Block title={t('start.prizes')} to={{ kind: 'prizes' }}><ul>{prizes.slice(0, 4).map((p) => <li key={p.id} className="py-2 text-[14px]" style={{ borderBottom: '1px solid var(--line)' }}><span className="block text-[11px] uppercase tracking-[0.14em]" style={{ color: 'var(--ink-muted)' }}>{p.category}</span>{p.description}</li>)}</ul></Block>}
+      {rules.length > 0 && <Block title={t('start.rules')} to={{ kind: 'rules' }}><ol>{rules.slice(0, 5).map((s, i) => <li key={s.id} className="flex gap-3 py-2 text-[14px]" style={{ borderBottom: '1px solid var(--line)' }}><span className="tabular-nums w-4 text-right" style={{ color: 'var(--ink-muted)' }}>{i + 1}</span><span className="min-w-0">{s.title}</span></li>)}</ol></Block>}
+    </>
   );
 }
 
@@ -350,23 +349,36 @@ function Community() {
 
 export function Start() {
   const { tournament } = useTournament();
+  const season = useSeason();
   const t = useTranslations('v9');
+  const description = tournament?.description?.replace(/\s*Zapisy do [\d.]+\s*$/i, '');
+  const sponsor = tournament?.navbarSponsor;
+  const sponsors = !!sponsor?.enabled && (sponsor.slides?.length ?? 0) > 0;
   return (
     <div className="v9-start">
       <h1 data-screen-title tabIndex={-1} className="sr-only">{tournament?.name ?? t('words.start')}</h1>
-      <section className="v9-hero flex flex-col">
-        <div className="v9-hero-media relative flex-1 min-h-0 grid items-center py-4 lg:py-6 px-4 sm:px-8 lg:px-12"><HeroMedia /></div>
-        <div className="site-gutter shrink-0 pb-6 lg:pb-8 grid gap-6 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] items-end">
-          <div className="min-w-0 max-lg:order-2">
-            <h2 className="text-xl sm:text-3xl lg:text-[34px] uppercase tracking-[0.06em] font-logik-extended-bold [overflow-wrap:anywhere] leading-tight" style={{ color: 'var(--ink-heading)' }}>{tournament?.heroTitle || tournament?.name}</h2>
-            {tournament?.description && <p className="mt-3 max-w-3xl text-[15px] lg:text-base leading-relaxed border-l-2 pl-4" style={{ borderColor: 'var(--accent)', color: 'var(--ink-muted)' }}>{tournament.description.replace(/\s*Zapisy do [\d.]+\s*$/i, '')}</p>}
+      <section className="v9-hero">
+        <div className="v9-hero-block">
+          <div className="v9-hero-media" aria-hidden><HeroMedia align="center" /></div>
+          <div className="v9-hero-text">
+            <div className="min-w-0">
+              <h2 className="text-xl sm:text-3xl lg:text-[34px] uppercase tracking-[0.06em] font-logik-extended-bold [overflow-wrap:anywhere] leading-tight" style={{ color: 'var(--ink-heading)' }}>{tournament?.heroTitle || tournament?.name}</h2>
+              {description && <p className="mt-3 max-w-3xl text-[15px] lg:text-base leading-relaxed border-l-2 pl-4" style={{ borderColor: 'var(--accent)', color: 'var(--ink-muted)' }}>{description}</p>}
+              <LinksRow />
+            </div>
+            <MomentCard />
           </div>
-          <MomentCard className="max-lg:order-1" />
         </div>
       </section>
-      <MyLine />
-      <EditionOfTheDay />
-      <Community />
+      <StagePart />
+      <div className="v9-gutter py-10 grid gap-x-12 gap-y-10 grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        {season.drawn ? <><Results /><Records /></> : <SignUps />}
+      </div>
+      {sponsors && (
+        <div className="v9-gutter">
+          <div className="v9-sponsors flex justify-center py-8" style={{ borderTop: '1px solid var(--line)' }}><Sponsors height={36} /></div>
+        </div>
+      )}
     </div>
   );
 }

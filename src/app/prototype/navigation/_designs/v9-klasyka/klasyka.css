@@ -12,7 +12,6 @@
   color: var(--ink);
 }
 .v9[data-row] { --v9-row: 44px; }
-@media (min-width: 1024px) { .v9[data-row="tall"] { --v9-row: 64px; } }
 @media (max-width: 1023px) {
   .v9 { --v9-head: 52px; --v9-shrink: 0px; --v9-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
 }
@@ -58,30 +57,7 @@ html.v9-locked { overflow: hidden; }
   background: var(--accent); transform: scaleX(0); transition: transform 200ms var(--v9-ease);
 }
 .v9-tab[aria-current="page"]::after { transform: scaleX(1); }
-.v9-unit::after { left: 8px; right: 8px; }
 
-.v9-crest img, .v9-crest > span:first-child { opacity: .42; }
-.v9-crest:hover img, .v9-crest:focus-visible img, .v9-crest:hover > span:first-child, .v9-crest:focus-visible > span:first-child { opacity: .85; }
-.v9-crest[aria-current="page"] img, .v9-crest[aria-current="page"] > span:first-child { opacity: 1; transform: scale(1.08); }
-.v9-crest[aria-current="page"]::before {
-  content: ""; position: absolute; inset: 6px 4px 3px; border-radius: 6px; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%);
-}
-@media (min-width: 1024px) {
-  .v9-crest { width: var(--v9-cell, 58px) !important; }
-  .v9-crest img, .v9-crest > span:first-child { width: var(--v9-crest, 40px) !important; height: var(--v9-crest, 40px) !important; }
-  .v9-crest::after { left: 12px; right: 12px; height: 3px; }
-}
-.v9-crest::after {
-  content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px;
-  background: var(--accent); transform: scaleX(0); transition: transform 200ms var(--v9-ease);
-}
-.v9-crest[aria-current="page"]::after { transform: scaleX(1); }
-.v9-crest:focus-visible { background: var(--wash); }
-.v9-tip {
-  background: var(--ink); color: var(--surface); border-radius: 3px;
-  animation: v9-pop 140ms var(--v9-ease) both;
-}
 .v9-arrow { color: var(--ink-muted); transition: color 150ms, background-color 150ms; }
 .v9-arrow:hover, .v9-arrow:focus-visible { color: var(--ink); background: var(--wash); }
 
@@ -125,10 +101,58 @@ html.v9-locked { overflow: hidden; }
 
 /* -- Start --------------------------------------------------------------------------------------- */
 
+/* The first screen is one composed block: the media, then the title, description and links beside
+   the moment card; centred in the window's height, never pinned to its corners. */
+.v9-start, .v9-zoom { zoom: var(--v9-z, 1); }
+.v9-hero-block { width: 100%; max-width: 1760px; margin-inline: auto; padding: 20px 1rem 28px; display: flex; flex-direction: column; gap: 24px; }
+@media (min-width: 640px) { .v9-hero-block { padding-inline: 1.5rem; } }
+@media (min-width: 1280px) { .v9-hero-block { padding-inline: 3rem; } }
+.v9-hero-media { pointer-events: none; min-height: 0; display: grid; }
+.v9-hero-text { display: grid; gap: 24px 56px; align-items: start; }
+@media (max-width: 1023px) { .v9-hero-text > :last-child { order: -1; } }
 @media (min-width: 1024px) {
-  .v9-hero { height: calc((100dvh - var(--v9-top)) / var(--v9-z, 1)); min-height: 600px; max-height: 1040px; }
+  .v9-hero { height: calc((100dvh - var(--v9-top)) / var(--v9-z, 1)); min-height: 620px; max-height: 1120px; display: flex; }
+  .v9-hero-block { height: 100%; justify-content: center; padding-block: 28px 36px; gap: 32px; }
+  .v9-hero-media { flex: 1 1 0; max-height: 500px; }
+  .v9-hero-text { grid-template-columns: minmax(0, 1fr) minmax(380px, 440px); }
 }
-.v9-start { zoom: var(--v9-z, 1); }
+.v9-link { color: var(--ink-heading); text-underline-offset: 4px; }
+.v9-link:hover, .v9-link:focus-visible { text-decoration: underline; }
+.v9-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .18em; color: var(--ink-heading); }
+.v9-wide-only { display: none !important; }
+@media (min-width: 2560px) { .v9-wide-only { display: flex !important; } }
+
+/* Etap turnieju: a band across the page, the stages on a line, what matters now under them. */
+.v9-stage { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 60%, transparent), transparent 85%); }
+.v9-step { color: var(--ink-muted); }
+.v9-step::before { content: ""; position: absolute; left: 18px; right: 6px; top: 5px; height: 2px; background: var(--line-strong); }
+.v9-step:last-child::before { display: none; }
+.v9-step[data-state="done"] { color: var(--ink); }
+.v9-step[data-state="done"]::before { background: color-mix(in srgb, var(--accent) 70%, transparent); }
+.v9-step[data-state="now"] { color: var(--ink-heading); }
+.v9-step-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-strong); color: #fff; }
+.v9-step[data-state="done"] .v9-step-dot { background: var(--accent); box-shadow: none; }
+.v9-step[data-state="now"] .v9-step-dot { background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 18px var(--accent); }
+.v9-now-cols { display: grid; gap: 28px 40px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.v9-now-groups { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.v9-now-head { display: flex; align-items: center; min-height: 34px; padding-bottom: 6px; margin-bottom: 2px; border-bottom: 1px solid var(--line-strong); }
+.v9-now-row { border-bottom: 1px solid var(--line); color: var(--ink); transition: background-color 150ms; }
+.v9-now-row:hover, .v9-now-row:focus-visible { background: var(--wash); }
+.v9-now-row[data-through] { box-shadow: inset 2px 0 0 var(--accent); }
+.v9-qualify { display: flex; align-items: center; gap: 8px; height: 20px; }
+.v9-qualify::before { content: ""; flex: 1; height: 2px; background: var(--accent); }
+.v9-qualify span { order: 2; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--mark); white-space: nowrap; }
+.v9-now-pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); column-gap: 40px; }
+
+/* -- Terminarz: the rounds as large chips ---------------------------------------------------------- */
+
+.v9-round { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); transition: background-color 150ms, color 150ms, box-shadow 150ms; }
+.v9-round:hover, .v9-round:focus-visible { background: var(--wash); color: var(--ink-heading); }
+.v9-round:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.v9-round-done { color: var(--ink-muted); }
+.v9-round[aria-current="page"] { background: var(--accent); color: #fff; box-shadow: 0 10px 26px -12px var(--accent); }
+.v9-round-arrow { color: var(--ink-heading); border: 1px solid var(--line-strong); transition: background-color 150ms; }
+a.v9-round-arrow:hover, a.v9-round-arrow:focus-visible { background: var(--wash); }
 .v9-moment {
   color: var(--ink);
   background: color-mix(in srgb, var(--surface) 88%, transparent);
@@ -140,9 +164,6 @@ html.v9-locked { overflow: hidden; }
 
 /* -- Team and player ------------------------------------------------------------------------------ */
 
-.v9-tile { color: var(--ink); }
-/* The tab already names Skład and Styl gry: their own first label would say it again. */
-.v9-teamtab-roster > div > .mb-2:first-child, .v9-teamtab-style > div > .mb-2:first-child, .v9-teamtab-style > div > div:first-child > .mb-2:first-child { display: none; }
 .v9-fade { animation: v9-fade-in 180ms both; }
 .v9-drawer { top: var(--v9-top); bottom: 0; width: min(760px, 100vw); border-left: 1px solid var(--line-strong); box-shadow: -30px 0 70px -30px rgba(0, 0, 0, .5); }
 .v9-scrolled .v9-drawer { top: calc(var(--v9-top) - var(--v9-shrink)); }
@@ -196,6 +217,29 @@ html.v9-locked { overflow: hidden; }
 .v9-pill-wrap { bottom: calc(var(--v9-bottom) + 10px); }
 .v9-pill { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .5); animation: v9-fade-in 200ms both; }
 
+/* -- Menus of the account --------------------------------------------------------------------------- */
+
+.v9-signin-buttons > button { width: 100%; height: 44px; font-size: 14px; }
+
+/* -- A side column (v10) --------------------------------------------------------------------------- */
+
+.v9[data-layout="side"] { --v9-side: var(--v9-side-open, 264px); }
+.v9[data-layout="side"][data-folded] { --v9-side: var(--v9-side-folded, 72px); }
+@media (min-width: 1024px) {
+  .v9[data-layout="side"] { --v9-head: 0px; --v9-shrink: 0px; padding-left: calc(var(--v9-side) * var(--v9-z, 1)); transition: padding-left 200ms var(--v9-ease); }
+  .v9-side { position: fixed; left: 0; top: 0; bottom: 0; z-index: 31; width: calc(var(--v9-side) * var(--v9-z, 1)); transition: width 200ms var(--v9-ease); }
+  .v9-side > * { zoom: var(--v9-z, 1); height: calc(100dvh / var(--v9-z, 1)); }
+}
+
+/* -- One under another ------------------------------------------------------------------------------ */
+
+.v9-flow-place { scroll-margin-top: calc(var(--v9-head) - var(--v9-shrink)); }
+.v9-flow-place + .v9-flow-place { border-top: 1px solid var(--line-strong); }
+.v9-flow-wait { height: calc(100dvh - var(--v9-head)); }
+.v9-flow-second { position: sticky; z-index: 20; top: calc(var(--v9-head) - var(--v9-shrink)); height: 44px; }
+.v9-flowing .v9-boxed { height: calc(100dvh - var(--v9-head) - var(--v9-bottom)); }
+.v9-flowing .v9-flow-row .v9-boxed { height: calc(100dvh - var(--v9-head) - 44px - var(--v9-bottom)); }
+
 /* -- Search --------------------------------------------------------------------------------------- */
 
 .v9-search::backdrop { background: color-mix(in srgb, #050508 55%, transparent); }
@@ -238,8 +282,10 @@ html[data-v9-move="crest"] .v9-band section > div.relative > :first-child { view
 @media (min-width: 1900px) {
   .v9 { --v9-head: 64px; --v9-shrink: 11px; }
   .v9[data-row] { --v9-row: 50px; }
-  .v9[data-row="tall"] { --v9-row: 70px; }
-  .v9-bar > div, .v9-second > div, .v9-footer > div { zoom: 1.15; }
+  .v9-flow-second { height: 50px; }
+  .v9-flowing .v9-flow-row .v9-boxed { height: calc(100dvh - var(--v9-head) - 50px - var(--v9-bottom)); }
+  /* Zoomed, a full-height child would grow past its bar and over the page: it is as tall as the bar, divided. */
+  .v9-bar > div, .v9-second > div { zoom: 1.15; height: calc(100% / 1.15); }
   .v9 { --v9-z: 1.15; }
 }
 @media (min-width: 2200px) { .v9 { --v9-z: 1.3; } }
