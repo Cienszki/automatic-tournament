@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import { C, HeroImg, ink, mix, onDark, useHeaderFont } from '@/components/stats-lab/kit';
+import { C, ink, mix, onDark, useHeaderFont } from '@/components/stats-lab/kit';
 import { useLogoColor } from '@/components/teams-section/fit';
 import { RoleTag } from '@/components/draft-prep/role';
 import { heroName } from '@/lib/stats-lab/heroes';
@@ -194,18 +194,4 @@ export function Section({ title, children, right, className }: { title: React.Re
 export const Muted = ({ children }: { children: React.ReactNode }) => <div className="text-[13px]" style={{ color: C.muted }}>{children}</div>;
 
 /** Hero icon list (picks / bans) with counts */
-export function HeroCounts({ list, n = 5, size = 40, label }: { list: Array<{ heroId: number; count?: number; games?: number; wins?: number }>; n?: number; size?: number; label?: (h: { heroId: number; count?: number; games?: number; wins?: number }) => string }) {
-  if (!list.length) return <span className="text-[12px]" style={{ color: C.muted }}>–</span>;
-  return (
-    <span className="inline-flex flex-wrap gap-1.5">
-      {list.slice(0, n).map(h => (
-        <span key={h.heroId} className="inline-flex flex-col items-center gap-0.5" title={`${heroName(h.heroId)} · ${label ? label(h) : h.count ?? h.games}`}>
-          <HeroImg heroId={h.heroId} className="rounded-[3px]" style={{ width: size, height: Math.round(size * 0.5625) }} title={false} />
-          <span className="text-[10px] tabular-nums leading-none" style={{ color: C.muted }}>{label ? label(h) : `${h.count ?? h.games}×`}</span>
-        </span>
-      ))}
-    </span>
-  );
-}
-
 export const tint = (c: string, p: number) => mix(c, p);
