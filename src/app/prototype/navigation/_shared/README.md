@@ -41,6 +41,23 @@ Then change two lines (and the highest design number, `LAST_DESIGN` in `choice.t
 - `card-game` and `caster` bring their own full-window frame (`position: fixed`, z 60). Draw nothing over them.
 - z-index: background 0, design 1 and up, card game and caster 60, picker on top of everything.
 
+## v10's side navigations
+
+v10 "Klasyka z boku" draws v9's pages with a column on the left, chosen by `?side=N` (the picker's "Boczna nawigacja"). A variant is one file in `_designs/v10-klasyka-z-boku/sides/` plus a line in `sides/index.ts`; it imports from `kit.ts` only and draws the navigation model of `v9-klasyka/navigation.tsx`. 3 to 12 are quick inspiration sketches (WP-73), one idea each, not polished:
+
+1. Lista: the logo, search, the places with icons and the current place's items nested under it; folds to icons.
+2. Szyna: a narrow rail of icons with words; a place's items in a panel beside it on hover.
+3. Dok: a floating, rounded, glassy panel with a gap around it; the current place's items as an accordion.
+4. Drzewo: a full docs-style tree; every place expands to its items, several open at once, with guides.
+5. Dwie kolumny: a Discord-like icon rail plus an always-open column with the current place's items.
+6. Oś sezonu: a vertical timeline of the season's stages with dates and "tu jesteśmy"; the places below it.
+7. Herby: team first; the places as a row of icons, then every team's crest, the visitor's own team pinned.
+8. Magazyn: editorial; big numbered uppercase words, a thick accent bar, one line of the current items.
+9. Teraz: a scoreboard; live, today's or the next matches as cards on top, the places below.
+10. Rozwijana: a 64 px icon rail that widens over the page on hover, with a pin to keep it open.
+11. Szuflada: the page at full width, a thin strip with a menu button that opens a big drawer (Escape closes).
+12. Zakładki: vertical folder tabs with upright words; the current tab joins the page.
+
 ## Places (`places.ts`)
 
 `Place` is a union: `start, tables, group(id), bracket, swiss, lan, schedule(unit?), match(id), teams, team(id), player(team, id), stats, stats-advanced, stats-page(id), prep(pair?), cards, card-game, pickem, fantasy, rules(section?), prizes, privacy, account(tab), signin, notifications, caster, admin, editions, unknown`. Ids are readable slugs (real ids work too). **Entities carry their place:** `team.place`, `player.place`, `match.place`, `group.place`, `unit.place`, `record.place`, `story.place`. Never build a path by hand.

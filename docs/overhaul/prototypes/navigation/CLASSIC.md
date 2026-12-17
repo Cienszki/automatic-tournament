@@ -148,3 +148,20 @@ The owner played v9 and read [START-REVIEW.md](START-REVIEW.md). Where the two d
 
     The column folds to icons on narrower screens; the phone is the same as v9.
 19. The side navigation is one component fed by one shared navigation model (places, current place, nested items, live, account, keys) and chosen by `?side=N`. That way more variants can each be added as a single file; the owner wants about ten next.
+
+## Round 3 (owner, 2026-12-17): v10 chosen, twelve side navigations
+
+The owner keeps v10 "Klasyka z boku" over v9: the navigation goes in a column on the left. Before the proper build from scratch (S12d), WP-73 added ten more side navigations to v10, `?v=10&side=N`, as inspiration. They are quick sketches, one idea each, and are not meant to look or work perfectly.
+
+1. Lista: the logo, search, the places with icons and the current place's items nested under it; folds to icons.
+2. Szyna: a narrow rail of icons with words; a place's items in a panel beside it on hover.
+3. Dok: a floating, rounded, glassy panel with a gap around it; the current place's items open as an accordion.
+4. Drzewo: a full tree like a docs sidebar; every place expands to its items, several open at once, with guides.
+5. Dwie kolumny: a Discord-like rail of round icons, and an always-open column with the current place's items.
+6. Oś sezonu: a vertical timeline of the season's stages (Zapisy, Losowanie, Swiss or groups, Playoffy, Finał) with dates and "tu jesteśmy", each linking to its rounds; the places as a compact list below.
+7. Herby: team first; the places as a row of icons, then a grid of every team's crest, the visitor's team pinned first.
+8. Magazyn: editorial; big uppercase words numbered 01 to 0N, a thick accent bar on the current one, one small line of its items.
+9. Teraz: a scoreboard; live matches with scores, or today's or the next ones, as cards on top; the places below.
+10. Rozwijana: a 64 px icon rail that widens over the page when the pointer rests on it; a pin keeps it open.
+11. Szuflada: the page at full width; a thin strip with a menu button opens a large drawer over the page, the places as big words with their items in columns; Escape closes it.
+12. Zakładki: vertical folder tabs on the left edge with upright words; the current tab joins the page's surface.
