@@ -211,7 +211,10 @@ function roadmapPackages(root) {
  * every identifier. A route path a caller fetches is in a literal; an environment variable that
  * holds the address (`via`) is an identifier.
  */
+const codeTextsCache = new Map();
 function codeTexts(abs) {
+  const known = codeTextsCache.get(abs);
+  if (known) return known;
   const kind = abs.endsWith('x') ? ts.ScriptKind.TSX : abs.endsWith('.js') || abs.endsWith('.mjs') || abs.endsWith('.cjs') ? ts.ScriptKind.JS : ts.ScriptKind.TS;
   const source = ts.createSourceFile(abs, fs.readFileSync(abs, 'utf8'), ts.ScriptTarget.Latest, false, kind);
   const literals = [];
@@ -222,7 +225,9 @@ function codeTexts(abs) {
     ts.forEachChild(node, visit);
   };
   visit(source);
-  return { literals, identifiers };
+  const texts = { literals, identifiers };
+  codeTextsCache.set(abs, texts);
+  return texts;
 }
 
 /**
@@ -249,6 +254,7 @@ function checkCallers(root, api, reached) {
       if (!isCode(caller) || caller.endsWith('.d.ts')) { bad.push(`${address}: its caller ${caller} is not a code file`); continue; }
       if (TEST_FILE.test(caller)) { bad.push(`${address}: its caller ${caller} is a test`); continue; }
       if (/^(src|server)\//.test(caller) && !reached.has(abs)) { bad.push(`${address}: its caller ${caller} is not reached from any listed address`); continue; }
+      if (!fs.readFileSync(abs, 'utf8').includes(needle)) { bad.push(`${address}: its caller ${caller} does not use "${needle}" outside its comments`); continue; }
       const { literals, identifiers } = codeTexts(abs);
       if (!literals.some((t) => t.includes(needle)) && !identifiers.has(needle)) bad.push(`${address}: its caller ${caller} does not use "${needle}" outside its comments`);
     }
