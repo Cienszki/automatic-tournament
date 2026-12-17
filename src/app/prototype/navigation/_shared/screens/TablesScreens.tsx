@@ -20,6 +20,15 @@ import { Screen, viewClass, viewStyle, Views, type ScreenProps } from './Screen'
 const VIEW_NAME: Partial<Record<Place['kind'], string>> = { swiss: 'places.swiss', lan: 'places.lan', bracket: 'places.bracket' };
 const viewLabel = (season: Season, p: Place) => (VIEW_NAME[p.kind] ? t(VIEW_NAME[p.kind]!) : season.has.lan ? t('places.table') : tablesName(season));
 
+/**
+ * What stands under a tables screen's heading: its views (`views` true or left out), nothing (false),
+ * or a design's own selector (any other node).
+ */
+export function viewsOf(views: React.ReactNode, place: Place): React.ReactNode {
+  if (views === false || views === null) return null;
+  return views === undefined || views === true ? <TableViews place={place} /> : views;
+}
+
 /** Swiss, table, LAN; or groups and playoffs. */
 export function TableViews({ place }: { place: Place }) {
   const season = useSeason();
@@ -43,12 +52,12 @@ function TeamsInstead() {
   );
 }
 
-export function TablesScreen(props: ScreenProps & { views?: boolean }) {
+export function TablesScreen(props: ScreenProps & { views?: React.ReactNode }) {
   const season = useSeason();
   const mine = useMyTeam()?.id;
   const place: Place = { kind: 'tables' };
   const heading = season.has.lan ? t('places.table') : tablesName(season);
-  const under = props.views === false ? null : <TableViews place={place} />;
+  const under = viewsOf(props.views, place);
   if (season.has.lan && season.lan) return <Screen {...props} heading={heading} under={under} className="flex justify-center"><LanTable /></Screen>;
   const n = season.tables.length;
   return (
@@ -89,7 +98,8 @@ function LanTable() {
   );
 }
 
-export function GroupScreen({ id, ...props }: ScreenProps & { id: string }) {
+/** `views`: a design's own selector instead of the heading with the other groups. */
+export function GroupScreen({ id, views, ...props }: ScreenProps & { id: string; views?: React.ReactNode }) {
   const season = useSeason();
   const mine = useMyTeam()?.id;
   const table = season.table(id);
@@ -97,7 +107,7 @@ export function GroupScreen({ id, ...props }: ScreenProps & { id: string }) {
   const color = groupColor(table.group, season.has.divisions);
   return (
     <Screen {...props} title={false} heading={table.group.name}
-      under={props.title === false ? null : (
+      under={views !== undefined ? views : props.title === false ? null : (
         <div className="flex items-center gap-4 pb-3" style={{ borderBottom: '1px solid var(--line)' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {table.group.medalUrl && <img src={table.group.medalUrl} alt="" className="w-11 h-11 sm:w-14 sm:h-14 object-contain" />}
@@ -131,14 +141,14 @@ export function matchIdOfCard(target: EventTarget): string | null {
 }
 
 /** The live flow chart; a click on a match leads to its place instead of opening the old window. */
-export function SwissScreen(props: ScreenProps & { views?: boolean }) {
+export function SwissScreen(props: ScreenProps & { views?: React.ReactNode }) {
   const season = useSeason();
   const nav = useNav();
   const down = useRef<{ x: number; y: number } | null>(null);
   const [ref, box] = useBox<HTMLDivElement>();
   const place: Place = { kind: 'swiss' };
   return (
-    <Screen {...props} heading={t('places.swiss')} under={props.views === false ? null : <TableViews place={place} />} scroll={false} gutter={false}>
+    <Screen {...props} heading={t('places.swiss')} under={viewsOf(props.views, place)} scroll={false} gutter={false}>
       {!season.lan ? <TeamsInstead /> : (
         <div ref={ref} className="h-full min-h-[460px] px-3"
           onPointerDownCapture={(e) => { down.current = { x: e.clientX, y: e.clientY }; }}

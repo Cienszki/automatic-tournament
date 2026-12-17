@@ -15,7 +15,7 @@ import { MatchRow, useSideName } from '../pieces/matches';
 import type { SeasonMatch } from '../season/season';
 import { words } from '../season/time';
 import { t } from '../text';
-import { TableViews } from './TablesScreens';
+import { viewsOf } from './TablesScreens';
 import { Screen, type ScreenProps } from './Screen';
 import { roundName } from '../season/rounds';
 
@@ -169,14 +169,14 @@ export function Bracket({ matches }: { matches: SeasonMatch[] }) {
   );
 }
 
-function BracketView({ place, heading, ...props }: ScreenProps & { place: Place; heading: string; views?: boolean }) {
+function BracketView({ place, heading, ...props }: ScreenProps & { place: Place; heading: string; views?: React.ReactNode }) {
   const season = useSeason();
   const mine = useMyTeam();
   return (
-    <Screen {...props} heading={heading} under={props.views === false ? null : <TableViews place={place} />} scroll={false} className="!px-3 !pb-3">
+    <Screen {...props} heading={heading} under={viewsOf(props.views, place)} scroll={false} className="!px-3 !pb-3">
       {season.bracket.length ? <Bracket key={mine?.id ?? ''} matches={season.bracket} /> : <Empty>{t('bracket.empty')}</Empty>}
     </Screen>
   );
 }
-export const BracketScreen = (props: ScreenProps & { views?: boolean }) => <BracketView {...props} place={{ kind: 'bracket' }} heading={t('places.bracket')} />;
-export const LanScreen = (props: ScreenProps & { views?: boolean }) => <BracketView {...props} place={{ kind: 'lan' }} heading={t('places.lan')} />;
+export const BracketScreen = (props: ScreenProps & { views?: React.ReactNode }) => <BracketView {...props} place={{ kind: 'bracket' }} heading={t('places.bracket')} />;
+export const LanScreen = (props: ScreenProps & { views?: React.ReactNode }) => <BracketView {...props} place={{ kind: 'lan' }} heading={t('places.lan')} />;

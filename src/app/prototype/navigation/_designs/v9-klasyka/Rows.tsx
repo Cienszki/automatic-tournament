@@ -160,13 +160,17 @@ function StatsRow({ here }: { here: Place }) {
   );
 }
 
-/** The row of the section of `here`; null where there is none, and always in a side layout (the column has the items). */
-export function useSecondRow(here: Place, layout: 'top' | 'side'): React.ReactNode {
+/**
+ * The row of the section of `here`; null where there is none. In a side layout on a computer the
+ * column has the items, unless the page carries its own selectors (`selectors`): then Statystyki
+ * keeps its row, and Tabela's stages stand in the page instead (Selectors.tsx).
+ */
+export function useSecondRow(here: Place, layout: 'top' | 'side', selectors = false): React.ReactNode {
   const season = useSeason();
   const phone = usePhone();
-  if (layout === 'side' && !phone) return null;
+  if (layout === 'side' && !phone && !selectors) return null;
   switch (wordOf(here)) {
-    case 'tables': return tableItems(season).length > 1 ? <TableRow here={here} /> : null;
+    case 'tables': return tableItems(season).length > 1 && (phone || layout === 'top') ? <TableRow here={here} /> : null;
     case 'stats': return <StatsRow here={here} />;
     default: return null;
   }
