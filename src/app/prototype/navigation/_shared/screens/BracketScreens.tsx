@@ -12,7 +12,7 @@ import { PlaceLink } from '../nav';
 import type { Place } from '../places';
 import { Empty, FitText, LiveDot, TeamCrest, useBox } from '../pieces/basics';
 import { MatchRow, useSideName } from '../pieces/matches';
-import type { Season, SeasonMatch } from '../season/season';
+import type { SeasonMatch } from '../season/season';
 import { words } from '../season/time';
 import { t } from '../text';
 import { TableViews } from './TablesScreens';
