@@ -4,18 +4,18 @@
 // or round chips, the season's stages with their dates and where each opens, and a match as a small
 // card. Variants take them through kit.ts.
 
-import { Check } from 'lucide-react';
+import { Check, LogIn } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { useSeason } from '../../_shared/context';
+import { usePersona, useSeason } from '../../_shared/context';
 import { PlaceLink } from '../../_shared/nav';
 import { LiveDot, TeamCrest } from '../../_shared/pieces/basics';
 import type { Place } from '../../_shared/places';
 import type { Season, SeasonMatch } from '../../_shared/season/season';
 import { words } from '../../_shared/season/time';
 import type { NavEntry, NavItem } from '../v9-klasyka';
-import { Dot } from '../v9-klasyka/Header';
+import { Account, Dot } from '../v9-klasyka/Header';
 import { stepsOf, type Step } from '../v9-klasyka/stages';
 
 /** A place's icon, with its dot when something waits there. */
@@ -26,6 +26,13 @@ export function PlaceIcon({ entry, size = 19, className }: { entry: NavEntry; si
       {entry.dot && <Dot className="absolute -top-1 -right-1.5" />}
     </span>
   );
+}
+
+/** The account in a narrow rail: a guest gets an icon ("Zaloguj się" does not fit), the others their avatar. */
+export function AccountMini() {
+  const persona = usePersona();
+  if (persona.key !== 'guest') return <Account align="beside" />;
+  return <PlaceLink to={{ kind: 'signin' }} title="Zaloguj się" aria-label="Zaloguj się" className="v10-icon !w-9 !h-9" style={{ border: '1px solid var(--line-strong)' }}><LogIn className="w-4 h-4" aria-hidden /></PlaceLink>;
 }
 
 /** Items as rows (teams with crests, groups with their colour, stats categories with their pages). */
@@ -110,10 +117,12 @@ export function stepPlace(season: Season, s: Step): Place {
   return unit?.place ?? { kind: 'schedule' };
 }
 
-/** A stage's own rounds (units) in Terminarz. */
+/** A stage's own rounds (units) in Terminarz, with the Swiss rounds not paired yet (no matches so far). */
 export function stepUnits(season: Season, s: Step) {
   const stage = s.id.replace(/:final$/, '');
-  return season.units.filter((u) => u.matches.some((m) => m.stageId === stage));
+  const own = season.units.filter((u) => u.matches.some((m) => m.stageId === stage));
+  const groups = new Set(own.map((u) => u.group));
+  return season.units.filter((u) => own.includes(u) || (u.pending !== undefined && groups.has(u.group)));
 }
 
 export function StepMark({ state }: { state: Step['state'] }) {

@@ -19,7 +19,7 @@ export type { Place } from '../../_shared/places';
 export type { SeasonMatch } from '../../_shared/season/season';
 export type { Team } from '../../_shared/season/world';
 export type { Word } from '../v9-klasyka/model';
-export { groupsOf, ItemRows, Items, MatchCard, PlaceIcon, RoundChips, StepMark, stepDates, stepPlace, stepsOf, stepUnits, useStepName, type Step } from './parts';
+export { AccountMini, groupsOf, ItemRows, Items, MatchCard, PlaceIcon, RoundChips, StepMark, stepDates, stepPlace, stepsOf, stepUnits, useStepName, type Step } from './parts';
 
 import type { SideVariant } from '../v9-klasyka';
 

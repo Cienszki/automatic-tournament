@@ -7,7 +7,7 @@
 import { Pin, PinOff, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
-import { Account, cn, defineSide, HomeLogo, Items, LiveDot, LiveElement, PlaceIcon, PlaceLink, TournamentLogo, type NavigationModel } from '../kit';
+import { Account, AccountMini, cn, defineSide, HomeLogo, Items, LiveDot, LiveElement, PlaceIcon, PlaceLink, TournamentLogo, type NavigationModel } from '../kit';
 
 function ExpandSide({ model }: { model: NavigationModel }) {
   const t = useTranslations('v9');
@@ -50,7 +50,7 @@ function ExpandSide({ model }: { model: NavigationModel }) {
           {open
             ? <LiveElement live={model.live} align="beside" className="w-full justify-center" />
             : live && <span className="grid place-items-center h-6" title={t('live.now')}><LiveDot /></span>}
-          <Account align="beside" wide={open} />
+          {open ? <Account align="beside" wide /> : <AccountMini />}
         </div>
       </div>
     </nav>

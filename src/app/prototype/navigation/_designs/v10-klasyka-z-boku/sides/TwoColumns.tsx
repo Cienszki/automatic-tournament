@@ -8,7 +8,7 @@
 import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
-import { Account, cn, defineSide, Dot, Items, LiveElement, PlaceIcon, PlaceLink, TournamentLogo, type NavigationModel } from '../kit';
+import { AccountMini, cn, defineSide, Dot, Items, LiveElement, PlaceIcon, PlaceLink, TournamentLogo, type NavigationModel } from '../kit';
 
 function TwoColumnsSide({ model }: { model: NavigationModel }) {
   const t = useTranslations('v9');
@@ -34,7 +34,7 @@ function TwoColumnsSide({ model }: { model: NavigationModel }) {
             <button type="button" onClick={model.search.open} title={`${t('side.search')} (/)`} aria-label={t('side.search')} className="v10-guild v10-guild-quiet"><Search className="w-5 h-5" aria-hidden /></button>
           </li>
         </ul>
-        <Account align="beside" />
+        <AccountMini />
       </div>
       <div className="v10-list flex-1 min-w-0 flex flex-col" style={{ borderRight: 0 }}>
         <div className="shrink-0 h-14 flex items-center px-4" style={{ borderBottom: '1px solid var(--line)', boxShadow: '0 1px 0 rgba(0,0,0,.15)' }}>

@@ -8,10 +8,11 @@
 import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
-import { Account, defineSide, LiveDot, livePlace, PlaceIcon, PlaceLink, TournamentLogo, type NavigationModel } from '../kit';
+import { AccountMini, defineSide, LiveDot, livePlace, PlaceIcon, PlaceLink, TeamCrest, TournamentLogo, useSeason, type NavigationModel } from '../kit';
 
 function TabsSide({ model }: { model: NavigationModel }) {
   const t = useTranslations('v9');
+  const season = useSeason();
   const live = model.live;
   const lit = live && (live.kind === 'live' || live.kind === 'lives');
   const to = live ? livePlace(live) : null;
@@ -20,6 +21,11 @@ function TabsSide({ model }: { model: NavigationModel }) {
       <PlaceLink to={model.home.place} aria-label={t('words.start')} title={t('words.start')} className="shrink-0 w-10 h-10 grid place-items-center overflow-hidden rounded-lg mb-2"><TournamentLogo kind="organizer" height={38} /></PlaceLink>
       <button type="button" onClick={model.search.open} aria-label={t('side.search')} title={`${t('side.search')} (/)`} className="v10-icon shrink-0 mb-1"><Search className="w-4 h-4" aria-hidden /></button>
       {lit && to && <PlaceLink to={to} title={t('live.now')} className="shrink-0 grid place-items-center w-8 h-8"><LiveDot /></PlaceLink>}
+      {live?.kind === 'next' && to && (
+        <PlaceLink to={to} title={t('live.next')} className="shrink-0 grid justify-items-center gap-1 py-1.5 w-11 rounded-lg" style={{ border: '1px solid var(--line)' }}>
+          <TeamCrest team={season.team(live.match.a)} size={18} /><TeamCrest team={season.team(live.match.b)} size={18} />
+        </PlaceLink>
+      )}
       <ul className="flex-1 min-h-0 w-full overflow-y-auto nav-noscroll grid content-start gap-1.5 pt-3">
         {model.places.map((p) => (
           <li key={p.id} className="grid">
@@ -30,7 +36,7 @@ function TabsSide({ model }: { model: NavigationModel }) {
           </li>
         ))}
       </ul>
-      <div className="shrink-0 pt-3"><Account align="beside" /></div>
+      <div className="shrink-0 pt-3"><AccountMini /></div>
     </nav>
   );
 }

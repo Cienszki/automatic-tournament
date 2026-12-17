@@ -23,7 +23,6 @@ function CrestsSide({ model }: { model: NavigationModel }) {
     <nav aria-label={t('phone.tabs')} className="v10-list flex flex-col">
       <div className="shrink-0 flex items-center gap-2 h-14 pl-4 pr-3">
         <HomeLogo height={20} className="min-w-0 flex-1" />
-        <Account align="right" />
       </div>
       <ul className="shrink-0 flex items-center justify-between gap-0.5 px-2 pb-2" style={{ borderBottom: '1px solid var(--line)' }}>
         {model.places.map((p) => (
@@ -56,7 +55,10 @@ function CrestsSide({ model }: { model: NavigationModel }) {
           ))}
         </ul>
       </div>
-      {model.live && <div className="v10-bottom shrink-0 py-3 px-3"><LiveElement live={model.live} align="beside" className="w-full justify-center" /></div>}
+      <div className="v10-bottom shrink-0 grid gap-2 py-3 px-3">
+        <LiveElement live={model.live} align="beside" className="w-full justify-center" />
+        <Account align="beside" wide />
+      </div>
     </nav>
   );
 }
