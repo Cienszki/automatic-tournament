@@ -51,3 +51,100 @@ Short (150 to 250 ms), quiet, only saying where things went: the underline slide
 ## Polish
 
 No loading screens (data is in memory; at most a 2 px line along the header if something takes longer than 150 ms). Small hover cards on team and player names (crest, record, next match) after a short delay. Tabular digits for every score and time. The organizer's theme carries everything (colours, fonts, background); nothing PDL-specific. Keys: `1` to `5` sections, `/` search, `←` `→` neighbours (teams, days, stats pages), `Esc` closes, `?` lists them. The owner's product rules in `docs/overhaul/BRIEF.md` hold: no box inside a box, each fact once, no explanatory text, Polish copy in sentence case.
+
+## Corrections, round 2 (owner, 2026-12-17): v9 reworked, and v10 with a side navigation
+
+The owner played v9 and read [START-REVIEW.md](START-REVIEW.md). Where the two disagree, this section wins.
+
+**Ground rules from the owner.**
+- Most visitors use 1920×1080, 2560×1440 or 3440×1440 (they are gamers), plus phones. Check every page at 1920×1080 and 3440×1440 and on a 390 px phone; 1366×768 is rare.
+- The organizer chooses the hero media (any video, picture or logo), the colours and the description. Never design for one tournament's files:
+  - the logo may not contain the tournament's name, so the title stays;
+  - the description may stay all season, because it also advertises the Discord;
+  - the accent may be any colour, so a winner is marked by the theme colour and the loser greyed out, never by "red".
+
+### Frame
+
+1. The inline logo is the link to Start. The word "Start" shows only when the organizer has no inline logo. There is no dropdown or tournament sheet under the logo.
+2. The words are Terminarz, Tabela, Drużyny and Statystyki, plus:
+   - "Gra karciana" when the organizer has the card game on (it moves out of Statystyki);
+   - "Moja drużyna" for a visitor who has a team.
+
+   The keys 1 to n follow this order.
+3. The live element stays on every page except Start, where the moment card already says the same.
+4. No footer.
+   - Regulamin, and Nagrody when there are prizes, go into the links row on Start (item 7).
+   - Prywatność goes into the account menu and the sign-in menu.
+   - Previous editions, only when there are any, are a small "Poprzednie edycje" menu in the same links row.
+5. **Moja drużyna** (proposal; the owner judges it): its own place for players and captains. It is the visitor's team page, with what's next on top, visible only to the team's members:
+   - the next match: opponent, time, whether the time is confirmed, and the lobby on match day;
+   - the captain's tasks (skład, dostępność), each with a deadline and a done or not-done state;
+   - a link to the opponent's page.
+
+   The avatar menu keeps the personal things: profile, Steam, notifications, privacy, sign out. On Start the "Twoja drużyna" line goes. "Moja drużyna" gets a dot while a task is open.
+
+### Start
+
+6. At 1920×1080 the first screen reads as one composed block: hero media, title, description, links row and moment card. Nothing is pinned to four corners around an empty middle. Keep 3440×1440 as good as it is now. The hero media is never clickable.
+7. **The links row** sits directly under the description, on the first screen: the Discord button, Zwiastun, Regulamin, Nagrody (if any), Poprzednie edycje (if any) and the social icons. Sponsors come as a quiet row at the end of Start.
+8. The moment card keeps its role. "Droga do finału" leaves the card: its wording and its pasted-on look are rejected. The idea moves into item 9.
+9. **Etap turnieju** replaces the Tabela block. It is a full-width part of the page, not a card on top of it:
+   - the stages of this tournament in order, with dates (for example Zapisy · Losowanie · Swiss, rundy 1–5 · Playoffy · Finał), with the current one marked;
+   - under the stages, what matters now, by format:
+     - Swiss: teams grouped by record (2–0, 1–1, 0–2…), with who is through and who is out;
+     - groups: each group's leaders and the line that qualifies;
+     - playoffs: the current round's pairs with scores, and the way to the final;
+     - finished: the final placings 1 to 4;
+     - a league table only when the format is a single table.
+   - Plain Polish words, no "SF2".
+10. **Ostatnie wyniki** stays (the owner likes it).
+    - The rule: on a match day, that day's matches (live first, then upcoming, then finished). On other days, the 4 most recently finished matches, any stage, newest first (6 from 2560 px).
+    - The winner gets the theme colour and the loser is greyed out.
+11. "Rekord, który padł" becomes **Ostatnie rekordy**: the two or three newest records, each naming its match (teams, date) and opening it.
+12. "Drużyna w formie" is deleted. The owner's reasons: it assumes too much from little data, and nobody cares which team is hot.
+13. The sign-ups state stays as it is. The sign-up page gets a full redesign later, not in this pass.
+
+### Terminarz
+
+14. Laid out as on the live site:
+    - rounds as large chips centred under the header, with the playoffs after them;
+    - the current round open by default;
+    - the chips are the heading: no separate "Runda 2" in a corner;
+    - the selected round's dates under the chips;
+    - large arrows right beside the chips (‹ R1 R2 … ›), not at the screen edges.
+
+    No "Dziś" label and no "Rozegrane 3 / 6".
+
+### Drużyny
+
+15. The owner rejected v9's version. Laid out as on the live site:
+    - a strip of crests with names;
+    - `/teams` opens a team at once: your team if you have one, otherwise the first;
+    - a header with crest, name, tag, record, games, win %, captain, next match and last series;
+    - below it, Skład, Mecze and Styl gry side by side on a computer and stacked on a phone, with no tabs.
+
+    The player panel and the crest-to-header motion stay. There is no index of cards.
+
+### Statystyki
+
+16. The owner likes it. The second row must not cover the content. Gra karciana leaves for its own place.
+
+### Pages one under another (owner's question)
+
+17. The picker gets a switch, "Strony: osobno / jedna pod drugą". With "jedna pod drugą":
+    - the places stand one under another, and scrolling moves through them with no snapping;
+    - the address and the marked word follow the place in view;
+    - clicking a word scrolls smoothly to its place, and opening an address starts at it;
+    - each place renders when it comes near;
+    - a match or a player opens over the flow, as now.
+
+### v10: the same with a side navigation
+
+18. v10 "Klasyka z boku" has the same pages and reuses v9's content components rather than copying them. The navigation is a column on the left instead of the top bar:
+    - the logo (Start) at the top, then search;
+    - the places as a vertical list with icons;
+    - under the current place, its second row as nested items: rounds, teams with crests, groups, stats categories;
+    - the live element, and the account at the bottom.
+
+    The column folds to icons on narrower screens; the phone is the same as v9.
+19. The side navigation is one component fed by one shared navigation model (places, current place, nested items, live, account, keys) and chosen by `?side=N`. That way more variants can each be added as a single file; the owner wants about ten next.
