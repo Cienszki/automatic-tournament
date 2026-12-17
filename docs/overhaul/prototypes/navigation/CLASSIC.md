@@ -165,3 +165,32 @@ The owner keeps v10 "Klasyka z boku" over v9: the navigation goes in a column on
 10. Rozwijana: a 64 px icon rail that widens over the page when the pointer rests on it; a pin keeps it open.
 11. Szuflada: the page at full width; a thin strip with a menu button opens a large drawer over the page, the places as big words with their items in columns; Escape closes it.
 12. Zakładki: vertical folder tabs on the left edge with upright words; the current tab joins the page's surface.
+
+## Round 4 (owner, 2026-12-17): only Rozwijana works; rules for the side navigation
+
+Of the twelve side navigations the owner accepts only 10 "Rozwijana". Its faults became rules, and WP-74 built ten more variants on them (`?v=10&side=13` to `22`; 13 is now v10's default). All of them draw one shared rail (`v10-klasyka-z-boku/rail.tsx`).
+
+1. **The small logo turns into the inline logo.** The small mark is the tournament's own mark (the organizer's only when the tournament has none). When the column opens it becomes the inline logo, anchored at the same left point.
+2. **It opens at once.** No wait before opening, any animation at most about 120 ms, and the words are readable straight away. A short close delay (up to 150 ms) forgives a slipping pointer.
+3. **Icons never move.** An icon is at the same place folded, open and in every frame in between. Icons sit at a fixed left offset in both states and are never centred; only the words change (clipped, faded, slid or turned), never the layout. The same holds for search, the live element and the account.
+4. **Nothing that the page already shows.** No rounds, no stats categories, no teams, no table stages in the navigation. It holds only the logo (Start), search, the places (Terminarz, Tabela, Drużyny, Statystyki, Gra karciana, Moja drużyna when there is one), the live element and the account.
+5. **No background and no divider.** No panel colour, no border, no shadow box: the icons and words stand on the page. Where open words would cover the page, each variant solves it its own way: moving the page, a reserved gutter, a soft fade of the page's own colour, or one word at a time with a halo.
+6. **Ideas to explore:** an icon that turns into its word when hovered, only that one, so the column never needs to open; and no background.
+
+Because of rule 4, two selectors moved into the pages:
+
+- **Drużyny: a team selector at the top of the page.** Every crest is visible, the chosen team is lit, a click opens a team. It scales with the number of teams: up to 8 large crests with full names, up to 16 medium ones, beyond that a compact grid with short names (32 fit in two rows at 1920). v9 uses it too, in place of its crest wall. `&fill=32` repeats the season's teams to 32, for screenshots.
+- **Tabela: a stage selector at the top of the page.** Its tabs come from the season's stages, the same list as v9's second row: Swiss, Tabela and LAN for a Swiss season; Grupy, each group and Drabinka for a group stage. The current stage is selected. Statystyki keeps its own row of categories above the page.
+
+The ten variants:
+
+13. Rozwijana 2: 10 corrected. The whole rail opens on hover, at once; the words appear beside icons that stay put, over a soft fade of the page's colour. Keeps the pin.
+14. Przesuwana: opens on hover and the page moves right to make room (100 ms), so nothing is covered.
+15. Pojedyncza: never opens. A hovered icon turns into its word in its own place, from the icon's left edge; the logo's mark turns into the inline logo the same way.
+16. Wysuwka: never opens. A hovered icon stays and its word slides out beside it, straight on the page with a halo of the page's colour.
+17. Zawsze słowa: from 1600 px the icons and words always stand in a reserved gutter; narrower, it behaves like 15.
+18. Inicjały: no icons. Each place is its first letters in a display font ("Te", "Ta", "D"); on hover the rest of each word appears after them.
+19. Pionowe słowa: no icons. Upright words reading bottom-up; a hovered word turns flat about its first letter.
+20. Bieżąca: the current place always shows its word; the others turn into their words on hover, as in 15.
+21. Środek: the places in the middle of the window, the logo at the top, the account at the bottom; the pointer on the rail opens every word at once.
+22. Kaskada: as 13, but the words come in one after another from the top (16 ms apart) and leave in reverse.
