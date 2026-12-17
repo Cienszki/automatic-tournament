@@ -3,9 +3,12 @@
 // polished: Dok, Drzewo, Dwie kolumny, Oś sezonu, Herby, Magazyn, Teraz, Rozwijana, Szuflada, Zakładki.
 
 import type { SideVariant } from '../kit';
+import crests from './Crests';
 import dock from './Dock';
 import list from './List';
+import magazine from './Magazine';
 import rail from './Rail';
+import timeline from './Timeline';
 import tree from './Tree';
 import twoColumns from './TwoColumns';
 
@@ -15,4 +18,7 @@ export const SIDES: Record<number, SideVariant> = {
   3: dock,
   4: tree,
   5: twoColumns,
+  6: timeline,
+  7: crests,
+  8: magazine,
 };

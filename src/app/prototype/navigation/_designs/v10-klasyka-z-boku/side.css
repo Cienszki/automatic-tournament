@@ -80,3 +80,35 @@ button.v10-tree-chev:hover { background: var(--wash); color: var(--ink); }
 .v10-guild-pill { position: absolute; left: 0; top: 50%; width: 4px; height: 0; translate: 0 -50%; border-radius: 0 4px 4px 0; background: var(--ink-heading); transition: height 180ms var(--v9-ease); }
 li:hover > .v10-guild-pill { height: 18px; }
 .v10-guild-pill-on, li:hover > .v10-guild-pill-on { height: 36px; }
+
+/* 6 "Oś sezonu": a vertical timeline. */
+.v10-axis { position: relative; margin: 4px 0 0 2px; }
+.v10-axis-step { position: relative; padding: 0 0 16px 26px; }
+.v10-axis-step::after { content: ""; position: absolute; left: 6px; top: 20px; bottom: 0; width: 2px; background: var(--line); }
+.v10-axis-step[data-state="done"]::after { background: var(--ink-muted); }
+.v10-axis-step:last-child::after { display: none; }
+.v10-axis-step[data-state="next"] .v10-axis-link { opacity: .7; }
+.v10-axis-link { display: block; margin: -3px -6px 0; padding: 3px 6px; border-radius: 6px; outline: none; }
+.v10-axis-link:hover, .v10-axis-link:focus-visible { background: var(--wash); }
+.v10-axis-step[data-state="now"] .v10-axis-link { color: var(--ink-heading); }
+
+/* 7 "Herby": a wall of crests. */
+.v10-crest-place { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; color: var(--ink-muted); outline: none; }
+.v10-crest-place:hover, .v10-crest-place:focus-visible { background: var(--wash); color: var(--ink); }
+.v10-crest-place[aria-current="page"] { background: var(--accent-wash); color: var(--ink-heading); box-shadow: inset 0 -2px 0 var(--accent); }
+.v10-crest { display: grid; justify-items: center; gap: 5px; padding: 10px 4px 8px; border-radius: 10px; color: var(--ink-muted); border: 1px solid transparent; outline: none; transition: background-color 150ms, border-color 150ms; }
+.v10-crest:hover, .v10-crest:focus-visible { background: var(--wash); color: var(--ink); border-color: var(--line); }
+.v10-crest[aria-current="page"] { background: var(--accent-wash); color: var(--ink-heading); border-color: var(--accent); }
+.v10-crest-mine { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, var(--accent-wash), transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.v10-crest-mine[aria-current="page"] { border-color: var(--accent); }
+
+/* 8 "Magazyn": editorial words. */
+.v10-mag-word { position: relative; display: block; outline: none; }
+.v10-mag-no { display: block; font-size: 11px; letter-spacing: .2em; color: var(--ink-muted); font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+.v10-mag-word > span:last-child { font-family: var(--font-logik-extended-bold, inherit); font-weight: 800; text-transform: uppercase; font-size: 26px; line-height: 1.05; letter-spacing: .02em; color: color-mix(in srgb, var(--ink) 55%, transparent); transition: color 150ms; }
+.v10-mag-word:hover > span:last-child, .v10-mag-word:focus-visible > span:last-child { color: var(--ink); }
+.v10-mag-word[aria-current="page"] > span:last-child { color: var(--ink-heading); }
+.v10-mag-word[aria-current="page"]::before { content: ""; position: absolute; left: -32px; top: 0; bottom: 0; width: 8px; background: var(--accent); }
+.v10-mag-line { margin-top: 8px; font-size: 12.5px; line-height: 1.6; color: var(--ink-muted); }
+.v10-mag-search { justify-self: start; font-size: 12px; text-transform: uppercase; letter-spacing: .2em; color: var(--ink-muted); }
+.v10-mag-search:hover { color: var(--ink); }
