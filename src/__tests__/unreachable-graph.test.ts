@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { addressOf, analyse, failed } from '../../scripts/tools/unreachable.mjs';
 
-type ApiEntry = { callers?: string[]; via?: string; external?: string; planned?: string; reason: string };
+type ApiEntry = { callers?: Array<string | { file: string; via: string }>; via?: string; external?: string; planned?: string; reason: string };
 type Entries = { pages: Record<string, string>; api: Record<string, ApiEntry> };
 type Result = {
   unlisted: { address: string; file: string; kind: 'page' | 'api' }[];
@@ -201,31 +201,59 @@ describe('addresses (WP-70)', () => {
 
   it('fails on an API entry that names no caller, or a caller that does not call it', () => {
     const root = repo({
+      'src/app/page.tsx': "import '@/components/Uses';",
       'src/app/api/a/route.ts': '',
       'src/app/api/b/[id]/route.ts': '',
       'src/app/api/c/route.ts': '',
       'src/app/api/d/route.ts': '',
-      'src/components/Uses.tsx': 'fetch(`/api/b/${id}`); fetch(base + "/d");',
+      'src/app/api/e/route.ts': '',
+      'src/components/Uses.tsx': 'fetch(`/api/b/${id}`); fetch(base + "/d"); const url = process.env.E_URL;',
     });
     const result = run(root, {}, {
-      pages: {},
+      pages: { '/': 'home' },
       api: {
         '/api/a': { reason: 'nobody named' },
         '/api/b/[id]': { callers: ['src/components/Uses.tsx'], reason: 'called with an id' },
         '/api/c': { callers: ['src/components/Uses.tsx', 'src/components/Gone.tsx'], reason: 'not called' },
-        '/api/d': { callers: ['src/components/Uses.tsx'], via: '"/d"', reason: 'the caller builds the path' },
+        '/api/d': { callers: ['src/components/Uses.tsx'], via: '/d', reason: 'the caller builds the path' },
+        '/api/e': { callers: [{ file: 'src/components/Uses.tsx', via: 'E_URL' }], reason: 'the address comes from a variable' },
       },
     });
     expect(result.badEntries).toEqual([
       '/api/a: names no caller (callers, external or planned)',
       '/api/c: its caller src/components/Gone.tsx does not exist',
-      '/api/c: its caller src/components/Uses.tsx does not contain "/api/c"',
+      '/api/c: its caller src/components/Uses.tsx does not use "/api/c" outside its comments',
     ]);
     expect(failed(result)).toBe(true);
   });
 
-  it('accepts an external caller or a planned package with a reason', () => {
-    const root = repo({ 'src/app/api/login/callback/route.ts': '', 'src/app/api/fantasy/route.ts': '' });
+  it('does not take a comment, a test, a document or an unreached file for a caller', () => {
+    const root = repo({
+      'src/app/page.tsx': "import '@/lib/talks';",
+      'src/app/api/ghost/route.ts': '',
+      'src/lib/talks.ts': '// fetches /api/ghost\n/* and /api/ghost again */\nexport const x = 1;',
+      'src/lib/ghost.test.ts': "fetch('/api/ghost');",
+      'src/lib/orphan.ts': "fetch('/api/ghost');",
+      'docs/notes.md': 'The page calls /api/ghost.',
+    });
+    const result = run(root, {}, {
+      pages: { '/': 'home' },
+      api: { '/api/ghost': { callers: ['src/lib/talks.ts', 'src/lib/ghost.test.ts', 'docs/notes.md', 'src/lib/orphan.ts'], reason: 'claims' } },
+    });
+    expect(result.badEntries).toEqual([
+      '/api/ghost: its caller docs/notes.md is not a code file',
+      '/api/ghost: its caller src/lib/ghost.test.ts is a test',
+      '/api/ghost: its caller src/lib/orphan.ts is not reached from any listed address',
+      '/api/ghost: its caller src/lib/talks.ts does not use "/api/ghost" outside its comments',
+    ]);
+  });
+
+  it('accepts an external caller in a few words or a planned package with a roadmap heading', () => {
+    const root = repo({
+      'docs/overhaul/ROADMAP.md': '# Roadmap\n\n### WP-16. Fantasy\n',
+      'src/app/api/login/callback/route.ts': '',
+      'src/app/api/fantasy/route.ts': '',
+    });
     const result = run(root, {}, {
       pages: {},
       api: {
@@ -233,7 +261,30 @@ describe('addresses (WP-70)', () => {
         '/api/fantasy': { planned: 'WP-16', reason: 'switched on by an organizer' },
       },
     });
+    expect(result.badEntries).toEqual([]);
     expect(failed(result)).toBe(false);
+  });
+
+  it('fails on a planned package that has no roadmap heading and on an external caller that names nobody', () => {
+    const root = repo({
+      'docs/overhaul/ROADMAP.md': '### WP-16. Fantasy\n',
+      'src/app/api/a/route.ts': '',
+      'src/app/api/b/route.ts': '',
+      'src/app/api/c/route.ts': '',
+    });
+    const result = run(root, {}, {
+      pages: {},
+      api: {
+        '/api/a': { planned: 'someday', reason: 'maybe' },
+        '/api/b': { planned: 'WP-99', reason: 'maybe' },
+        '/api/c': { external: '-', reason: 'someone' },
+      },
+    });
+    expect(result.badEntries).toEqual([
+      '/api/a: planned names no work package (WP-NN)',
+      '/api/b: planned names WP-99, which has no heading in docs/overhaul/ROADMAP.md',
+      '/api/c: external caller "-" does not say who calls it',
+    ]);
   });
 
   it('fails on a listed address with no page, and on a listed page without a reason', () => {

@@ -179,12 +179,6 @@ function checkAddresses(root, files, entries) {
     if (!address.startsWith('/api/')) badEntries.push(`${address}: not an API address; pages belong in PAGES`);
     if (!e?.reason?.trim()) badEntries.push(`${address}: no reason`);
     if (!e?.callers?.length && !e?.external?.trim() && !e?.planned?.trim()) badEntries.push(`${address}: names no caller (callers, external or planned)`);
-    for (const caller of e?.callers ?? []) {
-      const abs = path.join(root, caller);
-      const needle = e.via ?? staticPath(address);
-      if (!fs.existsSync(abs)) badEntries.push(`${address}: its caller ${caller} does not exist`);
-      else if (!fs.readFileSync(abs, 'utf8').includes(needle)) badEntries.push(`${address}: its caller ${caller} does not contain "${needle}"`);
-    }
   }
 
   const listedRoutes = routeFiles.filter(listed);
@@ -200,6 +194,66 @@ function checkAddresses(root, files, entries) {
     if (holdsListed('/' + parts.join('/'))) starts.push(file);
   }
   return { starts, unlisted, staleEntries, badEntries: badEntries.sort() };
+}
+
+/** Words in a text, for telling a named external caller from a placeholder such as '-'. */
+const words = (text) => (text.match(/[\p{L}\p{N}]{2,}/gu) ?? []).length;
+
+/** The work packages that have a heading in docs/overhaul/ROADMAP.md (`### WP-16. ...`). */
+function roadmapPackages(root) {
+  const file = path.join(root, 'docs', 'overhaul', 'ROADMAP.md');
+  if (!fs.existsSync(file)) return new Set();
+  return new Set([...fs.readFileSync(file, 'utf8').matchAll(/^#{2,4} (WP-\d+[a-z]?)\b/gm)].map((m) => m[1]));
+}
+
+/**
+ * What a code file says outside its comments: the text of every string and template literal, and
+ * every identifier. A route path a caller fetches is in a literal; an environment variable that
+ * holds the address (`via`) is an identifier.
+ */
+function codeTexts(abs) {
+  const kind = abs.endsWith('x') ? ts.ScriptKind.TSX : abs.endsWith('.js') || abs.endsWith('.mjs') || abs.endsWith('.cjs') ? ts.ScriptKind.JS : ts.ScriptKind.TS;
+  const source = ts.createSourceFile(abs, fs.readFileSync(abs, 'utf8'), ts.ScriptTarget.Latest, false, kind);
+  const literals = [];
+  const identifiers = new Set();
+  const visit = (node) => {
+    if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) literals.push(node.text);
+    else if (ts.isIdentifier(node)) identifiers.add(node.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return { literals, identifiers };
+}
+
+/**
+ * Checks the callers an API entry names (step 1, after the imports are known): a caller is a code
+ * file that is not a test, reached from a listed address when it lives in src/ or server/, and it
+ * holds the route's path in a string or template literal (or `via`, also as an identifier), not in
+ * a comment. A planned package must have a heading in ROADMAP.md; an external caller is a few words.
+ */
+function checkCallers(root, api, reached) {
+  const bad = [];
+  const packages = roadmapPackages(root);
+  for (const [address, e] of Object.entries(api)) {
+    if (e?.planned !== undefined) {
+      const named = e.planned.match(/WP-\d+[a-z]?/g) ?? [];
+      if (!named.length) bad.push(`${address}: planned names no work package (WP-NN)`);
+      for (const wp of named) if (!packages.has(wp)) bad.push(`${address}: planned names ${wp}, which has no heading in docs/overhaul/ROADMAP.md`);
+    }
+    if (e?.external !== undefined && words(e.external) < 3) bad.push(`${address}: external caller "${e.external}" does not say who calls it`);
+    for (const named of e?.callers ?? []) {
+      const caller = typeof named === 'string' ? named : named.file;
+      const abs = path.join(root, caller);
+      const needle = (typeof named === 'string' ? undefined : named.via) ?? e.via ?? staticPath(address);
+      if (!fs.existsSync(abs)) { bad.push(`${address}: its caller ${caller} does not exist`); continue; }
+      if (!isCode(caller) || caller.endsWith('.d.ts')) { bad.push(`${address}: its caller ${caller} is not a code file`); continue; }
+      if (TEST_FILE.test(caller)) { bad.push(`${address}: its caller ${caller} is a test`); continue; }
+      if (/^(src|server)\//.test(caller) && !reached.has(abs)) { bad.push(`${address}: its caller ${caller} is not reached from any listed address`); continue; }
+      const { literals, identifiers } = codeTexts(abs);
+      if (!literals.some((t) => t.includes(needle)) && !identifiers.has(needle)) bad.push(`${address}: its caller ${caller} does not use "${needle}" outside its comments`);
+    }
+  }
+  return bad;
 }
 
 /**
@@ -297,7 +351,7 @@ export function analyse({ root = REPO_ROOT, keep = KEEP, entries = { pages: PAGE
     reached: reached.size,
     unlisted: addresses.unlisted,
     staleEntries: addresses.staleEntries,
-    badEntries: addresses.badEntries,
+    badEntries: [...addresses.badEntries, ...checkCallers(root, entries.api, reached)].sort(),
     dead: unreachable.filter((f) => !keptClosure.has(path.join(root, f))),
     kept: unreachable.filter((f) => keptClosure.has(path.join(root, f))),
     staleKeep,

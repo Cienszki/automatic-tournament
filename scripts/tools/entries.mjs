@@ -10,11 +10,16 @@
 //     address is missing fails the check ("page without a reason", "API route without a caller").
 //   - Every address here has a file. A listed address that no longer exists fails, so the list
 //     cannot go stale: delete the entry with the page.
-//   - An API route names who calls it: `callers` (files in this repository, bot-worker included,
-//     each of which must contain the route's path; `via` replaces the path when a caller builds it
-//     differently), `external` (a caller outside this repository: the community site, the old bot,
-//     Discord or Steam sending the browser back, a link in a Discord message), or `planned` (no
-//     caller yet; the planned package that will call or read it). Each has a reason.
+//   - An API route names who calls it, with a reason:
+//       `callers`: code files in this repository (bot-worker and scripts included). Each must use
+//         the route's path in a string or template literal, not only in a comment; it may not be a
+//         test, and one under src/ must itself be reached from a listed address. `via` replaces the
+//         path when a caller gets the address elsewhere, for example from an environment variable
+//         (then the variable's name must appear in its code); `{ file, via }` sets it for one caller.
+//       `external`: a caller outside this repository, in a few words (the community site, Discord
+//         or Steam sending the browser back, a link in a Discord message).
+//       `planned`: no caller yet; the work package that will call or read it, which must have a
+//         heading in docs/overhaul/ROADMAP.md.
 //
 // An address is the path a visitor types, written with the folder names of src/app: route groups
 // such as (legacy) are left out, dynamic segments keep their brackets (`/[tournamentSlug]/caster`).
@@ -32,7 +37,7 @@ export const PAGES = {
   '/[tournamentSlug]/teams': "S12's teams view; stays behind its address until the chosen navigation replaces it (ROADMAP WP-70)",
   '/[tournamentSlug]/schedule': "S12's schedule view and its match dialog; stays until the chosen navigation replaces it (ROADMAP WP-70)",
   '/[tournamentSlug]/pickem': "pick'em, shown on the main page where the organizer switches it on (SCREENS.md 4.2)",
-  '/[tournamentSlug]/fantasy': 'fantasy: shown when an organizer switches it on (SCREENS.md 5); WP-16 rebuilds it',
+  '/[tournamentSlug]/fantasy': 'fantasy: kept for WP-16 (SCREENS.md 4.2); no link today, also when an organizer switches it on',
   '/[tournamentSlug]/cards/duel/[id]': 'a card duel: the challenge link one player sends another (SCREENS.md 3)',
   '/[tournamentSlug]/opengraph-image': "the tournament's preview image for shared links",
 
@@ -80,7 +85,7 @@ export const PAGES = {
 
 /**
  * API routes: address -> who calls them.
- * @type {Record<string, { callers?: string[], via?: string, external?: string, planned?: string, reason: string }>}
+ * @type {Record<string, { callers?: Array<string | { file: string, via: string }>, via?: string, external?: string, planned?: string, reason: string }>}
  */
 export const API = {
   // ── Accounts and signing in ──
@@ -132,12 +137,16 @@ export const API = {
   '/api/manage/bot/accounts': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/BotTab.tsx'], reason: 'admin panel: Bot' },
   '/api/manage/bot/accounts/[id]': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/BotTab.tsx'], reason: 'admin panel: Bot' },
   '/api/manage/bot/config': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/BotTab.tsx'], reason: 'admin panel: Bot' },
-  '/api/manage/bot/orchestrate': { callers: ['bot-worker/src/conductor.ts', 'src/app/[tournamentSlug]/(legacy)/admin/tabs/BotTab.tsx'], reason: "the bot's Conductor calls it every five minutes; also the admin panel's Bot tab" },
+  '/api/manage/bot/orchestrate': {
+    callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/BotTab.tsx', { file: 'bot-worker/src/conductor.ts', via: 'WEB_SYNC_URL' }],
+    external: 'the Railway bot, at the address in its WEB_SYNC_URL variable (off unless WEB_SYNC_URL and CRON_SECRET are set)',
+    reason: "the admin panel's Bot tab runs it by hand; the bot's Conductor can call it every five minutes to drain result syncs and send match reminders",
+  },
   '/api/manage/bot/pool-status': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/BotTab.tsx'], reason: 'admin panel: Bot' },
   '/api/manage/bot/sessions': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/BotTab.tsx'], reason: 'admin panel: Bot' },
   '/api/manage/bot/whitelist': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/BotTab.tsx'], reason: 'admin panel: Bot' },
   '/api/manage/captain-change-code': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/TeamsTab.tsx'], reason: 'admin panel: a code for a new captain' },
-  '/api/manage/cards': { callers: ['src/lib/card-lab/settings.ts'], reason: 'admin panel: Karty' },
+  '/api/manage/cards': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/CardsTab.tsx'], reason: 'admin panel: Karty' },
   '/api/manage/casters': { callers: ['src/components/admin/CastersManager.tsx'], reason: 'admin panel: casters' },
   '/api/manage/draft-prep-heroes': { callers: ['src/lib/draft-prep/refresh-client.ts'], reason: "admin panel: refreshes match preparation's hero data" },
   '/api/manage/draft-prep-histories': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/MatchPrepDataCard.tsx'], reason: "admin panel: refreshes players' histories" },
@@ -146,7 +155,7 @@ export const API = {
   '/api/manage/pdl/delete-game': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/MatchesTab.tsx'], reason: 'admin panel: Mecze' },
   '/api/manage/pdl/force-import-game': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/MatchesTab.tsx'], reason: 'admin panel: Mecze' },
   '/api/manage/pdl/force-schedule-match': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/MatchesTab.tsx'], reason: 'admin panel: Mecze' },
-  '/api/manage/pdl/forfeit-match': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/MatchesTab.tsx', 'src/lib/swiss/actions.ts'], reason: 'admin panel: Mecze and Swiss' },
+  '/api/manage/pdl/forfeit-match': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/MatchesTab.tsx'], reason: 'admin panel: Mecze' },
   '/api/manage/pdl/preview-game': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/MatchesTab.tsx'], reason: 'admin panel: Mecze' },
   '/api/manage/pdl/recalculate-standings': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/MatchesTab.tsx', 'src/app/[tournamentSlug]/(legacy)/admin/tabs/DivisionsTab.tsx'], reason: 'admin panel: Mecze and Dywizje' },
   '/api/manage/pdl/revert-forfeit': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/MatchesTab.tsx'], reason: 'admin panel: Mecze' },
