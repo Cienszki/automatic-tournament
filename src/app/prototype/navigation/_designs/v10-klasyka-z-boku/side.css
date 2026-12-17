@@ -112,3 +112,13 @@ li:hover > .v10-guild-pill { height: 18px; }
 .v10-mag-line { margin-top: 8px; font-size: 12.5px; line-height: 1.6; color: var(--ink-muted); }
 .v10-mag-search { justify-self: start; font-size: 12px; text-transform: uppercase; letter-spacing: .2em; color: var(--ink-muted); }
 .v10-mag-search:hover { color: var(--ink); }
+
+/* 9 "Teraz": a scoreboard. */
+.v10-board { border-radius: 12px; background: color-mix(in srgb, var(--surface) 80%, #000); border: 1px solid var(--line); }
+
+/* 10 "Rozwijana": a rail that widens over the page. */
+.v10-expand { position: absolute; left: 0; top: 0; bottom: 0; z-index: 40; width: 64px; background: var(--surface); color: var(--ink); border-right: 1px solid var(--line); transition: width 200ms var(--v9-ease), box-shadow 200ms; }
+.v10-expand-open { width: 288px; box-shadow: 24px 0 60px -20px rgba(0, 0, 0, .6); }
+.v10-expand:not(.v10-expand-open) .v10-search { justify-content: center; padding: 0 !important; }
+.v10-expand:not(.v10-expand-open) .v10-place { justify-content: center; padding: 0 !important; }
+.v10-expand:not(.v10-expand-open) .v10-bottom { justify-items: center; }
