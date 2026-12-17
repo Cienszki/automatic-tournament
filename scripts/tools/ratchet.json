@@ -2,22 +2,22 @@
   "note": "Counts in the old folders; they may only go down. Lower them with: npm run ratchet -- --write",
   "folders": {
     "src/lib": {
-      "files": 115,
-      "lines": 29922,
-      "any": 300,
+      "files": 112,
+      "lines": 28563,
+      "any": 292,
       "useClient": 3,
-      "lintWarnings": 1
+      "lintWarnings": 0
     },
     "src/components": {
-      "files": 188,
-      "lines": 40706,
-      "any": 48,
-      "useClient": 163,
-      "lintWarnings": 34
+      "files": 174,
+      "lines": 38098,
+      "any": 44,
+      "useClient": 150,
+      "lintWarnings": 32
     },
     "src/server": {
       "files": 19,
-      "lines": 2277,
+      "lines": 2260,
       "any": 2,
       "useClient": 0,
       "lintWarnings": 0
@@ -37,11 +37,11 @@
       "lintWarnings": 0
     },
     "src/app": {
-      "files": 161,
-      "lines": 34512,
-      "any": 64,
-      "useClient": 65,
-      "lintWarnings": 26
+      "files": 151,
+      "lines": 31738,
+      "any": 60,
+      "useClient": 56,
+      "lintWarnings": 23
     }
   }
 }
