@@ -236,15 +236,6 @@ a.v9-round-arrow:hover, a.v9-round-arrow:focus-visible { background: var(--wash)
 .v9-teampick-bar { width: 40%; height: 2px; border-radius: 2px; background: transparent; }
 .v9-teampick-bar[data-mine] { background: var(--accent); opacity: .55; }
 .v9-teampick-item[aria-current="page"] .v9-teampick-bar { background: var(--team, var(--accent)); opacity: 1; box-shadow: 0 0 10px var(--team, var(--accent)); }
-.v9-stages { border-bottom: 1px solid var(--line); }
-.v9-stage { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 14px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-muted); outline: none; transition: color 120ms; }
-.v9-stage:first-child { padding-left: 2px; }
-.v9-stage:hover, .v9-stage:focus-visible { color: var(--ink); }
-.v9-stage:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 4px; }
-.v9-stage[aria-current="page"] { color: var(--ink-heading); }
-.v9-stage::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px; background: var(--accent); transform: scaleX(0); transition: transform 160ms var(--v9-ease); }
-.v9-stage:first-child::after { left: 2px; }
-.v9-stage[aria-current="page"]::after { transform: scaleX(1); box-shadow: 0 0 10px var(--accent); }
 
 /* -- A side column (v10) --------------------------------------------------------------------------- */
 

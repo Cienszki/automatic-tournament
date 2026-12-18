@@ -94,6 +94,10 @@ v10 "Klasyka z boku" draws v9's pages with a column on the left, chosen by `?sid
 4. Bilet: a ticket with an accent stub that carries the date as a poster does.
 5. Rozkładówka: the two teams large either side of the title and description; a kicker line above the title.
 6. Linia: one line of type under the links row, set off by a thin rule.
+In-page selectors and Terminarz (WP-76, CLASSIC.md "Round 5b"). With a side that has `selectors`, v10's pages carry their own selectors on a computer (a phone keeps v9's). Tabela's stages are folder tabs (`v9-klasyka/FolderTabs.tsx`: `Folder` is the tabs and the panel they join, `FolderTabs` the tabs alone; `rows`, `scroll`, `fill`, groups). Drużyny has six team selectors, chosen by `&teams=N` (the picker's "Wybór drużyny", 1 by default; `v9-klasyka/TeamSelectors.tsx`), and Terminarz five layouts, chosen by `&sched=N` (the picker's "Terminarz", 1 by default; `v9-klasyka/ScheduleLayouts.tsx`), all with the rounds as folder tabs:
+
+- Drużyny: 1 Pasy (the band is the selector, one slanted stripe per team, the chosen one widens into the team's panel), 2 Zakładki (folder tabs, two rows for many teams), 3 Karuzela (crests that shrink with distance from the centre; arrows, wheel, drag), 4 Siatka w pasie ("Zmień drużynę" opens every crest over the band), 5 Boczna lista (a list beside the team, the chosen row joining its panel), 6 Dok (one row in table order, magnified under the pointer).
+- Terminarz: 1 Wypełnij (rows share the window's height), 2 Dni (columns by day or start time), 3 Hit rundy (the round's key match large, the rest beside it), 4 Karty (two-up cards in the teams' colours with diagonal edges), 5 Plakat (a centred fixtures poster).
 
 ## Places (`places.ts`)
 

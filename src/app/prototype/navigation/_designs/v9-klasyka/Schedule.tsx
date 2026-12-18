@@ -2,29 +2,21 @@
 
 // Terminarz, laid out as the live site: the rounds (or days) as large chips centred under the
 // header, the playoffs after them, with big arrows right beside; the chips are the heading, the
-// chosen round's dates under them, then its matches. The current round is open by default.
+// chosen round's dates under them, then its matches. The current round is open by default. v10 has
+// five layouts of its own on a computer (ScheduleLayouts.tsx, WP-76).
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { useSeason } from '../../_shared/context';
-import { PlaceLink } from '../../_shared/nav';
+import { PlaceLink, useNav } from '../../_shared/nav';
 import { ScheduleScreen } from '../../_shared/screens/ScheduleScreen';
-import type { Season, Unit } from '../../_shared/season/season';
-import { words } from '../../_shared/season/time';
+import type { Unit } from '../../_shared/season/season';
 import { t as shared } from '../../_shared/text';
 import { unitIndexOf } from './navigation';
 import { useCentered } from './Rows';
-
-/** "pn 20.10 – śr 22.10", or one day. */
-function datesOf(season: Season, u: Unit): string | null {
-  const times = u.matches.map((m) => m.at).filter((x): x is number => x !== null);
-  if (!times.length) return null;
-  const a = words(Math.min(...times), season.zone);
-  const b = words(Math.max(...times), season.zone);
-  return a.date === b.date ? `${a.weekdayLong} ${a.dateLong}` : `${a.weekday} ${a.dateLong} – ${b.weekday} ${b.dateLong}`;
-}
+import { datesOf, ScheduleLayout } from './ScheduleLayouts';
 
 function Arrow({ to, side, label }: { to: Unit | undefined; side: 'left' | 'right'; label: string }) {
   const Icon = side === 'left' ? ChevronLeft : ChevronRight;
@@ -81,9 +73,19 @@ function Chips({ at }: { at: number }) {
   );
 }
 
-export function SchedulePage({ unit }: { unit?: string }) {
+/** `variants`: v10, which draws one of its own layouts (ScheduleLayouts.tsx, &sched=N) on a computer. */
+export function SchedulePage({ unit, variants = false }: { unit?: string; variants?: boolean }) {
   const season = useSeason();
+  const { choice } = useNav();
   const at = unitIndexOf(season, { kind: 'schedule', unit });
+  if (variants && at >= 0 && season.units.length > 0) {
+    return (
+      <>
+        <div className="max-lg:hidden"><ScheduleLayout at={at} layout={choice.sched || 1} /></div>
+        <div className="lg:hidden"><SchedulePage unit={unit} /></div>
+      </>
+    );
+  }
   // The chips follow the window (and its zoom on a large one); the matches are the shared screen, in its own pane.
   return (
     <div>
