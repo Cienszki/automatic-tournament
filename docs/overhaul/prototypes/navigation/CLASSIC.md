@@ -254,3 +254,17 @@ Terminarz:
 3. Hit rundy: the round's key match (on now, else the next to start, else the clash nearest the top of the table) as a large card in the teams' colours; the others in a list beside it that fills the height.
 4. Karty: two-up cards in the teams' colours with a diagonal split and chamfered corners, as on Start; the rows share the height.
 5. Plakat: a centred fixtures poster, the round's name large, the pairs under it sized to the window.
+
+## Round 6 (owner, 2026-12-18): 23 stays; tabs like 12; the current page's mark
+
+- **Navigation:** all of 24–33 are rejected; v10 keeps **23 Pojedyncza 2**.
+- **Fonts belong to the organizer.** Every word on the page takes the tournament theme's font (the theme sets it). A design never picks its own typeface and never lists "it shows the organizer's font" as a flaw.
+- **The picker's new rows were broken:** choosing Wybór drużyny, Terminarz or Karta meczu did nothing. `&teams`, `&sched` and `&moment` were missing from the router's reserved parameters, so the old value in the address overwrote the new one. Fixed in `_shared/nav.tsx`.
+- **The folder tabs now follow 12 exactly**, laid flat.
+  - There is no panel and no grey fill under the content: the page stays the page, at its own size and margins.
+  - A line runs across the page under the tabs. The tabs stand on it, outlined and a little darker than the page.
+  - The current tab is open at the bottom, so it runs into the page, and has an accent edge on top.
+  - Tabela's screens get the full height again. The Swiss chart fills its pane's height, so inside a panel without a height it had shrunk by about 40%.
+- **The current page in the rail** (the recommendation the owner accepted), with no fill behind the item:
+  - its icon is in the accent colour and filled;
+  - one accent bar sits at the screen's edge beside it and slides to the new place when the page changes.
