@@ -212,7 +212,7 @@
 /* 32 "Reflektor": every word at a third; the one under the pointer full, larger, accent; a light slides with the pointer. */
 .v10r5-spot .v10r5-word { font-weight: 400; font-size: 22px; letter-spacing: .02em; scale: .78; color: color-mix(in srgb, var(--accent) calc(var(--p, 0) * 100%), var(--ink-heading)); transition: opacity 80ms linear, scale 90ms var(--v9-ease), color 80ms linear; }
 .v10r5-spot[data-focus] .v10r5-row[data-d] .v10r5-word { opacity: calc(.35 + .65 * var(--p, 0)); scale: calc(.78 + .32 * var(--p, 0)); pointer-events: auto; }
-.v10r5-spot::after { content: ""; position: absolute; left: 66px; top: var(--fy, 50%); width: 3px; height: 30px; margin-top: -15px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 14px var(--accent); opacity: 0; pointer-events: none; transition: top 90ms var(--v9-ease), opacity 90ms; }
+.v10r5-spot::after { content: ""; position: absolute; left: 63px; top: var(--fy, 50%); width: 3px; height: 30px; margin-top: -15px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 14px var(--accent); opacity: 0; pointer-events: none; transition: top 90ms var(--v9-ease), opacity 90ms; }
 .v10r5-spot[data-focus]::after { opacity: 1; }
 
 /* 33 "Bęben": a picker drum, the hovered word flat, the neighbours turned away above and below. */
