@@ -71,6 +71,17 @@ v10 "Klasyka z boku" draws v9's pages with a column on the left, chosen by `?sid
 21. Środek: the places in the middle of the window; the rail opens every word on hover.
 22. Kaskada: as 13, the words coming in one after another.
 
+### Start's next-match card (WP-77)
+
+`&moment=N` (the picker's "Karta meczu" in v10; v9 takes the parameter too) swaps Start's moment card for a redesign; 0 keeps the card. A redesign is one file in `_designs/v9-klasyka/moment/` plus a line in `moment/index.ts`. It gets Start's media, title, description and links row (`moment/kit.ts`) and composes the first screen with them, and it draws `useMoment()` (`moment/model.ts`): sign-ups, the draw, a live match with its game, the champion, or the visitor's own or the season's next match. Quick inspiration, one idea each (CLASSIC.md, "Round 5c"):
+
+1. Projekt: the designer's mock on the theme: a slashed panel, two team cards turned in 3D, the score big and italic, a hexagonal button, a bar with the game's kills.
+2. Typografia: no card; a second column of type that answers the title, behind the description's accent rule.
+3. Pasek: a broadcast lower third across the bottom of the first screen; the text takes the whole width.
+4. Bilet: a ticket with an accent stub that carries the date as a poster does.
+5. Rozkładówka: the two teams large either side of the title and description; a kicker line above the title.
+6. Linia: one line of type under the links row, set off by a thin rule.
+
 ## Places (`places.ts`)
 
 `Place` is a union: `start, tables, group(id), bracket, swiss, lan, schedule(unit?), match(id), teams, team(id), player(team, id), stats, stats-advanced, stats-page(id), prep(pair?), cards, card-game, pickem, fantasy, rules(section?), prizes, privacy, account(tab), signin, notifications, caster, admin, editions, unknown`. Ids are readable slugs (real ids work too). **Entities carry their place:** `team.place`, `player.place`, `match.place`, `group.place`, `unit.place`, `record.place`, `story.place`. Never build a path by hand.
