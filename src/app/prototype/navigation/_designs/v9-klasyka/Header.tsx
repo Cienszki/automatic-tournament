@@ -1,11 +1,12 @@
 'use client';
 
-// The frame's top on a computer: the tournament's logo (the way to Start), the words with their
-// underline, the live element, search and the account. Every part reads the navigation model.
+// Parts of the frame's navigation: the live element's state and words, the search button and the
+// logo (the phone's top bar), the account with its menu, and the dot of something waiting. They began
+// as the top bar of v9 on a computer, which WP-79 removed; the side column and the phone use them.
 
 import { ExternalLink, Mic, Search, Settings2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React from 'react';
 import { cn } from '@/lib/utils';
 import { useNotifications, useNow, usePersona, useSeason } from '../../_shared/context';
 import { PlaceLink, useNav } from '../../_shared/nav';
@@ -16,60 +17,8 @@ import { SignInButtons } from '../../_shared/screens/AccountScreens';
 import type { SeasonMatch } from '../../_shared/season/season';
 import { DAY, HOUR, words } from '../../_shared/season/time';
 import { t as shared } from '../../_shared/text';
-import type { NavigationModel } from './navigation';
 import { menuRow, Panel, usePopover, type PanelAlign } from './Popover';
 import { useTasks } from './tasks';
-
-// -- The words -----------------------------------------------------------------------------------
-
-export function Words({ model, className }: { model: NavigationModel; className?: string }) {
-  const t = useTranslations('v9');
-  const current = model.current;
-  const nav = useRef<HTMLElement>(null);
-  const line = useRef<HTMLSpanElement>(null);
-  const [ready, setReady] = useState(false);
-  useLayoutEffect(() => {
-    const box = nav.current;
-    if (!box) return;
-    // As large as the header allows: 14 px, smaller only when a wide heading font would not fit.
-    const fit = () => {
-      const row = box.parentElement;
-      if (!row) return;
-      for (const [size, pad] of [[14, 16], [13.5, 13], [13, 10], [12, 8], [11, 6]]) {
-        box.style.setProperty('--v9-word', `${size}px`);
-        box.style.setProperty('--v9-wpad', `${pad}px`);
-        if (row.scrollWidth <= row.clientWidth) break;
-      }
-    };
-    const place = () => {
-      fit();
-      const el = box.querySelector<HTMLElement>('[aria-current="page"]');
-      const u = line.current;
-      if (!u) return;
-      if (!el) { u.style.opacity = '0'; return; }
-      u.style.opacity = '1';
-      u.style.transform = `translateX(${el.offsetLeft}px) scaleX(${el.offsetWidth / 100})`;
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(box.parentElement ?? box);
-    void document.fonts?.ready.then(place);
-    const frame = requestAnimationFrame(() => setReady(true));
-    return () => { ro.disconnect(); cancelAnimationFrame(frame); };
-  }, [current, model.places.length]);
-  return (
-    <nav ref={nav} aria-label={t('phone.tabs')} className={cn('relative flex items-stretch h-full', className)}>
-      {model.places.map((w) => (
-        <PlaceLink key={w.id} to={w.place} aria-current={w.current ? 'page' : undefined} data-word={w.id}
-          className="v9-word relative flex items-center gap-1.5 font-logik-extended-bold uppercase tracking-[0.09em] whitespace-nowrap">
-          {w.label}
-          {w.dot && <Dot className="-mt-2" />}
-        </PlaceLink>
-      ))}
-      <span ref={line} aria-hidden className={cn('v9-underline absolute left-0 bottom-0 h-[3px] w-[100px] origin-left', ready && 'v9-underline-moves')} style={{ background: 'var(--accent)', opacity: 0, boxShadow: '0 0 14px color-mix(in srgb, var(--accent) 70%, transparent)' }} />
-    </nav>
-  );
-}
 
 // -- The live element ----------------------------------------------------------------------------
 
@@ -100,8 +49,8 @@ function left(closes: number, now: number): string {
 
 const score = (m: SeasonMatch) => `${m.scoreA ?? 0}:${m.scoreB ?? 0}`;
 
-/** The live element's words and crests, for the header and the phone's pill. */
-export function LiveContent({ live, compact }: { live: Exclude<LiveState, null>; compact?: boolean }) {
+/** The live element's words and crests, for the phone's pill. */
+export function LiveContent({ live }: { live: Exclude<LiveState, null> }) {
   const season = useSeason();
   const now = useNow(30_000);
   const t = useTranslations('v9');
@@ -112,7 +61,6 @@ export function LiveContent({ live, compact }: { live: Exclude<LiveState, null>;
     const w = words(live.match.at!, season.zone);
     return (
       <>
-        {!compact && <span className="max-xl:hidden" style={{ color: 'var(--ink-muted)' }}>{t(live.mine ? 'live.yours' : 'live.next')}</span>}
         <TeamCrest team={season.team(live.match.a)} size={18} />
         <TeamCrest team={season.team(live.match.b)} size={18} />
         <span className="tabular-nums font-semibold" style={{ color: 'var(--ink-heading)' }}>{w.weekday} {w.time}</span>
@@ -139,8 +87,6 @@ export function livePlace(live: Exclude<LiveState, null>): Place | null {
   return live.match.place;
 }
 
-const pill = 'v9-live inline-flex items-center gap-2 h-8 px-3 rounded-full text-[13px] whitespace-nowrap transition-colors hover:bg-[var(--wash)] focus-visible:bg-[var(--wash)] outline-none focus-visible:ring-2 ring-[var(--accent)]';
-
 /** Several live matches: a small list. */
 export function LiveList({ matches, onPick }: { matches: SeasonMatch[]; onPick?: () => void }) {
   const season = useSeason();
@@ -159,21 +105,6 @@ export function LiveList({ matches, onPick }: { matches: SeasonMatch[]; onPick?:
         </li>
       ))}
     </ul>
-  );
-}
-
-/** The live element of the model (nothing on Start). `align`: where the list of several opens. */
-export function LiveElement({ live, align = 'right', className, compact }: { live: LiveState; align?: PanelAlign; className?: string; compact?: boolean }) {
-  const t = useTranslations('v9');
-  const pop = usePopover();
-  if (!live) return null;
-  const to = livePlace(live);
-  if (to) return <PlaceLink to={to} className={cn(pill, className)} style={{ border: '1px solid var(--line)' }} title={live.kind === 'live' ? t('live.open') : undefined}><LiveContent live={live} compact={compact} /></PlaceLink>;
-  return (
-    <div ref={pop.box} className="relative">
-      <button ref={pop.trigger} type="button" aria-expanded={pop.open} onClick={pop.toggle} className={cn(pill, className)} style={{ border: '1px solid var(--line)' }}><LiveContent live={live} compact={compact} /></button>
-      {pop.open && live.kind === 'lives' && <Panel align={align} aria-label={t('live.list')} className="w-[min(420px,calc(100vw-24px))]"><LiveList matches={live.matches} onPick={() => pop.setOpen(false)} /></Panel>}
-    </div>
   );
 }
 
@@ -248,7 +179,7 @@ function SignInMenu({ onPick }: { onPick?: () => void }) {
 }
 
 /** "Zaloguj się" with its menu, or the avatar with its dot and menu. `align`: where the menu opens. */
-export function Account({ className, align = 'right', wide }: { className?: string; align?: PanelAlign; /** The name beside the avatar (a side column). */ wide?: boolean }) {
+export function Account({ className, align = 'right' }: { className?: string; align?: PanelAlign }) {
   const t = useTranslations('v9');
   const persona = usePersona();
   const pop = usePopover();
@@ -257,7 +188,7 @@ export function Account({ className, align = 'right', wide }: { className?: stri
     return (
       <div ref={pop.box} className={cn('relative', className)}>
         <button ref={pop.trigger} type="button" aria-expanded={pop.open} onClick={pop.toggle}
-          className={cn('v9-signin inline-flex items-center h-9 px-3.5 text-[13px] font-semibold whitespace-nowrap rounded-full transition-colors hover:bg-[var(--wash)]', wide && 'w-full justify-center')} style={{ border: '1px solid var(--line-strong)', color: 'var(--ink-heading)' }}>
+          className="v9-signin inline-flex items-center h-9 px-3.5 text-[13px] font-semibold whitespace-nowrap rounded-full transition-colors hover:bg-[var(--wash)]" style={{ border: '1px solid var(--line-strong)', color: 'var(--ink-heading)' }}>
           {t('account.signIn')}
         </button>
         {pop.open && <Panel align={align} aria-label={t('account.signIn')} className="w-[min(300px,calc(100vw-24px))]"><SignInMenu onPick={() => pop.setOpen(false)} /></Panel>}
@@ -267,12 +198,11 @@ export function Account({ className, align = 'right', wide }: { className?: stri
   return (
     <div ref={pop.box} className={cn('relative', className)}>
       <button ref={pop.trigger} type="button" aria-expanded={pop.open} aria-label={t('account.menu')} onClick={pop.toggle}
-        className={cn('relative inline-flex items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 ring-[var(--accent)] transition-[box-shadow,background-color]', wide ? 'w-full h-11 px-1.5 hover:bg-[var(--wash)]' : 'w-9 h-9 justify-center')} style={{ boxShadow: pop.open ? '0 0 0 2px var(--accent)' : undefined }}>
+        className="relative inline-flex items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 ring-[var(--accent)] transition-[box-shadow,background-color] w-9 h-9 justify-center" style={{ boxShadow: pop.open ? '0 0 0 2px var(--accent)' : undefined }}>
         <span className="relative shrink-0">
           <PlayerAvatar player={{ name: persona.name ?? '', avatar: persona.avatar }} size={32} />
           {unread && <Dot className="absolute top-0 right-0" />}
         </span>
-        {wide && <span className="v9-side-label min-w-0 flex-1 text-left text-[13.5px] font-semibold truncate">{persona.name}</span>}
       </button>
       {pop.open && <Panel align={align} aria-label={t('account.menu')} className="w-[min(300px,calc(100vw-24px))]"><AccountMenuItems onPick={() => pop.setOpen(false)} /></Panel>}
     </div>

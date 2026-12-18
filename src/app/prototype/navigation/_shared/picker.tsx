@@ -4,12 +4,10 @@
 // like a tool on purpose, not like any design. A design says which corner is free.
 
 import { SlidersHorizontal, X } from 'lucide-react';
-import Link from 'next/link';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { DESIGNS } from '../_designs/registry';
 import { useSeason } from './context';
 import { useNav } from './nav';
-import { BASE } from './places';
+import { DESIGN } from './choice';
 import { FEATURES, STATES, TOURNAMENTS, USERS, type FeatureKey, type StateKey, type TournamentSlug, type UserKey } from './types';
 
 export type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
@@ -88,19 +86,16 @@ export function Picker() {
     return (
       <button type="button" aria-label="Wybór prototypu" onClick={() => toggle(true)} style={{ ...place, background: 'rgba(20,20,22,.82)', border: '1px solid rgba(255,255,255,.22)' }}
         className="h-8 px-2 flex items-center gap-1.5 text-xs tabular-nums opacity-70 hover:opacity-100 focus-visible:opacity-100">
-        <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden />{choice.v}
+        <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden />{DESIGN}
       </button>
     );
   }
   return (
     <section aria-label="Wybór prototypu" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); toggle(false); } }}
       style={{ ...place, background: 'rgba(20,20,22,.96)', border: '1px solid rgba(255,255,255,.22)', maxHeight: 'calc(100dvh - 20px)' }} className="w-[min(20rem,calc(100vw-20px))] p-3 overflow-y-auto">
-      <div className="flex items-center justify-between">
-        <Link href={BASE} className="text-xs underline underline-offset-2">Wszystkie projekty</Link>
+      <div className="flex items-center justify-end">
         <button type="button" aria-label="Zwiń" onClick={() => toggle(false)} className="p-1"><X className="w-4 h-4" aria-hidden /></button>
       </div>
-      <Row label="Projekt" options={[...DESIGNS.map((d) => d.v), 0]} value={choice.v} text={String} pick={(v) => choose({ v })} />
-      <div className="text-xs mt-1.5">{DESIGNS.find((d) => d.v === choice.v)?.name ?? 'Surowy'}</div>
       <Row label="Turniej" options={TOURNAMENTS} value={choice.t} text={(o) => TOURNAMENT[o]} pick={(t) => choose({ t })} />
       <Row label="Moment" options={STATES} value={choice.s} text={(o) => STATE[o]} pick={(s) => choose({ s })} />
       <Row label="Kto patrzy" options={USERS} value={choice.u} text={(o) => USER[o]} pick={(u) => choose({ u })} />

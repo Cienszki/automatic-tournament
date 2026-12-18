@@ -7,7 +7,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import React, { useEffect } from 'react';
 import { TournamentProvider, useTournament } from '@/context/TournamentContext';
 import type { ChromeImages } from '@/features/tournaments';
-import { DESIGN_COMPONENTS } from '../_designs/load';
+import { Design } from '../_designs/load';
 import { useSeason, WorldProvider } from './context';
 import { liveMessages } from './messages/live';
 import { NavProvider, ShortcutProvider, useNav } from './nav';
@@ -47,12 +47,6 @@ function Marked({ children }: { children: React.ReactNode }) {
   const mark = theme.headingColor || 'color-mix(in srgb, var(--tournament-primary) 68%, var(--ink))';
   const surface = theme.themeStyle === 'light' ? 'color-mix(in srgb, var(--tournament-primary) 5%, #f0edeb)' : 'var(--tournament-background, #0b0b10)';
   return <div className="contents" style={{ ['--mark' as string]: mark, ['--surface' as string]: surface }}>{children}</div>;
-}
-
-function Design() {
-  const { choice } = useNav();
-  const Component = DESIGN_COMPONENTS[choice.v] ?? DESIGN_COMPONENTS[0];
-  return <Component />;
 }
 
 export function PrototypeRoot({ bundle, images, path, search }: { bundle: Bundle; images: ChromeImages; path: string; search: string }) {

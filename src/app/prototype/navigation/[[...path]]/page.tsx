@@ -1,13 +1,12 @@
 // WP-69, the navigation prototypes. One server page for every address: it reads the tournament once
-// and hands the bundle to the client, which makes every later move from memory. Without ?v the index
-// of designs. See ../_shared/README.md.
+// and hands the bundle to the client, which makes every later move from memory. Only v10 is left
+// (WP-79): every address opens it, with or without ?v. See ../_shared/README.md.
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { preload } from 'react-dom';
 import { chromeImages, firstScreen, themeStyle } from '@/features/tournaments';
 import { assetOrigin } from '@/platform/origins';
-import { Index } from '../_shared/Index';
 import { choiceOf } from '../_shared/choice';
 import { loadBundle } from '../_shared/load';
 import { BASE, placeOfSegments, pathOf } from '../_shared/places';
@@ -23,7 +22,6 @@ const toParams = (search: Search) => new URLSearchParams(Object.entries(search).
 export default async function NavigationPrototypePage({ params, searchParams }: { params: Promise<{ path?: string[] }>; searchParams: Promise<Search> }) {
   const query = toParams(await searchParams);
   const choice = choiceOf(query);
-  if (choice.v < 0) return <Index />;
   const loaded = await loadBundle(choice.t);
   if (!loaded) notFound();
   const { shell, bundle } = loaded;

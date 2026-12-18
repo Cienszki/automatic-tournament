@@ -1,15 +1,12 @@
-// v9 Klasyka: the design's own Polish text (useTranslations('v9')). Sentence case, ICU plurals.
+// Klasyka (drawn by v10): the design's own Polish text (useTranslations('v9')). Sentence case, ICU plurals.
 
 export const pl = {
   words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', teams: 'Drużyny', stats: 'Statystyki', cards: 'Gra karciana', myteam: 'Moja drużyna' },
   live: {
     registration: 'Zapisy',
-    next: 'Następny mecz',
-    yours: 'Twój mecz',
     now: 'Na żywo',
     many: '{n} na żywo',
     list: 'Mecze na żywo',
-    open: 'Otwórz mecz',
   },
   search: {
     open: 'Szukaj',
@@ -151,6 +148,6 @@ export const pl = {
     tabs: 'Sekcje',
     words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', teams: 'Drużyny', stats: 'Statystyki', cards: 'Karty', myteam: 'Moja drużyna' },
   },
-  picker: { pages: 'Strony', apart: 'osobno', flow: 'jedna pod drugą', side: 'Boczna nawigacja' },
-  side: { fold: 'Zwiń', unfold: 'Rozwiń', search: 'Szukaj', all: 'Wszystkie drużyny' },
+  picker: { pages: 'Strony', apart: 'osobno', flow: 'jedna pod drugą' },
+  side: { search: 'Szukaj' },
 };

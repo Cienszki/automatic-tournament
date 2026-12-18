@@ -1,9 +1,9 @@
 'use client';
 
-// The second row: a section's own index, made of its content. Tabela: the groups and the bracket.
-// Statystyki: the categories, each with its pages. Terminarz and Drużyny draw their rounds and
-// crests in the page itself, as the live site does; Start has none. On a phone a row is a strip
-// you swipe. In a side column (v10) the same items stand under their word instead.
+// The second row: a section's own index, made of its content. Statystyki: the categories, each with
+// its pages. Tabela: the groups and the bracket, on a phone only (a computer has them as folder tabs
+// in the page, Selectors.tsx). Terminarz and Drużyny draw their rounds and crests in the page itself,
+// as the live site does; Start has none. On a phone a row is a strip you swipe.
 
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -161,16 +161,16 @@ function StatsRow({ here }: { here: Place }) {
 }
 
 /**
- * The row of the section of `here`; null where there is none. In a side layout on a computer the
- * column has the items, unless the page carries its own selectors (`selectors`): then Statystyki
- * keeps its row, and Tabela's stages stand in the page instead (Selectors.tsx).
+ * The row of the section of `here`; null where there is none. On a computer only a page that
+ * carries its own selectors (`selectors`, Frame.tsx) has one, and only Statystyki: Tabela's stages
+ * stand in the page instead (Selectors.tsx). The pages one under another have none on a computer.
  */
-export function useSecondRow(here: Place, layout: 'top' | 'side', selectors = false): React.ReactNode {
+export function useSecondRow(here: Place, selectors = false): React.ReactNode {
   const season = useSeason();
   const phone = usePhone();
-  if (layout === 'side' && !phone && !selectors) return null;
+  if (!phone && !selectors) return null;
   switch (wordOf(here)) {
-    case 'tables': return tableItems(season).length > 1 && (phone || layout === 'top') ? <TableRow here={here} /> : null;
+    case 'tables': return tableItems(season).length > 1 && phone ? <TableRow here={here} /> : null;
     case 'stats': return <StatsRow here={here} />;
     default: return null;
   }

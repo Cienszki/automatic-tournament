@@ -268,3 +268,19 @@ Terminarz:
 - **The current page in the rail** (the recommendation the owner accepted), with no fill behind the item:
   - its icon is in the accent colour and filled;
   - one accent bar sits at the screen's edge beside it and slides to the new place when the page changes.
+
+## Decision (owner, 2026-12-18): the chosen version
+
+The owner chose one combination, and WP-79 removed everything else from the prototype. What stays, at `/prototype/navigation` (every address opens it, with or without `?v=10`):
+
+- the project v10 "Klasyka z boku": Klasyka's pages with the navigation in a column on the left;
+- side navigation 23 "Pojedyncza 2", with round 6's current page: the icon filled in the accent colour, and the accent bar at the screen's edge that slides from place to place;
+- Drużyny's team selector 1 "Pasy";
+- Terminarz's layout 5 "Plakat", with the rounds as folder tabs;
+- Start's next-match card 2 "Typografia";
+- Tabela's stages as folder tabs (`StageFolder`);
+- on a phone, Klasyka's own bars, as before.
+
+The picker keeps Turniej, Moment, Kto patrzy, Włączone and Strony (osobno or jedna pod drugą). Its rows Projekt, Boczna nawigacja, Wybór drużyny, Terminarz and Karta meczu are gone, and old addresses that carry `&side`, `&teams`, `&sched` or `&moment` still load, with those parameters ignored.
+
+Removed in WP-79: designs v0 (bare) and v1 to v8, v9 as a design of its own (its top bar), side navigations 1 to 22 and 24 to 33, team selectors 2 to 6, Terminarz layouts 1 to 4, and the next-match cards 0 (the old card), 1 and 3 to 6. The sections above stay as the history of how the choice was made. Every variant is still in git: the overhaul commit `bd00025a` (merge of WP-78) has all of them, for example `git show bd00025a:src/app/prototype/navigation/_designs/v10-klasyka-z-boku/sides/index.ts`, or a worktree at that commit to run them. The before-and-after screenshots are `docs/overhaul/screens/wp79-before-after.png`.

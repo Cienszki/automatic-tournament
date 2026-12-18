@@ -22,7 +22,7 @@ import { NotFoundScreen } from '../../_shared/screens/NotFoundScreen';
 import { arrivedInTransition } from './motion';
 import { useCentered } from './Rows';
 import { TeamPicker } from './Selectors';
-import { TEAM_SELECTORS, TeamSelectorPage } from './TeamSelectors';
+import { TeamStripesPage } from './TeamStripes';
 
 /** A player as a panel over the right of the team's page; the team stays in view. */
 function PlayerDrawer({ team, id }: { team: Team; id: string }) {
@@ -78,13 +78,12 @@ function CrestStrip({ selected }: { selected: string }) {
 }
 
 /**
- * `strip={false}`: without the team selector above (a side column that lists the teams itself).
- * `variants`: v10, which chooses among its own six team selectors on a computer (TeamSelectors.tsx, &teams=N).
+ * `selectors`: with a team selector, the stripes of TeamStripes.tsx on a computer and the crests on a
+ * phone; without it (the pages one under another, Flow.tsx) the team alone.
  */
-export function TeamsPage({ id, player, strip = true, variants = false }: { id?: string; player?: string; strip?: boolean; variants?: boolean }) {
+export function TeamsPage({ id, player, selectors = true }: { id?: string; player?: string; selectors?: boolean }) {
   const season = useSeason();
   const nav = useNav();
-  const v = variants ? (TEAM_SELECTORS[nav.choice.teams] ? nav.choice.teams : 1) : 0;
   const mine = useMyTeam();
   const team = id ? season.team(id) : mine ?? season.teams[0] ?? null;
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -106,9 +105,9 @@ export function TeamsPage({ id, player, strip = true, variants = false }: { id?:
               const to = dx < 0 ? next : prev;
               if (to) nav.go(to);
             }}>
-            {v > 0 && <div className="max-lg:hidden"><TeamSelectorPage v={v} team={team} /></div>}
-            <div className={cn(v > 0 && 'lg:hidden')}>
-              {strip && (
+            {selectors && <div className="max-lg:hidden"><TeamStripesPage team={team} /></div>}
+            <div className={cn(selectors && 'lg:hidden')}>
+              {selectors && (
                 <div data-v9-crests="" className="v9-crests">
                   <div className="max-sm:hidden site-gutter pt-4 pb-3"><TeamPicker selected={team.id} /></div>
                   {/* The strip's own display (klasyka.css) would beat sm:hidden on its element. */}
