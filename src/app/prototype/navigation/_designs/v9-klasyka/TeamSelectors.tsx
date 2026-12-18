@@ -366,8 +366,10 @@ function Dock({ team }: { team: Team }) {
     const d = Math.abs(mx - (left + i * slot + slot / 2)) / (slot * 3);
     return d < 1 ? 1 + 0.9 * (Math.cos(d * Math.PI) + 1) / 2 : 1;
   };
+  // One name above the dock: the team nearest the pointer.
+  const near = mx === null ? -1 : Math.max(0, Math.min(n - 1, Math.floor((mx - left) / slot)));
   return (
-    <div className="site-gutter pt-4 pb-2">
+    <div className="site-gutter pt-10 pb-2">
       <div ref={ref} className="v9-dock" style={{ height: base * 1.9 + 46 }}
         onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMx(e.clientX - r.left); }} onPointerLeave={() => setMx(null)}>
         <ul aria-label="Drużyny" className="absolute inset-x-0 bottom-0 flex justify-center items-end" style={{ gap }}>
@@ -377,7 +379,7 @@ function Dock({ team }: { team: Team }) {
             const rank = season.rankOf(x.id);
             return (
               <li key={key} className="relative flex flex-col items-center" style={{ width: base * s + 8 }}>
-                {s > 1.6 && <span className="v9-dock-tip">{x.name}</span>}
+                {i === near && <span className="v9-dock-tip">{x.name}</span>}
                 <PlaceLink to={x.place} title={x.name} aria-current={chosen ? 'page' : undefined} className="v9-dock-item">
                   {rank > 0 && <span className="text-[10.5px] tabular-nums font-bold" style={{ color: chosen ? 'var(--accent)' : 'var(--ink-muted)' }}>{rank}.</span>}
                   <TeamCrest team={x} size={Math.round(base * s)} />

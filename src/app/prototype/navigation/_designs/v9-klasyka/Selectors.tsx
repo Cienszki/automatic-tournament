@@ -81,7 +81,7 @@ export function StageFolder({ here, children }: { here: Place; children: React.R
   });
   return (
     <div className="site-gutter pt-5 pb-8 max-lg:px-0 max-lg:pt-0">
-      <Folder tabs={tabs} label="Etapy" scroll className="max-lg:[&>nav]:hidden" panelClassName="pt-2 min-h-[calc(100vh-140px)]">{children}</Folder>
+      <Folder tabs={tabs} label="Etapy" scroll className="max-lg:[&>nav]:hidden" panelClassName="pt-5 min-h-[calc(100vh-140px)]">{children}</Folder>
     </div>
   );
 }
