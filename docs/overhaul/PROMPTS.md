@@ -70,7 +70,7 @@ For every fix:
 - do it, with implementer agents on a wp/* branch for anything more than a few lines;
 - check it on screenshots at 1920×1080 and on a phone, and use the picker the way I would, before telling me it is done;
 - show me the before and after.
-Ask me only where a fix is ambiguous, with your recommendation. When all are done, write the result into CLASSIC.md as "Round 7", so that S12d can describe it.
+Ask me only where a fix is ambiguous, with your recommendation. One known open point to raise with me: in flow mode ("jedna pod drugą") on a computer, Drużyny has no team selector. When all are done, write the result into CLASSIC.md as "Round 7", so that S12d can describe it.
 End as in PROMPTS.md.
 ```
 
