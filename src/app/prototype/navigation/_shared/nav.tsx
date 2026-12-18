@@ -53,7 +53,8 @@ export function useNav(): Nav {
   return nav;
 }
 
-const RESERVED = ['v', 't', 's', 'u', 'on', 'side', 'flow'];
+// Every parameter of the picker's choice (choice.ts); the rest of the query is a design's own.
+const RESERVED = ['v', 't', 's', 'u', 'on', 'side', 'flow', 'teams', 'sched', 'moment'];
 interface Here { path: string; search: string }
 interface State { here: Here; previous: Place | null; direction: Direction; moves: number }
 
