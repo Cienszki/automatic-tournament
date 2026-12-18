@@ -25,6 +25,7 @@ import { words } from '../../_shared/season/time';
 import type { Team } from '../../_shared/season/world';
 import { t as shared } from '../../_shared/text';
 import { TOURNAMENTS, type TournamentSlug } from '../../_shared/types';
+import { MOMENTS } from './moment';
 import { menuRow, Panel, usePopover } from './Popover';
 import { StagePart } from './Stage';
 
@@ -354,20 +355,30 @@ export function Start() {
   const description = tournament?.description?.replace(/\s*Zapisy do [\d.]+\s*$/i, '');
   const sponsor = tournament?.navbarSponsor;
   const sponsors = !!sponsor?.enabled && (sponsor.slides?.length ?? 0) > 0;
+  // A redesign of the moment card (WP-77, `&moment=N`) composes the first screen from the same parts.
+  const { choice } = useNav();
+  const Moment = MOMENTS[choice.moment]?.Hero;
+  const media = <div className="v9-hero-media" aria-hidden><HeroMedia align="center" /></div>;
+  const title = <h2 className="text-xl sm:text-3xl lg:text-[34px] uppercase tracking-[0.06em] font-logik-extended-bold [overflow-wrap:anywhere] leading-tight" style={{ color: 'var(--ink-heading)' }}>{tournament?.heroTitle || tournament?.name}</h2>;
+  const about = description ? <p className="mt-3 max-w-3xl text-[15px] lg:text-base leading-relaxed border-l-2 pl-4" style={{ borderColor: 'var(--accent)', color: 'var(--ink-muted)' }}>{description}</p> : null;
   return (
     <div className="v9-start">
       <h1 data-screen-title tabIndex={-1} className="sr-only">{tournament?.name ?? t('words.start')}</h1>
       <section className="v9-hero">
-        <div className="v9-hero-block">
-          <div className="v9-hero-media" aria-hidden><HeroMedia align="center" /></div>
-          <div className="v9-hero-text">
-            <div className="min-w-0">
-              <h2 className="text-xl sm:text-3xl lg:text-[34px] uppercase tracking-[0.06em] font-logik-extended-bold [overflow-wrap:anywhere] leading-tight" style={{ color: 'var(--ink-heading)' }}>{tournament?.heroTitle || tournament?.name}</h2>
-              {description && <p className="mt-3 max-w-3xl text-[15px] lg:text-base leading-relaxed border-l-2 pl-4" style={{ borderColor: 'var(--accent)', color: 'var(--ink-muted)' }}>{description}</p>}
-              <LinksRow />
-            </div>
-            <MomentCard />
-          </div>
+        <div className="v9-hero-block" data-moment={Moment ? choice.moment : undefined}>
+          {Moment ? <Moment media={media} title={title} description={about} links={<LinksRow />} /> : (
+            <>
+              {media}
+              <div className="v9-hero-text">
+                <div className="min-w-0">
+                  {title}
+                  {about}
+                  <LinksRow />
+                </div>
+                <MomentCard />
+              </div>
+            </>
+          )}
         </div>
       </section>
       <StagePart />

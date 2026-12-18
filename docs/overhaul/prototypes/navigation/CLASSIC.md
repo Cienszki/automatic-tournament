@@ -218,3 +218,14 @@ All of 23 to 33 (`?v=10&side=23` to `33`; 23 is v10's default) share this base (
 31. Łuk: the hovered word big, the neighbours smaller, fanned out on a gentle arc to the right.
 32. Reflektor: every word at about a third while the pointer is on the rail; the one under it full, larger and in the accent colour, with an accent light that slides with the pointer.
 33. Bęben: a picker drum: the hovered word flat and full, its neighbours turned away above and below it in perspective.
+## Round 5c (owner, 2026-12-18): the next-match card
+
+The card's content is right, but on Start it "looks very out of place": it is the only bordered, shadowed box on a page of type standing on the surface (the title, the description behind its accent rule, the links row, the bands below). WP-77 built six redesigns as quick inspiration, `?v=10&moment=1` to `6` (the picker's "Karta meczu"; v9 takes the parameter too). Each says what the card says in every state (sign-ups, the draw, live with the score and the game, the next match, the visitor's own match with Przygotowanie, the champion with the final) and uses the theme's accent, surface and lines; a winner is lit, a loser greyed.
+
+1. Projekt: the designer's mock on our tokens. A panel lifted a little off the surface with accent slashes; "Na żywo" and the stage on thin lines; two team cards turned 16° toward the middle with an accent edge and a dark plate for the name; the score big, heavy and italic; a hexagonal Oglądaj between two lines; a slim bar with the game's kills and gold lead (our stand-in for the mock's player line). Next match: the hour instead of the score. Champion: the champion's card lit, the finalist's greyed.
+2. Typografia: no card. A second column of type that answers the title: the blocks' kicker, the teams and the score or hour in the title's face, a sentence in the description's colour, links in the links row's style, all behind the description's accent rule.
+3. Pasek: a broadcast lower third. The title, description and links take the whole width; the moment is one band across the bottom of the first screen, on the lines and wash of Etap turnieju: an accent tab with the state, the teams either side of the score or hour, the action at the right edge.
+4. Bilet: a ticket. An accent stub with the date as a poster shows it (weekday, the day large, the month), a perforation with notches, the teams, the hour and the countdown in the body; corners cut like the site's buttons, no shadow.
+5. Rozkładówka: an editorial split. The two teams' crests large on either side of the title and description, the score beside each crest when live; a kicker line above the title says what and when. Sign-ups: the countdown on the left, the signed-up crests on the right.
+6. Linia: the least there can be. One line of type under the links row, set off by a thin rule: the kicker, the teams, the hour or score, the date and countdown, the action.
+
