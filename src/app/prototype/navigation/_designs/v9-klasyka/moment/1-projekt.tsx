@@ -82,12 +82,11 @@ function Live({ m }: { m: Extract<Moment, { kind: 'live' }> }) {
       <Button m={m} />
       {k && (
         <PlaceLink to={m.match.place} className="wm1-bar">
-          <TeamCrest team={m.a.team} size={22} className="rounded-full" />
-          <span className="truncate">{m.a.team?.tag || m.a.name}</span>
-          <span className="wm1-bar-score">{k.a}<span className="opacity-50 mx-1">:</span>{k.b}</span>
-          <span className="truncate">{m.b.team?.tag || m.b.name}</span>
-          <TeamCrest team={m.b.team} size={22} className="rounded-full" />
-          <span className="wm1-bar-note">{W.kills}{k.lead !== 0 && ` · ${goldText(k.lead)} ${W.gold} ${(k.lead > 0 ? m.a.team?.tag || m.a.name : m.b.team?.tag || m.b.name)}`}</span>
+          <span className="wm1-bar-note !ml-0">{W.kills}</span>
+          <TeamCrest team={m.a.team} size={22} className="rounded-full ml-auto" />
+          <span className="wm1-bar-score">{k.a}<span className="opacity-50 mx-1.5">:</span>{k.b}</span>
+          <TeamCrest team={m.b.team} size={22} className="rounded-full mr-auto" />
+          {k.lead !== 0 && <span className="wm1-bar-note !ml-0">{(k.lead > 0 ? m.a : m.b).team?.tag || (k.lead > 0 ? m.a : m.b).name} +{goldText(k.lead)} {W.gold}</span>}
         </PlaceLink>
       )}
       {m.others.map((x) => <OtherBar key={x.id} match={x} />)}

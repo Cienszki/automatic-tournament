@@ -53,17 +53,17 @@ a.wm1-card-b:hover { transform: rotateY(-9deg); }
 .wm1-plate {
   position: absolute; left: 10px; right: 10px; bottom: -16px; transform: translateZ(24px);
   padding: 8px 10px; text-align: center;
-  font-family: var(--font-logik-wide-black), var(--font-logik-extended-bold), sans-serif; font-size: 13px; line-height: 1.15;
-  text-transform: uppercase; letter-spacing: .04em; color: #fff;
+  font-family: 'Logik Wide Black', 'Logik', system-ui, sans-serif; font-weight: 900; font-size: 12px; line-height: 1.15;
+  text-transform: uppercase; letter-spacing: .02em; color: #fff;
   background: color-mix(in srgb, var(--accent) 30%, #0a0a0f);
   border-top: 2px solid var(--accent);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 .wm1-card[data-dim] { filter: grayscale(1); opacity: .5; }
 .wm1-mid { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 140px; padding-inline: 6px; }
 .wm1-score {
-  font-family: var(--font-logik-wide-black), var(--font-logik-extended-bold), sans-serif; font-style: italic;
+  font-family: 'Logik Wide Black', 'Logik', system-ui, sans-serif; font-weight: 900; font-style: italic;
   font-size: 66px; line-height: 1; letter-spacing: -.01em; color: var(--mark); font-variant-numeric: tabular-nums;
   transform: skewX(-8deg); white-space: nowrap;
 }
@@ -79,7 +79,7 @@ a.wm1-card-b:hover { transform: rotateY(-9deg); }
 .wm1-btn {
   display: inline-flex; align-items: center; gap: 10px; min-width: 220px; justify-content: center;
   height: 44px; padding-inline: 34px; color: #fff; background: var(--accent);
-  font-family: var(--font-logik-extended-bold), sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap;
+  font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap;
   clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
   transition: filter 150ms;
 }
@@ -91,7 +91,7 @@ a.wm1-card-b:hover { transform: rotateY(-9deg); }
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
 .wm1-bar-quiet { margin-top: 6px; background: transparent; color: var(--ink-muted); }
-.wm1-bar-score { font-family: var(--font-logik-extended-bold), sans-serif; font-variant-numeric: tabular-nums; color: var(--ink-heading); }
+.wm1-bar-score { font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-heading); }
 .wm1-bar-note { margin-left: auto; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-muted); white-space: nowrap; }
 a.wm1-bar:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
 @media (max-width: 639px) {
@@ -114,7 +114,7 @@ a.wm1-bar:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
 .wm2-team { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .wm2-team-b { flex-direction: row-reverse; text-align: right; }
 .wm2-mid { text-align: center; }
-.wm2-big { font-family: var(--font-logik-extended-bold), sans-serif; font-size: 46px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wm2-big { font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 46px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wm2-colon { margin-inline: .2em; color: var(--ink-muted); opacity: .6; }
 .wm2-line { margin-top: 12px; font-size: 15px; line-height: 1.6; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .wm2-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--ink-heading); }
@@ -133,7 +133,7 @@ a.wm1-bar:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
 }
 .wm3-tab {
   display: inline-flex; align-items: center; gap: 8px; align-self: stretch; padding-inline: 18px; margin-block: -10px;
-  font-family: var(--font-logik-extended-bold), sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap;
+  font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap;
   color: #fff; background: var(--accent);
 }
 .wm3-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; }
@@ -143,13 +143,13 @@ a.wm3-centre:hover { background: var(--wash); }
 .wm3-name { display: flex; flex-direction: row-reverse; align-items: center; gap: 12px; min-width: 0; text-align: right; }
 .wm3-name-b { flex-direction: row; text-align: left; }
 .wm3-crests { display: flex; justify-content: flex-end; }
-.wm3-score { font-family: var(--font-logik-extended-bold), sans-serif; font-size: 34px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; white-space: nowrap; padding-inline: 8px; }
-.wm3-time { display: flex; flex-direction: column; align-items: center; font-family: var(--font-logik-extended-bold), sans-serif; font-size: 30px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; }
+.wm3-score { font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 34px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; white-space: nowrap; padding-inline: 8px; }
+.wm3-time { display: flex; flex-direction: column; align-items: center; font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 30px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; }
 .wm3-small { font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 4px; }
 .wm3-note { font-size: 12.5px; line-height: 1.5; color: var(--ink-muted); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .wm3-action {
   display: inline-flex; align-items: center; gap: 8px; height: 44px; padding-inline: 20px;
-  font-family: var(--font-logik-extended-bold), sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; white-space: nowrap;
+  font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; white-space: nowrap;
   color: #fff; background: var(--accent); transition: filter 150ms;
 }
 .wm3-action:hover, .wm3-action:focus-visible { filter: brightness(1.12); }
@@ -181,7 +181,7 @@ a.wm3-centre:hover { background: var(--wash); }
   text-align: center;
 }
 .wm4-stub-small { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; line-height: 1.3; }
-.wm4-day { font-family: var(--font-logik-wide-black), var(--font-logik-extended-bold), sans-serif; font-size: 54px; line-height: 1; margin-block: 4px; font-variant-numeric: tabular-nums; }
+.wm4-day { font-family: 'Logik Wide Black', 'Logik', system-ui, sans-serif; font-weight: 900; font-size: 54px; line-height: 1; margin-block: 4px; font-variant-numeric: tabular-nums; }
 .wm4-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
 .wm4-body { min-width: 0; padding: 16px 20px 16px 24px; display: flex; flex-direction: column; }
 .wm4-kicker { display: flex; align-items: center; gap: 10px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; color: var(--mark); }
@@ -191,15 +191,15 @@ a.wm3-centre:hover { background: var(--wash); }
 .wm4-rows { display: grid; gap: 6px; min-width: 0; margin-top: 10px; padding: 4px; margin-inline: -4px; border-radius: 4px; transition: background-color 150ms; }
 a.wm4-rows:hover { background: var(--wash); }
 .wm4-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.wm4-row-score { font-family: var(--font-logik-extended-bold), sans-serif; font-size: 26px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; min-width: 1.2em; text-align: right; }
-.wm4-hour { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--font-logik-extended-bold), sans-serif; font-size: 38px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wm4-row-score { font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 26px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; min-width: 1.2em; text-align: right; }
+.wm4-hour { display: flex; flex-direction: column; align-items: flex-end; font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 38px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wm4-body > .wm4-hour { align-items: flex-start; }
 .wm4-until { margin-top: 6px; font-family: inherit; font-size: 12.5px; font-weight: 500; color: var(--ink-muted); }
 .wm4-note { margin-top: 8px; font-size: 12.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .wm4-actions { display: flex; align-items: center; gap: 18px; margin-top: auto; padding-top: 14px; }
 .wm4-btn {
   display: inline-flex; align-items: center; gap: 8px; height: 40px; padding-inline: 18px;
-  font-family: var(--font-logik-extended-bold), sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; white-space: nowrap;
+  font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; white-space: nowrap;
   color: #fff; background: var(--accent); transition: filter 150ms;
   clip-path: polygon(10px -1px, calc(100% + 1px) -1px, calc(100% + 1px) calc(100% - 10px), calc(100% - 10px) calc(100% + 1px), -1px calc(100% + 1px), -1px 10px);
 }
@@ -216,15 +216,15 @@ a.wm5-face:hover { background: var(--wash); }
 .wm5-crest-row { display: flex; align-items: center; gap: 18px; }
 .wm5-face-b .wm5-crest-row { flex-direction: row-reverse; }
 .wm5-glow { position: absolute; inset: -24%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--mark) 40%, transparent), transparent 70%); }
-.wm5-score { font-family: var(--font-logik-extended-bold), sans-serif; font-size: 64px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; }
+.wm5-score { font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 64px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; }
 .wm5-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; color: var(--mark); }
-.wm5-count { font-family: var(--font-logik-extended-bold), sans-serif; font-size: 52px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wm5-count { font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 52px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wm5-wall { display: grid; grid-template-columns: repeat(3, 40px); gap: 10px; }
 .wm5-text { min-width: 0; }
 .wm5-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .wm5-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; color: var(--mark); }
 .wm5-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
-.wm5-big { font-family: var(--font-logik-extended-bold), sans-serif; font-size: 26px; line-height: 1; color: var(--ink-heading); }
+.wm5-big { font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 26px; line-height: 1; color: var(--ink-heading); }
 .wm5-act { margin-left: auto; }
 .wm5-others { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; font-size: 13px; color: var(--ink-muted); }
 @media (max-width: 1023px) {
@@ -246,5 +246,5 @@ a.wm5-face:hover { background: var(--wash); }
 .wm6-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
 .wm6-match { display: inline-flex; align-items: center; gap: 12px; min-width: 0; min-height: 40px; text-underline-offset: 4px; }
 a.wm6-match:hover { text-decoration: underline; }
-.wm6-num { font-family: var(--font-logik-extended-bold), sans-serif; font-size: 18px; color: var(--ink-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wm6-num { font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 18px; color: var(--ink-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wm6-quiet { font-weight: 500; color: var(--ink-muted); font-variant-numeric: tabular-nums; }

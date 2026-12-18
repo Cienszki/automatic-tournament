@@ -23,7 +23,7 @@ function Pair({ a, b, middle }: { a: Side; b: Side; middle: React.ReactNode }) {
   const team = (s: Side, right?: boolean) => (
     <span className={right ? 'wm2-team wm2-team-b' : 'wm2-team'}>
       <TeamCrest team={s.team} size={44} />
-      <FitText text={s.name} max={20} min={12} lines={2} className="min-w-0 flex-1 font-logik-extended-bold uppercase leading-tight" style={{ color: 'var(--ink-title)' }} />
+      <FitText text={s.name} max={20} min={10} lines={1} className="min-w-0 flex-1 font-logik-extended-bold uppercase leading-tight" style={{ color: 'var(--ink-title)' }} />
     </span>
   );
   return <div className="wm2-pair">{team(a)}<span className="wm2-mid">{middle}</span>{team(b, true)}</div>;
