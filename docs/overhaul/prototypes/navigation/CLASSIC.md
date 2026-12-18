@@ -194,3 +194,27 @@ The ten variants:
 20. Bieżąca: the current place always shows its word; the others turn into their words on hover, as in 15.
 21. Środek: the places in the middle of the window, the logo at the top, the account at the bottom; the pointer on the rail opens every word at once.
 22. Kaskada: as 13, but the words come in one after another from the top (16 ms apart) and leave in reverse.
+
+## Round 5 (owner, 2026-12-18): Pojedyncza 2 and ten more rails
+
+The owner likes 15 "Pojedyncza" a lot: only the hovered icon turns into its word. WP-75 builds on it. The rules of Round 4 still hold in full; these corrections come on top:
+
+1. **Bigger icons.** 24 px icons in 48 px slots (12 px from the left edge, in a 72 px column).
+2. **The word in 18's type.** The words take the text style of 18 "Inicjały": its display font, weight, size and letter-spacing. (18's span is set in the tournament's own body font, because a theme sets it on every span; 23 shows the same.)
+3. **Start.** Folded: the organizer's logo when the organizer has one; otherwise a trophy. Opened on hover: the tournament's inline logo when it has one; otherwise the tournament's name in 18's type.
+4. **The opened Start is clickable all over.** The opened logo or name is part of the link and takes the pointer while it shows, so its whole area (to its right end) opens Start; before, only the folded mark's square did.
+5. **No live element.** The next match left the rail. Search sits where the live element was, at the bottom above the account; at the top there is only Start.
+
+All of 23 to 33 (`?v=10&side=23` to `33`; 23 is v10's default) share this base (`rail.tsx`, `Rail5`): the same items, the same Start, search at the bottom, no live element, icons that never move, no background and no dividers, opening at once. Reduced motion leaves only fades.
+
+23. Pojedyncza 2: 15 with the five corrections; the hovered icon turns into its word in 18's type.
+24. Maska: the word is uncovered from the icon's edge by a moving mask led by a thin accent edge, which wipes the icon away; condensed upright capitals.
+25. Litery: the word's letters rise into place one after another, 7 ms apart; wide black capitals.
+26. Ostrość: the icon blurs away and the word comes into focus as its letters close up; a large, light serif.
+27. Zamiana: in one clipped box from the slot's edge the icon slides out left and the word in from the right, and an accent line draws itself under it; the site's sans, set tight. (The hovered icon moves out of its slot here by design; its resting place does not change.)
+28. Dekoder: the word decodes from random signs, left to right, in about 150 ms; monospaced capitals with an accent cursor.
+29. Soczewka: the hovered word full, the words one row away at 70 %, two rows away at 45 %, the rest icons only.
+30. Dok słów: the pointer on the rail shows every word, sized and weighted by its distance to the pointer, continuously, as in a Mac dock but for text.
+31. Łuk: the hovered word big, the neighbours smaller, fanned out on a gentle arc to the right.
+32. Reflektor: every word at about a third while the pointer is on the rail; the one under it full, larger and in the accent colour, with an accent light that slides with the pointer.
+33. Bęben: a picker drum: the hovered word flat and full, its neighbours turned away above and below it in perspective.

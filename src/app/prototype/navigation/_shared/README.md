@@ -71,6 +71,20 @@ v10 "Klasyka z boku" draws v9's pages with a column on the left, chosen by `?sid
 21. Środek: the places in the middle of the window; the rail opens every word on hover.
 22. Kaskada: as 13, the words coming in one after another.
 
+23 to 33 (WP-75) follow round 5 (CLASSIC.md, "Round 5"), on the rail `Rail5` in `rail.tsx`: 24 px icons in 48 px slots in a 72 px column, Start as the organizer's logo (a trophy without one) that opens on hover into the inline logo (the name without one), clickable all over, search at the bottom above the account, no live element. 23 is v10's default. 29 to 33 mark each row with its distance from the hovered one (`data-d`, `--sd`, `--p`), written straight to the elements once a frame.
+
+23. Pojedyncza 2: 15 corrected; the hovered icon turns into its word in 18's type.
+24. Maska: a mask with an accent edge uncovers the word; condensed capitals.
+25. Litery: the letters rise one after another; wide black capitals.
+26. Ostrość: blur to sharp as the letters close up; a light serif.
+27. Zamiana: the icon slides out, the word in, in one clipped box; an accent underline.
+28. Dekoder: the word decodes from random signs in 150 ms; monospace.
+29. Soczewka: the hovered word full, neighbours at 70 % and 45 %.
+30. Dok słów: every word, sized and weighted by distance to the pointer.
+31. Łuk: hovered big, neighbours smaller, fanned on an arc.
+32. Reflektor: every word faint, the one under the pointer full and accent, a sliding light.
+33. Bęben: a picker drum, neighbours turned away in perspective.
+
 ## Places (`places.ts`)
 
 `Place` is a union: `start, tables, group(id), bracket, swiss, lan, schedule(unit?), match(id), teams, team(id), player(team, id), stats, stats-advanced, stats-page(id), prep(pair?), cards, card-game, pickem, fantasy, rules(section?), prizes, privacy, account(tab), signin, notifications, caster, admin, editions, unknown`. Ids are readable slugs (real ids work too). **Entities carry their place:** `team.place`, `player.place`, `match.place`, `group.place`, `unit.place`, `record.place`, `story.place`. Never build a path by hand.
