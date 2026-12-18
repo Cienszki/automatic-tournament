@@ -102,7 +102,18 @@
 .v10r5 { --v5-halo: 0 0 3px var(--surface), 0 0 8px var(--surface), 0 0 16px var(--surface), 0 0 28px var(--surface); width: 72px; }
 .v10r5 .v10r-row { height: 54px; padding-left: 12px; }
 .v10r5 .v10r-slot { width: 48px; height: 48px; border-radius: 12px; }
-.v10r5 .v10r-place[aria-current="page"]::before { top: 15px; bottom: 15px; }
+/* The current place (owner, round 6): no fill behind it. Its icon in the accent colour and filled,
+   and one accent bar at the screen's edge that slides from place to place (Rail5, useEdgeMark). */
+.v10r5 .v10r-place[aria-current="page"]::before { content: none; }
+.v10r5 .v10r-place[aria-current="page"] .v10r-slot { background: transparent; }
+.v10r5 .v10r-place[aria-current="page"] .v10r5-glyph { color: var(--accent); }
+.v10r5 .v10r-place[aria-current="page"] .v10r5-glyph svg { fill: color-mix(in srgb, var(--accent) 30%, transparent); }
+.v10r5-edge {
+  position: absolute; left: 0; top: 0; z-index: 1; width: 3px; height: 24px; border-radius: 0 3px 3px 0; pointer-events: none;
+  background: var(--accent); box-shadow: 0 0 12px var(--accent); opacity: 0;
+  transition: translate 240ms var(--v9-ease), opacity 120ms;
+}
+@media (prefers-reduced-motion: reduce) { .v10r5-edge { transition: opacity 120ms; } }
 .v10r5-glyph { display: grid; place-items: center; transition: opacity 90ms, scale 110ms var(--v9-ease), translate 130ms var(--v9-ease), filter 130ms, clip-path 140ms var(--v9-ease); }
 .v10r5-ring { width: 40px; height: 40px; }
 .v10r5-places { flex: none; display: grid; align-content: start; gap: 0; margin-top: 4px; }

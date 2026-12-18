@@ -14,7 +14,7 @@
 
 import { CalendarClock, LogIn, PenLine, Search, Trophy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
 import { usePersona } from '../../_shared/context';
@@ -311,17 +311,41 @@ function useFocusFalloff(root: React.RefObject<HTMLDivElement | null>, reach: nu
 }
 
 /**
- * The rail of round 5. `className` chooses the variant's look (rail.css, "Round 5"); `word` draws a
+ * The current page's mark at the screen's edge (owner, round 6): one accent bar beside the current
+ * place's icon that slides to the new place when the page changes, so the eye follows the move. It
+ * sits where it is at once on the first paint, and hides on a page that is no place of the rail.
+ */
+function useEdgeMark(root: React.RefObject<HTMLDivElement | null>, edge: React.RefObject<HTMLSpanElement | null>, here: unknown) {
+  const placed = useRef(false);
+  useLayoutEffect(() => {
+    const el = root.current;
+    const bar = edge.current;
+    if (!el || !bar) return;
+    const row = el.querySelector<HTMLElement>('.v10r5-places .v10r-place[aria-current="page"]');
+    const slot = row?.querySelector<HTMLElement>('.v10r-slot');
+    if (!row || !slot) { bar.style.opacity = '0'; return; }
+    if (!placed.current) bar.style.transition = 'none';
+    bar.style.translate = `0 ${row.offsetTop + slot.offsetTop + 12}px`;
+    bar.style.opacity = '1';
+    if (!placed.current) { placed.current = true; requestAnimationFrame(() => { bar.style.transition = ''; }); }
+  }, [root, edge, here]);
+}
+
+/**
+ * The rail of round 5.`className` chooses the variant's look (rail.css, "Round 5"); `word` draws a
  * word another way (letters one by one, a decoding text); `reach` turns on the neighbours' words
  * (29 to 33): how many rows away a word still shows.
  */
 export function Rail5({ model, className, word, reach }: { model: NavigationModel; className?: string; word?: WordOf; reach?: number }) {
   const t = useTranslations('v9');
   const root = useRef<HTMLDivElement>(null);
+  const edge = useRef<HTMLSpanElement>(null);
   useFocusFalloff(root, reach);
+  useEdgeMark(root, edge, model.here);
   return (
     <nav aria-label={t('phone.tabs')} className="relative h-full">
       <div ref={root} className={cn('v10r v10r5', className)}>
+        <span ref={edge} aria-hidden className="v10r5-edge" />
         <Rail5Start model={model} />
         <div className="v10r5-places">
           {railPlaces(model).map((p) => <Place5 key={p.id} entry={p} word={word} />)}
