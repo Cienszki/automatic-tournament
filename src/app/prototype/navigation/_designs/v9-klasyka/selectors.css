@@ -3,52 +3,53 @@
 
 /* -- Folder tabs ------------------------------------------------------------------------------ */
 
+/* Side navigation 12 "Zakładki" laid flat (owner, round 6): no panel and no fill under the content.
+   The page stays the page, at its own size and margins. A line runs across it under the tabs; the
+   tabs stand on that line, outlined, a little darker than the page; the current one is open at the
+   bottom (the line breaks under it), so it runs straight into the page, with an accent edge on top. */
 .v9-folder, .v9-ftabs, .v9-fpanel, .v9-blist {
-  --ft-r: 12px;
-  /* The panel is the page lifted a little; the tabs behind it are darker than the page. */
-  --ft-panel: color-mix(in srgb, var(--surface) 90%, var(--ink));
-  --ft-back: color-mix(in srgb, var(--surface) 80%, #000);
-  --ft-back2: color-mix(in srgb, var(--surface) 62%, #000);
+  --ft-r: 10px;
+  --ft-line: var(--line-strong);
+  --ft-back: color-mix(in srgb, #000 22%, transparent);
+  --ft-panel: transparent;
 }
-.v9-ftabs { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 2px; }
-.v9-ftabs-row { display: flex; align-items: flex-end; gap: 3px; padding-inline: calc(var(--ft-r) + 2px); }
-.v9-ftabs-row[data-grouped] { padding-top: 24px; }
-.v9-ftabs-row[data-back] { padding-left: calc(var(--ft-r) + 2px + var(--ft-row, 1) * 14px); }
+.v9-ftabs { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 4px; }
+/* The line: the row's lead-in, each tab's own foot (not the current one), the gaps, and the rest. */
+.v9-ftabs-row { display: flex; align-items: flex-end; gap: 0; }
+.v9-ftabs-row::before { content: ""; flex: 0 0 16px; align-self: stretch; border-bottom: 1px solid var(--ft-line); }
+.v9-ftabs-row::after { content: ""; flex: 1 0 16px; align-self: stretch; border-bottom: 1px solid var(--ft-line); }
+.v9-ftabs-row[data-grouped] { padding-top: 22px; }
+.v9-ftabs-row[data-back]::before { flex-basis: calc(16px + var(--ft-row, 1) * 14px); }
 .v9-ftabs-fill > .v9-ftab { flex: 1 1 0; min-width: 0; justify-content: center; }
-.v9-ftab-gap { flex: 0 0 14px; }
+.v9-ftab-gap { flex: 0 0 14px; align-self: stretch; border-bottom: 1px solid var(--ft-line); }
 
 .v9-ftab {
   position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px;
-  height: 40px; padding-inline: 18px; margin-top: 6px;
+  height: 38px; padding-inline: 16px; margin-right: 4px; margin-top: 6px;
+  border: 1px solid var(--line); border-bottom-color: var(--ft-line);
   border-radius: var(--ft-r) var(--ft-r) 0 0;
   background: var(--ft-back); color: var(--ink-muted);
-  font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap;
-  box-shadow: inset 0 -10px 12px -10px rgba(0, 0, 0, .55), inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+  font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; white-space: nowrap;
   outline: none; transition: background-color 140ms, color 140ms, height 140ms, margin 140ms;
 }
-.v9-ftabs-row[data-back] .v9-ftab { background: var(--ft-back2); height: 36px; }
-.v9-ftab:hover, .v9-ftab:focus-visible { color: var(--ink); background: color-mix(in srgb, var(--ft-back) 70%, var(--ft-panel)); }
+/* The gap after a tab carries the line too. */
+.v9-ftab::after { content: ""; position: absolute; right: -5px; bottom: -1px; width: 4px; height: 1px; background: var(--ft-line); pointer-events: none; }
+.v9-ftab:hover, .v9-ftab:focus-visible { color: var(--ink); height: 42px; margin-top: 2px; background: color-mix(in srgb, #000 12%, transparent); }
 .v9-ftab:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .v9-ftab[aria-current="page"] {
-  z-index: 1; height: 46px; margin-top: 0; color: var(--ink-heading); background: var(--ft-panel);
-  box-shadow: 0 -8px 18px -12px rgba(0, 0, 0, .7), inset 0 2px 0 var(--accent);
+  z-index: 1; height: 44px; margin-top: 0; color: var(--ink-heading);
+  border-color: var(--ft-line); border-bottom-color: transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 6%, transparent), transparent);
+  box-shadow: inset 0 3px 0 var(--accent);
 }
-/* The inverse curves where the current tab meets the panel. */
-.v9-ftab[aria-current="page"]::before, .v9-ftab[aria-current="page"]::after {
-  content: ""; position: absolute; bottom: 0; width: var(--ft-r); height: var(--ft-r); pointer-events: none;
-}
-.v9-ftab[aria-current="page"]::before { left: calc(-1 * var(--ft-r)); background: radial-gradient(circle at 0 0, transparent calc(var(--ft-r) - .5px), var(--ft-panel) var(--ft-r)); }
-.v9-ftab[aria-current="page"]::after { right: calc(-1 * var(--ft-r)); background: radial-gradient(circle at 100% 0, transparent calc(var(--ft-r) - .5px), var(--ft-panel) var(--ft-r)); }
 .v9-ftab-group {
-  position: absolute; left: 4px; bottom: calc(100% + 10px); font-size: 10.5px; letter-spacing: .16em; font-weight: 600;
+  position: absolute; left: 4px; bottom: calc(100% + 8px); font-size: 10.5px; letter-spacing: .16em; font-weight: 600;
   color: var(--ink-muted); pointer-events: none;
 }
-.v9-ftab[aria-current="page"] .v9-ftab-group { bottom: calc(100% + 4px); }
+.v9-ftab[aria-current="page"] .v9-ftab-group { bottom: calc(100% + 2px); }
 
-.v9-fpanel { position: relative; z-index: 1; background: var(--ft-panel); border-radius: var(--ft-r); box-shadow: 0 24px 60px -40px rgba(0, 0, 0, .8); }
-@media (max-width: 1023px) {
-  .v9-fpanel { background: none; box-shadow: none; border-radius: 0; }
-}
+/* The page under the tabs is the page itself. */
+.v9-fpanel { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .v9-ftab { transition: none; } }
 
 /* -- Drużyny 1 "Pasy": the band made of slanted stripes, one per team -------------------------- */

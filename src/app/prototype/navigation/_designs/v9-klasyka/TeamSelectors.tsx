@@ -173,8 +173,8 @@ function TeamTabs({ team }: { team: Team }) {
     label: <><TeamCrest team={x} size={short ? 20 : 24} /><span className="min-w-0 truncate normal-case tracking-normal text-[13.5px]">{short ? x.tag || x.name : x.name}</span></>,
   }));
   return (
-    <div className="site-gutter pt-4 pb-6">
-      <Folder tabs={tabs} rows={rows} fill={rows > 1} label="Drużyny" tabClassName={short ? '!px-2 !gap-1.5' : '!px-3'} panelClassName="p-3">
+    <div className="v9-gutter pt-4 pb-6">
+      <Folder tabs={tabs} rows={rows} fill={rows > 1} label="Drużyny" tabClassName={short ? '!px-2 !gap-1.5' : '!px-3'} panelClassName="pt-4">
         <div className="rounded-lg overflow-hidden"><TeamBlock team={team} /></div>
       </Folder>
     </div>

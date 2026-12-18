@@ -364,8 +364,8 @@ export function ScheduleLayout({ at, layout }: { at: number; layout: number }) {
     label: long ? u.label : <>{u.shortSub && <span className="text-[10.5px] opacity-70">{u.shortSub}</span>}{u.short}</>,
   }));
   return (
-    <div className="v9-sched site-gutter pt-3 pb-5 flex flex-col min-h-[100vh]">
-      <Folder tabs={tabs} label={shared('places.schedule')} scroll className="flex-1 min-h-0 flex flex-col" panelClassName="flex-1 min-h-0 flex flex-col px-6 py-5">
+    <div className="v9-sched v9-gutter pt-4 pb-5 flex flex-col min-h-[100vh]">
+      <Folder tabs={tabs} label={shared('places.schedule')} scroll className="flex-1 min-h-0 flex flex-col" panelClassName="flex-1 min-h-0 flex flex-col pt-5">
         {unit && layout !== 5 && <Head unit={unit} className="mb-4" />}
         {!unit ? null : unit.pending ? (
           <div className="flex-1 grid place-items-center text-center">
