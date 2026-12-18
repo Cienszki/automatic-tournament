@@ -12,7 +12,7 @@
 //     shows itself (rounds, teams, stages, stats categories) is not here.
 // Each slot carries `data-rail-icon` with its id, so a script can check that it stays put.
 
-import { CalendarClock, LogIn, PenLine, Search } from 'lucide-react';
+import { CalendarClock, LogIn, PenLine, Search, Trophy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTournament } from '@/context/TournamentContext';
@@ -188,4 +188,184 @@ export function Rail({ model, open, className, center, pin, items, keep, slot, w
       </div>
     </nav>
   );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Round 5 (WP-75): the rail of 23 to 33, built on 15 "Pojedyncza" and the owner's corrections:
+//   - 24 px icons in 48 px slots, 12 px from the left edge, in a 72 px column;
+//   - the words in the type of 18 "Inicjały" (a variant may give them its own);
+//   - Start: folded, the organizer's logo (a trophy when the organizer has none); open, the
+//     tournament's inline logo (its name in the 18 type when it has none). The opened logo is part
+//     of the link, so the whole of it can be clicked;
+//   - no live element; search at the bottom, above the account; nothing at the top but Start.
+// Every row is `data-row`, its slot `data-rail-icon`; a word is `.v10r5-word` around `.v10r5-text`.
+
+/** Start: the organizer's logo (or a trophy) folded; the inline logo (or the name) on hover. */
+export function Rail5Start({ model }: { model: NavigationModel }) {
+  const t = useTranslations('v9');
+  const { theme, tournament } = useTournament();
+  return (
+    <div className="v10r5-markrow">
+      <PlaceLink to={model.home.place} aria-label={t('words.start')} aria-current={model.home.current ? 'page' : undefined} className="v10r5-start">
+        <span className="v10r-slot" data-rail-icon="start">
+          <span className="v10r5-glyph v10r5-startmark">
+            {theme.organizerLogoUrl ? <TournamentLogo kind="organizer" height={36} /> : <Trophy className="w-6 h-6" aria-hidden />}
+          </span>
+        </span>
+        <span className="v10r5-startwide">
+          {theme.inlineLogoUrl ? <TournamentLogo height={30} className="max-w-[280px]" /> : <span className="v10r5-name">{tournament?.name}</span>}
+        </span>
+      </PlaceLink>
+    </div>
+  );
+}
+
+type WordOf = (label: string) => React.ReactNode;
+
+function Word5({ label, word }: { label: string; word?: WordOf }) {
+  return <span className="v10r5-word" aria-hidden><span className="v10r5-text">{word ? word(label) : label}</span></span>;
+}
+
+function Place5({ entry, word }: { entry: NavEntry; word?: WordOf }) {
+  return (
+    <PlaceLink to={entry.place} aria-current={entry.current ? 'page' : undefined} aria-label={entry.label} className="v10r-row v10r-place v10r5-row" data-row="">
+      <span className="v10r-slot" data-rail-icon={entry.id}><span className="v10r5-glyph"><PlaceIcon entry={entry} size={24} /></span></span>
+      <Word5 label={entry.label} word={word} />
+    </PlaceLink>
+  );
+}
+
+function Search5({ model, word }: { model: NavigationModel; word?: WordOf }) {
+  const t = useTranslations('v9');
+  return (
+    <button type="button" onClick={model.search.open} aria-label={t('side.search')} title={`${t('side.search')} (/)`} className="v10r-row v10r5-row" data-row="">
+      <span className="v10r-slot" data-rail-icon="search"><span className="v10r5-glyph"><Search className="w-6 h-6" aria-hidden /></span></span>
+      <Word5 label={t('side.search')} word={word} />
+    </button>
+  );
+}
+
+function Account5({ model, word }: { model: NavigationModel; word?: WordOf }) {
+  const t = useTranslations('v9');
+  const persona = usePersona();
+  if (persona.key === 'guest') {
+    return (
+      <PlaceLink to={{ kind: 'signin' }} className="v10r-row v10r5-row" data-row="" aria-label={t('account.signIn')}>
+        <span className="v10r-slot" data-rail-icon="account"><span className="v10r5-glyph v10r-ring v10r5-ring"><LogIn className="w-5 h-5" aria-hidden /></span></span>
+        <Word5 label={t('account.signIn')} word={word} />
+      </PlaceLink>
+    );
+  }
+  return (
+    <div className="v10r-row v10r5-row v10r5-acc" data-row="">
+      <span className="v10r-slot" data-rail-icon="account"><Account align="beside" /></span>
+      <Word5 label={model.account.name ?? ''} word={word} />
+    </div>
+  );
+}
+
+/**
+ * 29 to 33: the words of the hovered row's neighbours show too. On the pointer, each row gets
+ * `data-d` (how many rows from the hovered one, 0 to 3, "far" beyond), `--sd` (the same, signed:
+ * negative above) and `--p` (closeness to the pointer itself, 1 on it, 0 from `reach` rows away);
+ * the rail gets `data-focus` and `--fy` (the pointer's height in it). Written straight to the
+ * elements, once a frame, so nothing renders again. Start keeps its own behaviour.
+ */
+function useFocusFalloff(root: React.RefObject<HTMLDivElement | null>, reach: number | undefined) {
+  useEffect(() => {
+    const el = root.current;
+    if (!el || reach === undefined) return;
+    let raf = 0;
+    let timer = 0;
+    let y = 0;
+    const rows = () => Array.from(el.querySelectorAll<HTMLElement>('.v10r5-row[data-row]'));
+    const clear = () => {
+      delete el.dataset.focus;
+      for (const r of rows()) { delete r.dataset.d; r.style.removeProperty('--p'); r.style.removeProperty('--sd'); }
+    };
+    const paint = () => {
+      raf = 0;
+      const list = rows();
+      const centres = list.map((r) => { const s = (r.querySelector('[data-rail-icon]') ?? r).getBoundingClientRect(); return s.top + s.height / 2; });
+      const pitch = list.length > 1 ? Math.abs(centres[1] - centres[0]) || 54 : 54;
+      let h = -1;
+      centres.forEach((c, i) => { if (Math.abs(c - y) <= pitch * 0.75 && (h < 0 || Math.abs(c - y) < Math.abs(centres[h] - y))) h = i; });
+      if (h < 0) { clear(); return; }
+      el.dataset.focus = '';
+      const box = el.getBoundingClientRect();
+      const zoom = el.offsetHeight ? box.height / el.offsetHeight : 1; // the large-window zoom of v9's column
+      el.style.setProperty('--fy', `${((centres[h] - box.top) / zoom).toFixed(1)}px`);
+      list.forEach((r, i) => {
+        const steps = Math.round((centres[i] - centres[h]) / pitch);
+        r.dataset.d = Math.abs(steps) > 3 ? 'far' : String(Math.abs(steps));
+        r.style.setProperty('--sd', String(Math.max(-3, Math.min(3, steps))));
+        r.style.setProperty('--p', Math.max(0, 1 - Math.abs(centres[i] - y) / (pitch * reach)).toFixed(3));
+      });
+    };
+    const move = (e: PointerEvent) => { window.clearTimeout(timer); y = e.clientY; if (!raf) raf = requestAnimationFrame(paint); };
+    const leave = () => { window.clearTimeout(timer); timer = window.setTimeout(clear, 120); };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerleave', leave);
+    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); cancelAnimationFrame(raf); window.clearTimeout(timer); };
+  }, [root, reach]);
+}
+
+/**
+ * The rail of round 5. `className` chooses the variant's look (rail.css, "Round 5"); `word` draws a
+ * word another way (letters one by one, a decoding text); `reach` turns on the neighbours' words
+ * (29 to 33): how many rows away a word still shows.
+ */
+export function Rail5({ model, className, word, reach }: { model: NavigationModel; className?: string; word?: WordOf; reach?: number }) {
+  const t = useTranslations('v9');
+  const root = useRef<HTMLDivElement>(null);
+  useFocusFalloff(root, reach);
+  return (
+    <nav aria-label={t('phone.tabs')} className="relative h-full">
+      <div ref={root} className={cn('v10r v10r5', className)}>
+        <Rail5Start model={model} />
+        <div className="v10r5-places">
+          {railPlaces(model).map((p) => <Place5 key={p.id} entry={p} word={word} />)}
+        </div>
+        <div className="v10r-bottom">
+          <Search5 model={model} word={word} />
+          <Account5 model={model} word={word} />
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+/** 25: the word as letters, each with its place (`--k`) for a stagger. */
+export const lettersOf: WordOf = (label) => Array.from(label).map((ch, k) => (
+  <span key={k} className="v10r5-ch" style={{ ['--k' as string]: k }}>{ch === ' ' ? ' ' : ch}</span>
+));
+
+const SCRAMBLE = 'ABCDEFGHIJKLMNOPRSTUWXYZ0123456789#%&<>/\\=+';
+
+/** 28: a word that decodes from random signs, left to right, in 150 ms whenever its row is entered. */
+export function Scramble({ text, ms = 150 }: { text: string; ms?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const row = el?.closest<HTMLElement>('[data-row]');
+    if (!el || !row) return;
+    el.textContent = text;
+    let raf = 0;
+    const run = () => {
+      cancelAnimationFrame(raf);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = text; return; }
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const k = Math.min(1, (now - t0) / ms);
+        const fixed = Math.floor(k * (text.length + 2)) - 2;
+        el.textContent = Array.from(text).map((ch, i) => (ch === ' ' || i < fixed ? ch : SCRAMBLE[Math.floor(Math.random() * SCRAMBLE.length)])).join('');
+        if (k < 1) raf = requestAnimationFrame(tick); else el.textContent = text;
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    row.addEventListener('pointerenter', run);
+    row.addEventListener('focusin', run);
+    return () => { cancelAnimationFrame(raf); row.removeEventListener('pointerenter', run); row.removeEventListener('focusin', run); };
+  }, [text, ms]);
+  return <span ref={ref} className="v10r5-scramble" />;
 }

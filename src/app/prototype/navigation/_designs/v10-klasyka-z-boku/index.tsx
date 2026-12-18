@@ -2,7 +2,7 @@
 
 // v10 Klasyka z boku: the pages of v9 Klasyka, its own content components, with the navigation in a
 // column on the left instead of the top bar. The column is one of the variants in sides/, chosen by
-// ?side=N (13 when not chosen); each draws the same navigation model. The phone is v9's.
+// ?side=N (23 when not chosen); each draws the same navigation model. The phone is v9's.
 
 import { useMemo } from 'react';
 import { useNav } from '../../_shared/nav';

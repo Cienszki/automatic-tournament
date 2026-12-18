@@ -93,3 +93,145 @@
 /* 22 "Kaskada": the words come in from the top, one after another, and leave in reverse. */
 .v10r-cascade .v10r-word, .v10r-cascade .v10r-mark-wide { transition-delay: calc((var(--n) - 1 - var(--i, 0)) * 16ms); }
 .v10r-cascade[data-open] .v10r-word, .v10r-cascade[data-open] .v10r-mark-wide { transition-delay: calc(var(--i, 0) * 16ms); }
+
+/* ---------------------------------------------------------------------------------------------
+   Round 5 (WP-75): 23 to 33 (rail.tsx, Rail5). A 72 px column; every row is a 48 px slot 12 px from
+   the left edge with a 24 px icon, and a word laid over the page (absolute: it never moves a slot).
+   The words have the type of 18 "Inicjały" unless a variant gives its own. Nothing over 150 ms. */
+
+.v10r5 { --v5-halo: 0 0 3px var(--surface), 0 0 8px var(--surface), 0 0 16px var(--surface), 0 0 28px var(--surface); width: 72px; }
+.v10r5 .v10r-row { height: 54px; padding-left: 12px; }
+.v10r5 .v10r-slot { width: 48px; height: 48px; border-radius: 12px; }
+.v10r5 .v10r-place[aria-current="page"]::before { top: 15px; bottom: 15px; }
+.v10r5-glyph { display: grid; place-items: center; transition: opacity 90ms, scale 110ms var(--v9-ease), translate 130ms var(--v9-ease), filter 130ms, clip-path 140ms var(--v9-ease); }
+.v10r5-ring { width: 40px; height: 40px; }
+.v10r5-places { flex: none; display: grid; align-content: start; gap: 0; margin-top: 4px; }
+.v10r5 .v10r-bottom { gap: 0; }
+
+/* The word: over the page, from the icon's left edge (24 px), with a halo of the page's colour. */
+.v10r5-word { position: absolute; left: 24px; top: 50%; translate: 0 -50%; display: flex; align-items: center; white-space: nowrap; pointer-events: none; opacity: 0; color: var(--ink-heading); text-shadow: var(--v5-halo); transition: opacity 90ms; }
+.v10r5-word, .v10r5-name { font-family: var(--font-logik-extended-bold, inherit); font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: .01em; }
+.v10r5-text { display: inline-flex; align-items: center; }
+.v10r5-acc .v10r5-word { left: 72px; }
+
+/* Start: the mark folded, the inline logo (or the name) on hover, part of the link all over. */
+.v10r5-markrow { position: relative; flex: none; display: flex; align-items: center; height: 76px; }
+.v10r5-start { position: relative; display: flex; align-items: center; height: 76px; padding-left: 12px; outline: none; color: var(--ink-heading); }
+.v10r5-start:focus-visible .v10r-slot { box-shadow: inset 0 0 0 2px var(--accent); }
+.v10r5-startmark { width: 36px; height: 36px; overflow: hidden; border-radius: 9px; }
+.v10r5-startmark > img { width: 36px; height: 36px; object-fit: contain; }
+.v10r5-startwide { position: absolute; left: 12px; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 18px 0 6px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 90ms; filter: drop-shadow(0 0 6px var(--surface)) drop-shadow(0 0 14px var(--surface)); }
+.v10r5-startwide:has(.v10r5-name) { padding-left: 12px; }
+.v10r5-name { color: var(--ink-heading); text-shadow: var(--v5-halo); }
+.v10r5-start:is(:hover, :focus-visible) .v10r5-startwide { opacity: 1; pointer-events: auto; }
+.v10r5-start:is(:hover, :focus-visible) .v10r5-startmark { opacity: 0; scale: .8; }
+
+/* The tournament's theme sets its body font on every span with !important (theme-style.ts), which is
+   what 18 and 23 show. 24 to 28 and 30 to 33 bring their own type, so it has to win on every span. */
+.v10r5-mask { --v5-font: Bahnschrift, 'Oxanium', var(--font-geist-sans), sans-serif; }
+.v10r5-letters { --v5-font: var(--font-logik-wide-black); }
+.v10r5-blur { --v5-font: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; }
+.v10r5-swap { --v5-font: var(--font-geist-sans); }
+.v10r5-decode { --v5-font: var(--font-space-mono, 'Space Mono'), ui-monospace, monospace; }
+.v10r5-dock { --v5-font: var(--font-geist-sans); }
+.v10r5-arc { --v5-font: var(--font-logik-extended-8); }
+.v10r5-spot { --v5-font: 'Logik Extended 6', 'Logik Extended 6 Fallback', var(--font-geist-sans), sans-serif; }
+.v10r5-drum { --v5-font: var(--font-geist-sans); }
+.v10r5-typed .v10r5-word, .v10r5-typed .v10r5-word * { font-family: var(--v5-font) !important; }
+
+/* 23 to 28, one word at a time: the hovered icon turns into its word; the account keeps its avatar. */
+.v10r5-single .v10r5-row:is(:hover, :focus-visible) .v10r5-word { opacity: 1; pointer-events: auto; }
+.v10r5-single .v10r5-row:not(.v10r5-acc):is(:hover, :focus-visible) .v10r-slot { background: transparent; box-shadow: none; }
+.v10r5-single .v10r5-row:not(.v10r5-acc):is(:hover, :focus-visible) .v10r5-glyph { opacity: 0; scale: .4; }
+.v10r5-single .v10r-place[aria-current="page"] .v10r5-word { color: var(--ink-heading); }
+
+/* 24 "Maska": a mask uncovers the word from the icon's edge, a thin accent edge leading it. Condensed capitals. */
+.v10r5-mask .v10r5-word { font-stretch: 75%; font-weight: 600; font-size: 25px; letter-spacing: .045em; text-transform: uppercase; opacity: 1; }
+.v10r5-mask .v10r5-text { position: relative; clip-path: inset(-12px 100% -12px 0); transition: clip-path 140ms cubic-bezier(.2, .8, .2, 1); }
+.v10r5-mask .v10r5-text::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: 0; width: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent); opacity: 0; transition: left 140ms cubic-bezier(.2, .8, .2, 1), opacity 60ms 100ms; }
+.v10r5-mask .v10r5-row:is(:hover, :focus-visible) .v10r5-text { clip-path: inset(-12px -12px -12px 0); }
+.v10r5-mask .v10r5-row:is(:hover, :focus-visible) .v10r5-text::after { left: calc(100% + 4px); opacity: 0; animation: v10r5-edge 200ms both; }
+.v10r5-mask .v10r5-row:not(.v10r5-acc):is(:hover, :focus-visible) .v10r5-glyph { opacity: 1; scale: 1; clip-path: inset(0 0 0 100%); }
+@keyframes v10r5-edge { 0% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 25 "Litery": the letters rise one after another (7 ms apart). Wide black capitals. */
+.v10r5-letters .v10r5-word { font-weight: 400; font-size: 19px; letter-spacing: .05em; text-transform: uppercase; opacity: 1; }
+.v10r5-letters .v10r5-text { overflow: hidden; padding: 6px 0; margin: -6px 0; }
+.v10r5-ch { display: inline-block; opacity: 0; translate: 0 70%; transition: opacity 70ms, translate 90ms cubic-bezier(.2, .9, .25, 1); transition-delay: 0ms; }
+.v10r5-letters .v10r5-row:is(:hover, :focus-visible) .v10r5-ch { opacity: 1; translate: 0 0; transition-delay: calc(var(--k) * 7ms); }
+
+/* 26 "Ostrość": the icon blurs away, the word comes into focus as its letters close up. A light serif display. */
+.v10r5-blur .v10r5-word { font-weight: 400; font-size: 30px; letter-spacing: .2em; line-height: 1.1; filter: blur(7px); transition: opacity 110ms, filter 140ms cubic-bezier(.2, .8, .2, 1), letter-spacing 150ms cubic-bezier(.2, .8, .2, 1); }
+.v10r5-blur .v10r5-row:is(:hover, :focus-visible) .v10r5-word { filter: blur(0); letter-spacing: .005em; }
+.v10r5-blur .v10r5-row:not(.v10r5-acc):is(:hover, :focus-visible) .v10r5-glyph { scale: 1.15; filter: blur(6px); }
+
+/* 27 "Zamiana": in one clipped box from the slot's left edge, the icon slides out left and the word in from the right; an accent line draws itself under it. Geist, tight. */
+.v10r5-swap .v10r5-row:not(.v10r5-acc) .v10r5-word { left: 12px; height: 48px; padding-left: 12px; padding-right: 24px; overflow: hidden; opacity: 1; text-shadow: none; }
+.v10r5-swap .v10r5-word { font-weight: 650; font-size: 21px; letter-spacing: -.02em; }
+.v10r5-swap .v10r5-text { position: relative; translate: 100% 0; opacity: 0; transition: translate 130ms cubic-bezier(.2, .8, .2, 1), opacity 90ms; text-shadow: var(--v5-halo); }
+.v10r5-swap .v10r5-text::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 2px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent); scale: 0 1; transform-origin: 0 50%; transition: scale 140ms cubic-bezier(.2, .8, .2, 1); }
+.v10r5-swap .v10r5-row:is(:hover, :focus-visible) .v10r5-text { translate: 0 0; opacity: 1; }
+.v10r5-swap .v10r5-row:is(:hover, :focus-visible) .v10r5-text::after { scale: 1 1; transition-delay: 40ms; }
+.v10r5-swap .v10r5-row:not(.v10r5-acc):is(:hover, :focus-visible) .v10r5-glyph { opacity: 0; scale: 1; translate: -44px 0; }
+.v10r5-swap .v10r5-row:not(.v10r5-acc) .v10r-slot { overflow: hidden; }
+
+/* 28 "Dekoder": the word decodes from random signs (rail.tsx, Scramble). Monospaced capitals, an accent cursor. */
+.v10r5-decode .v10r5-word { font-weight: 700; font-size: 18px; letter-spacing: .1em; text-transform: uppercase; }
+.v10r5-decode .v10r5-text::before { content: "›"; margin-right: 8px; color: var(--accent); }
+.v10r5-decode .v10r5-text::after { content: ""; width: .55em; height: 1.05em; margin-left: 5px; background: var(--accent); animation: v10r5-blink 900ms steps(2, start) infinite; }
+@keyframes v10r5-blink { to { visibility: hidden; } }
+
+/* 29 to 33, the neighbours' words too (rail.tsx, useFocusFalloff): words beside the icons, which stay. */
+.v10r5-fish .v10r5-word { left: 72px; transform-origin: 0 50%; scale: .5; transition: opacity 100ms, scale 110ms var(--v9-ease), translate 110ms var(--v9-ease), rotate 110ms var(--v9-ease), color 100ms, font-weight 100ms; }
+.v10r5-fish[data-focus] .v10r5-row[data-d] .v10r5-word { pointer-events: auto; }
+.v10r5-fish[data-focus] .v10r5-row[data-d="far"] .v10r5-word { pointer-events: none; }
+.v10r5-fish .v10r5-row:focus-visible .v10r5-word { opacity: 1; scale: 1; }
+.v10r5-fish[data-focus] .v10r5-row[data-d="0"] .v10r-slot { background: var(--wash); }
+/* Behind the words, the page's own colour fading to nothing while the pointer is on the rail (no edge, no panel). */
+.v10r5-fish::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 440px; background: linear-gradient(90deg, var(--surface) 0, color-mix(in srgb, var(--surface) 90%, transparent) 40%, color-mix(in srgb, var(--surface) 55%, transparent) 70%, transparent); opacity: 0; pointer-events: none; transition: opacity 90ms; }
+.v10r5-fish[data-focus]::before { opacity: 1; }
+
+/* 29 "Soczewka": 100 %, then 70 % and 45 % in size and strength, then nothing. */
+.v10r5-lens[data-focus] .v10r5-row[data-d="0"] .v10r5-word { opacity: 1; scale: 1; }
+.v10r5-lens[data-focus] .v10r5-row[data-d="1"] .v10r5-word { opacity: .7; scale: .7; }
+.v10r5-lens[data-focus] .v10r5-row[data-d="2"] .v10r5-word { opacity: .45; scale: .45; }
+.v10r5-lens .v10r5-word { font-size: 24px; }
+
+/* 30 "Dok słów": every word, size, weight and strength falling off with the distance to the pointer. Geist's variable weight. */
+.v10r5-dock .v10r5-word { font-size: 26px; letter-spacing: -.02em; font-weight: calc(250 + 550 * var(--p, 0)); scale: calc(.5 + .5 * var(--p, 0)); transition: opacity 70ms linear, scale 70ms linear, font-weight 70ms linear; }
+.v10r5-dock[data-focus] .v10r5-row[data-d] .v10r5-word { opacity: calc(.38 + .62 * var(--p, 0)); }
+.v10r5-dock[data-focus] .v10r5-row[data-d="far"] .v10r5-word { opacity: .3; pointer-events: auto; }
+
+/* 31 "Łuk": hovered big, neighbours smaller, fanned out on a gentle arc to the right. */
+.v10r5-arc .v10r5-word { font-weight: 400; font-size: 23px; letter-spacing: .01em; rotate: calc(var(--sd, 0) * 7deg); translate: max(0px, calc(22px - var(--sd, 0) * var(--sd, 0) * 6px)) -50%; }
+.v10r5-arc[data-focus] .v10r5-row[data-d="0"] .v10r5-word { opacity: 1; scale: 1; color: var(--accent); }
+.v10r5-arc[data-focus] .v10r5-row[data-d="1"] .v10r5-word { opacity: .72; scale: .68; }
+.v10r5-arc[data-focus] .v10r5-row[data-d="2"] .v10r5-word { opacity: .42; scale: .5; }
+.v10r5-arc[data-focus] .v10r5-row[data-d="3"] .v10r5-word { opacity: .2; scale: .4; }
+
+/* 32 "Reflektor": every word at a third; the one under the pointer full, larger, accent; a light slides with the pointer. */
+.v10r5-spot .v10r5-word { font-weight: 400; font-size: 22px; letter-spacing: .02em; scale: .78; color: color-mix(in srgb, var(--accent) calc(var(--p, 0) * 100%), var(--ink-heading)); transition: opacity 80ms linear, scale 90ms var(--v9-ease), color 80ms linear; }
+.v10r5-spot[data-focus] .v10r5-row[data-d] .v10r5-word { opacity: calc(.35 + .65 * var(--p, 0)); scale: calc(.78 + .32 * var(--p, 0)); pointer-events: auto; }
+.v10r5-spot::after { content: ""; position: absolute; left: 63px; top: var(--fy, 50%); width: 3px; height: 30px; margin-top: -15px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 14px var(--accent); opacity: 0; pointer-events: none; transition: top 90ms var(--v9-ease), opacity 90ms; }
+.v10r5-spot[data-focus]::after { opacity: 1; }
+
+/* 33 "Bęben": a picker drum, the hovered word flat, the neighbours turned away above and below. */
+.v10r5-drum .v10r5-word { font-weight: 750; font-size: 22px; letter-spacing: .09em; text-transform: uppercase; transform: perspective(360px) rotateX(calc(var(--sd, 0) * -34deg)); transition: opacity 100ms, transform 120ms var(--v9-ease), scale 110ms var(--v9-ease); }
+.v10r5-drum[data-focus] .v10r5-row[data-d="0"] .v10r5-word { opacity: 1; scale: 1; }
+.v10r5-drum[data-focus] .v10r5-row[data-d="1"] .v10r5-word { opacity: .55; scale: .86; }
+.v10r5-drum[data-focus] .v10r5-row[data-d="2"] .v10r5-word { opacity: .25; scale: .74; }
+.v10r5-drum[data-focus] .v10r5-row[data-d="0"] .v10r5-text { color: var(--accent); }
+
+/* Reduced motion: only fades. */
+@media (prefers-reduced-motion: reduce) {
+  .v10r5 .v10r5-word, .v10r5 .v10r5-text, .v10r5 .v10r5-ch, .v10r5 .v10r5-glyph, .v10r5 .v10r5-startwide, .v10r5 .v10r5-startmark { transition-property: opacity !important; transition-delay: 0ms !important; }
+  .v10r5 .v10r5-text { clip-path: none !important; translate: none !important; }
+  .v10r5 .v10r5-text::after { animation: none !important; transition: none !important; }
+  .v10r5 .v10r5-ch { translate: none !important; }
+  .v10r5 .v10r5-glyph { translate: none !important; clip-path: none !important; filter: none !important; }
+  .v10r5 .v10r5-word { filter: none !important; }
+  .v10r5-mask .v10r5-word { opacity: 0; }
+  .v10r5-mask .v10r5-row:is(:hover, :focus-visible) .v10r5-word { opacity: 1; }
+  .v10r5-mask .v10r5-row:not(.v10r5-acc):is(:hover, :focus-visible) .v10r5-glyph { opacity: 0; }
+  .v10r5-swap .v10r5-row:not(.v10r5-acc):is(:hover, :focus-visible) .v10r5-glyph { opacity: 0; }
+}
