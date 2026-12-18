@@ -4,8 +4,9 @@
 // already shows:
 //   TeamPicker  Drużyny: every team's crest, sized by how many there are (large with full names for
 //               a few, a compact grid with short names for many); a click opens the team.
-//   StageTabs   Tabela: the season's stages (Swiss, Tabela, LAN; or the groups and the playoffs), the
-//               current one marked; derived from tableItems, as v9's second row is.
+//   StageFolder Tabela: the season's stages (Swiss, Tabela, LAN; or the groups and the playoffs) as
+//               folder tabs (FolderTabs.tsx, WP-76; WP-74 drew them as text tabs), the current one
+//               joining the table's panel; derived from tableItems, as v9's second row is.
 // `&fill=32` repeats the season's teams up to 32, for screenshots of a large tournament.
 
 import React from 'react';
@@ -16,10 +17,11 @@ import { TeamCrest } from '../../_shared/pieces/basics';
 import { groupColor } from '../../_shared/pieces/GroupTable';
 import { pathOf, type Place } from '../../_shared/places';
 import type { Team } from '../../_shared/season/world';
+import { Folder } from './FolderTabs';
 import { same, tableItems } from './model';
 
 /** The season's teams, or (prototype only, `&fill=N`) the same teams repeated up to N. */
-function usePickerTeams(): { team: Team; key: string }[] {
+export function usePickerTeams(): { team: Team; key: string }[] {
   const season = useSeason();
   const fill = Number(useNav().query('fill') ?? 0);
   const teams = season.teams.map((team) => ({ team, key: team.id }));
@@ -64,23 +66,22 @@ export function TeamPicker({ selected, className }: { selected: string | null; c
   );
 }
 
-/** Tabela's stage selector: one tab per stage of the season, as text on a hairline; null with one stage. */
-export function StageTabs({ here, className }: { here: Place; className?: string }) {
+/** Tabela's stages as folder tabs over the table's panel; on a phone (its second row has the stages) the panel alone. */
+export function StageFolder({ here, children }: { here: Place; children: React.ReactNode }) {
   const season = useSeason();
   const items = tableItems(season);
-  if (items.length < 2) return null;
+  if (items.length < 2) return <>{children}</>;
+  const tabs = items.map((x) => {
+    const group = x.place.kind === 'group' ? season.table(x.place.id)?.group : null;
+    const color = group && season.has.divisions ? groupColor(group, true) : null;
+    return {
+      key: pathOf(x.place), to: x.place, current: same(x.place, here),
+      label: <>{color && <span aria-hidden className="w-2 h-2 rotate-45 shrink-0" style={{ background: color }} />}{x.label}</>,
+    };
+  });
   return (
-    <nav aria-label="Etapy" className={cn('v9-stages flex flex-wrap items-stretch gap-x-1', className)}>
-      {items.map((x) => {
-        const group = x.place.kind === 'group' ? season.table(x.place.id)?.group : null;
-        const color = group && season.has.divisions ? groupColor(group, true) : null;
-        return (
-          <PlaceLink key={pathOf(x.place)} to={x.place} aria-current={same(x.place, here) ? 'page' : undefined} className="v9-stage">
-            {color && <span aria-hidden className="w-2 h-2 rotate-45 shrink-0" style={{ background: color }} />}
-            {x.label}
-          </PlaceLink>
-        );
-      })}
-    </nav>
+    <div className="site-gutter pt-5 pb-8 max-lg:px-0 max-lg:pt-0">
+      <Folder tabs={tabs} label="Etapy" scroll className="max-lg:[&>nav]:hidden" panelClassName="pt-2 min-h-[calc(100vh-140px)]">{children}</Folder>
+    </div>
   );
 }

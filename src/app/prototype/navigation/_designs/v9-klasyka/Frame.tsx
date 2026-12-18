@@ -30,7 +30,7 @@ import { LivePill, PhoneTop, TabBar } from './Phone';
 import { useSecondRow, useStatsCategories } from './Rows';
 import { SchedulePage } from './Schedule';
 import { SearchDialog } from './Search';
-import { StageTabs } from './Selectors';
+import { StageFolder } from './Selectors';
 import { Start } from './Start';
 import { StatsPage } from './Stats';
 import { TeamsPage } from './Teams';
@@ -70,19 +70,21 @@ function useIsPhone(): boolean {
  */
 export function Content({ here, layout, selectors = false }: { here: Place; layout: Layout; selectors?: boolean }) {
   const own = layout === 'top' || selectors;
-  // Tabela's stages on a computer; a phone has them in its second row.
-  const stages = selectors ? <StageTabs here={here} className="max-lg:hidden mb-4" /> : false;
+  // v10's own team selectors and Terminarz layouts (WP-76, &teams=N, &sched=N).
+  const variants = layout === 'side' && selectors;
+  // Tabela's stages on a computer, as folder tabs over the table (WP-76); a phone has them in its second row.
+  const stages = (screen: React.ReactNode) => (selectors ? <StageFolder here={here}>{screen}</StageFolder> : screen);
   switch (here.kind) {
     case 'start': return <Start />;
-    case 'teams': return <TeamsPage strip={own} />;
-    case 'team': return <TeamsPage id={here.id} strip={own} />;
-    case 'player': return <TeamsPage id={here.team} player={here.id} strip={own} />;
-    case 'schedule': return <SchedulePage unit={here.unit} />;
-    case 'tables': return <TablesScreen title={false} views={stages} />;
-    case 'group': return <GroupScreen id={here.id} title={false} views={stages || undefined} />;
-    case 'bracket': return <BracketScreen title={false} views={stages} />;
-    case 'swiss': return <SwissScreen title={false} views={stages} />;
-    case 'lan': return <LanScreen title={false} views={stages} />;
+    case 'teams': return <TeamsPage strip={own} variants={variants} />;
+    case 'team': return <TeamsPage id={here.id} strip={own} variants={variants} />;
+    case 'player': return <TeamsPage id={here.team} player={here.id} strip={own} variants={variants} />;
+    case 'schedule': return <SchedulePage unit={here.unit} variants={layout === 'side'} />;
+    case 'tables': return stages(<TablesScreen title={false} views={false} />);
+    case 'group': return stages(<GroupScreen id={here.id} title={false} views={selectors ? null : undefined} />);
+    case 'bracket': return stages(<BracketScreen title={false} views={false} />);
+    case 'swiss': return stages(<SwissScreen title={false} views={false} />);
+    case 'lan': return stages(<LanScreen title={false} views={false} />);
     case 'stats': return <StatsScreen title={false} />;
     case 'stats-advanced': return <StatsAdvancedScreen title={false} />;
     case 'stats-page': return <StatsPage id={here.id} arrows={layout === 'side' && !selectors ? 'always' : 'phone'} />;
