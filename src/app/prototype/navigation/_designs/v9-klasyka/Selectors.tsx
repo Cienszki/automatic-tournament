@@ -80,8 +80,9 @@ export function StageFolder({ here, children }: { here: Place; children: React.R
     };
   });
   return (
-    <div className="site-gutter pt-5 pb-8 max-lg:px-0 max-lg:pt-0">
-      <Folder tabs={tabs} label="Etapy" scroll className="max-lg:[&>nav]:hidden" panelClassName="pt-5 min-h-[calc(100vh-140px)]">{children}</Folder>
+    // The full height, so a screen that fills its pane (the Swiss chart, a bracket) keeps its own size.
+    <div className="h-full min-h-0 flex flex-col pt-4 max-lg:pt-0">
+      <Folder tabs={tabs} label="Etapy" scroll className="flex-1 min-h-0 flex flex-col max-lg:[&>nav]:hidden" panelClassName="flex-1 min-h-0 pt-3">{children}</Folder>
     </div>
   );
 }
