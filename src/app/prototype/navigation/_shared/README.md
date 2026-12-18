@@ -1,6 +1,6 @@
-# How to write a navigation design (WP-69)
+# The navigation prototype (WP-69 to WP-79)
 
-A design decides what is always visible, how you move, and what depth looks like. Everything else is here: the data at a moment of the season, the addresses, the router, every screen, the theme, the picker. Import from `_shared/`; change nothing outside your own folder except the two lines named below.
+One prototype of the tournament's navigation, v10 "Klasyka z boku", drawn on the real tournaments at a chosen moment of their season. The owner chose it on 2026-12-18 out of eleven designs and their variants, and WP-79 removed the rest (docs/overhaul/prototypes/navigation/CLASSIC.md, "Decision"). The owner keeps changing it, so it stays a working prototype. The data at a moment of the season, the addresses, the router, every screen, the theme and the picker are in `_shared/`; the frame and its pages are in `_designs/`.
 
 ## Run it
 
@@ -9,95 +9,26 @@ set NEXT_PUBLIC_UPLOAD_BUCKETS=tournament-tracker-f35tb.firebasestorage.app
 npm run dev:local -- --port 3110
 ```
 
-When a shared server already runs on 3110 (several designs built at once), use it and start none. Start it from a path with an upper-case `C:\`. Never run a plain `next dev` or `next build`: `.env.local` holds production secrets. In PowerShell, run it through `cmd /c "..."`, because PowerShell 5.1 swallows the `--`. Only one server at a time can hold `.local/pglite`.
+Start it from a path with an upper-case `C:\`. Never run a plain `next dev` or `next build`: `.env.local` holds production secrets. In PowerShell, run it through `cmd /c "..."`, because PowerShell 5.1 swallows the `--`. Only one server at a time can hold `.local/pglite`.
 
-Open `http://localhost:3110/prototype/navigation` for the index, or a design: `/prototype/navigation/teams?v=3&t=wiosenna&s=matchday&u=captain`. `?v=0` is the bare design: every place as a link, and a pane of any width (`&w=360`; `&only=1` hides its bar; `&at=40` is the season at 40% of its length).
+Open `http://localhost:3110/prototype/navigation` (Start of PDL S2 in its season, for a guest) or any place: `/prototype/navigation/teams?v=10&t=wiosenna&s=matchday&u=captain`. Every address opens v10, with or without `?v`. An old address that names another design or a removed variant (`&side`, `&teams`, `&sched`, `&moment`) opens it too, and those parameters are ignored. `&fill=32` repeats the teams up to 32 in Drużyny's stripes, for screenshots of a large tournament.
 
-## Your folder
+## What v10 is
 
-`_designs/vN-name/index.tsx`, default export, a client component without props. It draws the whole page except the background, the picker and the "?" sheet.
+v10 draws the pages of Klasyka (`_designs/v9-klasyka/`: the frame and the content components; the folder keeps its name from v9, whose top bar is gone) with the navigation in a column on the left. `_designs/v10-klasyka-z-boku/index.tsx` renders `<Klasyka side={…} />`, and `_designs/load.tsx` loads it in its own chunk. The pieces the owner chose are fixed in code:
 
-```tsx
-'use client';
-export default function Broadcast() {
-  const { place } = useNav();
-  const ref = useFocusOnMove<HTMLElement>();
-  useEscapeUp();
-  usePickerCorner('top-right', 12, 60);
-  return (
-    <DesignMessages ns="v3" messages={pl}>
-      <div className="grid h-dvh grid-rows-[64px_minmax(0,1fr)]">
-        <TopBar />
-        <main ref={ref} className="min-h-0"><PlaceScreen place={place} /></main>
-      </div>
-    </DesignMessages>
-  );
-}
-```
+- **Side navigation 23 "Pojedyncza 2"** (`v10-klasyka-z-boku/rail.tsx`, `rail.css`, `sides/Single2.tsx`): a 72 px column of 24 px icons in 48 px slots that never opens; only the hovered icon turns into its word, in its own place. Start is the organizer's logo (a trophy without one) and, on hover, the tournament's inline logo (its name without one), clickable all over. Search is at the bottom above the account; there is no live element. The current page's icon is filled in the accent colour, and one accent bar at the screen's edge slides from place to place. The rail draws the navigation model of `v9-klasyka/navigation.tsx`.
+- **The page carries its own selectors** on a computer: Drużyny its teams, Tabela its stages as folder tabs (`StageFolder` in `v9-klasyka/Selectors.tsx`, `FolderTabs.tsx`), Statystyki its row of categories (`Rows.tsx`).
+- **Drużyny: "Pasy"** (`v9-klasyka/TeamStripes.tsx`): the band is the selector, one slanted stripe per team in its colour. The chosen stripe widens into the team's panel, with its next and last match below.
+- **Terminarz: "Plakat"** (`v9-klasyka/SchedulePoster.tsx`): a round as a centred fixtures poster, the rounds as folder tabs over it.
+- **Start's moment: "Typografia"** (`v9-klasyka/moment/Typografia.tsx`): no card, but a second column of type beside the title that answers "what now?" (sign-ups, the draw, a live match, the champion, the next match), from `moment/model.ts`.
+- **The phone** (under 1024 px) keeps Klasyka's own bars: a top bar with the logo, search and the account, the places in a tab bar, the live element as a pill, Tabela's stages and Statystyki's categories in a second row, and the crests and Terminarz's round chips in the page (`Phone.tsx`, `Rows.tsx`, `Teams.tsx`, `Schedule.tsx`).
 
-Then change two lines (and the highest design number, `LAST_DESIGN` in `choice.ts`, for a new one): your entry in `_designs/registry.ts` (name, sentence, `picture: import of a file in your folder`) and in `_designs/load.tsx` (`3: dynamic(() => import('./v3-broadcast'))`).
+The picker (bottom right) chooses the tournament (Turniej), the moment of its season (Moment), who is looking (Kto patrzy), the features forced on (Włączone), and "Strony": the places apart, or one under another (`&flow=1`, `Flow.tsx`). One under another, the pages draw without their selectors on a computer, as they did before WP-79.
 
-- Text: `_designs/vN-name/pl.ts`, through `<DesignMessages>` and `useTranslations('v3')`. Text that exists here: `t('places.schedule')` from `_shared/text`.
+- Text: `v9-klasyka/pl.ts`, through `<DesignMessages ns="v9">` and `useTranslations('v9')`. Text shared by the screens: `t('places.schedule')` from `_shared/text`.
 - `card-game` and `caster` bring their own full-window frame (`position: fixed`, z 60). Draw nothing over them.
-- z-index: background 0, design 1 and up, card game and caster 60, picker on top of everything.
-
-## v10's side navigations
-
-v10 "Klasyka z boku" draws v9's pages with a column on the left, chosen by `?side=N` (the picker's "Boczna nawigacja"). A variant is one file in `_designs/v10-klasyka-z-boku/sides/` plus a line in `sides/index.ts`; it imports from `kit.ts` only and draws the navigation model of `v9-klasyka/navigation.tsx`. 3 to 12 are quick inspiration sketches (WP-73), one idea each, not polished:
-
-1. Lista: the logo, search, the places with icons and the current place's items nested under it; folds to icons.
-2. Szyna: a narrow rail of icons with words; a place's items in a panel beside it on hover.
-3. Dok: a floating, rounded, glassy panel with a gap around it; the current place's items as an accordion.
-4. Drzewo: a full docs-style tree; every place expands to its items, several open at once, with guides.
-5. Dwie kolumny: a Discord-like icon rail plus an always-open column with the current place's items.
-6. Oś sezonu: a vertical timeline of the season's stages with dates and "tu jesteśmy"; the places below it.
-7. Herby: team first; the places as a row of icons, then every team's crest, the visitor's own team pinned.
-8. Magazyn: editorial; big numbered uppercase words, a thick accent bar, one line of the current items.
-9. Teraz: a scoreboard; live, today's or the next matches as cards on top, the places below.
-10. Rozwijana: a 64 px icon rail that widens over the page on hover, with a pin to keep it open.
-11. Szuflada: the page at full width, a thin strip with a menu button that opens a big drawer (Escape closes).
-12. Zakładki: vertical folder tabs with upright words; the current tab joins the page.
-
-13 to 22 (WP-74) follow the owner's rules for the side navigation (CLASSIC.md, "Round 4"): icons that never move, opening at once, no panel, and nothing the page already shows. They all draw the rail in `rail.tsx` (a 40 px slot 12 px from the left edge, and a word after it; only the words change) and set `selectors: true`, so Drużyny shows its team selector, Tabela its stage tabs and Statystyki its row (`v9-klasyka/Selectors.tsx`). 13 is v10's default. `&fill=32` repeats the teams to 32 in the team selector.
-
-13. Rozwijana 2: opens on hover at once, the words over a soft fade of the page's colour; a pin.
-14. Przesuwana: opens on hover and moves the page right to make room.
-15. Pojedyncza: never opens; a hovered icon turns into its word in its place.
-16. Wysuwka: never opens; a hovered icon's word slides out beside it, with a halo.
-17. Zawsze słowa: icons and words in a reserved gutter from 1600 px; narrower, as 15.
-18. Inicjały: first letters in a display font; the rest of each word appears on hover.
-19. Pionowe słowa: upright words; a hovered word turns flat about its first letter.
-20. Bieżąca: the current place shows its word; the others as 15.
-21. Środek: the places in the middle of the window; the rail opens every word on hover.
-22. Kaskada: as 13, the words coming in one after another.
-
-23 to 33 (WP-75) follow round 5 (CLASSIC.md, "Round 5"), on the rail `Rail5` in `rail.tsx`: 24 px icons in 48 px slots in a 72 px column, Start as the organizer's logo (a trophy without one) that opens on hover into the inline logo (the name without one), clickable all over, search at the bottom above the account, no live element. 23 is v10's default. 29 to 33 mark each row with its distance from the hovered one (`data-d`, `--sd`, `--p`), written straight to the elements once a frame.
-
-23. Pojedyncza 2: 15 corrected; the hovered icon turns into its word in 18's type.
-24. Maska: a mask with an accent edge uncovers the word; condensed capitals.
-25. Litery: the letters rise one after another; wide black capitals.
-26. Ostrość: blur to sharp as the letters close up; a light serif.
-27. Zamiana: the icon slides out, the word in, in one clipped box; an accent underline.
-28. Dekoder: the word decodes from random signs in 150 ms; monospace.
-29. Soczewka: the hovered word full, neighbours at 70 % and 45 %.
-30. Dok słów: every word, sized and weighted by distance to the pointer.
-31. Łuk: hovered big, neighbours smaller, fanned on an arc.
-32. Reflektor: every word faint, the one under the pointer full and accent, a sliding light.
-33. Bęben: a picker drum, neighbours turned away in perspective.
-### Start's next-match card (WP-77)
-
-`&moment=N` (the picker's "Karta meczu" in v10; v9 takes the parameter too) swaps Start's moment card for a redesign; 0 keeps the card. A redesign is one file in `_designs/v9-klasyka/moment/` plus a line in `moment/index.ts`. It gets Start's media, title, description and links row (`moment/kit.ts`) and composes the first screen with them, and it draws `useMoment()` (`moment/model.ts`): sign-ups, the draw, a live match with its game, the champion, or the visitor's own or the season's next match. Quick inspiration, one idea each (CLASSIC.md, "Round 5c"):
-
-1. Projekt: the designer's mock on the theme: a slashed panel, two team cards turned in 3D, the score big and italic, a hexagonal button, a bar with the game's kills.
-2. Typografia: no card; a second column of type that answers the title, behind the description's accent rule.
-3. Pasek: a broadcast lower third across the bottom of the first screen; the text takes the whole width.
-4. Bilet: a ticket with an accent stub that carries the date as a poster does.
-5. Rozkładówka: the two teams large either side of the title and description; a kicker line above the title.
-6. Linia: one line of type under the links row, set off by a thin rule.
-In-page selectors and Terminarz (WP-76, CLASSIC.md "Round 5b"). With a side that has `selectors`, v10's pages carry their own selectors on a computer (a phone keeps v9's). Tabela's stages are folder tabs (`v9-klasyka/FolderTabs.tsx`: `Folder` is the tabs and the panel they join, `FolderTabs` the tabs alone; `rows`, `scroll`, `fill`, groups). Drużyny has six team selectors, chosen by `&teams=N` (the picker's "Wybór drużyny", 1 by default; `v9-klasyka/TeamSelectors.tsx`), and Terminarz five layouts, chosen by `&sched=N` (the picker's "Terminarz", 1 by default; `v9-klasyka/ScheduleLayouts.tsx`), all with the rounds as folder tabs:
-
-- Drużyny: 1 Pasy (the band is the selector, one slanted stripe per team, the chosen one widens into the team's panel), 2 Zakładki (folder tabs, two rows for many teams), 3 Karuzela (crests that shrink with distance from the centre; arrows, wheel, drag), 4 Siatka w pasie ("Zmień drużynę" opens every crest over the band), 5 Boczna lista (a list beside the team, the chosen row joining its panel), 6 Dok (one row in table order, magnified under the pointer).
-- Terminarz: 1 Wypełnij (rows share the window's height), 2 Dni (columns by day or start time), 3 Hit rundy (the round's key match large, the rest beside it), 4 Karty (two-up cards in the teams' colours with diagonal edges), 5 Plakat (a centred fixtures poster).
+- z-index: background 0, the design 1 and up, card game and caster 60, the picker on top of everything.
 
 ## Places (`places.ts`)
 
@@ -116,16 +47,16 @@ In-page selectors and Terminarz (WP-76, CLASSIC.md "Round 5b"). With a side that
 
 | Name | What |
 |---|---|
-| `useNav()` | `place`, `go(place, {replace, query, keepQuery})`, `href(place)`, `back()`, `forward()`, `up()`, `query(key)`, `setQuery({key: value or null}, {push})`, `previous`, `direction` (`first, deeper, up, across, back, forward`), `moves` (a key for transitions), `choice` (v, t, s, u, on), `choose(change, to?)` |
+| `useNav()` | `place`, `go(place, {replace, query, keepQuery})`, `href(place)`, `back()`, `forward()`, `up()`, `query(key)`, `setQuery({key: value or null}, {push})`, `previous`, `direction` (`first, deeper, up, across, back, forward`), `moves` (a key for transitions), `choice` (t, s, u, on, flow), `choose(change, to?)` |
 | `<PlaceLink to={place}>` | a real link: middle click and copy work, a plain click asks no server; `aria-current` when it is here |
 | `useEscapeUp(enabled?)` | Escape goes up; ignored in fields and when something called `preventDefault` |
 | `useShortcuts([{keys, label, run}], deps?)` | one key or two in a row (`'g t'`); `?` opens the sheet; ignored in fields |
 | `useFocusOnMove()` | ref for your `<main>`: after a move the screen's heading gets the focus |
 | `useReducedMotion()` | the visitor's setting |
 
-A move is `history.pushState`; only another tournament asks the server. Your own state that a shared link should keep (an open panel, a scrubbed time) goes in the query through `setQuery`. Parameters `v t s u on side flow` are taken: `side` (a variant of a design's side navigation, v10) and `flow` (the places one under another, v9 and v10) are picker choices like the others, written only when chosen and kept on every move. A move drops your parameters unless `keepQuery`.
+A move is `history.pushState`; only another tournament asks the server. Your own state that a shared link should keep (an open panel, a scrubbed time) goes in the query through `setQuery`. Parameters `v t s u on flow` are taken: `v` is always written as 10, and `flow` (the places one under another) is a picker choice like the others, written only when chosen and kept on every move. A move drops the page's own parameters unless `keepQuery`.
 
-A design adds its own rows to the picker with `usePickerOptions([{ label, values: [{ value, text }], value, pick }])` (`picker.tsx`); several parts of a design may each add theirs.
+The frame adds its own row ("Strony") to the picker with `usePickerOptions([{ label, values: [{ value, text }], value, pick }])` (`picker.tsx`); several parts of the design may each add theirs.
 
 ## The season at its moment (`context.tsx`, `season/`)
 
@@ -210,4 +141,4 @@ White text belongs only on `--accent`, on `#0b0b10` bands and on hero art. Headi
 - Before the draw there are no groups, matches or stats: every screen says so itself, and your frame must not show an empty live strip.
 - `season.team(null)` is `null`; ids of teams not signed up yet resolve to nothing.
 - Copy rules: sentence case, "drużyna", Dota terms in English, plurals through ICU.
-- The picker sits bottom right. If your phone bar is there, call `usePickerCorner`.
+- The picker sits bottom right; the frame lifts it above the phone's tab bar with `usePickerCorner`.
