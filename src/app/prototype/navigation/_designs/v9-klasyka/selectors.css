@@ -1,5 +1,5 @@
-/* WP-76: the in-page selectors of v10 (folder tabs, the team selectors, the Terminarz layouts).
-   Colours only through the theme's variables. */
+/* WP-76: the in-page selectors (folder tabs; Drużyny's stripes, "Pasy"). Colours only through the
+   theme's variables. */
 
 /* -- Folder tabs ------------------------------------------------------------------------------ */
 
@@ -7,11 +7,10 @@
    The page stays the page, at its own size and margins. A line runs across it under the tabs; the
    tabs stand on that line, outlined, a little darker than the page; the current one is open at the
    bottom (the line breaks under it), so it runs straight into the page, with an accent edge on top. */
-.v9-folder, .v9-ftabs, .v9-fpanel, .v9-blist {
+.v9-folder, .v9-ftabs, .v9-fpanel {
   --ft-r: 10px;
   --ft-line: var(--line-strong);
   --ft-back: color-mix(in srgb, #000 22%, transparent);
-  --ft-panel: transparent;
 }
 .v9-ftabs { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 4px; }
 /* The line: the row's lead-in, each tab's own foot (not the current one), the gaps, and the rest. */
@@ -52,7 +51,7 @@
 .v9-fpanel { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .v9-ftab { transition: none; } }
 
-/* -- Drużyny 1 "Pasy": the band made of slanted stripes, one per team -------------------------- */
+/* -- Drużyny, "Pasy": the band made of slanted stripes, one per team -------------------------- */
 
 .v9-pasy { position: relative; overflow: hidden; background: #0b0b10; color: #fff; }
 .v9-pasy-row { display: flex; height: 100%; gap: 3px; }
@@ -78,52 +77,7 @@
 }
 .v9-pasy-wide > * { min-width: 0; }
 
-/* -- Drużyny 3 "Karuzela" ----------------------------------------------------------------------- */
-
-.v9-carousel { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); cursor: grab; }
-.v9-carousel:active { cursor: grabbing; }
-.v9-carousel-item {
-  position: absolute; left: 50%; top: 10px; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 66px;
-  outline: none; transition: transform 250ms var(--v9-ease), opacity 250ms;
-}
-.v9-carousel-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
-
-/* -- Drużyny 4 "Siatka w pasie" ----------------------------------------------------------------- */
-
-.v9-gridband { background: color-mix(in srgb, #08080c 86%, transparent); backdrop-filter: blur(14px); color: #fff; animation: v9-fade-in 140ms both; }
-.v9-gridband-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border-radius: 8px; opacity: .78; outline: none; transition: opacity 120ms, background-color 120ms; }
-.v9-gridband-item:hover, .v9-gridband-item:focus-visible { opacity: 1; background: rgba(255, 255, 255, .1); }
-.v9-gridband-item[aria-current="page"] { opacity: 1; background: color-mix(in srgb, var(--team, var(--accent)) 30%, transparent); box-shadow: inset 0 -3px 0 var(--team, var(--accent)); }
-
-/* -- Drużyny 5 "Boczna lista": the chosen row joins the team's panel like a tab ------------------- */
-
-.v9-blist-row {
-  position: relative; display: flex; align-items: center; gap: 10px; height: 44px; margin-left: 6px; padding-inline: 12px;
-  border-radius: 10px 0 0 10px; font-size: 14px; font-weight: 600; color: var(--ink-muted); outline: none;
-  transition: background-color 120ms, color 120ms;
-}
-.v9-blist-row:hover, .v9-blist-row:focus-visible { color: var(--ink); background: var(--wash); }
-.v9-blist-row:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
-.v9-blist-row[aria-current="page"] { color: var(--ink-heading); background: var(--ft-panel); }
-.v9-blist-row[aria-current="page"]::before, .v9-blist-row[aria-current="page"]::after {
-  content: ""; position: absolute; right: 0; width: 12px; height: 12px; pointer-events: none;
-}
-.v9-blist-row[aria-current="page"]::before { top: -12px; background: radial-gradient(circle at 0 0, transparent 11.5px, var(--ft-panel) 12px); }
-.v9-blist-row[aria-current="page"]::after { bottom: -12px; background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--ft-panel) 12px); }
-
-/* -- Drużyny 6 "Dok" ------------------------------------------------------------------------------ */
-
-.v9-dock { position: relative; }
-.v9-dock::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); }
-.v9-dock-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding-bottom: 8px; outline: none; transition: opacity 120ms; }
-.v9-dock-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-.v9-dock-dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
-.v9-dock-item[aria-current="page"] .v9-dock-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-.v9-dock-tip {
-  position: absolute; bottom: 100%; margin-bottom: 4px; white-space: nowrap; padding: 3px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 700;
-  color: var(--ink-heading); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); pointer-events: none;
-}
 @media (prefers-reduced-motion: reduce) {
-  .v9-pasy-stripe, .v9-carousel-item { transition: none; }
-  .v9-pasy-wide, .v9-gridband { animation: none; }
+  .v9-pasy-stripe { transition: none; }
+  .v9-pasy-wide { animation: none; }
 }

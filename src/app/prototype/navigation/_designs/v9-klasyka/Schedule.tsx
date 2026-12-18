@@ -2,21 +2,21 @@
 
 // Terminarz, laid out as the live site: the rounds (or days) as large chips centred under the
 // header, the playoffs after them, with big arrows right beside; the chips are the heading, the
-// chosen round's dates under them, then its matches. The current round is open by default. v10 has
-// five layouts of its own on a computer (ScheduleLayouts.tsx, WP-76).
+// chosen round's dates under them, then its matches: that is the phone's. On a computer a round is
+// a poster (SchedulePoster.tsx). The current round is open by default.
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { useSeason } from '../../_shared/context';
-import { PlaceLink, useNav } from '../../_shared/nav';
+import { PlaceLink } from '../../_shared/nav';
 import { ScheduleScreen } from '../../_shared/screens/ScheduleScreen';
 import type { Unit } from '../../_shared/season/season';
 import { t as shared } from '../../_shared/text';
 import { unitIndexOf } from './navigation';
 import { useCentered } from './Rows';
-import { datesOf, ScheduleLayout } from './ScheduleLayouts';
+import { datesOf, SchedulePoster } from './SchedulePoster';
 
 function Arrow({ to, side, label }: { to: Unit | undefined; side: 'left' | 'right'; label: string }) {
   const Icon = side === 'left' ? ChevronLeft : ChevronRight;
@@ -73,19 +73,25 @@ function Chips({ at }: { at: number }) {
   );
 }
 
-/** `variants`: v10, which draws one of its own layouts (ScheduleLayouts.tsx, &sched=N) on a computer. */
-export function SchedulePage({ unit, variants = false }: { unit?: string; variants?: boolean }) {
+/** Terminarz: the poster on a computer, the chips and the matches on a phone. */
+export function SchedulePage({ unit }: { unit?: string }) {
   const season = useSeason();
-  const { choice } = useNav();
   const at = unitIndexOf(season, { kind: 'schedule', unit });
-  if (variants && at >= 0 && season.units.length > 0) {
+  if (at >= 0 && season.units.length > 0) {
     return (
       <>
-        <div className="max-lg:hidden"><ScheduleLayout at={at} layout={choice.sched || 1} /></div>
-        <div className="lg:hidden"><SchedulePage unit={unit} /></div>
+        <div className="max-lg:hidden"><SchedulePoster at={at} /></div>
+        <div className="lg:hidden"><Rounds unit={unit} /></div>
       </>
     );
   }
+  return <Rounds unit={unit} />;
+}
+
+/** The rounds as chips, the chosen round's matches under them. */
+function Rounds({ unit }: { unit?: string }) {
+  const season = useSeason();
+  const at = unitIndexOf(season, { kind: 'schedule', unit });
   // The chips follow the window (and its zoom on a large one); the matches are the shared screen, in its own pane.
   return (
     <div>

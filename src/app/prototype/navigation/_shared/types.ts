@@ -14,23 +14,13 @@ export type FeatureKey = (typeof FEATURES)[number];
 
 /** What the picker chooses; carried by every address inside the prototype. */
 export interface Choice {
-  /** The design: 1 to 10, 0 the bare one. */
-  v: number;
   t: TournamentSlug;
   s: StateKey;
   u: UserKey;
   /** Features forced on. */
   on: FeatureKey[];
-  /** A design's variant of its side navigation (v10); 0 when not chosen. */
-  side: number;
-  /** The places one under another instead of one at a time (v9, v10). */
+  /** The places one under another instead of one at a time. */
   flow: boolean;
-  /** v10's variant of the team selector on Drużyny (&teams=N); 0 when not chosen. */
-  teams: number;
-  /** v10's variant of the Terminarz layout (&sched=N); 0 when not chosen. */
-  sched: number;
-  /** v10's variant of the next-match card on Start (&moment=N); 0 when not chosen. */
-  moment: number;
 }
 
 export type Position = 'carry' | 'mid' | 'offlane' | 'soft_support' | 'hard_support';

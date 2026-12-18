@@ -1,4 +1,4 @@
-/* v9 Klasyka. Sizes of the frame, the quiet states of links, and motion (150 to 250 ms, nothing
+/* Klasyka, as v10 draws it. Sizes of the frame, the quiet states of links, and motion (150 to 250 ms, nothing
    bounces; reduced motion is instant). Colours only through the theme's variables. */
 
 .v9 {
@@ -36,17 +36,8 @@ html.v9-locked { overflow: hidden; }
 .v9-second { height: var(--v9-row); background: var(--surface); border-bottom: 1px solid var(--line); }
 .v9-scrolled .v9-head { box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .45); }
 
-.v9-word {
-  font-size: var(--v9-word, 14px); padding-inline: var(--v9-wpad, 16px);
-  color: color-mix(in srgb, var(--ink) 74%, transparent); transition: color 150ms; outline: none;
-}
-.v9-word:hover, .v9-word:focus-visible { color: var(--ink); }
-.v9-word[aria-current="page"] { color: var(--ink-heading); }
-@media (max-width: 1023px) { .v9-word { font-size: 13px; } }
-.v9-word:focus-visible::before { content: ""; position: absolute; inset: 8px 4px; border-radius: 3px; box-shadow: 0 0 0 2px var(--accent); }
 .v9-loading > span { display: block; height: 100%; width: 40%; background: var(--accent); animation: v9-loading 900ms 150ms ease-in-out infinite both; }
 @keyframes v9-loading { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
-.v9-underline-moves { transition: transform 240ms var(--v9-ease), opacity 150ms; }
 
 .v9-tab { color: var(--ink-muted); transition: color 150ms, background-color 150ms; }
 .v9-tab:hover, .v9-tab:focus-visible { color: var(--ink); }
@@ -70,7 +61,7 @@ html.v9-locked { overflow: hidden; }
 
 .v9-icon { color: var(--ink-muted); }
 .v9-icon:hover, .v9-icon:focus-visible { color: var(--ink); }
-.v9-live, .v9-signin { color: var(--ink); }
+.v9-signin { color: var(--ink); }
 .v9-mark:hover img { filter: brightness(1.08); }
 
 /* -- Menus --------------------------------------------------------------------------------------- */
@@ -153,14 +144,6 @@ html.v9-locked { overflow: hidden; }
 .v9-round[aria-current="page"] { background: var(--accent); color: #fff; box-shadow: 0 10px 26px -12px var(--accent); }
 .v9-round-arrow { color: var(--ink-heading); border: 1px solid var(--line-strong); transition: background-color 150ms; }
 a.v9-round-arrow:hover, a.v9-round-arrow:focus-visible { background: var(--wash); }
-.v9-moment {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--accent);
-  border-radius: 4px;
-  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .55);
-}
 
 /* -- Drużyny: a phone swipes through the crests instead of a wall of them -------------------------- */
 
@@ -237,10 +220,8 @@ a.v9-round-arrow:hover, a.v9-round-arrow:focus-visible { background: var(--wash)
 .v9-teampick-bar[data-mine] { background: var(--accent); opacity: .55; }
 .v9-teampick-item[aria-current="page"] .v9-teampick-bar { background: var(--team, var(--accent)); opacity: 1; box-shadow: 0 0 10px var(--team, var(--accent)); }
 
-/* -- A side column (v10) --------------------------------------------------------------------------- */
+/* -- The side column: its width, --v9-side, comes from the frame (Frame.tsx) ---------------------- */
 
-.v9[data-layout="side"] { --v9-side: var(--v9-side-open, 264px); }
-.v9[data-layout="side"][data-folded] { --v9-side: var(--v9-side-folded, 72px); }
 @media (min-width: 1024px) {
   .v9[data-layout="side"] { --v9-head: 0px; --v9-shrink: 0px; padding-left: calc(var(--v9-side) * var(--v9-z, 1)); transition: padding-left 200ms var(--v9-ease); }
   .v9-side { position: fixed; left: 0; top: 0; bottom: 0; z-index: 31; width: calc(var(--v9-side) * var(--v9-z, 1)); transition: width 200ms var(--v9-ease); }

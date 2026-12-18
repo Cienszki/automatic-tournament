@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { useSeason } from '../../_shared/context';
 import { useNav } from '../../_shared/nav';
 import { pathOf, type Place } from '../../_shared/places';
-import { Content, type Layout } from './Frame';
+import { Content } from './Frame';
 import { isBoxed, wordOf, type Word } from './model';
 import type { NavigationModel } from './navigation';
 import { useSecondRow } from './Rows';
@@ -19,23 +19,23 @@ import { useSecondRow } from './Rows';
 /** The part of the window under the header where a place counts as the one in view. */
 const LINE = 0.35;
 
-function Section({ word, place, near, layout, register }: { word: Word; place: Place; near: boolean; layout: Layout; register: (word: Word, el: HTMLElement | null) => void }) {
+function Section({ word, place, near, register }: { word: Word; place: Place; near: boolean; register: (word: Word, el: HTMLElement | null) => void }) {
   const season = useSeason();
-  const row = useSecondRow(place, layout);
+  const row = useSecondRow(place);
   const boxed = isBoxed(place, season);
   return (
     <section ref={(el) => register(word, el)} data-flow={word} className={cn('v9-flow-place relative', row && 'v9-flow-row')} aria-label={word}>
       {near ? (
         <>
           {row && <div className="v9-second v9-flow-second"><div className="v9-gutter-row h-full">{row}</div></div>}
-          <div className={boxed ? 'v9-boxed' : 'v9-flow'}><Content here={place} layout={layout} /></div>
+          <div className={boxed ? 'v9-boxed' : 'v9-flow'}><Content here={place} /></div>
         </>
       ) : <div className="v9-flow-wait" />}
     </section>
   );
 }
 
-export function Flow({ model, here, layout }: { model: NavigationModel; here: Place; layout: Layout }) {
+export function Flow({ model, here }: { model: NavigationModel; here: Place }) {
   const nav = useNav();
   const words: Word[] = [...(model.home.logo ? ['start' as const] : []), ...model.places.map((p) => p.id)];
   const placeOf = (w: Word): Place => (w === 'start' ? model.home.place : model.places.find((p) => p.id === w)!.place);
@@ -129,7 +129,7 @@ export function Flow({ model, here, layout }: { model: NavigationModel; here: Pl
   return (
     <div className="v9-flow-list">
       {words.map((w) => (
-        <Section key={w} word={w} place={w === current ? here : placeOf(w)} near={near.has(w)} layout={layout} register={register} />
+        <Section key={w} word={w} place={w === current ? here : placeOf(w)} near={near.has(w)} register={register} />
       ))}
     </div>
   );

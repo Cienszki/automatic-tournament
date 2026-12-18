@@ -1,7 +1,6 @@
 'use client';
 
-// What Start's moment card says, as data, so each redesign (WP-77, `&moment=N`) draws the same
-// information in its own form. The order of the states is the card's: sign-ups, the draw, a live
+// What Start's moment says, as data (Typografia.tsx draws it). The order of the states is the card's: sign-ups, the draw, a live
 // match, the champion, then the visitor's own next match or the season's.
 
 import { useTournament } from '@/context/TournamentContext';

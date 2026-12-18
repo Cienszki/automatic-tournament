@@ -1,6 +1,6 @@
 'use client';
 
-// Small things the moment redesigns share: words, the kills of the game on, the watch link and the
+// Small parts of the moment (Typografia.tsx): a word, the kills of the game on, the watch link and the
 // one action each state asks for.
 
 import { Tv } from 'lucide-react';
@@ -13,33 +13,18 @@ import { clockText } from '../../../_shared/pieces/matches';
 import type { LiveGame } from '../../../_shared/fixtures/live';
 import type { Moment } from './model';
 
-/** Words the card did not need (Polish only, as the prototype is). */
-export const W = {
-  kills: 'Zabójstwa',
-  gold: 'złota',
-  lead: 'prowadzi',
-  also: 'Też na żywo',
-  vs: 'vs',
-  closes: 'Zapisy do',
-  until: 'Do końca zapisów',
-  untilDraw: 'Do losowania',
-  champion: 'Mistrz',
-  runnerUp: 'Finalista',
-  kickoff: 'Start meczu',
-  now: 'Teraz',
-};
+/** A word the old card did not need (Polish only, as the prototype is). */
+export const W = { kills: 'Zabójstwa' };
 
 type Live = Extract<Moment, { kind: 'live' }>;
 
-/** The kills of the game on, from each team's side, and the gold lead of team A (negative: B leads). */
-export function killsOf(m: Live): { a: number; b: number; lead: number } | null {
+/** The kills of the game on, from each team's side. */
+export function killsOf(m: Live): { a: number; b: number } | null {
   const g = m.game;
   if (!g) return null;
   const aRadiant = g.radiantId === m.match.a;
-  return { a: aRadiant ? g.radiantKills : g.direKills, b: aRadiant ? g.direKills : g.radiantKills, lead: aRadiant ? g.goldLead : -g.goldLead };
+  return { a: aRadiant ? g.radiantKills : g.direKills, b: aRadiant ? g.direKills : g.radiantKills };
 }
-
-export const goldText = (n: number) => `${(Math.abs(n) / 1000).toFixed(1).replace('.', ',')} tys.`;
 
 /** "Gra 2 · 40:53", or nothing between games. */
 export function useGameLine(game: LiveGame | null): string | null {

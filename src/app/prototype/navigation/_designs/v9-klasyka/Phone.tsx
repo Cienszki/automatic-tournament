@@ -45,8 +45,8 @@ export function LivePill({ live, hidden }: { live: LiveState; hidden: boolean })
   const cls = 'v9-pill inline-flex items-center gap-2 h-10 px-4 rounded-full text-[13px] whitespace-nowrap';
   return (
     <div ref={pop.box} className="v9-pill-wrap fixed left-1/2 -translate-x-1/2 z-30">
-      {to ? <PlaceLink to={to} className={cls}><LiveContent live={live} compact /></PlaceLink>
-        : <button ref={pop.trigger} type="button" onClick={pop.toggle} aria-expanded={pop.open} className={cls}><LiveContent live={live} compact /></button>}
+      {to ? <PlaceLink to={to} className={cls}><LiveContent live={live} /></PlaceLink>
+        : <button ref={pop.trigger} type="button" onClick={pop.toggle} aria-expanded={pop.open} className={cls}><LiveContent live={live} /></button>}
       {pop.open && live.kind === 'lives' && (
         <Panel align="center" aria-label={t('live.list')} className={cn('!top-auto bottom-full mb-2 w-[calc(100vw-24px)] max-w-[420px]')}><LiveList matches={live.matches} onPick={() => pop.setOpen(false)} /></Panel>
       )}

@@ -1,8 +1,9 @@
 'use client';
 
-// 2 Typografia: no card. The moment is set as type on the hero, a second column that answers the
-// title: the same kicker as the blocks below, a line in the title's face and size, a sentence in the
-// description's colour behind the same accent rule, and links in the links row's style.
+// Start's moment, "Typografia" (WP-77, the owner's choice in WP-79): no card. The moment is set as
+// type on the hero, a second column that answers the title: the same kicker as the blocks below, a
+// line in the title's face and size, a sentence in the description's colour behind the same accent
+// rule, and links in the links row's style. It draws `useMoment()` (model.ts).
 
 import { useTranslations } from 'next-intl';
 import React from 'react';
@@ -11,9 +12,9 @@ import { useSeason } from '../../../_shared/context';
 import { PlaceLink } from '../../../_shared/nav';
 import { FitText, TeamCrest } from '../../../_shared/pieces/basics';
 import { Countdown } from '../../../_shared/pieces/matches';
-import { defineMoment, type HeroParts } from './kit';
 import { useMoment, type Moment, type Side } from './model';
 import { ActionLink, killsOf, useAction, useGameLine, W } from './parts';
+import './moment.css';
 
 function Kicker({ children, live }: { children: React.ReactNode; live?: boolean }) {
   return <div className="wm2-kicker">{live && <span className="wm2-dot nav-live-dot" aria-hidden />}{children}</div>;
@@ -106,22 +107,9 @@ function Body({ m }: { m: Moment }) {
   }
 }
 
-function Typed() {
+/** The moment as type, the second column of Start's first screen (its grid: `.wm2-grid`). */
+export function MomentText() {
   const m = useMoment();
   if (!m) return null;
   return <section className="wm2" aria-live="polite"><Body m={m} /></section>;
 }
-
-function Hero({ media, title, description, links }: HeroParts) {
-  return (
-    <>
-      {media}
-      <div className="v9-hero-text wm2-grid">
-        <div className="min-w-0">{title}{description}{links}</div>
-        <Typed />
-      </div>
-    </>
-  );
-}
-
-export default defineMoment({ name: 'Typografia', Hero });

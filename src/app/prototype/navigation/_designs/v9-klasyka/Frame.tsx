@@ -1,9 +1,9 @@
 'use client';
 
-// The whole frame of v9 Klasyka (and of v10, its side-navigation twin): the navigation (a header
-// with its second row, a side column, or the phone's bars), the page under it, and what opens over
-// the page (a match's sheet, a player's panel, search, hover cards). With "jedna pod drugą" in the
-// picker the places stand one under another (Flow.tsx).
+// The whole frame of Klasyka as v10 draws it: the navigation (a side column on a computer, with a
+// second row for Statystyki; the phone's bars), the page under it, and what opens over the page (a
+// match's sheet, a player's panel, search, hover cards). With "jedna pod drugą" in the picker the
+// places stand one under another (Flow.tsx).
 
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -18,14 +18,12 @@ import { StatsAdvancedScreen, StatsScreen } from '../../_shared/screens/StatsScr
 import { GroupScreen, SwissScreen, TablesScreen } from '../../_shared/screens/TablesScreens';
 import { neighbours } from '../../_shared/season/resolve';
 import { Flow } from './Flow';
-import { Account, HomeLogo, LiveElement, SearchButton, Words } from './Header';
 import { HoverCards } from './HoverCard';
-import { useSharedKept } from './kept';
 import { MatchSheet } from './MatchSheet';
 import { isBoxed, isSheet, MY_TEAM, same, scheduleOf, statsOrder, tableItems, wordOf, type Word } from './model';
 import { arrivedInTransition, useClickMemory, useMotionGo, type Move } from './motion';
 import { MyTeamPage } from './MyTeam';
-import { FoldProvider, teamShown, useNavigation, type NavigationModel } from './navigation';
+import { teamShown, useNavigation, type NavigationModel } from './navigation';
 import { LivePill, PhoneTop, TabBar } from './Phone';
 import { useSecondRow, useStatsCategories } from './Rows';
 import { SchedulePage } from './Schedule';
@@ -35,22 +33,12 @@ import { Start } from './Start';
 import { StatsPage } from './Stats';
 import { TeamsPage } from './Teams';
 
-/** A side navigation (v10): its widths and the component that draws it from the navigation model. */
+/** The side navigation: the column's width and the component that draws it from the navigation model. */
 export interface SideVariant {
-  /** Its name in the picker. */
-  name: string;
-  /** The column's width, open and folded to icons (px, before the large-window zoom). */
+  /** The column's width (px, before the large-window zoom). */
   width: number;
-  folded: number;
   Component: React.ComponentType<{ model: NavigationModel }>;
-  /**
-   * The page carries its own selectors (WP-74): Drużyny its teams, Tabela its stages, Statystyki its
-   * row of categories; the column then lists none of them.
-   */
-  selectors?: boolean;
 }
-
-export type Layout = 'top' | 'side';
 
 function useIsPhone(): boolean {
   const [phone, setPhone] = useState(false);
@@ -65,21 +53,19 @@ function useIsPhone(): boolean {
 }
 
 /**
- * The page of a place, drawn without its own title where the frame names it. `selectors`: a side
- * layout whose page carries its own team and stage selectors (SideVariant.selectors).
+ * The page of a place, drawn without its own title where the frame names it. `selectors`: the page
+ * carries its own selectors (Drużyny its teams, Tabela its stages as folder tabs). The frame always
+ * asks for them; the pages one under another (Flow.tsx) draw without them, as they did before WP-79.
  */
-export function Content({ here, layout, selectors = false }: { here: Place; layout: Layout; selectors?: boolean }) {
-  const own = layout === 'top' || selectors;
-  // v10's own team selectors and Terminarz layouts (WP-76, &teams=N, &sched=N).
-  const variants = layout === 'side' && selectors;
+export function Content({ here, selectors = false }: { here: Place; selectors?: boolean }) {
   // Tabela's stages on a computer, as folder tabs over the table (WP-76); a phone has them in its second row.
   const stages = (screen: React.ReactNode) => (selectors ? <StageFolder here={here}>{screen}</StageFolder> : screen);
   switch (here.kind) {
     case 'start': return <Start />;
-    case 'teams': return <TeamsPage strip={own} variants={variants} />;
-    case 'team': return <TeamsPage id={here.id} strip={own} variants={variants} />;
-    case 'player': return <TeamsPage id={here.team} player={here.id} strip={own} variants={variants} />;
-    case 'schedule': return <SchedulePage unit={here.unit} variants={layout === 'side'} />;
+    case 'teams': return <TeamsPage selectors={selectors} />;
+    case 'team': return <TeamsPage id={here.id} selectors={selectors} />;
+    case 'player': return <TeamsPage id={here.team} player={here.id} selectors={selectors} />;
+    case 'schedule': return <SchedulePage unit={here.unit} />;
     case 'tables': return stages(<TablesScreen title={false} views={false} />);
     case 'group': return stages(<GroupScreen id={here.id} title={false} views={selectors ? null : undefined} />);
     case 'bracket': return stages(<BracketScreen title={false} views={false} />);
@@ -87,33 +73,13 @@ export function Content({ here, layout, selectors = false }: { here: Place; layo
     case 'lan': return stages(<LanScreen title={false} views={false} />);
     case 'stats': return <StatsScreen title={false} />;
     case 'stats-advanced': return <StatsAdvancedScreen title={false} />;
-    case 'stats-page': return <StatsPage id={here.id} arrows={layout === 'side' && !selectors ? 'always' : 'phone'} />;
+    case 'stats-page': return <StatsPage id={here.id} arrows={selectors ? 'phone' : 'always'} />;
     case 'account': return here.tab === 'team' ? <MyTeamPage /> : <PlaceScreen place={here} />;
     default: return <PlaceScreen place={here} />;
   }
 }
 
-/** The folded state of a side column: by the window's width, unless the visitor folded or unfolded it. */
-function useFold(): { folded: boolean; toggle: () => void } {
-  const [narrow, setNarrow] = useState(false);
-  useEffect(() => {
-    const q = window.matchMedia('(max-width: 1439px)');
-    const set = () => setNarrow(q.matches);
-    set();
-    q.addEventListener('change', set);
-    return () => q.removeEventListener('change', set);
-  }, []);
-  const [chosen, setChosen] = useSharedKept<boolean | null>('v10-folded', null);
-  const folded = chosen ?? narrow;
-  return useMemo(() => ({ folded, toggle: () => setChosen(folded === narrow ? !folded : null) }), [folded, narrow, setChosen]);
-}
-
-export function Frame({ layout = 'top', side }: { layout?: Layout; side?: SideVariant }) {
-  const fold = useFold();
-  return <FoldProvider value={fold}><FrameBody layout={layout} side={side} folded={fold.folded} /></FoldProvider>;
-}
-
-function FrameBody({ layout, side, folded }: { layout: Layout; side?: SideVariant; folded: boolean }) {
+export function Frame({ side }: { side: SideVariant }) {
   const nav = useNav();
   const season = useSeason();
   const t = useTranslations('v9');
@@ -260,41 +226,27 @@ function FrameBody({ layout, side, folded }: { layout: Layout; side?: SideVarian
     return () => window.removeEventListener('scroll', on);
   }, []);
 
-  const selectors = layout === 'side' && !!side?.selectors;
-  const row = useSecondRow(bg, layout, selectors);
+  const row = useSecondRow(bg, true);
   const main = useFocusOnMove<HTMLElement>();
   const boxed = isBoxed(bg, season);
-  const Side = side?.Component;
+  const Side = side.Component;
 
   return (
     <NavScope over={over}>
-      <div className={cn('v9 relative', scrolled && 'v9-scrolled', flow && 'v9-flowing')} data-layout={layout} data-folded={folded ? '' : undefined} data-row={row && !(flow && word) ? '' : undefined}
-        style={side ? { ['--v9-side-open' as string]: `${side.width}px`, ['--v9-side-folded' as string]: `${side.folded}px` } : undefined}>
-        {Side && <aside className="v9-side max-lg:hidden"><Side model={model} /></aside>}
+      <div className={cn('v9 relative', scrolled && 'v9-scrolled', flow && 'v9-flowing')} data-layout="side" data-row={row && !(flow && word) ? '' : undefined}
+        style={{ ['--v9-side' as string]: `${side.width}px` }}>
+        <aside className="v9-side max-lg:hidden"><Side model={model} /></aside>
         <div className="v9-head sticky z-30">
-          {layout === 'top' && (
-            <header className="v9-bar max-lg:hidden">
-              <div className="v9-gutter h-full flex items-center gap-4">
-                {model.home.logo && <HomeLogo className="shrink-0" />}
-                <Words model={model} className={model.home.logo ? 'xl:ml-4' : '-ml-3'} />
-                <div className="ml-auto flex items-center gap-2.5 shrink-0">
-                  <LiveElement live={model.live} />
-                  <SearchButton onOpen={openSearch} />
-                  <Account />
-                </div>
-              </div>
-            </header>
-          )}
           <header className="v9-bar lg:hidden"><PhoneTop model={model} /></header>
           {loading && <span aria-hidden className="v9-loading absolute left-0 right-0 bottom-0 h-[2px] overflow-hidden"><span /></span>}
           {row && !(flow && word) && <div className="v9-second"><div key={word} className="v9-gutter-row h-full">{row}</div></div>}
         </div>
 
         {flow && word
-          ? <main ref={main} className="v9-main relative z-[1]"><Flow model={model} here={bg} layout={layout} /></main>
+          ? <main ref={main} className="v9-main relative z-[1]"><Flow model={model} here={bg} /></main>
           : (
             <main ref={main} key={bgKey} className={cn('v9-main relative z-[1] [&_.nav-in]:animate-none', entrance.current.cls, boxed ? 'v9-boxed' : 'v9-flow')}>
-              <Content here={bg} layout={layout} selectors={selectors} />
+              <Content here={bg} selectors />
             </main>
           )}
 

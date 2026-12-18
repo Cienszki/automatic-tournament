@@ -54,7 +54,7 @@ export function useNav(): Nav {
 }
 
 // Every parameter of the picker's choice (choice.ts); the rest of the query is a design's own.
-const RESERVED = ['v', 't', 's', 'u', 'on', 'side', 'flow', 'teams', 'sched', 'moment'];
+const RESERVED = ['v', 't', 's', 'u', 'on', 'flow'];
 interface Here { path: string; search: string }
 interface State { here: Here; previous: Place | null; direction: Direction; moves: number }
 
@@ -146,7 +146,7 @@ export function NavProvider({ path, search, slug, children }: { path: string; se
     };
     const choose: Nav['choose'] = (change, to) => {
       const picked = { ...choice, ...change };
-      const url = urlOf(to ?? place, picked, picked.v === choice.v && !to ? ownQuery(here.search) : null);
+      const url = urlOf(to ?? place, picked, !to ? ownQuery(here.search) : null);
       if (picked.t !== choice.t) router.push(url);
       else move(url, !to, to ?? null);
     };
