@@ -194,3 +194,29 @@ The ten variants:
 20. Bieżąca: the current place always shows its word; the others turn into their words on hover, as in 15.
 21. Środek: the places in the middle of the window, the logo at the top, the account at the bottom; the pointer on the rail opens every word at once.
 22. Kaskada: as 13, but the words come in one after another from the top (16 ms apart) and leave in reverse.
+
+## Round 5b (owner, 2026-12-18): page selectors and Terminarz
+
+The owner's points:
+
+1. **Folder tabs, but flat.** He loved side navigation 12 "Zakładki" (the current tab joins the page like the tab of a physical folder), but only with horizontal text. So it becomes the in-page selector: `FolderTabs` (`v9-klasyka/FolderTabs.tsx`). The current tab has the panel's colour, rounded top corners and a small inverse curve where it meets the panel; the other tabs sit a little lower and darker behind it. Many tabs wrap into rows, the row with the current tab in front; grouped tabs (Swiss rounds, then the playoffs) carry their group's name.
+2. **Tabela:** WP-74's text tabs become folder tabs over the table's panel (PDL S2: Swiss, Tabela, LAN; Letnia: Grupy, each group, Playoffy).
+3. **Drużyny: a team selector that fits 1 to 32 teams,** crests visible, the chosen team marked, one click to a team. Six variants, `&teams=N` (picker "Wybór drużyny", 1 by default; `&fill=32` to check 32). Variant 1 is the owner's own sketch.
+4. **Terminarz is top heavy.** A round has about 6 matches (almost always at most 10), so today it is a short block at the top and empty below. Five layouts that fill the window, all with the rounds as folder tabs, `&sched=N` (picker "Terminarz", 1 by default). A match still opens its sheet; the rounds are not in the navigation.
+
+Drużyny:
+
+1. Pasy: no selector above; the band is one row of slanted stripes, one per team in its crest's colour with its name along the stripe; the chosen stripe widens (250 ms) into the panel with crest, name and record. Next match and last series move into a small card under the band. With many teams the stripes show the tag and a small crest, never narrower than 26 px.
+2. Zakładki: folder tabs with crest and name (the tag beyond 16 teams), two rows from 9 teams, the chosen tab joining the team's panel.
+3. Karuzela: a row of crests over the band, the centred one large, smaller with distance; arrows, the wheel, dragging and the arrow keys move it, a click or Enter opens a team.
+4. Siatka w pasie: the band shows the team; "Zmień drużynę" in the band opens every crest in a grid over the band itself (not a modal); a pick or Escape closes it.
+5. Boczna lista: a list of crests and names beside the team inside the page, scrolling on its own; the chosen row joins the team's panel like a tab.
+6. Dok: one row of crests in table order with their places, magnified under the pointer like a dock; the chosen one has a lit dot.
+
+Terminarz:
+
+1. Wypełnij: one row per match, the rows sharing the window's height; crests sized to the row, the score or time in the middle, each side tinted in its team's colour.
+2. Dni: columns of tall match cards by day (within one day by start time; one time for all, in up to three columns).
+3. Hit rundy: the round's key match (on now, else the next to start, else the clash nearest the top of the table) as a large card in the teams' colours; the others in a list beside it that fills the height.
+4. Karty: two-up cards in the teams' colours with a diagonal split and chamfered corners, as on Start; the rows share the height.
+5. Plakat: a centred fixtures poster, the round's name large, the pairs under it sized to the window.
