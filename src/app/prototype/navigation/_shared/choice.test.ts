@@ -5,7 +5,7 @@ const of = (q: string) => choiceOf(new URLSearchParams(q));
 
 describe('the picker’s choice in the address', () => {
   it('reads the defaults, and -1 for no design (the index)', () => {
-    expect(of('')).toEqual({ v: -1, t: 'pdl-s2', s: 'season', u: 'guest', on: [], side: 0, flow: false });
+    expect(of('')).toEqual({ v: -1, t: 'pdl-s2', s: 'season', u: 'guest', on: [], side: 0, flow: false, teams: 0, sched: 0, moment: 0 });
   });
   it('reads every design from 0 to 10, nothing else', () => {
     for (let v = 0; v <= 10; v++) expect(of(`v=${v}`).v).toBe(v);

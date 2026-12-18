@@ -4,7 +4,8 @@
 
 import { FEATURES, STATES, TOURNAMENTS, USERS, type Choice, type FeatureKey } from './types';
 
-const one = <T extends string>(list: readonly T[], value: string | null | undefined, fallback: T): T => list.find((x) => x === value) ?? fallback;
+const count = (value: string | null): number => { const n = Number(value); return Number.isInteger(n) && n > 0 ? n : 0; };
+const one =<T extends string>(list: readonly T[], value: string | null | undefined, fallback: T): T => list.find((x) => x === value) ?? fallback;
 
 /** The highest design number. */
 export const LAST_DESIGN = 10;
@@ -20,6 +21,9 @@ export function choiceOf(q: URLSearchParams): Choice {
     on: (q.get('on') ?? '').split(',').filter((x): x is FeatureKey => FEATURES.includes(x as FeatureKey)),
     side: Number.isInteger(side) && side > 0 ? side : 0,
     flow: q.get('flow') === '1',
+    teams: count(q.get('teams')),
+    sched: count(q.get('sched')),
+    moment: count(q.get('moment')),
   };
 }
 
@@ -29,5 +33,8 @@ export function queryOf(c: Choice): URLSearchParams {
   if (c.on.length) q.set('on', c.on.join(','));
   if (c.side > 0) q.set('side', String(c.side));
   if (c.flow) q.set('flow', '1');
+  if (c.teams > 0) q.set('teams', String(c.teams));
+  if (c.sched > 0) q.set('sched', String(c.sched));
+  if (c.moment > 0) q.set('moment', String(c.moment));
   return q;
 }
