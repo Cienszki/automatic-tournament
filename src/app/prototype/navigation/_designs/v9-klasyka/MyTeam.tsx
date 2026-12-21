@@ -9,7 +9,6 @@
 import { Check, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
-import { cn } from '@/lib/utils';
 import { useNow, usePersona, useSeason } from '../../_shared/context';
 import { lobbyOf, timeConfirmed } from '../../_shared/fixtures/myteam';
 import { PlaceLink } from '../../_shared/nav';
@@ -259,9 +258,9 @@ function Results({ team, tasks, captain }: { team: Team; tasks: Tasks; captain: 
           const mine = confirm?.match?.id === m.id ? confirm : null;
           return (
             <li key={m.id} style={{ borderBottom: '1px solid var(--line)' }}>
-              <div className="flex items-center gap-2.5 min-h-[44px] px-1">
-                <span className="w-[3px] self-stretch my-1.5" style={{ background: r === 'W' ? 'var(--mark)' : 'var(--line-strong)' }} />
-                <PlaceLink to={m.place} className="flex flex-1 min-w-0 items-center gap-2.5 hover:underline underline-offset-4">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-h-[44px] px-1 py-1">
+                <span className="w-[3px] self-stretch my-0.5" style={{ background: r === 'W' ? 'var(--mark)' : 'var(--line-strong)' }} />
+                <PlaceLink to={m.place} className="flex flex-1 min-w-[220px] items-center gap-2.5 hover:underline underline-offset-4">
                   <TeamCrest team={opp} size={24} />
                   <span className="flex-1 min-w-0 truncate text-[14px]">{opp?.name ?? shared('common.tbd')}</span>
                   <span className="font-logik-extended-bold tabular-nums" style={{ color: resultColor(r) ?? 'var(--ink)' }}>{scoreFor(m, team.id)}</span>
@@ -269,7 +268,7 @@ function Results({ team, tasks, captain }: { team: Team; tasks: Tasks; captain: 
                 </PlaceLink>
                 {mine && captain && (mine.done
                   ? <span className="shrink-0 inline-flex items-center gap-1.5 text-[12.5px]" style={{ color: 'var(--ink-muted)' }}><Check className="w-3.5 h-3.5" aria-hidden />{t('desk.resultConfirmed')}</span>
-                  : <PrimaryButton onClick={tasks.confirmResult} className="shrink-0 !px-3.5 !py-1.5 !text-[12px]">{t('desk.confirmResult')}</PrimaryButton>)}
+                  : <PrimaryButton onClick={tasks.confirmResult} className="shrink-0 ml-auto !px-3.5 !py-1.5 !text-[12px]">{t('desk.confirmResult')}</PrimaryButton>)}
               </div>
             </li>
           );

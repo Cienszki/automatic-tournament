@@ -112,7 +112,7 @@ function Stripe({ team, i, k, on, layout, measured, swap, dir, keep, refOf, n }:
   // The chosen stripe is the team's header, not a link: it holds the captain's copy button.
   if (on) return <div ref={(el) => refOf(k, el)} aria-current="page" className="v9-pasy-stripe" style={style}>{inside}</div>;
   return (
-    <PlaceLink ref={(el) => refOf(k, el)} to={team.place} query={keep} aria-label={team.name} title={team.name} data-v9-own-motion="" className="v9-pasy-stripe" style={style}
+    <PlaceLink ref={(el) => refOf(k, el)} to={team.place} query={keep} aria-current={undefined} aria-label={team.name} title={team.name} data-v9-own-motion="" className="v9-pasy-stripe" style={style}
       onClick={(e) => { const c = e.currentTarget.querySelector('.v9-pasy-crest'); flight = c ? { key: k, rect: c.getBoundingClientRect(), at: performance.now() } : null; }}>
       {inside}
     </PlaceLink>
