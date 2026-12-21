@@ -5,6 +5,7 @@ import { bestOf, recordOf } from './numbers';
 import { canonical, exists, nearest, neighbours, titleOf } from './resolve';
 import { search } from './search';
 import { seasonAt } from './season';
+import { matchContext } from './rounds';
 import { fold, slugify, uniqueSlugs } from './slugs';
 import { headlines, notifications } from './stories';
 import { aBundle, day } from './testing';
@@ -151,5 +152,13 @@ describe('slugs', () => {
     expect(slugify('Adaś, ile za tę Robotę?')).toBe('adas-ile-za-te-robote');
     expect(fold('Łódź')).toBe('lodz');
     expect([...uniqueSlugs(['a b', 'A-B', '???'], (x) => x, () => 'id7').values()]).toEqual(['a-b', 'a-b-2', 'id7']);
+  });
+});
+
+describe('where a match stands', () => {
+  it('names its group, or its playoff round without a code', () => {
+    const s = at(21);
+    expect(matchContext(s, s.match('m1')!)).toBe('Grupa A');
+    expect(matchContext(s, s.match('final')!)).toBe('Finał');
   });
 });

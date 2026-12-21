@@ -136,6 +136,18 @@ export const pl = {
     signIn: 'Zaloguj się',
   },
   schedule: { earlier: 'Wcześniej', later: 'Później' },
+  plakat: { liveGame: 'Na żywo · gra {n}', game: 'gra {n}', watch: 'Oglądaj', cast: 'Castuj' },
+  calendar: {
+    title: 'Kalendarz sezonu',
+    note: 'Pary i godziny meczów pojawią się po losowaniu.',
+    registration: 'Koniec zapisów',
+    draw: 'Losowanie',
+    pairs: 'Pary pierwszej rundy',
+    groups: 'Podział na {n, plural, one {# grupę} few {# grupy} many {# grup} other {# grupy}}',
+    groupsIn: '{n, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}}',
+    rounds: '{n, plural, one {# runda} few {# rundy} many {# rund} other {# rundy}}',
+    week: 'Tydzień {n}',
+  },
   team: {
     tabs: { roster: 'Skład', matches: 'Mecze', style: 'Styl gry' },
     close: 'Zamknij gracza',

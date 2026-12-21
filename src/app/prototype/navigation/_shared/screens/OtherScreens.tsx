@@ -3,7 +3,7 @@
 // The caster corner (inside the frame since WP-85), the door to the organizer's panel, the other editions.
 
 import { Check, Circle, CircleCheck, Pencil, Settings } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { lobbyNameFor } from '@/lib/bot/lobby-name';
 import { heroName } from '@/lib/stats-lab/heroes';
 import { useTournament } from '@/context/TournamentContext';
@@ -14,6 +14,7 @@ import { useKept } from '../kept';
 import { FitText, Label, LiveDot, PlayerAvatar, TeamCrest, useBox } from '../pieces/basics';
 import { PrimaryButton, TwitchIcon } from '../pieces/links';
 import { LiveScore } from '../pieces/matches';
+import { useCasters, useCastingChanges } from '../pieces/casters';
 import { scoreOf, statsTeam } from '../pieces/team';
 import { applyCast, coCasters, mainCaster, seedCasters, type CastAction, type Caster } from '../season/casting';
 import { neighbours } from '../season/resolve';
@@ -51,18 +52,6 @@ function Point({ text }: { text: string }) {
   const [done, setDone] = useState(false);
   const Icon = done ? CircleCheck : Circle;
   return <li><button type="button" aria-pressed={done} onClick={() => setDone(!done)} className={cn('flex gap-3 text-left py-1.5 text-[15px]', done && 'opacity-45 line-through')}><Icon className="w-4 h-4 mt-1 shrink-0" aria-hidden />{text}</button></li>;
-}
-
-/** The tournament's other casters (FIXTURE: players of the last teams, by rule) and the visitor as a caster. */
-function useCasters(): { me: Omit<Caster, 'main'>; others: Omit<Caster, 'main'>[] } {
-  const season = useSeason();
-  const persona = usePersona();
-  return useMemo(() => {
-    const me = { id: 'me', name: persona.name ?? '', avatar: persona.avatar, stream: persona.discord ? `twitch.tv/${persona.discord.replace('@', '')}` : null };
-    const others = [...season.world.teams].reverse().flatMap((x) => x.players.slice(2, 4)).filter((p) => p.name !== persona.name && p.avatar).slice(0, 2)
-      .map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, stream: `twitch.tv/${p.slug}` }));
-    return { me, others };
-  }, [season.world, persona]);
 }
 
 /** The lead first, ringed in the accent colour. */
@@ -119,7 +108,7 @@ export function CasterScreen(props: ScreenProps) {
   const nav = useNav();
   const { tournament } = useTournament();
   const { me, others } = useCasters();
-  const [changed, setChanged] = useKept<Record<string, Caster[]>>(`nav-casting:${season.world.slug}`, {});
+  const [changed, setChanged] = useCastingChanges();
   const [stream, setStream] = useKept<string>(`nav-casting-stream:${season.world.slug}`, me.stream ?? '');
   const [editing, setEditing] = useState(false);
   const [box, size] = useBox<HTMLDivElement>();

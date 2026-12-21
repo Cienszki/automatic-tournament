@@ -1,6 +1,7 @@
 // The schedule cut into the steps a visitor walks through, as the live Terminarz does
-// (src/components/schedule/schedule-model.ts): matchdays of a league, rounds of a Swiss, days
-// otherwise, and the bracket's rounds after a league or a Swiss.
+// (src/features/schedule/domain/schedule.ts): matchdays of a league, rounds of a Swiss, and the
+// bracket's rounds after them; an MMR-limited tournament's dated matches in columns of five, in date
+// order, each named by its dates (`calendarColumns`).
 
 import type { Place } from '../places';
 import type { SeasonMatch } from './cut';
@@ -27,12 +28,15 @@ export interface Unit {
 
 export type Format = 'league' | 'swiss' | 'mmr-limited';
 
+/** Matches in one column of an MMR-limited tournament's calendar, as on the live site (MATCHES_PER_COLUMN). */
+export const MATCHES_PER_COLUMN = 5;
+
 const rank = (m: SeasonMatch) => (m.status === 'live' ? 0 : m.at === null && m.status !== 'done' ? 2 : 1);
 const sorted = (list: SeasonMatch[]) => [...list].sort((a, b) => rank(a) - rank(b) || (a.at ?? a.end) - (b.at ?? b.end));
 
-function unit(key: string, over: Omit<Unit, 'key' | 'place' | 'byes' | 'start' | 'end'> & { byes?: string[] }): Unit {
+function unit(key: string, over: Omit<Unit, 'key' | 'place' | 'byes' | 'start' | 'end'> & { byes?: string[] }, order: 'live first' | 'as given' = 'live first'): Unit {
   const times = over.matches.map((m) => m.at ?? m.end);
-  return { byes: [], ...over, key, matches: sorted(over.matches), start: times.length ? Math.min(...times) : null, end: over.matches.length ? Math.max(...over.matches.map((m) => m.end)) : null, place: { kind: 'schedule', unit: key } };
+  return { byes: [], ...over, key, matches: order === 'as given' ? over.matches : sorted(over.matches), start: times.length ? Math.min(...times) : null, end: over.matches.length ? Math.max(...over.matches.map((m) => m.end)) : null, place: { kind: 'schedule', unit: key } };
 }
 
 function by<K>(list: SeasonMatch[], keyOf: (m: SeasonMatch) => K): Map<K, SeasonMatch[]> {
@@ -67,18 +71,61 @@ function swissUnits(list: SeasonMatch[], rounds: number): Unit[] {
   });
 }
 
-function dayUnits(list: SeasonMatch[], zone: string): Unit[] {
-  return [...by(list.filter((m) => m.at !== null && m.status !== 'bye'), (m) => dayKey(m.at!, zone))].sort(([x], [y]) => (x < y ? -1 : 1)).map(([key, matches]) => {
-    const w = words(matches[0].at!, zone);
-    return unit(key, { short: String(w.day), shortSub: w.weekday, label: `${w.weekdayLong} ${w.date}`, group: w.month, matches });
-  });
+const monthOf = (at: number, zone: string) => words(at, zone).dateShort.split(' ')[1];
+
+/** "22–26 cze", "29 cze – 3 lip", "22 cze": a column's dates in short, for its tab. */
+export function rangeShort(from: number, to: number, zone: string): string {
+  const a = words(from, zone);
+  const b = words(to, zone);
+  if (dayKey(from, zone) === dayKey(to, zone)) return a.dateShort;
+  return monthOf(from, zone) === monthOf(to, zone) ? `${a.day}–${b.dateShort}` : `${a.dateShort} – ${b.dateShort}`;
+}
+
+/** "22–26 czerwca", "29 czerwca – 3 lipca", "22 czerwca": the same in full, for its title. */
+export function rangeLong(from: number, to: number, zone: string): string {
+  const a = words(from, zone);
+  const b = words(to, zone);
+  if (dayKey(from, zone) === dayKey(to, zone)) return a.dateLong;
+  return monthOf(from, zone) === monthOf(to, zone) ? `${a.day}–${b.dateLong}` : `${a.dateLong} – ${b.dateLong}`;
+}
+
+/**
+ * Every dated match in date order, five to a column, as the live calendar does. A column's address is
+ * the day of its first match (`2026-06-22`, then `2026-06-22-2` when two columns start that day).
+ */
+function columnUnits(list: SeasonMatch[], zone: string): Unit[] {
+  const dated = list.filter((m) => m.at !== null && m.status !== 'bye').sort((x, y) => x.at! - y.at! || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+  const taken = new Set<string>();
+  const out: Unit[] = [];
+  for (let i = 0; i < dated.length; i += MATCHES_PER_COLUMN) {
+    const matches = dated.slice(i, i + MATCHES_PER_COLUMN);
+    const from = matches[0].at!;
+    const to = matches[matches.length - 1].at!;
+    const base = dayKey(from, zone);
+    let key = base;
+    for (let n = 2; taken.has(key); n++) key = `${base}-${n}`;
+    taken.add(key);
+    const group = matches.every((m) => m.stageKind === 'bracket') ? t('schedule.playoffs') : t('schedule.groupStage');
+    out.push(unit(key, { short: rangeShort(from, to, zone), label: rangeLong(from, to, zone), group, matches }, 'as given'));
+  }
+  return out;
 }
 
 export function buildUnits(format: Format, matches: SeasonMatch[], zone: string, swissRounds: number, lan: boolean): Unit[] {
-  if (format === 'mmr-limited') return dayUnits(matches, zone);
+  if (format === 'mmr-limited') return columnUnits(matches, zone);
   const bracket = playoffUnits(matches.filter((m) => m.stageKind === 'bracket'), lan);
   const main = matches.filter((m) => m.stageKind !== 'bracket');
   return [...(format === 'league' ? leagueUnits(main) : swissUnits(main, swissRounds)), ...bracket];
+}
+
+/**
+ * The unit an address names. An address of a day (`/schedule/2026-06-24`, as shared before the
+ * calendar had columns) opens the column holding that day's first match.
+ */
+export function unitByKey(units: readonly Unit[], key: string, zone: string): Unit | null {
+  const exact = units.find((u) => u.key === key);
+  if (exact || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return exact ?? null;
+  return units.find((u) => u.matches.some((m) => m.at !== null && dayKey(m.at, zone) === key)) ?? null;
 }
 
 /** The unit to open on: the first with something live or to play today or later, else the last with matches. */

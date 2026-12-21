@@ -1,0 +1,44 @@
+'use client';
+
+// Who casts a match, for the caster corner and for the places that offer "Castuj" (Terminarz, a
+// match's sheet). The visitor's own claims are kept in this browser (season/casting.ts).
+
+import { useMemo } from 'react';
+import { usePersona, useSeason } from '../context';
+import { useKept } from '../kept';
+import { seedCasters, type Caster } from '../season/casting';
+import type { SeasonMatch } from '../season/season';
+
+/** The tournament's other casters (FIXTURE: players of the last teams, by rule) and the visitor as a caster. */
+export function useCasters(): { me: Omit<Caster, 'main'>; others: Omit<Caster, 'main'>[] } {
+  const season = useSeason();
+  const persona = usePersona();
+  return useMemo(() => {
+    const me = { id: 'me', name: persona.name ?? '', avatar: persona.avatar, stream: persona.discord ? `twitch.tv/${persona.discord.replace('@', '')}` : null };
+    const others = [...season.world.teams].reverse().flatMap((x) => x.players.slice(2, 4)).filter((p) => p.name !== persona.name && p.avatar).slice(0, 2)
+      .map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, stream: `twitch.tv/${p.slug}` }));
+    return { me, others };
+  }, [season.world, persona]);
+}
+
+/** The visitor's changes to who casts what, by match id, kept in this browser. */
+export function useCastingChanges(): [Record<string, Caster[]>, (v: Record<string, Caster[]>) => void] {
+  const season = useSeason();
+  return useKept<Record<string, Caster[]>>(`nav-casting:${season.world.slug}`, {});
+}
+
+/**
+ * For a caster: what a match offers. `claim` for an upcoming match with both teams that nobody casts
+ * yet ("Castuj"), `mine` for one the visitor casts, null otherwise and for anybody else.
+ */
+export function useCastable(): (m: SeasonMatch) => 'claim' | 'mine' | null {
+  const persona = usePersona();
+  const { me, others } = useCasters();
+  const [changed] = useCastingChanges();
+  return (m) => {
+    if (!persona.isCaster || m.status === 'done' || !m.a || !m.b) return null;
+    const casters = changed[m.id] ?? seedCasters(m.id, me, others);
+    if (casters.some((c) => c.id === me.id)) return 'mine';
+    return casters.length === 0 && m.status === 'upcoming' ? 'claim' : null;
+  };
+}

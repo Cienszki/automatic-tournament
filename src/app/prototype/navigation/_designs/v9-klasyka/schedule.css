@@ -1,0 +1,34 @@
+/* Terminarz (SchedulePoster.tsx, ScheduleCalendar.tsx). Colours only through the theme's variables. */
+
+/* A live match: the loudest row on the poster, a band in the theme's live colour fading at its ends,
+   with a hairline of it above and below. */
+.v9-pl-live {
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--live) 55%, transparent) 25%, color-mix(in srgb, var(--live) 55%, transparent) 75%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--live) 55%, transparent) 25%, color-mix(in srgb, var(--live) 55%, transparent) 75%, transparent) bottom / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--live) 18%, transparent) 18%, color-mix(in srgb, var(--live) 18%, transparent) 82%, transparent);
+  border-radius: 0;
+}
+
+/* The season's calendar before the draw: dates, a hairline with a mark per step, the steps. The step
+   we are in has a mark in the theme's colour; the line stops at the last step. */
+.v9-cal-row { grid-template-columns: 6.5rem 12px minmax(0, 1fr); }
+@media (min-width: 1024px) { .v9-cal-row { grid-template-columns: 11rem 14px minmax(0, 1fr); } }
+.v9-cal-mark { position: relative; align-self: stretch; }
+.v9-cal-mark::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; translate: -50% 0; background: var(--line-strong); }
+.v9-cal-row:first-child .v9-cal-mark::before { top: 9px; }
+.v9-cal-row:last-child .v9-cal-mark::before { bottom: auto; height: 9px; }
+.v9-cal-mark::after { content: ''; position: absolute; left: 50%; top: 5px; width: 9px; height: 9px; translate: -50% 0; rotate: 45deg; background: var(--surface); border: 1px solid var(--line-strong); }
+.v9-cal-row[data-state="now"] .v9-cal-mark::after { background: var(--accent); border-color: var(--accent); }
+.v9-cal-row[data-state="done"] .v9-cal-mark::after { background: var(--ink-muted); border-color: var(--ink-muted); }
+
+/* The poster follows its own width: from 640 px a computer's, below a phone's (SchedulePoster.tsx). */
+.v9-poster { container-type: inline-size; justify-content: center; padding-block: 20px; }
+.v9-poster-title { font-size: 34px; margin-bottom: 24px; }
+.v9-poster-narrow { display: none; }
+@container (max-width: 639px) {
+  .v9-poster-wide { display: none; }
+  .v9-poster-narrow { display: grid; }
+  .v9-poster-title { font-size: 17px; margin-bottom: 12px; padding-inline: 16px; }
+}
+@media (max-width: 639px) { .v9-poster { justify-content: flex-start; padding-block: 16px 0; } }

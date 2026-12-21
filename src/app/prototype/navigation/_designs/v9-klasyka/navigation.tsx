@@ -48,7 +48,7 @@ export const ICONS: Record<Word, LucideIcon> = { start: Home, schedule: Calendar
 
 /** The unit (round, matchday, day) a place shows; the current one when it names none. */
 export function unitIndexOf(season: Season, here: Place): number {
-  if (here.kind === 'schedule' && here.unit) return season.units.findIndex((u) => u.key === here.unit);
+  if (here.kind === 'schedule' && here.unit) { const u = season.unit(here.unit); return u ? season.units.indexOf(u) : -1; }
   if (here.kind === 'match') { const m = season.match(here.id); const u = m ? season.unitOf(m) : null; return u ? season.units.indexOf(u) : season.unitIndex; }
   return season.unitIndex;
 }

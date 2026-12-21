@@ -20,7 +20,7 @@ v10 draws the pages of Klasyka (`_designs/v9-klasyka/`: the frame and the conten
 - **Side navigation 23 "Pojedyncza 2"** (`v10-klasyka-z-boku/rail.tsx`, `rail.css`, `sides/Single2.tsx`): a 72 px column of 24 px icons in 48 px slots that never opens; only the hovered icon turns into its word, in its own place. Start is the organizer's logo (a trophy without one) and, on hover, the tournament's inline logo (its name without one), clickable all over. Search is at the bottom above the account; there is no live element. The current page's icon is filled in the accent colour, and one accent bar at the screen's edge slides from place to place (Start's logo gets it too). A caster gets the caster's corner (a microphone) after the places, as a team member gets Moja drużyna. The rail draws the navigation model of `v9-klasyka/navigation.tsx`.
 - **One selector, the folder tabs** (WP-80): Terminarz's rounds or days, Tabela's stages, Statystyki's categories and, in a second row, the current category's pages. The frame draws them (`PageTabs`, `usePageTabs` in `v9-klasyka/Selectors.tsx`; `FolderTabs.tsx`) at one fixed place, the top left of a centred page column (`.v9-col`, at most 1440 px before the large-window zoom) in which those pages stand, so moving between pages and tabs moves them by 0 px. No captions: every label says what it is. Many tabs scroll in one row with soft edges. Drużyny keeps its stripes.
 - **Drużyny: "Pasy"** (`v9-klasyka/TeamStripes.tsx`): the band is the selector, one slanted stripe per team in its colour. The chosen stripe widens into the team's panel, with its next and last match below.
-- **Terminarz: "Plakat"** (`v9-klasyka/SchedulePoster.tsx`): a round as a centred fixtures poster, the rounds as folder tabs over it.
+- **Terminarz: "Plakat"** (`v9-klasyka/SchedulePoster.tsx`, WP-82): a step as a centred fixtures poster sized to the window, the steps as folder tabs over it, on a phone too (a container query picks its narrow form). Its title says what the tab does not (a round's dates, a calendar column's stage); each match carries its day, stage and format; a live match is the loudest row. Before the draw the season's calendar stands there (`ScheduleCalendar.tsx`).
 - **Start's moment: "Typografia"** (`v9-klasyka/moment/Typografia.tsx`): no card, but a second column of type beside the title that answers "what now?" (sign-ups, the draw, a live match, the champion, the next match), from `moment/model.ts`.
 - **The phone** (under 1024 px) keeps Klasyka's own bars: a top bar with the logo, search and the account, the places in a tab bar (the same words as the rail), the live element as a pill, the same folder tabs as a computer above Terminarz, Tabela and Statystyki, and the crests in Drużyny (`Phone.tsx`, `Teams.tsx`, `Schedule.tsx`).
 
@@ -72,7 +72,7 @@ The frame adds its own row ("Przejście") to the picker with `usePickerOptions([
 | `matchesOf(team)`, `nextOf(team)`, `lastOf(team)`, `h2h(a, b)`, `resultFor(m, team)`, `recordOfTeam`, `streakOf`, `opponent(m, team)`, `slot(m, 'a')` | about a team or a side |
 | `tables`, `table(group)`, `tableOf(team)`, `rankOf(team)`, `leader`, `movers` | tables; a row has place, points, played, wins, draws, losses, form, move |
 | `bracket`, `champion`, `lan` | bracket matches with `nextWinner`, `feederA/B`; the LAN qualifier's view |
-| `units`, `unitIndex`, `unit(key)`, `unitOf(m)`, `days` | rounds, matchdays or days; every day with matches |
+| `units`, `unitIndex`, `unit(key)`, `unitOf(m)`, `days` | rounds or matchdays, or an MMR-limited calendar's columns of five matches (`units.ts`; `unit` also takes an old day key); every day with matches |
 | `hasStats`, `dataset`, `model` | the stats hub's dataset and model of the games so far |
 | `world` | the whole story (teams, every match with its true end, `events`): for timelines only, it knows the future |
 
@@ -89,7 +89,7 @@ Functions: `recordOf(season, 'kills')`, `records`, `newestRecord`, `bestOf`, `to
 | `StartScreen` (`StartCopy`) | | rebuilt, live `HeroVideo` |
 | `TablesScreen`, `GroupScreen`, `SwissScreen`, `LanScreen`, `BracketScreen` | `views={false}` hides the Grupy/Playoffy or Swiss/Tabela/LAN links (`<TableViews>` if you place them) | rebuilt; Swiss is the live `FormatFlow`; brackets use the live layout |
 | `ScheduleScreen` (`UnitStrip`) | `unit`; `live={false}` hides the line of what is on; `strip={false}` hides the strip of steps; `heading={false}` hides the step's name and its played count; `column` the narrowest day column | rebuilt in the live look; the step is in the address |
-| `MatchScreen` | | rebuilt (the live window reads Firestore) |
+| `MatchScreen` | `context={false}` leaves out where the match stands and its live state, for a frame that shows them | rebuilt (the live window reads Firestore) |
 | `TeamsScreen`, `TeamScreen`, `PlayerScreen` | `band={false}` only the wall; `wall` crests above a team; `roster={false}` | rebuilt in the live look |
 | `StatsScreen`, `StatsAdvancedScreen`, `StatsPageScreen` (`Rankings`) | | **live**, at the moment; Rankingi rebuilt |
 | `PrepScreen` (`Lanes`, `VersusBand`) | `pair` | rebuilt, from the season's data |
@@ -101,7 +101,7 @@ Functions: `recordOf(season, 'kills')`, `records`, `newestRecord`, `bestOf`, `to
 
 ## Pieces (`pieces/`)
 
-`basics`: `Pane`, `useBox`, `ScreenTitle`, `Label`, `Empty`, `FitText` (shrinks, never cuts), `TeamCrest`, `PlayerAvatar`, `HeroIcon`, `HeroWide`, `Form`, `LiveDot`, `LiveBadge`. `matches`: `MatchRow`, `MatchLine`, `LiveScore`, `useLiveGame`, `useSideName`, `Countdown`, `untilText`, `clockText`, `MiniTable`, `RecordCard`. `team`: `CrestWall`, `TeamColor` (sets `--team`), `TeamBand`, `RosterList`, `TeamMatches`, `TeamStyle`, `PlayerPanel`, `HeroStrip`, `RoleIcon`, `scoreOf`. `GroupTable`: `PlainTable`, `FullTable`, `Crossbox`, `groupColor`. `links`: `TournamentLogo`, `SocialLinks`, `useSocialLinks`, `Sponsors`, `HeroButtons`, `PrimaryLink`, `PrimaryButton`, icons. `HeroMedia` (`mediaOnly`; `align="center"`: a logo and its promo meet in the middle), `BackgroundLayer` (already on the page; `variant` moves the lights).
+`basics`: `Pane`, `useBox`, `ScreenTitle`, `Label`, `Empty`, `FitText` (shrinks, never cuts), `TeamCrest`, `PlayerAvatar`, `HeroIcon`, `HeroWide`, `Form`, `LiveDot`, `LiveBadge`. `matches`: `MatchRow`, `MatchLine`, `LiveScore`, `useLiveGame`, `useSideName`, `Countdown`, `untilText`, `clockText`, `MiniTable`, `RecordCard`. `team`: `CrestWall`, `TeamColor` (sets `--team`), `TeamBand`, `RosterList`, `TeamMatches`, `TeamStyle`, `PlayerPanel`, `HeroStrip`, `RoleIcon`, `scoreOf`. `GroupTable`: `PlainTable`, `FullTable`, `Crossbox`, `groupColor`. `links`: `TournamentLogo`, `SocialLinks`, `useSocialLinks`, `Sponsors`, `HeroButtons`, `PrimaryLink`, `PrimaryButton`, icons. `HeroMedia` (`mediaOnly`; `align="center"`: a logo and its promo meet in the middle), `BackgroundLayer` (already on the page; `variant` moves the lights). `casters`: `useCasters`, `useCastingChanges`, `useCastable` (what a match offers a caster: "Castuj" or the corner).
 
 ## Panes
 
@@ -138,7 +138,7 @@ White text belongs only on `--accent`, on `#0b0b10` bands and on hero art. Headi
 - Server and browser must agree on the first paint: no `Date.now()`, `Math.random()` or `window` while rendering. Use `useNow()`; read `localStorage` through `useKept` (`kept.ts`).
 - A live match ends if you leave the page open: the clock runs. Pick the state again in the picker to rewind it.
 - Invented things live in `fixtures/` only: the moments, who the visitor is, live kills, the end of PDL S2 (rounds, LAN) and PDL S1 (bracket) with their games. `match.invented` marks them.
-- A match of a bracket may have no teams yet: use `useSideName(match, side)` for "Zwycięzca U2A".
+- A match of a bracket may have no teams yet: use `useSideName(match, side)` for "Zwycięzca półfinału". Round names and where a match stands: `roundName`, `roundOf`, `matchContext` (`season/rounds`), plain Polish, never a code.
 - Before the draw there are no groups, matches or stats: every screen says so itself, and your frame must not show an empty live strip.
 - `season.team(null)` is `null`; ids of teams not signed up yet resolve to nothing.
 - Copy rules: sentence case, "drużyna", Dota terms in English, plurals through ICU.

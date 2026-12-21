@@ -24,6 +24,7 @@ export const pl = {
     played: 'Rozegrane', next: 'Następny mecz', mine: 'Twój następny mecz', prep: 'Przygotuj draft', pendingTitle: 'Pary jeszcze nieznane',
     pending: 'Runda {n} zostanie ustalona po zakończeniu rundy {prev}.', byes: '{n, plural, one {Wolny los} other {Wolne losy}}', empty: 'Terminarz pojawi się po losowaniu.',
     emptyDay: 'Brak meczów', toBeSet: 'termin do ustalenia', earlier: 'Wcześniej', later: 'Później', extra: 'Dodatkowy mecz', rematch: 'Powtórka',
+    groupStage: 'Faza grupowa',
   },
   search: {
     hero: '{picks}× wybrany, {wins}% wygranych', placeholder: 'Gracz, drużyna, bohater, runda', empty: 'Nic takiego tu nie ma',
@@ -60,10 +61,15 @@ export const pl = {
     register: 'Zapisz drużynę', myTeam: 'Moja drużyna', live: 'Mecz na żywo', next: 'Następny mecz', champion: 'Zwycięzca', trailer: 'Zwiastun', sponsor: 'Sponsor', closes: 'Zapisy do {date}, {time}',
   },
   tables: { team: 'Drużyna', m: 'M', w: 'W', d: 'R', l: 'P', pts: 'Pkt', form: 'Forma', crossbox: 'Kto z kim', beforeDraw: 'Tabele pojawią się po losowaniu.', move: '{n, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} w tydzień' },
-  bracket: { final: 'Wielki finał', third: 'Mecz o 3. miejsce', semi: 'Półfinał', round: 'Runda {n}', upper: 'Górna drabinka, runda {n}', lower: 'Dolna drabinka, runda {n}', wildcard: 'Dzika karta', empty: 'Drabinka pojawi się po losowaniu.' },
+  bracket: { final: 'Wielki finał', third: 'Mecz o 3. miejsce', semi: 'Półfinał', round: 'Runda {n}', upper: 'Górna drabinka, runda {n}', lower: 'Dolna drabinka, runda {n}', wildcard: 'Dzika karta', empty: 'Drabinka pojawi się po losowaniu.',
+    finalPlain: 'Finał', quarter: 'Ćwierćfinał', upperFinal: 'Finał górnej drabinki', lowerFinal: 'Finał dolnej drabinki',
+    of: { final: 'wielkiego finału', finalPlain: 'finału', upperFinal: 'finału górnej drabinki', lowerFinal: 'finału dolnej drabinki', third: 'meczu o 3. miejsce', semi: 'półfinału', quarter: 'ćwierćfinału', round: 'rundy {n}', upper: 'rundy {n} górnej drabinki', lower: 'rundy {n} dolnej drabinki', wildcard: 'dzikiej karty' },
+  },
   match: {
     game: 'Gra {n}', bye: 'Wolny los', winnerOf: 'Zwycięzca {code}', loserOf: 'Przegrany {code}', watch: 'Oglądaj na Twitchu', gold: '{team}: +{n}k złota', bans: 'Bany', unknown: 'Nieznany gracz',
     teamsUnknown: 'Drużyny nie są jeszcze znane.', h2h: 'Wcześniej', forfeited: 'Mecz oddany walkowerem, bez gier.', noGames: 'Ten mecz nie ma zapisanych gier.', standin: 'Stand-in: {name} ({team})',
+    kills: 'Zabójstwa', duration: 'Czas', cast: 'Castuj',
+    winnerOfRound: 'Zwycięzca {round}', loserOfRound: 'Przegrany {round}', substitute: 'W zastępstwie: {name} ({team})',
   },
   team: {
     place: '{n}. miejsce', series: 'Serie', games: 'Gry', won: 'Wygrane', mmr: 'Suma MMR', captain: 'Kapitan', next: 'Następny mecz', noNext: 'Brak zaplanowanego meczu', last: 'Ostatnia seria',
