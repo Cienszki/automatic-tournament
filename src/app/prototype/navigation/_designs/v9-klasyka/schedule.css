@@ -21,3 +21,14 @@
 .v9-cal-mark::after { content: ''; position: absolute; left: 50%; top: 5px; width: 9px; height: 9px; translate: -50% 0; rotate: 45deg; background: var(--surface); border: 1px solid var(--line-strong); }
 .v9-cal-row[data-state="now"] .v9-cal-mark::after { background: var(--accent); border-color: var(--accent); }
 .v9-cal-row[data-state="done"] .v9-cal-mark::after { background: var(--ink-muted); border-color: var(--ink-muted); }
+
+/* The poster follows its own width: from 640 px a computer's, below a phone's (SchedulePoster.tsx). */
+.v9-poster { container-type: inline-size; justify-content: center; padding-block: 20px; }
+.v9-poster-title { font-size: 34px; margin-bottom: 24px; }
+.v9-poster-narrow { display: none; }
+@container (max-width: 639px) {
+  .v9-poster-wide { display: none; }
+  .v9-poster-narrow { display: grid; }
+  .v9-poster-title { font-size: 17px; margin-bottom: 12px; padding-inline: 16px; }
+}
+@media (max-width: 639px) { .v9-poster { justify-content: flex-start; padding-block: 16px 0; } }

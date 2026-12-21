@@ -181,21 +181,26 @@ function PosterLine({ m, size, narrow }: { m: SeasonMatch; size: number; narrow:
   );
 }
 
+/**
+ * The poster: its title, then the matches. Whether it is a phone's is a container query on its own width
+ * (schedule.css), so the first paint, before the page's code runs, is already the right one.
+ */
 function Poster({ unit }: { unit: Unit }) {
   const season = useSeason();
   const [ref, box] = useBox<HTMLDivElement>();
-  const narrow = (box.w || 1200) < 640;
   const n = Math.max(1, unit.matches.length);
   const size = Math.round(Math.max(34, Math.min(80, ((box.h || 640) - 110) / n / 1.55)));
   const title = posterTitle(season, unit);
   return (
-    <div ref={ref} className={cn('flex-1 min-h-0 min-w-0 [contain:inline-size] flex flex-col items-center', narrow ? 'pt-4' : 'justify-center py-5')}>
-      <h1 data-screen-title tabIndex={-1} className={cn('font-logik-extended-bold uppercase leading-none text-center outline-none', narrow ? 'mb-3 px-4' : 'mb-6')}
-        style={{ fontSize: narrow ? 17 : 34, color: 'var(--ink-title)' }}>
+    <div ref={ref} className="v9-poster flex-1 min-h-0 min-w-0 flex flex-col items-center">
+      <h1 data-screen-title tabIndex={-1} className="v9-poster-title font-logik-extended-bold uppercase leading-none text-center outline-none" style={{ color: 'var(--ink-title)' }}>
         <span className="sr-only">{unit.label}{title ? ', ' : ''}</span>{title}
       </h1>
-      <div className={cn('w-full grid', narrow ? 'gap-0 [&>*+*]:border-t [&>*+*]:border-[var(--line)]' : 'max-w-[1240px] gap-1')}>
-        {unit.matches.map((m) => <PosterLine key={m.id} m={m} size={size} narrow={narrow} />)}
+      <div className="v9-poster-wide w-full max-w-[1240px] grid gap-1">
+        {unit.matches.map((m) => <PosterLine key={m.id} m={m} size={size} narrow={false} />)}
+      </div>
+      <div className="v9-poster-narrow w-full grid [&>*+*]:border-t [&>*+*]:border-[var(--line)]">
+        {unit.matches.map((m) => <PosterLine key={m.id} m={m} size={size} narrow />)}
       </div>
     </div>
   );

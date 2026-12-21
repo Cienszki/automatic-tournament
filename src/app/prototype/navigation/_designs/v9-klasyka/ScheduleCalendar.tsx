@@ -84,22 +84,22 @@ export function ScheduleCalendar() {
   const t = useTranslations('v9');
   const entries = calendarOf(season, t);
   return (
-    <div className="v9-fill flex flex-col items-center px-4 pt-6 pb-10 lg:pt-10">
+    <div className="v9-fill flex flex-col items-center lg:justify-center px-4 pt-6 pb-10">
       <h1 data-screen-title tabIndex={-1} className="font-logik-extended-bold uppercase leading-none text-center outline-none text-[19px] lg:text-[34px]" style={{ color: 'var(--ink-title)' }}>{t('calendar.title')}</h1>
       <p className="mt-3 text-center text-[14px]" style={{ color: 'var(--ink-muted)' }}>{t('calendar.note')}</p>
-      <ol className="v9-cal mt-8 w-full max-w-[760px]">
+      <ol className="v9-cal mt-8 w-full max-w-[820px]">
         {entries.map((e) => (
           <li key={e.id} className={cn('v9-cal-row grid gap-x-4 lg:gap-x-6', e.state === 'done' && 'opacity-60')} data-state={e.state}>
-            <span className="pt-[3px] text-right text-[13px] lg:text-[15px] tabular-nums leading-snug" style={{ color: e.state === 'now' ? 'var(--ink-heading)' : 'var(--ink-muted)' }}>{e.when}</span>
+            <span className="pt-[3px] text-right text-[13px] lg:text-[16px] tabular-nums leading-snug" style={{ color: e.state === 'now' ? 'var(--ink-heading)' : 'var(--ink-muted)' }}>{e.when}</span>
             <span aria-hidden className="v9-cal-mark" />
             <span className="min-w-0 pb-6">
               <span className="flex flex-wrap items-baseline gap-x-3">
-                <span className="font-logik-extended-bold uppercase text-[15px] lg:text-[19px] leading-snug" style={{ color: e.state === 'now' ? 'var(--ink-title)' : 'var(--ink-heading)' }}>{e.title}</span>
+                <span className="font-logik-extended-bold uppercase text-[15px] lg:text-[22px] leading-snug" style={{ color: e.state === 'now' ? 'var(--ink-title)' : 'var(--ink-heading)' }}>{e.title}</span>
                 {e.state === 'now' && <span className="text-[12px] font-bold uppercase tracking-[0.14em]" style={{ color: 'var(--mark)' }}>{t('stage.now')}</span>}
               </span>
-              {e.detail && <span className="block mt-0.5 text-[13px] lg:text-[14px]" style={{ color: 'var(--ink-muted)' }}>{e.detail}</span>}
+              {e.detail && <span className="block mt-0.5 text-[13px] lg:text-[15px]" style={{ color: 'var(--ink-muted)' }}>{e.detail}</span>}
               {e.parts.length > 0 && (
-                <span className="mt-2 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-[13px] lg:text-[14px] tabular-nums">
+                <span className="mt-2 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-[13px] lg:text-[15px] tabular-nums">
                   {e.parts.map((p) => <React.Fragment key={p.label}><span style={{ color: 'var(--ink)' }}>{p.label}</span><span style={{ color: 'var(--ink-muted)' }}>{p.when}</span></React.Fragment>)}
                 </span>
               )}
