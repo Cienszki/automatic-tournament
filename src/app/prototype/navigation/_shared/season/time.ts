@@ -37,7 +37,7 @@ export function words(at: number, zone: string): Words {
   const f = (o: Intl.DateTimeFormatOptions) => fmt(zone, o).format(at);
   return {
     time: f({ hour: '2-digit', minute: '2-digit' }), weekday: f({ weekday: 'short' }).replace('.', ''), weekdayLong: f({ weekday: 'long' }),
-    date: f({ day: '2-digit', month: '2-digit' }), dateLong: f({ day: 'numeric', month: 'long' }), dateShort: f({ day: 'numeric', month: 'short' }),
+    date: f({ day: '2-digit', month: '2-digit' }), dateLong: f({ day: 'numeric', month: 'long' }), dateShort: f({ day: 'numeric', month: 'short' }).replace(/ maj$/, ' maja'), // "28 maj" reads as bad Polish; May has no shorter form
     month: f({ month: 'long', year: 'numeric' }), day: Number(f({ day: 'numeric' })),
   };
 }
