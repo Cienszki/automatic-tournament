@@ -1,0 +1,249 @@
+# The navigation of a tournament's public site
+
+Written on 2026-12-21 (S12d, Opus) from the owner's choice. **This file is the design of the public site's navigation for the real build.** It says what is always on screen, every place and its address, how a visitor moves, the phone, the keys, the states and the motion. It also lists what the prototype got wrong. The packages that build the real pages (`ROADMAP.md` WP-09b to WP-09g, WP-10, WP-86) are judged against it.
+
+Sources, in the order they win when two disagree:
+
+1. **The owner's choice of 2026-12-21:** prototype v10 "Klasyka z boku" as it stands after S12p (side navigation "Pojedyncza 2", "Pasy" on Drużyny, "Plakat" on Terminarz, "Typografia" on Start, folder tabs), the page transition "Mgła", the team change "Herb", Wiosenna's Terminarz by match days as on the live site, and Pick'em and Fantasy as their own places in the side navigation when switched on.
+2. `prototypes/navigation/CLASSIC.md`, sections "Decision" and "Round 7" (and the rules of rounds 2 to 6 that they keep).
+3. The prototype at `/prototype/navigation` (`src/app/prototype/navigation`). It shows the navigation and the look. **It never sets a page's scope:** what a page does is its rows in `inventory/FEATURES.md`, decided by the owner when the page is built (owner, 2026-12-21).
+4. `SCREENS.md` for how the live screens look today.
+
+`START-REVIEW.md` holds proposals, not decisions. Its points that CLASSIC took over are in here; the rest are ideas for the Start package.
+
+## 1. The rules that hold everywhere
+
+These are the owner's rules from `BRIEF.md` and CLASSIC. Every package and every review checks them.
+
+- **The organizer owns the look:** fonts, colours, logos, hero media and the description. A page never picks a typeface and never designs for one tournament's files. The accent may be any colour, so a winner is marked by the theme's mark colour and a loser is greyed; never green or red for win or loss.
+- **Nothing in the navigation that the page already shows.** No rounds, teams, groups or stats categories in the side navigation. The pages carry their own selectors.
+- **The navigation has no background and no dividers.** Its icons and words stand on the page.
+- **Icons never move.** An icon is at the same place at rest, on hover and in every frame between them. The same holds for the search icon and the account.
+- **The selectors never move by a pixel** between the pages and the tabs of a page (measured in the prototype: the first tab at x 165.9, y 16.1 at 1920×1080).
+- **No box inside a box, each fact once, no explanatory text, no decorative numbering,** sentence case, "drużyna", plurals through ICU, Dota terms in English, addresses in English.
+- **No loading screens.** A move shows the new page at once. At most a 2 px line along the top edge if something takes longer than 150 ms.
+- **Target screens:** 1920×1080, 2560×1440 and 3440×1440 (most visitors are gamers), and phones (checked at 390 px). 1366×768 is rare. Above 1900 px the page is drawn larger with CSS `zoom`, as the live site does.
+
+## 2. What is always on screen (computer, from 1024 px)
+
+### The side navigation ("Pojedyncza 2")
+
+A column on the left, 72 px wide, with no background. From the top:
+
+| Item | At rest | On hover | Shown when |
+|---|---|---|---|
+| Start | the organizer's logo; a trophy when there is none | the tournament's inline logo in its place, or the tournament's name in the rail's display type; the whole opened logo is the link | always |
+| Terminarz | icon (calendar) | its word, in place of the icon | always |
+| Tabela | icon (ordered list) | its word | always |
+| Drużyny | icon (shield) | its word | always |
+| Statystyki | icon (bar chart) | its word | always |
+| Pick'em | icon (target) | its word | the organizer switched Pick'em on (owner, 2026-12-21) |
+| Fantasy | icon (sparkles) | its word | the organizer switched the Fantasy game on (owner, 2026-12-21) |
+| Gra karciana | icon (stacked cards) | its word | the card game is on |
+| Moja drużyna | icon (people), with a dot while a task is open | its word | the visitor is a member of a team of this tournament |
+| Kącik castera | icon (microphone) | its word | the visitor is a caster of this tournament |
+| Search | icon (magnifier), at the bottom | | always |
+| Account | the avatar, or the sign-in icon for a guest; the notification dot sits on it | | always |
+
+- **Only the hovered icon turns into its word** ("Pojedyncza"): the word appears where the icon was, from the icon's left edge, in the rail's display type. The column never opens and nothing covers the page. It happens at once (any animation at most about 120 ms); a short close delay of up to 150 ms forgives a slipping pointer.
+- **Sizes:** 24 px icons in 48 px slots, 12 px from the left edge.
+- **The current place:** its icon is filled in the accent colour, and one accent bar at the screen's edge beside it slides to the new place when the place changes. Start's logo gets the bar too. No fill behind the item.
+- **Order** is fixed as in the table. The places that appear for some visitors only (Pick'em, Fantasy, Gra karciana, Moja drużyna, Kącik castera) come after Statystyki, so no word that every visitor sees ever moves.
+- **No live element in the rail** (Round 5). On every page except Start the live state lives in the page: Terminarz's live rows, the match sheet. See section 7 for the phone.
+- **Pick'em and Fantasy leave Statystyki.** The prototype has them as tabs under Statystyki › "Zagraj". In the real build they are only in the rail. Statystyki's Przegląd may still tease them, as Start does. Recommended in question 47 (a).
+
+### The page column and the folder tabs
+
+- Pages that have a selector (Terminarz, Tabela, Statystyki) stand in **one centred page column**, at most 1440 px wide before the large-window zoom. The frame draws their **folder tabs** at the top left of that column, at one fixed place, so moving between those pages and their tabs moves the tabs by 0 px.
+- **The folder tabs** follow side navigation 12 "Zakładki", laid flat: a line across the page under the tabs; the tabs stand on it, outlined and a little darker than the page; the current tab is open at the bottom so it runs into the page, with an accent edge on top. No panel and no grey fill under the content. Many tabs scroll in one row with a soft edge on the side that has more; the wheel scrolls them; the current tab is brought into view only when it is out of view. A new group of tabs (Swiss rounds, then the playoffs) starts after a gap with a short hairline. No captions: every label says what it is ("Runda 2", "Finały LAN", "wt 14 cze").
+- **Statystyki has two rows:** its categories, then the current category's pages, a size smaller. Every category has at least two pages, so the second row never comes and goes.
+- **Light themes:** inactive tabs are a faint wash of the text colour, not grey boxes.
+- **Drużyny has no folder tabs.** Its selector is "Pasy" (section 4).
+
+## 3. Every place and its address
+
+Addresses are under `/<slug>` (or the organizer's own domain later, WP-26). They are in English. Every choice a visitor makes lives in the address, so Back restores it and a shared link opens it.
+
+| Place | Address | Its word in the rail | Escape goes to |
+|---|---|---|---|
+| Start | `/<slug>` | Start (the logo) | nothing |
+| Terminarz | `/<slug>/schedule` opens the current step; `/<slug>/schedule/<step>` a step | Terminarz | Start |
+| A match | `/<slug>/matches/<match>` | Terminarz (or the page it was opened from) | the page under the sheet |
+| Tabela | `/<slug>/tables` (every group side by side; "Dywizje" or "Tabela" by format) | Tabela | Start |
+| A group | `/<slug>/tables/<group>` (its table and "Kto z kim") | Tabela | Tabela |
+| Playoffs | `/<slug>/bracket` | Tabela | Tabela |
+| Swiss, LAN qualifier | `/<slug>/swiss`, `/<slug>/lan` | Tabela | Tabela |
+| Drużyny | `/<slug>/teams` | Drużyny | Start |
+| A team | `/<slug>/teams/<team>` | Drużyny | Drużyny |
+| A player | `/<slug>/teams/<team>/players/<player>` | Drużyny | the team |
+| Statystyki | `/<slug>/stats` (Przegląd) | Statystyki | Start |
+| A stats page | `/<slug>/stats/<page>` (`records`, `leaders`, `heroes`, `rankings`… as in the prototype's `STATS_PATHS`); `/<slug>/stats/advanced` | Statystyki | Statystyki |
+| Przygotowanie do meczu | `/<slug>/prep`, `/<slug>/prep/<team>/<team>` | Statystyki (category Drużyny) | Statystyki |
+| Pick'em | `/<slug>/pickem` | Pick'em | Start |
+| Fantasy | `/<slug>/fantasy` | Fantasy | Start |
+| Gra karciana | `/<slug>/cards`, `/<slug>/cards/game`; a duel `/<slug>/cards/duel/<id>` | Gra karciana | Start |
+| Moja drużyna | `/<slug>/my-team` | Moja drużyna | Start |
+| Kącik castera | `/<slug>/caster` (`?match=` opens a match) | Kącik castera | Start |
+| Regulamin | `/<slug>/rules`, `/<slug>/rules/<section>` | none (Start's links row) | Start |
+| Nagrody | `/<slug>/prizes`, only where prizes are on | none (Start's links row) | Start |
+| Prywatność | `/<slug>/privacy` | none (account and sign-in menus) | Start |
+| Account | `/<slug>/account`, `/<slug>/account/<tab>` | none (the avatar) | Start |
+| Organizer's panel | `/<slug>/admin` | none (account menu) | |
+
+- **Where a word opens changes with the season; the words never do.** Tabela opens the bracket once the playoffs have started, a LAN qualifier's Swiss view and later its LAN view, and otherwise the tables. Terminarz opens the step with the next or live match. Drużyny opens a team at once: the server draws the first team; for a member of a team the rail's link points at `/teams/<own team>`.
+- **A Terminarz step** is named in English: `round-2`, `matchday-3` (`round-1-matchday-3` in a league with two legs), `playoffs` or `playoffs-2` for the playoff rounds, `lan`, and a day as `2026-06-22` (Wiosenna). The prototype's keys (`r2`, `k3`, `p1`) are not copied.
+- **A match's address** is readable and stable: recommended in question 47 (e). Bracket addresses carry no codes (the prototype's `/matches/playoffs-sf1` is wrong).
+- **Old addresses keep working** with a redirect: `?view=…&group=…&team=…&sv=…` of the old home page, `/groups`, `/divisions`, `/divisions/<id>`, `/playoffs`, `/stats`'s old sections, `/rankings`, `/teams/<team>` through `teamSectionHref`, `/karty`, `/konto`, `/my-team`, the old day addresses of Wiosenna's Terminarz. One function decides each (WP-09a started this with `teamSectionHref`).
+- **Unknown or switched-off places** answer 404: `/pickem` without Pick'em, `/prizes` without prizes, a team that is not in the tournament.
+- **No pages of their own:** search (an overlay, section 5), sign-in (from the account item), notifications (a panel from the account item; their settings are an account tab), other editions (a menu in Start's links row). The prototype has places for them only because it fakes them.
+
+## 4. How a visitor moves, and depth
+
+- **Between places:** the rail, the keys 1 to n, Start's blocks (each a door into its place), links inside pages. A move swaps the page and keeps the rail and the tabs still (section 8).
+- **Inside a place:** the folder tabs (Terminarz's steps, Tabela's views, Statystyki's categories and pages), ← and → for the neighbours (steps, groups, stats pages, teams).
+- **Drużyny, "Pasy":** the band is the selector, one slanted stripe per team in its crest's colour with its name along it (the tag and a small crest when many teams make stripes narrow, never under 26 px). The chosen stripe widens into the team's header in the live site's look (dark base, the crest's colours as a glow, a large faded crest; name, tag, record, games, win %, captain with copy, fantasy points). Under it Skład, Mecze (the next match is its first row) and Styl gry side by side, stacked on a phone. The team changes with **"Herb"** (owner, 2026-12-21).
+- **A player** opens as a panel inside the team page, the team still visible, with its own address. Escape closes it.
+- **A match** opens as a sheet over the page it was opened from (Terminarz, a team, a bracket, Start), with its own address. Escape or Back closes it and leaves the visitor exactly where they were. A shared match link opens the sheet over its step of Terminarz. The sheet starts below the folder tabs (question 47 (c)).
+- **A stats page** is a full page under its category's tabs; ← and → walk the pages in the categories' order.
+- **Back** restores the scroll position, the tab and the step.
+
+## 5. Search and keys
+
+- **Search** (the rail's magnifier, `/` or Ctrl+K): one field over the page. Teams, players, heroes, matches ("Statek Bociarnia"), steps and days, stats pages, rules sections; results grouped, keyboard first, Polish letters optional. The real build serves a small per-tournament search index from a cached route, loaded the first time search opens; the prototype searches the whole season in memory, which the real pages do not have.
+- **Keys:** `0` Start when the organizer has an inline logo (else `1` is Start), then `1` to `n` the rail's places in order; `/` and Ctrl+K search; ← and → neighbours; Escape up or closes; `?` lists the keys. Keys are ignored while typing in a field.
+
+## 6. Pages, briefly (each package has the details)
+
+The look of every page is the prototype's after Round 7; what each page does is its rows in `inventory/FEATURES.md`.
+
+- **Start:** a normal scrolling page. The first screen is one composed block: hero media (never clickable), title, description, the links row (Discord, Zwiastun, Regulamin, Nagrody if any, Poprzednie edycje if any, social icons) and the moment in "Typografia": a second column of type that answers "what now?" (sign-ups with countdown, the draw, a live match with score and "Oglądaj", the next match, the visitor's own match with Przygotowanie, the champion). The first screen ends where "Etap turnieju" begins, with a chevron that fades after the first scroll. Then Etap turnieju (the stages with dates and, under them, what matters now by format), Ostatnie wyniki (a match day's matches; otherwise the 4 latest, 6 from 2560 px), Ostatnie rekordy (three plates), and sponsors as a quiet row at the end. **Start teases every place in the rail** (owner, 2026-12-21): each has something on Start that makes a visitor want to click it. Worked out when Start is built.
+- **Terminarz ("Plakat"):** a step as a centred fixtures poster sized to the window, the steps as folder tabs. The title says what the tab does not (a round's dates; a day's stage). Each match carries its day, its group or plain-Polish playoff stage and its Bo; a live row is the loudest (live band, "Na żywo · gra 2", the score, "Oglądaj"). Before the draw: the season's calendar. **Wiosenna and every MMR-limited tournament:** section 9.
+- **Tabela:** standings tables (place, crest, whole name, M, Bilans, +/−, Gry, Pkt; the line of who goes on from the organizer's marks), every group side by side, a group's page with "Kto z kim", the Swiss chart, the LAN qualifier stage by stage, brackets left to right with plain names and no codes. Before the draw: the format with empty tables.
+- **Drużyny:** "Pasy" and "Herb" (section 4). During sign-ups the teams signed up so far, with the places taken.
+- **Statystyki:** Przegląd as an open hub that fills the window and lures visitors into more pages (its repeated items stay, Round 7); the 23 pages and Zaawansowane; Rankingi; Przygotowanie do meczu as the last page of the category Drużyny. During sign-ups the previous edition's leaders and the all-time records.
+- **Pick'em, Fantasy:** remade from scratch as whole systems (owner, 2026-12-21; WP-87, WP-88). The prototype's pages are a starting point for their design only.
+- **Gra karciana:** brings its own full-window frame (WP-40 moves today's game).
+- **Moja drużyna:** the team's desk: the captain's tasks with deadlines, the next match or round, the line-up, availability, results (WP-17 builds it with the captain's commands).
+- **Kącik castera:** a page in the frame (WP-38 moves version 1).
+
+## 7. The phone (under 1024 px)
+
+- **Top bar:** the logo (the way to Start), then search and the account at the right.
+- **Tab bar** at the bottom with the rail's words, icon over word; a word on two lines keeps its icon level. With every place switched on there can be nine words, which do not fit 390 px: question 47 (b).
+- **The live element:** the prototype floats it as a pill above the tab bar on every page but Start and a match, and it covers content. Question 47 (b).
+- **The same folder tabs** as a computer, above Terminarz, Tabela and Statystyki. Drużyny keeps "Pasy". The poster, the tables and the team page have narrow forms chosen by container queries, so the first paint is right.
+- **A match** is a bottom sheet that is dragged down to close; on a team page a sideways swipe goes to the next team.
+
+## 8. Motion
+
+- **Page change: "Mgła"** (owner, 2026-12-21): a cross-fade through a blur, 250 to 450 ms, with its smaller version for a change of tab on the same page. The rail and the tabs never move. Reduced motion: instant.
+- **Team change on Drużyny: "Herb"** (owner, 2026-12-21; the prototype's `swap=crest`).
+- **The rail:** the hovered icon turns into its word at once; the current place's accent bar slides to the new place.
+- **The match sheet** rises from the row that opened it; numbers count up only the first time.
+- Only `transform` and `opacity` animate on the page itself; a blur is allowed inside a View Transition's snapshots only, where it costs no layout. Nothing bounces. A move never waits for data before it starts: the next page is prefetched (section 11).
+
+## 9. Wiosenna's Terminarz: match days as on the live site
+
+The owner's decision of 2026-12-21: "for now Wiosenna's Terminarz shows match days as on the live site (a month-grouped day strip, several day columns side by side), not columns of five, but we will try to work with that so it looks more in line with the design and keeps the utility of the old Wiosenna schedule." It applies to every MMR-limited tournament (format `mmr-limited`). Round 7's columns of five matches were a wrong brief and are not built.
+
+What the live site does (`src/components/schedule/ScheduleSection.tsx:108-160,271-289,343,375`, `schedule-model.ts:136,152`): a strip of every match day across the top, grouped under month names; each day with its weekday letter, a progress bar, a live dot and "dziś"; three to five day columns side by side below; the visible days lit in the strip as a range; it opens on the next match day.
+
+The design that keeps that utility in the chosen look (recommended; the owner judges it on the real page in its package, question 47 (d)):
+
+- **The day strip becomes the folder tabs.** One tab per match day ("wt 14"), with a thin progress line along its bottom edge and the live dot; a new month starts a new group of tabs after a gap with its hairline, and the month's name ("czerwiec") is the group's first label, as the playoffs follow the Swiss rounds. "dziś" is the day's own tab label on the day.
+- **Several day columns side by side.** The page shows as many day columns as fit the column's width, up to five (at 1920×1080 about four). Each column is a small poster: the day as its title ("wtorek 14 czerwca", "x z y rozegrane" only if the owner keeps that row), then its matches in time order in the Plakat style (crests, names, time or score, stage, Bo, the live band).
+- **The visible days are lit as a range:** the first visible day is the current tab; the others in view get a quieter mark on the same tabs. Choosing a tab scrolls the columns so that day comes first; ← and → move one day.
+- **The address** is the first visible day (`/schedule/2026-06-14`). It opens on the next match day, as the live site does.
+- **Phone:** one day column at a time under the same tabs; a sideways swipe moves a day.
+
+## 10. States
+
+- **Season phases:** sign-ups, the draw, the stage (Swiss, groups, league), the playoffs or LAN, finished. During sign-ups no page is empty: Terminarz shows the season's calendar, Tabela the format, Drużyny the teams signed up so far, Statystyki the previous edition and the all-time records (Letnia, the first edition, keeps its empty note).
+- **A match day:** live matches are the loudest thing on Terminarz, on Start's moment and on the phone's live element. Live scores update by polling a short-cached live endpoint while a match is live or about to start (ADR-16), not by reloading the page.
+- **Who is looking:** a guest; a signed-in visitor; a player or a captain (Moja drużyna, the team's own row marked); a caster (Kącik castera, "Castuj" on open matches); the organizer (the panel in the account menu).
+- **Switched on or off by the organizer:** Pick'em, Fantasy, the card game, prizes, the trailer, other editions, Discord sign-in. Off leaves no trace: no word, no link, a 404 at the address.
+- **Time-dependent text is never stored in the HTML.** Pages are static per tournament and rebuilt when the data changes; a countdown, "za 2 dni", "dziś" or "na żywo" is computed in the browser from the server's data and the clock. The server draws a stable fallback (the date) so the first paint does not jump.
+
+## 11. How the real build is made
+
+The prototype loads the whole tournament once into the browser and draws every place from memory. The real pages do not: each place is its own server-rendered, static page with only its own data, and the move between them is fast because the pages are prefetched and served from the cache (a warm page answers in about 30 ms, S7).
+
+- **The frame is a layout.** A route group (recommended `src/app/[tournamentSlug]/(site)/`) holds the frame's layout: the rail, the phone bars, the tab band's place, search and the account. A layout stays mounted across moves, so the rail never re-renders or moves. The old navbar (`TournamentChrome`) moves into `(legacy)/layout.tsx` and leaves with the last legacy page.
+- **The tabs** are drawn by one frame component at one fixed place; each section's layout (`schedule/layout.tsx`, `tables/layout.tsx`, `stats/layout.tsx`) tells it which tabs to show.
+- **The match sheet** is a parallel route with an intercepting route: opened from any page it is a sheet over that page; opened from a link it is the sheet over its step of Terminarz, drawn on the server.
+- **The player panel** is a nested route under the team's page.
+- **Moves** are Next's client navigation with the rail's and the tabs' links prefetched. "Mgła" runs as a View Transition around the move.
+- **Per-person data** (Moja drużyna's dot, the account, the notification count, "your team" marks) loads after the page is shown, as WP-08 does for the bell.
+- **Every page follows WP-08's recipe** (`spikes/WP-08.md`, "What this means for WP-09 and WP-10"): out of `(legacy)` with `git mv`, `PLATFORM_PAGES` and a case in `rules.test.ts`, `NEW_INSIDE_OLD`, `force-static` with `loadShell` and `setRequestLocale`, its own message namespaces only, cached queries with a statement ceiling, the tournament only through `platform/tenancy`, any write through `defineCommand`. Every new page and API route gets its entry in `scripts/tools/entries.mjs`.
+- **Every string** goes through the message catalogue (six languages later, WP-29); the prototype's `pl.ts` is the Polish copy to start from.
+
+**What the prototype's shared part becomes.** Ported (copied with its tests and adapted to server data), never imported, so the prototype can be deleted later:
+
+| Prototype | Becomes | Package |
+|---|---|---|
+| `_shared/places.ts` (places, `parentOf`, `sectionOf`, `depthOf`) | `src/features/site/domain/places.ts`: the one place that builds every address and knows what Escape goes up to and which rail item is current; the old-address redirects beside it | WP-09b |
+| `v9-klasyka/model.ts`, `navigation.tsx` (which words a visitor sees, where each opens by phase, Statystyki's categories) | `src/features/site/domain/navigation.ts`, pure, with the Pick'em and Fantasy places added | WP-09b |
+| the rail, the phone bars, `FolderTabs`, `Selectors.tsx`, `motion.ts`, `Search.tsx` | `src/features/site/components/` (the frame) | WP-09b |
+| `season/search.ts` | the search index, built on the server per tournament | WP-09b |
+| `season/units.ts` | merged into `src/features/schedule/domain` (one way to cut a schedule into steps, with Wiosenna's days) | WP-09c |
+| `season/rounds.ts` and `season/bracket.ts` (each names playoff rounds) | one naming of rounds and one bracket layout in `src/features/formats/domain` | WP-09c and WP-09d (the first to land writes it, the second uses it) |
+| `season/tables.ts`, `SwissChart.tsx`, `pieces/GroupTable.tsx` | `src/features/formats` on WP-13a's `computeStandings` | WP-09d |
+| `pasy.ts`, `TeamStripes.tsx`, `pieces/team.tsx` | `src/features/teams/components` | WP-09e |
+| `StatsHub.tsx`, `season/numbers.ts`, `startRecords.ts` | `src/features/stats` on `getCachedDataset` and `computeTournament` | WP-09f, WP-10 |
+| `stages.ts` (Etap turnieju), `moment/model.ts` (what now?) | `src/features/tournaments/domain`; the moment is computed in the browser from server data and the clock | WP-10 |
+| `tasks.ts` (a captain's tasks) | `src/features/teams/domain` | WP-17 |
+| `season/time.ts` (time, weekday and date in words) | `src/platform/format` | the first package that needs it |
+| `season/cut.ts`, `world.ts`, `season.ts` (the season at a moment) | the rules of the development tool for seeing every moment on real data; not used by real pages | WP-86 |
+| `fixtures/*` (invented moments, personas, live kills, endings), `picker.tsx`, `cq-script.ts` | nothing: prototype only | |
+
+## 12. What the prototype got wrong, which the real build must not copy
+
+- **Pages rebuilt on fake data,** which lost much of what the live site does (`inventory/FEATURES.md`, "The pattern"): actions of captains, casters and analysts, and small facts such as tie-break scores, form in tables, casters in Terminarz, OpenDota links, smurfs, draft penalties, the Google Calendar link. The real build ports the live behaviour (the parity method of WP-09a) and builds every row the owner keeps.
+- **The whole tournament loaded into the browser at once,** and the card wall built from every game on first open. Each real page carries only its own data; the card game's data is prepared ahead (WP-40).
+- **Invented data:** the moments, who is looking, live kills, the invented ends of PDL S2 and PDL S1. Never in a real page.
+- **Wiosenna's Terminarz in columns of five matches.** Wrong brief; section 9.
+- **Pick'em and Fantasy under Statystyki › Zagraj.** They are rail places (section 2).
+- **Codes in addresses** (`/matches/playoffs-sf1`) and Polish-letter step keys (`r2`, `k3`).
+- **Two namings of playoff rounds** (`season/rounds.ts` and `season/bracket.ts`). One in the real build.
+- **Container queries by a script** that rewrites style sheets before the first paint (`cq-script.ts`). The real build uses CSS container queries.
+- **Faked services:** sign-in, the bell's settings, the rules assistant (a keyword match instead of the live AI), picks kept in the browser, caster actions kept locally.
+- **The floating live pill on a phone covers content**, and the tab bar's avatar overlaps a label (Round 7, open).
+- **A flag crest** (Team Poland) shows a pale rectangle as its watermark in the team header, as on the live site.
+- **The LAN bracket before the teams are known,** zoomed up to 2.6×, has four heavy empty boxes (Round 7, open; question 47 (c)).
+- **The version picker** (bottom right) is a prototype tool, not part of the site.
+
+## 13. Seeing every moment of a season on real data
+
+The owner wants to see the real pages at every moment of a season on real database data (2026-12-21). What exists:
+
+- **The seed** (`npm run db:seed -- --phase <tournament>=<phase>`): four made-up tournaments (`seed-liga` league with divisions, `seed-grupy` groups with playoffs, `seed-swiss`, `seed-lan` LAN qualifier) in the phases `registration`, `mid-season`, `playoffs` (groups only) and `finished`, with times shifted so that "now" falls in the phase.
+- **The four imported tournaments** (Letnia, PDL, PDL S2, Wiosenna) in the local database (`scripts/db/dev-local.ts`), all finished or nearly finished.
+
+What they lack:
+
+- **The draw:** sign-ups closed, groups not drawn.
+- **A match day with a match in progress:** a match with status `live`, a game won and the next under way, and other matches of the day before and after it.
+- **The facts the rows need:** a proposed new time ("Zmiana terminu"), an undated match with its deadline, a stand-in (requested, approved, per game), tiebreak, showmatch, rematch, replayed and walkover matches, casters on a match, draft penalties, sign-ups full, a LAN bracket before its teams are known, prizes on and off, Pick'em, Fantasy and the card game on, a previous edition.
+- **An MMR-limited tournament** in the seed (only the imported Wiosenna has that format).
+- **The real tournaments at earlier moments:** the imported data is the end of each season.
+- **Who is looking:** signing in locally as a captain, a player, a caster or the organizer of a seeded or imported tournament.
+
+**The plan: WP-86, "Season moments on real data", a development tool.** The prototype's season code (`_shared/season/cut.ts`, `world.ts`, `season.ts`) already knows how to cut a tournament's whole story at a moment without knowing the future. Its rules become the core of a script that writes that cut into the local (or staging) database, so that real pages show the moment as if it were now:
+
+- `npm run db:moment -- --tournament wiosenna --at matchday` (or `registration`, `draw`, `stage`, `playoffs`, `finished`, or a date) copies an imported or seeded tournament to a new slug (`wiosenna-matchday`), removes what happened after the moment (results, games, later sign-ups, an undrawn draw), marks the match being played as live with its games so far, and shifts every time so the moment is now.
+- The seed gains the missing phases and facts (`draw`, `matchday`, an MMR-limited tournament, and the facts listed above), each as a seed option, so tests use them too.
+- Signing in locally as a seeded person, with the Firebase Auth emulator or the mechanism WP-03 provides (the implementer checks which).
+- Never against production: it uses the seed's target checks (`assertMaySeed`).
+- The prototype keeps its own season code; the tool ports the rules with their tests, it does not import the prototype.
+
+Every page package checks its page at every moment with this tool, and its review looks at the same moments (sign-ups, draw, stage, a match day with a live match, playoffs, finished) on the four imported tournaments and the seed.
+
+## 14. Open points for the owner (question 47 in `STATUS.md`)
+
+Each is easy to change, so the plan stands on the recommendation until the owner answers.
+
+- **(a) Pick'em and Fantasy in the rail:** after Statystyki and before Gra karciana, with the icons "target" (Pick'em) and "sparkles" (Fantasy); they leave Statystyki's "Zagraj" tabs. Recommended: yes.
+- **(b) The phone with many places.** Nine words do not fit a 390 px tab bar, and the floating live pill covers content. Recommended: the tab bar holds Terminarz, Tabela, Drużyny, Statystyki, then the visitor's own place when there is one (Moja drużyna, else Kącik castera), then "Więcej" when anything is left (Pick'em, Fantasy, Gra karciana), opening a small sheet; Start stays the logo in the top bar. The live element moves from the floating pill into the top bar, between the logo and search, as a compact live mark with the score.
+- **(c) Two small points from Round 7.** The match sheet stays below the folder tabs (recommended; one CSS value). The LAN bracket before its teams are known is drawn at its natural size, not zoomed up, with the empty slots as dashes (recommended).
+- **(d) Wiosenna's Terminarz** as in section 9: the day strip as folder tabs grouped by month, several day columns side by side, the visible days lit. Recommended: build it so in WP-09c and judge it on the real page with the moment tool; change it there.
+- **(e) A match's address:** `/<slug>/matches/<team-a>-vs-<team-b>`, with `-2` for a second meeting, fixed when the match is created so a team's rename does not break a shared link; a bracket slot without its teams yet by its round in English (`semifinal-1`, `final`). Recommended: yes; it needs an additive `slug` column on matches.
