@@ -11,7 +11,13 @@ Written on 2026-12-21 (S12p, after Round 7). The owner asked for it because the 
   - **New** means only the prototype has it.
   - **Dropped** means the owner decided to drop it (with where).
 - Code references are short: `TeamsSection:569` means `src/components/teams-section/TeamsSection.tsx` line 569. The full reports with every line are in the session transcript; the files named per page are where to look.
-- **Owner** is empty: you write keep, drop or later.
+- **Owner** is empty on purpose. The owner decides each page's rows when that page is built for real (2026-12-21), except for the decisions below.
+
+## Owner's decisions (2026-12-21)
+
+- **Pick'em and the Fantasy game are remade from scratch:** the whole systems (rules, data, saving, admin, pages), not only their pages. The Pick'em and Fantasy rows below describe what exists today and are not a checklist. **Fantasy points for players stay** as they are (shown on team and player pages and in Rankingi).
+- **Start teases every page in the navigation.** Each place the rail offers has something on Start that makes a visitor want to click it, so people reach pages out of curiosity, not only when they come looking for something. Worked out in detail when Start is built.
+- Every other page: its rows are decided when that page is built.
 
 Three things the brief assumed turned out wrong:
 - The live Start has no countdown, live banner, sponsors row or previous-editions menu. The prototype added those.
@@ -233,6 +239,8 @@ Live: `src/components/team/{MyTeamView,TeamDesk,MatchPanel,SquadView,Availabilit
 | 36 | Redeem a captain-change code (`/newcaptain`) | `newcaptain/page.tsx:41-60` | No (planned as the hand-over of the captain's role) | |
 
 ## Pick'em, Fantasy, Przygotowanie, Rankingi, the caster corner
+
+Pick'em and the Fantasy game are remade from scratch (owner's decisions above); their rows are a record of today, not a checklist.
 
 Live: `(legacy)/{pickem,fantasy,caster}`, `components/draft-prep/*`, `tournament/RankingsView.tsx`, `caster-corner/*` (version 1), `account/CasterDesk.tsx`. Prototype: `_shared/screens/{GameScreens,PrepScreen,StatsScreens,OtherScreens}.tsx`, `_shared/season/games.ts`. All of these are re-implemented.
 
