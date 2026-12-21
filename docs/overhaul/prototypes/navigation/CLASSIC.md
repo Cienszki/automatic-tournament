@@ -285,6 +285,56 @@ The picker keeps Turniej, Moment, Kto patrzy, Włączone and Strony (osobno or j
 
 Removed in WP-79: designs v0 (bare) and v1 to v8, v9 as a design of its own (its top bar), side navigations 1 to 22 and 24 to 33, team selectors 2 to 6, Terminarz layouts 1 to 4, and the next-match cards 0 (the old card), 1 and 3 to 6. The sections above stay as the history of how the choice was made. Every variant is still in git: the overhaul commit `bd00025a` (merge of WP-78) has all of them, for example `git show bd00025a:src/app/prototype/navigation/_designs/v10-klasyka-z-boku/sides/index.ts`, or a worktree at that commit to run them. The before-and-after screenshots are `docs/overhaul/screens/wp79-before-after.png`.
 
+## Round 7 (owner, 2026-12-21, session S12p): polishing the chosen version
+
+The owner chose **pages mode** ("jedna pod drugą" is gone) and agreed with most of the orchestrator's critique of every page. On top of it they asked for:
+
+- the selectors never to move by a pixel between pages and subpages;
+- Terminarz in MMR-limited tournaments to work as on the live site (columns of five matches, not one tab per day);
+- no codes in the brackets ("SF1", "GF"), because the connecting lines already say where a winner goes;
+- the team header in the live site's look (dark base, the crest's colours as a glow, a large faded crest), team switches with animation in a few versions, and names instead of tags where they fit;
+- Drużyny without "Ostatnia seria" and with "Następny mecz" inside the Mecze list;
+- Moja drużyna without "Strona drużyny" (the team's name links there);
+- no hover cards, because they showed nothing new;
+- page transitions in a few versions;
+- Pick'em and Fantasy pages, and the caster's list for choosing matches back;
+- "Poprzednie edycje" to open upwards at the bottom of the screen;
+- a scroll indicator on Start, and a better "Ostatnie rekordy".
+
+Statystyki's repeated items stay, because Przegląd is a hub that lures people into more. During sign-ups no page is empty: each shows its pre-season version (Terminarz the season's calendar, Tabela the format, Drużyny the teams signed up so far, Statystyki the previous edition and all-time records). Rule 5 holds everywhere: the winner in the accent, the loser greyed, never green or red. The phone uses the same pieces as the computer.
+
+Built in six work packages (WP-80 to WP-85), all merged into `overhaul`. The sections below and these three notes describe them:
+
+- **WP-81 Start.**
+  - Both names in the next-match card share one size and never break inside a word, and other live matches are listed as "Również na żywo".
+  - The first screen ends where "Etap turnieju" begins, with a chevron that fades after the first scroll.
+  - In the Swiss stage every team stands in its record's column, seeded teams tagged.
+  - "Ostatnie wyniki" shows the 4 latest results (6 from 2560 px) on days without matches.
+  - "Ostatnie rekordy" is three plates, each with the hero's art, the value, the holder, the match and the record it beat.
+  - "Poprzednie edycje" opens where there is room, and the phone shows the logo once.
+- **WP-84 Drużyny and Moja drużyna.**
+  - The header looks like the live site's and adds the captain and fantasy points.
+  - Pasy has whole stripes, readable crests and full names where they fit, plus five team-change animations (picker "Zmiana drużyny", `&swap=`).
+  - Ostatnia seria is gone and the next match is the first row of Mecze.
+  - Roster numbers are labelled, the win rate per side is named, and the phone gets Pasy.
+  - During sign-ups the page shows the teams signed up so far, with the places taken.
+  - Moja drużyna is the team's desk: captain's tasks with deadlines, the next match, the line-up, availability and results.
+- **WP-85 Statystyki, Gra karciana, Pick'em, Fantasy, caster.**
+  - Przegląd is an open hub with no boxes, and during sign-ups it shows the previous edition and all-time records.
+  - Gra karciana fills the window.
+  - Pick'em and Fantasy are full pages modelled on the live site's.
+  - The caster's corner is a page in the frame: claim a match, co-cast, give it up, "Twoje mecze", the stream link and the prep notes.
+
+Open after round 7, for the owner (S12d):
+
+- **LAN bracket before the teams are known:** zoomed to fill the page (up to 2.6×), the four empty boxes look heavy.
+- **Pick'em:** its left half is sparse. PDL S2's LAN of 4 gives only three baskets.
+- **Phone:** the floating live pill covers content, and the tab bar's avatar overlaps a label.
+- **Match sheet:** it now sits below the tabs instead of over them. Changing that is one CSS value.
+- **Team header:** a flag crest (Team Poland) shows a pale rectangle as its watermark, as on the live site.
+- **Duplicated code:** WP-82 (`season/rounds.ts`) and WP-83 (`season/bracket.ts`, `standings.*`) each name playoff rounds; keep one in the proper build.
+- **Bracket addresses:** they still carry codes (`/matches/playoffs-sf1`, from `world.ts`).
+
 ## Round 7, WP-80 (2026-12-21): the frame and the selectors
 
 - **Pages mode only.** "Jedna pod drugą" (`Flow.tsx`, the picker's "Strony", `&flow=1`) is removed; an old `flow=1` is ignored. The hover cards are removed: they showed nothing that was not already on screen.
