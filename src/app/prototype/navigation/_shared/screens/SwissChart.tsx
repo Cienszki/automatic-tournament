@@ -166,6 +166,38 @@ export function SwissChart() {
     { band: 'bottom' as Band, col: firstOf('bottom', ['P']), text: t('standings.places') },
   ].filter((x): x is { band: Band; col: number; text: string } => x.col !== null);
   const x = (col: number) => (col - 1) * (L.card + L.gap);
+  const bucket = (b: Bucket, row: number) => (
+    <>
+      <h3 className="flex items-baseline gap-2 font-logik-extended-bold tabular-nums text-[13px] leading-none" style={{ height: REC, color: 'var(--mark)' }}>
+        {b.rec}{b.tiebreak && <span className="text-[10px] uppercase tracking-[0.12em]" style={{ color: 'var(--ink-heading)' }}>{t('standings.tiebreak')}</span>}
+      </h3>
+      {b.tiebreak ? <Tiebreak sim={sim} after={after} row={row} />
+        : <div className="flex flex-col" style={{ gap: CARD_GAP }}>{b.matches.map((m) => <Card key={m.id} m={m} sim={sim} after={after} row={row} ends={ends} />)}</div>}
+    </>
+  );
+  // A phone: the rounds one under another, each with its stages' record groups at full width.
+  if (box.w > 0 && box.w < 900) {
+    return (
+      <div ref={ref} className="h-full w-full overflow-y-auto nav-scroll px-4 pb-6">
+        {Array.from({ length: cols }, (_, i) => i + 1).map((col) => (
+          <section key={col} className="pt-4">
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] pb-2 mb-3" style={{ color: col === after + 1 ? 'var(--ink-heading)' : 'var(--ink-muted)', borderBottom: '1px solid var(--line)' }}>{t('standings.round', { n: col })}</h2>
+            {(['top', 'bottom'] as const).map((band) => {
+              const list = buckets.filter((b) => b.col === col && b.band === band);
+              if (!list.length) return null;
+              const label = labels.find((l) => l.band === band && l.col === col);
+              return (
+                <div key={band} className="mb-4">
+                  {label && <div className="font-logik-extended-bold uppercase text-[11px] tracking-[0.16em] mb-2" style={{ color: 'var(--ink-heading)' }}>{label.text}</div>}
+                  <div className="grid gap-3 grid-cols-1 min-[560px]:grid-cols-2">{list.map((b) => <section key={b.id}>{bucket(b, 40)}</section>)}</div>
+                </div>
+              );
+            })}
+          </section>
+        ))}
+      </div>
+    );
+  }
   return (
     <div ref={ref} className="h-full w-full overflow-hidden px-1">
       {box.w > 0 && (
@@ -179,13 +211,7 @@ export function SwissChart() {
           {buckets.map((b) => {
             const p = L.place.get(b.id)!;
             return (
-              <section key={b.id} className="absolute" style={{ left: p.x, top: p.y, width: L.card }}>
-                <h3 className="flex items-baseline gap-2 font-logik-extended-bold tabular-nums text-[13px] leading-none" style={{ height: REC, color: 'var(--mark)' }}>
-                  {b.rec}{b.tiebreak && <span className="text-[10px] uppercase tracking-[0.12em]" style={{ color: 'var(--ink-heading)' }}>{t('standings.tiebreak')}</span>}
-                </h3>
-                {b.tiebreak ? <Tiebreak sim={sim} after={after} row={L.row} />
-                  : <div className="flex flex-col" style={{ gap: CARD_GAP }}>{b.matches.map((m) => <Card key={m.id} m={m} sim={sim} after={after} row={L.row} ends={ends} />)}</div>}
-              </section>
+              <section key={b.id} className="absolute" style={{ left: p.x, top: p.y, width: L.card }}>{bucket(b, L.row)}</section>
             );
           })}
         </div>
