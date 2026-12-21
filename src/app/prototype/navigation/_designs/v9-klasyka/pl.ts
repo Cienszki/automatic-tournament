@@ -147,7 +147,7 @@ export const pl = {
   },
   desk: {
     tasks: 'Zadania kapitana', mine: 'Twoje zadania', allDone: 'Wszystko zrobione',
-    result: 'Potwierdź wynik z {team}', time: 'Potwierdź termin meczu z {team}', roster: 'Skład na mecz z {team}', rosterRound: 'Skład na {round}', availability: 'Dostępność na najbliższy tydzień', squad: 'Zatwierdź skład drużyny',
+    result: 'Potwierdź wynik z {team}', time: 'Potwierdź termin meczu z {team}', roster: 'Skład na mecz z {team}', rosterRound: 'Skład: {round}', availability: 'Dostępność na najbliższy tydzień', squad: 'Zatwierdź skład drużyny',
     due: 'do {day} {date}, {time}', late: 'po terminie',
     next: 'Następny mecz', live: 'Gracie teraz', nextRound: 'Następna runda', pairsLater: 'Rywal będzie znany po zakończeniu rundy.',
     confirmTime: 'Potwierdź termin', timeConfirmed: 'Termin potwierdzony', timeWaiting: 'Termin czeka na potwierdzenie rywala', theyProposed: '{team} proponuje ten termin',

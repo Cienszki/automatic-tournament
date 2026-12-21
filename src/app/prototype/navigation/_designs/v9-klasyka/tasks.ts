@@ -52,10 +52,10 @@ export function resultMatch(season: Season, persona: Persona): SeasonMatch | nul
   return last && season.now - last.end < DAY ? last : null;
 }
 
-/** The next round when the team plays in it but its pairs are drawn only after the current one. */
-function nextRound(season: Season): { label: string; start: number } | null {
-  const u = season.units.find((x) => x.pending !== undefined && x.start !== null && x.start > season.now);
-  return u && u.start !== null ? { label: u.label, start: u.start } : null;
+/** The next Swiss round when its pairs are drawn only after the current one ends (no time yet). */
+function nextRound(season: Season): { label: string; start: number | null } | null {
+  const u = season.units.find((x) => x.pending !== undefined && (x.start === null || x.start > season.now));
+  return u ? { label: u.label, start: u.start } : null;
 }
 
 /** The end of the current week (Sunday, 20:00): when the week's availability is due without a match. */
@@ -82,7 +82,7 @@ export function tasksOf(season: Season, persona: Persona, state: TaskState): Tas
   if (captain && next) list.push({ id: 'roster', match: next, due: next.at === null ? null : next.at - HOUR, done: state.lineup !== null });
   else if (captain && !next && season.nextOf(team.id)?.status !== 'live') {
     const round = nextRound(season);
-    if (round) list.push({ id: 'roster', match: null, round: round.label, due: round.start - HOUR, done: state.lineup !== null });
+    if (round) list.push({ id: 'roster', match: null, round: round.label, due: round.start === null ? null : round.start - HOUR, done: state.lineup !== null });
   }
   const due = next?.at != null ? Math.max(season.now + 6 * HOUR, next.at - 2 * DAY) : weekEnd(season.now);
   list.push({ id: 'availability', match: next, due, done: state.available });

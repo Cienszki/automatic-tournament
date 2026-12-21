@@ -5,7 +5,7 @@
 
 /** The stripes lean this far from upright. */
 export const SKEW_DEG = 16;
-export const BAND_H = 300;
+export const BAND_H = 320;
 export const GAP = 3;
 /** The page's widest content (shared.css `--site-max`). */
 const SITE_MAX = 1760;

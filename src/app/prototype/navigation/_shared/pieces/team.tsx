@@ -120,9 +120,9 @@ export function TeamBackdrop({ team, glow = '12% 50%', mark = true, className }:
 
 function Big({ k, v, color, small }: { k: string; v: string; color?: string; small?: boolean }) {
   return (
-    <span className="flex flex-col px-4 first:pl-0 border-l first:border-l-0 border-white/15">
-      <span className={cn('font-logik-extended-bold tabular-nums leading-none whitespace-nowrap', small ? 'text-[21px]' : 'text-[30px]')} style={{ color }}>{v}</span>
-      <span className="mt-1.5 text-[10px] uppercase tracking-[0.2em] text-white/55 whitespace-nowrap">{k}</span>
+    <span className="flex flex-col px-3.5 first:pl-0 border-l first:border-l-0 border-white/15">
+      <span className={cn('font-logik-extended-bold tabular-nums leading-none whitespace-nowrap', small ? 'text-[21px]' : 'text-[28px]')} style={{ color }}>{v}</span>
+      <span className="mt-1.5 text-[10px] uppercase tracking-[0.16em] text-white/55 whitespace-nowrap">{k}</span>
     </span>
   );
 }
@@ -179,7 +179,7 @@ export function TeamHead({ team, size = 'wide' }: { team: Team; size?: 'wide' | 
   return (
     <div className="min-w-0 w-full">
       {kicker.length > 0 && <p className="text-[11px] uppercase tracking-[0.3em] flex flex-wrap gap-x-3" style={{ color: TEAM_LIT }}>{kicker.map((k) => <span key={k}>{k}</span>)}</p>}
-      <h1 data-screen-title tabIndex={-1} className="mt-1.5 outline-none"><FitText text={team.name} max={size === 'wide' ? 64 : size === 'compact' ? 34 : 44} min={18} lines={2} className="font-logik-extended-bold uppercase leading-[0.95]" /></h1>
+      <h1 data-screen-title tabIndex={-1} className="mt-1.5 outline-none"><FitText text={team.name} max={size === 'wide' ? 56 : size === 'compact' ? 34 : 44} min={18} lines={2} className="font-logik-extended-bold uppercase leading-[0.95]" /></h1>
       {team.motto && <p className="text-sm text-white/65 italic mt-1.5 line-clamp-1" title={team.motto}>„{team.motto}”</p>}
       {numbers.length > 0 && <div className={cn('flex flex-wrap gap-y-3', small ? 'mt-3' : 'mt-4')}>{numbers.map((n) => <Big key={n.k} {...n} small={small} />)}</div>}
       {(form || team.captainDiscord) && (
@@ -327,9 +327,9 @@ export function TeamStyle({ team, wide }: { team: Team; wide?: boolean }) {
     return (
       <div>
         <Label color="var(--team)">{t('team.before')}</Label>
-        <ul className="grid gap-1.5">
+        <ul className={cn('grid gap-1.5', wide && 'xl:grid-cols-2 xl:gap-x-10')}>
           {team.players.filter((p) => p.recentHeroes.length || p.allHeroes.length).map((p) => (
-            <li key={p.id} className="flex items-center gap-3"><span className="w-24 shrink-0 truncate text-[13px] font-semibold">{p.name}</span><span className="flex-1 grid grid-cols-5 gap-1">{(p.recentHeroes.length ? p.recentHeroes : p.allHeroes).map(([h]) => <HeroWide key={h} heroId={h} width="100%" />)}</span></li>
+            <li key={p.id} className="flex items-center gap-3"><span className="w-24 shrink-0 truncate text-[13px] font-semibold">{p.name}</span><span className="flex-1 max-w-[560px] grid grid-cols-5 gap-1">{(p.recentHeroes.length ? p.recentHeroes : p.allHeroes).map(([h]) => <HeroWide key={h} heroId={h} width="100%" />)}</span></li>
           ))}
         </ul>
       </div>

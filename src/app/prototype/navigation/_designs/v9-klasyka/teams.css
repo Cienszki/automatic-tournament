@@ -22,7 +22,9 @@
   font-weight: 700; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0, 0, 0, .7);
 }
 .v9-pasy-measure { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; pointer-events: none; }
-.v9-pasy-crest { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%) skewX(16deg); filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); }
+/* Centred across the whole stripe (not from its middle, where only half the width would be left to it). */
+.v9-pasy-crest { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; transform: skewX(16deg); filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); }
+.v9-pasy-crest img { max-width: none; }
 .v9-pasy-stripe[aria-current="page"] .v9-pasy-name, .v9-pasy-stripe[aria-current="page"] .v9-pasy-crest { visibility: hidden; }
 /* The chosen stripe's panel: upright, as wide as the stripe plus its lean on both sides. */
 .v9-pasy-panel { position: absolute; top: 0; bottom: 0; transform: skewX(16deg); display: flex; align-items: center; }
