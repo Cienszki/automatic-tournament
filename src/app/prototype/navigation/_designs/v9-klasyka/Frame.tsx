@@ -111,7 +111,8 @@ export function Frame({ side }: { side: SideVariant }) {
   const under = useRef<Place | null>(null);
   if (!isSheet(place)) under.current = place;
   const bg: Place = isSheet(place) ? under.current ?? scheduleOf(season, season.match(place.kind === 'match' ? place.id : '')) : place;
-  const bgKey = bg.kind === 'player' ? pathOf({ kind: 'team', id: bg.team }) : bg.kind === 'teams' ? pathOf(teamShown(season, bg, mine)?.place ?? bg) : pathOf(bg);
+  // Drużyny stays one page while its team changes, so its stripes can move from one team to the next (TeamStripes.tsx).
+  const bgKey = bg.kind === 'player' || bg.kind === 'team' || bg.kind === 'teams' ? pathOf({ kind: 'teams' }) : pathOf(bg);
   const word = wordOf(bg);
 
   // Motion: every link inside goes through a View Transition.

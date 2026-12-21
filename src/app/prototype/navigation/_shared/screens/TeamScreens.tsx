@@ -5,20 +5,34 @@
 import { useMyTeam, useSeason } from '../context';
 import { PlaceLink } from '../nav';
 import { ScreenTitle, Empty, Pane } from '../pieces/basics';
-import { CrestWall, PlayerPanel, RosterList, TeamBand, TeamColor, TeamMatches, TeamStyle } from '../pieces/team';
+import { CrestWall, PlayerPanel, RosterList, TeamBand, TeamColor, TeamMatches, TeamStyle, teamMatchList } from '../pieces/team';
 import type { Team } from '../season/world';
 import { t } from '../text';
 import { cn } from '@/lib/utils';
 import { NotFoundScreen } from './NotFoundScreen';
 import type { ScreenProps } from './Screen';
 
-/** The three columns under a band. */
+/** A team with this many matches or fewer has its matches under its line-up, not in a column of their own. */
+export const FEW_MATCHES = 3;
+
+/**
+ * The columns under a band: Skład, Mecze and Styl gry. Before the draw there are no matches: the
+ * line-up beside the players' heroes. With few matches, the matches go under the line-up and the
+ * style takes the room of two columns, so no column stands nearly empty.
+ */
 export function TeamColumns({ team }: { team: Team }) {
-  return (
-    <div className="site-gutter py-5 grid gap-x-10 gap-y-8 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-      <RosterList team={team} /><TeamMatches team={team} /><TeamStyle team={team} />
-    </div>
-  );
+  const season = useSeason();
+  const grid = 'site-gutter py-5 grid gap-x-10 gap-y-8 grid-cols-1 md:grid-cols-2';
+  if (!season.drawn) return <div className={grid}><RosterList team={team} /><TeamStyle team={team} /></div>;
+  if (teamMatchList(season, team.id).length <= FEW_MATCHES) {
+    return (
+      <div className={cn(grid, 'xl:grid-cols-3')}>
+        <div className="grid gap-8 content-start min-w-0"><RosterList team={team} /><TeamMatches team={team} /></div>
+        <div className="xl:col-span-2 min-w-0"><TeamStyle team={team} wide /></div>
+      </div>
+    );
+  }
+  return <div className={cn(grid, 'xl:grid-cols-3')}><RosterList team={team} /><TeamMatches team={team} /><TeamStyle team={team} /></div>;
 }
 
 /** Band and columns of one team, without a pane of its own. */

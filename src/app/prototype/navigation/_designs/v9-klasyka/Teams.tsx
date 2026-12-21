@@ -1,28 +1,31 @@
 'use client';
 
-// Drużyny, laid out as the live site: the team selector (Selectors.tsx), then one team: its band
-// (crest, name, tag, record, games, win %, captain, next match, last series), then Skład, Mecze and
-// Styl gry side by side (stacked on a phone). /teams opens a team at once: the visitor's own, else
-// the first. A player opens as a panel over the right of the team's page.
+// Drużyny, laid out as the live site: the team selector ("Pasy", TeamStripes.tsx), whose chosen stripe
+// is the team's header (crest, name, tag, record, games, win %, fantasy points, MMR, form, captain);
+// then Skład, Mecze (the next match marked in it) and Styl gry side by side, stacked on a phone. /teams
+// opens a team at once: the visitor's own, else the first. During sign-ups, how many places are taken
+// and the way to sign up. A player opens as a panel over the right of the team's page.
 
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
-import { useMyTeam, useSeason } from '../../_shared/context';
+import { useMyTeam, usePersona, useSeason } from '../../_shared/context';
+import { placesOf } from '../../_shared/fixtures/registration';
 import { PlaceLink, useNav } from '../../_shared/nav';
 import { Empty, Pane, TeamCrest } from '../../_shared/pieces/basics';
+import { PrimaryLink } from '../../_shared/pieces/links';
+import { Countdown } from '../../_shared/pieces/matches';
 import { PlayerPanel, TeamBand, TeamColor } from '../../_shared/pieces/team';
 import type { Place } from '../../_shared/places';
 import { TeamColumns } from '../../_shared/screens/TeamScreens';
 import { neighbours } from '../../_shared/season/resolve';
+import { words } from '../../_shared/season/time';
 import type { Team } from '../../_shared/season/world';
 import { t as shared } from '../../_shared/text';
 import { NotFoundScreen } from '../../_shared/screens/NotFoundScreen';
 import { arrivedInTransition } from './motion';
-import { useCentered } from './Rows';
-import { TeamPicker } from './Selectors';
-import { TeamStripesPage } from './TeamStripes';
+import { PhoneStripes, TeamStripes, useSwap } from './TeamStripes';
 
 /** A player as a panel over the right of the team's page; the team stays in view. */
 function PlayerDrawer({ team, id }: { team: Team; id: string }) {
@@ -60,26 +63,34 @@ function PlayerDrawer({ team, id }: { team: Team; id: string }) {
   );
 }
 
-/** On a phone: one row of crests to swipe, the chosen one kept in the middle. */
-function CrestStrip({ selected }: { selected: string }) {
+/** During sign-ups: how many places are taken, until when, and (for a visitor without a team) the way in. */
+function SignUps() {
   const season = useSeason();
-  const strip = useRef<HTMLDivElement>(null);
-  useCentered(strip, selected);
+  const persona = usePersona();
+  if (season.drawn) return null;
+  const all = placesOf(season.world);
+  const n = season.signedUp.length;
+  const closes = words(season.registration.closes, season.zone);
   return (
-    <div ref={strip} className="v9-crest-strip py-3">
-      {season.teams.map((x) => (
-        <PlaceLink key={x.id} to={x.place} aria-current={x.id === selected ? 'page' : undefined}>
-          <TeamCrest team={x} size={40} />
-          <span className="w-full text-center text-[10.5px] font-semibold leading-tight line-clamp-2" style={{ color: 'var(--ink)' }}>{x.name}</span>
-        </PlaceLink>
-      ))}
+    <div className="site-gutter pt-5">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pb-5" style={{ borderBottom: '1px solid var(--line)' }}>
+        <span className="flex items-baseline gap-3">
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--ink-muted)' }}>{shared('teamPage.places')}</span>
+          <span className="font-logik-extended-bold tabular-nums text-[26px] leading-none" style={{ color: 'var(--ink-heading)' }}>{shared('teamPage.placesOf', { n, all })}</span>
+        </span>
+        <span aria-hidden className="relative h-1.5 flex-1 min-w-[120px] max-w-[320px] rounded-full overflow-hidden" style={{ background: 'var(--line)' }}>
+          <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(100, (n / Math.max(1, all)) * 100)}%`, background: 'var(--accent)' }} />
+        </span>
+        {season.registrationOpen && <span className="text-[14px] tabular-nums" style={{ color: 'var(--ink)' }}>{shared('teamPage.closes', { date: closes.date, time: closes.time })} · <Countdown to={season.registration.closes} /></span>}
+        {season.registrationOpen && !persona.team && <PrimaryLink to={{ kind: 'account', tab: 'register' }} className="ml-auto">{shared('teamPage.register')}</PrimaryLink>}
+      </div>
     </div>
   );
 }
 
 /**
- * `selectors`: with a team selector, the stripes of TeamStripes.tsx on a computer and the crests on a
- * phone; without it (the pages one under another, Flow.tsx) the team alone.
+ * `selectors`: with a team selector, the stripes of TeamStripes.tsx (a row of them on a phone); without
+ * it (the pages one under another, Flow.tsx) the team's header alone.
  */
 export function TeamsPage({ id, player, selectors = true }: { id?: string; player?: string; selectors?: boolean }) {
   const season = useSeason();
@@ -87,6 +98,14 @@ export function TeamsPage({ id, player, selectors = true }: { id?: string; playe
   const mine = useMyTeam();
   const team = id ? season.team(id) : mine ?? season.teams[0] ?? null;
   const touch = useRef<{ x: number; y: number } | null>(null);
+  const { swap, keep } = useSwap();
+  // The page stays when the team changes (Frame.tsx): back to the top only from far down it.
+  const shownId = team?.id;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (window.scrollY > 400) window.scrollTo(0, 0);
+  }, [shownId]);
   if (id && !team) return <NotFoundScreen />;
   return (
     <>
@@ -100,25 +119,20 @@ export function TeamsPage({ id, player, selectors = true }: { id?: string; playe
               const p = e.changedTouches[0];
               const dx = p.clientX - from.x;
               if (Math.abs(dx) < 70 || Math.abs(p.clientY - from.y) > 50) return;
-              if ((e.target as HTMLElement).closest('.v9-strip, .overflow-x-auto, [data-v9-crests]')) return;
+              if ((e.target as HTMLElement).closest('.v9-strip, .overflow-x-auto, [data-v9-pasy-phone]')) return;
               const { prev, next } = neighbours(season, team.place);
               const to = dx < 0 ? next : prev;
-              if (to) nav.go(to);
+              if (to) nav.go(to, { query: keep });
             }}>
-            {selectors && <div className="max-lg:hidden"><TeamStripesPage team={team} /></div>}
-            <div className={cn(selectors && 'lg:hidden')}>
-              {selectors && (
-                <div data-v9-crests="" className="v9-crests">
-                  <div className="max-sm:hidden site-gutter pt-4 pb-3"><TeamPicker selected={team.id} /></div>
-                  {/* The strip's own display (klasyka.css) would beat sm:hidden on its element. */}
-                  <div className="sm:hidden"><CrestStrip selected={team.id} /></div>
-                </div>
-              )}
-              <TeamColor team={team}>
-                <div className="v9-band"><TeamBand team={team} /></div>
-                <div className="v9-teamcols v9-fade" key={team.id}><TeamColumns team={team} /></div>
-              </TeamColor>
-            </div>
+            {selectors && <div className="max-lg:hidden"><TeamStripes team={team} swap={swap} keep={keep} /></div>}
+            <TeamColor team={team}>
+              <div className={cn(selectors && 'lg:hidden')}>
+                {selectors && <PhoneStripes team={team} keep={keep} />}
+                <div className="v9-band"><TeamBand team={team} swap={swap} /></div>
+              </div>
+              <SignUps />
+              <div className="v9-teamcols v9-teamcols-in" key={team.id}><TeamColumns team={team} /></div>
+            </TeamColor>
           </div>
         )}
       </Pane>
