@@ -85,6 +85,7 @@ export function ScheduleCalendar() {
   const entries = calendarOf(season, t);
   return (
     <div className="v9-fill flex flex-col items-center lg:justify-center px-4 pt-6 pb-10">
+      <div className="v9-zoom w-full flex flex-col items-center">
       <h1 data-screen-title tabIndex={-1} className="font-logik-extended-bold uppercase leading-none text-center outline-none text-[19px] lg:text-[34px]" style={{ color: 'var(--ink-title)' }}>{t('calendar.title')}</h1>
       <p className="mt-3 text-center text-[14px]" style={{ color: 'var(--ink-muted)' }}>{t('calendar.note')}</p>
       <ol className="v9-cal mt-8 w-full max-w-[820px]">
@@ -107,6 +108,7 @@ export function ScheduleCalendar() {
           </li>
         ))}
       </ol>
+      </div>
     </div>
   );
 }

@@ -158,13 +158,14 @@ html.v9-locked { overflow: hidden; }
   left: 50%; translate: -50% 0;
   /* Clear of the folder tabs, which stay readable above it: never through them, at any zoom. */
   top: calc(var(--v9-band) + 24px); bottom: 0;
-  width: min(1120px, calc(100vw - 48px));
+  width: min(1120px * var(--v9-z, 1), calc(100vw - 48px));
   border-radius: 10px 10px 0 0;
   border: 1px solid var(--line-strong); border-bottom: 0;
   box-shadow: 0 -20px 80px -20px rgba(0, 0, 0, .6);
 }
 @keyframes v9-sheet-in { from { opacity: 0; transform: translateY(28px); } }
 @keyframes v9-sheet-out { from { transform: translateY(var(--v9-from, 0px)); } to { opacity: 0; transform: translateY(48px); } }
+.v9-sheet > * { zoom: var(--v9-z, 1); }
 .v9-sheet-in { animation: v9-sheet-in 240ms var(--v9-ease) both; }
 .v9-sheet-out { animation: v9-sheet-out 180ms ease-in both; }
 .v9-sheet:not(.v9-dragging) { transition: transform 200ms var(--v9-ease); }

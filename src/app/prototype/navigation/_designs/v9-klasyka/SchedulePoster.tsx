@@ -9,12 +9,12 @@
 
 import { Mic } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
 import { useSeason } from '../../_shared/context';
 import { PlaceLink } from '../../_shared/nav';
-import { FitText, LiveDot, TeamCrest, useBox } from '../../_shared/pieces/basics';
+import { FitText, LiveDot, TeamCrest } from '../../_shared/pieces/basics';
 import { useCastable } from '../../_shared/pieces/casters';
 import { TwitchIcon } from '../../_shared/pieces/links';
 import { useLiveGame, useSideName } from '../../_shared/pieces/matches';
@@ -182,17 +182,42 @@ function PosterLine({ m, size, narrow }: { m: SeasonMatch; size: number; narrow:
 }
 
 /**
+ * The room the poster has: from its top to the bottom of the window, in its own (unzoomed) pixels, and
+ * the frame's large-window zoom (`--v9-z`, klasyka.css). Measured from the window, not from the poster,
+ * so the rows never grow the page they are sized to fill. 640 px and 1 until the page has drawn.
+ */
+function useRoom(ref: React.RefObject<HTMLElement>): { h: number; z: number } {
+  const [room, setRoom] = useState({ h: 640, z: 1 });
+  useEffect(() => {
+    const measure = () => {
+      const el = ref.current;
+      if (!el) return;
+      const z = parseFloat(getComputedStyle(el).getPropertyValue('--v9-z')) || 1;
+      const h = Math.round((window.innerHeight - el.getBoundingClientRect().top) / z);
+      setRoom((r) => (r.h === h && r.z === z ? r : { h, z }));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [ref]);
+  return room;
+}
+
+/**
  * The poster: its title, then the matches. Whether it is a phone's is a container query on its own width
  * (schedule.css), so the first paint, before the page's code runs, is already the right one.
  */
 function Poster({ unit }: { unit: Unit }) {
   const season = useSeason();
-  const [ref, box] = useBox<HTMLDivElement>();
-  const n = Math.max(1, unit.matches.length);
-  const size = Math.round(Math.max(34, Math.min(80, ((box.h || 640) - 110) / n / 1.55)));
+  const ref = useRef<HTMLDivElement>(null);
+  const room = useRoom(ref);
+  // Each row is 1.45 sizes tall (a live one 1.9) plus its gap; the title and the margins take 150 px.
+  const rows = unit.matches.reduce((sum, m) => sum + (m.status === 'live' ? 1.95 : 1.5), 0) || 1;
+  const size = Math.round(Math.max(34, Math.min(80, (room.h - 150) / rows)));
   const title = posterTitle(season, unit);
   return (
-    <div ref={ref} className="v9-poster flex-1 min-h-0 min-w-0 flex flex-col items-center">
+    <div ref={ref} className="v9-poster flex-1 min-h-0 min-w-0 flex flex-col">
+      <div className="v9-zoom w-full flex flex-col items-center">
       <h1 data-screen-title tabIndex={-1} className="v9-poster-title font-logik-extended-bold uppercase leading-none text-center outline-none" style={{ color: 'var(--ink-title)' }}>
         <span className="sr-only">{unit.label}{title ? ', ' : ''}</span>{title}
       </h1>
@@ -201,6 +226,7 @@ function Poster({ unit }: { unit: Unit }) {
       </div>
       <div className="v9-poster-narrow w-full grid [&>*+*]:border-t [&>*+*]:border-[var(--line)]">
         {unit.matches.map((m) => <PosterLine key={m.id} m={m} size={size} narrow />)}
+      </div>
       </div>
     </div>
   );
