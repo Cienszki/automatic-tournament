@@ -33,6 +33,7 @@ html.v9-locked { overflow: hidden; }
    tabs follow the large-window zoom as the rail does. One row of tabs is 14 + 44 px; Statystyki's
    two rows are 14 + 44 + 6 + 36 px (selectors.css). */
 .v9-col { width: min(100% - 2 * var(--v9-gut), var(--v9-colmax) * var(--v9-z, 1)); margin-inline: auto; }
+.v9-tabsband { position: relative; z-index: 1; }
 .v9-tabsband-in { zoom: var(--v9-z, 1); padding-top: 14px; }
 .v9[data-band="1"] { --v9-band: calc(58px * var(--v9-z, 1)); }
 .v9[data-band="2"] { --v9-band: calc(100px * var(--v9-z, 1)); }
