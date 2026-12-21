@@ -89,7 +89,7 @@ One line per WP: id, name, branch, state (planned / in progress / in review / me
 | WP-86 | Season moments on real data (development tool) | `wp/86-season-moments` | planned | M, Opus review. Added in S12d; beside WP-09b |
 | WP-90 | Design round 8 in the prototype: Terminarz, Drużyny, Tabela, Regulamin and Nagrody | `wp/90-*` | planned | M, Opus review by playing; the owner approves each page (S14) |
 | WP-91 | Design round 9 in the prototype: Statystyki and Start | `wp/91-*` | planned | M, Opus review by playing; the owner approves each page (S17) |
-| WP-89 | Prototypes of the phone's navigation | `wp/89-phone-prototypes` | planned | M, Opus review by use; the owner chooses. Added in S12d (question 47 b); beside WP-09b |
+| WP-89 | Prototypes of the phone's navigation | `wp/89-phone-prototypes` | built, in review | Picker row "Telefon": `&phone=1` Pasek, `2` Arkusz, `3` Pokrętło, `4` Zakładki, `5` Kafelki (pływa, the only one that floats); without `&phone` the frame's own bars. Ideas in `prototypes/navigation/CLASSIC.md` "Phone, round 8"; contact sheets `screens/wp89-*.png`. Opus review by use; then the owner chooses |
 | WP-10 | Start, and the one-page home leaves | `wp/10-start` | planned | L, Opus review with Fable's list. Rewritten in S12d |
 | WP-11 | Performance budgets in CI, lighter bundle | `wp/11-perf-budgets` | planned | M, Opus review |
 | WP-12 | Capture tool and parity fixtures | `wp/12-capture-fixtures` | merged 2026-11-13 | Full notes: [STATUS-HISTORY.md](STATUS-HISTORY.md). |
