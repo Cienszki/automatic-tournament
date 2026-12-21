@@ -13,7 +13,7 @@ import { PlaceLink, useNav, useReducedMotion } from '../../../_shared/nav';
 import { LiveDot, PlayerAvatar, TeamCrest } from '../../../_shared/pieces/basics';
 import { useLiveGame } from '../../../_shared/pieces/matches';
 import { TournamentLogo } from '../../../_shared/pieces/links';
-import type { Place } from '../../../_shared/places';
+import { pathOf, type Place } from '../../../_shared/places';
 import { SignInButtons } from '../../../_shared/screens/AccountScreens';
 import type { SeasonMatch } from '../../../_shared/season/season';
 import { words as timeWords } from '../../../_shared/season/time';
@@ -114,6 +114,12 @@ export function Sheet({ label, onClose, children, className, head, full = false 
   const drag = useRef<{ y: number; dy: number; t: number; on: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
   const close = useCallback(() => { if (reduced) onClose(); else setClosing(true); }, [reduced, onClose]);
+  // Any move to another place (a link in it, Back, a key) closes the sheet at once.
+  const at = pathOf(useNav().place);
+  const opened = useRef(at);
+  const closeNow = useRef(onClose);
+  closeNow.current = onClose;
+  useEffect(() => { if (at !== opened.current) closeNow.current(); }, [at]);
 
   useEffect(() => {
     const root = document.documentElement;
