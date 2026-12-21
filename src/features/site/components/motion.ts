@@ -22,7 +22,7 @@ export const WAIT_MS = 150;
 /** The browser gives up on its own after 4 s; the frame lets the transition go well before. */
 const GIVE_UP_MS = 3000;
 
-interface Transition { skipTransition: () => void; finished: Promise<void> }
+interface Transition { skipTransition: () => void; finished: Promise<void>; ready: Promise<void>; updateCallbackDone: Promise<void> }
 type StartViewTransition = (update: () => Promise<void>) => Transition;
 
 export function prefersReducedMotion(): boolean {
@@ -46,5 +46,8 @@ export function startMove(scope: MoveScope, update: () => Promise<void>): void {
   });
   // Not shown within the wait: no animation, and the page under it is drawn again at once.
   window.setTimeout(() => { if (!done) transition.skipTransition(); }, WAIT_MS);
+  // A skipped transition rejects these; that is expected, not an error.
+  transition.ready.catch(() => {});
+  transition.updateCallbackDone.catch(() => {});
   transition.finished.catch(() => {}).finally(() => { if (root.dataset.siteMove === scope) delete root.dataset.siteMove; });
 }

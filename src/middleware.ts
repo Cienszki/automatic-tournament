@@ -73,6 +73,6 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/(.*\\.rsc)', '/api/admin(.*)', '/platform', '/platform/:path*',
-    { source: '/:slug', has: [{ type: 'query' as const, key: 'view' }] },
+    { source: '/:slug', has: [{ type: 'query', key: 'view' }] },
   ],
 };

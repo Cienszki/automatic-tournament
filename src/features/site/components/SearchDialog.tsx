@@ -29,7 +29,7 @@ function loadIndex(tournamentId: string): Promise<SearchIndex> {
 function Picture({ item }: { item: SearchItem }) {
   if (item.image) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={item.image} alt="" width={28} height={28} loading="lazy" className="site-search-pic" />;
+    return <img src={item.image} alt="" width={28} height={28} decoding="async" className="site-search-pic" />;
   }
   return <span className="site-search-pic site-search-pic-empty"><ArrowRight className="h-4 w-4" aria-hidden /></span>;
 }

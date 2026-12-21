@@ -1,6 +1,8 @@
-// Flow 1 of the new platform (ROADMAP WP-08 and WP-09a, TEST_STRATEGY.md): the teams page and the
-// schedule of a tournament arrive complete from the server, the match dialog opens and shows its
-// games, a team's address leads to the home page, an unknown slug, team or match is a 404, moving
+// Flow 1 of the new platform (ROADMAP WP-08, WP-09a and WP-09b, TEST_STRATEGY.md): the teams page and
+// the schedule of a tournament arrive complete from the server in the frame (the rail, the phone's
+// bars), each place's address opens it, the rail marks it and Back restores it, old home addresses go
+// to the place that replaces them, the match dialog opens and shows its games, a team's address leads
+// to Drużyny with the team lit, an unknown slug, team or match is a 404, moving
 // between pages and tournaments shows no full-screen loading screen, no page asks Firestore or
 // reports a hydration error, and the preview image answers. Read-only. Settings and how to run it:
 // shell.config.ts.
@@ -41,7 +43,7 @@ async function expectNoShellLoader(page: Page) {
   expect(seen.shell, 'the shell showed its full-screen loading screen').toBe(false);
 }
 
-test('the first HTML of a teams page has the tournament, its theme, the navbar and the teams', async ({ request }) => {
+test('the first HTML of a teams page has the tournament, its theme, the frame and the teams', async ({ request }) => {
   for (const slug of [FIRST, SECOND]) {
     const res = await request.get(`${BASE}/${slug}/teams`);
     expect(res.status(), slug).toBe(200);
@@ -51,7 +53,9 @@ test('the first HTML of a teams page has the tournament, its theme, the navbar a
     expect(html, `${slug}: name in the page title`).toContain(`<title>`);
     expect(html.split(name!).length - 1, `${slug}: the name in the HTML`).toBeGreaterThanOrEqual(2);
     expect(html, `${slug}: theme variables`).toMatch(/:root\{--tournament-primary:[^;]+;/);
-    expect(html, `${slug}: navbar`).toMatch(/<header class="border-b shadow-sm sticky top-0 z-50"/);
+    expect(html, `${slug}: the rail`).toMatch(/<aside class="site-rail">/);
+    expect(html, `${slug}: the phone's bars`).toMatch(/<header class="site-top">/);
+    expect(html, `${slug}: the old navbar is gone`).not.toMatch(/<header class="border-b shadow-sm sticky top-0 z-50"/);
     const teamLinks = html.match(new RegExp(`href="/${slug}/teams/[^"]+"`, 'g')) ?? [];
     expect(teamLinks.length, `${slug}: team names`).toBeGreaterThan(1);
     expect(res.headers()['cache-control'] ?? '', `${slug}: cacheable`).toMatch(/s-maxage=/);
@@ -75,8 +79,8 @@ test('the preview image answers with a PNG', async ({ request }) => {
 test('moving to another page shows no full-screen loading screen', async ({ page }) => {
   await page.goto(`${BASE}/${FIRST}/teams`);
   await watchForLoaders(page);
-  // The navbar's tournament logo is a client-side link to the tournament's home page.
-  await page.locator(`header:visible a[href="/${FIRST}"]`).first().click();
+  // Start (the rail's logo, or the phone's top bar) is a link to the tournament's home page.
+  await page.locator(`a[href="/${FIRST}"]:visible`).first().click();
   await page.waitForURL(`${BASE}/${FIRST}`);
   await expectNoShellLoader(page);
 });
@@ -94,7 +98,7 @@ test('moving to another tournament shows no full-screen loading screen', async (
   await page.waitForURL(`${BASE}/${SECOND}/teams`);
   // A client-side move keeps the document: the watcher installed above is still there.
   expect(await page.evaluate(() => 'loaders' in window)).toBe(true);
-  await expect(page.locator('header:visible').first()).toBeVisible();
+  await expect(page.locator('.site-rail-nav:visible, .site-topbar:visible').first()).toBeVisible();
   await expectNoShellLoader(page);
 });
 
@@ -211,14 +215,14 @@ test('the match endpoint answers 404 for a match of another tournament, and no c
   expect((await request.get(`${BASE}/api/v1/matches/detail?tournamentId=no-such&matchId=${matchIdOf(first)}`)).status()).toBe(404);
 });
 
-test("a team's and a player's address lead to the home page's teams section, unknown ones to 404", async ({ request, page }) => {
+test("a team's and a player's address lead to Drużyny with the team lit, unknown ones to 404", async ({ request, page }) => {
   const html = await (await request.get(`${BASE}/${FIRST}/teams`)).text();
   const team = new RegExp(`href="/${FIRST}/teams/([^"]+)"`).exec(html)![1];
   for (const path of [`/teams/${team}`, `/teams/${team}/players/whoever`]) {
     const res = await request.get(`${BASE}/${FIRST}${path}`, { maxRedirects: 0 });
     expect(res.status(), path).toBe(307);
     // Relative, so it works behind any host that forwards to us.
-    expect(res.headers()['location'], path).toBe(`/${FIRST}?view=teams&team=${team}`);
+    expect(res.headers()['location'], path).toBe(`/${FIRST}/teams?team=${team}`);
     expect(res.headers()['cache-control'], path).toMatch(/no-store|no-cache/);
   }
   for (const path of [`/${FIRST}/teams/no-such-team`, `/${SECOND}/teams/${team}`, `/no-such-tournament/teams/${team}`, `/${FIRST}/teams/no-such-team/players/x`]) {
@@ -227,5 +231,62 @@ test("a team's and a player's address lead to the home page's teams section, unk
   // A client-side move lands there too.
   await page.goto(`${BASE}/${FIRST}/teams`);
   await page.evaluate((href) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(href), `/${FIRST}/teams/${team}`);
-  await page.waitForURL(`${BASE}/${FIRST}?view=teams&team=${team}`);
+  await page.waitForURL(`${BASE}/${FIRST}/teams?team=${team}`);
+});
+
+/** The frame's navigation of this window: the rail on a computer, the tab bar on a phone. */
+const places = (page: Page) => page.locator('.site-rail-nav:visible, .site-tabbar-in:visible').first();
+
+test('each place of the frame opens from its address and the rail, is marked, and Back restores it', async ({ page }) => {
+  const seen = watchPage(page);
+  await page.goto(`${BASE}/${FIRST}/teams`);
+  await expect(places(page).locator('a[aria-current="page"]')).toHaveAttribute('href', `/${FIRST}/teams`);
+  await page.evaluate(() => window.scrollTo(0, 300));
+  const before = await page.evaluate(() => window.scrollY);
+  const requests: string[] = [];
+  page.on('request', (r) => { if (r.resourceType() === 'fetch' || r.resourceType() === 'xhr') requests.push(r.url()); });
+  await page.waitForLoadState('networkidle');
+  requests.length = 0;
+  await places(page).locator(`a[href="/${FIRST}/schedule"]`).click();
+  await page.waitForURL(`${BASE}/${FIRST}/schedule`);
+  await expect(places(page).locator('a[aria-current="page"]')).toHaveAttribute('href', `/${FIRST}/schedule`);
+  // A warm move adds nothing of the frame's own: the page was prefetched, the frame asks nothing.
+  expect(requests.filter((url) => !url.includes(`/${FIRST}/schedule`)), 'requests of the frame during a move').toEqual([]);
+  await page.goBack();
+  await page.waitForURL(`${BASE}/${FIRST}/teams`);
+  await expect(places(page).locator('a[aria-current="page"]')).toHaveAttribute('href', `/${FIRST}/teams`);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+  expect(seen.errors).toEqual([]);
+});
+
+test('the keys move between the places and open search, which finds a team', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'the keys are a computer’s');
+  await page.goto(`${BASE}/${FIRST}/teams`);
+  await page.waitForLoadState('networkidle');
+  // Terminarz is 1 when the organizer's inline logo is Start's (key 0), else 2 (Start is 1).
+  await page.keyboard.press((await page.locator('.site-rail .site-wide-logo').count()) ? '1' : '2');
+  await page.waitForURL(`${BASE}/${FIRST}/schedule`);
+  await page.goBack();
+  await page.waitForURL(`${BASE}/${FIRST}/teams`);
+  const name = (await page.locator('main h3').first().textContent())?.trim() ?? '';
+  await page.keyboard.press('/');
+  const search = page.getByRole('dialog', { name: 'Szukaj w turnieju' });
+  await expect(search).toBeVisible();
+  await search.getByRole('combobox').fill(name.slice(0, 5));
+  await expect(search.getByRole('option').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(search).toBeHidden();
+});
+
+test("an old address of the one-page home goes to the place that replaces it", async ({ request }) => {
+  const to = async (path: string) => {
+    const res = await request.get(`${BASE}${path}`, { maxRedirects: 0 });
+    return [res.status(), res.headers()['location'] ?? null];
+  };
+  // Relative, so it works behind any host that forwards to us.
+  expect(await to(`/${FIRST}?view=teams`)).toEqual([307, `/${FIRST}/teams`]);
+  expect(await to(`/${FIRST}?view=teams&team=x`)).toEqual([307, `/${FIRST}/teams?team=x`]);
+  expect(await to(`/${FIRST}?view=schedule`)).toEqual([307, `/${FIRST}/schedule`]);
+  // The places not built yet stay on the home page's section.
+  for (const view of ['groups', 'playoffs', 'stats', 'cards']) expect((await to(`/${FIRST}?view=${view}`))[0], view).toBe(200);
 });
