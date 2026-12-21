@@ -17,18 +17,19 @@ Open `http://localhost:3110/prototype/navigation` (Start of PDL S2 in its season
 
 v10 draws the pages of Klasyka (`_designs/v9-klasyka/`: the frame and the content components; the folder keeps its name from v9, whose top bar is gone) with the navigation in a column on the left. `_designs/v10-klasyka-z-boku/index.tsx` renders `<Klasyka side={…} />`, and `_designs/load.tsx` loads it in its own chunk. The pieces the owner chose are fixed in code:
 
-- **Side navigation 23 "Pojedyncza 2"** (`v10-klasyka-z-boku/rail.tsx`, `rail.css`, `sides/Single2.tsx`): a 72 px column of 24 px icons in 48 px slots that never opens; only the hovered icon turns into its word, in its own place. Start is the organizer's logo (a trophy without one) and, on hover, the tournament's inline logo (its name without one), clickable all over. Search is at the bottom above the account; there is no live element. The current page's icon is filled in the accent colour, and one accent bar at the screen's edge slides from place to place. The rail draws the navigation model of `v9-klasyka/navigation.tsx`.
-- **The page carries its own selectors** on a computer: Drużyny its teams, Tabela its stages as folder tabs (`StageFolder` in `v9-klasyka/Selectors.tsx`, `FolderTabs.tsx`), Statystyki its row of categories (`Rows.tsx`).
+- **Side navigation 23 "Pojedyncza 2"** (`v10-klasyka-z-boku/rail.tsx`, `rail.css`, `sides/Single2.tsx`): a 72 px column of 24 px icons in 48 px slots that never opens; only the hovered icon turns into its word, in its own place. Start is the organizer's logo (a trophy without one) and, on hover, the tournament's inline logo (its name without one), clickable all over. Search is at the bottom above the account; there is no live element. The current page's icon is filled in the accent colour, and one accent bar at the screen's edge slides from place to place (Start's logo gets it too). A caster gets the caster's corner (a microphone) after the places, as a team member gets Moja drużyna. The rail draws the navigation model of `v9-klasyka/navigation.tsx`.
+- **One selector, the folder tabs** (WP-80): Terminarz's rounds or days, Tabela's stages, Statystyki's categories and, in a second row, the current category's pages. The frame draws them (`PageTabs`, `usePageTabs` in `v9-klasyka/Selectors.tsx`; `FolderTabs.tsx`) at one fixed place, the top left of a centred page column (`.v9-col`, at most 1440 px before the large-window zoom) in which those pages stand, so moving between pages and tabs moves them by 0 px. No captions: every label says what it is. Many tabs scroll in one row with soft edges. Drużyny keeps its stripes.
 - **Drużyny: "Pasy"** (`v9-klasyka/TeamStripes.tsx`): the band is the selector, one slanted stripe per team in its colour. The chosen stripe widens into the team's panel, with its next and last match below.
 - **Terminarz: "Plakat"** (`v9-klasyka/SchedulePoster.tsx`): a round as a centred fixtures poster, the rounds as folder tabs over it.
 - **Start's moment: "Typografia"** (`v9-klasyka/moment/Typografia.tsx`): no card, but a second column of type beside the title that answers "what now?" (sign-ups, the draw, a live match, the champion, the next match), from `moment/model.ts`.
-- **The phone** (under 1024 px) keeps Klasyka's own bars: a top bar with the logo, search and the account, the places in a tab bar, the live element as a pill, Tabela's stages and Statystyki's categories in a second row, and the crests and Terminarz's round chips in the page (`Phone.tsx`, `Rows.tsx`, `Teams.tsx`, `Schedule.tsx`).
+- **The phone** (under 1024 px) keeps Klasyka's own bars: a top bar with the logo, search and the account, the places in a tab bar (the same words as the rail), the live element as a pill, the same folder tabs as a computer above Terminarz, Tabela and Statystyki, and the crests in Drużyny (`Phone.tsx`, `Teams.tsx`, `Schedule.tsx`).
 
-The picker (bottom right) chooses the tournament (Turniej), the moment of its season (Moment), who is looking (Kto patrzy), the features forced on (Włączone), and "Strony": the places apart, or one under another (`&flow=1`, `Flow.tsx`). One under another, the pages draw without their selectors on a computer, as they did before WP-79.
+The picker (bottom right) chooses the tournament (Turniej), the moment of its season (Moment), who is looking (Kto patrzy), the features forced on (Włączone), and "Przejście": how a page change moves (`&fx=`, `kierunek` by default, `kurtyna`, `glebia`, `kaskada`, `mgla`; `v9-klasyka/motion.ts`, `klasyka.css`). Each has a smaller version for a tab of the same page. The pages one under another ("Strony", `&flow=1`) are gone since WP-80; an old `flow=1` is ignored.
 
 - Text: `v9-klasyka/pl.ts`, through `<DesignMessages ns="v9">` and `useTranslations('v9')`. Text shared by the screens: `t('places.schedule')` from `_shared/text`.
-- `card-game` and `caster` bring their own full-window frame (`position: fixed`, z 60). Draw nothing over them.
-- z-index: background 0, the design 1 and up, card game and caster 60, the picker on top of everything.
+- `card-game` brings its own full-window frame (`position: fixed`, z 60). Draw nothing over it. `caster` is a page of the frame since WP-80 (`Content` draws `CasterScreen`).
+- z-index: background 0, the design 1 and up, card game 60, the picker on top of everything.
+- View Transitions: the page and its tabs are the group `v9-main` (`.v9-scene`), the tabs `v9-band`, the rail `v9-rail` (never animated). Class names of the frame (`v9-scene`, `v9-col`, `v9-tabsband`, `v9-wipe`) must not be reused by a page.
 
 ## Places (`places.ts`)
 
@@ -47,16 +48,16 @@ The picker (bottom right) chooses the tournament (Turniej), the moment of its se
 
 | Name | What |
 |---|---|
-| `useNav()` | `place`, `go(place, {replace, query, keepQuery})`, `href(place)`, `back()`, `forward()`, `up()`, `query(key)`, `setQuery({key: value or null}, {push})`, `previous`, `direction` (`first, deeper, up, across, back, forward`), `moves` (a key for transitions), `choice` (t, s, u, on, flow), `choose(change, to?)` |
+| `useNav()` | `place`, `go(place, {replace, query, keepQuery})`, `href(place)`, `back()`, `forward()`, `up()`, `query(key)`, `setQuery({key: value or null}, {push})`, `previous`, `direction` (`first, deeper, up, across, back, forward`), `moves` (a key for transitions), `choice` (t, s, u, on, fx), `choose(change, to?)` |
 | `<PlaceLink to={place}>` | a real link: middle click and copy work, a plain click asks no server; `aria-current` when it is here |
 | `useEscapeUp(enabled?)` | Escape goes up; ignored in fields and when something called `preventDefault` |
 | `useShortcuts([{keys, label, run}], deps?)` | one key or two in a row (`'g t'`); `?` opens the sheet; ignored in fields |
 | `useFocusOnMove()` | ref for your `<main>`: after a move the screen's heading gets the focus |
 | `useReducedMotion()` | the visitor's setting |
 
-A move is `history.pushState`; only another tournament asks the server. Your own state that a shared link should keep (an open panel, a scrubbed time) goes in the query through `setQuery`. Parameters `v t s u on flow` are taken: `v` is always written as 10, and `flow` (the places one under another) is a picker choice like the others, written only when chosen and kept on every move. A move drops the page's own parameters unless `keepQuery`.
+A move is `history.pushState`; only another tournament asks the server. Your own state that a shared link should keep (an open panel, a scrubbed time) goes in the query through `setQuery`. Parameters `v t s u on fx` (and the old `flow`) are taken: `v` is always written as 10, and `fx` (the transition) is a picker choice like the others, written only when it is not the default and kept on every move. A move drops the page's own parameters unless `keepQuery`.
 
-The frame adds its own row ("Strony") to the picker with `usePickerOptions([{ label, values: [{ value, text }], value, pick }])` (`picker.tsx`); several parts of the design may each add theirs.
+The frame adds its own row ("Przejście") to the picker with `usePickerOptions([{ label, values: [{ value, text }], value, pick }])` (`picker.tsx`); several parts of the design may each add theirs.
 
 ## The season at its moment (`context.tsx`, `season/`)
 
@@ -96,7 +97,7 @@ Functions: `recordOf(season, 'kills')`, `records`, `newestRecord`, `bestOf`, `to
 | `PickemScreen`, `FantasyScreen` | | rebuilt; picks stay in the browser |
 | `RulesScreen`, `PrizesScreen`, `PrivacyScreen` | `section` | rebuilt; privacy is the live text |
 | `SignInScreen` (`SignInButtons`), `AccountScreen`, `NotificationsScreen` (`NotificationList`) | | rebuilt; signing in switches `u` |
-| `CasterScreen`, `AdminScreen`, `EditionsScreen`, `NotFoundScreen` | | rebuilt; caster has its own frame |
+| `CasterScreen`, `AdminScreen`, `EditionsScreen`, `NotFoundScreen` | | rebuilt; caster draws in the frame (WP-80) |
 
 ## Pieces (`pieces/`)
 
