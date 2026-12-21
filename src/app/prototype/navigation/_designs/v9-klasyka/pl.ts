@@ -1,7 +1,7 @@
 // Klasyka (drawn by v10): the design's own Polish text (useTranslations('v9')). Sentence case, ICU plurals.
 
 export const pl = {
-  words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', teams: 'Drużyny', stats: 'Statystyki', cards: 'Gra karciana', myteam: 'Moja drużyna' },
+  words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', teams: 'Drużyny', stats: 'Statystyki', cards: 'Gra karciana', myteam: 'Moja drużyna', caster: 'Kącik castera' },
   live: {
     registration: 'Zapisy',
     now: 'Na żywo',
@@ -142,12 +142,11 @@ export const pl = {
     none: 'Brak zaplanowanych meczów',
   },
   match: { close: 'Zamknij mecz', prev: 'Poprzedni mecz dnia', next: 'Następny mecz dnia' },
-  hover: { next: 'Następny mecz', last: 'Ostatni mecz', place: '{n}. miejsce', games: '{n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}' },
   keys: { search: 'Szukaj', prev: 'Poprzedni: drużyna, runda, strona', next: 'Następny: drużyna, runda, strona', close: 'Zamknij, poziom wyżej' },
   phone: {
     tabs: 'Sekcje',
-    words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', teams: 'Drużyny', stats: 'Statystyki', cards: 'Karty', myteam: 'Moja drużyna' },
+    words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', teams: 'Drużyny', stats: 'Statystyki', cards: 'Gra karciana', myteam: 'Moja drużyna', caster: 'Kącik castera' },
   },
-  picker: { pages: 'Strony', apart: 'osobno', flow: 'jedna pod drugą' },
+  picker: { transition: 'Przejście', kierunek: 'Kierunek', kurtyna: 'Kurtyna', glebia: 'Głębia', kaskada: 'Kaskada', mgla: 'Mgła' },
   side: { search: 'Szukaj' },
 };

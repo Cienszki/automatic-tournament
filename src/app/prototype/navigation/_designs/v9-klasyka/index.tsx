@@ -8,7 +8,6 @@
 import { DesignMessages } from '../../_shared/DesignMessages';
 import { useNav } from '../../_shared/nav';
 import { CardGameScreen } from '../../_shared/screens/CardScreens';
-import { CasterScreen } from '../../_shared/screens/OtherScreens';
 import { Frame, type SideVariant } from './Frame';
 import { pl } from './pl';
 import './klasyka.css';
@@ -16,12 +15,15 @@ import './klasyka.css';
 export type { NavigationModel, NavEntry } from './navigation';
 export type { SideVariant } from './Frame';
 
-/** The frame with its navigation in a side column on a computer, and the phone's bars. */
+/**
+ * The frame with its navigation in a side column on a computer, and the phone's bars. The card game
+ * brings its own full window; every other place, the caster's corner too (WP-80), is a page of the frame.
+ */
 export function Klasyka({ side }: { side: SideVariant }) {
   const { place } = useNav();
   return (
     <DesignMessages ns="v9" messages={pl}>
-      {place.kind === 'card-game' ? <CardGameScreen /> : place.kind === 'caster' ? <CasterScreen /> : <Frame side={side} />}
+      {place.kind === 'card-game' ? <CardGameScreen /> : <Frame side={side} />}
     </DesignMessages>
   );
 }

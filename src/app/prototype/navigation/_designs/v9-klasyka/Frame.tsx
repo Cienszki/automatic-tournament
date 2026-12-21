@@ -1,34 +1,38 @@
 'use client';
 
-// The whole frame of Klasyka as v10 draws it: the navigation (a side column on a computer, with a
-// second row for Statystyki; the phone's bars), the page under it, and what opens over the page (a
-// match's sheet, a player's panel, search, hover cards). With "jedna pod drugą" in the picker the
-// places stand one under another (Flow.tsx).
+// The whole frame of Klasyka as v10 draws it: the navigation (a side column on a computer; the
+// phone's bars), the page's folder tabs, the page under them, and what opens over the page (a match's
+// sheet, a player's panel, search). One place at a time ("jedna pod drugą" is gone since WP-80).
+//
+// The folder tabs (Terminarz's rounds, Tabela's stages, Statystyki's categories and pages) are one
+// selector that the frame draws, not the pages: always at the same place, at the top left of the page
+// column, so moving between pages and tabs moves it by 0 px. Those pages stand in that column too,
+// so the tabs and the page under them read as one sheet.
 
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { useMyTeam, useSeason } from '../../_shared/context';
+import { useIsLight, useMyTeam, useSeason } from '../../_shared/context';
 import { NavScope, useFocusOnMove, useNav, useReducedMotion, useShortcuts, type Nav } from '../../_shared/nav';
 import { usePickerCorner, usePickerOptions, type PickerOption } from '../../_shared/picker';
 import { parentOf, pathOf, type Place } from '../../_shared/places';
 import { BracketScreen, LanScreen } from '../../_shared/screens/BracketScreens';
+import { CasterScreen } from '../../_shared/screens/OtherScreens';
 import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
 import { StatsAdvancedScreen, StatsScreen } from '../../_shared/screens/StatsScreens';
 import { GroupScreen, SwissScreen, TablesScreen } from '../../_shared/screens/TablesScreens';
 import { neighbours } from '../../_shared/season/resolve';
-import { Flow } from './Flow';
-import { HoverCards } from './HoverCard';
+import { TRANSITIONS } from '../../_shared/types';
 import { MatchSheet } from './MatchSheet';
 import { isBoxed, isSheet, MY_TEAM, same, scheduleOf, statsOrder, tableItems, wordOf, type Word } from './model';
-import { arrivedInTransition, useClickMemory, useMotionGo, type Move } from './motion';
+import { arrivedInTransition, cascade, useClickMemory, useMotionGo, type MoveInfo } from './motion';
 import { MyTeamPage } from './MyTeam';
 import { teamShown, useNavigation, type NavigationModel } from './navigation';
 import { LivePill, PhoneTop, TabBar } from './Phone';
-import { useSecondRow, useStatsCategories } from './Rows';
+import { useStatsCategories } from './Rows';
 import { SchedulePage } from './Schedule';
 import { SearchDialog } from './Search';
-import { StageFolder } from './Selectors';
+import { PageTabs, usePageTabs } from './Selectors';
 import { Start } from './Start';
 import { StatsPage } from './Stats';
 import { TeamsPage } from './Teams';
@@ -52,29 +56,27 @@ function useIsPhone(): boolean {
   return phone;
 }
 
-/**
- * The page of a place, drawn without its own title where the frame names it. `selectors`: the page
- * carries its own selectors (Drużyny its teams, Tabela its stages as folder tabs). The frame always
- * asks for them; the pages one under another (Flow.tsx) draw without them, as they did before WP-79.
- */
-export function Content({ here, selectors = false }: { here: Place; selectors?: boolean }) {
-  // Tabela's stages on a computer, as folder tabs over the table (WP-76); a phone has them in its second row.
-  const stages = (screen: React.ReactNode) => (selectors ? <StageFolder here={here}>{screen}</StageFolder> : screen);
+/** The places whose pages carry the folder tabs and stand in the page column. */
+const TABBED: readonly Word[] = ['schedule', 'tables', 'stats'];
+
+/** The page of a place, drawn without its own title where the frame or its tabs name it. */
+export function Content({ here }: { here: Place }) {
   switch (here.kind) {
     case 'start': return <Start />;
-    case 'teams': return <TeamsPage selectors={selectors} />;
-    case 'team': return <TeamsPage id={here.id} selectors={selectors} />;
-    case 'player': return <TeamsPage id={here.team} player={here.id} selectors={selectors} />;
+    case 'teams': return <TeamsPage />;
+    case 'team': return <TeamsPage id={here.id} />;
+    case 'player': return <TeamsPage id={here.team} player={here.id} />;
     case 'schedule': return <SchedulePage unit={here.unit} />;
-    case 'tables': return stages(<TablesScreen title={false} views={false} />);
-    case 'group': return stages(<GroupScreen id={here.id} title={false} views={selectors ? null : undefined} />);
-    case 'bracket': return stages(<BracketScreen title={false} views={false} />);
-    case 'swiss': return stages(<SwissScreen title={false} views={false} />);
-    case 'lan': return stages(<LanScreen title={false} views={false} />);
+    case 'tables': return <TablesScreen title={false} views={false} />;
+    case 'group': return <GroupScreen id={here.id} title={false} views={null} />;
+    case 'bracket': return <BracketScreen title={false} views={false} />;
+    case 'swiss': return <SwissScreen title={false} views={false} />;
+    case 'lan': return <LanScreen title={false} views={false} />;
     case 'stats': return <StatsScreen title={false} />;
     case 'stats-advanced': return <StatsAdvancedScreen title={false} />;
-    case 'stats-page': return <StatsPage id={here.id} arrows={selectors ? 'phone' : 'always'} />;
+    case 'stats-page': return <StatsPage id={here.id} />;
     case 'account': return here.tab === 'team' ? <MyTeamPage /> : <PlaceScreen place={here} />;
+    case 'caster': return <CasterScreen />;
     default: return <PlaceScreen place={here} />;
   }
 }
@@ -86,18 +88,24 @@ export function Frame({ side }: { side: SideVariant }) {
   const reducedMotion = useReducedMotion();
   const phone = useIsPhone();
   const mine = useMyTeam();
-  const flow = nav.choice.flow;
-  // One place at a time moves inside View Transitions; one under another they would freeze the scroll.
-  const reduced = reducedMotion || flow;
+  const light = useIsLight();
+  const reduced = reducedMotion;
   const { place } = nav;
+  const fx = nav.choice.fx;
   useClickMemory();
   usePickerCorner('bottom-right', 10, phone ? 74 : 10);
+  // "Przejście": how a page change moves (motion.ts, klasyka.css); kept in the address as `fx`.
   const options = useMemo<PickerOption[]>(() => [{
-    label: t('picker.pages'), value: flow ? '1' : '0',
-    values: [{ value: '0', text: t('picker.apart') }, { value: '1', text: t('picker.flow') }],
-    pick: (v) => nav.choose({ flow: v === '1' }),
-  }], [flow, nav, t]);
+    label: t('picker.transition'), value: fx,
+    values: TRANSITIONS.map((k) => ({ value: k, text: t(`picker.${k}`) })),
+    pick: (v) => nav.choose({ fx: TRANSITIONS.find((k) => k === v) ?? TRANSITIONS[0] }),
+  }], [fx, nav, t]);
   usePickerOptions(options);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.v9Fx = fx;
+    return () => { delete root.dataset.v9Fx; };
+  }, [fx]);
 
   // A match opens over the page it was opened from; a shared link opens it over its round in Terminarz.
   const under = useRef<Place | null>(null);
@@ -107,8 +115,8 @@ export function Frame({ side }: { side: SideVariant }) {
   const word = wordOf(bg);
 
   // Motion: every link inside goes through a View Transition.
-  const lastMove = useRef<Move>('none');
-  const onMove = useCallback((m: Move) => { lastMove.current = m; }, []);
+  const lastMove = useRef<MoveInfo>({ move: 'none', scope: 'none', dir: 'down' });
+  const onMove = useCallback((m: MoveInfo) => { lastMove.current = m; }, []);
   const go = useMotionGo(nav, season, place, reduced, onMove);
   const isCurrent = useCallback((to: Place) => same(to, bg) || same(to, place), [bg, place]);
   // Another edition is the only move that waits for the server: a 2 px line along the header says so.
@@ -117,12 +125,21 @@ export function Frame({ side }: { side: SideVariant }) {
   useEffect(() => { setLoading(false); }, [slug]);
   const choose = useCallback<Nav['choose']>((change, to) => { if (change.t && change.t !== slug) setLoading(true); nav.choose(change, to); }, [nav, slug]);
   const over = useMemo<Partial<Nav>>(() => ({ go, isCurrent, choose }), [go, isCurrent, choose]);
-  const entrance = useRef<{ key: string; cls: string }>({ key: '', cls: '' });
+  // How the new page arrived: inside a View Transition (CSS on its snapshots), or by its own entrance
+  // (no View Transitions, the browser's back and forward). "Kurtyna" and "Kaskada" also move the live page.
+  const entrance = useRef<{ key: string; cls: string; info: MoveInfo | null }>({ key: '', cls: '', info: null });
   if (entrance.current.key !== bgKey) {
-    const m = lastMove.current;
+    const info = lastMove.current;
+    lastMove.current = { move: 'none', scope: 'none', dir: 'down' };
+    const m = info.scope === 'page' ? (info.dir === 'up' ? 'up' : 'deeper') : info.move;
     const by = nav.direction === 'back' ? 'left' : nav.direction === 'forward' ? 'right' : m;
-    entrance.current = { key: bgKey, cls: arrivedInTransition() || nav.direction === 'first' || flow ? '' : `v9-in v9-in-${by === 'sheet' || by === 'swap' || by === 'panel' || by === 'none' ? 'deeper' : by}` };
+    const inside = arrivedInTransition();
+    entrance.current = {
+      key: bgKey, info: inside && !reduced && info.scope !== 'none' ? info : null,
+      cls: inside || nav.direction === 'first' ? '' : `v9-in v9-in-${by === 'sheet' || by === 'swap' || by === 'panel' || by === 'none' ? 'deeper' : by}`,
+    };
   }
+  const arrived = entrance.current.info;
 
   // Search.
   const [searching, setSearching] = useState(false);
@@ -135,11 +152,7 @@ export function Frame({ side }: { side: SideVariant }) {
     return () => window.removeEventListener('keydown', on);
   }, []);
 
-  // One under another, each place keeps where the visitor left it; a word opens that.
-  const kept = useRef(new Map<Word, Place>());
-  if (flow && word) kept.current.set(word, bg);
-  const placeOf = useCallback((w: Word) => (flow ? kept.current.get(w) ?? null : null), [flow]);
-  const model = useNavigation(bg, { openSearch, placeOf });
+  const model = useNavigation(bg, { openSearch });
 
   // The match's sheet: Escape, the ×, the scrim or a drag closes it, back to exactly where you were.
   const [closing, setClosing] = useState(false);
@@ -207,7 +220,6 @@ export function Frame({ side }: { side: SideVariant }) {
   useLayoutEffect(() => {
     if (lastKey.current === bgKey) return;
     lastKey.current = bgKey;
-    if (flow) return;
     if (nav.direction === 'back' || nav.direction === 'forward') {
       const y = memory.current.get(window.location.pathname + window.location.search) ?? 0;
       window.scrollTo(0, y);
@@ -215,7 +227,7 @@ export function Frame({ side }: { side: SideVariant }) {
       return () => cancelAnimationFrame(frame);
     }
     window.scrollTo(0, 0);
-  }, [bgKey, nav.direction, flow]);
+  }, [bgKey, nav.direction]);
 
   // The header shrinks a little once the page has moved.
   const [scrolled, setScrolled] = useState(false);
@@ -226,33 +238,39 @@ export function Frame({ side }: { side: SideVariant }) {
     return () => window.removeEventListener('scroll', on);
   }, []);
 
-  const row = useSecondRow(bg, true);
   const main = useFocusOnMove<HTMLElement>();
   const boxed = isBoxed(bg, season);
   const Side = side.Component;
+  const tabs = usePageTabs(bg);
+  const column = !!word && TABBED.includes(word);
+
+  // "Kaskada": the new page's parts rise one after another (motion.ts).
+  useLayoutEffect(() => {
+    if (fx === 'kaskada' && arrived?.scope === 'page') cascade(main.current);
+  }, [bgKey, fx, arrived, main]);
 
   return (
     <NavScope over={over}>
-      <div className={cn('v9 relative', scrolled && 'v9-scrolled', flow && 'v9-flowing')} data-layout="side" data-row={row && !(flow && word) ? '' : undefined}
-        style={{ ['--v9-side' as string]: `${side.width}px` }}>
+      <div className={cn('v9 relative', scrolled && 'v9-scrolled')} data-layout="side" data-light={light ? '' : undefined}
+        data-band={tabs ? tabs.length : undefined} style={{ ['--v9-side' as string]: `${side.width}px` }}>
         <aside className="v9-side max-lg:hidden"><Side model={model} /></aside>
         <div className="v9-head sticky z-30">
           <header className="v9-bar lg:hidden"><PhoneTop model={model} /></header>
           {loading && <span aria-hidden className="v9-loading absolute left-0 right-0 bottom-0 h-[2px] overflow-hidden"><span /></span>}
-          {row && !(flow && word) && <div className="v9-second"><div key={word} className="v9-gutter-row h-full">{row}</div></div>}
         </div>
 
-        {flow && word
-          ? <main ref={main} className="v9-main relative z-[1]"><Flow model={model} here={bg} /></main>
-          : (
-            <main ref={main} key={bgKey} className={cn('v9-main relative z-[1] [&_.nav-in]:animate-none', entrance.current.cls, boxed ? 'v9-boxed' : 'v9-flow')}>
-              <Content here={bg} selectors />
-            </main>
-          )}
+        {/* The stage: what a page change animates (its own View Transition group, motion.ts). The tabs
+            are a group of their own inside it, so they never move with the page. */}
+        <div className="v9-stage relative">
+          {tabs && <div className="v9-tabsband v9-col"><div className="v9-tabsband-in"><PageTabs rows={tabs} /></div></div>}
+          <main ref={main} key={bgKey} className={cn('v9-main relative z-[1] [&_.nav-in]:animate-none', entrance.current.cls, boxed ? 'v9-boxed' : 'v9-flow', column && 'v9-col')}>
+            <Content here={bg} />
+          </main>
+          {fx === 'kurtyna' && arrived && <span key={bgKey} aria-hidden className="v9-wipe" data-scope={arrived.scope} data-dir={arrived.dir}><span /></span>}
+        </div>
 
         {place.kind === 'match' && <MatchSheet id={place.id} closing={closing} setClosing={setClosing} onClose={closeSheet} />}
         <div className="lg:hidden"><TabBar model={model} /><LivePill live={model.live} hidden={place.kind === 'match'} /></div>
-        <HoverCards />
         <SearchDialog open={searching} onClose={() => setSearching(false)} />
       </div>
     </NavScope>

@@ -4,14 +4,17 @@
 .v9 {
   --v9-head: 56px;
   --v9-shrink: 10px;
-  --v9-row: 0px;
   --v9-bottom: 0px;
-  --v9-top: calc(var(--v9-head) + var(--v9-row));
+  --v9-top: var(--v9-head);
+  /* The page column of Terminarz, Tabela and Statystyki, and their folder tabs over it (Frame.tsx):
+     its widest (before the large-window zoom), the gutter beside it, and the tabs' height. */
+  --v9-colmax: 1440px;
+  --v9-gut: 1rem;
+  --v9-band: 0px;
   --v9-ease: cubic-bezier(.2, .8, .2, 1);
   padding-bottom: var(--v9-bottom);
   color: var(--ink);
 }
-.v9[data-row] { --v9-row: 44px; }
 @media (max-width: 1023px) {
   .v9 { --v9-head: 52px; --v9-shrink: 0px; --v9-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
 }
@@ -19,11 +22,27 @@ html:has(.v9) { scrollbar-gutter: stable; }
 html.v9-locked { overflow: hidden; }
 
 .v9-gutter, .v9-gutter-row { padding-inline: 1rem; }
-@media (min-width: 640px) { .v9-gutter, .v9-gutter-row { padding-inline: 1.5rem; } }
-@media (min-width: 1280px) { .v9-gutter { padding-inline: 3rem; } .v9-gutter-row { padding-inline: 2.25rem; } }
+@media (min-width: 640px) { .v9-gutter, .v9-gutter-row { padding-inline: 1.5rem; } .v9 { --v9-gut: 1.5rem; } }
+@media (min-width: 1280px) { .v9-gutter { padding-inline: 3rem; } .v9-gutter-row { padding-inline: 2.25rem; } .v9 { --v9-gut: 3rem; } }
 @media (max-width: 1023px) { .v9-gutter-row { padding-inline: 0; } }
 
-/* -- Header and second row ------------------------------------------------------------------- */
+/* -- The page column and its folder tabs (WP-80) ----------------------------------------------------- */
+
+/* Terminarz, Tabela and Statystyki stand in one centred column; their folder tabs stand at its top
+   left, at the same place on every page and every tab, and the line under them spans the column. The
+   tabs follow the large-window zoom as the rail does. One row of tabs is 14 + 44 px; Statystyki's
+   two rows are 14 + 44 + 6 + 36 px (selectors.css). */
+.v9-col { width: min(100% - 2 * var(--v9-gut), var(--v9-colmax) * var(--v9-z, 1)); margin-inline: auto; }
+.v9-tabsband-in { zoom: var(--v9-z, 1); padding-top: 14px; }
+.v9[data-band="1"] { --v9-band: calc(58px * var(--v9-z, 1)); }
+.v9[data-band="2"] { --v9-band: calc(100px * var(--v9-z, 1)); }
+@media (max-width: 1023px) {
+  .v9-tabsband-in { padding-top: 10px; }
+  .v9[data-band="1"] { --v9-band: 50px; }
+  .v9[data-band="2"] { --v9-band: 90px; }
+}
+
+/* -- Header ---------------------------------------------------------------------------------------- */
 
 .v9-head { top: calc(-1 * var(--v9-shrink)); view-transition-name: v9-head; }
 .v9-bar {
@@ -33,30 +52,15 @@ html.v9-locked { overflow: hidden; }
   color: var(--ink);
   border-bottom: 1px solid var(--line);
 }
-.v9-second { height: var(--v9-row); background: var(--surface); border-bottom: 1px solid var(--line); }
 .v9-scrolled .v9-head { box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .45); }
 
 .v9-loading > span { display: block; height: 100%; width: 40%; background: var(--accent); animation: v9-loading 900ms 150ms ease-in-out infinite both; }
 @keyframes v9-loading { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 
-.v9-tab { color: var(--ink-muted); transition: color 150ms, background-color 150ms; }
-.v9-tab:hover, .v9-tab:focus-visible { color: var(--ink); }
-.v9-tab:focus-visible { background: var(--wash); }
-.v9-tab[aria-current="page"] { color: var(--ink-heading); font-weight: 600; }
-.v9-tab::after {
-  content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px;
-  background: var(--accent); transform: scaleX(0); transition: transform 200ms var(--v9-ease);
-}
-.v9-tab[aria-current="page"]::after { transform: scaleX(1); }
-
-.v9-arrow { color: var(--ink-muted); transition: color 150ms, background-color 150ms; }
-.v9-arrow:hover, .v9-arrow:focus-visible { color: var(--ink); background: var(--wash); }
-
 .v9-strip { scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
 .v9-strip > div > * { scroll-snap-align: center; }
 @media (max-width: 1023px) {
   .v9-strip { mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); padding-inline: 8px; }
-  .v9-catmenu { position: fixed !important; left: 8px !important; right: 8px; top: calc(var(--v9-top) + 6px) !important; width: auto !important; max-height: calc(100dvh - var(--v9-top) - var(--v9-bottom) - 16px); overflow-y: auto; }
 }
 
 .v9-icon { color: var(--ink-muted); }
@@ -74,8 +78,8 @@ html.v9-locked { overflow: hidden; }
 /* -- The page ------------------------------------------------------------------------------------ */
 
 .v9-main { min-width: 0; }
-.v9-flow { min-height: calc(100dvh - var(--v9-top) - var(--v9-bottom)); }
-.v9-boxed { height: calc(100dvh - var(--v9-top) - var(--v9-bottom)); min-height: 520px; padding-top: 10px; }
+.v9-flow, .v9-fill { min-height: calc(100dvh - var(--v9-top) - var(--v9-band) - var(--v9-bottom)); }
+.v9-boxed { height: calc(100dvh - var(--v9-top) - var(--v9-band) - var(--v9-bottom)); min-height: 520px; padding-top: 10px; }
 .v9-flow > .pane { height: auto; }
 
 @keyframes v9-from-right { from { opacity: 0; transform: translateX(14px); } }
@@ -134,16 +138,6 @@ html.v9-locked { overflow: hidden; }
 .v9-qualify::before { content: ""; flex: 1; height: 2px; background: var(--accent); }
 .v9-qualify span { order: 2; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--mark); white-space: nowrap; }
 .v9-now-pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); column-gap: 40px; }
-
-/* -- Terminarz: the rounds as large chips ---------------------------------------------------------- */
-
-.v9-round { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); transition: background-color 150ms, color 150ms, box-shadow 150ms; }
-.v9-round:hover, .v9-round:focus-visible { background: var(--wash); color: var(--ink-heading); }
-.v9-round:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-.v9-round-done { color: var(--ink-muted); }
-.v9-round[aria-current="page"] { background: var(--accent); color: #fff; box-shadow: 0 10px 26px -12px var(--accent); }
-.v9-round-arrow { color: var(--ink-heading); border: 1px solid var(--line-strong); transition: background-color 150ms; }
-a.v9-round-arrow:hover, a.v9-round-arrow:focus-visible { background: var(--wash); }
 
 /* -- Drużyny: a phone swipes through the crests instead of a wall of them -------------------------- */
 
@@ -228,15 +222,6 @@ a.v9-round-arrow:hover, a.v9-round-arrow:focus-visible { background: var(--wash)
   .v9-side > * { zoom: var(--v9-z, 1); height: calc(100dvh / var(--v9-z, 1)); }
 }
 
-/* -- One under another ------------------------------------------------------------------------------ */
-
-.v9-flow-place { scroll-margin-top: calc(var(--v9-head) - var(--v9-shrink)); }
-.v9-flow-place + .v9-flow-place { border-top: 1px solid var(--line-strong); }
-.v9-flow-wait { height: calc(100dvh - var(--v9-head)); }
-.v9-flow-second { position: sticky; z-index: 20; top: calc(var(--v9-head) - var(--v9-shrink)); height: 44px; }
-.v9-flowing .v9-boxed { height: calc(100dvh - var(--v9-head) - var(--v9-bottom)); }
-.v9-flowing .v9-flow-row .v9-boxed { height: calc(100dvh - var(--v9-head) - 44px - var(--v9-bottom)); }
-
 /* -- Search --------------------------------------------------------------------------------------- */
 
 .v9-search::backdrop { background: color-mix(in srgb, #050508 55%, transparent); }
@@ -248,26 +233,107 @@ a.v9-round-arrow:hover, a.v9-round-arrow:focus-visible { background: var(--wash)
 .v9-active { background: var(--accent-wash); }
 .v9-kbd { display: inline-block; min-width: 1.4em; padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 3px; font-size: 11px; font-family: inherit; text-align: center; }
 
-/* -- View Transitions ----------------------------------------------------------------------------- */
+/* -- View Transitions (motion.ts) ------------------------------------------------------------------ */
+
+/* Named groups: the stage (the page and its tabs, Frame.tsx) moves; the rail, the phone's bars and the
+   folder tabs never do. The tabs cross-fade to another page's tabs and simply update on a tab change. */
+.v9-stage { view-transition-name: v9-main; }
+.v9-tabsband { view-transition-name: v9-band; }
+@media (min-width: 1024px) { .v9-side { view-transition-name: v9-rail; } }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-::view-transition-group(v9-main) { z-index: 1; animation-duration: 220ms; }
-::view-transition-group(v9-head), ::view-transition-group(v9-tabs) { z-index: 2; animation: none; }
-::view-transition-old(v9-head), ::view-transition-old(v9-tabs) { animation: none; opacity: 0; }
-::view-transition-new(v9-head), ::view-transition-new(v9-tabs) { animation: none; }
-::view-transition-group(v9-scrim) { z-index: 3; }
-::view-transition-group(v9-crest), ::view-transition-group(v9-sheet) { z-index: 4; animation-duration: 260ms; animation-timing-function: var(--v9-ease, cubic-bezier(.2, .8, .2, 1)); }
-::view-transition-old(v9-main) { animation: v9-fade-out 120ms ease-in both; }
-::view-transition-new(v9-main) { animation: v9-rise 220ms cubic-bezier(.2, .8, .2, 1) both; }
-html[data-v9-move="right"]::view-transition-new(v9-main) { animation-name: v9-from-right; }
-html[data-v9-move="left"]::view-transition-new(v9-main) { animation-name: v9-from-left; }
-html[data-v9-move="up"]::view-transition-new(v9-main) { animation-name: v9-sink; }
-html[data-v9-move="crest"]::view-transition-new(v9-main) { animation-name: v9-fade-in; }
-html[data-v9-move="sheet"]::view-transition-old(v9-main), html[data-v9-move="sheet"]::view-transition-new(v9-main),
-html[data-v9-move="swap"]::view-transition-old(v9-main), html[data-v9-move="swap"]::view-transition-new(v9-main),
-html[data-v9-move="panel"]::view-transition-old(v9-main), html[data-v9-move="panel"]::view-transition-new(v9-main) { animation: none; }
-html[data-v9-move="sheet"]::view-transition-group(v9-main), html[data-v9-move="swap"]::view-transition-group(v9-main), html[data-v9-move="panel"]::view-transition-group(v9-main) { animation: none; }
+::view-transition-group(v9-main) { z-index: 1; animation: none; }
+::view-transition-group(v9-band) { z-index: 2; animation: none; }
+::view-transition-group(v9-head), ::view-transition-group(v9-tabs) { z-index: 3; animation: none; }
+::view-transition-group(v9-rail) { z-index: 6; animation: none; }
+::view-transition-old(v9-head), ::view-transition-old(v9-tabs), ::view-transition-old(v9-rail) { animation: none; opacity: 0; }
+::view-transition-new(v9-head), ::view-transition-new(v9-tabs), ::view-transition-new(v9-rail) { animation: none; }
+::view-transition-old(v9-band) { animation: v9-fade-out 120ms ease-in both; }
+::view-transition-new(v9-band) { animation: v9-fade-in 180ms 60ms both; }
+html[data-v9-scope="sub"]::view-transition-old(v9-band), html[data-v9-scope="none"]::view-transition-old(v9-band) { animation: none; opacity: 0; }
+html[data-v9-scope="sub"]::view-transition-new(v9-band), html[data-v9-scope="none"]::view-transition-new(v9-band) { animation: none; }
+::view-transition-group(v9-scrim) { z-index: 4; }
+::view-transition-group(v9-crest), ::view-transition-group(v9-sheet) { z-index: 5; animation-duration: 260ms; animation-timing-function: var(--v9-ease, cubic-bezier(.2, .8, .2, 1)); }
+::view-transition-old(v9-main), ::view-transition-new(v9-main) { transform-origin: 50% 30vh; }
+
+/* A match's sheet, its neighbour, a player's panel: the page under them stays still. A crest grows
+   into the team's band while the page fades. */
+html[data-v9-scope="none"]::view-transition-old(v9-main), html[data-v9-scope="none"]::view-transition-new(v9-main) { animation: none; }
+html[data-v9-move="crest"]::view-transition-old(v9-main) { animation: v9-fade-out 120ms ease-in both; }
+html[data-v9-move="crest"]::view-transition-new(v9-main) { animation: v9-fade-in 220ms both; }
 html[data-v9-move="crest"] .v9-band section > div.relative > :first-child { view-transition-name: v9-crest; }
+
+@keyframes v9-out-up { to { opacity: 0; transform: translateY(-32px); } }
+@keyframes v9-out-down { to { opacity: 0; transform: translateY(32px); } }
+@keyframes v9-in-below { from { opacity: 0; transform: translateY(64px); } }
+@keyframes v9-in-above { from { opacity: 0; transform: translateY(-64px); } }
+@keyframes v9-out-left { to { opacity: 0; transform: translateX(-18px); } }
+@keyframes v9-out-right { to { opacity: 0; transform: translateX(18px); } }
+@keyframes v9-in-right { from { opacity: 0; transform: translateX(30px); } }
+@keyframes v9-in-left { from { opacity: 0; transform: translateX(-30px); } }
+@keyframes v9-hold { to { opacity: 1; } }
+@keyframes v9-reveal-right { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes v9-reveal-left { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes v9-wipe-right { from { transform: translateX(-100%); } 92% { opacity: 1; } to { transform: translateX(0); opacity: 0; } }
+@keyframes v9-recede { to { opacity: 0; transform: scale(.93); } }
+@keyframes v9-forward { from { opacity: 0; transform: scale(1.06); } }
+@keyframes v9-settle { from { opacity: 0; transform: scale(.985); } }
+@keyframes v9-cascade { from { opacity: 0; transform: translateY(22px); } }
+@keyframes v9-blur-out { to { opacity: 0; filter: blur(12px); } }
+@keyframes v9-blur-in { from { opacity: 0; filter: blur(12px); } }
+@keyframes v9-blur-in-soft { from { opacity: .3; filter: blur(5px); } }
+
+/* 1 "Kierunek" (the default): the page comes from where the rail moved, below for a place further
+   down the rail and above for one higher up (380 ms); a tab slides in from its side (260 ms). */
+html[data-v9-fx="kierunek"][data-v9-scope="page"]::view-transition-old(v9-main) { animation: v9-out-up 200ms ease-in both; }
+html[data-v9-fx="kierunek"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: v9-in-below 380ms 40ms var(--v9-ease) both; }
+html[data-v9-fx="kierunek"][data-v9-scope="page"][data-v9-dir="up"]::view-transition-old(v9-main) { animation-name: v9-out-down; }
+html[data-v9-fx="kierunek"][data-v9-scope="page"][data-v9-dir="up"]::view-transition-new(v9-main) { animation-name: v9-in-above; }
+
+/* 2 "Kurtyna": an accent edge sweeps across and leaves the new page behind it (440 ms; a tab, 300 ms),
+   from the left going down the rail or to a later tab, from the right going back. */
+html[data-v9-fx="kurtyna"][data-v9-scope="page"]::view-transition-old(v9-main),
+html[data-v9-fx="kurtyna"][data-v9-scope="sub"]::view-transition-old(v9-main) { animation: v9-hold 440ms both; }
+html[data-v9-fx="kurtyna"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: v9-reveal-right 440ms cubic-bezier(.65, 0, .35, 1) both; }
+html[data-v9-fx="kurtyna"][data-v9-scope="sub"]::view-transition-new(v9-main) { animation: v9-reveal-right 300ms cubic-bezier(.65, 0, .35, 1) both; }
+html[data-v9-fx="kurtyna"][data-v9-dir="up"]::view-transition-new(v9-main),
+html[data-v9-fx="kurtyna"][data-v9-dir="left"]::view-transition-new(v9-main) { animation-name: v9-reveal-left; }
+.v9-wipe { position: absolute; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
+.v9-wipe > span {
+  position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(90deg, transparent calc(100% - 160px), color-mix(in srgb, var(--accent) 22%, transparent) calc(100% - 5px), var(--accent) calc(100% - 5px));
+  animation: v9-wipe-right 440ms cubic-bezier(.65, 0, .35, 1);
+}
+.v9-wipe[data-scope="sub"] > span { animation-duration: 300ms; background: linear-gradient(90deg, transparent calc(100% - 80px), color-mix(in srgb, var(--accent) 16%, transparent) calc(100% - 3px), var(--accent) calc(100% - 3px)); }
+/* Going back, the edge runs from the right: the same gradient, mirrored. */
+@keyframes v9-wipe-left { from { transform: translateX(100%) scaleX(-1); } 92% { opacity: 1; } to { transform: translateX(0) scaleX(-1); opacity: 0; } }
+.v9-wipe:is([data-dir="up"], [data-dir="left"]) > span { animation-name: v9-wipe-left; }
+
+/* 3 "Głębia": the old page recedes, the new one comes forward (420 ms); a tab settles in (240 ms). */
+html[data-v9-fx="glebia"][data-v9-scope="page"]::view-transition-old(v9-main) { animation: v9-recede 260ms ease-in both; }
+html[data-v9-fx="glebia"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: v9-forward 340ms 80ms var(--v9-ease) both; }
+
+/* 4 "Kaskada": the old page fades; the new page's title rises first, then its parts, 30 ms apart
+   (320 ms each, 440 ms in all; motion.ts `cascade`). A tab rises as one (240 ms). */
+html[data-v9-fx="kaskada"][data-v9-scope="page"]::view-transition-old(v9-main) { animation: v9-fade-out 160ms ease-in both; }
+html[data-v9-fx="kaskada"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: none; }
+.v9-cascade-part { animation: v9-cascade 320ms var(--v9-ease) both; animation-delay: calc(var(--v9-i, 0) * 30ms); }
+
+/* 5 "Mgła": a cross-fade through a blur (380 ms); a tab comes into focus (220 ms). */
+html[data-v9-fx="mgla"][data-v9-scope="page"]::view-transition-old(v9-main) { animation: v9-blur-out 280ms ease-in both; }
+html[data-v9-fx="mgla"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: v9-blur-in 320ms 60ms ease-out both; }
+
+/* A tab of the same page: the smaller version of each. */
+html[data-v9-scope="sub"]::view-transition-old(v9-main) { animation: v9-fade-out 120ms ease-in both; }
+html[data-v9-fx="kierunek"][data-v9-scope="sub"]::view-transition-new(v9-main) { animation: v9-in-below 260ms var(--v9-ease) both; }
+html[data-v9-fx="kierunek"][data-v9-scope="sub"][data-v9-dir="right"]::view-transition-new(v9-main) { animation-name: v9-in-right; }
+html[data-v9-fx="kierunek"][data-v9-scope="sub"][data-v9-dir="left"]::view-transition-new(v9-main) { animation-name: v9-in-left; }
+html[data-v9-fx="kierunek"][data-v9-scope="sub"][data-v9-dir="up"]::view-transition-new(v9-main) { animation-name: v9-in-above; }
+html[data-v9-fx="kierunek"][data-v9-scope="sub"][data-v9-dir="right"]::view-transition-old(v9-main) { animation: v9-out-left 140ms ease-in both; }
+html[data-v9-fx="kierunek"][data-v9-scope="sub"][data-v9-dir="left"]::view-transition-old(v9-main) { animation: v9-out-right 140ms ease-in both; }
+html[data-v9-fx="glebia"][data-v9-scope="sub"]::view-transition-new(v9-main) { animation: v9-settle 240ms var(--v9-ease) both; }
+html[data-v9-fx="kaskada"][data-v9-scope="sub"]::view-transition-new(v9-main) { animation: v9-rise 240ms var(--v9-ease) both; }
+html[data-v9-fx="mgla"][data-v9-scope="sub"]::view-transition-new(v9-main) { animation: v9-blur-in-soft 220ms ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
   .v9 *, .v9 *::before, .v9 *::after, .v9-search-panel { animation-duration: 1ms !important; transition-duration: 1ms !important; }
@@ -278,11 +344,8 @@ html[data-v9-move="crest"] .v9-band section > div.relative > :first-child { view
 
 @media (min-width: 1900px) {
   .v9 { --v9-head: 64px; --v9-shrink: 11px; }
-  .v9[data-row] { --v9-row: 50px; }
-  .v9-flow-second { height: 50px; }
-  .v9-flowing .v9-flow-row .v9-boxed { height: calc(100dvh - var(--v9-head) - 50px - var(--v9-bottom)); }
   /* Zoomed, a full-height child would grow past its bar and over the page: it is as tall as the bar, divided. */
-  .v9-bar > div, .v9-second > div { zoom: 1.15; height: calc(100% / 1.15); }
+  .v9-bar > div { zoom: 1.15; height: calc(100% / 1.15); }
   .v9 { --v9-z: 1.15; }
 }
 @media (min-width: 2200px) { .v9 { --v9-z: 1.3; } }
