@@ -1,21 +1,24 @@
 'use client';
 
-// Tables or groups, one group with its crossbox, and the LAN qualifier's three views.
+// Tabela (WP-83): every group's standings side by side, filling the page's column; one group with its
+// crossbox; the LAN qualifier's tables; the Swiss chart; and before the draw, the format as it will be.
 
-import React, { useRef } from 'react';
-import { FormatFlow } from '@/components/format-preview/FormatFlow';
-import { cn } from '@/lib/utils';
+import React, { useEffect, useState } from 'react';
 import { useMyTeam, useSeason } from '../context';
-import { PlaceLink, useNav } from '../nav';
+import { PlaceLink } from '../nav';
 import type { Place } from '../places';
-import { Crossbox, FullTable, groupColor, PlainTable } from '../pieces/GroupTable';
-import { Empty, Label, TeamCrest, useBox } from '../pieces/basics';
+import { Crossbox, dash, GroupStandings, groupColor, StandingsTable, TableHeading, type Column } from '../pieces/GroupTable';
+import { Empty, Label, TeamCrest } from '../pieces/basics';
 import { siblingsOf } from '../season/resolve';
 import { tablesName } from '../season/search';
 import type { Season } from '../season/season';
+import { formatPreview, qualifierSections, type Line, type PreviewTable, type QualifierRow } from '../season/tables';
+import { words } from '../season/time';
 import { t } from '../text';
 import { NotFoundScreen } from './NotFoundScreen';
 import { Screen, viewClass, viewStyle, Views, type ScreenProps } from './Screen';
+import { SwissChart } from './SwissChart';
+import './tables.css';
 
 const VIEW_NAME: Partial<Record<Place['kind'], string>> = { swiss: 'places.swiss', lan: 'places.lan', bracket: 'places.bracket' };
 const viewLabel = (season: Season, p: Place) => (VIEW_NAME[p.kind] ? t(VIEW_NAME[p.kind]!) : season.has.lan ? t('places.table') : tablesName(season));
@@ -39,17 +42,25 @@ export function TableViews({ place }: { place: Place }) {
   );
 }
 
-function TeamsInstead() {
-  const season = useSeason();
-  if (!season.teams.length) return <Empty>{t('tables.beforeDraw')}</Empty>;
-  return (
-    <div>
-      <p className="text-center mb-5" style={{ color: 'var(--ink-muted)' }}>{t('tables.beforeDraw')}</p>
-      <ul className="mx-auto max-w-5xl grid gap-x-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        {season.teams.map((x) => <li key={x.id} style={{ borderBottom: '1px solid var(--line)' }}><PlaceLink to={x.place} className="flex items-center gap-3 py-2 px-1 hover:bg-[var(--wash)]"><TeamCrest team={x} size={28} /><span className="min-w-0 [overflow-wrap:anywhere]">{x.name}</span></PlaceLink></li>)}
-      </ul>
-    </div>
-  );
+/**
+ * Rows tall enough for the tables to fill a computer's window (50 to 76 px), from how many rows the
+ * tallest column of the page has: tables side by side (as the grid lays out the page's column, two or
+ * three of them) count once, tables one under another add up. None on a phone.
+ */
+function useRowHeight(sizes: readonly number[]): number | undefined {
+  const [win, setWin] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const on = () => setWin({ w: window.innerWidth, h: window.innerHeight });
+    on();
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  if (win.w < 1024 || !sizes.length) return undefined;
+  const across = sizes.length <= 2 ? sizes.length : 3;
+  const lines: number[] = [];
+  for (let i = 0; i < sizes.length; i += across) lines.push(Math.max(...sizes.slice(i, i + across)));
+  const rows = lines.reduce((a, b) => a + b, 0);
+  return Math.round(Math.max(50, Math.min(76, (win.h - 190 - lines.length * 100) / rows)));
 }
 
 export function TablesScreen(props: ScreenProps & { views?: React.ReactNode }) {
@@ -58,45 +69,68 @@ export function TablesScreen(props: ScreenProps & { views?: React.ReactNode }) {
   const place: Place = { kind: 'tables' };
   const heading = season.has.lan ? t('places.table') : tablesName(season);
   const under = viewsOf(props.views, place);
-  if (season.has.lan && season.lan) return <Screen {...props} heading={heading} under={under} className="flex justify-center"><LanTable /></Screen>;
   const n = season.tables.length;
+  const row = useRowHeight(season.has.lan ? [] : season.tables.map((x) => x.rows.length));
   return (
-    <Screen {...props} heading={heading} under={under}>
-      {n === 0 ? <TeamsInstead /> : (
-        <div className={cn('mx-auto grid gap-x-12 gap-y-10 grid-cols-1', n > 1 && 'md:grid-cols-2', n > 2 && 'lg:grid-cols-3', n === 1 ? 'max-w-3xl' : n === 2 ? 'max-w-5xl' : 'max-w-7xl')}>
-          {season.tables.map((x) => <PlainTable key={x.group.id} table={x} heading={n > 1} mine={mine} />)}
-        </div>
-      )}
+    <Screen {...props} heading={heading} under={under} className="pt-3">
+      {!season.drawn ? <FormatPreviewView />
+        : season.has.lan ? <QualifierTables />
+        : n === 0 ? <Empty>{t('tables.beforeDraw')}</Empty>
+        : <div className="st-grid" data-n={Math.min(n, 3)}>{season.tables.map((x) => <GroupStandings key={x.group.id} table={x} heading={n > 1} mine={mine} row={row} />)}</div>}
     </Screen>
   );
 }
 
-/** The qualifier's order, as the live table draws it: places that are certain, then the other teams by their record so far. */
-function LanTable() {
+// -- The LAN qualifier ----------------------------------------------------------------------------
+
+/** A team's series in this table: the opponent's crest and the score from its side; won in the accent, lost greyed. */
+function Series({ row }: { row: QualifierRow }) {
   const season = useSeason();
-  const mine = useMyTeam()?.id;
-  if (!season.lan) return null;
-  const { sim, after } = season.lan;
-  const certain = sim.placements.flatMap((p) => { const team = p.round <= after ? season.team(p.teamId) : null; return team ? [{ team, label: p.label, lan: p.lan }] : []; });
-  const done = new Set(certain.map((x) => x.team.id));
-  const record = (id: string) => { const r = season.matchesOf(id).filter((m) => m.stageKind === 'swiss' && m.status === 'done'); const w = r.filter((m) => m.winnerId === id).length; return { w, l: r.length - w }; };
-  const open = season.world.teams.filter((x) => x.group && !done.has(x.id)).map((team) => ({ team, ...record(team.id) })).sort((x, y) => y.w - x.w || x.l - y.l || x.team.name.localeCompare(y.team.name, 'pl'));
-  const rows = [...certain.map((x) => ({ ...x, ...record(x.team.id) })), ...open.map((x) => ({ ...x, label: '', lan: false }))];
   return (
-    <ol className="w-full max-w-3xl">
-      {rows.map(({ team, label, lan, w, l }) => (
-        <li key={team.id} style={{ borderBottom: '1px solid var(--line)', background: team.id === mine ? 'var(--accent-wash)' : undefined }}>
-          <PlaceLink to={team.place} className="flex items-center gap-3 px-2 min-h-[46px] hover:bg-[var(--wash)]">
-            {certain.length > 0 && <span className="w-14 shrink-0 font-logik-extended-bold tabular-nums text-lg" style={{ color: lan ? 'var(--win)' : 'var(--ink-muted)' }}>{label}</span>}
-            <TeamCrest team={team} size={30} /><span className="flex-1 min-w-0 text-base sm:text-lg [overflow-wrap:anywhere]">{team.name}</span>
-            {lan && <span className="font-logik-extended-bold text-xs tracking-widest" style={{ color: 'var(--win)' }}>LAN</span>}
-            <span className="w-14 text-right font-logik-extended-bold tabular-nums text-lg" style={{ color: 'var(--ink-title)' }}>{w}–{l}</span>
+    <span className="st-series">
+      {row.matches.map((m) => {
+        const other = season.team(m.a === row.team.id ? m.b : m.a);
+        const own = m.a === row.team.id ? m.scoreA : m.scoreB;
+        const them = m.a === row.team.id ? m.scoreB : m.scoreA;
+        const won = m.winnerId === row.team.id;
+        const live = m.status === 'live';
+        return (
+          <PlaceLink key={m.id} to={m.place} aria-label={other?.name} data-lost={m.status === 'done' && !won ? '' : undefined}
+            style={{ color: live ? 'var(--live)' : won ? 'var(--mark)' : 'var(--ink)' }}>
+            <TeamCrest team={other} size={22} />{dash(own ?? 0, them ?? 0)}
           </PlaceLink>
-        </li>
-      ))}
-    </ol>
+        );
+      })}
+    </span>
   );
 }
+
+const QUALIFIER: Column<QualifierRow>[] = [
+  { key: 'wl', head: t('standings.record'), strong: true, cell: (r) => dash(r.w, r.l) },
+  { key: 'games', head: t('standings.games'), show: 'opt', cell: (r) => <span style={{ color: 'var(--ink-muted)' }}>{dash(r.gw, r.gl)}</span> },
+  { key: 'series', head: t('standings.matches'), show: 'wide', align: 'left', cell: (r) => <Series row={r} /> },
+];
+
+/** The qualifier's tables at this moment, each with the line that sends teams on (season/tables.ts). */
+function QualifierTables() {
+  const season = useSeason();
+  const mine = useMyTeam()?.id;
+  const sections = qualifierSections(season);
+  const row = useRowHeight(sections.map((s) => s.rows.length));
+  if (!sections.length) return <Empty>{t('tables.beforeDraw')}</Empty>;
+  return (
+    <div className="st-grid" data-n={Math.min(sections.length, 3)}>
+      {sections.map((s) => (
+        <section key={s.id} className="min-w-0">
+          <TableHeading name={s.name} />
+          <StandingsTable rows={s.rows.map((r) => ({ ...r, place: r.place + s.from - 1 }))} columns={QUALIFIER} lines={s.lines} mine={mine} label={s.name} row={row} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+// -- One group --------------------------------------------------------------------------------------
 
 /** `views`: a design's own selector instead of the heading with the other groups. */
 export function GroupScreen({ id, views, ...props }: ScreenProps & { id: string; views?: React.ReactNode }) {
@@ -105,64 +139,92 @@ export function GroupScreen({ id, views, ...props }: ScreenProps & { id: string;
   const table = season.table(id);
   if (!table) return <NotFoundScreen {...props} />;
   const color = groupColor(table.group, season.has.divisions);
+  const played = season.matches.some((m) => m.groupId === table.group.id);
   return (
-    <Screen {...props} title={false} heading={table.group.name}
-      under={views !== undefined ? views : props.title === false ? null : (
-        <div className="flex items-center gap-4 pb-3" style={{ borderBottom: '1px solid var(--line)' }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {table.group.medalUrl && <img src={table.group.medalUrl} alt="" className="w-11 h-11 sm:w-14 sm:h-14 object-contain" />}
-          <h1 data-screen-title tabIndex={-1} className="text-2xl sm:text-4xl font-logik-extended-bold uppercase" style={{ color }}>{table.group.name}</h1>
-          <nav className="ml-auto flex flex-wrap justify-end gap-x-4">
-            {season.tables.filter((x) => x !== table).map((x) => <PlaceLink key={x.group.id} to={x.group.place} className="inline-flex items-center min-h-[44px] px-1 text-sm uppercase hover:underline underline-offset-4" style={{ color: 'var(--ink-muted)' }}>{x.group.name}</PlaceLink>)}
-          </nav>
-        </div>
-      )}>
-      <div className="grid gap-x-12 gap-y-10 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] pt-2">
-        <FullTable table={table} mine={mine} />
-        {season.matches.some((m) => m.groupId === table.group.id) && <div className="min-w-0"><Label>{t('tables.crossbox')}</Label><Crossbox table={table} /></div>}
+    <Screen {...props} title={false} heading={table.group.name} under={views !== undefined && views !== null ? views : null} className="pt-3">
+      <h1 data-screen-title tabIndex={-1} className="sr-only">{table.group.name}</h1>
+      <div className="grid gap-x-12 gap-y-10 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
+        <section className="min-w-0">
+          <TableHeading name={table.group.name} color={color} medal={table.group.medalUrl} />
+          <GroupStandings table={table} mine={mine} heading={false} />
+        </section>
+        {played && <div className="min-w-0"><Label>{t('tables.crossbox')}</Label><Crossbox table={table} /></div>}
       </div>
     </Screen>
   );
 }
 
-/** The id of the match whose card was clicked in a live chart: it is in the card's props and nowhere in the DOM. */
-export function matchIdOfCard(target: EventTarget): string | null {
-  let el = target as HTMLElement | null;
-  while (el && !el.classList.contains('cursor-pointer')) el = el.parentElement;
-  if (!el) return null;
-  const key = Object.keys(el).find((k) => k.startsWith('__reactFiber$'));
-  type Fiber = { memoizedProps?: { m?: { id?: string }; match?: { id?: string } } | null; return: Fiber | null };
-  let fiber = key ? (el as unknown as Record<string, Fiber>)[key] : null;
-  for (let i = 0; fiber && i < 12; i++, fiber = fiber.return) {
-    const id = fiber.memoizedProps?.m?.id ?? fiber.memoizedProps?.match?.id;
-    if (id) return id;
-  }
-  return null;
+// -- Before the draw: the format as it will be --------------------------------------------------------
+
+/** An empty table: its places, a quiet bar for each team to come, its lines. */
+function EmptyTable({ table }: { table: PreviewTable }) {
+  const heads = [t('standings.played'), t('standings.record'), t('standings.pts')];
+  const lineAt = (i: number): Line | undefined => table.lines.find((l) => l.after === i + 1 && i + 1 < table.rows);
+  return (
+    <section className="min-w-0">
+      <TableHeading name={table.name} />
+      <div className="st">
+        <table aria-label={table.name}>
+          <thead><tr><th /><th className="team" />{heads.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+          <tbody>
+            {Array.from({ length: table.rows }, (_, i) => {
+              const line = lineAt(i);
+              return (
+                <React.Fragment key={i}>
+                  <tr style={{ borderBottom: '1px solid var(--line)' }}>
+                    <td className="place">{i + 1}</td>
+                    <td className="w-full"><span className="st-empty" style={{ width: `${30 + ((i * 37) % 30)}%` }} /></td>
+                    {heads.map((h) => <td key={h} className="num" style={{ color: 'var(--ink-muted)' }}>–</td>)}
+                  </tr>
+                  {line && <tr className="st-line" data-tone={line.tone}><td colSpan={2 + heads.length}><div><span>{line.label}</span></div></td></tr>}
+                </React.Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
 }
 
-/** The live flow chart; a click on a match leads to its place instead of opening the old window. */
+/** Registration: the season's stages in order, how many places are taken, and the tables empty. */
+function FormatPreviewView() {
+  const season = useSeason();
+  const preview = formatPreview(season);
+  const draw = words(season.registration.draw, season.zone);
+  const steps = [
+    { id: 'registration', name: t('standings.registration'), detail: t('standings.taken', { n: preview.signedUp, of: preview.places }), now: season.phase === 'registration' },
+    { id: 'draw', name: t('standings.draw'), detail: `${draw.weekday} ${draw.dateShort}, ${draw.time}`, now: season.phase === 'draw' },
+    ...preview.stages.map((s) => ({ id: s.id, name: s.name, detail: s.detail, now: false })),
+  ];
+  return (
+    <div>
+      <ol className="st-stages">
+        {steps.map((s) => (
+          <li key={s.id}>
+            <span className="min-w-0">
+              <span className="flex items-center gap-2 font-logik-extended-bold uppercase text-[15px] tracking-wide" style={{ color: s.now ? 'var(--mark)' : 'var(--ink-heading)' }}>
+                {s.now && <span aria-hidden className="w-2 h-2 rounded-full shrink-0" style={{ background: 'var(--accent)' }} />}{s.name}
+              </span>
+              <span className="block text-[13px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>{s.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {preview.tables.length > 0 && <div className="st-grid" data-n={Math.min(preview.tables.length, 3)}>{preview.tables.map((x) => <EmptyTable key={x.key} table={x} />)}</div>}
+    </div>
+  );
+}
+
+// -- The Swiss chart --------------------------------------------------------------------------------
+
+/** The qualifier as one chart, fitted to the page (SwissChart.tsx). */
 export function SwissScreen(props: ScreenProps & { views?: React.ReactNode }) {
   const season = useSeason();
-  const nav = useNav();
-  const down = useRef<{ x: number; y: number } | null>(null);
-  const [ref, box] = useBox<HTMLDivElement>();
   const place: Place = { kind: 'swiss' };
   return (
     <Screen {...props} heading={t('places.swiss')} under={viewsOf(props.views, place)} scroll={false} gutter={false}>
-      {!season.lan ? <TeamsInstead /> : (
-        <div ref={ref} className="h-full min-h-[460px] px-3"
-          onPointerDownCapture={(e) => { down.current = { x: e.clientX, y: e.clientY }; }}
-          onClickCapture={(e) => {
-            const moved = down.current && Math.hypot(e.clientX - down.current.x, e.clientY - down.current.y) > 6;
-            const m = season.match(matchIdOfCard(e.target) ?? '');
-            if (!m) return;
-            e.stopPropagation();
-            if (!moved) nav.go(m.place);
-          }}>
-          {/* Never smaller than readable: a low pane scrolls the chart instead. */}
-          <div className="h-full overflow-y-auto nav-scroll"><div style={{ height: Math.max(box.h, 620) }}><FormatFlow sim={season.lan.sim} after={season.lan.after} embedded /></div></div>
-        </div>
-      )}
+      {!season.lan ? <FormatPreviewView /> : <SwissChart />}
     </Screen>
   );
 }
