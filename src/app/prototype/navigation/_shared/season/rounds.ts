@@ -30,3 +30,11 @@ export function roundName(m: Round, season: Season): string {
 export function roundOf(m: Round, season: Season): string {
   return t(`bracket.of.${kindOf(m, season)}`, { n: m.round });
 }
+
+/** Where a match stands: "Grupa A", "Runda 3", "Kolejka 2", "Półfinał", in plain words, never a code. */
+export function matchContext(season: Season, m: SeasonMatch): string {
+  if (m.stageKind === 'bracket') return roundName(m, season);
+  const unit = season.format === 'mmr-limited' ? null : season.unitOf(m)?.label;
+  const group = m.groupId && season.has.groups ? season.world.groupById.get(m.groupId)?.name : null;
+  return [group, unit].filter(Boolean).join(', ');
+}

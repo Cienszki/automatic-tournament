@@ -68,6 +68,7 @@ export const pl = {
   match: {
     game: 'Gra {n}', bye: 'Wolny los', winnerOf: 'Zwycięzca {code}', loserOf: 'Przegrany {code}', watch: 'Oglądaj na Twitchu', gold: '{team}: +{n}k złota', bans: 'Bany', unknown: 'Nieznany gracz',
     teamsUnknown: 'Drużyny nie są jeszcze znane.', h2h: 'Wcześniej', forfeited: 'Mecz oddany walkowerem, bez gier.', noGames: 'Ten mecz nie ma zapisanych gier.', standin: 'Stand-in: {name} ({team})',
+    kills: 'Zabójstwa', duration: 'Czas', cast: 'Castuj',
     winnerOfRound: 'Zwycięzca {round}', loserOfRound: 'Przegrany {round}', substitute: 'W zastępstwie: {name} ({team})',
   },
   team: {

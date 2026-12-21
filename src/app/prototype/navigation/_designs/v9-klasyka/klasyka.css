@@ -156,7 +156,8 @@ html.v9-locked { overflow: hidden; }
 .v9-sheet {
   view-transition-name: v9-sheet;
   left: 50%; translate: -50% 0;
-  top: 64px; bottom: 0;
+  /* Clear of the folder tabs, which stay readable above it: never through them, at any zoom. */
+  top: calc(var(--v9-band) + 24px); bottom: 0;
   width: min(1120px, calc(100vw - 48px));
   border-radius: 10px 10px 0 0;
   border: 1px solid var(--line-strong); border-bottom: 0;

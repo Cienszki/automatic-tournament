@@ -11,9 +11,26 @@ import { useSeason } from '../../_shared/context';
 import { PlaceLink, useReducedMotion } from '../../_shared/nav';
 import { LiveDot } from '../../_shared/pieces/basics';
 import type { Place } from '../../_shared/places';
+import { useLiveGame } from '../../_shared/pieces/matches';
 import { matchContext, MatchScreen } from '../../_shared/screens/MatchScreen';
+import type { SeasonMatch } from '../../_shared/season/season';
+import { t as shared } from '../../_shared/text';
 import { neighbours } from '../../_shared/season/resolve';
 import { arrivedInTransition } from './motion';
+
+/** The sheet's head: where the match stands, its format, and whether it is on now ("Runda 2 · Bo3 · Na żywo, gra 2"). */
+function SheetContext({ m }: { m: SeasonMatch }) {
+  const t = useTranslations('v9');
+  const season = useSeason();
+  const game = useLiveGame(m);
+  const where = [matchContext(season, m), shared('common.bo', { n: m.bestOf })].filter(Boolean).join(' · ');
+  return (
+    <span className="min-w-0 flex items-center gap-x-4 text-[13px]">
+      <span className="min-w-0 truncate" style={{ color: 'var(--ink-muted)' }}>{where}</span>
+      {m.status === 'live' && <span className="shrink-0 inline-flex items-center gap-2 font-bold uppercase tracking-[0.14em] text-[12px]" style={{ color: 'var(--live)' }}><LiveDot />{shared('common.live')}{game && <span className="max-sm:hidden">{' · '}{t('plakat.game', { n: game.number })}</span>}</span>}
+    </span>
+  );
+}
 
 export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; onClose: () => void; closing: boolean; setClosing: (on: boolean) => void }) {
   const t = useTranslations('v9');
@@ -73,13 +90,13 @@ export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; o
         <div className="v9-sheet-head shrink-0 relative flex items-center gap-3 h-12 pl-5 pr-2 touch-none" style={{ borderBottom: '1px solid var(--line)' }}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <span aria-hidden className="v9-handle lg:hidden absolute left-1/2 top-1.5 -translate-x-1/2 w-10 h-1 rounded-full" style={{ background: 'var(--line-strong)' }} />
-          {m?.status === 'live' && <LiveDot />}
+          {m && <SheetContext m={m} />}
           <span className="ml-auto flex items-center shrink-0">
             {arrow(prev, 'left')}{arrow(next, 'right')}
             <button type="button" onClick={close} aria-label={t('match.close')} className="w-9 h-9 inline-flex items-center justify-center rounded-full transition-colors hover:bg-[var(--wash)]"><X className="w-[18px] h-[18px]" aria-hidden /></button>
           </span>
         </div>
-        <div className="flex-1 min-h-0"><MatchScreen key={id} id={id} title={false} /></div>
+        <div className="flex-1 min-h-0"><MatchScreen key={id} id={id} title={false} context={false} /></div>
       </div>
     </div>
   );
