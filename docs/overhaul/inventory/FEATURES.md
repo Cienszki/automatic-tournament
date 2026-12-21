@@ -311,3 +311,7 @@ The prototype cannot do the actions, since it has no server. That is fine for ch
 
 - Page transition: **Mgła** (`fx=mgla`).
 - Team change on Drużyny: **Herb** (`swap=crest`).
+- Wiosenna's Terminarz shows match days as on the live site (a month-grouped day strip, several day columns side by side), not columns of five, made to fit the design (`NAVIGATION.md` section 9).
+- Pick'em and Fantasy get their own place in the side navigation when switched on.
+
+All of it is written down in [NAVIGATION.md](../NAVIGATION.md) (S12d). Each package that builds a page (`ROADMAP.md` WP-09b to WP-10) names its rows here; before its step is pasted, the owner writes "drop" (or "later") in the Owner column of the rows not wanted, and an empty row is built.

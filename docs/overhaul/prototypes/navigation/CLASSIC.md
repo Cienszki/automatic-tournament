@@ -325,7 +325,7 @@ Built in six work packages (WP-80 to WP-85), all merged into `overhaul`. The sec
   - Pick'em and Fantasy are full pages modelled on the live site's.
   - The caster's corner is a page in the frame: claim a match, co-cast, give it up, "Twoje mecze", the stream link and the prep notes.
 
-Open after round 7, for the owner (S12d):
+Open after round 7, for the owner (S12d; carried into `NAVIGATION.md` sections 12 and 14, question 47):
 
 - **LAN bracket before the teams are known:** zoomed to fill the page (up to 2.6×), the four empty boxes look heavy.
 - **Pick'em:** its left half is sparse. PDL S2's LAN of 4 gives only three baskets.
@@ -366,3 +366,7 @@ Open after round 7, for the owner (S12d):
 - **The Swiss chart** is the prototype's own: one column per round, the seeded four and their final above, the Swiss field and the places matches below, matches grouped by record ("1–0"), an unpaired match as quiet dashes, where a team's qualifier ended beside its last match (LAN in the accent, its place greyed). It fits 1920×1080 without scrolling, grows with a larger window, and on a phone stands round by round.
 - **Brackets** run left to right: plain names over the columns (Półfinały, Finał; 1/8 finału, Ćwierćfinały; a double bracket's Górna and Dolna drabinka with Runda n, Finał górnej, Finał dolnej, Wielki finał; Dzika karta first), no codes, a slot without its team as a dash, the line to where the winner goes lit in the accent once the winner is known. The tree zooms to fill the page (a LAN of four up to 2.6× at 1920); on a phone the rounds stand one under another.
 - **Before the draw** Tabela shows the format: Zapisy (places taken of the limit), Losowanie (its date), each stage with what it is ("6 grup · z każdej awansują 3 najlepsze", "18 drużyn · podwójna drabinka"), and the tables empty with their lines.
+
+## After round 7: the real build (S12d, 2026-12-21)
+
+The owner chose this version as it stands, with "Mgła" and "Herb", Wiosenna's Terminarz by match days as on the live site (not the columns of five above), and Pick'em and Fantasy as their own places in the side navigation. The design for the real build is [NAVIGATION.md](../../NAVIGATION.md); where it and this file disagree, it wins. The prototype is not changed for it: it stays as the owner's reference.

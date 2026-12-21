@@ -150,6 +150,8 @@ The written plan (ADR-15, WP-35, WP-37, WP-39) replaces the live site **one tour
 
 **Decided by the owner on 2026-12-03:** the navigation is redesigned from the ground up; eight prototypes to choose from come first (WP-69, step S12b).
 
+**Chosen on 2026-12-21:** version B, each place at its own address, in the frame of prototype v10 "Klasyka z boku" (side navigation, folder tabs, "Mgła" between pages). The design is [NAVIGATION.md](NAVIGATION.md); the one-page home and its snap sections leave (ROADMAP WP-09b to WP-10). This section's pictures still show what each live screen does; the look of the new screens is the prototype's.
+
 History (owner): the pages were separate; loading was slow, so everything was put on one page. The slowness is gone on the new platform: a warm page answers in about 30 ms, and a move between pages needs no loading screen. So this is now a design choice. The data work is the same for each.
 
 | Version | What it is | For | Against |

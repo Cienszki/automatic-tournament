@@ -25,14 +25,16 @@ Two rules every session keeps:
 | S12b | WP-69 navigation prototypes | **done 2026-12-10** | Merged: eight navigations of the public site at `/prototype/navigation` on the four imported tournaments, every state and visitor in a picker; concept board of twenty ideas and actions to targets in `docs/overhaul/prototypes/navigation/CONCEPTS.md`; Opus review played them (merge after fixes, all applied) |
 | S12c | WP-70 relics out | **done 2026-12-17** | Merged after an Opus review (merge after small fixes, all applied): SCREENS.md 4.1, news and caster versions 2 to 5 gone, old addresses redirect; `check:unreachable` starts from addresses with reasons and API routes with real callers (`scripts/tools/entries.mjs`); site map lists home and rules |
 | S12p | Polishing the chosen navigation prototype (v10 with rail 23, Pasy, Plakat, Typografia) | done 2026-12-21 | Pages mode chosen; the owner's and the orchestrator's fixes built in WP-80 to WP-85 (merged), written up in CLASSIC.md "Round 7" with what is still open |
-| S12d | The owner's choice of navigation, folded into the plan | **next** | Rewrites WP-09b, WP-09c, WP-10 and the prompts S13 to S17 |
-| S13 | WP-09b standings and playoffs | **on hold: do not paste** | Its prompt copies retired pages; S13 to S17 are rewritten when the owner has chosen a navigation |
-| S14 | WP-09c content pages | **on hold: do not paste** | As S13 |
-| S15 | WP-10 home page and deep links | after S13, S14 and S8 | |
-| S16 | WP-11 speed budgets and a lighter bundle | after S15 | |
-| S17 | The owner's review kit (end of stage 2, question 40) | after S16 | |
+| S12d | The owner's choice of navigation, folded into the plan | **done 2026-12-21** | `NAVIGATION.md` is the design (v10 after S12p, Mgła, Herb, Wiosenna by match days, Pick'em and Fantasy in the rail); ROADMAP: WP-09b to 09g one package per place, WP-10 Start, WP-86 season moments, WP-87 Pick'em and WP-88 Fantasy remade, WP-16 narrowed; prompts S13 to S19; question 47 open with recommendations |
+| S13 | WP-09b the frame, and WP-86 season moments | **next** | |
+| S14 | WP-09c Terminarz and the match sheet, and WP-09e Drużyny | after S13 | |
+| S15 | WP-09d Tabela, and WP-09g Regulamin, Nagrody, Prywatność | after S13 (can run before S14) | |
+| S16 | WP-09f Statystyki, Rankingi, Przygotowanie do meczu | after S13 | |
+| S17 | WP-10 Start, and the one-page home leaves | after S14, S15, S16 | |
+| S18 | WP-11 speed budgets and a lighter bundle | after S17 | |
+| S19 | The owner's review kit (end of stage 2, question 40) | after S18 | |
 
-Stages 3 to 7 get their steps while stage 2 is under way (S17 may change them). S9 changed them as follows, and their prompts must carry it: stage 3's WP-13b has grown (the captains' score, the lineup check, placement by date, forfeits by hand, one match's format) and may split into a second branch; its reviewer list is in `ROADMAP.md` WP-13b; it moves WP-33b's placement and team rules into `features/results/domain`. WP-14 adds the league poll and four job types. WP-16 includes the bot-account test for ticketless games (needs a staging Steam account, stage 4). Stage 6 gains WP-67 (theme library and sharing) after WP-27 and WP-45. WP-68 (league import, The International first) is outside the target and can run after WP-13b and WP-34. Every report and message to the owner names matches, teams and players as `CONVENTIONS.md` section 13 says.
+Stages 3 to 7 get their steps while stage 2 is under way (S19 may change them). S9 changed them as follows, and their prompts must carry it: stage 3's WP-13b has grown (the captains' score, the lineup check, placement by date, forfeits by hand, one match's format) and may split into a second branch; its reviewer list is in `ROADMAP.md` WP-13b; it moves WP-33b's placement and team rules into `features/results/domain`. WP-14 adds the league poll and four job types. WP-16 includes the bot-account test for ticketless games (needs a staging Steam account, stage 4). Stage 6 gains WP-67 (theme library and sharing) after WP-27 and WP-45. WP-68 (league import, The International first) is outside the target and can run after WP-13b and WP-34. S12d changed them too: WP-16 keeps only the players' fantasy points; Pick'em and the Fantasy game are new systems (WP-87, WP-88, stage 5, each with a design the owner approves first); WP-17 builds Moja drużyna in the frame and deletes `/newcaptain`; WP-38 puts the account, the notifications and the caster corner in the frame; WP-40 puts the card game in the frame. Every report and message to the owner names matches, teams and players as `CONVENTIONS.md` section 13 says.
 
 Prompts of finished steps are in [PROMPTS-DONE.md](PROMPTS-DONE.md).
 
@@ -52,103 +54,98 @@ Rules inside every step: implementation goes to `implementer` agents, and every 
 
 ---
 
-## S12p: polishing the chosen navigation prototype
+## Seeing the real pages (every page step)
 
-After the owner's choice (2026-12-18) and WP-79, which removed every other version. The owner opens the prototype (in PowerShell, in the `overhaul` worktree: `$env:NEXT_PUBLIC_UPLOAD_BUCKETS='tournament-tracker-f35tb.firebasestorage.app'; npx tsx scripts/db/dev-local.ts --start`, then `http://localhost:3100/prototype/navigation`), writes the list of fixes under the prompt and pastes both. The session may take more than one sitting; if it stops, use "Continue a stopped step".
+The owner looks at the real pages locally, in PowerShell in the `overhaul` worktree: `$env:NEXT_PUBLIC_UPLOAD_BUCKETS='tournament-tracker-f35tb.firebasestorage.app'; npx tsx scripts/db/dev-local.ts --start`, then `http://localhost:3100/<tournament>` (for example `/wiosenna/schedule`). After WP-86, `npm run db:moment -- --tournament wiosenna --at matchday` makes a copy at that moment (`/wiosenna-matchday`); the session that ran the step says which copies it left. The prototype stays at `http://localhost:3100/prototype/navigation`.
+
+**Before pasting a page step:** in `docs/overhaul/inventory/FEATURES.md`, write "drop" in the Owner column of every row of that page you do not want (an empty row is built; "later" names a row for a later package), and answer the parts of question 47 in `STATUS.md` that the step names if you want something other than the recommendation. Put anything else under the prompt.
+
+---
+
+## S13 WP-09b and WP-86: the frame, and season moments
 
 ```text
-Read docs/overhaul/STATUS.md "Next step", docs/overhaul/PROMPTS.md, docs/overhaul/prototypes/navigation/CLASSIC.md (my corrections in rounds 2 to 6 and the section "Decision") and src/app/prototype/navigation/_shared/README.md. You are running step S12p: polishing the navigation prototype I chose, at /prototype/navigation. It is v10 "Klasyka z boku", with the side navigation "Pojedyncza 2", the "Pasy" team selector on Drużyny, the "Plakat" layout on Terminarz, the "Typografia" match card on Start, and folder tabs on Tabela and Terminarz. It is a prototype for settling the design, not the real build, so change it in place and make no new variants unless I ask for them.
-These rules stand:
-- the organizer owns fonts, colours, logos, media and the description, so never pick a typeface;
-- nothing goes in the navigation that is already on the page;
-- the navigation has no background and no dividers;
-- icons never move;
-- the target screens are 1920×1080, 2560×1440, 3440×1440 and phones.
-My fixes, most important first:
-<the list of fixes>
-For every fix:
-- do it, with implementer agents on a wp/* branch for anything more than a few lines;
-- check it on screenshots at 1920×1080 and on a phone, and use the picker the way I would, before telling me it is done;
-- show me the before and after.
-Ask me only where a fix is ambiguous, with your recommendation. One known open point to raise with me: in flow mode ("jedna pod drugą") on a computer, Drużyny has no team selector. When all are done, write the result into CLASSIC.md as "Round 7", so that S12d can describe it.
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md, docs/overhaul/NAVIGATION.md and docs/overhaul/ROADMAP.md sections WP-09 (the part "Common to every part" and part 09b) and WP-86. You are running step S13: WP-09b, the frame of the public site, and WP-86, season moments on real data.
+1. Two implementer agents in parallel, each on its own branch and worktree from overhaul: wp/09b-frame and wp/86-season-moments. Brief each fully: its ROADMAP section, NAVIGATION.md, the limits of BRIEF.md, the worktree path, the report you want. 09b ports the prototype's places, navigation model, rail, phone bars, folder tabs, search and motion into src/features/site (NAVIGATION.md section 11; never imports src/app/prototype), puts the frame in the route group (site), moves TournamentChrome into (legacy)/layout.tsx and S12's /teams and /schedule views into (site) unchanged; FEATURES.md "Start and the frame" rows 7, 9 to 20 and 24 with my marks; question 47 (a) and (b) as answered, or the recommendation. 86 ports the prototype's season rules (_shared/season/cut.ts, world.ts, season.ts) into scripts/moments, adds the seed's missing phases and facts, and never writes to production.
+2. An Opus reviewer per branch with this list besides the acceptance criteria. 09b: every rail icon and the first folder tab at the same pixel on every page and tab at 1920×1080 and 3440×1440 and on a 390 px phone (measured); Mgła on a page move and its smaller version on a tab move, nothing else moving; no word for a place that is switched off or does not belong to the visitor (Pick'em, Fantasy, Gra karciana, Moja drużyna, Kącik castera, each tested); every old address of the one-page home redirects (tested); no request added to a warm move; the prototype still builds and nothing imports it; the WP-08 recipe, entries.mjs, npm run ratchet. 86: can it ever write to production or change a tournament it did not create (check this first); a match-day copy has exactly one live match with a game won; copies are removed cleanly; the four imported tournaments work at every moment.
+3. Fixes, merge both with --no-ff, full checks, rebuild the local build (node scripts/tools/build-offline.mjs) and leave copies of Wiosenna and PDL S2 at the moments registration, matchday and finished. Show me the frame on the real pages at 1920×1080 and on a phone at those moments (contact sheets), and the command to open them myself.
 End as in PROMPTS.md.
 ```
 
 ---
 
-## S12d: the owner's choice of navigation
+## S14 WP-09c and WP-09e: Terminarz and the match sheet, and Drużyny
 
-After S12p. The choice is made (CLASSIC.md "Decision", polished in S12p, "Round 7"); "My choice" below names it. The owner opens the prototype (in PowerShell, in the `overhaul` worktree: `$env:NEXT_PUBLIC_UPLOAD_BUCKETS='tournament-tracker-f35tb.firebasestorage.app'; npx tsx scripts/db/dev-local.ts --start`, then `http://localhost:3100/prototype/navigation`), plays with them and writes down the choice: one design, or one with parts of others, and what to change.
+Before pasting: your marks in FEATURES.md "Terminarz and the match window" and "Drużyny, a team and a player"; question 47 (d) and (e) if not as recommended.
 
 ```text
-Read docs/overhaul/BRIEF.md, docs/overhaul/SCREENS.md, docs/overhaul/STATUS.md "Next step", docs/overhaul/PROMPTS.md, docs/overhaul/ROADMAP.md sections WP-09, WP-10, WP-69 and WP-71, docs/overhaul/inventory/FEATURES.md (what every live page does and whether the prototype has it, with my decisions at the top) and docs/overhaul/prototypes/navigation/CLASSIC.md (the classic navigation, built as prototype v9 Klasyka) with START-REVIEW.md (a review of its Start page: proposals, not decisions); CONCEPTS.md only where my choice names one of v1 to v8. You are running step S12d. I have played the navigation prototypes. My choice: prototype v10 "Klasyka z boku" as it stands after S12p, with side navigation "Pojedyncza 2", "Pasy" on Drużyny, "Plakat" on Terminarz, "Typografia" on Start and folder tabs (CLASSIC.md, "Decision" and "Round 7"); <anything else>.
-1. Write the chosen navigation down as the design of the public site in docs/overhaul/NAVIGATION.md: what is always visible, every place and its address, how each moves, depth, the phone, keys, states, motion, and what the prototype got wrong that the real build must not copy. Ask me only what my choice leaves open, with your recommendation.
-2. Rewrite ROADMAP.md WP-09b, WP-09c and WP-10 (and split them where it helps) so that they build the chosen navigation on server data, screen by screen, each package's acceptance listing its rows of inventory/FEATURES.md (I decide the rows of a page when it is built; the prototype gives the navigation and the look, never the scope; Pick'em and the Fantasy game are new systems, so they get their own packages instead; Start teases every page of the navigation), compared with the pictures in SCREENS.md and with the prototype; what the prototype's shared part (places, the season at a moment, the screens fitting their pane) can become in src/features; the old one-page home and its snap sections leave in the same packages.
-3. Rewrite the prompts of S13 to S17 in PROMPTS.md to match, and take them off hold.
-4. The prototype stays at /prototype/navigation as my reference while the real pages are built: no package deletes it (I decide that after the last real page; it must keep building and may be left out of the site map and search). Plan how the real pages are seen at every moment of a season on real database data: the seed's phases (`npm run db:seed -- --phase …`: registration, mid-season, playoffs, finished) plus what they lack, a match day with a match in progress; say whether the prototype's season-at-a-moment code (`_shared/season`) becomes a development tool for that. Carry WP-70's leftovers into the packages (docs/overhaul/spikes/WP-70.md, "Left for later"): the S12 views of /teams and /schedule go when the real screens replace them; /teams, /schedule and /prizes (only where prizes are on) go back into the site map once they show real screens; /newcaptain goes with the hand-over of the captain's role; every new page and API route gets its entry in scripts/tools/entries.mjs.
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md, docs/overhaul/NAVIGATION.md and docs/overhaul/ROADMAP.md section WP-09 (the common part, parts 09c and 09e). You are running step S14: WP-09c, Terminarz and the match sheet, and WP-09e, Drużyny.
+1. Two implementer agents in parallel, branches and worktrees wp/09c-schedule and wp/09e-teams from overhaul. Each gets its rows of docs/overhaul/inventory/FEATURES.md with my marks, the parity method of WP-09a (docs/overhaul/spikes/WP-09a-pages.md), the WP-86 tool for every moment, the prototype's files named in NAVIGATION.md section 11 and the frame of WP-09b. 09c: Plakat; Wiosenna and every MMR-limited tournament by match days as NAVIGATION.md section 9 (never columns of five); steps named in English; the match sheet over the page it came from; a match's address as question 47 (e); the one naming of playoff rounds in src/features/formats/domain, which 09d will use. 09e: Pasy, the live team header, the team change Herb, the player panel; teamSectionHref leads to /teams/<team>.
+2. An Opus reviewer per branch with this list besides the acceptance criteria: every row built, dropped by me or listed with its package; schedule, matches, line-ups and numbers equal the published ones for the four tournaments (parity test); compared with SCREENS.md and the prototype at 1920×1080, 2560×1440, 3440×1440 and 390 px, dark and light, at every WP-86 moment (a needless visible difference from the prototype's look is a defect); nothing time-dependent in the HTML; no font jump and preloads exact (scripts/measure/filmstrip.ts); S12's view and the old home's section are deleted, with their ?view= addresses redirecting; the WP-08 recipe, entries.mjs, the site map, npm run ratchet.
+3. Fixes, merge both with --no-ff, full checks, rebuild the local build. Show me each page before (its picture in SCREENS.md and the prototype) and after, at 1920×1080 and on a phone, with Wiosenna's Terminarz on a match day among them, and list the rows you built, the rows I dropped and the rows left for later packages.
 End as in PROMPTS.md.
 ```
 
 ---
 
-## S13 WP-09b: standings and playoffs
+## S15 WP-09d and WP-09g: Tabela, and Regulamin, Nagrody, Prywatność
 
-**On hold, do not paste** (2026-12-03): this prompt and those of S14 to S17 are rewritten in S12d, after the owner has chosen a navigation.
+Before pasting: your marks in FEATURES.md "Tabela, groups, brackets, Swiss and LAN" and "Start and the frame" rows 25 to 29; question 47 (c) if not as recommended. Can run before S14 (it needs only S13); if it does, 09d writes the one naming of playoff rounds.
 
 ```text
-Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-09 (part 09b). You are running step S13: WP-09b.
-1. Implementer agent on branch wp/09b-standings-playoffs from overhaul. It reuses what WP-09a built (docs/overhaul/spikes/WP-09a-pages.md): the parity method (src/app/[tournamentSlug]/_parity: the old page's code ported and run on the captures, every difference with a cause a test proves), the match dialog of src/features/schedule (the bracket and the group tables open it instead of MatchDetailModal), src/ui (TeamLogo, PageAtmosphere), src/platform/format for dates, PLATFORM_PAGES with [parameter] segments (/divisions/[divisionId]). Read "For WP-34" there (multi-stage tournaments).
-2. Opus reviewer (standing in for the Fable review) with this list besides the acceptance criteria: standings and brackets equal the published ones for every division, group and bracket, the parity rules checked by mutations (does a rule excuse too much?); nothing time-dependent is stored in the HTML; look compared at 390, 768, 1280 and 1920 px (a needless visible change is a defect); no font jump and preloads still exact (scripts/measure/filmstrip.ts); the ranking comes from WP-13a's computeStandings, not a second implementation; pages that move into src/app/[tournamentSlug] find the tournament only through WP-07's platform/tenancy (getTournamentBySlug, which refuses drafts), so a draft is never served publicly; any write goes through defineCommand; each moved page follows the recipe in docs/overhaul/spikes/WP-08.md ("What this means for WP-09 and WP-10"): git mv out of src/app/[tournamentSlug]/(legacy), added to PLATFORM_PAGES with a case in rules.test.ts, its folder in NEW_INSIDE_OLD in scripts/tools/new-code-paths.mjs, force-static with loadShell and setRequestLocale, no whole message catalogue; npm run ratchet passes.
-3. Fixes, merge with --no-ff, full checks.
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md, docs/overhaul/NAVIGATION.md and docs/overhaul/ROADMAP.md section WP-09 (the common part, parts 09d and 09g). You are running step S15: WP-09d, Tabela, and WP-09g, Regulamin, Nagrody and Prywatność.
+1. Two implementer agents in parallel, branches and worktrees wp/09d-tables and wp/09g-content from overhaul, briefed as in S14 with their rows and my marks. 09d: standings only through WP-13a's computeStandings; the lines of who goes on from the organizer's marks or the bracket's size; the Swiss chart, the LAN qualifier stage by stage and the brackets from the prototype's season/tables.ts, SwissChart.tsx and season/bracket.ts, ported; the one naming of playoff rounds in src/features/formats/domain (use it if 09c wrote it, else write it); /groups, /divisions, /divisions/<id> and /playoffs redirect to the new addresses. 09g: the rules with the rules assistant on its live route, prizes only where on (prizesEnabled in ListedTournament for the site map), privacy; the rules' readable and rules fonts preloaded on these pages only; organizers' HTML sanitised as today or stricter.
+2. An Opus reviewer per branch. For 09d, standing in for the Fable review: every division, group, Swiss round and bracket equals the published one for the four tournaments; one ranking implementation; the parity rules checked by mutations (does a rule excuse too much?); the line of who goes on tested per format. For both, the S14 list (rows, pictures and prototype at four sizes and every moment, nothing time-dependent in the HTML, no font jump, old sections deleted with redirects, WP-08 recipe, entries.mjs, site map, ratchet).
+3. Fixes, merge both with --no-ff, full checks, rebuild the local build. Show me before and after at 1920×1080 and on a phone (PDL S2's Swiss and LAN, Wiosenna's groups and bracket, PDL's divisions, the rules), and the rows built, dropped and left.
 End as in PROMPTS.md.
 ```
 
 ---
 
-## S14 WP-09c: content pages
+## S16 WP-09f: Statystyki, Rankingi and Przygotowanie do meczu
 
-Can run beside S13 (after S12), in its own worktree.
+Before pasting: your marks in FEATURES.md "Statystyki and Gra karciana" (the Statystyki part) and "Pick'em, Fantasy, Przygotowanie, Rankingi, the caster corner" rows 14 to 22; question 47 (a) if not as recommended.
 
 ```text
-Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-09 (part 09c). You are running step S14: WP-09c.
-1. Implementer agent on branch wp/09c-content from overhaul. It reuses what WP-09a built (docs/overhaul/spikes/WP-09a.md and WP-09a-pages.md): the parity method (src/app/[tournamentSlug]/_parity), src/ui (ResizedImage for news and prize images, only through src/ui/image-copies.ts, which allows our buckets), src/platform/format for dates; the rules text uses the theme's readable and rules fonts, which are not preloaded on every page: preload them on these pages the way the schedule preloads its bold file.
-2. Opus reviewer with this list besides the acceptance criteria: rules, news, prizes and the static pages are complete in the first response and equal the old pages for all four tournaments (organizers' HTML sanitised as today or stricter); look compared at 390, 768, 1280 and 1920 px (a needless visible change is a defect); no font jump (scripts/measure/filmstrip.ts); pages that move into src/app/[tournamentSlug] find the tournament only through WP-07's platform/tenancy (getTournamentBySlug, which refuses drafts), so a draft is never served publicly; any write goes through defineCommand; each moved page follows the recipe in docs/overhaul/spikes/WP-08.md ("What this means for WP-09 and WP-10"): git mv out of src/app/[tournamentSlug]/(legacy), added to PLATFORM_PAGES with a case in rules.test.ts, its folder in NEW_INSIDE_OLD in scripts/tools/new-code-paths.mjs, force-static with loadShell and setRequestLocale, no whole message catalogue; npm run ratchet passes.
-3. Fixes, merge with --no-ff, full checks.
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md, docs/overhaul/NAVIGATION.md and docs/overhaul/ROADMAP.md section WP-09 (the common part and part 09f). You are running step S16: WP-09f, Statystyki, Rankingi and Przygotowanie do meczu.
+1. Implementer agent on branch wp/09f-stats from overhaul, briefed as in S14 with its rows and my marks: Przegląd as the open hub (the prototype's StatsHub.tsx, ported), the 23 pages and Zaawansowane through the live catalogue moved into src/features/stats, Rankingi (RankingsView on server data), Przygotowanie do meczu as the last page of the category Drużyny; every page on WP-15's getCachedDataset and computeTournament, each page's code loaded on first use and the next likely pages prefetched; Pick'em and Fantasy are not Statystyki tabs.
+2. Opus reviewer with this list besides the acceptance criteria: the hub's season totals, every page and Rankingi show the same numbers as the published pages for the four tournaments (the WP-15 parity); src/lib/stats-lab/build-dataset.ts and /api/stats/dataset have no user left on the new platform; /stats and /rankings redirect to the new addresses; the two rows of tabs never move; during sign-ups the previous edition and the all-time records; the S14 list for the rest.
+3. Fixes, merge with --no-ff, full checks, rebuild the local build. Show me before and after at 1920×1080 and on a phone, and the rows built, dropped and left.
 End as in PROMPTS.md.
 ```
 
 ---
 
-## S15 WP-10: home page and deep links
+## S17 WP-10: Start, and the one-page home leaves
 
-After S13, S14 and S8.
+Before pasting: your marks in FEATURES.md "Start and the frame" rows 1 to 8.
 
 ```text
-Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-10. You are running step S15: WP-10.
-1. Implementer agent on branch wp/10-home-server-data from overhaul. From WP-09a: the home page's schedule uses getSchedule and buildSchedule of src/features/schedule and its match dialog (MatchDetailModal, getMatchPlayersData and src/components/schedule go); teamSectionHref (src/app/[tournamentSlug]/teams/team-address.ts) is the one place that decides where a team's or player's address leads; hero and theme images through src/ui/resized-image.tsx; the first screen keeps its fonts preloaded and no font jumps (scripts/measure/filmstrip.ts).
-2. Opus reviewer (standing in for the Fable review) with this list besides the acceptance criteria: the home page keeps its design; the home page moves from (legacy)/page.tsx and the slug's root is added to PLATFORM_PAGES, with the forward rule checked for /<slug> and /<slug>.rsc (WP-08.md point 6), and it keeps WP-08's capped hero loading screen (HeroGate) without adding another; deep links open the right section with no redirect; the stats hub and the rankings page (RankingsView) read WP-15's cached read getCachedDataset (/api/v1/stats/dataset) and computeTournament and show the same numbers as the old pages; the old Firestore src/lib/stats-lab/build-dataset.ts and /api/stats/dataset lose their last users on the new platform; pages that move into src/app/[tournamentSlug] find the tournament only through WP-07's platform/tenancy (getTournamentBySlug, which refuses drafts), so a draft is never served publicly; any write goes through defineCommand; each moved page follows the recipe in docs/overhaul/spikes/WP-08.md ("What this means for WP-09 and WP-10"): git mv out of src/app/[tournamentSlug]/(legacy), added to PLATFORM_PAGES with a case in rules.test.ts, its folder in NEW_INSIDE_OLD in scripts/tools/new-code-paths.mjs, force-static with loadShell and setRequestLocale, no whole message catalogue; npm run ratchet passes.
-3. Fixes, merge with --no-ff, full checks.
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md, docs/overhaul/NAVIGATION.md, docs/overhaul/prototypes/navigation/START-REVIEW.md (proposals, not decisions) and docs/overhaul/ROADMAP.md sections WP-09 (the common part) and WP-10. You are running step S17: WP-10, Start, and the one-page home leaves.
+1. Implementer agent on branch wp/10-start from overhaul, briefed as in S14 with its rows and my marks: (legacy)/page.tsx moves into (site); Start as NAVIGATION.md section 6 (the first screen as one block with the Typografia moment, Etap turnieju, Ostatnie wyniki, Ostatnie rekordy, sponsors), the moment and countdowns computed in the browser; Start teases every place of the rail: the implementer proposes one teaser per place in its report first; FullScreenHomePage, HomeNavigationContext, useSnapScroll, the dot navigation, Footer, HeroGate and what only they use are deleted; every ?view= address redirects on the server.
+2. Opus reviewer, standing in for the Fable review, with this list besides the acceptance criteria: every old address of the one-page home of the four tournaments opens its place with no client redirect (tested); /<slug> and /<slug>.rsc in PLATFORM_PAGES with the forward rule checked (WP-08.md point 6); nothing time-dependent in the HTML; the first screen composed at 1920×1080 and as good as the prototype's at 3440×1440; drafts and unknown slugs as WP-08; the prototype still builds; the S14 list for the rest.
+3. Fixes, merge with --no-ff, full checks, rebuild the local build. Show me Start before and after at 1920×1080, 3440×1440 and on a phone at every WP-86 moment, the teasers, and the rows built, dropped and left.
 End as in PROMPTS.md.
 ```
 
 ---
 
-## S16 WP-11: speed budgets and a lighter bundle
+## S18 WP-11: speed budgets and a lighter bundle
 
 ```text
-Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md and docs/overhaul/ROADMAP.md section WP-11. You are running step S16: WP-11.
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md, docs/overhaul/NAVIGATION.md section 11 and docs/overhaul/ROADMAP.md section WP-11. You are running step S18: WP-11.
 1. Implementer agent on branch wp/11-perf-budgets from overhaul.
-2. Opus reviewer with this list besides the acceptance criteria: the budgets fail CI when exceeded (show it), including a budget for requests per cold page view (WP-06 measured 51; WP-08 measured 43 to the site on the teams page, 32 of them scripts; target about 30, COSTS.md); no page ships the Firebase data SDK; WP-08's Playwright flow 1 (npm run flow:shell) runs in CI on a production build with the seed; the made-up-slug 404s that Next 15.5 stores as pages are bounded (WP-08.md, "Not done": Next 16 cache components or a Vercel firewall rule on 404 bursts; decide and record); npm run ratchet passes.
+2. Opus reviewer with this list besides the acceptance criteria: the budgets fail CI when exceeded (show it), including a budget for requests per cold page view (WP-06 measured 51; WP-08 measured 43 to the site on the teams page, 32 of them scripts; target about 30, COSTS.md) and one for a warm move between places in the frame (the new page's own requests only, prefetch included); no page ships the Firebase data SDK; WP-08's Playwright flow 1 (npm run flow:shell) runs in CI on a production build with the seed; the made-up-slug 404s that Next 15.5 stores as pages are bounded (WP-08.md, "Not done": Next 16 cache components or a Vercel firewall rule on 404 bursts; decide and record); npm run ratchet passes.
 3. Fixes, merge with --no-ff, full checks.
 End as in PROMPTS.md.
 ```
 
 ---
 
-## S17 The owner's review kit
+## S19 The owner's review kit
 
 ```text
-Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md (question 40) and docs/overhaul/PROMPTS.md. You are running step S17: prepare my review of stage 2. Produce one page I can open: the staging link of every public page of Letnia, PDL, PDL S2 and Wiosenna; the old and the new page side by side with every difference listed (compare-sites; an implementer builds it if it does not exist); the import report with counts per table and every unmapped field; load times on a phone profile next to today's site. Name every match and team with its tournament, stage and date. Then tell me how to go through it.
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md (question 40), docs/overhaul/PROMPTS.md and docs/overhaul/NAVIGATION.md. You are running step S19: prepare my review of stage 2. Produce one page I can open: the staging link of every public place of Letnia, PDL, PDL S2 and Wiosenna in the chosen navigation, at the moments of WP-86 where staging has them; the live site's picture (SCREENS.md) and the new page side by side with every difference listed (compare-sites; an implementer builds it if it does not exist); per page, the rows of inventory/FEATURES.md built, dropped by me and left for later packages; the import report with counts per table and every unmapped field; load times on a phone profile next to today's site. Name every match and team with its tournament, stage and date. Then tell me how to go through it.
 End as in PROMPTS.md.
 ```
 

@@ -137,6 +137,49 @@ End as in PROMPTS.md.
 
 ---
 
+## S12p: polishing the chosen navigation prototype
+
+**Done 2026-12-21 (kept as a record).** WP-80 to WP-85 merged; CLASSIC.md "Round 7".
+
+After the owner's choice (2026-12-18) and WP-79, which removed every other version. The owner opens the prototype (in PowerShell, in the `overhaul` worktree: `$env:NEXT_PUBLIC_UPLOAD_BUCKETS='tournament-tracker-f35tb.firebasestorage.app'; npx tsx scripts/db/dev-local.ts --start`, then `http://localhost:3100/prototype/navigation`), writes the list of fixes under the prompt and pastes both. The session may take more than one sitting; if it stops, use "Continue a stopped step".
+
+```text
+Read docs/overhaul/STATUS.md "Next step", docs/overhaul/PROMPTS.md, docs/overhaul/prototypes/navigation/CLASSIC.md (my corrections in rounds 2 to 6 and the section "Decision") and src/app/prototype/navigation/_shared/README.md. You are running step S12p: polishing the navigation prototype I chose, at /prototype/navigation. It is v10 "Klasyka z boku", with the side navigation "Pojedyncza 2", the "Pasy" team selector on Drużyny, the "Plakat" layout on Terminarz, the "Typografia" match card on Start, and folder tabs on Tabela and Terminarz. It is a prototype for settling the design, not the real build, so change it in place and make no new variants unless I ask for them.
+These rules stand:
+- the organizer owns fonts, colours, logos, media and the description, so never pick a typeface;
+- nothing goes in the navigation that is already on the page;
+- the navigation has no background and no dividers;
+- icons never move;
+- the target screens are 1920×1080, 2560×1440, 3440×1440 and phones.
+My fixes, most important first:
+<the list of fixes>
+For every fix:
+- do it, with implementer agents on a wp/* branch for anything more than a few lines;
+- check it on screenshots at 1920×1080 and on a phone, and use the picker the way I would, before telling me it is done;
+- show me the before and after.
+Ask me only where a fix is ambiguous, with your recommendation. One known open point to raise with me: in flow mode ("jedna pod drugą") on a computer, Drużyny has no team selector. When all are done, write the result into CLASSIC.md as "Round 7", so that S12d can describe it.
+End as in PROMPTS.md.
+```
+
+---
+
+## S12d: the owner's choice of navigation
+
+**Done 2026-12-21 (kept as a record).** `NAVIGATION.md` written; ROADMAP WP-09b to 09g, WP-10, WP-86, WP-87, WP-88; prompts S13 to S19.
+
+After S12p. The choice is made (CLASSIC.md "Decision", polished in S12p, "Round 7"); "My choice" below names it. The owner opens the prototype (in PowerShell, in the `overhaul` worktree: `$env:NEXT_PUBLIC_UPLOAD_BUCKETS='tournament-tracker-f35tb.firebasestorage.app'; npx tsx scripts/db/dev-local.ts --start`, then `http://localhost:3100/prototype/navigation`), plays with them and writes down the choice: one design, or one with parts of others, and what to change.
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/SCREENS.md, docs/overhaul/STATUS.md "Next step", docs/overhaul/PROMPTS.md, docs/overhaul/ROADMAP.md sections WP-09, WP-10, WP-69 and WP-71, docs/overhaul/inventory/FEATURES.md (what every live page does and whether the prototype has it, with my decisions at the top) and docs/overhaul/prototypes/navigation/CLASSIC.md (the classic navigation, built as prototype v9 Klasyka) with START-REVIEW.md (a review of its Start page: proposals, not decisions); CONCEPTS.md only where my choice names one of v1 to v8. You are running step S12d. I have played the navigation prototypes. My choice: prototype v10 "Klasyka z boku" as it stands after S12p, with side navigation "Pojedyncza 2", "Pasy" on Drużyny, "Plakat" on Terminarz, "Typografia" on Start and folder tabs (CLASSIC.md, "Decision" and "Round 7"); <anything else>.
+1. Write the chosen navigation down as the design of the public site in docs/overhaul/NAVIGATION.md: what is always visible, every place and its address, how each moves, depth, the phone, keys, states, motion, and what the prototype got wrong that the real build must not copy. Ask me only what my choice leaves open, with your recommendation.
+2. Rewrite ROADMAP.md WP-09b, WP-09c and WP-10 (and split them where it helps) so that they build the chosen navigation on server data, screen by screen, each package's acceptance listing its rows of inventory/FEATURES.md (I decide the rows of a page when it is built; the prototype gives the navigation and the look, never the scope; Pick'em and the Fantasy game are new systems, so they get their own packages instead; Start teases every page of the navigation), compared with the pictures in SCREENS.md and with the prototype; what the prototype's shared part (places, the season at a moment, the screens fitting their pane) can become in src/features; the old one-page home and its snap sections leave in the same packages.
+3. Rewrite the prompts of S13 to S17 in PROMPTS.md to match, and take them off hold.
+4. The prototype stays at /prototype/navigation as my reference while the real pages are built: no package deletes it (I decide that after the last real page; it must keep building and may be left out of the site map and search). Plan how the real pages are seen at every moment of a season on real database data: the seed's phases (`npm run db:seed -- --phase …`: registration, mid-season, playoffs, finished) plus what they lack, a match day with a match in progress; say whether the prototype's season-at-a-moment code (`_shared/season`) becomes a development tool for that. Carry WP-70's leftovers into the packages (docs/overhaul/spikes/WP-70.md, "Left for later"): the S12 views of /teams and /schedule go when the real screens replace them; /teams, /schedule and /prizes (only where prizes are on) go back into the site map once they show real screens; /newcaptain goes with the hand-over of the captain's role; every new page and API route gets its entry in scripts/tools/entries.mjs.
+End as in PROMPTS.md.
+```
+
+---
+
 ## Earlier prompts (sessions S0 to S5, done; kept for reference)
 
 ### S0 Groundwork (Opus)
