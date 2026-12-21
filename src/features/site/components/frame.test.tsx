@@ -1,0 +1,173 @@
+// The frame's rail, account and keys on a page of the frame (NAVIGATION.md sections 2, 3 and 5):
+// which words a visitor sees and where each opens today, the current place and its accent bar, the
+// places only some visitors get (asked for after the page shows), sign-in, and the keys.
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import messages from '../../../../messages/pl.json';
+import type { FrameData } from '../frame-data';
+import { AccountProvider } from './Account';
+import { frameLinkOf } from './Frame';
+import { FrameProvider } from './frame-context';
+import { currentTab } from './FolderTabs';
+import { FrameKeys } from './Keys';
+import { moveScope } from './motion';
+import { edgeOffset, Rail } from './Rail';
+
+const nav = vi.hoisted(() => ({ path: '/pdl-s2/teams', push: vi.fn() }));
+vi.mock('next/navigation', () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push, prefetch: vi.fn(), replace: vi.fn() }) }));
+const auth = vi.hoisted(() => ({ user: null as null | { uid: string; getIdToken: () => Promise<string>; displayName: string }, loading: false, discordLogin: true as boolean | null }));
+vi.mock('@/context/AuthContext', () => ({
+  useAuth: () => ({ ...auth, signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn(), signOut: vi.fn(), connectSteam: vi.fn() }),
+}));
+vi.mock('@/lib/auth', () => ({ checkIfAdmin: async () => false }));
+
+const DATA: FrameData = {
+  tournamentId: 't1', base: '/pdl-s2', name: 'PDL S2', features: { pickem: false, fantasy: false, cards: false }, tables: 'swiss', prizes: false,
+  logos: { organizer: null, inline: { src: 'https://x/inline.png' } }, light: false, rail: { font: null, ink: null },
+};
+
+let answers: Record<string, unknown> = {};
+beforeEach(() => {
+  nav.path = '/pdl-s2/teams';
+  nav.push.mockReset();
+  answers = {};
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    const key = Object.keys(answers).find((k) => url.includes(k));
+    return new Response(JSON.stringify(key ? answers[key] : {}), { status: key ? 200 : 404 });
+  }));
+});
+afterEach(() => { vi.unstubAllGlobals(); auth.user = null; auth.discordLogin = true; });
+
+function frame(data: FrameData = DATA, extra?: React.ReactNode) {
+  return render(
+    <NextIntlClientProvider locale="pl" messages={{ site: messages.site }}>
+      <FrameProvider data={data}><AccountProvider><Rail />{extra}</AccountProvider></FrameProvider>
+    </NextIntlClientProvider>,
+  );
+}
+const rail = () => screen.getByRole('navigation', { name: 'Sekcje' });
+const words = () => within(rail()).getAllByRole('link').map((a) => [a.getAttribute('aria-label'), a.getAttribute('href')]);
+
+describe('the rail', () => {
+  it("shows a guest the places everyone sees, each opening today's page for it", () => {
+    frame();
+    expect(words()).toEqual([
+      ['Start: PDL S2', '/pdl-s2'], ['Terminarz', '/pdl-s2/schedule'], ['Tabela', '/pdl-s2?view=groups'], ['Drużyny', '/pdl-s2/teams'], ['Statystyki', '/pdl-s2?view=stats'],
+    ]);
+  });
+
+  it("adds Pick'em, Fantasy and Gra karciana after Statystyki only when the organizer switched them on", () => {
+    frame({ ...DATA, features: { pickem: true, fantasy: true, cards: true }, tables: 'bracket' });
+    expect(words().slice(2)).toEqual([
+      ['Tabela', '/pdl-s2?view=playoffs'], ['Drużyny', '/pdl-s2/teams'], ['Statystyki', '/pdl-s2?view=stats'],
+      ['Pick’em', '/pdl-s2?view=pickem'], ['Fantasy', '/pdl-s2/fantasy'], ['Gra karciana', '/pdl-s2?view=cards'],
+    ]);
+  });
+
+  it('marks the current place with the accent bar beside it, and Start when on Start', () => {
+    frame();
+    expect(within(rail()).getByRole('link', { name: 'Drużyny' }).getAttribute('aria-current')).toBe('page');
+    const bar = rail().querySelector<HTMLElement>('.site-edge')!;
+    expect(bar.style.translate).toBe(`0 ${edgeOffset(2)}px`);
+    expect(edgeOffset(2)).toBe(80 + 2 * 54 + 15);
+    expect(edgeOffset('start')).toBe(26);
+    expect(edgeOffset(-1)).toBeNull();
+  });
+
+  it('gives Moja drużyna to a member of a team and Kącik castera to a caster, after the page shows, and Drużyny opens the own team', async () => {
+    auth.user = { uid: 'u1', getIdToken: async () => 'tok', displayName: 'Doge' };
+    answers = { '/api/v1/me/places': { team: { id: 'team-b', name: 'B' }, caster: true, staff: false, steamId: null }, '/api/inbox': { items: [], unread: 0, muted: {}, discord: { linked: false, problem: null, on: {} } } };
+    frame();
+    expect(words().map(([w]) => w)).not.toContain('Moja drużyna');
+    await waitFor(() => expect(words().map(([w]) => w)).toContain('Kącik castera'));
+    expect(words().slice(3)).toEqual([
+      ['Drużyny', '/pdl-s2/teams?team=team-b'], ['Statystyki', '/pdl-s2?view=stats'], ['Moja drużyna', '/pdl-s2/my-team'], ['Kącik castera', '/pdl-s2/caster'],
+    ]);
+  });
+
+  it('offers a guest Discord and Google, and only Google when Discord sign-in is off', async () => {
+    frame();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Zaloguj się' })); });
+    expect(screen.getByRole('button', { name: /Discord/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Google/ })).toBeTruthy();
+  });
+
+  it('hides Discord sign-in when the site turned it off', async () => {
+    auth.discordLogin = false;
+    frame();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Zaloguj się' })); });
+    expect(screen.queryByRole('button', { name: /Discord/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Google/ })).toBeTruthy();
+  });
+});
+
+describe('the keys', () => {
+  const press = (key: string, target: EventTarget = window, init: KeyboardEventInit = {}) => act(() => { target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init })); });
+
+  it('go to Start with 0 (the logo), to the places with 1 to n, and up with Escape', async () => {
+    frame(DATA, <FrameKeys />);
+    await press('0');
+    expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2');
+    await press('1');
+    expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2/schedule');
+    await press('4');
+    expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2?view=stats');
+    await press('Escape');
+    expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2');
+  });
+
+  it('are ignored while typing in a field or with a modifier', async () => {
+    frame(DATA, <><FrameKeys /><input aria-label="pole" /></>);
+    await press('1', screen.getByRole('textbox', { name: 'pole' }));
+    await press('1', window, { altKey: true });
+    expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it('make 1 Start when the organizer has no inline logo', async () => {
+    frame({ ...DATA, logos: { organizer: null, inline: null } }, <FrameKeys />);
+    await press('1');
+    expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2');
+    await press('2');
+    expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2/schedule');
+  });
+});
+
+describe('moves', () => {
+  const click = (href: string, init: MouseEventInit = {}) => {
+    const a = document.createElement('a');
+    a.href = href;
+    document.body.append(a);
+    const event = new MouseEvent('click', { button: 0, bubbles: true, cancelable: true, ...init });
+    Object.defineProperty(event, 'target', { value: a });
+    a.remove();
+    return event;
+  };
+
+  it('takes a plain click on a link to a page of the frame, and leaves every other link to Next', () => {
+    expect(frameLinkOf(click('/pdl-s2/schedule'), '/pdl-s2')).toBe('/pdl-s2/schedule');
+    expect(frameLinkOf(click('/pdl-s2/teams?team=x'), '/pdl-s2')).toBe('/pdl-s2/teams?team=x');
+    expect(frameLinkOf(click('/pdl-s2?view=stats'), '/pdl-s2')).toBeNull();
+    expect(frameLinkOf(click('/pdl-s2/teams/x'), '/pdl-s2')).toBeNull();
+    expect(frameLinkOf(click('/wiosenna/teams'), '/pdl-s2')).toBeNull();
+    expect(frameLinkOf(click('https://example.com/pdl-s2/teams'), '/pdl-s2')).toBeNull();
+    expect(frameLinkOf(click('/pdl-s2/schedule', { ctrlKey: true }), '/pdl-s2')).toBeNull();
+    expect(frameLinkOf(click('/pdl-s2/schedule', { button: 1 }), '/pdl-s2')).toBeNull();
+  });
+
+  it('is a page move between places and a tab move inside one', () => {
+    expect(moveScope({ kind: 'teams' }, { kind: 'schedule' })).toBe('page');
+    expect(moveScope({ kind: 'schedule' }, { kind: 'schedule', step: 'round-2' })).toBe('tab');
+    expect(moveScope({ kind: 'rules' }, { kind: 'privacy' })).toBe('page');
+  });
+
+  it("marks the folder tab at the address, or the one the address lies under", () => {
+    const row = { label: 'Terminarz', tabs: [
+      { key: 'r1', place: { kind: 'schedule', step: 'round-1' } as const, label: 'Runda 1' },
+      { key: 'all', place: { kind: 'stats' } as const, label: 'Przegląd' },
+    ] };
+    expect(currentTab(row, { kind: 'schedule', step: 'round-1' })).toBe('r1');
+    expect(currentTab(row, { kind: 'stats-page', id: 'rekordy' })).toBe('all');
+    expect(currentTab(row, { kind: 'teams' })).toBeNull();
+  });
+});
