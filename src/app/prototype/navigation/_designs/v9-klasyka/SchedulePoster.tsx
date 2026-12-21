@@ -2,8 +2,8 @@
 
 // Terminarz on a computer, "Plakat" (WP-76, the owner's choice in WP-79): a round of 3 to 10 matches
 // as a fixtures poster that fills the window, the round's name large and the pairs centred under it.
-// The rounds stand as folder tabs (FolderTabs.tsx), Swiss rounds and the playoffs in their groups; a
-// match opens its sheet as before.
+// The rounds are the folder tabs the frame draws above the page (Selectors.tsx, PageTabs); a match
+// opens its sheet as before.
 
 import React from 'react';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,6 @@ import { useSideName } from '../../_shared/pieces/matches';
 import type { Season, SeasonMatch, Unit } from '../../_shared/season/season';
 import { words } from '../../_shared/season/time';
 import { t as shared } from '../../_shared/text';
-import { Folder, type FolderTab } from './FolderTabs';
 
 // -- Small parts -----------------------------------------------------------------------------------
 
@@ -98,30 +97,21 @@ function Poster({ unit }: { unit: Unit }) {
   );
 }
 
-/** Terminarz as the poster, the rounds as folder tabs over it. */
+/** Terminarz as the poster of one round; the frame draws the rounds as folder tabs above it. */
 export function SchedulePoster({ at }: { at: number }) {
   const season = useSeason();
-  const units = season.units;
-  const unit = units[at];
-  const long = units.length <= 9;
-  const tabs: FolderTab[] = units.map((u, i) => ({
-    key: u.key, to: u.place, current: i === at, group: u.group, title: u.label,
-    dot: u.matches.some((m) => m.status === 'live'),
-    label: long ? u.label : <>{u.shortSub && <span className="text-[10.5px] opacity-70">{u.shortSub}</span>}{u.short}</>,
-  }));
+  const unit = season.units[at];
   return (
-    <div className="v9-sched v9-gutter pt-4 pb-5 flex flex-col min-h-[100vh]">
-      <Folder tabs={tabs} label={shared('places.schedule')} scroll className="flex-1 min-h-0 flex flex-col" panelClassName="flex-1 min-h-0 flex flex-col pt-5">
-        {!unit ? null : unit.pending ? (
-          <div className="flex-1 grid place-items-center text-center">
-            <div>
-              <p className="font-logik-extended-bold uppercase text-2xl" style={{ color: 'var(--ink-heading)' }}>{shared('schedule.pendingTitle')}</p>
-              <p className="mt-2" style={{ color: 'var(--ink-muted)' }}>{shared('schedule.pending', { n: unit.pending + 1, prev: unit.pending })}</p>
-            </div>
+    <div className="v9-sched v9-fill pt-1 pb-5 flex flex-col">
+      {!unit ? null : unit.pending ? (
+        <div className="flex-1 grid place-items-center text-center">
+          <div>
+            <p className="font-logik-extended-bold uppercase text-2xl" style={{ color: 'var(--ink-heading)' }}>{shared('schedule.pendingTitle')}</p>
+            <p className="mt-2" style={{ color: 'var(--ink-muted)' }}>{shared('schedule.pending', { n: unit.pending + 1, prev: unit.pending })}</p>
           </div>
-        ) : <div key={unit.key} className="flex-1 min-h-0 flex flex-col nav-in"><Poster unit={unit} /></div>}
-        {unit && unit.byes.length > 0 && <p className="mt-4 text-[14px] shrink-0" style={{ color: 'var(--ink-muted)' }}>{shared('schedule.byes', { n: unit.byes.length })}: <span style={{ color: 'var(--ink)' }}>{unit.byes.map((id) => season.team(id)?.name).join(', ')}</span></p>}
-      </Folder>
+        </div>
+      ) : <div key={unit.key} className="flex-1 min-h-0 flex flex-col"><Poster unit={unit} /></div>}
+      {unit && unit.byes.length > 0 && <p className="mt-4 text-[14px] shrink-0 text-center" style={{ color: 'var(--ink-muted)' }}>{shared('schedule.byes', { n: unit.byes.length })}: <span style={{ color: 'var(--ink)' }}>{unit.byes.map((id) => season.team(id)?.name).join(', ')}</span></p>}
     </div>
   );
 }

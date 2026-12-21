@@ -1,54 +1,65 @@
-/* WP-76: the in-page selectors (folder tabs; Drużyny's stripes, "Pasy"). Colours only through the
-   theme's variables. */
+/* The in-page selectors: the folder tabs (WP-76; one selector for Terminarz, Tabela and Statystyki
+   since WP-80) and Drużyny's stripes, "Pasy". Colours only through the theme's variables. */
 
 /* -- Folder tabs ------------------------------------------------------------------------------ */
 
 /* Side navigation 12 "Zakładki" laid flat (owner, round 6): no panel and no fill under the content.
-   The page stays the page, at its own size and margins. A line runs across it under the tabs; the
-   tabs stand on that line, outlined, a little darker than the page; the current one is open at the
-   bottom (the line breaks under it), so it runs straight into the page, with an accent edge on top. */
-.v9-folder, .v9-ftabs, .v9-fpanel {
-  --ft-r: 10px;
+   The page stays the page. A line runs across the page column under the tabs; the tabs stand on it,
+   outlined, a little darker than the page (on a light theme a faint wash, light and quiet); the
+   current one is open at the bottom (the line breaks under it), so it runs straight into the page,
+   with an accent edge on top. One row; it scrolls sideways when the tabs do not fit, with a soft edge
+   only on a side that has more to see (FolderTabs.tsx). Level 2: Statystyki's pages, a size smaller. */
+.v9-ftabs {
+  --ft-r: 10px; --ft-h: 44px; --ft-drop: 6px; --ft-pad: 16px; --ft-size: 12.5px; --ft-fade: 36px;
   --ft-line: var(--line-strong);
   --ft-back: color-mix(in srgb, #000 22%, transparent);
+  --ft-hover: color-mix(in srgb, #000 12%, transparent);
+  position: relative; z-index: 2; min-width: 0;
 }
-.v9-ftabs { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 4px; }
-/* The line: the row's lead-in, each tab's own foot (not the current one), the gaps, and the rest. */
-.v9-ftabs-row { display: flex; align-items: flex-end; gap: 0; }
-.v9-ftabs-row::before { content: ""; flex: 0 0 16px; align-self: stretch; border-bottom: 1px solid var(--ft-line); }
-.v9-ftabs-row::after { content: ""; flex: 1 0 16px; align-self: stretch; border-bottom: 1px solid var(--ft-line); }
-.v9-ftabs-row[data-grouped] { padding-top: 22px; }
-.v9-ftabs-row[data-back]::before { flex-basis: calc(16px + var(--ft-row, 1) * 14px); }
-.v9-ftabs-fill > .v9-ftab { flex: 1 1 0; min-width: 0; justify-content: center; }
-.v9-ftab-gap { flex: 0 0 14px; align-self: stretch; border-bottom: 1px solid var(--ft-line); }
+.v9[data-light] .v9-ftabs {
+  --ft-back: color-mix(in srgb, var(--ink) 3%, transparent);
+  --ft-hover: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.v9-ftabs[data-level="2"] { --ft-r: 8px; --ft-h: 36px; --ft-drop: 5px; --ft-pad: 13px; --ft-size: 11.5px; margin-top: 6px; }
+@media (max-width: 1023px) {
+  .v9-ftabs { --ft-h: 40px; --ft-drop: 5px; --ft-pad: 12px; --ft-size: 11.5px; --ft-fade: 28px; }
+  .v9-ftabs[data-level="2"] { --ft-h: 34px; --ft-drop: 4px; --ft-pad: 10px; --ft-size: 11px; }
+}
+
+.v9-ftabs-strip { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
+.v9-ftabs-strip[data-more-start] { mask-image: linear-gradient(90deg, transparent, #000 var(--ft-fade)); }
+.v9-ftabs-strip[data-more-end] { mask-image: linear-gradient(90deg, #000 calc(100% - var(--ft-fade)), transparent); }
+.v9-ftabs-strip[data-more-start][data-more-end] { mask-image: linear-gradient(90deg, transparent, #000 var(--ft-fade), #000 calc(100% - var(--ft-fade)), transparent); }
+
+/* The line: each tab's own foot (not the current one), the gaps, and the rest of the column. */
+.v9-ftabs-row { display: flex; align-items: flex-end; height: var(--ft-h); width: max-content; min-width: 100%; }
+.v9-ftabs-row::after { content: ""; flex: 1 0 0; align-self: stretch; border-bottom: 1px solid var(--ft-line); }
+/* A new group (the playoffs after the rounds, a new month): a gap with a short hairline. */
+.v9-ftab-gap { position: relative; flex: 0 0 22px; align-self: stretch; border-bottom: 1px solid var(--ft-line); }
+.v9-ftab-gap::before { content: ""; position: absolute; left: 10px; bottom: 9px; width: 1px; height: calc(var(--ft-h) - var(--ft-drop) - 18px); background: var(--ft-line); }
 
 .v9-ftab {
   position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px;
-  height: 38px; padding-inline: 16px; margin-right: 4px; margin-top: 6px;
+  height: calc(var(--ft-h) - var(--ft-drop)); padding-inline: var(--ft-pad); margin-right: 4px;
   border: 1px solid var(--line); border-bottom-color: var(--ft-line);
   border-radius: var(--ft-r) var(--ft-r) 0 0;
   background: var(--ft-back); color: var(--ink-muted);
-  font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; white-space: nowrap;
-  outline: none; transition: background-color 140ms, color 140ms, height 140ms, margin 140ms;
+  font-size: var(--ft-size); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; white-space: nowrap;
+  outline: none; transition: background-color 140ms, color 140ms, height 140ms;
 }
 /* The gap after a tab carries the line too. */
 .v9-ftab::after { content: ""; position: absolute; right: -5px; bottom: -1px; width: 4px; height: 1px; background: var(--ft-line); pointer-events: none; }
-.v9-ftab:hover, .v9-ftab:focus-visible { color: var(--ink); height: 42px; margin-top: 2px; background: color-mix(in srgb, #000 12%, transparent); }
+.v9-ftab:hover, .v9-ftab:focus-visible { color: var(--ink); height: calc(var(--ft-h) - 2px); background: var(--ft-hover); }
 .v9-ftab:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .v9-ftab[aria-current="page"] {
-  z-index: 1; height: 44px; margin-top: 0; color: var(--ink-heading);
+  z-index: 1; height: var(--ft-h); color: var(--ink-heading);
   border-color: var(--ft-line); border-bottom-color: transparent;
   background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 6%, transparent), transparent);
   box-shadow: inset 0 3px 0 var(--accent);
 }
-.v9-ftab-group {
-  position: absolute; left: 4px; bottom: calc(100% + 8px); font-size: 10.5px; letter-spacing: .16em; font-weight: 600;
-  color: var(--ink-muted); pointer-events: none;
-}
-.v9-ftab[aria-current="page"] .v9-ftab-group { bottom: calc(100% + 2px); }
+.v9[data-light] .v9-ftab[aria-current="page"] { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent); }
+.v9-ftabs[data-level="2"] .v9-ftab[aria-current="page"] { box-shadow: inset 0 2px 0 var(--accent); }
 
-/* The page under the tabs is the page itself. */
-.v9-fpanel { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .v9-ftab { transition: none; } }
 
 /* -- Drużyny, "Pasy": the band made of slanted stripes, one per team -------------------------- */

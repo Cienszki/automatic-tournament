@@ -10,7 +10,7 @@
 //   live      the live element (null on Start, where the moment says the same)
 //   account   who is looking, and whether something waits for them
 
-import { BarChart3, CalendarDays, Home, Layers, ListOrdered, Shield, Users, type LucideIcon } from 'lucide-react';
+import { BarChart3, CalendarDays, Home, Layers, ListOrdered, Mic, Shield, Users, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { useTournament } from '@/context/TournamentContext';
@@ -44,7 +44,7 @@ export interface NavigationModel {
   search: { open: () => void };
 }
 
-export const ICONS: Record<Word, LucideIcon> = { start: Home, schedule: CalendarDays, tables: ListOrdered, teams: Shield, stats: BarChart3, cards: Layers, myteam: Users };
+export const ICONS: Record<Word, LucideIcon> = { start: Home, schedule: CalendarDays, tables: ListOrdered, teams: Shield, stats: BarChart3, cards: Layers, myteam: Users, caster: Mic };
 
 /** The unit (round, matchday, day) a place shows; the current one when it names none. */
 export function unitIndexOf(season: Season, here: Place): number {
@@ -61,11 +61,8 @@ export function teamShown(season: Season, here: Place, mine: Team | null): Team 
   return null;
 }
 
-/**
- * The model for the page under everything (`here`). `placeOf` lets a frame open a word somewhere
- * else than its door (the pages one under another keep each place where the visitor left it).
- */
-export function useNavigation(here: Place, options: { openSearch: () => void; placeOf?: (word: Word) => Place | null }): NavigationModel {
+/** The model for the page under everything (`here`). */
+export function useNavigation(here: Place, options: { openSearch: () => void }): NavigationModel {
   const season = useSeason();
   const persona = usePersona();
   const mine = useMyTeam();
@@ -75,20 +72,20 @@ export function useNavigation(here: Place, options: { openSearch: () => void; pl
   const todos = useTodos();
   const unread = useNotifications().some((n) => n.unread);
   const logo = !!theme.inlineLogoUrl;
-  const { openSearch, placeOf } = options;
+  const { openSearch } = options;
   return useMemo(() => {
     const current = wordOf(here);
-    const words = shownWords(season, { logo, team: !!persona.team && !!mine });
+    const words = shownWords(season, { logo, team: !!persona.team && !!mine, caster: persona.isCaster });
     const places = words.map((id, i): NavEntry => ({
-      id, label: t(`words.${id}`), Icon: ICONS[id], place: placeOf?.(id) ?? wordPlace(season, id), current: id === current, key: String(i + 1),
+      id, label: t(`words.${id}`), Icon: ICONS[id], place: wordPlace(season, id), current: id === current, key: String(i + 1),
       dot: id === 'myteam' && (todos.roster || todos.availability),
     }));
     return {
       here, places, current,
-      home: { place: placeOf?.('start') ?? { kind: 'start' }, logo, current: current === 'start', key: logo ? '0' : '1' },
+      home: { place: { kind: 'start' }, logo, current: current === 'start', key: logo ? '0' : '1' },
       live: current === 'start' ? null : live,
       account: { guest: persona.key === 'guest', name: persona.name, avatar: persona.avatar, dot: unread, team: persona.team },
       search: { open: openSearch },
     };
-  }, [season, here, persona, mine, logo, t, live, todos.roster, todos.availability, unread, openSearch, placeOf]);
+  }, [season, here, persona, mine, logo, t, live, todos.roster, todos.availability, unread, openSearch]);
 }

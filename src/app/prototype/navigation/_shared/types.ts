@@ -11,6 +11,9 @@ export const USERS = ['guest', 'player', 'captain', 'caster', 'organizer'] as co
 export type UserKey = (typeof USERS)[number];
 export const FEATURES = ['pickem', 'fantasy'] as const;
 export type FeatureKey = (typeof FEATURES)[number];
+/** How a page change moves (the picker's "Przejście"); the first is the default. */
+export const TRANSITIONS = ['kierunek', 'kurtyna', 'glebia', 'kaskada', 'mgla'] as const;
+export type TransitionKey = (typeof TRANSITIONS)[number];
 
 /** What the picker chooses; carried by every address inside the prototype. */
 export interface Choice {
@@ -19,8 +22,8 @@ export interface Choice {
   u: UserKey;
   /** Features forced on. */
   on: FeatureKey[];
-  /** The places one under another instead of one at a time. */
-  flow: boolean;
+  /** How a page change moves. */
+  fx: TransitionKey;
 }
 
 export type Position = 'carry' | 'mid' | 'offlane' | 'soft_support' | 'hard_support';

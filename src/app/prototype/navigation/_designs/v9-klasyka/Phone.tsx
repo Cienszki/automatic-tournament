@@ -1,7 +1,8 @@
 'use client';
 
 // The phone: a compact top bar (the logo, the way to Start; search; the account), the places under
-// the thumb, and the live element floating as a pill just above them.
+// the thumb, and the live element floating as a pill just above them. The tab bar uses the rail's
+// words; a word on two lines ("Gra karciana", "Moja drużyna") keeps its icon level with the others.
 
 import { useTranslations } from 'next-intl';
 import React from 'react';
@@ -27,7 +28,7 @@ export function TabBar({ model }: { model: NavigationModel }) {
   return (
     <nav aria-label={t('phone.tabs')} className="v9-tabbar fixed inset-x-0 bottom-0 z-30 grid" style={{ gridTemplateColumns: `repeat(${model.places.length}, minmax(0, 1fr))` }}>
       {model.places.map((w) => (
-        <PlaceLink key={w.id} to={w.place} aria-current={w.current ? 'page' : undefined} className="v9-tabbar-item relative flex flex-col items-center justify-center gap-1 h-[58px] px-0.5 outline-none">
+        <PlaceLink key={w.id} to={w.place} aria-current={w.current ? 'page' : undefined} className="v9-tabbar-item relative flex flex-col items-center justify-start gap-1 h-[58px] pt-[9px] px-0.5 outline-none">
           <span className="relative"><w.Icon className="w-[21px] h-[21px]" />{w.dot && <Dot className="absolute -top-0.5 -right-1.5" />}</span>
           <span className="text-[10px] font-semibold leading-[1.05] text-center max-w-full [overflow-wrap:anywhere]">{t(`phone.words.${w.id}`)}</span>
         </PlaceLink>

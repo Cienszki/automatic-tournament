@@ -1,7 +1,7 @@
 'use client';
 
 // The prototype's router. The address is the state: a place in the path, the picker's choice
-// (v, t, s, u, on) in the query, and whatever a design keeps there itself. A move is
+// (v, t, s, u, on, fx) in the query, and whatever a design keeps there itself. A move is
 // history.pushState, which Next 15 follows without asking the server; back, forward, refresh and a
 // shared link therefore work for every place. Only another tournament is a request (another bundle).
 
@@ -54,7 +54,8 @@ export function useNav(): Nav {
 }
 
 // Every parameter of the picker's choice (choice.ts); the rest of the query is a design's own.
-const RESERVED = ['v', 't', 's', 'u', 'on', 'flow'];
+// `flow` (the removed pages one under another) stays here, so an old address loses it on the next move.
+const RESERVED = ['v', 't', 's', 'u', 'on', 'fx', 'flow'];
 interface Here { path: string; search: string }
 interface State { here: Here; previous: Place | null; direction: Direction; moves: number }
 

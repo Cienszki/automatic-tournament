@@ -1,8 +1,9 @@
 // The picker's choice in the query string: ?v=10&t=wiosenna&s=matchday&u=captain&on=pickem,fantasy
-// and &flow=1 (the places one under another). Only v10 is left (WP-79), so `v` is always written as
-// 10 and never read; parameters of the removed variants (&side, &teams, &sched, &moment) are ignored.
+// and &fx=glebia (how a page change moves, written only when it is not the default). Only v10 is left
+// (WP-79), so `v` is always written as 10 and never read; parameters of the removed variants (&side,
+// &teams, &sched, &moment) and of the removed pages one under another (&flow, WP-80) are ignored.
 
-import { FEATURES, STATES, TOURNAMENTS, USERS, type Choice, type FeatureKey } from './types';
+import { FEATURES, STATES, TOURNAMENTS, TRANSITIONS, USERS, type Choice, type FeatureKey } from './types';
 
 const one =<T extends string>(list: readonly T[], value: string | null | undefined, fallback: T): T => list.find((x) => x === value) ?? fallback;
 
@@ -15,14 +16,14 @@ export function choiceOf(q: URLSearchParams): Choice {
     s: one(STATES, q.get('s'), 'season'),
     u: one(USERS, q.get('u'), 'guest'),
     on: (q.get('on') ?? '').split(',').filter((x): x is FeatureKey => FEATURES.includes(x as FeatureKey)),
-    flow: q.get('flow') === '1',
+    fx: one(TRANSITIONS, q.get('fx'), TRANSITIONS[0]),
   };
 }
 
-/** Defaults are written too: an address says what it shows. The pages one under another only when chosen. */
+/** Defaults are written too: an address says what it shows. The transition only when it is not the default. */
 export function queryOf(c: Choice): URLSearchParams {
   const q = new URLSearchParams({ v: String(DESIGN), t: c.t, s: c.s, u: c.u });
   if (c.on.length) q.set('on', c.on.join(','));
-  if (c.flow) q.set('flow', '1');
+  if (c.fx !== TRANSITIONS[0]) q.set('fx', c.fx);
   return q;
 }

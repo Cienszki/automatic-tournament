@@ -5,7 +5,7 @@ const of = (q: string) => choiceOf(new URLSearchParams(q));
 
 describe('the picker’s choice in the address', () => {
   it('reads the defaults', () => {
-    expect(of('')).toEqual({ t: 'pdl-s2', s: 'season', u: 'guest', on: [], flow: false });
+    expect(of('')).toEqual({ t: 'pdl-s2', s: 'season', u: 'guest', on: [], fx: 'kierunek' });
   });
   it('falls back to the default of a value it does not know', () => {
     expect(of('t=nope&s=later&u=king&on=pickem,nope')).toMatchObject({ t: 'pdl-s2', s: 'season', u: 'guest', on: ['pickem'] });
@@ -21,9 +21,14 @@ describe('the picker’s choice in the address', () => {
     expect(of('v=10&side=12&teams=3&sched=2&moment=4')).toEqual(of('v=10'));
     expect(queryOf(of('v=10&side=12&teams=3&sched=2&moment=4')).toString()).toBe('v=10&t=pdl-s2&s=season&u=guest');
   });
-  it('carries the pages one under another only when chosen', () => {
-    expect(of('flow=1').flow).toBe(true);
-    expect(queryOf(of('v=10&flow=1')).toString()).toBe('v=10&t=pdl-s2&s=season&u=guest&flow=1');
-    expect(queryOf(of('v=10&flow=0')).toString()).toBe('v=10&t=pdl-s2&s=season&u=guest');
+  it('ignores an old address that asked for the pages one under another', () => {
+    expect(of('flow=1')).toEqual(of(''));
+    expect(queryOf(of('v=10&flow=1')).toString()).toBe('v=10&t=pdl-s2&s=season&u=guest');
+  });
+  it('carries the transition only when it is not the default', () => {
+    expect(of('fx=glebia').fx).toBe('glebia');
+    expect(of('fx=nope').fx).toBe('kierunek');
+    expect(queryOf(of('v=10&fx=mgla')).toString()).toBe('v=10&t=pdl-s2&s=season&u=guest&fx=mgla');
+    expect(queryOf(of('v=10&fx=kierunek')).toString()).toBe('v=10&t=pdl-s2&s=season&u=guest');
   });
 });

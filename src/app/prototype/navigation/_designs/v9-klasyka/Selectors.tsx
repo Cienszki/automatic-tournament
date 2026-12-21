@@ -1,12 +1,11 @@
 'use client';
 
-// Two selectors at the top of a page (WP-74), so a side navigation never has to list what the page
-// already shows:
-//   TeamPicker  Drużyny: every team's crest, sized by how many there are (large with full names for
-//               a few, a compact grid with short names for many); a click opens the team.
-//   StageFolder Tabela: the season's stages (Swiss, Tabela, LAN; or the groups and the playoffs) as
-//               folder tabs (FolderTabs.tsx, WP-76; WP-74 drew them as text tabs), the current one
-//               joining the table's panel; derived from tableItems, as v9's second row is.
+// The selectors of a page, so the rail never has to list what the page already shows:
+//   TeamPicker  Drużyny on a narrow window: every team's crest, sized by how many there are (large with
+//               full names for a few, a compact grid with short names for many); a click opens the team.
+//   PageTabs    Terminarz, Tabela and Statystyki (WP-80): one selector, the folder tabs of
+//               FolderTabs.tsx, which the frame draws at one fixed place above the page, on a computer
+//               and on a phone alike, so moving between pages and their tabs never moves it.
 // `&fill=32` repeats the season's teams up to 32, for screenshots of a large tournament.
 
 import React from 'react';
@@ -16,9 +15,14 @@ import { PlaceLink, useNav } from '../../_shared/nav';
 import { TeamCrest } from '../../_shared/pieces/basics';
 import { groupColor } from '../../_shared/pieces/GroupTable';
 import { pathOf, type Place } from '../../_shared/places';
+import type { Season, Unit } from '../../_shared/season/season';
+import { words } from '../../_shared/season/time';
 import type { Team } from '../../_shared/season/world';
-import { Folder } from './FolderTabs';
-import { same, tableItems } from './model';
+import { t as shared } from '../../_shared/text';
+import { FolderTabs, type FolderTab } from './FolderTabs';
+import { categoryOf, same, tableItems, wordOf } from './model';
+import { unitIndexOf } from './navigation';
+import { useStatsCategories } from './Rows';
 
 /** The season's teams, or (prototype only, `&fill=N`) the same teams repeated up to N. */
 export function usePickerTeams(): { team: Team; key: string }[] {
@@ -66,23 +70,72 @@ export function TeamPicker({ selected, className }: { selected: string | null; c
   );
 }
 
-/** Tabela's stages as folder tabs over the table's panel; on a phone (its second row has the stages) the panel alone. */
-export function StageFolder({ here, children }: { here: Place; children: React.ReactNode }) {
+// -- The page's folder tabs, drawn by the frame ---------------------------------------------------
+
+/** One row of tabs, with its name for the screen reader. */
+export interface TabRow { label: string; tabs: FolderTab[] }
+
+/** A step of Terminarz as a tab: its name, or for a day the short date with its month ("wt 14 paź"). */
+function unitLabel(season: Season, u: Unit): string {
+  const at = u.start ?? u.matches[0]?.at ?? null;
+  if (season.format !== 'mmr-limited' || at === null) return u.label;
+  const w = words(at, season.zone);
+  return `${w.weekday} ${w.dateShort}`;
+}
+
+/**
+ * The rows of folder tabs of the page under everything: Terminarz its rounds (or days), Tabela its
+ * stages, Statystyki its categories and the current category's pages. Null where a page has none.
+ */
+export function usePageTabs(here: Place): TabRow[] | null {
   const season = useSeason();
-  const items = tableItems(season);
-  if (items.length < 2) return <>{children}</>;
-  const tabs = items.map((x) => {
-    const group = x.place.kind === 'group' ? season.table(x.place.id)?.group : null;
-    const color = group && season.has.divisions ? groupColor(group, true) : null;
-    return {
-      key: pathOf(x.place), to: x.place, current: same(x.place, here),
-      label: <>{color && <span aria-hidden className="w-2 h-2 rotate-45 shrink-0" style={{ background: color }} />}{x.label}</>,
-    };
-  });
+  const cats = useStatsCategories();
+  switch (wordOf(here)) {
+    case 'schedule': {
+      const at = unitIndexOf(season, here);
+      if (!season.units.length || at < 0) return null;
+      return [{
+        label: shared('places.schedule'),
+        tabs: season.units.map((u, i) => ({
+          key: u.key, to: u.place, current: i === at, group: u.group, title: u.label, label: unitLabel(season, u),
+          dot: u.matches.some((m) => m.status === 'live'),
+        })),
+      }];
+    }
+    case 'tables': {
+      const items = tableItems(season);
+      if (items.length < 2) return null;
+      return [{
+        label: shared('places.table'),
+        tabs: items.map((x) => {
+          const group = x.place.kind === 'group' ? season.table(x.place.id)?.group : null;
+          const color = group && season.has.divisions ? groupColor(group, true) : null;
+          return {
+            key: pathOf(x.place), to: x.place, current: same(x.place, here),
+            label: <>{color && <span aria-hidden className="w-2 h-2 rotate-45 shrink-0" style={{ background: color }} />}{x.label}</>,
+          };
+        }),
+      }];
+    }
+    case 'stats': {
+      const id = categoryOf(here) ?? 'overview';
+      const category = cats.find((c) => c.id === id) ?? cats[0];
+      if (!category) return null;
+      const isHere = (p: Place) => same(p, here) || (p.kind === 'prep' && here.kind === 'prep');
+      return [
+        { label: shared('places.stats'), tabs: cats.map((c) => ({ key: c.id, to: c.pages[0].place, current: c.id === category.id, label: c.label })) },
+        { label: category.label, tabs: category.pages.map((p) => ({ key: pathOf(p.place), to: p.place, current: isHere(p.place), label: p.title })) },
+      ];
+    }
+    default: return null;
+  }
+}
+
+/** The page's folder tabs: one row, or two on Statystyki (its categories, then the category's pages). */
+export function PageTabs({ rows }: { rows: TabRow[] }) {
   return (
-    // The full height, so a screen that fills its pane (the Swiss chart, a bracket) keeps its own size.
-    <div className="h-full min-h-0 flex flex-col pt-4 max-lg:pt-0">
-      <Folder tabs={tabs} label="Etapy" scroll className="flex-1 min-h-0 flex flex-col max-lg:[&>nav]:hidden" panelClassName="flex-1 min-h-0 pt-3">{children}</Folder>
-    </div>
+    <>
+      {rows.map((row, i) => <FolderTabs key={i} level={i === 0 ? 1 : 2} tabs={row.tabs} label={row.label} />)}
+    </>
   );
 }

@@ -8,7 +8,7 @@ import type { Season, SeasonMatch } from '../../_shared/season/season';
 import { t } from '../../_shared/text';
 
 /** Every place of the frame, in the order the words stand; a visitor sees the ones `shownWords` gives. */
-export const WORDS = ['start', 'schedule', 'tables', 'teams', 'stats', 'cards', 'myteam'] as const;
+export const WORDS = ['start', 'schedule', 'tables', 'teams', 'stats', 'cards', 'myteam', 'caster'] as const;
 export type Word = (typeof WORDS)[number];
 
 /** Moja drużyna's own address. */
@@ -16,10 +16,11 @@ export const MY_TEAM: Place = { kind: 'account', tab: 'team' };
 
 /**
  * The words a visitor sees, in order. Start is a word only when the organizer has no inline logo
- * (the logo is the way to Start); Gra karciana when the card game is on; Moja drużyna for a member.
+ * (the logo is the way to Start); Gra karciana when the card game is on; Moja drużyna for a member;
+ * the caster's corner for a caster (WP-80), last, so no other word moves.
  */
-export function shownWords(season: Season, options: { logo: boolean; team: boolean }): Word[] {
-  return WORDS.filter((w) => (w === 'start' ? !options.logo : w === 'cards' ? season.has.cards : w === 'myteam' ? options.team : true));
+export function shownWords(season: Season, options: { logo: boolean; team: boolean; caster?: boolean }): Word[] {
+  return WORDS.filter((w) => (w === 'start' ? !options.logo : w === 'cards' ? season.has.cards : w === 'myteam' ? options.team : w === 'caster' ? !!options.caster : true));
 }
 
 /** The word a place lives under; null for the places beside them (rules, profile…). */
@@ -31,6 +32,7 @@ export function wordOf(place: Place): Word | null {
     case 'teams': case 'team': case 'player': return 'teams';
     case 'stats': case 'stats-advanced': case 'stats-page': case 'prep': case 'pickem': case 'fantasy': return 'stats';
     case 'cards': case 'card-game': return 'cards';
+    case 'caster': return 'caster';
     case 'account': return place.tab === 'team' || place.tab === 'roster' || place.tab === 'availability' || place.tab === 'matches' ? 'myteam' : null;
     default: return null;
   }
@@ -45,6 +47,7 @@ export function wordPlace(season: Season, word: Word): Place {
     case 'stats': return { kind: 'stats' };
     case 'cards': return { kind: 'cards' };
     case 'myteam': return MY_TEAM;
+    case 'caster': return { kind: 'caster' };
     case 'tables': {
       const late = season.phase === 'bracket' || season.phase === 'over';
       if (season.has.lan) return late && season.lan ? { kind: 'lan' } : { kind: 'swiss' };
@@ -70,12 +73,17 @@ export function tableItems(season: Season): RowItem[] {
 
 // -- Statistics --------------------------------------------------------------------------------
 
-export const CATEGORY_IDS = ['overview', 'records', 'players', 'teams', 'heroes', 'play', 'prep'] as const;
+/**
+ * Statystyki's categories: the first row of its folder tabs, each category's pages the second
+ * (WP-80). Every category has at least two pages, so the second row never comes and goes: the match
+ * preparation, a page of its own until WP-80, is the last page of Drużyny.
+ */
+export const CATEGORY_IDS = ['overview', 'records', 'players', 'teams', 'heroes', 'play'] as const;
 export type CategoryId = (typeof CATEGORY_IDS)[number];
 export interface CategoryPage { place: Place; title: string; blurb: string }
-export interface Category { id: CategoryId; pages: CategoryPage[] }
+export interface Category { id: CategoryId; label: string; pages: CategoryPage[] }
 
-const PAGE_IDS: Record<Exclude<CategoryId, 'prep'>, string[]> = {
+const PAGE_IDS: Record<CategoryId, string[]> = {
   overview: ['rankingi', 'liderzy', 'druzyna-tygodnia', 'osiagniecia'],
   records: ['rekordy', 'kronika', 'historie', 'laboratorium'],
   players: ['dossier', 'gielda', 'tiery', 'blizniacy', 'wyscig'],
@@ -92,10 +100,10 @@ const statsPage = (season: Season, id: string): CategoryPage => {
 /** Statystyki's categories, each with its pages; Zagraj has the games that are switched on. */
 export function categories(season: Season, text: (key: string) => string): Category[] {
   return CATEGORY_IDS.map((id): Category => {
-    if (id === 'prep') return { id, pages: [{ place: { kind: 'prep' }, title: t('places.prep'), blurb: '' }] };
+    const label = text(`stats.categories.${id}`);
     const pages = PAGE_IDS[id].map((x) => statsPage(season, x));
     if (id === 'overview') {
-      return { id, pages: [{ place: { kind: 'stats' }, title: text('stats.season'), blurb: '' }, ...pages, { place: { kind: 'stats-advanced' }, title: text('stats.advanced'), blurb: '' }] };
+      return { id, label, pages: [{ place: { kind: 'stats' }, title: text('stats.season'), blurb: '' }, ...pages, { place: { kind: 'stats-advanced' }, title: text('stats.advanced'), blurb: '' }] };
     }
     if (id === 'play') {
       // The card game has its own place in the frame.
@@ -103,16 +111,17 @@ export function categories(season: Season, text: (key: string) => string): Categ
         ...(season.has.pickem ? [{ place: { kind: 'pickem' } as Place, title: t('places.pickem'), blurb: '' }] : []),
         ...(season.has.fantasy ? [{ place: { kind: 'fantasy' } as Place, title: t('places.fantasy'), blurb: '' }] : []),
       ];
-      return { id, pages: [...games, ...pages] };
+      return { id, label, pages: [...games, ...pages] };
     }
-    return { id, pages };
+    if (id === 'teams') return { id, label, pages: [...pages, { place: { kind: 'prep' }, title: t('places.prep'), blurb: '' }] };
+    return { id, label, pages };
   });
 }
 
 export function categoryOf(place: Place): CategoryId | null {
   switch (place.kind) {
     case 'stats': case 'stats-advanced': return 'overview';
-    case 'prep': return 'prep';
+    case 'prep': return 'teams';
     case 'pickem': case 'fantasy': return 'play';
     case 'stats-page': return (Object.keys(PAGE_IDS) as (keyof typeof PAGE_IDS)[]).find((k) => PAGE_IDS[k].includes(place.id)) ?? null;
     default: return null;
