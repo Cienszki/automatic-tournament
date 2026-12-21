@@ -13,7 +13,6 @@ import { cn } from '@/lib/utils';
 import { useMyTeam, useSeason } from '../../_shared/context';
 import { PlaceLink, useNav } from '../../_shared/nav';
 import { TeamCrest } from '../../_shared/pieces/basics';
-import { groupColor } from '../../_shared/pieces/GroupTable';
 import { pathOf, type Place } from '../../_shared/places';
 import type { Season, Unit } from '../../_shared/season/season';
 import type { Team } from '../../_shared/season/world';
@@ -99,18 +98,14 @@ export function usePageTabs(here: Place): TabRow[] | null {
       }];
     }
     case 'tables': {
-      const items = tableItems(season);
+      // WP-83: no tab for each group. "Grupy" draws every group side by side with its lines, and a
+      // group's name there opens its own page (with the crossbox), under the same tab.
+      const items = tableItems(season).filter((x) => x.place.kind !== 'group');
       if (items.length < 2) return null;
+      const at = here.kind === 'group' ? { kind: 'tables' } as Place : here;
       return [{
         label: shared('places.table'),
-        tabs: items.map((x) => {
-          const group = x.place.kind === 'group' ? season.table(x.place.id)?.group : null;
-          const color = group && season.has.divisions ? groupColor(group, true) : null;
-          return {
-            key: pathOf(x.place), to: x.place, current: same(x.place, here),
-            label: <>{color && <span aria-hidden className="w-2 h-2 rotate-45 shrink-0" style={{ background: color }} />}{x.label}</>,
-          };
-        }),
+        tabs: items.map((x) => ({ key: pathOf(x.place), to: x.place, current: same(x.place, at), label: x.label })),
       }];
     }
     case 'stats': {

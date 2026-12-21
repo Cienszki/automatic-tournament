@@ -1,0 +1,53 @@
+/* Tabela (WP-83): standings tables, the Swiss chart and the brackets. Open type on the page, hairlines
+   between rows, the line that says who goes on; columns follow each table's own width. */
+
+.st { container: st / inline-size; min-width: 0; --st-row: 50px; }
+.st table { width: 100%; border-collapse: collapse; }
+.st th { padding: 0 6px 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-muted); text-align: center; white-space: nowrap; }
+.st th.team { text-align: left; }
+.st tr.st-row { border-bottom: 1px solid var(--line); cursor: pointer; }
+.st tr.st-row:hover { background: var(--wash); }
+.st tr.st-row[data-mine] { background: var(--accent-wash); }
+.st td { height: var(--st-row); padding: 0 6px; }
+.st td.num { text-align: center; font-variant-numeric: tabular-nums; font-size: 15px; white-space: nowrap; }
+.st td.place { width: 2.2em; padding-left: 4px; text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--ink-muted); }
+.st td.strong { font-size: 18px; color: var(--ink-title); }
+.st .opt, .st .wide { display: none; }
+@container st (min-width: 400px) { .st .opt { display: table-cell; } }
+@container st (min-width: 600px) { .st .wide { display: table-cell; } }
+@container st (max-width: 399px) { .st { --st-row: 46px; } .st td.num { font-size: 14px; } }
+
+/* The line under the last team that goes on (in the accent), or over the first that drops (dashed). */
+.st-line td { height: 22px; padding: 0 0 0 6px; }
+.st-line td > div { display: flex; align-items: center; gap: 10px; }
+.st-line td > div::before { content: ""; flex: 1; height: 2px; background: var(--accent); }
+.st-line span { order: 2; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--mark); white-space: nowrap; }
+.st-line[data-tone="out"] td > div::before { height: 0; border-top: 1px dashed var(--line-strong); }
+.st-line[data-tone="out"] span { color: var(--ink-muted); }
+
+/* A table's name over it: a hairline that lights on hover when it leads somewhere. */
+.st-head { position: relative; display: flex; align-items: center; gap: 12px; padding-bottom: 10px; margin-bottom: 4px; }
+.st-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); }
+.st-head h2 { font-size: 20px; letter-spacing: .04em; text-transform: uppercase; }
+a.st-head:hover h2 { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+
+/* Several tables side by side, filling the page's column. */
+.st-grid { display: grid; gap: 40px 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
+.st-grid[data-n="2"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+
+/* A team's series in a row of the qualifier: the opponent's crest and the score, won in the accent. */
+.st-series { display: flex; gap: 10px; justify-content: flex-start; }
+.st-series a { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.st-series a[data-lost] { opacity: .45; }
+.st-series a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Before the draw: the stages in a line, and the tables empty. */
+.st-stages { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 0; margin-bottom: 28px; }
+.st-stages > li { display: flex; align-items: center; min-width: 0; }
+.st-stages > li + li::before { content: ""; width: 36px; height: 1px; margin: 0 14px; background: var(--line-strong); flex: none; }
+.st-empty { display: block; width: 40%; max-width: 160px; height: 8px; border-radius: 4px; background: var(--wash); }
+
+@media (max-width: 1023px) {
+  .st-stages { flex-direction: column; align-items: flex-start; }
+  .st-stages > li + li::before { display: none; }
+}
