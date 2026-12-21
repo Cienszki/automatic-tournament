@@ -1,0 +1,84 @@
+/* Start's own parts (Start.tsx, Stage.tsx, Records.tsx). Colours only through the theme's variables. */
+
+/* -- Etap turnieju: the stages as one line across the whole width; on a phone, one under another -- */
+.v9-steps { display: flex; }
+.v9-step { position: relative; flex: 1 1 0; min-width: 0; padding: 20px 16px 0 0; color: var(--ink-muted); }
+.v9-step:last-child { flex: 0 0 auto; padding-right: 0; }
+.v9-step::before { content: ""; position: absolute; left: 18px; right: 6px; top: 5px; height: 2px; background: var(--line-strong); }
+.v9-step:last-child::before { display: none; }
+.v9-step[data-state="done"] { color: var(--ink); }
+.v9-step[data-state="done"]::before { background: color-mix(in srgb, var(--accent) 70%, transparent); }
+.v9-step[data-state="now"] { color: var(--ink-heading); }
+.v9-step-dot { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-strong); color: #fff; }
+.v9-step[data-state="done"] .v9-step-dot { background: var(--accent); box-shadow: none; }
+.v9-step[data-state="now"] .v9-step-dot { background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 18px var(--accent); }
+.v9-step-name, .v9-step-when { display: block; }
+.v9-step-when { margin-top: 4px; }
+@media (max-width: 639px) {
+  .v9-steps { flex-direction: column; }
+  .v9-step, .v9-step:last-child { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 0 16px 26px; }
+  .v9-step:last-child { padding-bottom: 0; }
+  .v9-step::before { left: 5px; right: auto; top: 17px; bottom: 1px; width: 2px; height: auto; }
+  .v9-step-dot { top: 1px; }
+  .v9-step-name { min-width: 0; }
+  .v9-step-when { margin-top: 0; text-align: right; }
+}
+
+/* -- Ostatnie rekordy: plates of open type over the art of the hero ------------------------------- */
+.v9-recs { display: grid; gap: 32px 40px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1023px) { .v9-recs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .v9-recs { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+.v9-rec { display: block; position: relative; color: var(--ink); outline: none; }
+.v9-rec-art { display: block; overflow: hidden; aspect-ratio: 16 / 7; -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 96%); mask-image: linear-gradient(180deg, #000 30%, transparent 96%); }
+.v9-rec-art > * { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform 400ms var(--v9-ease, ease); }
+.v9-rec:hover .v9-rec-art > *, .v9-rec:focus-visible .v9-rec-art > * { transform: scale(1.04); }
+.v9-rec-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: -54px; padding-left: 14px; border-left: 2px solid var(--accent); }
+.v9-rec-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: var(--mark); }
+.v9-rec-value { font-size: 52px; line-height: .95; color: var(--ink-title); }
+.v9-rec-holder { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 6px; }
+.v9-rec-match { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.v9-rec:hover .v9-rec-opp, .v9-rec:focus-visible .v9-rec-opp { text-decoration: underline; text-underline-offset: 4px; color: var(--ink-heading); }
+.v9-rec-beaten { font-size: 12.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.v9-rec:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+@media (max-width: 639px) { .v9-rec-art { aspect-ratio: 16 / 6; } .v9-rec-value { font-size: 44px; } }
+@media (prefers-reduced-motion: reduce) { .v9-rec-art > * { transition: none; } .v9-rec:hover .v9-rec-art > * { transform: none; } }
+
+/* -- The first screen: the hero fills the screen but for a strip, so that Etap turnieju shows below it;
+      the media takes the room above the words, which sit at the bottom, close to what follows -------- */
+.v9-start { --v9-peek: 68px; }
+.v9-hero { position: relative; }
+@media (min-width: 1024px) {
+  .v9-start .v9-hero { height: calc((100dvh - var(--v9-top)) / var(--v9-z, 1) - var(--v9-peek)); min-height: 560px; max-height: none; }
+  .v9-start .v9-hero-block { justify-content: flex-end; padding-block: 24px 40px; }
+  .v9-start .v9-hero-media { flex: 1 1 0; max-height: none; align-items: center; }
+  .v9-start .v9-hero-media > * { max-height: min(540px, 100%); }
+}
+
+/* The sign that the page goes on: a chevron under the first screen's words; it goes once the visitor scrolls. */
+.v9-cue { display: none; }
+@media (min-width: 1024px) {
+  .v9-cue { position: absolute; left: 50%; bottom: 4px; display: grid; place-items: center; width: 40px; height: 32px; margin-left: -20px; color: var(--ink-muted); opacity: .75; transition: opacity 300ms ease, transform 300ms ease; outline: none; }
+  .v9-cue:hover, .v9-cue:focus-visible { opacity: 1; color: var(--ink-heading); }
+  .v9-cue:focus-visible { box-shadow: 0 0 0 2px var(--accent); border-radius: 4px; }
+  .v9-cue > svg { animation: v9-cue 2.4s ease-in-out infinite; }
+  .v9-cue[data-gone] { opacity: 0; transform: translateY(6px); pointer-events: none; }
+}
+@keyframes v9-cue { 0%, 100% { transform: translateY(-2px); opacity: .6; } 50% { transform: translateY(4px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .v9-cue, .v9-cue > svg { animation: none; transition: none; } }
+
+/* -- On a phone the frame's top bar leaves the logo out while Start's own media is on screen (Start.tsx) -- */
+@media (max-width: 1023px) {
+  html[data-v9-hero-logo] .v9-mark[aria-current="page"] { opacity: 0; visibility: hidden; }
+  html:has(.v9-start) .v9-mark { transition: opacity 200ms ease, visibility 200ms; }
+}
+@media (prefers-reduced-motion: reduce) { html:has(.v9-start) .v9-mark { transition: none; } }
+
+/* -- The results in two columns on a computer ------------------------------------------------------ */
+@media (min-width: 1024px) { .v9-start .v9-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
+
+/* -- The sponsors: a quiet row at the end ------------------------------------------------------------ */
+.v9-sponsors { display: flex; justify-content: center; padding-block: 28px 36px; border-top: 1px solid var(--line); }
+.v9-sponsor-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 32px; color: var(--ink-muted); }
+.v9-sponsor-logo { height: 40px; width: auto; max-width: 220px; object-fit: contain; }
+.v9-sponsor-text { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
+a.v9-sponsor-row:hover .v9-sponsor-text, a.v9-sponsor-row:focus-visible .v9-sponsor-text { color: var(--ink-heading); }

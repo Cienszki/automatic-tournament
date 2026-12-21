@@ -14,6 +14,7 @@ import { groupColor } from '../../_shared/pieces/GroupTable';
 import { MatchRow } from '../../_shared/pieces/matches';
 import type { Season, TableRow } from '../../_shared/season/season';
 import { words } from '../../_shared/season/time';
+import './start.css';
 import { nowOf, stepsOf, type Bucket, type GroupNow, type Now, type Step, type SwissTeam } from './stages';
 
 function datesOf(season: Season, s: Step): string {
@@ -28,12 +29,12 @@ function Steps({ steps }: { steps: Step[] }) {
   const t = useTranslations('v9');
   const name = (s: Step) => (s.kind === 'registration' ? t('stage.registration') : s.kind === 'draw' ? t('stage.draw') : s.kind === 'final' ? t('stage.final') : s.rounds ? t('stage.swiss', { name: 'Swiss', n: s.rounds }) : s.name);
   return (
-    <ol className="v9-steps flex overflow-x-auto nav-noscroll -mx-1 px-1">
+    <ol className="v9-steps">
       {steps.map((s) => (
-        <li key={s.id} data-state={s.state} className="v9-step relative flex-1 min-w-[132px] pt-5 pr-4" aria-current={s.state === 'now' ? 'step' : undefined}>
-          <span aria-hidden className="v9-step-dot absolute left-0 top-0 grid place-items-center">{s.state === 'done' && <Check className="w-2.5 h-2.5" />}</span>
-          <span className="block font-logik-extended-bold uppercase text-[13px] tracking-[0.06em] leading-tight">{name(s)}</span>
-          <span className="block mt-1 text-[12.5px] tabular-nums whitespace-nowrap" style={{ color: 'var(--ink-muted)' }}>{datesOf(season, s)}{s.state === 'now' && <span className="ml-2 font-semibold" style={{ color: 'var(--mark)' }}>{t('stage.now')}</span>}</span>
+        <li key={s.id} data-state={s.state} className="v9-step" aria-current={s.state === 'now' ? 'step' : undefined}>
+          <span aria-hidden className="v9-step-dot grid place-items-center">{s.state === 'done' && <Check className="w-2.5 h-2.5" />}</span>
+          <span className="v9-step-name font-logik-extended-bold uppercase text-[13px] tracking-[0.06em] leading-tight">{name(s)}</span>
+          <span className="v9-step-when text-[12.5px] tabular-nums whitespace-nowrap" style={{ color: 'var(--ink-muted)' }}>{datesOf(season, s)}{s.state === 'now' && <span className="ml-2 font-semibold" style={{ color: 'var(--mark)' }}>{t('stage.now')}</span>}</span>
         </li>
       ))}
     </ol>
@@ -42,36 +43,29 @@ function Steps({ steps }: { steps: Step[] }) {
 
 // -- Swiss ---------------------------------------------------------------------------------------
 
-function SwissTeamRow({ x, record }: { x: SwissTeam; record?: boolean }) {
+function SwissTeamRow({ x }: { x: SwissTeam }) {
   const t = useTranslations('v9');
+  const tag = x.status ? t(`stage.${x.status}`) : x.seeded ? t('stage.seededOne') : null;
   return (
     <li>
       <PlaceLink to={x.team.place} className={cn('v9-now-row group flex items-center gap-2.5 min-h-[38px] pl-2 pr-1', x.status === 'out' && 'opacity-45')} data-through={x.status === 'through' ? '' : undefined}>
         <TeamCrest team={x.team} size={24} />
-        <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold group-hover:underline underline-offset-4">{x.team.name}</span>
-        {record && <span className="tabular-nums text-[12.5px]" style={{ color: 'var(--ink-muted)' }}>{x.w}–{x.l}</span>}
-        {x.status && <span className="text-[10.5px] uppercase tracking-[0.12em] font-bold" style={{ color: x.status === 'through' ? 'var(--mark)' : 'var(--ink-muted)' }}>{t(`stage.${x.status}`)}</span>}
+        <span className="min-w-0 flex-1 text-[13.5px] font-semibold leading-tight [overflow-wrap:normal] group-hover:underline underline-offset-4">{x.team.name}</span>
+        {tag && <span className="shrink-0 text-[10.5px] uppercase tracking-[0.12em] font-bold" style={{ color: x.status === 'through' ? 'var(--mark)' : 'var(--ink-muted)' }}>{tag}</span>}
       </PlaceLink>
     </li>
   );
 }
 
-function Swiss({ buckets, seeded }: { buckets: Bucket[]; seeded: SwissTeam[] }) {
-  const t = useTranslations('v9');
+function Swiss({ buckets }: { buckets: Bucket[] }) {
   return (
-    <div className="v9-now-cols">
+    <div className="v9-now-cols v9-now-swiss">
       {buckets.map((b) => (
-        <section key={`${b.w}-${b.l}`} className="min-w-0">
+        <section key={`${b.w}-${b.l}`} className="min-w-0" aria-label={`${b.w}–${b.l}`}>
           <h3 className="v9-now-head"><span className="font-logik-extended-bold tabular-nums text-[20px]" style={{ color: 'var(--ink-heading)' }}>{b.w}–{b.l}</span></h3>
           <ul>{b.teams.map((x) => <SwissTeamRow key={x.team.id} x={x} />)}</ul>
         </section>
       ))}
-      {seeded.length > 0 && (
-        <section className="min-w-0">
-          <h3 className="v9-now-head"><span className="text-[12px] uppercase tracking-[0.16em] font-bold" style={{ color: 'var(--ink-heading)' }}>{t('stage.seeded')}</span></h3>
-          <ul>{seeded.map((x) => <SwissTeamRow key={x.team.id} x={x} record />)}</ul>
-        </section>
-      )}
     </div>
   );
 }
@@ -165,7 +159,7 @@ function Placings({ now }: { now: Extract<Now, { kind: 'placings' }> }) {
 
 function NowPart({ now }: { now: Now }) {
   switch (now.kind) {
-    case 'swiss': return <Swiss buckets={now.buckets} seeded={now.seeded} />;
+    case 'swiss': return <Swiss buckets={now.buckets} />;
     case 'groups': return <div className="v9-now-cols v9-now-groups">{now.groups.map((g) => <Group key={g.group.id} g={g} />)}</div>;
     case 'table': return <div className="max-w-[560px]"><Group g={{ group: now.table.group, rows: now.table.rows.slice(0, 10), qualify: null }} /></div>;
     case 'playoffs': return <Playoffs now={now} />;
@@ -179,7 +173,7 @@ export function StagePart() {
   const steps = stepsOf(season);
   const now = nowOf(season);
   return (
-    <section className="v9-stage" aria-labelledby="v9-stage-title">
+    <section id="v9-stage" className="v9-stage" aria-labelledby="v9-stage-title">
       <div className="v9-gutter py-8">
         <h2 id="v9-stage-title" className="v9-kicker font-logik-extended-bold mb-5">{t('stage.title')}</h2>
         <Steps steps={steps} />

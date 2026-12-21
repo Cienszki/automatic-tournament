@@ -115,15 +115,6 @@ html.v9-locked { overflow: hidden; }
 
 /* Etap turnieju: a band across the page, the stages on a line, what matters now under them. */
 .v9-stage { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 60%, transparent), transparent 85%); }
-.v9-step { color: var(--ink-muted); }
-.v9-step::before { content: ""; position: absolute; left: 18px; right: 6px; top: 5px; height: 2px; background: var(--line-strong); }
-.v9-step:last-child::before { display: none; }
-.v9-step[data-state="done"] { color: var(--ink); }
-.v9-step[data-state="done"]::before { background: color-mix(in srgb, var(--accent) 70%, transparent); }
-.v9-step[data-state="now"] { color: var(--ink-heading); }
-.v9-step-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-strong); color: #fff; }
-.v9-step[data-state="done"] .v9-step-dot { background: var(--accent); box-shadow: none; }
-.v9-step[data-state="now"] .v9-step-dot { background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent), 0 0 18px var(--accent); }
 .v9-now-cols { display: grid; gap: 28px 40px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .v9-now-groups { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
 .v9-now-head { display: flex; align-items: center; min-height: 34px; padding-bottom: 6px; margin-bottom: 2px; border-bottom: 1px solid var(--line-strong); }
