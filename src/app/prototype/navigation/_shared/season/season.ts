@@ -11,7 +11,7 @@ import { signedUpCount } from '../fixtures/moments';
 import { personaOf, type Persona } from '../fixtures/persona';
 import { cutAt, type Cut, type SeasonMatch } from './cut';
 import { dayKey, DAY, HOUR } from './time';
-import { buildUnits, currentUnit, type Format, type Unit } from './units';
+import { buildUnits, currentUnit, unitByKey, type Format, type Unit } from './units';
 import { lanView, type LanView } from './lan';
 import { ROLES, type Group, type Player, type Role, type Team, type World } from './world';
 
@@ -248,7 +248,7 @@ export class Season {
     });
   }
   get unitIndex(): number { return currentUnit(this.units, this.now, this.zone); }
-  unit(key: string): Unit | null { return this.units.find((u) => u.key === key) ?? null; }
+  unit(key: string): Unit | null { return unitByKey(this.units, key, this.zone); }
   unitOf(m: SeasonMatch): Unit | null { return this.units.find((u) => u.matches.some((x) => x.id === m.id)) ?? null; }
   /** Every day with a match, in order. */
   get days(): { key: string; at: number; matches: SeasonMatch[] }[] {

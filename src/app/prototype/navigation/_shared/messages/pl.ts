@@ -24,6 +24,7 @@ export const pl = {
     played: 'Rozegrane', next: 'Następny mecz', mine: 'Twój następny mecz', prep: 'Przygotuj draft', pendingTitle: 'Pary jeszcze nieznane',
     pending: 'Runda {n} zostanie ustalona po zakończeniu rundy {prev}.', byes: '{n, plural, one {Wolny los} other {Wolne losy}}', empty: 'Terminarz pojawi się po losowaniu.',
     emptyDay: 'Brak meczów', toBeSet: 'termin do ustalenia', earlier: 'Wcześniej', later: 'Później', extra: 'Dodatkowy mecz', rematch: 'Powtórka',
+    groupStage: 'Faza grupowa',
   },
   search: {
     hero: '{picks}× wybrany, {wins}% wygranych', placeholder: 'Gracz, drużyna, bohater, runda', empty: 'Nic takiego tu nie ma',

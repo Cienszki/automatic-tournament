@@ -16,7 +16,6 @@ import { TeamCrest } from '../../_shared/pieces/basics';
 import { groupColor } from '../../_shared/pieces/GroupTable';
 import { pathOf, type Place } from '../../_shared/places';
 import type { Season, Unit } from '../../_shared/season/season';
-import { words } from '../../_shared/season/time';
 import type { Team } from '../../_shared/season/world';
 import { t as shared } from '../../_shared/text';
 import { FolderTabs, type FolderTab } from './FolderTabs';
@@ -75,12 +74,9 @@ export function TeamPicker({ selected, className }: { selected: string | null; c
 /** One row of tabs, with its name for the screen reader. */
 export interface TabRow { label: string; tabs: FolderTab[] }
 
-/** A step of Terminarz as a tab: its name, or for a day the short date with its month ("wt 14 paź"). */
+/** A step of Terminarz as a tab: its name, or for a column of the calendar its dates in short ("22–26 cze"). */
 function unitLabel(season: Season, u: Unit): string {
-  const at = u.start ?? u.matches[0]?.at ?? null;
-  if (season.format !== 'mmr-limited' || at === null) return u.label;
-  const w = words(at, season.zone);
-  return `${w.weekday} ${w.dateShort}`;
+  return season.format === 'mmr-limited' ? u.short : u.label;
 }
 
 /**

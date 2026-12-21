@@ -184,7 +184,7 @@ export function Frame({ side }: { side: SideVariant }) {
     }
     if (word === 'schedule') {
       const units = season.units;
-      const i = bg.kind === 'schedule' && bg.unit ? units.findIndex((u) => u.key === bg.unit) : season.unitIndex;
+      const i = bg.kind === 'schedule' && bg.unit ? units.indexOf(season.unit(bg.unit)!) : season.unitIndex;
       const to = units[i + dir];
       if (to) go(to.place);
       return;

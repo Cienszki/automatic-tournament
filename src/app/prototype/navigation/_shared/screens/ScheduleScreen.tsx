@@ -138,7 +138,7 @@ export function ScheduleScreen({ unit: key, live = true, strip = true, column = 
   const units = season.units;
   const calendar = season.format === 'mmr-limited';
   const span = calendar ? Math.max(1, Math.min(4, units.length, Math.floor((box.w || column) / column))) : 1;
-  const chosen = key ? units.findIndex((u) => u.key === key) : season.unitIndex;
+  const chosen = key ? units.indexOf(season.unit(key)!) : season.unitIndex;
   if (key && chosen < 0) return <NotFoundScreen {...props} />;
   const from = Math.max(0, Math.min(chosen - Math.floor((span - 1) / 2), units.length - span));
   const shown = units.slice(from, from + span);
