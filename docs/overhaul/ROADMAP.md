@@ -18,9 +18,9 @@ Written in S1 (2026-11-13) by Fable, and rewritten the same day after the owner'
 | Milestone | WPs | What is true when it is reached |
 |---|---|---|
 | M0 Ground | 05, 12, 03, 32, 33, 06, 04 | Dead code gone; a database schema with tests; real tournament data imported into it; staging exists; the hosting and database choice is proven by measurement |
-| M1 Fast and read-only | 07, 13a, 15, 08, 09, 10, 11, 35, 39 | Every public page is served complete from the CDN out of PostgreSQL. **Go-live step one:** Letnia and finished seasons are served by the new platform, and PDL S2 is mirrored on it and compared with the old site every day |
+| M1 Fast and read-only | 07, 13a, 15, 08, 86, 09 (a to g), 10, 11, 35, 39 | Every public page is served complete from the CDN out of PostgreSQL. **Go-live step one:** Letnia and finished seasons are served by the new platform, and PDL S2 is mirrored on it and compared with the old site every day |
 | M2 Results run themselves | 14, 13b, 34, 16 | A played game becomes a result, standings, stats and fantasy points with no admin action; organizers' ranking rules decide ties and playoff places |
-| M3 Organizers run a season | 24, 17, 42, 43, 18, 44, 38, 66, 40, 46, 19 | Everything an organizer, referee or captain does is a command behind S2's new screens; a season runs from publishing to the final with the organizer confirming steps, not performing them; the browser has no database access |
+| M3 Organizers run a season | 24, 17, 42, 43, 18, 44, 38, 66, 40, 87, 88, 46, 19 | Everything an organizer, referee or captain does is a command behind S2's new screens; a season runs from publishing to the final with the organizer confirming steps, not performing them; the browser has no database access |
 | M4 A bot we can maintain | 20, 21, 22, 23 | Bot source in TypeScript with tests, a written contract, its own database role, a plan to scale out |
 | M5 A platform | 26, 27, 45, 67, 29, 36, 68 | Custom domains, guarded themes and a theme library that users share, one translation system, backups and tournament export, and finished tournaments imported from their Dota 2 league id |
 | M6 Proven and live | 30, 31, 48, 37 | End-to-end flows green; load test passed. **Go-live step two:** PDL S2 moves to the new platform while it is being played. **Step three:** new seasons start there. **Step four:** the old site retires |
@@ -42,10 +42,10 @@ Set by the owner on 2026-11-20. **The overhaul is complete when the new platform
 | Stage | Packages | Size | What the owner can test at the end of it |
 |---|---|---|---|
 | 1. Foundations | WP-33 import, WP-03 environments and CI, WP-06 staging hosting trial | L, M, M | The real tournaments in the new database; a staging address that serves one fast page |
-| 2. The public site | WP-07 kernel, WP-15 stats, WP-08 shell, WP-09 subpages, WP-10 home page, WP-11 speed budgets | L, L, L, L, L, M | Every public page of every tournament on staging, fast |
+| 2. The public site | WP-07 kernel, WP-15 stats, WP-08 shell, WP-86 season moments, WP-09b frame, WP-09c Terminarz, WP-09d Tabela, WP-09e Drużyny, WP-09f Statystyki, WP-09g rules and prizes, WP-10 Start, WP-11 speed budgets | L, L, L, M, L, L, L, M, L, M, L, M | Every public place of every tournament on staging, fast, in the chosen navigation, at every moment of a season (Moja drużyna, the account, the caster corner, the card game, Pick'em and Fantasy follow in stage 5) |
 | 3. Results run themselves | WP-14 jobs, WP-13b results, WP-34 tiebreakers and brackets, WP-16 fantasy and pick'em | M, L, L, L | Entering or importing a game updates everything with no admin step |
 | 4. The bot on the new platform | WP-21 contract and own tables, WP-22 due work and secrets, WP-23 part 1 measure | L, M, S | The staging bot runs lobbies for staging matches |
-| 5. Organizers and captains | WP-24 organizations, WP-17 captains, WP-41 screen prototypes (optional), WP-42 panel frame, WP-43 wizard, WP-18a-e panel screens, WP-44 season automation, WP-38 accounts and the rest, WP-66 stored player histories, WP-40 card game, WP-46 platform console, WP-19 no browser database | M, L, L, L, L, XL, L, L, M, L, M, S | A season from sign-up to the final, run by an organizer in the new panel |
+| 5. Organizers and captains | WP-24 organizations, WP-17 captains, WP-41 screen prototypes (optional), WP-42 panel frame, WP-43 wizard, WP-18a-e panel screens, WP-44 season automation, WP-38 accounts and the rest, WP-66 stored player histories, WP-40 card game, WP-87 Pick'em, WP-88 Fantasy game, WP-46 platform console, WP-19 no browser database | M, L, L, L, L, XL, L, L, M, L, L, L, M, S | A season from sign-up to the final, run by an organizer in the new panel |
 | 6. The platform | WP-26 custom domains, WP-27 theme tokens, WP-45 look screen, WP-67 theme library and sharing, WP-29 translations, WP-36 backups and export | L, L, L, L, L, M | Own domains, themes from the library and the owner's own shared theme, an English tournament, a restore |
 | 7. Proof | WP-30 end-to-end suite, WP-48 a new organizer runs a season (machine and people), WP-39 adapted: PDL S2 mirrored onto staging and compared daily | M, M, M | The owner's own full test, and a real season compared day by day |
 
@@ -245,21 +245,85 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 - **Dependencies.** WP-07, WP-33.
 - **Size.** L. **Review.** Fable.
 
-### WP-09. Public subpages on cached queries
+### WP-09. The public site in the chosen navigation, place by place
 
-- **Goal.** Teams, schedule, groups and divisions, playoffs, rules, news, prizes and the static pages arrive complete from PostgreSQL, with no second loader.
-- **Split.** 09a teams, team page, player page and schedule; 09b groups, divisions, Swiss, playoffs; 09c rules, news, prizes, about, FAQ, format pages, diploma. Each is its own branch.
-- **Files.** `src/app/[tournamentSlug]/{teams,schedule,groups,divisions,playoffs,rules,news,prizes,about,faq,format-lan,privacy,diploma}/page.tsx`, `src/hooks/usePDLData.ts`, `useDivisionData.ts` (deleted when their last user is moved), new `src/features/{teams,schedule,formats,content}/queries.ts` and `components/`.
-- **Design.** ADR-01, ADR-02; `CONVENTIONS.md` section 1 example.
-  - Each page becomes a server component that calls cached queries and renders the existing view component with props. The view keeps its look; its data-fetching effect and its `<LoadingScreen/>` are removed.
-  - Queries return slim shapes (the teams list does not carry roster detail the page does not show).
-  - Standings come from WP-13a through one query. The bracket is drawn from the bracket stage's matches.
-- **Acceptance.** For each page, on the imported tournaments: content in the first HTML; no Firestore request; the same content as the old site's page for the same tournament (screenshots side by side, differences listed); First Load JS for the route lower than in `inventory/PAGES.md` section 3; each query has a statement ceiling.
-- **Tests.** Database tests per query (shape and statement ceiling); Playwright flow 1 extended to each page.
-- **Dependencies.** WP-08, WP-13a.
-- **Size.** L in total (M each). **Review.** Opus; Fable for 09b (standings and brackets must not change).
+> **Rewritten on 2026-12-21 (S12d)** after the owner chose the navigation (`NAVIGATION.md`). The earlier 09b (groups, divisions, Swiss, playoffs) and 09c (rules, news, prizes, about, FAQ, format pages, diploma) copied retired pages and are replaced by the parts below. Dropped since 2026-12-03: news, `/about`, `/faq`, `/format-lan`; the diploma maker goes to WP-18.
 
-> **Since 2026-12-03** (owner, `SCREENS.md`): 09b and 09c as written copy retired pages and are on hold. A screen is compared with its picture in `SCREENS.md`, never with the old page at its address. `/about`, `/faq`, `/format-lan` and news are dropped; the diploma maker goes to WP-18; rules, prizes and privacy become part of the main site. 09b, 09c and WP-10 are rewritten after the owner has chosen a navigation (WP-69).
+- **Goal.** Every place of a tournament's public site is served complete from PostgreSQL in the frame the owner chose: the side navigation "Pojedyncza 2", the folder tabs, "Mgła" between pages. Each place does what its rows in `inventory/FEATURES.md` say (the owner decides the rows when the place is built) and looks as the prototype at `/prototype/navigation` after Round 7.
+- **Parts**, each its own branch from `overhaul`, in this order (c to g can run side by side after b, each in its own worktree):
+
+| Part | What | Rows of `inventory/FEATURES.md` | Size | Review |
+|---|---|---|---|---|
+| 09a | Teams, team and player addresses, schedule; first paint | | done 2026-12-03 | |
+| 09b | The frame: side navigation, phone bars, folder tabs, search, keys, motion, addresses | "Start and the frame", rows 7, 9 to 20, 24 | L | Opus |
+| 09c | Terminarz and the match sheet | "Terminarz and the match window", rows 1 to 31 | L | Opus |
+| 09d | Tabela: groups, divisions, Swiss, LAN qualifier, playoffs | "Tabela, groups, brackets, Swiss and LAN", rows 1 to 21 | L | Opus with Fable's list |
+| 09e | Drużyny: team and player | "Drużyny, a team and a player", rows 1 to 20 | M | Opus |
+| 09f | Statystyki, Rankingi, Przygotowanie do meczu | "Statystyki and Gra karciana" (Statystyki), "Pick'em, Fantasy, …", rows 14 to 22 | L | Opus |
+| 09g | Regulamin, Nagrody, Prywatność | "Start and the frame", rows 25 to 29 | M | Opus |
+
+  Start and the move of the old one-page home are WP-10. Moja drużyna, the account, the notifications and the caster corner move into the frame with their server features (WP-17, WP-38); the card game with WP-40; Pick'em and Fantasy are new systems (WP-87, WP-88). Until a place's package lands, its word in the rail opens today's page for it (the old home page's section through its `?view=` address).
+
+- **Common to every part (09b to 09g and WP-10).**
+  - **The design** is `NAVIGATION.md`. The look comes from the prototype after Round 7; what the place does comes from its rows: every row is built unless the owner marked it "drop" in the Owner column. A row that needs data or a command of a later package is listed in the report with that package (the reviewer checks the list). Pick'em and Fantasy rows are a record, not a checklist.
+  - **The prototype is a reference, never a source.** Its code is ported with its tests into `src/features` (`NAVIGATION.md` section 11, "What the prototype's shared part becomes"), never imported. Nothing deletes or breaks it: it keeps building at `/prototype/navigation`; it may be left out of the site map and search. What it got wrong is not copied (`NAVIGATION.md` section 12).
+  - **The live behaviour comes across** with WP-09a's parity method (`src/app/[tournamentSlug]/_parity`): the old component's logic ported and run on the captures, every difference with a cause a test proves. Data equals the published data for the four imported tournaments.
+  - **Compared with the pictures** in `SCREENS.md` (what the live screen shows) and with the prototype (how it looks) at 1920×1080, 2560×1440, 3440×1440 and 390 px, on a dark and a light theme (PDL S2 and Wiosenna), at every moment of WP-86's tool: sign-ups, the draw, the stage, a match day with a live match, the playoffs, finished. A needless visible difference from the prototype's look is a defect.
+  - **Fast and correct:** content in the first HTML; no Firestore request; `force-static` per tournament; every query cached with a statement ceiling; nothing time-dependent in the HTML (countdowns, "dziś", "na żywo" are computed in the browser); no font jump and preloads still exact (`scripts/measure/filmstrip.ts`); per-person data after the page is shown.
+  - **WP-08's recipe** for every page that moves (`spikes/WP-08.md`, "What this means for WP-09 and WP-10"): `git mv` out of `(legacy)` into the frame's route group, `PLATFORM_PAGES` with a case in `rules.test.ts`, the folder in `NEW_INSIDE_OLD` in `scripts/tools/new-code-paths.mjs`, `loadShell` and `setRequestLocale`, its own message namespaces only, the tournament only through `platform/tenancy` (a draft is never served), any write through `defineCommand`, `npm run ratchet` passes.
+  - **Reachability:** every new page and API route gets its entry in `scripts/tools/entries.mjs`; an address that now shows a real screen goes into the site map.
+  - **The old one-page home shrinks in the same package:** the part that builds a place removes that place's section from `FullScreenHomePage.tsx` and deletes the section's components and hooks that nothing else uses, with a redirect from its `?view=` address to the new page. (The old pages inside `overhaul` need not keep working, `SCREENS.md` 6; read them from git when porting.)
+- **Tests.** Database tests per query (shape and statement ceiling); level 1 tests for every ported pure function; Playwright flow 1 extended to each place (the address opens it, the rail marks it, Back restores it); a test that the place's tab band stands at the same position as on the other places.
+- **Dependencies.** WP-08, WP-13a, WP-15, WP-09b for c to g; WP-86 for the moments (it can run beside 09b).
+
+#### WP-09b. The frame
+
+- **Goal.** The frame of `NAVIGATION.md` sections 2, 4, 5, 7 and 8 around every moved page.
+- **Files.** New route group `src/app/[tournamentSlug]/(site)/` with its `layout.tsx`; new `src/features/site/` (`domain/places.ts`, `domain/navigation.ts`, `domain/redirects.ts`, `domain/search.ts`, `components/` for the rail, the phone bars, the folder tabs, search, the transition); `TournamentChrome` moves from the tournament layout into `(legacy)/layout.tsx`. S12's `/teams` and `/schedule` views move into `(site)` unchanged, so the frame has pages to hold until 09c and 09e replace them.
+- **Design.**
+  - The rail as `NAVIGATION.md` 2: which words a visitor sees and where each opens by phase come from `domain/navigation.ts` (ported from the prototype's `model.ts` and `navigation.tsx`, with Pick'em and Fantasy added as places shown when switched on); icons never move (measured in every frame of a hover and of a move); the current place's filled icon and the sliding accent bar; the account at the bottom with sign-in, the avatar menu (Konto, Prywatność, Panel organizatora, Kącik castera, Wyloguj; FEATURES row 17), the bell's count, settings and list (rows 14 to 16) from WP-08's `/api/inbox`, not rebuilt.
+  - The folder tabs drawn by one component at one fixed place, fed by each section's layout; the page column at most 1440 px; the zoom above 1900 px.
+  - Moves: Next's client navigation, the rail's and the tabs' links prefetched, "Mgła" as a View Transition (its smaller version for a tab), reduced motion instant, the 2 px line after 150 ms.
+  - Search: a per-tournament index (teams, players, matches, steps, stats pages, rules sections) from a cached route, loaded the first time search opens; size and statement ceiling in the report.
+  - Keys as `NAVIGATION.md` 5. The match sheet's and the player panel's route shapes (an intercepting route, a nested route) are set up here for 09c and 09e to fill.
+  - Every address of `NAVIGATION.md` 3 is built by `domain/places.ts`, and every old address of the one-page home (`?view=`, `&group=`, `&team=`, `&sv=`) redirects through `domain/redirects.ts` to the place that replaces it, or to the home page until that place exists.
+  - The phone as `NAVIGATION.md` 7 with question 47 (b)'s answer (until answered: the recommendation).
+- **Acceptance.** The rail, the tabs, the phone bars, search and keys work on every moved page of the four imported tournaments and the seed; the first tab and every rail icon stand at the same pixel on every page and tab (measured at 1920×1080 and 3440×1440 and on a 390 px phone); Pick'em, Fantasy, Gra karciana, Moja drużyna and Kącik castera appear only for the tournaments and visitors they belong to (tested per case); the redirects of every old home address are tested; the frame adds no request to a warm move beyond the new page's own; the S12 views still pass their parity test inside the frame. FEATURES rows 7, 9 to 20 and 24 are each built or listed with their package; rows 21 to 23 (snap scrolling, the hamburger menu, the footer) are dropped by design.
+
+#### WP-09c. Terminarz and the match sheet
+
+- **Goal.** Terminarz in "Plakat" and the match sheet, replacing S12's `/schedule` view and the old match window.
+- **Files.** `src/app/[tournamentSlug]/(site)/schedule/`, the match routes, `src/features/schedule/` (`domain/schedule.ts` gains the steps of the prototype's `season/units.ts`, Wiosenna's days included: one way to cut a schedule), the one naming of playoff rounds in `src/features/formats/domain` (from `season/rounds.ts` and `season/bracket.ts`; whichever of 09c and 09d lands first writes it). Deleted: S12's view of `/schedule`, the match dialog of `src/features/schedule` if the sheet replaces it, `MatchDetailModal` and `src/components/schedule` once nothing uses them, the old home's Terminarz section.
+- **Design.** `NAVIGATION.md` sections 3, 4, 6 and 9. Steps named in English (`round-2`, `matchday-3`, `playoffs-2`, `lan`, a day `2026-06-22`); old day addresses open their step. **Wiosenna and every MMR-limited tournament** by match days as on the live site (owner, 2026-12-21; `NAVIGATION.md` section 9 and question 47 (d)), never in columns of five. A match's address as question 47 (e) (until answered: the recommendation, with an additive `slug` column on `matches`, its migration and a test on the local database). The sheet over the page it came from; a shared link opens it over its step. Live rows update from a short-cached live endpoint while a match is live (ADR-16).
+- **Acceptance.** FEATURES "Terminarz and the match window" rows 1 to 31, each built, dropped by the owner or listed with its package (rows 7, 8 and 25 read casters and reschedule requests, which PostgreSQL has: build them); Wiosenna's Terminarz shows the month-grouped day tabs and several day columns, opened on the next match day, judged by the owner on the real page; the steps and the sheet equal the published schedule for all four tournaments; `/schedule` goes into the site map.
+
+#### WP-09d. Tabela
+
+- **Goal.** Tabela's places (the tables side by side, a group's page with "Kto z kim", the Swiss chart, the LAN qualifier stage by stage, the playoffs) on server data.
+- **Files.** `src/app/[tournamentSlug]/(site)/{tables,bracket,swiss,lan}/`, `src/features/formats/` (standings through WP-13a's `computeStandings`, the lines of who goes on, the Swiss chart's model, the bracket's layout from the prototype's `season/bracket.ts`, one naming of rounds shared with 09c). Deleted when nothing else uses them: the old home's groups and playoffs sections, `DivisionTable`, `InlineDivisionView`, `DivisionStandingsTable`, `FixtureCrossbox`, `MirroredPlayoffBracket`, `BracketMatchCard`, `SeasonPointsTable` and the `format-preview` parts only they use, `usePDLData.ts` and `useDivisionData.ts` when their last user goes. `/groups`, `/divisions`, `/divisions/<id>` and `/playoffs` redirect to the new addresses.
+- **Design.** `NAVIGATION.md` sections 3 and 6, CLASSIC "Round 7, WP-83". The LAN bracket before its teams are known as question 47 (c). The tie-break values, form and the organizer's qualification marks are rows the owner decides (FEATURES rows 4, 6, 7).
+- **Acceptance.** FEATURES "Tabela, …" rows 1 to 21, each built, dropped by the owner or listed. **Fable's list for the Opus reviewer:** every division, group, Swiss round and bracket equals the published one for the four tournaments; the ranking is WP-13a's `computeStandings`, not a second implementation; the parity rules are checked by mutations (does a rule excuse too much?); the line of who goes on comes from the organizer's marks or the bracket's size and is tested per format. `/tables` goes into the site map.
+
+#### WP-09e. Drużyny
+
+- **Goal.** Drużyny with "Pasy", the team page and the player panel, replacing S12's `/teams` view.
+- **Files.** `src/app/[tournamentSlug]/(site)/teams/` (the team and player routes), `src/features/teams/` (the stripes' fitting from the prototype's `pasy.ts`, the team header in the live look, the line-up, matches and style). `teamSectionHref` leads to `/teams/<team>`. Deleted: S12's view of `/teams`, `(legacy)/teams/[teamId]` once its redirect is in `domain/redirects.ts`, the old home's teams section (`src/components/teams-section/*`) when nothing else uses it.
+- **Design.** `NAVIGATION.md` sections 4 and 6; the team change "Herb" (owner, 2026-12-21); during sign-ups the teams signed up so far with the places taken. The flag-crest watermark is fixed (`NAVIGATION.md` 12).
+- **Acceptance.** FEATURES "Drużyny, …" rows 1 to 20, each built, dropped by the owner or listed (row 14, smurfs, and row 13's profile links read what the import holds); the line-ups, numbers and hero strips equal the published ones; `/teams` and every team page go into the site map.
+
+#### WP-09f. Statystyki, Rankingi and Przygotowanie do meczu
+
+- **Goal.** Statystyki's places under their two rows of tabs: Przegląd as the open hub, the 23 pages and Zaawansowane, Rankingi, and Przygotowanie do meczu as the last page of the category Drużyny.
+- **Files.** `src/app/[tournamentSlug]/(site)/{stats,prep}/`, `src/features/stats/` (the hub from the prototype's `StatsHub.tsx`; the pages through the live catalogue `src/components/stats-hub/catalog.ts`, which moves into the feature), `src/components/tournament/RankingsView.tsx` (moved, on server data), `src/features/draft-prep/`. Deleted: the old home's stats section, `src/lib/stats-lab/build-dataset.ts` and `/api/stats/dataset` when they lose their last user.
+- **Design.** Every page reads WP-15's cached `getCachedDataset` (`/api/v1/stats/dataset`) and `computeTournament`; each page's code is loaded on first use and the next likely pages are prefetched while the visitor reads. Przygotowanie reads the tournament's games from PostgreSQL; the players' public histories stay on their current route until WP-66 parts 2 and 3 store them (if that route needs Firestore, Przygotowanie shows tournament games only and the report says so). Pick'em and Fantasy are not Statystyki tabs (question 47 (a)).
+- **Acceptance.** FEATURES Statystyki rows and rows 14 to 22 of "Pick'em, Fantasy, Przygotowanie, Rankingi, …", each built, dropped by the owner or listed; the hub's season totals, the pages and Rankingi show the same numbers as the published pages (the WP-15 parity); `/stats` and `/rankings` redirect to the new addresses; `/stats` goes into the site map.
+
+#### WP-09g. Regulamin, Nagrody, Prywatność
+
+- **Goal.** The rules (with the rules assistant), the prizes and the privacy page in the frame.
+- **Files.** `(legacy)/{rules,prizes,privacy}` move into `(site)`; `src/features/content/`. `ListedTournament` gains `prizesEnabled`, so the site map lists `/prizes` only where prizes are on (WP-70, "Left for later").
+- **Design.** Organizers' HTML sanitised as today or stricter. The rules text uses the theme's readable and rules fonts, which are not preloaded on every page: these pages preload them as the schedule preloads its bold file. The rules assistant keeps its live route and AI (its quota moves with WP-38). Prizes only where switched on; otherwise 404.
+- **Acceptance.** FEATURES rows 25 to 29, each built, dropped by the owner or listed; the content equals the old pages for all four tournaments; `/rules` stays and `/prizes` joins the site map where prizes are on.
 
 ### WP-69. Prototypes of the navigation
 
@@ -268,6 +332,7 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 - **Design.** The whole brief is the S12b prompt in `PROMPTS-DONE.md`: real content from the imported tournaments, the live section components, the places every design must have, the states, and what makes two designs too alike.
 - **Acceptance.** Eight designs, three classic and five creative, none of which shares three of the five answers of the concept board with another; every place and state of the prompt reachable in each, at 390 to 2560 px, on a dark and a light theme; addresses, back button and keyboard work; no Firestore request; the owner can open them with one command.
 - **Review.** Opus, by playing them; then the owner chooses.
+- **Chosen** (owner, 2026-12-18 and 2026-12-21): v10 "Klasyka z boku" after rounds 2 to 7 (WP-71 to WP-85), written down as the design in `NAVIGATION.md` and built for real by WP-09b to WP-09g and WP-10. The prototype stays at `/prototype/navigation` as the owner's reference until the owner decides otherwise after the last real page.
 
 ### WP-70. Relics out, and a check that keeps them out
 
@@ -276,20 +341,35 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 - **Acceptance.** Build, tests and flow 1 pass after every group; the new check fails on a page without a reason and on an API route without a caller (shown); the report lists what went, with line counts, and what stayed and why.
 - **Dependencies.** None; can run beside WP-69. **Size.** M. **Review.** Opus, with the question "could anything planned or any organizer setting need this?" for every file.
 
-### WP-10. The home page on server data, and deep links without redirects
+### WP-86. Season moments on real data (a development tool)
 
-- **Goal.** The home page keeps its design and gets its data from the server. `/stats`, `/rankings`, `/teams/[teamId]` and the player page open the right section directly.
-- **Files.** `src/app/[tournamentSlug]/page.tsx`, `src/components/tournament/FullScreenHomePage.tsx` (1,142 lines; split by section while here), `src/context/HomeNavigationContext.tsx`, `src/app/[tournamentSlug]/{stats,rankings}/page.tsx`, `HeroMediaGateProvider`, `src/components/stats-lab/kit.tsx`.
-- **Design.** Section 2.1 points 4-6.
-  - The page loads teams, matches, standings and bracket once through the WP-09 queries and passes them to the client shell. The browser reads are removed.
-  - `?view=` stays a client-side concern so the HTML is the same for every view. The deep-link routes render the same shell with an `initialView` prop.
-  - Heavy sections (stats hub, account, my team, pick'em) stay lazy. The stats dataset is prefetched when the browser is idle, as now. Sections that are not on the new platform yet (cards; my team and pick'em until M3) are hidden by a feature flag, not broken.
-  - Per-user data loads after the page is shown.
-- **Acceptance.** The home page's first HTML contains the hero text and the first section's data; no Firestore request; deep links make no client redirect; scrolling, snapping, section order and animations are unchanged (side-by-side recording in the report); no part exceeds 400 lines.
-- **Tests.** Component tests for section navigation; Playwright for the deep links and for the snap-scroll order.
-- **Risks and rollback.** The owner's favourite page: any visible change is a defect. The reviewer compares recordings at three widths.
-- **Dependencies.** WP-09a, 09b, WP-15.
-- **Size.** L. **Review.** Fable.
+- **Goal.** The real pages can be seen at every moment of a season, on real database data, locally and on staging: sign-ups, the draw, the stage, a match day with a match in progress, the playoffs, finished (owner, 2026-12-21). `NAVIGATION.md` section 13 has the reasons.
+- **Files.** New `scripts/moments/` (the cut, the copy, the command `npm run db:moment`), `scripts/seed/` (new phases and facts), `package.json` (the script), `docs/overhaul/DEV_SETUP.md` or `SETUP_STAGING.md` (how to use it). Sources whose rules are ported, not imported: the prototype's `_shared/season/cut.ts`, `world.ts`, `season.ts`, `fixtures/moments.ts` and their tests.
+- **Design.**
+  - `npm run db:moment -- --tournament <slug> --at <registration|draw|stage|matchday|playoffs|finished|ISO date>` copies an imported or seeded tournament to a new slug (`wiosenna-matchday`), removes what happened after the moment (results, games, performances, later sign-ups, the draw when it is later), marks the match in play as `live` with its games so far, and shifts every time so the moment is now. The copy is an ordinary tournament, so every page, query and cache works on it unchanged. `--remove` deletes the copies.
+  - The cut is a pure function over rows with level 1 tests, ported from the prototype's rules (nothing on it knows the future; the stage's end, the draw and sign-ups follow the same dates).
+  - The seed gains the phases `draw` and `matchday`, an MMR-limited tournament, and the facts the page rows need: a proposed new time, an undated match with a deadline, a stand-in (requested, approved, for one game), tiebreak, showmatch, rematch, replayed and walkover matches, casters on a match, draft penalties, sign-ups full, a LAN bracket before its teams are known, prizes on and off, Pick'em, Fantasy and the card game on, a previous edition.
+  - Viewing as a person: signing in locally as a seeded captain, player, caster or organizer (the Firebase Auth emulator or whatever WP-03 provides; the implementer checks and writes it down).
+  - Never production: the same target checks as the seed (`assertMaySeed`); staging only through `--staging`.
+- **Acceptance.** For each of the four imported tournaments and each moment, the copy's pages show that moment (screenshots of Start's moment, Terminarz and Tabela in the report); a copy at a match day has exactly one live match with a game won; the cut is idempotent and a copy can be removed without touching anything else (tested); the seed's new phases and facts appear in `db:seed`'s summary; the tool refuses a production database (tested).
+- **Dependencies.** WP-03, WP-32, WP-33. Can run beside WP-09b.
+- **Size.** M. **Review.** Opus, with "can this ever write to production, or change a tournament it did not create?" checked first.
+
+### WP-10. Start, and the one-page home leaves
+
+> **Rewritten on 2026-12-21 (S12d).** The home page no longer keeps its one-page design: the owner chose separate places in a frame (`NAVIGATION.md`). This package builds Start and removes what is left of the one-page home.
+
+- **Goal.** Start as `NAVIGATION.md` section 6 says, on server data, at `/<slug>`; the old one-page home, its snap sections and its loading cover are gone; every old address of it opens the right place with no client redirect.
+- **Files.** `src/app/[tournamentSlug]/(legacy)/page.tsx` moves into `(site)/page.tsx`; `src/features/tournaments/` (the moment from the prototype's `moment/model.ts`, Etap turnieju from `stages.ts`), `src/features/stats/` (the newest records with their matches, from `startRecords.ts`). Deleted: `src/components/tournament/FullScreenHomePage.tsx` and what only it uses, `src/context/HomeNavigationContext.tsx`, `useSnapScroll`, the dot navigation, `Footer.tsx`, `HeroGate` and `HeroMediaGateProvider` (FEATURES row 2: dropped), `src/components/stats-lab/kit.tsx` if nothing else uses it.
+- **Design.**
+  - The first screen as one composed block (hero media, title, description, links row, the "Typografia" moment), the chevron, Etap turnieju, Ostatnie wyniki, Ostatnie rekordy, sponsors at the end; the hero video keeps the live `HeroVideo` with its phone video and poster.
+  - **Start teases every place in the rail** (owner, 2026-12-21): each place the rail offers to this visitor (Terminarz, Tabela, Drużyny, Statystyki, Pick'em, Fantasy, Gra karciana, Moja drużyna, Kącik castera) has something on Start that makes a visitor want to open it. The implementer proposes one teaser per place in the report before building them; the owner judges them on the real page.
+  - The moment and every countdown are computed in the browser from server data and the clock; the server draws a stable fallback. Per-person parts (the visitor's own match, a captain's Przygotowanie) load after the page is shown.
+  - Deep links: `/<slug>` and `/<slug>.rsc` added to `PLATFORM_PAGES` with the forward rule checked (WP-08.md point 6); every `?view=…` address redirects on the server to its place (`domain/redirects.ts` from WP-09b), never on the client.
+- **Acceptance.** FEATURES "Start and the frame" rows 1 to 8 (and the teasers), each built, dropped by the owner or listed; the first HTML holds the title, description, links row and the moment's fallback; no Firestore request; no loading cover; every old home address of the four imported tournaments opens its place (tested); `FullScreenHomePage.tsx` and the snap sections are deleted with nothing left importing them; no part exceeds 400 lines; the prototype still builds.
+- **Tests.** Level 1 for the moment and Etap turnieju at each phase; Playwright for the deep links and Start at every WP-86 moment.
+- **Dependencies.** WP-09b to WP-09g (Start teases their places), WP-15, WP-86.
+- **Size.** L. **Review.** Opus, with Fable's list: the redirects of every old address; nothing time-dependent in the HTML; the first screen at 1920×1080 composed and 3440×1440 as good as the prototype's; the draft and the unknown-slug rules of WP-08 unchanged.
 
 ### WP-11. Performance budgets in CI and a lighter bundle
 
@@ -391,6 +471,8 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 
 ### WP-16. Fantasy and pick'em scoring in the pipeline
 
+> **Narrowed on 2026-12-21 (owner):** Pick'em and the Fantasy game are remade from scratch as whole systems (rules, data, saving, admin, pages): WP-87 and WP-88. **This package keeps only the players' fantasy points** (the per-game and season points shown on team and player pages and in Rankingi), from `scoreFantasy` and its presets, in `computeTournament`, with the parsed-games rule and the ticketless-game test below. The lineups, the users' ranking, pick'em scoring, their locks and their screens leave this package for WP-87 and WP-88; the import's owner correction (fantasy off for PDL S1 and Wiosenna) stays here. Acceptance accordingly: the preset functions return the pinned numbers for the recorded games, and the players' points equal the published ones.
+
 - **Goal.** Fantasy and pick'em produce points and a ranking, from one formula per tournament.
 - **Files.** Sources to read: `src/lib/pdl-fantasy-scoring.ts`, `opendota.ts:285` (`calculateFantasyPoints`), `src/lib/firestore.ts` (fantasy and pick'em helpers), `src/app/[tournamentSlug]/{fantasy,pickem}/page.tsx`, `components/fantasy/FantasyScoreCalculator.tsx`. New `src/features/stats/domain/{fantasy,pickem}.ts`, `src/features/{fantasy,pickem}/`.
 - **Design.** ADR-11. The owner chose the role-based formula as the default for new tournaments (question 8); existing seasons keep the formula they were scored with.
@@ -406,6 +488,22 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 - **Tests.** Level 1 for both scoring functions; level 4 for the commands and the lock; end-to-end flow 10.
 - **Dependencies.** WP-15, WP-13b.
 - **Size.** L. **Review.** Opus.
+
+### WP-87. Pick'em, remade
+
+- **Goal.** A new Pick'em as a whole system (owner, 2026-12-21): its rules, data, saving, the organizer's settings and its page, with its own place in the side navigation when the organizer switches it on (`NAVIGATION.md` section 2).
+- **Design first.** Before any code, a short design for the owner in `docs/overhaul/PICKEM.md`: what a visitor predicts in each format (league, groups, Swiss, LAN qualifier, playoffs), when picks lock, how they score, the ranking, what the organizer sets, what Start teases. Sources: today's page and its rows in `inventory/FEATURES.md` (a record, not a checklist; no leaderboard, a Discord nickname asked before saving, the organizer's instructions), the prototype's Pick'em page as a look to start from. The owner approves it, then it is built.
+- **Build.** Tables (additive), commands to save and withdraw picks with the lock checked on the server, other visitors' picks hidden before the lock, scoring inside `computeTournament`, the organizer's settings (on the panel's "Dla widzów" screen, WP-18e, or a minimal screen until it exists), the page in the frame at `/<slug>/pickem`, notifications before the lock. The old `(legacy)/pickem` and its Firestore helpers are deleted.
+- **Acceptance.** As the approved design; saving after the lock is refused by the server; another visitor's picks are not returned before the lock (tested); the ranking after the final is right on the seed; off leaves no trace (no word, no link, 404).
+- **Dependencies.** WP-09b (the frame), WP-13b (results), WP-07. **Size.** L. **Review.** Opus, with the lock and the privacy of picks checked first.
+
+### WP-88. The Fantasy game, remade
+
+- **Goal.** A new Fantasy game as a whole system (owner, 2026-12-21): its rules, data, saving, the organizer's settings and its page, with its own place in the side navigation when the organizer switches it on. **The players' fantasy points stay as they are** (WP-16); the game is built on them.
+- **Design first.** `docs/overhaul/FANTASY.md` for the owner: what a visitor picks (budget, roles, line-up size), rounds and locks, transfers, scoring from the players' points, the ranking, what the organizer sets, what Start teases. Sources: today's page (it only displays a line-up), `/api/fantasy/save-lineup`, `FantasyScoreCalculator`, the prototype's Fantasy page as a look to start from. The owner approves it, then it is built.
+- **Build.** Tables (additive), commands to save a line-up with the round lock checked on the server, other visitors' line-ups hidden before the lock, the users' totals and ranking inside `computeTournament`, the organizer's settings, the page in the frame at `/<slug>/fantasy`. The old `(legacy)/fantasy`, `/api/fantasy/*`, `FantasyScoreCalculator` and `fantasy-scoring-admin.ts` are deleted when nothing reads them (`SCREENS.md` 4.2).
+- **Acceptance.** As the approved design; a line-up scores after a recorded game and appears in the ranking; saving after the lock is refused by the server; off leaves no trace.
+- **Dependencies.** WP-16, WP-09b, WP-13b. **Size.** L. **Review.** Opus, with the lock, the budget check and the privacy of line-ups checked first.
 
 ---
 
@@ -435,6 +533,7 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
   - **"Napisz do organizatora"** (owner, 2026-11-23). A button on the public match page for the two captains: a message with optional evidence links (no uploads, so nothing to store or abuse), stored in `organizer_messages` with the match, shown as a decision with the match's full context and sent as the usual Discord message. The organizer answers there or acts on the match page. A captain may send a few messages per match (a limit against spam); the wording is not "Zgłoś problem".
   - Each command updates the lobby session if one exists (through the `lobby` feature) and enqueues notifications.
   - `MyTeamView` is split into components under 400 lines that receive data as props and call commands. The look stays.
+  - **Moja drużyna in the frame** (owner, 2026-12-21; `NAVIGATION.md`): the captain's screens become the place "Moja drużyna" at `/<slug>/my-team` in the side navigation, for members of a team only, in the prototype's look of the team's desk (the captain's tasks with deadlines, the next match or round, the line-up, availability, results; tasks ported from the prototype's `tasks.ts`). What it does is its rows in `inventory/FEATURES.md`, "Moja drużyna and the account", rows 1 to 28 and 33 to 36, decided by the owner when it is built. `/newcaptain` and its entry in `scripts/tools/entries.mjs` are deleted here, with the hand-over replacing them.
   - The lobby state a captain needs comes from a short-cached endpoint (ADR-16).
 - **Acceptance.** Each command has the four standard tests; a captain of another team is refused in each; end-to-end flows 3, 4 and 6 pass; no file in the feature imports Firebase. From S9: a captain's score accepted by the other captain is recorded through WP-13b; a captain of another match cannot see the score form or send a message about this match; a message becomes one decision and one Discord message.
 - **Dependencies.** WP-07, WP-13b, WP-14.
@@ -461,6 +560,7 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
   - Notifications: an `inbox` table with a retention limit; Discord messages sent by a job; the bell fetches on load and on focus.
   - Draft preparation: its large cached documents become rows or a cached file, whichever the measured sizes suggest.
   - Each feature gets queries, commands and tests like any other.
+  - **In the frame** (owner, 2026-12-21; `NAVIGATION.md`): the account at `/<slug>/account` from the side navigation's avatar, the notifications as a panel from it, and the caster corner (version 1) as the place "Kącik castera" for casters, each with its rows in `inventory/FEATURES.md` ("Moja drużyna and the account", rows 29 to 32; "… the caster corner", rows 23 to 30), decided by the owner when they are built.
 - **Acceptance.** The listed sources are deleted; sign-in with Google and Discord, Steam linking, and a notification after a reschedule all work end to end on staging; `grep -r "firebase-admin/firestore\|from 'firebase/firestore'" src` finds only the isolated inhouse reader.
 - **Acceptance, behaviours added on the old site on 2026-11-19** (merged into `overhaul` on 2026-11-22; each must work the same on the new platform, with a test):
   - Steam lookups work without the Steam Web API key: when the key is rejected, a vanity name is resolved from the public profile page (`steamcommunity.com/id/<name>/?xml=1`, today `src/lib/steam-community.ts`). An empty Steam id is never saved, and a stand-in cannot be approved without a Steam id.
@@ -507,6 +607,7 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
   - Settling stale duels and round rewards become job types.
   - The import tool gets a mapper for the card collections from the owner's export (they are not publicly readable).
   - Everything reads the stats dataset through `features/stats`.
+  - **In the frame** (owner, 2026-12-21; `NAVIGATION.md`): the card game is the side navigation's place "Gra karciana" at `/<slug>/cards`, where the organizer has it on, with its own full-window frame. Its cards are prepared ahead and its code fetched while the visitor reads another page, and the landing draws a lighter wall than the prototype's (`inventory/FEATURES.md`, "Two answers first").
 - **Acceptance.** On staging, with PDL S2 imported including card data from an export: a user's collection shows the same cards as on the old site; a duel can be played to the end between two test users; rewards for a finished round are granted once (idempotency test); the engine's existing tests pass unchanged.
 - **Tests.** Level 4 for the commands and jobs; the engine's own tests; an end-to-end duel between two users.
 - **Risks and rollback.** Card data for a live season is the one place where a move can lose something players care about. The import report lists every collection with its card count on both sides.

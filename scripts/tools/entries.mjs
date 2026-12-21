@@ -107,10 +107,10 @@ export const API = {
   '/api/notify/off': { callers: ['src/server/notify/mute.ts'], external: 'the turn-off link in Discord direct messages', reason: 'turns one kind of notification off from a Discord message' },
 
   // ── The main site ──
-  '/api/stats/dataset': { callers: ['src/components/stats-lab/kit.tsx'], reason: "the stats section's dataset (Firestore; WP-10 moves the hub to /api/v1/stats/dataset)" },
+  '/api/stats/dataset': { callers: ['src/components/stats-lab/kit.tsx'], reason: "the stats section's dataset (Firestore; WP-09f moves the hub to /api/v1/stats/dataset)" },
   '/api/stats/img': { callers: ['src/components/stats-lab/kit.tsx', 'src/components/teams-section/fit.ts'], reason: 'same-origin copies of images the stats pages draw onto a canvas' },
   '/api/v1/matches/detail': { callers: ['src/features/schedule/components/use-match-detail.ts'], reason: "the match dialog's details (S12)" },
-  '/api/v1/stats/dataset': { planned: 'WP-10 points the stats hub at it', reason: "the stats hub's dataset computed from PostgreSQL, built ahead of the move" },
+  '/api/v1/stats/dataset': { planned: 'WP-09f points the stats hub at it', reason: "the stats hub's dataset computed from PostgreSQL, built ahead of the move" },
   '/api/rules-assistant': { callers: ['src/components/rules/RulesAssistant.tsx'], reason: 'the AI that answers questions about the rules' },
   '/api/player-heroes': { callers: ['src/components/team/MyTeamView.tsx'], reason: "a player's heroes in the team views" },
   '/api/casters': { callers: ['src/components/account/CasterDesk.tsx', 'src/components/tournament/FullScreenHomePage.tsx'], reason: 'casters of a match and the caster desk' },
@@ -171,12 +171,12 @@ export const API = {
   '/api/stats/recalculate': { callers: ['src/app/[tournamentSlug]/(legacy)/admin/tabs/StatsTab.tsx', 'src/app/[tournamentSlug]/(legacy)/admin/tabs/MatchesTab.tsx'], reason: 'admin panel: Statystyki and Mecze' },
 
   // ── Kept for a planned package (SCREENS.md 4.2) ──
-  '/api/fantasy/leaderboards': { planned: 'WP-16 (fantasy)', reason: 'fantasy, which an organizer can switch on; WP-16 reads it for the lineup rules' },
-  '/api/fantasy/lineup/[userId]': { planned: 'WP-16 (fantasy)', reason: 'fantasy, which an organizer can switch on; WP-16 reads it for the lineup rules' },
-  '/api/fantasy/playerStats/[playerId]': { planned: 'WP-16 (fantasy)', reason: 'fantasy, which an organizer can switch on; WP-16 reads it for the lineup rules' },
-  '/api/fantasy/players': { planned: 'WP-16 (fantasy)', reason: 'fantasy, which an organizer can switch on; WP-16 reads it for the lineup rules' },
-  '/api/fantasy/save-lineup': { planned: 'WP-16 (fantasy)', reason: 'fantasy, which an organizer can switch on; WP-16 reads it for the lineup rules' },
-  '/api/fantasy/userSummary/[userId]': { planned: 'WP-16 (fantasy)', reason: 'fantasy, which an organizer can switch on; WP-16 reads it for the lineup rules' },
+  '/api/fantasy/leaderboards': { planned: 'WP-88 (the Fantasy game, remade)', reason: 'fantasy, which an organizer can switch on; WP-88 reads it for the lineup rules' },
+  '/api/fantasy/lineup/[userId]': { planned: 'WP-88 (the Fantasy game, remade)', reason: 'fantasy, which an organizer can switch on; WP-88 reads it for the lineup rules' },
+  '/api/fantasy/playerStats/[playerId]': { planned: 'WP-88 (the Fantasy game, remade)', reason: 'fantasy, which an organizer can switch on; WP-88 reads it for the lineup rules' },
+  '/api/fantasy/players': { planned: 'WP-88 (the Fantasy game, remade)', reason: 'fantasy, which an organizer can switch on; WP-88 reads it for the lineup rules' },
+  '/api/fantasy/save-lineup': { planned: 'WP-88 (the Fantasy game, remade)', reason: 'fantasy, which an organizer can switch on; WP-88 reads it for the lineup rules' },
+  '/api/fantasy/userSummary/[userId]': { planned: 'WP-88 (the Fantasy game, remade)', reason: 'fantasy, which an organizer can switch on; WP-88 reads it for the lineup rules' },
   '/api/import-match': { planned: 'WP-13b and WP-18 read it for result rules', reason: 'importing a game by hand; one way to change a result (SCREENS.md 4.2)' },
 
   // ── Operations ──
