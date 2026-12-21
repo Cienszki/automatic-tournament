@@ -20,6 +20,8 @@ export function moveOf(season: Season, from: Place, to: Place, clickedCrest: boo
   if (pathOf(from) === pathOf(to)) return 'none';
   if (to.kind === 'match') return from.kind === 'match' ? 'swap' : 'sheet';
   if (to.kind === 'player' || (from.kind === 'player' && to.kind === 'team' && to.id === from.team)) return 'panel';
+  // From one team to another Drużyny moves its own stripes (TeamStripes.tsx): no transition of the page.
+  if ((from.kind === 'team' || from.kind === 'teams' || from.kind === 'player') && (to.kind === 'team' || to.kind === 'teams')) return 'none';
   if (to.kind === 'team' && clickedCrest) return 'crest';
   const a = WORDS.indexOf(wordOf(from) ?? ('' as never));
   const b = WORDS.indexOf(wordOf(to) ?? ('' as never));
