@@ -115,7 +115,7 @@ export function MatchRow({ match: m, tag, showDay = true, records, className }: 
           <span className="flex flex-wrap justify-start min-[480px]:justify-center gap-x-2 px-2 text-[10px] uppercase tracking-[0.16em] leading-snug">
             {tag && <span style={{ color: 'var(--ink-muted)' }}>{tag}</span>}
             {extra && <span style={{ color: 'var(--ink-heading)' }}>{extra}</span>}
-            {m.forfeit && <span style={{ color: 'var(--loss)' }}>{t('common.walkover')}</span>}
+            {m.forfeit && <span style={{ color: 'var(--ink-muted)' }}>{t('common.walkover')}</span>}
           </span>
         )}
         {/* Wide: two sides and the score between them. */}

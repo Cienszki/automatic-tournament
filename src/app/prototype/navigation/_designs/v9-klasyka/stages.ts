@@ -52,13 +52,15 @@ function currentStep(season: Season, steps: Omit<Step, 'state'>[]): number {
 
 // -- What matters now ------------------------------------------------------------------------------
 
-export interface SwissTeam { team: Team; w: number; l: number; status: 'through' | 'out' | null }
+/** A team of the Swiss part: its series record so far, whether it is through or out, and whether it was seeded
+ * (PDL S2's LAN qualifier: the four best seeds play a group of their own, at the same pace). */
+export interface SwissTeam { team: Team; w: number; l: number; status: 'through' | 'out' | null; seeded: boolean }
 export interface Bucket { w: number; l: number; teams: SwissTeam[] }
 export interface GroupNow { group: Group; rows: TableRow[]; qualify: number | null }
 export interface Placing { place: 1 | 2 | 3 | 4; shared: boolean; team: Team }
 
 export type Now =
-  | { kind: 'swiss'; buckets: Bucket[]; seeded: SwissTeam[] }
+  | { kind: 'swiss'; buckets: Bucket[] }
   | { kind: 'groups'; groups: GroupNow[] }
   | { kind: 'table'; table: Table }
   | { kind: 'playoffs'; round: string; pairs: SeasonMatch[]; rounds: { name: string; state: StepState }[] }
@@ -78,34 +80,43 @@ export function nowOf(season: Season): Now | null {
   }
 }
 
+/** A team's series record over the given matches: a bye counts as a win, an unplayed match not at all. */
+export function seriesRecord(id: string, list: readonly SeasonMatch[]): { w: number; l: number } {
+  let w = 0; let l = 0;
+  for (const m of list) {
+    if (m.a !== id && m.b !== id) continue;
+    if (m.status === 'bye') w++;
+    else if (m.status === 'done') { if (m.winnerId === id) w++; else l++; }
+  }
+  return { w, l };
+}
+
+const STATUS_ORDER = { through: 0, null: 1, out: 2 } as const;
+
+/** Every team in the column of its record, best record first; in a column the teams through first and the
+ * teams out last, otherwise in the order given (the season's: best first). */
+export function bucketsOf(field: readonly SwissTeam[]): Bucket[] {
+  const map = new Map<string, Bucket>();
+  for (const x of field) { const k = `${x.w}-${x.l}`; const b = map.get(k) ?? { w: x.w, l: x.l, teams: [] }; b.teams.push(x); map.set(k, b); }
+  const order = (x: SwissTeam) => STATUS_ORDER[x.status ?? 'null'];
+  for (const b of map.values()) b.teams = b.teams.map((x, i) => [x, i] as const).sort((p, q) => order(p[0]) - order(q[0]) || p[1] - q[1]).map(([x]) => x);
+  return [...map.values()].sort((a, b) => b.w - a.w || a.l - b.l);
+}
+
+/** Swiss: every team by its record. In a LAN qualifier the seeded group plays at the same pace as the rest,
+ * so a seeded team stands in the column of its record too, marked as seeded. */
 function swissOf(season: Season): Now {
-  const lan = season.has.lan;
-  const seededIds = new Set(lan ? season.world.bundle.lanGroupA : []);
-  const record = (id: string, list: readonly SeasonMatch[]) => {
-    let w = 0; let l = 0;
-    for (const m of list) {
-      if (m.a !== id && m.b !== id) continue;
-      if (m.status === 'bye') w++;
-      else if (m.status === 'done') { if (m.winnerId === id) w++; else l++; }
-    }
-    return { w, l };
-  };
-  const swiss = season.matches.filter((m) => m.stageKind === 'swiss' && (!lan || m.lqStage === 'B'));
-  const group = season.matches.filter((m) => m.stageKind === 'swiss' && m.lqStage === 'A');
+  const seededIds = new Set(season.has.lan ? season.world.bundle.lanGroupA : []);
+  const played = season.matches.filter((m) => m.stageKind === 'swiss');
   const view = season.lan;
   const finalists = new Set(season.matches.filter((m) => m.lqStage === 'F').flatMap((m) => [m.a, m.b]));
   const statusOf = (id: string): SwissTeam['status'] => {
     const out = view?.sim.outcome[id];
     if (out && out.round <= view!.after) return out.lan ? 'through' : 'out';
-    return finalists.has(id) ? 'through' : null;
+    return finalists.has(id) && !seededIds.has(id) ? 'through' : null;
   };
-  const teams = season.teams.filter((x) => x.group);
-  const field = teams.filter((x) => !seededIds.has(x.id)).map((team) => ({ team, ...record(team.id, swiss), status: statusOf(team.id) }));
-  const map = new Map<string, Bucket>();
-  for (const x of field) { const k = `${x.w}-${x.l}`; const b = map.get(k) ?? { w: x.w, l: x.l, teams: [] }; b.teams.push(x); map.set(k, b); }
-  const buckets = [...map.values()].sort((a, b) => b.w - a.w || a.l - b.l);
-  const seeded = teams.filter((x) => seededIds.has(x.id)).map((team) => ({ team, ...record(team.id, group), status: statusOf(team.id) }));
-  return { kind: 'swiss', buckets, seeded };
+  const field = season.teams.filter((x) => x.group).map((team) => ({ team, ...seriesRecord(team.id, played), status: statusOf(team.id), seeded: seededIds.has(team.id) }));
+  return { kind: 'swiss', buckets: bucketsOf(field) };
 }
 
 /** How many of each group go on: the bracket's size shared by the groups (a league: its first division only). */

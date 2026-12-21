@@ -6,15 +6,28 @@
 .wm2-kicker { display: flex; align-items: center; gap: 10px; min-height: 22px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; color: var(--mark); }
 .wm2-quiet { margin-left: auto; font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-muted); }
 .wm2-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
-.wm2-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; margin-top: 12px; }
-.wm2-team { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.wm2-team-b { flex-direction: row-reverse; text-align: right; }
+.wm2-pair { margin-top: 14px; }
+.wm2-faces { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; }
 .wm2-mid { text-align: center; }
+/* The names under the crests, each with half the width: one shared size (fit.ts), broken only between words. */
+.wm2-names { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 10px; align-items: start; }
+.wm2-name { min-width: 0; }
+.wm2-name-b { text-align: right; }
+.wm2-name > a { display: block; }
+/* The other matches on at the same time. */
+.wm2-also { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); }
+.wm2-also-head { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: var(--ink-muted); }
+.wm2-also-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; min-height: 42px; padding-block: 4px; font-size: 13.5px; font-weight: 600; color: var(--ink-heading); }
+.wm2-also-side { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; text-align: right; }
+.wm2-also-b { justify-content: flex-start; text-align: left; }
+.wm2-also-name { min-width: 0; line-height: 1.15; overflow-wrap: normal; }
+.wm2-also-row:hover .wm2-also-name, .wm2-also-row:focus-visible .wm2-also-name { text-decoration: underline; text-underline-offset: 4px; }
+.wm2-also-score { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wm2-big { font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 46px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wm2-colon { margin-inline: .2em; color: var(--ink-muted); opacity: .6; }
 .wm2-line { margin-top: 12px; font-size: 15px; line-height: 1.6; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .wm2-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--ink-heading); }
-.wm2-champ { display: flex; align-items: center; gap: 18px; margin-top: 12px; }
+.wm2-champ { display: flex; align-items: center; gap: 18px; margin-top: 12px; min-width: 0; }
 .wm2-glow { position: absolute; inset: -22%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--mark) 40%, transparent), transparent 70%); }
 .wm2-loser { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; filter: grayscale(1); opacity: .6; }
-@media (max-width: 1023px) { .wm2 { padding-left: 16px; } .wm2-big { font-size: 36px; } }
+@media (max-width: 1023px) { .wm2 { padding-left: 16px; } .wm2-big { font-size: 36px; } .wm2-faces, .wm2-names { gap: 12px; } }
