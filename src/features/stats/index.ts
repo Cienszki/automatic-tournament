@@ -9,6 +9,7 @@ export { computeTournament, type TournamentStats } from './domain/compute';
 export { buildDataset } from './domain/dataset/build-dataset';
 export { deriveModel, type Model } from './domain/derive';
 export { buildOverview, type OverviewData } from './domain/overview';
+export { STATS_PAGES, statsPageTitle, type PageGroup, type StatsPageInfo } from './domain/pages';
 export { performanceRankings, RANKING_ROLES, type PerformanceRankings, type RankingEntry, type RankingRole } from './domain/rankings';
 export { seasonSummary, type PlayerRef, type SeasonSummary } from './domain/season-summary';
 export { standingsPerGroup, type GroupStandings, type StandingsRows } from './domain/standings';
