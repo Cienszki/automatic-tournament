@@ -247,3 +247,9 @@ Every page package checks its page at every moment with this tool, and its revie
 - **(c) Sizes:** they depend on the organizer's settings, so every screen must be ready for different fonts, colours and team counts. PDL S2's LAN bracket as on the live site. The match sheet stays below the folder tabs (not objected to).
 - **(d) Wiosenna's Terminarz:** as section 9; built in WP-09c and judged on the real page.
 - **(e) A match's address:** `/<slug>/matches/<team-a>-vs-<team-b>` (`-2` for a second meeting), fixed when the match is created; an open bracket slot by its round in English (`semifinal-1`, `final`); an additive `slug` column on matches.
+
+## 15. Approved designs
+
+A page is built for real only after its design is approved here (owner, 2026-12-21; `PROMPTS.md`, "Design first, then build"). The design rounds S14 (WP-90) and S17 (WP-91) add an entry per page when the owner writes "approved": the prototype address and picker state, the date, each kept row of `inventory/FEATURES.md` and how it is shown, and the screenshots' paths. Already settled without a new round: the frame on a computer (rounds 1 to 7, sections 2 to 5 and 8).
+
+No page is approved yet.
