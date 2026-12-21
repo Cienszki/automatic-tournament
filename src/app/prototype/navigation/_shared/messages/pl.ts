@@ -70,7 +70,12 @@ export const pl = {
     roster: 'Skład', noRoster: 'Skład nie został jeszcze podany.', substitute: 'Rezerwowy', coach: 'Trener', matches: 'Mecze', noMatches: 'Brak zaplanowanych meczów.', before: 'Ulubieni bohaterowie',
     style: 'Styl gry', length: 'Czas gry', kills: 'Zabójstwa', picks: 'Najczęściej wybierają', bansAgainst: 'Rywale banują im', bansBy: 'Sami banują', none: 'Nie ma jeszcze drużyn.',
   },
-  player: { score: 'Punkty', heroes: 'Bohaterowie w sezonie', recent: 'Puby, ostatnie 6 miesięcy', overall: 'Puby, ogólnie', history: 'Historia gier', noGames: 'Brak rozegranych gier w tym sezonie.' },
+  teamPage: {
+    record: 'Bilans serii', fantasy: 'Punkty fantasy', winRadiant: 'Wygrane jako Radiant', winDire: 'Wygrane jako Dire', form: 'Forma: ostatnie gry, od najstarszej', copy: 'Kopiuj nick kapitana', copied: 'Skopiowano',
+    next: 'Następny mecz', played: 'Rozegrane', places: 'Zapisane drużyny', placesOf: '{n} / {all}', closes: 'Zapisy do {date}, {time}', register: 'Zapisz drużynę', avgMmr: 'Średni MMR',
+    status: { verified: 'Zweryfikowana', pending: 'Czeka na weryfikację', rejected: 'Odrzucona' },
+  },
+  player: { score: 'Punkty',heroes: 'Bohaterowie w sezonie', recent: 'Puby, ostatnie 6 miesięcy', overall: 'Puby, ogólnie', history: 'Historia gier', noGames: 'Brak rozegranych gier w tym sezonie.' },
   stats: { empty: 'Statystyki pojawią się po pierwszych rozegranych grach.' },
   prep: {
     us: 'Moja drużyna', them: 'Rywal', other: 'Inny mecz', series: 'serie {record}', length: 'średnio {time}',
