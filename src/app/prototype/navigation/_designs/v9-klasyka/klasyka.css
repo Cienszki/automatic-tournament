@@ -235,9 +235,9 @@ html.v9-locked { overflow: hidden; }
 
 /* -- View Transitions (motion.ts) ------------------------------------------------------------------ */
 
-/* Named groups: the stage (the page and its tabs, Frame.tsx) moves; the rail, the phone's bars and the
+/* Named groups: the scene (the page and its tabs, Frame.tsx) moves; the rail, the phone's bars and the
    folder tabs never do. The tabs cross-fade to another page's tabs and simply update on a tab change. */
-.v9-stage { view-transition-name: v9-main; }
+.v9-scene { view-transition-name: v9-main; }
 .v9-tabsband { view-transition-name: v9-band; }
 @media (min-width: 1024px) { .v9-side { view-transition-name: v9-rail; } }
 

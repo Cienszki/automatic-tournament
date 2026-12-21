@@ -72,13 +72,17 @@ function useInView(strip: React.RefObject<HTMLDivElement | null>, key: string, u
     const box = strip.current;
     const el = box?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!box || !el) return;
-    const left = el.offsetLeft - box.scrollLeft;
-    const right = left + el.offsetWidth;
+    // Measured on screen and divided by the large-window zoom, so it holds at every size.
+    const b = box.getBoundingClientRect();
+    const z = b.width / (box.clientWidth || 1) || 1;
+    const e = el.getBoundingClientRect();
+    const left = (e.left - b.left) / z;
+    const right = (e.right - b.left) / z;
     const fadeStart = box.scrollLeft > 1 ? FADE : 0;
     const fadeEnd = box.scrollWidth - box.clientWidth - box.scrollLeft > 1 ? FADE : 0;
     if (left >= fadeStart && right <= box.clientWidth - fadeEnd) { smooth.current = true; return; }
-    const to = left < fadeStart ? el.offsetLeft - FADE - 8 : el.offsetLeft + el.offsetWidth - box.clientWidth + FADE + 8;
-    box.scrollTo({ left: Math.max(0, to), behavior: smooth.current ? 'smooth' : 'auto' });
+    const by = left < fadeStart ? left - FADE - 8 : right - box.clientWidth + FADE + 8;
+    box.scrollTo({ left: Math.max(0, box.scrollLeft + by), behavior: smooth.current ? 'smooth' : 'auto' });
     smooth.current = true;
     update();
   }, [strip, key, update]);

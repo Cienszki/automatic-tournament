@@ -259,9 +259,9 @@ export function Frame({ side }: { side: SideVariant }) {
           {loading && <span aria-hidden className="v9-loading absolute left-0 right-0 bottom-0 h-[2px] overflow-hidden"><span /></span>}
         </div>
 
-        {/* The stage: what a page change animates (its own View Transition group, motion.ts). The tabs
+        {/* The scene: what a page change animates (its own View Transition group, motion.ts). The tabs
             are a group of their own inside it, so they never move with the page. */}
-        <div className="v9-stage relative">
+        <div className="v9-scene relative">
           {tabs && <div className="v9-tabsband v9-col"><div className="v9-tabsband-in"><PageTabs rows={tabs} /></div></div>}
           <main ref={main} key={bgKey} className={cn('v9-main relative z-[1] [&_.nav-in]:animate-none', entrance.current.cls, boxed ? 'v9-boxed' : 'v9-flow', column && 'v9-col')}>
             <Content here={bg} />
