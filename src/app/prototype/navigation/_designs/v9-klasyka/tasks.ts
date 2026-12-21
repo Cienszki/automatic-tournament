@@ -4,7 +4,8 @@
 // and whether it is done. Kept in this browser; read by Moja drużyna and by the dot on its word.
 
 import { usePersona, useSeason } from '../../_shared/context';
-import type { SeasonMatch } from '../../_shared/season/season';
+import type { Persona } from '../../_shared/fixtures/persona';
+import type { Season, SeasonMatch } from '../../_shared/season/season';
 import { DAY, HOUR } from '../../_shared/season/time';
 import { useSharedKept } from './kept';
 
@@ -25,18 +26,32 @@ export interface Tasks {
   open: number;
 }
 
+/** What the browser keeps about the tasks of one match. */
+export interface TaskState { lineup: string[] | null; available: boolean }
+
+/** The match the tasks are about: the team's next one, upcoming with both teams known. */
+export function taskMatch(season: Season, persona: Persona): SeasonMatch | null {
+  const next = persona.isCaptain && persona.team && season.drawn ? season.nextOf(persona.team.id) : null;
+  return next?.status === 'upcoming' && next.a && next.b ? next : null;
+}
+
+/** The tasks at this moment, from what the browser keeps. */
+export function tasksOf(season: Season, persona: Persona, state: TaskState): Task[] {
+  const match = taskMatch(season, persona);
+  if (!match) return [];
+  return [
+    { id: 'roster', match, due: match.at === null ? null : match.at - HOUR, done: state.lineup !== null },
+    { id: 'availability', match, due: match.at === null ? null : Math.max(season.now + 6 * HOUR, match.at - 2 * DAY), done: state.available },
+  ];
+}
+
 export function useTasks(): Tasks {
   const season = useSeason();
   const persona = usePersona();
-  const next = persona.isCaptain && persona.team && season.drawn ? season.nextOf(persona.team.id) : null;
-  const match = next?.status === 'upcoming' && next.a && next.b ? next : null;
+  const match = taskMatch(season, persona);
   const key = `v9-task:${season.world.slug}:${match?.id ?? 'none'}`;
   const [lineup, setLineup] = useSharedKept<string[] | null>(`${key}:roster`, null);
   const [available, setAvailability] = useSharedKept<boolean>(`${key}:availability`, false);
-  if (!match) return { list: [], lineup: null, setLineup, setAvailability, open: 0 };
-  const list: Task[] = [
-    { id: 'roster', match, due: match.at === null ? null : match.at - HOUR, done: lineup !== null },
-    { id: 'availability', match, due: match.at === null ? null : Math.max(season.now + 6 * HOUR, match.at - 2 * DAY), done: available },
-  ];
+  const list = tasksOf(season, persona, { lineup, available });
   return { list, lineup, setLineup, setAvailability, open: list.filter((x) => !x.done).length };
 }
