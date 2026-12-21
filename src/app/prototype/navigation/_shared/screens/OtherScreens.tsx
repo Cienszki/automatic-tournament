@@ -171,7 +171,7 @@ export function CasterScreen(props: ScreenProps) {
                     const x = season.team(m.a);
                     const y = season.team(m.b);
                     return (
-                      <li key={m.id} className="py-4" style={{ borderBottom: '1px solid var(--line)', background: chosen?.id === m.id ? 'var(--accent-wash)' : undefined }}>
+                      <li key={m.id} className="py-4" style={{ borderBottom: '1px solid var(--line)', boxShadow: chosen?.id === m.id ? 'inset 3px 0 0 var(--accent)' : undefined }}>
                         <div className="flex flex-wrap items-center gap-x-4 px-2">
                           <span className="text-[12px] uppercase tracking-[0.14em] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{when(m)} · <span style={{ color: 'var(--mark)' }}>{t(leading ? 'casting.lead' : 'casting.co')}</span></span>
                           <span className="ml-auto flex items-center gap-5">
@@ -201,11 +201,11 @@ export function CasterScreen(props: ScreenProps) {
                     const cs = castersOf(m);
                     const mineHere = cs.find((c) => c.id === me.id);
                     return (
-                      <li key={m.id} className="flex flex-wrap lg:flex-nowrap items-center gap-x-4 gap-y-1.5 py-2.5 px-2" style={{ borderBottom: '1px solid var(--line)', background: chosen?.id === m.id ? 'var(--accent-wash)' : undefined }}>
+                      <li key={m.id} className="flex flex-wrap lg:flex-nowrap items-center gap-x-4 gap-y-1.5 py-2.5 px-2" style={{ borderBottom: '1px solid var(--line)', boxShadow: chosen?.id === m.id ? 'inset 3px 0 0 var(--accent)' : undefined }}>
                         <span className="w-[112px] shrink-0 text-[12px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{m.status === 'live' ? <span className="inline-flex items-center gap-1.5 font-bold" style={{ color: 'var(--live)' }}><LiveDot />{t('common.live')}</span> : when(m)}</span>
                         <button type="button" onClick={() => choose(m)} className="order-last lg:order-none basis-full lg:basis-auto lg:flex-1 min-w-0 text-left hover:underline underline-offset-4"><Teams m={m} size={24} /></button>
                         <span className="ml-auto lg:ml-0">{cs.length ? <Faces casters={cs} /> : <span className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>{t('casting.free')}</span>}</span>
-                        <span className="w-[104px] shrink-0 text-right">
+                        <span className="w-[128px] shrink-0 text-right whitespace-nowrap">
                           {mineHere ? <span className="inline-flex items-center gap-1 text-[12px] font-bold uppercase tracking-widest" style={{ color: 'var(--mark)' }}><Check className="w-3.5 h-3.5" aria-hidden />{t(mineHere.main ? 'casting.lead' : 'casting.co')}</span>
                             : <button type="button" onClick={() => act(m, 'take')} className={cn(ACT, 'px-3 border')} style={{ color: 'var(--ink-heading)', borderColor: cs.length ? 'var(--line-strong)' : 'var(--accent)' }}>{t(cs.length ? 'casting.join' : 'casting.take')}</button>}
                         </span>

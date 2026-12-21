@@ -68,7 +68,7 @@ function Landing({ cards }: { cards: GCard[] }) {
       <div className="absolute inset-y-0 right-0 w-full md:w-[64%] max-md:opacity-60"><Wall cards={cards} /></div>
       {/* Beside the words on a computer; under them on a phone, where the wall shows below. */}
       <div className="absolute inset-0 max-md:hidden" style={{ background: 'linear-gradient(90deg, #08090d 0%, rgba(8,9,13,.92) 38%, rgba(8,9,13,.6) 60%, rgba(8,9,13,.15))' }} />
-      <div className="absolute inset-0 md:hidden" style={{ background: 'linear-gradient(180deg, rgba(8,9,13,.94) 0%, rgba(8,9,13,.86) 58%, rgba(8,9,13,.35) 100%)' }} />
+      <div className="absolute inset-0 md:hidden" style={{ background: 'linear-gradient(180deg, rgba(8,9,13,.95) 0%, rgba(8,9,13,.82) 48%, rgba(8,9,13,.2) 100%)' }} />
       <div className="relative flex-1 site-gutter py-8 flex flex-col justify-center max-md:justify-start max-md:pt-10 gap-6 [&>*]:max-w-[780px]">
         <p className="text-[14px] text-white/65">{tournament?.name}</p>
         <h1 data-screen-title tabIndex={-1} className="font-logik-extended-bold uppercase leading-[0.9]" style={{ fontSize: 'clamp(40px, 8.5cqi, 116px)' }}>{lines.map(([text, color]) => <span key={text} className="block" style={{ color }}>{text}</span>)}</h1>

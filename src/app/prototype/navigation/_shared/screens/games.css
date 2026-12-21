@@ -22,4 +22,4 @@
 .hub-fill .hub-last > li { flex: 0 0 auto; }
 
 /* The card wall runs past the bottom of the window and fades out: no hard edge. */
-.cards-wall { mask-image: linear-gradient(180deg, #000 55%, transparent 98%); -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 98%); }
+.cards-wall { mask-image: linear-gradient(180deg, #000 72%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
