@@ -29,10 +29,10 @@
 @media (max-width: 1023px) { .v9-recs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 639px) { .v9-recs { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 .v9-rec { display: block; position: relative; color: var(--ink); outline: none; }
-.v9-rec-art { display: block; overflow: hidden; aspect-ratio: 16 / 7; background: radial-gradient(120% 90% at 30% 35%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%); -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 96%); mask-image: linear-gradient(180deg, #000 30%, transparent 96%); }
+.v9-rec-art { display: block; overflow: hidden; aspect-ratio: 16 / 7; background: radial-gradient(120% 90% at 30% 35%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%); -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent 88%); mask-image: linear-gradient(180deg, #000 25%, transparent 88%); }
 .v9-rec-art > * { width: 100%; height: 100%; background: transparent !important; object-fit: cover; object-position: 50% 30%; transition: transform 400ms var(--v9-ease, ease); }
 .v9-rec:hover .v9-rec-art > *, .v9-rec:focus-visible .v9-rec-art > * { transform: scale(1.04); }
-.v9-rec-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: -54px; padding-left: 14px; border-left: 2px solid var(--accent); }
+.v9-rec-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: -40px; padding-left: 14px; border-left: 2px solid var(--accent); }
 .v9-rec-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: var(--mark); }
 .v9-rec-value { font-size: 52px; line-height: .95; color: var(--ink-title); }
 .v9-rec-holder { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 6px; }
@@ -40,7 +40,7 @@
 .v9-rec:hover .v9-rec-opp, .v9-rec:focus-visible .v9-rec-opp { text-decoration: underline; text-underline-offset: 4px; color: var(--ink-heading); }
 .v9-rec-beaten { font-size: 12.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .v9-rec:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-@media (max-width: 639px) { .v9-rec-art { aspect-ratio: 16 / 6; } .v9-rec-value { font-size: 44px; } }
+@media (max-width: 639px) { .v9-rec-art { aspect-ratio: 16 / 6; } .v9-rec-body { margin-top: -20px; } .v9-rec-value { font-size: 44px; } }
 @media (prefers-reduced-motion: reduce) { .v9-rec-art > * { transition: none; } .v9-rec:hover .v9-rec-art > * { transform: none; } }
 
 /* -- The first screen: the hero fills the screen but for a strip, so that Etap turnieju shows below it;
