@@ -10,8 +10,10 @@ import React from 'react';
 import { CHAMFER_CLIP as CHAMFER } from '@/components/ui/chamfer';
 import { useSeason } from '../../../_shared/context';
 import { PlaceLink } from '../../../_shared/nav';
-import { FitText, TeamCrest } from '../../../_shared/pieces/basics';
+import { TeamCrest } from '../../../_shared/pieces/basics';
+import type { SeasonMatch } from '../../../_shared/season/season';
 import { Countdown } from '../../../_shared/pieces/matches';
+import { useSharedFit } from './fit';
 import { useMoment, type Moment, type Side } from './model';
 import { ActionLink, killsOf, useAction, useGameLine, W } from './parts';
 import './moment.css';
@@ -20,14 +22,54 @@ function Kicker({ children, live }: { children: React.ReactNode; live?: boolean 
   return <div className="wm2-kicker">{live && <span className="wm2-dot nav-live-dot" aria-hidden />}{children}</div>;
 }
 
-function Pair({ a, b, middle }: { a: Side; b: Side; middle: React.ReactNode }) {
-  const team = (s: Side, right?: boolean) => (
-    <span className={right ? 'wm2-team wm2-team-b' : 'wm2-team'}>
-      <TeamCrest team={s.team} size={44} />
-      <FitText text={s.name} max={20} min={10} lines={1} className="min-w-0 flex-1 font-logik-extended-bold uppercase leading-tight" style={{ color: 'var(--ink-title)' }} />
-    </span>
+/** Two crests facing each other with the score or the time between them, and the two names under them at
+ * one shared size that fits both (useSharedFit): never a break inside a word. */
+function Pair({ a, b, middle, label }: { a: Side; b: Side; middle: React.ReactNode; label: string }) {
+  const name = useSharedFit([a.name, b.name], { max: 22, min: 11, lines: 2 });
+  return (
+    <div className="wm2-pair" role="group" aria-label={label}>
+      <div className="wm2-faces" aria-hidden>
+        <TeamCrest team={a.team} size={52} className="wm2-crest" />
+        <span className="wm2-mid">{middle}</span>
+        <TeamCrest team={b.team} size={52} className="wm2-crest justify-self-end" />
+      </div>
+      <div className="wm2-names" aria-hidden>
+        {[a, b].map((s, i) => (
+          <span key={i} className={i ? 'wm2-name wm2-name-b' : 'wm2-name'}>
+            {s.team ? <PlaceLink to={s.team.place} tabIndex={-1} className="hover:underline underline-offset-4"><span ref={name(i)} className="block font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }}>{s.name}</span></PlaceLink>
+              : <span ref={name(i)} className="block font-logik-extended-bold uppercase" style={{ color: 'var(--ink-muted)' }}>{s.name}</span>}
+          </span>
+        ))}
+      </div>
+    </div>
   );
-  return <div className="wm2-pair">{team(a)}<span className="wm2-mid">{middle}</span>{team(b, true)}</div>;
+}
+
+/** The other matches on at the same time: each in one line with both names, the score and a link. */
+function AlsoLive({ list }: { list: readonly SeasonMatch[] }) {
+  const t = useTranslations('v9');
+  const season = useSeason();
+  if (!list.length) return null;
+  return (
+    <div className="wm2-also">
+      <div className="wm2-also-head">{t('start.alsoLive')}</div>
+      <ul>
+        {list.map((x) => {
+          const a = season.team(x.a);
+          const b = season.team(x.b);
+          return (
+            <li key={x.id}>
+              <PlaceLink to={x.place} className="wm2-also-row group">
+                <span className="wm2-also-side"><span className="wm2-also-name">{a?.name}</span><TeamCrest team={a} size={22} /></span>
+                <span className="wm2-also-score font-logik-extended-bold"><span aria-hidden className="wm2-dot nav-live-dot" />{x.scoreA ?? 0}:{x.scoreB ?? 0}</span>
+                <span className="wm2-also-side wm2-also-b"><TeamCrest team={b} size={22} /><span className="wm2-also-name">{b?.name}</span></span>
+              </PlaceLink>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
 }
 
 function Links({ m, extra }: { m: Moment; extra?: React.ReactNode }) {
@@ -48,21 +90,22 @@ function Links({ m, extra }: { m: Moment; extra?: React.ReactNode }) {
 
 function LiveBody({ m }: { m: Extract<Moment, { kind: 'live' }> }) {
   const t = useTranslations('v9');
-  const season = useSeason();
   const game = useGameLine(m.game);
   const k = killsOf(m);
   return (
     <>
       <Kicker live>{t('start.live')}<span className="wm2-quiet">{m.context}</span></Kicker>
-      <Pair a={m.a} b={m.b} middle={<span className="wm2-big">{m.scoreA}<span className="wm2-colon">:</span>{m.scoreB}</span>} />
+      <Pair a={m.a} b={m.b} label={`${m.a.name} ${m.scoreA}:${m.scoreB} ${m.b.name}`} middle={<span className="wm2-big">{m.scoreA}<span className="wm2-colon">:</span>{m.scoreB}</span>} />
       <p className="wm2-line">{[game, k ? `${W.kills} ${k.a}:${k.b}` : null].filter(Boolean).join(' · ') || m.context}</p>
-      <Links m={m} extra={m.others.map((x) => (
-        <PlaceLink key={x.id} to={x.place} className="v9-link inline-flex items-center gap-1.5 min-h-[40px] text-[13px]" style={{ color: 'var(--ink-muted)' }}>
-          <TeamCrest team={season.team(x.a)} size={16} />{x.scoreA ?? 0}:{x.scoreB ?? 0}<TeamCrest team={season.team(x.b)} size={16} />
-        </PlaceLink>
-      ))} />
+      <Links m={m} />
+      <AlsoLive list={m.others} />
     </>
   );
+}
+
+function ChampionName({ name }: { name: string }) {
+  const ref = useSharedFit([name], { max: 34, min: 16, lines: 2 });
+  return <span ref={ref(0)} className="block min-w-0 flex-1 font-logik-extended-bold uppercase group-hover:underline underline-offset-4" style={{ color: 'var(--mark)' }}>{name}</span>;
 }
 
 function Body({ m }: { m: Moment }) {
@@ -73,7 +116,7 @@ function Body({ m }: { m: Moment }) {
       return (
         <>
           <Kicker>{t('start.next')}<span className="wm2-quiet">{m.context}</span></Kicker>
-          <Pair a={m.a} b={m.b} middle={<span className="wm2-big">{m.at?.time ?? '—'}</span>} />
+          <Pair a={m.a} b={m.b} label={`${m.a.name} – ${m.b.name}, ${m.at?.time ?? ''}`} middle={<span className="wm2-big">{m.at?.time ?? '—'}</span>} />
           {m.at && <p className="wm2-line"><span className="capitalize">{m.at.weekdayLong}</span>, {m.at.dateLong} · {m.until}</p>}
           <Links m={m} />
         </>
@@ -84,7 +127,7 @@ function Body({ m }: { m: Moment }) {
           <Kicker>{t('start.champion')}</Kicker>
           <PlaceLink to={m.team.place} className="wm2-champ group">
             <span className="relative shrink-0"><span aria-hidden className="wm2-glow" /><TeamCrest team={m.team} size={72} className="relative" /></span>
-            <FitText text={m.team.name} max={34} min={18} lines={2} className="font-logik-extended-bold uppercase leading-tight group-hover:underline underline-offset-4" style={{ color: 'var(--mark)' }} />
+            <ChampionName name={m.team.name} />
           </PlaceLink>
           {m.final && m.opponent && (
             <p className="wm2-line">{t('start.final', { score: m.score ?? '' })} · <span className="wm2-loser"><TeamCrest team={m.opponent} size={18} />{m.opponent.name}</span></p>
