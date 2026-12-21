@@ -4,15 +4,16 @@ import { t } from '../text';
 import type { Season, SeasonMatch } from './season';
 
 type Round = Pick<SeasonMatch, 'side' | 'round' | 'nextWinner'>;
-type Kind = 'final' | 'finalPlain' | 'third' | 'semi' | 'quarter' | 'round' | 'upper' | 'lower' | 'wildcard';
+type Kind = 'final' | 'finalPlain' | 'third' | 'semi' | 'quarter' | 'upperFinal' | 'lowerFinal' | 'round' | 'upper' | 'lower' | 'wildcard';
 
-/** Which round it is: the final, the semifinals, the quarterfinals, or its number on its side. */
+/** Which round it is: the final, the semifinals, the quarterfinals, a side's final, or its number on its side. */
 function kindOf(m: Round, season: Season): Kind {
   const double = season.bracket.some((x) => x.side === 'lower');
   if (!m.nextWinner && m.side !== 'third_place') return double ? 'final' : 'finalPlain';
   if (m.side === 'third_place') return 'third';
   const final = season.bracket.find((x) => !x.nextWinner && x.side !== 'third_place');
   const intoFinal = season.bracket.filter((x) => x.nextWinner?.matchId === final?.id);
+  if (double && m.nextWinner?.matchId === final?.id && (m.side === 'upper' || m.side === 'lower')) return m.side === 'upper' ? 'upperFinal' : 'lowerFinal';
   if (!double && intoFinal.length === 2) {
     if (m.nextWinner?.matchId === final?.id) return 'semi';
     if (intoFinal.some((x) => x.id === m.nextWinner?.matchId)) return 'quarter';

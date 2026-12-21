@@ -62,8 +62,8 @@ export const pl = {
   },
   tables: { team: 'Drużyna', m: 'M', w: 'W', d: 'R', l: 'P', pts: 'Pkt', form: 'Forma', crossbox: 'Kto z kim', beforeDraw: 'Tabele pojawią się po losowaniu.', move: '{n, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} w tydzień' },
   bracket: { final: 'Wielki finał', third: 'Mecz o 3. miejsce', semi: 'Półfinał', round: 'Runda {n}', upper: 'Górna drabinka, runda {n}', lower: 'Dolna drabinka, runda {n}', wildcard: 'Dzika karta', empty: 'Drabinka pojawi się po losowaniu.',
-    finalPlain: 'Finał', quarter: 'Ćwierćfinał',
-    of: { final: 'wielkiego finału', finalPlain: 'finału', third: 'meczu o 3. miejsce', semi: 'półfinału', quarter: 'ćwierćfinału', round: 'rundy {n}', upper: 'rundy {n} górnej drabinki', lower: 'rundy {n} dolnej drabinki', wildcard: 'dzikiej karty' },
+    finalPlain: 'Finał', quarter: 'Ćwierćfinał', upperFinal: 'Finał górnej drabinki', lowerFinal: 'Finał dolnej drabinki',
+    of: { final: 'wielkiego finału', finalPlain: 'finału', upperFinal: 'finału górnej drabinki', lowerFinal: 'finału dolnej drabinki', third: 'meczu o 3. miejsce', semi: 'półfinału', quarter: 'ćwierćfinału', round: 'rundy {n}', upper: 'rundy {n} górnej drabinki', lower: 'rundy {n} dolnej drabinki', wildcard: 'dzikiej karty' },
   },
   match: {
     game: 'Gra {n}', bye: 'Wolny los', winnerOf: 'Zwycięzca {code}', loserOf: 'Przegrany {code}', watch: 'Oglądaj na Twitchu', gold: '{team}: +{n}k złota', bans: 'Bany', unknown: 'Nieznany gracz',

@@ -16,10 +16,11 @@ describe('the names of bracket rounds', () => {
     expect(roundOf(single[0], s)).toBe('ćwierćfinału');
   });
   it('keeps the grand final and the two sides of a double bracket', () => {
-    const double = [m('u1', 1, 'u2'), m('l1', 1, 'gf', 'lower'), m('u2', 2, 'gf'), m('gf', 3, null, 'final')];
+    const double = [m('u1', 1, 'u2'), m('l1', 1, 'l2', 'lower'), m('l2', 2, 'gf', 'lower'), m('u2', 2, 'gf'), m('gf', 3, null, 'final')];
     const d = seasonOf(double);
-    expect(double.map((x) => roundName(x, d))).toEqual(['Górna drabinka, runda 1', 'Dolna drabinka, runda 1', 'Górna drabinka, runda 2', 'Wielki finał']);
+    expect(double.map((x) => roundName(x, d))).toEqual(['Górna drabinka, runda 1', 'Dolna drabinka, runda 1', 'Finał dolnej drabinki', 'Finał górnej drabinki', 'Wielki finał']);
     expect(roundOf(double[1], d)).toBe('rundy 1 dolnej drabinki');
+    expect(roundOf(double[2], d)).toBe('finału dolnej drabinki');
   });
   it('numbers the early rounds of a larger bracket', () => {
     const big = [m('r1', 1, 'q1'), ...single];
