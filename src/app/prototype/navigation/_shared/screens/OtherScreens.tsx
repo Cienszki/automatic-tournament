@@ -1,19 +1,21 @@
 'use client';
 
-// The caster corner (version 1, its own frame), the door to the organizer's panel, the other editions.
+// The caster corner (inside the frame since WP-85), the door to the organizer's panel, the other editions.
 
-import { ArrowLeft, Circle, CircleCheck, Settings } from 'lucide-react';
-import React, { useState } from 'react';
+import { Check, Circle, CircleCheck, Pencil, Settings } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { lobbyNameFor } from '@/lib/bot/lobby-name';
 import { heroName } from '@/lib/stats-lab/heroes';
 import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
 import { usePersona, useSeason } from '../context';
 import { PlaceLink, useNav } from '../nav';
-import { BackgroundLayer } from '../pieces/BackgroundLayer';
-import { Empty, Pane, TeamCrest } from '../pieces/basics';
-import { PrimaryLink, TournamentLogo, TwitchIcon } from '../pieces/links';
+import { useKept } from '../kept';
+import { Label, LiveDot, PlayerAvatar, TeamCrest, useBox } from '../pieces/basics';
+import { PrimaryButton, TwitchIcon } from '../pieces/links';
 import { LiveScore } from '../pieces/matches';
 import { scoreOf, statsTeam } from '../pieces/team';
+import { applyCast, coCasters, mainCaster, seedCasters, type CastAction, type Caster } from '../season/casting';
 import { neighbours } from '../season/resolve';
 import type { Season, SeasonMatch } from '../season/season';
 import { words } from '../season/time';
@@ -51,47 +53,186 @@ function Point({ text }: { text: string }) {
   return <li><button type="button" aria-pressed={done} onClick={() => setDone(!done)} className={cn('flex gap-3 text-left py-1.5 text-[15px]', done && 'opacity-45 line-through')}><Icon className="w-4 h-4 mt-1 shrink-0" aria-hidden />{text}</button></li>;
 }
 
-/** A page of its own: no design draws a frame around it. */
-export function CasterScreen() {
+/** The tournament's other casters (FIXTURE: players of the last teams, by rule) and the visitor as a caster. */
+function useCasters(): { me: Omit<Caster, 'main'>; others: Omit<Caster, 'main'>[] } {
+  const season = useSeason();
+  const persona = usePersona();
+  return useMemo(() => {
+    const me = { id: 'me', name: persona.name ?? '', avatar: persona.avatar, stream: persona.discord ? `twitch.tv/${persona.discord.replace('@', '')}` : null };
+    const others = [...season.world.teams].reverse().flatMap((x) => x.players.slice(2, 4)).filter((p) => p.name !== persona.name && p.avatar).slice(0, 2)
+      .map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, stream: `twitch.tv/${p.slug}` }));
+    return { me, others };
+  }, [season.world, persona]);
+}
+
+/** The lead first, ringed in the accent colour. */
+function Faces({ casters }: { casters: Caster[] }) {
+  const lead = mainCaster(casters);
+  return (
+    <span className="flex -space-x-2 shrink-0">
+      {[...(lead ? [lead] : []), ...coCasters(casters)].map((c) => (
+        <span key={c.id} title={c.main ? c.name : `${c.name} (${t('casting.co')})`} className="rounded-full" style={{ boxShadow: `0 0 0 2px ${c.main ? 'var(--accent)' : 'var(--surface)'}` }}>
+          <PlayerAvatar player={c} size={28} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const ACT = 'text-[12px] font-bold uppercase tracking-widest py-2 hover:underline underline-offset-4 disabled:opacity-40';
+
+function Teams({ m, size = 26 }: { m: SeasonMatch; size?: number }) {
+  const season = useSeason();
+  const a = season.team(m.a);
+  const b = season.team(m.b);
+  return (
+    <span className="flex items-center gap-2.5 min-w-0 font-logik-extended-bold text-[15px]" style={{ color: 'var(--ink-title)' }}>
+      <TeamCrest team={a} size={size} /><span className="min-w-0 [overflow-wrap:anywhere] leading-tight">{a?.name}</span>
+      <span className="text-[11px] font-normal shrink-0" style={{ color: 'var(--ink-muted)' }}>{t('common.vs')}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere] leading-tight">{b?.name}</span><TeamCrest team={b} size={size} />
+    </span>
+  );
+}
+
+/** A caster that is not one of this tournament's: one click asks the organizers. */
+function AskToCast() {
+  const persona = usePersona();
+  const [sent, setSent] = useState(false);
+  return (
+    <div className="py-16 flex flex-col items-center gap-5 text-center">
+      <p className="text-lg">{t('caster.only')}</p>
+      {persona.key === 'guest' ? <SignInButtons after={{ kind: 'caster' }} className="justify-center" />
+        : sent ? <p style={{ color: 'var(--ink-muted)' }}>{t('casting.asked')}</p>
+        : <PrimaryButton onClick={() => setSent(true)}>{t('casting.ask')}</PrimaryButton>}
+    </div>
+  );
+}
+
+/**
+ * The caster corner (WP-85), inside the frame: the matches to come with who casts them, where the
+ * caster takes a match, joins as a co-caster or gives it up; their own matches with the lobby to
+ * look for; and the notes for the chosen match. What the caster changes stays in this browser.
+ */
+export function CasterScreen(props: ScreenProps) {
   const season = useSeason();
   const persona = usePersona();
   const nav = useNav();
   const { tournament } = useTournament();
-  const list: SeasonMatch[] = [...season.live, ...season.upcoming.filter((m) => m.a && m.b)].slice(0, 6);
+  const { me, others } = useCasters();
+  const [changed, setChanged] = useKept<Record<string, Caster[]>>(`nav-casting:${season.world.slug}`, {});
+  const [stream, setStream] = useKept<string>(`nav-casting-stream:${season.world.slug}`, me.stream ?? '');
+  const [editing, setEditing] = useState(false);
+  const [box, size] = useBox<HTMLDivElement>();
+  const allowed = persona.isCaster || persona.isOrganizer;
+  const list: SeasonMatch[] = [...season.live, ...season.upcoming].filter((m) => m.a && m.b).slice(0, 10);
+  const castersOf = (m: SeasonMatch): Caster[] => (changed[m.id] ?? seedCasters(m.id, me, others)).map((c) => (c.id === me.id ? { ...c, stream: stream || null } : c));
+  const act = (m: SeasonMatch, action: CastAction) => setChanged({ ...changed, [m.id]: applyCast(castersOf(m), me, action) });
+  const mine = list.filter((m) => castersOf(m).some((c) => c.id === me.id));
   const asked = nav.query('match');
-  const m = list.find((x) => x.slug === asked) ?? list[0] ?? season.results[0] ?? null;
-  const a = season.team(m?.a);
-  const b = season.team(m?.b);
+  const chosen = list.find((x) => x.slug === asked || x.id === asked) ?? season.match(asked ?? '') ?? mine[0] ?? list[0] ?? season.results[0] ?? null;
+  const choose = (m: SeasonMatch) => nav.setQuery({ match: m.slug });
+  const a = season.team(chosen?.a);
+  const b = season.team(chosen?.b);
+  const when = (m: SeasonMatch) => (m.at === null ? t('schedule.toBeSet') : `${words(m.at, season.zone).weekday} ${words(m.at, season.zone).date}, ${words(m.at, season.zone).time}`);
+  const wide = size.w >= 1024;
+  const league = tournament?.name ?? season.world.bundle.config.name;
+
+  const under = allowed && (
+    <p className="flex flex-wrap items-baseline justify-center gap-x-6 gap-y-1 mt-2 text-[14px]" style={{ color: 'var(--ink-muted)' }}>
+      <span>{t('casting.count', { n: mine.length, all: list.length })}</span>
+      <span className="inline-flex items-baseline gap-2">
+        {t('casting.stream')}
+        {editing ? (
+          <input autoFocus value={stream} onChange={(e) => setStream(e.target.value)} onBlur={() => setEditing(false)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') setEditing(false); }}
+            aria-label={t('casting.stream')} maxLength={200} className="bg-transparent outline-none border-b-2 font-bold min-w-[14ch]" style={{ borderColor: 'var(--accent)', color: 'var(--ink)' }} />
+        ) : (
+          <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 font-bold hover:underline underline-offset-4" style={{ color: 'var(--ink-heading)' }}>
+            <TwitchIcon width={14} height={14} />{stream || t('casting.streamAdd')}<Pencil className="w-3.5 h-3.5 opacity-60" aria-hidden />
+          </button>
+        )}
+      </span>
+    </p>
+  );
+
   return (
-    <div className="fixed inset-0 z-[60]" style={{ background: 'var(--surface)', color: 'var(--ink)' }}>
-      <BackgroundLayer lights={false} />
-      <Pane className="relative z-[1] flex flex-col">
-        <header className="shrink-0 site-gutter h-14 flex items-center gap-5" style={{ borderBottom: '1px solid var(--line)' }}>
-          <PlaceLink to={{ kind: 'start' }} aria-label={t('places.start')} className="inline-flex items-center gap-3 py-2"><ArrowLeft className="w-4 h-4" aria-hidden /><TournamentLogo height={22} className="max-sm:max-w-[130px]" /></PlaceLink>
-          <h1 data-screen-title tabIndex={-1} className="ml-auto font-logik-extended-bold text-[15px] whitespace-nowrap">{t('places.caster')}</h1>
-        </header>
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden nav-scroll">
-          {!persona.isCaster ? <div className="h-full flex flex-col items-center justify-center gap-5 px-6 text-center"><p className="text-lg">{t('caster.only')}</p>{persona.key === 'guest' ? <SignInButtons after={{ kind: 'caster' }} className="justify-center" /> : <PrimaryLink to={{ kind: 'start' }}>{t('places.start')}</PrimaryLink>}</div>
-            : !m || !a || !b ? <Empty>{t('schedule.empty')}</Empty> : (
-              <>
-                <nav className="site-gutter flex gap-6 overflow-x-auto nav-noscroll" aria-label={t('places.schedule')}>
-                  {list.map((x) => <button key={x.id} type="button" aria-pressed={x.id === m.id} onClick={() => nav.setQuery({ match: x.slug })} className={cn('shrink-0 flex items-center gap-2 py-3 text-[14px] border-b-2', x.id === m.id ? 'font-bold border-[var(--accent)]' : 'border-transparent opacity-70 hover:opacity-100')}><TeamCrest team={season.team(x.a)} size={18} />{season.team(x.a)?.name} – {season.team(x.b)?.name}<TeamCrest team={season.team(x.b)} size={18} /></button>)}
-                </nav>
-                <VersusBand a={a} b={b} />
-                <div className="site-gutter">
-                  <p className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 py-4 text-[15px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
-                    {m.status === 'live' ? <LiveScore match={m} /> : m.at !== null && <span>{words(m.at, season.zone).weekdayLong} {words(m.at, season.zone).date}, {words(m.at, season.zone).time}</span>}
-                    <span>{matchContext(season, m)}</span><span>{t('common.bo', { n: m.bestOf })}</span>
-                    {tournament?.twitchUrl && <a href={tournament.twitchUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-bold hover:underline underline-offset-4" style={{ color: 'var(--ink-heading)' }}><TwitchIcon width={16} height={16} />{t('caster.stream')}</a>}
-                  </p>
-                  <Lanes a={a} b={b} />
-                  <ul className="grid gap-x-12 gap-y-1 py-6 md:grid-cols-2 xl:grid-cols-3">{talkingPoints(season, a, b).map((x) => <Point key={x} text={x} />)}</ul>
-                </div>
-              </>
-            )}
+    <Screen {...props} heading={t('places.caster')} under={under}>
+      {!allowed ? <AskToCast /> : (
+        <div ref={box}>
+          <div className={cn('grid gap-x-14 gap-y-10 pt-4', wide ? 'grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]' : 'grid-cols-1')}>
+            <section className="min-w-0">
+              <Label>{t('casting.mine')}</Label>
+              {!mine.length ? <p className="py-2 text-[14px]" style={{ color: 'var(--ink-muted)' }}>{t('casting.noneMine')}</p> : (
+                <ul>
+                  {mine.map((m) => {
+                    const cs = castersOf(m);
+                    const lead = mainCaster(cs)!;
+                    const leading = lead.id === me.id;
+                    const rest = cs.filter((c) => c.id !== me.id);
+                    const x = season.team(m.a);
+                    const y = season.team(m.b);
+                    return (
+                      <li key={m.id} className="py-4" style={{ borderBottom: '1px solid var(--line)', background: chosen?.id === m.id ? 'var(--accent-wash)' : undefined }}>
+                        <div className="flex flex-wrap items-center gap-x-4 px-2">
+                          <span className="text-[12px] uppercase tracking-[0.14em] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{when(m)} · <span style={{ color: 'var(--mark)' }}>{t(leading ? 'casting.lead' : 'casting.co')}</span></span>
+                          <span className="ml-auto flex items-center gap-5">
+                            <button type="button" onClick={() => choose(m)} className={ACT} style={{ color: 'var(--mark)' }}>{t('casting.prepare')}</button>
+                            <button type="button" onClick={() => act(m, 'drop')} className={ACT} style={{ color: 'var(--ink-muted)' }}>{t('casting.drop')}</button>
+                          </span>
+                        </div>
+                        <div className="mt-1 px-2"><Teams m={m} /></div>
+                        <p className="mt-2 px-2 text-[13px]" style={{ color: 'var(--ink-muted)' }}>{t('casting.lobby', { name: lobbyNameFor(league, x ? { name: x.name, tag: x.tag ?? undefined } : null, y ? { name: y.name, tag: y.tag ?? undefined } : null) })}</p>
+                        {!leading && <p className="mt-1 px-2 text-[13px]" style={{ color: 'var(--ink-muted)' }}>{t('casting.leads', { name: lead.name })}{lead.stream && <> · <span style={{ color: 'var(--ink-heading)' }}>{lead.stream}</span></>}</p>}
+                        {leading && rest.length > 0 && (
+                          <p className="mt-1 px-2 flex flex-wrap items-center gap-x-4 text-[13px]" style={{ color: 'var(--ink-muted)' }}>
+                            {t('casting.co')}:{rest.map((c) => <span key={c.id} className="inline-flex items-center gap-2"><b style={{ color: 'var(--ink-heading)' }}>{c.name}</b><button type="button" onClick={() => act(m, { main: c.id })} className={ACT} style={{ color: 'var(--mark)' }}>{t('casting.handOver')}</button></span>)}
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+            <section className="min-w-0">
+              <Label>{t('casting.upcoming')}</Label>
+              {!list.length ? <p className="py-2 text-[14px]" style={{ color: 'var(--ink-muted)' }}>{t('casting.none')}</p> : (
+                <ul>
+                  {list.map((m) => {
+                    const cs = castersOf(m);
+                    const mineHere = cs.find((c) => c.id === me.id);
+                    return (
+                      <li key={m.id} className="flex flex-wrap lg:flex-nowrap items-center gap-x-4 gap-y-1.5 py-2.5 px-2" style={{ borderBottom: '1px solid var(--line)', background: chosen?.id === m.id ? 'var(--accent-wash)' : undefined }}>
+                        <span className="w-[112px] shrink-0 text-[12px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{m.status === 'live' ? <span className="inline-flex items-center gap-1.5 font-bold" style={{ color: 'var(--live)' }}><LiveDot />{t('common.live')}</span> : when(m)}</span>
+                        <button type="button" onClick={() => choose(m)} className="order-last lg:order-none basis-full lg:basis-auto lg:flex-1 min-w-0 text-left hover:underline underline-offset-4"><Teams m={m} size={24} /></button>
+                        <span className="ml-auto lg:ml-0">{cs.length ? <Faces casters={cs} /> : <span className="text-[12px]" style={{ color: 'var(--ink-muted)' }}>{t('casting.free')}</span>}</span>
+                        <span className="w-[104px] shrink-0 text-right">
+                          {mineHere ? <span className="inline-flex items-center gap-1 text-[12px] font-bold uppercase tracking-widest" style={{ color: 'var(--mark)' }}><Check className="w-3.5 h-3.5" aria-hidden />{t(mineHere.main ? 'casting.lead' : 'casting.co')}</span>
+                            : <button type="button" onClick={() => act(m, 'take')} className={cn(ACT, 'px-3 border')} style={{ color: 'var(--ink-heading)', borderColor: cs.length ? 'var(--line-strong)' : 'var(--accent)' }}>{t(cs.length ? 'casting.join' : 'casting.take')}</button>}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          </div>
+
+          {chosen && a && b && (
+            <section className="mt-12">
+              <Label right={matchContext(season, chosen)}>{t('casting.preparing')}</Label>
+              <VersusBand a={a} b={b} />
+              <p className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 py-4 text-[15px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>
+                {chosen.status === 'live' ? <LiveScore match={chosen} /> : <span>{when(chosen)}</span>}
+                <span>{t('common.bo', { n: chosen.bestOf })}</span>
+                {mainCaster(castersOf(chosen)) && <span>{t('casting.leads', { name: mainCaster(castersOf(chosen))!.name })}</span>}
+              </p>
+              <Lanes a={a} b={b} />
+              <ul className="grid gap-x-12 gap-y-1 py-6 md:grid-cols-2 xl:grid-cols-3">{talkingPoints(season, a, b).map((x) => <Point key={x} text={x} />)}</ul>
+            </section>
+          )}
         </div>
-      </Pane>
-    </div>
+      )}
+    </Screen>
   );
 }
 
