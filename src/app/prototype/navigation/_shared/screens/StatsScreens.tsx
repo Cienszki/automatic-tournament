@@ -14,12 +14,12 @@ import { PlaceLink } from '../nav';
 import { Empty, useBox } from '../pieces/basics';
 import { HeroButtons } from '../pieces/links';
 import { StatsStage } from '../stats-stage';
+import { StatsBefore, StatsHub } from './StatsHub';
 import { t } from '../text';
 import { NotFoundScreen } from './NotFoundScreen';
 import { Screen, type ScreenProps } from './Screen';
 
 const Wait = () => <div className="h-full" />;
-const Overview = dynamic(() => import('@/components/stats-hub/Overview'), { ssr: false, loading: Wait });
 const Advanced = dynamic(() => import('@/components/stats-hub/Advanced'), { ssr: false, loading: Wait });
 const VIEWS = new Map(PAGES.filter((p) => p.id !== 'rankingi').map((p) => [p.id, dynamic(p.load, { ssr: false, loading: Wait })]));
 
@@ -53,11 +53,12 @@ function NoGames() {
   return <div className="flex flex-col items-center"><Empty>{t('stats.empty')}</Empty><HeroButtons className="justify-center" /></div>;
 }
 
+/** Przegląd: the hub of the season in Klasyka's open style (StatsHub.tsx); before the first game, the earlier editions. */
 export function StatsScreen(props: ScreenProps) {
   const season = useSeason();
   return (
-    <Screen {...props} heading={t('places.stats')} scroll={false} gutter={false} className="!pb-0">
-      {season.hasStats ? <StatsStage view="przeglad"><Stage narrow={1720}><Overview /></Stage></StatsStage> : <NoGames />}
+    <Screen {...props} heading={t('places.stats')}>
+      {season.hasStats ? <StatsHub /> : <StatsBefore fallback={<NoGames />} />}
     </Screen>
   );
 }

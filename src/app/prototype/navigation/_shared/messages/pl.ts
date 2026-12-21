@@ -86,6 +86,39 @@ export const pl = {
   fantasy: { join: 'Ułóż skład z graczy turnieju.', left: 'zostało {n} z {all}', price: 'Cena', rankings: 'Rankingi' },
   rules: { ask: 'Zapytaj', placeholder: 'Ilu rezerwowych możemy mieć?', noAnswer: 'Regulamin o tym nie mówi.', onDiscord: 'Regulamin jest na Discordzie', none: 'Ten turniej nie ma regulaminu.' },
   caster: { only: 'Kącik castera jest dla casterów turnieju.', stream: 'Mój stream', pick: '{team} najczęściej wybiera: {hero} ({n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}, wygrane {wins})', ban: 'Rywale najczęściej banują przeciwko {team}: {hero} ({n}×)', lane: '{role}: {a} ({sa}) i {b} ({sb}), na papierze lepszy {better}' },
+  // WP-85: the stats hub, the earlier editions, Pick'em, Fantasy and the caster's matches.
+  hub: {
+    perGame: 'pkt na grę', bestTeam: 'Najlepsza drużyna', inDraft: 'w drafcie', thresholds: 'progów zdobytych', elo: 'Elo', open: 'Otwórz',
+    play: 'Zagraj', captains: 'Dla kapitanów', prepLine: 'Kogo zbanuje rywal? Kto czym zagra? Przećwicz draft, zanim siądziesz do gry.', prepGo: 'Zajrzyj do sztabu',
+    advanced: 'Zaawansowane statystyki', cards: 'Zbierz talię i rzuć wyzwanie znajomym', dotadle: 'Gracz, bohater i drużyna dnia', ktoTo: 'Quiz z liczb tego sezonu',
+    higher: 'Która liczba jest większa?', pickem: 'Wytypuj końcowe miejsca drużyn', fantasy: 'Ułóż skład z graczy turnieju',
+    picksBans: '{picks} pick · {bans} ban', winRate: '{n}% wygranych', round: '{label} · {result}',
+  },
+  past: {
+    edition: 'Poprzednia edycja', allTime: 'Rekordy wszech czasów', best: 'Najlepsi na każdej pozycji', draft: 'Najczęściej w drafcie',
+    editions: '{n, plural, one {z # edycji} few {z # edycji} many {z # edycji} other {z # edycji}}', champion: 'mistrz: {team}',
+  },
+  pickemGame: {
+    pitch: 'Ułóż drużyny w kolejności, w jakiej skończą turniej. Drużyna na trafionym miejscu daje tyle punktów, ile stoi przy miejscu.',
+    pool: 'Poza playoffami', poolHint: 'Drużyny, które zostaną tutaj, według ciebie nie wejdą do playoffów.', deadline: 'Typy do {date}, {time}',
+    closed: 'Typy zamknięte {date}, {time}', yours: 'Twoje typy', table: 'Ranking typujących', points: '{n, plural, one {# pkt} few {# pkt} many {# pkt} other {# pkt}}',
+    open: 'Do zdobycia', hit: 'trafione', miss: 'pudło', pending: 'jeszcze gra', place: 'Miejsce {n}', places: 'Miejsca {from}–{to}', none: 'Nie wysłano typów.',
+    entrants: '{n, plural, one {# osoba typuje} few {# osoby typują} many {# osób typuje} other {# osoby typuje}}', join: 'Zaloguj się i wytypuj, kto wygra turniej.', you: 'Ty',
+    change: 'Możesz je zmieniać do {date}, {time}.', guestTable: 'Ranking pojawi się po rozpoczęciu turnieju.', final: 'Tak skończył się turniej',
+  },
+  fantasyGame: {
+    pitch: 'Wybierz pięciu graczy, po jednym na każdą pozycję, w limicie MMR. Zdobywają punkty fantasy za swoje gry w rundzie.',
+    budget: 'Limit {n} MMR', left: 'zostało {n}', over: 'ponad limit o {n}', lock: 'Skład do {date}, {time}', locked: 'Skład zamknięty {date}, {time}',
+    lineup: 'Twój skład', table: 'Ranking', round: 'Runda', season: 'Cały sezon', pick: 'Wybierz', save: 'Zapisz skład', saved: 'Skład zapisany', points: '{n} pkt',
+    pending: 'gra w tej rundzie', noGames: 'bez gier', empty: 'Nie ustawiono składu.', join: 'Zaloguj się i ułóż swój skład.', you: 'Ty', mmr: '{n} MMR',
+    entrants: '{n, plural, one {# osoba gra} few {# osoby grają} many {# osób gra} other {# osoby gra}}', ended: 'Sezon fantasy zakończony',
+  },
+  casting: {
+    mine: 'Twoje mecze', upcoming: 'Nadchodzące mecze', take: 'Castuję', join: 'Co-caster', drop: 'Rezygnuję', lead: 'prowadzisz', co: 'co-caster', handOver: 'Oddaj prowadzenie',
+    prepare: 'Przygotuj się', preparing: 'Przygotowanie', leads: 'Prowadzi {name}', with: 'z {names}', noneMine: 'Weź mecz z listy obok. Kapitanowie dostaną powiadomienie, kto go poprowadzi.',
+    none: 'Brak zaplanowanych meczów.', lobby: 'Lobby {name}', stream: 'Twoja transmisja', streamAdd: 'Dodaj link', ask: 'Zgłoś się na castera', asked: 'Zgłoszenie wysłane. Dostaniesz powiadomienie, gdy organizatorzy je przyjmą.',
+    count: 'Castujesz {n} z {all}', free: 'bez castera',
+  },
   admin: { matches: 'Mecze do rozegrania', teams: 'Drużyny', results: 'Wyniki', separate: 'Panel ma własny układ i powstaje osobno.', only: 'Panel jest dla organizatorów turnieju.' },
   editions: { champion: 'wygrał {team}', here: 'Jesteś tutaj' },
 };
