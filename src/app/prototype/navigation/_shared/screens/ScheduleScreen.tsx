@@ -11,6 +11,7 @@ import { PlaceLink } from '../nav';
 import { FitText, Label, LiveBadge, useBox } from '../pieces/basics';
 import { LiveScore, MatchLine, MatchRow, untilText } from '../pieces/matches';
 import type { Season, SeasonMatch, Unit } from '../season/season';
+import { roundName } from '../season/rounds';
 import { words } from '../season/time';
 import { t } from '../text';
 import { NotFoundScreen } from './NotFoundScreen';
@@ -90,7 +91,7 @@ export function UnitStrip({ units, from, span, className }: { units: readonly Un
 interface Column { key: string; title: string; sub?: string; color?: string; matches: SeasonMatch[] }
 
 function tagOf(season: Season, m: SeasonMatch, calendar: boolean): string | undefined {
-  if (m.stageKind === 'bracket') return [t('schedule.playoffs'), m.code].filter(Boolean).join(' ');
+  if (m.stageKind === 'bracket') return roundName(m, season);
   return calendar && season.has.groups && m.groupId ? season.world.groupById.get(m.groupId)?.name : undefined;
 }
 
