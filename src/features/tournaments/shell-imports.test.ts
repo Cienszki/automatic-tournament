@@ -1,6 +1,6 @@
 // @vitest-environment node
 // What the shell of every tournament page may load, checked on its import graph: nothing reachable
-// from the root layout, the tournament layout or a moved page reads Firestore (or loads the Storage
+// from the root layout, the tournament layout, the frame's layout or a moved page reads Firestore (or loads the Storage
 // or Functions SDK), and the root layout hands the client only the messages of its own error page,
 // not the whole catalogue. The old pages in `(legacy)` are not part of the shell and are not checked.
 import fs from 'node:fs';
@@ -14,11 +14,17 @@ const ENTRIES = [
   'src/app/not-found.tsx',
   'src/app/[tournamentSlug]/layout.tsx',
   'src/app/[tournamentSlug]/opengraph-image.tsx',
-  'src/app/[tournamentSlug]/teams/page.tsx',
-  'src/app/[tournamentSlug]/teams/[teamId]/page.tsx',
-  'src/app/[tournamentSlug]/teams/[teamId]/players/[playerId]/page.tsx',
-  'src/app/[tournamentSlug]/schedule/page.tsx',
+  'src/app/[tournamentSlug]/(site)/layout.tsx',
+  'src/app/[tournamentSlug]/(site)/@sheet/default.tsx',
+  'src/app/[tournamentSlug]/(site)/@sheet/(.)matches/[matchId]/page.tsx',
+  'src/app/[tournamentSlug]/(site)/matches/[matchId]/page.tsx',
+  'src/app/[tournamentSlug]/(site)/teams/page.tsx',
+  'src/app/[tournamentSlug]/(site)/teams/[teamId]/page.tsx',
+  'src/app/[tournamentSlug]/(site)/teams/[teamId]/players/[playerId]/page.tsx',
+  'src/app/[tournamentSlug]/(site)/schedule/page.tsx',
   'src/app/api/v1/matches/detail/route.ts',
+  'src/app/api/v1/search/route.ts',
+  'src/app/api/v1/me/places/route.ts',
 ];
 const DATA_SDK = /^(firebase|@firebase)\/(firestore|storage|functions|database)(\/|$)/;
 
@@ -58,10 +64,13 @@ describe('the shell of every tournament page', () => {
   it('reaches no Firebase data SDK and no module that loads one', () => {
     expect(packages.filter((p) => DATA_SDK.test(p.spec))).toEqual([]);
     const rel = [...files].map((f) => path.relative(ROOT, f).split(path.sep).join('/'));
-    // The walk does reach the client parts: the navbar, the bell, sign-in.
+    // The walk does reach the client parts: the frame (WP-09b), the bell's inbox it reuses, sign-in.
     expect(rel).toEqual(expect.arrayContaining([
-      'src/components/layout/TournamentNavbar.tsx', 'src/components/notify/NotificationBell.tsx', 'src/context/AuthContext.tsx',
+      'src/features/site/components/Rail.tsx', 'src/features/site/components/Account.tsx', 'src/features/site/components/SearchDialog.tsx',
+      'src/features/accounts/components/inbox.tsx', 'src/context/AuthContext.tsx',
     ]));
+    // The old navbar is the old pages' only (their layout, which is not part of the shell).
+    expect(rel).not.toContain('src/components/layout/TournamentNavbar.tsx');
     // And the parts of a moved page that load on demand: the match dialog.
     expect(rel).toEqual(expect.arrayContaining(['src/features/schedule/components/MatchDialog.tsx', 'src/features/teams/components/TeamCard.tsx']));
     expect(rel).not.toContain('src/lib/firebase.ts');

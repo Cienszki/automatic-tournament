@@ -1260,5 +1260,90 @@
     "standins": "Zastępstwa",
     "wholeSeries": "cała seria",
     "perMinute": "{gpm}g · {xpm}x"
+  },
+  "site": {
+    "words": {
+      "start": "Start",
+      "schedule": "Terminarz",
+      "tables": "Tabela",
+      "teams": "Drużyny",
+      "stats": "Statystyki",
+      "pickem": "Pick’em",
+      "fantasy": "Fantasy",
+      "cards": "Gra karciana",
+      "myteam": "Moja drużyna",
+      "caster": "Kącik castera"
+    },
+    "rail": {
+      "label": "Sekcje",
+      "start": "Start: {name}"
+    },
+    "places": {
+      "schedule": "Terminarz",
+      "table": "Tabela",
+      "groups": "Grupy",
+      "divisions": "Dywizje",
+      "teams": "Drużyny",
+      "stats": "Statystyki",
+      "prep": "Przygotowanie do meczu",
+      "pickem": "Pick’em",
+      "fantasy": "Fantasy",
+      "cards": "Gra karciana",
+      "rules": "Regulamin",
+      "prizes": "Nagrody",
+      "privacy": "Prywatność"
+    },
+    "steps": {
+      "round": "Runda {n}",
+      "matchday": "Kolejka {n}",
+      "roundMatchday": "Runda {round}, kolejka {n}",
+      "playoffs": "Playoffy"
+    },
+    "search": {
+      "open": "Szukaj",
+      "label": "Szukaj w turnieju",
+      "placeholder": "Drużyna, gracz, mecz, runda, regulamin",
+      "empty": "Nic takiego tu nie ma",
+      "failed": "Nie udało się wczytać wyszukiwania.",
+      "quick": "Na skróty",
+      "keys": "wybierz",
+      "go": "otwórz",
+      "close": "zamknij",
+      "groups": {
+        "sections": "Strony",
+        "teams": "Drużyny",
+        "players": "Gracze",
+        "matches": "Mecze",
+        "steps": "Rundy i grupy",
+        "stats": "Statystyki",
+        "rules": "Regulamin"
+      }
+    },
+    "account": {
+      "signIn": "Zaloguj się",
+      "signInWith": "Zaloguj się przez",
+      "discord": "Discord",
+      "google": "Google",
+      "menu": "Konto",
+      "profile": "Konto",
+      "notifications": "Powiadomienia",
+      "unread": "{n, plural, one {# nowe} few {# nowe} many {# nowych} other {# nowego}}",
+      "admin": "Panel organizatora",
+      "caster": "Kącik castera",
+      "steam": "Profil Steam",
+      "connectSteam": "Połącz Steam",
+      "privacy": "Prywatność",
+      "signOut": "Wyloguj",
+      "back": "Wróć"
+    },
+    "keys": {
+      "title": "Skróty klawiszowe",
+      "start": "Start",
+      "search": "Szukaj",
+      "prev": "Poprzednia zakładka",
+      "next": "Następna zakładka",
+      "up": "Zamknij, poziom wyżej",
+      "help": "Skróty"
+    }
   }
 }

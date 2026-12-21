@@ -79,3 +79,45 @@ describe('middleware matcher', () => {
     },
   );
 });
+
+describe('old addresses of the one-page home (WP-09b)', () => {
+  const redirected = async (path: string, routing: 'on' | 'off' = 'off') => {
+    const { res } = await servedAt(path, routing);
+    return { status: res.status, to: res.headers.get('location') };
+  };
+
+  it.each([
+    ['/pdl-s2?view=teams', '/pdl-s2/teams'],
+    ['/pdl-s2?view=teams&team=2f2hIwdITgZW7UjwmGQY', '/pdl-s2/teams?team=2f2hIwdITgZW7UjwmGQY'],
+    ['/wiosenna?view=schedule', '/wiosenna/schedule'],
+    ['/pdl?view=schedule&noredirect=1', '/pdl/schedule?noredirect=1'],
+    ['/pdl-s2.rsc?view=teams', '/pdl-s2/teams'],
+  ])('sends %s to the page that replaces it', async (path, to) => {
+    for (const routing of ['on', 'off'] as const) {
+      expect(await redirected(path, routing), `${path} (${routing})`).toEqual({ status: 307, to: `${BASE}${to}` });
+    }
+  });
+
+  it.each([
+    '/pdl-s2?view=groups', '/pdl-s2?view=groups&group=g1', '/pdl-s2?view=playoffs', '/pdl-s2?view=stats', '/pdl-s2?view=stats&sv=rekordy',
+    '/pdl-s2?view=rankings', '/pdl-s2?view=prep', '/pdl-s2?view=cards', '/pdl-s2?view=pickem', '/pdl-s2?view=my-team', '/pdl-s2?view=start',
+    '/pdl-s2?view=nope', '/pdl-s2?team=x',
+  ])('leaves %s on the home page, whose section draws it until its place is built', async (path) => {
+    expect((await redirected(path)).status).not.toBe(307);
+  });
+
+  it('never takes a reserved word or a deeper path for a home page', async () => {
+    for (const path of ['/api?view=teams', '/platform?view=teams', '/pdl-s2/teams?view=schedule']) {
+      expect((await redirected(path)).status, path).not.toBe(307);
+    }
+  });
+
+  it('runs only on a home page that has a view, so other home pages stay off the middleware', async () => {
+    const { config } = await load();
+    const match = (url: string) => unstable_doesMiddlewareMatch({ config, url });
+    expect(match('/pdl-s2?view=teams')).toBe(true);
+    expect(match('/pdl-s2')).toBe(false);
+    expect(match('/pdl-s2?team=x')).toBe(false);
+    expect(match('/pdl-s2/teams?view=teams')).toBe(false);
+  });
+});

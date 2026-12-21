@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { buildSearchIndex, fold, search, type SearchSource } from './search';
+
+const SOURCE: SearchSource = {
+  sections: [{ place: { kind: 'schedule' }, title: 'Terminarz' }, { place: { kind: 'rules' }, title: 'Regulamin' }],
+  teams: [
+    { id: 'st', name: 'Statek', tag: 'STK', logoUrl: 'https://x/st.png' },
+    { id: 'bo', name: 'Bociarnia', tag: null, logoUrl: null },
+    { id: 'zo', name: 'Żółwie Ninja', tag: 'ŻN', logoUrl: null },
+  ],
+  players: [{ teamId: 'st', name: 'Doge' }, { teamId: 'zo', name: 'Łukasz' }, { teamId: 'gone', name: 'Nikt' }],
+  matches: [
+    { id: 'm1', teamA: 'st', teamB: 'bo', sub: '2:1, 14 czerwca' },
+    { id: 'm2', teamA: 'st', teamB: null, sub: '' },
+  ],
+  steps: [{ place: { kind: 'schedule', step: 'round-2' }, title: 'Runda 2', sub: 'Swiss' }],
+  statsPages: [{ id: 'rekordy', title: 'Rekordy', blurb: 'Najlepsze pojedyncze występy' }],
+  rules: [{ id: 'kary', title: 'Kary' }],
+};
+
+describe('the search index', () => {
+  const index = buildSearchIndex(SOURCE);
+
+  it('holds every kind of thing that has an address, and only things with one', () => {
+    const groups = index.items.map((i) => i.group);
+    expect(new Set(groups)).toEqual(new Set(['sections', 'teams', 'players', 'matches', 'steps', 'stats', 'rules']));
+    // A player of an unknown team and a match without both teams are left out.
+    expect(index.items.find((i) => i.title === 'Nikt')).toBeUndefined();
+    expect(index.items.filter((i) => i.group === 'matches')).toHaveLength(1);
+    expect(index.items.find((i) => i.group === 'players' && i.title === 'Doge')).toMatchObject({ sub: 'Statek', place: { kind: 'team', id: 'st' }, image: 'https://x/st.png' });
+  });
+
+  it('finds a match by both teams, in any order of words', () => {
+    const [first] = search(index, 'Statek Bociarnia');
+    expect(first.group).toBe('matches');
+    expect(first.items[0]).toMatchObject({ title: 'Statek – Bociarnia', place: { kind: 'match', id: 'm1' } });
+    expect(search(index, 'bociarnia statek')[0].items[0].title).toBe('Statek – Bociarnia');
+  });
+
+  it('makes Polish letters optional', () => {
+    expect(fold('Żółwie Ninja')).toBe('zolwie ninja');
+    expect(search(index, 'zolw')[0].items[0].title).toBe('Żółwie Ninja');
+    expect(search(index, 'lukasz')[0].items[0].title).toBe('Łukasz');
+  });
+
+  it('ranks the start of a name above its middle, and needs every word to match', () => {
+    const teams = search(index, 'sta').find((g) => g.group === 'teams');
+    expect(teams?.items[0].title).toBe('Statek');
+    expect(search(index, 'statek nope')).toEqual([]);
+    expect(search(index, '   ')).toEqual([]);
+  });
+
+  it('finds steps, stats pages and rules sections', () => {
+    expect(search(index, 'runda 2')[0].items[0].place).toEqual({ kind: 'schedule', step: 'round-2' });
+    expect(search(index, 'rekordy')[0].items[0].place).toEqual({ kind: 'stats-page', id: 'rekordy' });
+    expect(search(index, 'kary')[0].items[0].place).toEqual({ kind: 'rules', section: 'kary' });
+  });
+
+  it('caps each group', () => {
+    const many = buildSearchIndex({ ...SOURCE, teams: Array.from({ length: 20 }, (_, i) => ({ id: `t${i}`, name: `Team ${i}`, tag: null, logoUrl: null })) });
+    expect(search(many, 'team', 5)[0].items).toHaveLength(5);
+  });
+});

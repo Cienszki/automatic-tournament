@@ -20,7 +20,7 @@ vi.mock('@/platform/cache', async () => {
   return { ...actual, cachedQuery: cache.cachedQuery, invalidate: cache.invalidate };
 });
 // React's per-request cache exists only inside Next's server; the loader is the same without it.
-vi.mock('../load-shell', async () => ({ loadShell: (await import('@/features/tournaments/queries')).getPublicTournamentShell }));
+vi.mock('../../load-shell', async () => ({ loadShell: (await import('@/features/tournaments/queries')).getPublicTournamentShell }));
 
 const { tagsForChange } = await import('@/platform/cache/changes');
 const { insertPermissionWorld } = await import('@/platform/auth/testing');
@@ -29,7 +29,7 @@ const { getMatchDetail } = await import('@/features/schedule/queries');
 const { loadSchedulePage } = await import('../schedule/load');
 const { loadTeamsPage } = await import('./load');
 const { teamSectionHref } = await import('./team-address');
-const { aMatch, aStage } = await import('../../../../scripts/seed');
+const { aMatch, aStage } = await import('../../../../../scripts/seed');
 
 let t: TestDb;
 beforeAll(async () => {
@@ -59,7 +59,7 @@ describe('unpublishing a tournament', () => {
     expect(before.teams?.frame.id).toBe('t-one');
     expect(before.teams?.teams.map((team) => team.name)).toEqual(['Drużyna A', 'Drużyna B']);
     expect(before.schedule?.schedule.matches).toBe(1);
-    expect(before.team).toBe('/t-one?view=teams&team=team-a');
+    expect(before.team).toBe('/t-one/teams?team=team-a');
     expect(before.dataset).not.toBeNull();
     expect(before.match?.id).toBe('m1');
 
@@ -90,7 +90,7 @@ describe('a team’s address', () => {
     expect(await teamSectionHref('t-one', 'team-x')).toBeNull();
     expect(await teamSectionHref('t-one', 'nope')).toBeNull();
     expect(await teamSectionHref('t-one', '../admin')).toBeNull();
-    expect(await teamSectionHref('t-two', 'team-x')).toBe('/t-two?view=teams&team=team-x');
+    expect(await teamSectionHref('t-two', 'team-x')).toBe('/t-two/teams?team=team-x');
   });
 
   it('leads nowhere once the team is gone', async () => {

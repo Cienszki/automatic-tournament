@@ -67,6 +67,8 @@ export const PERMISSIONS = {
   'caster.useTools': { scope: 'tournament', roles: [...TOURNAMENT_STAFF, 'caster'] },
   'fantasy.saveLineup': { scope: 'tournament', roles: ['signedIn'] },
   'pickem.savePicks': { scope: 'tournament', roles: ['signedIn'] },
+  /** The frame's per-person places: the visitor's own team and roles in the tournament (features/site). */
+  'site.viewOwnPlaces': { scope: 'tournament', roles: ['signedIn'] },
   'cache.invalidate': { scope: 'tournament', roles: ['ops'] },
 
   // A team: its captain, and the tournament's staff on the captain's behalf.

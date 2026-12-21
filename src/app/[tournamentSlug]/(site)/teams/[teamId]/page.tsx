@@ -1,5 +1,5 @@
-// A team's old address. The team is shown in the home page's teams section; this page only sends the
-// visitor there, with a temporary redirect that nothing stores (WP-10 may give the address content).
+// A team's address. Until WP-09e gives the team a page, it opens Drużyny with the team lit; this page only sends the
+// visitor there, with a temporary redirect that nothing stores.
 
 import { notFound, redirect } from 'next/navigation';
 import { teamSectionHref } from '../team-address';

@@ -183,6 +183,19 @@ const CASES: Case[] = [
     good: "import type pg = require('postgres');\nexport type Sql = pg.Sql;\n",
   },
   {
+    rule: 'boundaries/no-prototype-imports',
+    file: 'src/features/site/domain/places.ts',
+    bad: "import { pathOf } from '@/app/prototype/navigation/_shared/places';\nexport const x = pathOf;\n",
+    good: "import { pathOf } from './places';\nexport const x = pathOf;\n",
+    goodFile: 'src/app/prototype/navigation/_shared/other.ts',
+  },
+  {
+    rule: 'boundaries/no-prototype-imports',
+    file: 'src/app/[tournamentSlug]/(site)/layout.tsx',
+    bad: "import { Rail5 } from '../../prototype/navigation/_designs/v10-klasyka-z-boku/rail';\nexport const x = Rail5;\n",
+    good: "import { Rail } from '@/features/site';\nexport const x = Rail;\n",
+  },
+  {
     rule: 'no-restricted-syntax',
     file: 'src/features/teams/actions.ts',
     bad: "'use server';\nexport async function save() { return 1; }\n",

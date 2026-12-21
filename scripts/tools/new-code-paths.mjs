@@ -2,7 +2,7 @@
 // them: the ratchet (scripts/tools/ratchet.mjs) leaves them out of the old folder's counts, and the
 // lint (eslint.config.mjs, scripts/tools/eslint/boundaries.mjs) applies the new code's rules to them.
 // Each entry is a folder (everything under it) or a file. A page that WP-09 or WP-10 moves out of
-// src/app/[tournamentSlug]/(legacy) is added here in the same change.
+// src/app/[tournamentSlug]/(legacy) goes into `(site)`, which is listed whole (WP-09b).
 
 export const NEW_INSIDE_OLD = [
   'src/app/api/v1',
@@ -11,8 +11,7 @@ export const NEW_INSIDE_OLD = [
   'src/app/[tournamentSlug]/load-shell.ts',
   'src/app/[tournamentSlug]/opengraph-image.tsx',
   'src/app/[tournamentSlug]/_parity',
-  'src/app/[tournamentSlug]/schedule',
-  'src/app/[tournamentSlug]/teams',
+  'src/app/[tournamentSlug]/(site)',
   'src/app/prototype/navigation',
 ];
 

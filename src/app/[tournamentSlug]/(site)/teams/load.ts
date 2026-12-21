@@ -4,7 +4,7 @@
 import { orderTeams } from '@/features/teams';
 import { getTeamList } from '@/features/teams/queries';
 import { frameOf } from '@/features/tournaments/queries';
-import { loadShell } from '../load-shell';
+import { loadShell } from '../../load-shell';
 
 export async function loadTeamsPage(slug: string) {
   // Public only: a draft is null here as soon as `tags.tournament(id)` is invalidated (platform/tenancy).

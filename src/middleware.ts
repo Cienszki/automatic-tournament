@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { oldHomeRedirect } from '@/features/site';
+import { NOT_SLUGS } from '@/platform/routing';
 
 // dota2inhouse.pl is the community site on Vercel; paths it doesn't own reach
 // us through its fallback rewrite. Vercel's Next.js routing first turns every
@@ -24,8 +26,32 @@ const PLATFORM_PREFIX = '/platform';
 // the built rewrites; changing PLATFORM_ROUTING on a running deployment has no effect.
 const ROUTING_ON = process.env.PLATFORM_ROUTING_AT_BUILD === 'on';
 
+/** A tournament's home page, as an address (with the suffix a client navigation may carry). */
+const HOME = /^\/([a-z0-9][a-z0-9-]{0,62})(?:\.prefetch\.rsc|\.rsc)?$/;
+
+/**
+ * An old address of the one-page home (`/<slug>?view=teams&team=…`, `?view=schedule`): sent to the
+ * place that replaces it where that place has a page in the new frame, by the site's one table of old
+ * addresses (src/features/site/domain/redirects.ts). Temporary (307), because the place an old
+ * address leads to moves as each place's package lands. Any other view stays on the home page.
+ */
+function oldHomeAddress(request: NextRequest): NextResponse | null {
+  const { pathname, searchParams } = request.nextUrl;
+  const slug = HOME.exec(pathname)?.[1];
+  if (!slug || NOT_SLUGS.includes(slug) || !searchParams.has('view')) return null;
+  const to = oldHomeRedirect(searchParams);
+  if (to === null) return null;
+  const [path, query = ''] = to.split('?');
+  const url = request.nextUrl.clone();
+  url.pathname = `/${slug}${path}`;
+  url.search = query ? `?${query}` : '';
+  return NextResponse.redirect(url, 307);
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const moved = oldHomeAddress(request);
+  if (moved) return moved;
   if (pathname.startsWith(CLOSED_PREFIX)) {
     return NextResponse.json({ success: false, error: 'Gone — the admin API moved to /api/manage' }, { status: 410 });
   }
@@ -40,9 +66,13 @@ export function middleware(request: NextRequest) {
   return NextResponse.rewrite(url);
 }
 
-// Only `.rsc` paths, the closed prefix and the internal platform address; everything else skips
-// the middleware entirely. On the old hosting (Firebase's adapter) a route the middleware matches
-// is served by Cloud Run instead of the CDN, so the matcher stays this narrow.
+// Only `.rsc` paths, the closed prefix, the internal platform address and a home page's old `?view=`
+// address; everything else skips the middleware entirely. On the old hosting (Firebase's adapter) a
+// route the middleware matches is served by Cloud Run instead of the CDN, so the matcher stays this
+// narrow: a home page without `?view=` never runs it.
 export const config = {
-  matcher: ['/(.*\\.rsc)', '/api/admin(.*)', '/platform', '/platform/:path*'],
+  matcher: [
+    '/(.*\\.rsc)', '/api/admin(.*)', '/platform', '/platform/:path*',
+    { source: '/:slug', has: [{ type: 'query' as const, key: 'view' }] },
+  ],
 };

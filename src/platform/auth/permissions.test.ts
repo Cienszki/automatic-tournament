@@ -29,6 +29,7 @@ const EXPECTED: Record<Action, Role[]> = {
   'caster.useTools': [...STAFF, 'caster'],
   'fantasy.saveLineup': ['signedIn'],
   'pickem.savePicks': ['signedIn'],
+  'site.viewOwnPlaces': ['signedIn'],
   'cache.invalidate': ['ops'],
   'team.editRoster': [...STAFF, 'captain'],
   'team.requestReschedule': [...STAFF, 'captain'],
