@@ -141,7 +141,21 @@ export const pl = {
     next: 'Następny mecz',
     none: 'Brak zaplanowanych meczów',
   },
-  match: { close: 'Zamknij mecz', prev: 'Poprzedni mecz dnia', next: 'Następny mecz dnia' },
+  teams: {
+    swap: 'Zmiana drużyny',
+    swaps: { slide: 'Rozsunięcie', fade: 'Przenikanie', wipe: 'Kurtyna', push: 'Przesunięcie', crest: 'Herb' },
+  },
+  desk: {
+    tasks: 'Zadania kapitana', mine: 'Twoje zadania', allDone: 'Wszystko zrobione',
+    result: 'Potwierdź wynik z {team}', time: 'Potwierdź termin meczu z {team}', roster: 'Skład na mecz z {team}', rosterRound: 'Skład na {round}', availability: 'Dostępność na najbliższy tydzień', squad: 'Zatwierdź skład drużyny',
+    due: 'do {day} {date}, {time}', late: 'po terminie',
+    next: 'Następny mecz', live: 'Gracie teraz', nextRound: 'Następna runda', pairsLater: 'Rywal będzie znany po zakończeniu rundy.',
+    confirmTime: 'Potwierdź termin', timeConfirmed: 'Termin potwierdzony', timeWaiting: 'Termin czeka na potwierdzenie rywala', theyProposed: '{team} proponuje ten termin',
+    confirmResult: 'Potwierdź wynik', resultConfirmed: 'Wynik potwierdzony',
+    lineup: 'Skład na mecz', lineupNotYet: 'Kapitan nie wybrał jeszcze składu.', squadTitle: 'Skład drużyny', squadDue: 'Skład można zmieniać do końca zapisów.',
+    availabilityTitle: 'Dostępność', results: 'Rozegrane', upcoming: 'Nadchodzące',
+  },
+  match: { close: 'Zamknij mecz', prev:'Poprzedni mecz dnia', next: 'Następny mecz dnia' },
   hover: { next: 'Następny mecz', last: 'Ostatni mecz', place: '{n}. miejsce', games: '{n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}' },
   keys: { search: 'Szukaj', prev: 'Poprzedni: drużyna, runda, strona', next: 'Następny: drużyna, runda, strona', close: 'Zamknij, poziom wyżej' },
   phone: {
