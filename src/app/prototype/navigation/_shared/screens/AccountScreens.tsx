@@ -189,7 +189,7 @@ export function Availability({ team, me }: { team: Team; me: string | null }) {
                 return (
                   <td key={d.date} className="p-0.5">
                     <button type="button" aria-pressed={on} aria-label={`${d.weekday} ${h}:00, ${n}/${players.length}`} onClick={() => flip(cell)} className="w-full h-11 flex items-center justify-center gap-1 text-[13px] tabular-nums"
-                      style={{ background: `color-mix(in srgb, var(--win) ${Math.round((n / Math.max(1, players.length)) * 70)}%, transparent)`, boxShadow: on ? 'inset 0 0 0 2px var(--team)' : 'inset 0 0 0 1px var(--line)' }}>
+                      style={{ background: `color-mix(in srgb, var(--accent) ${Math.round((n / Math.max(1, players.length)) * 60)}%, transparent)`, boxShadow: on ? 'inset 0 0 0 2px var(--team)' : 'inset 0 0 0 1px var(--line)' }}>
                       {n}{on && <Check className="w-3.5 h-3.5 max-sm:hidden" aria-hidden />}
                     </button>
                   </td>
