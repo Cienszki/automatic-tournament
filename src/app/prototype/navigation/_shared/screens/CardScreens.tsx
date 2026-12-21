@@ -19,6 +19,7 @@ import { Empty, Label, Pane, PlayerAvatar, ScreenTitle, useBox } from '../pieces
 import { PrimaryLink } from '../pieces/links';
 import type { Season } from '../season/season';
 import { t } from '../text';
+import './games.css';
 import { SignInButtons } from './AccountScreens';
 import type { ScreenProps } from './Screen';
 
@@ -48,10 +49,13 @@ function Wall({ cards }: { cards: GCard[] }) {
   const w = box.w < 500 ? 120 : 180;
   const cols = Math.max(1, Math.floor(box.w / (w + 14)));
   return (
-    <div ref={ref} className="absolute inset-0 overflow-hidden flex justify-center gap-3.5 opacity-75" aria-hidden>
-      {box.w > 0 && Array.from({ length: cols }, (_, i) => (
-        <div key={i} className={cn('flex flex-col gap-3.5 shrink-0', i % 2 ? '-mt-24' : '-mt-8')}>{cards.filter((_, j) => j % cols === i).slice(0, 8).map((c) => <CardFace key={c.id} c={c} w={w} tip={false} />)}</div>
-      ))}
+    <div ref={ref} className="cards-wall absolute inset-0 overflow-hidden flex justify-center gap-3.5 opacity-75" aria-hidden>
+      {box.w > 0 && Array.from({ length: cols }, (_, i) => {
+        // Enough cards to run past the bottom of any window; the wall fades out there instead of ending.
+        const mine = cards.filter((_, j) => j % cols === i);
+        const rows = Math.max(8, Math.ceil(box.h / (w * 1.3)) + 2);
+        return <div key={i} className={cn('flex flex-col gap-3.5 shrink-0', i % 2 ? '-mt-24' : '-mt-8')}>{Array.from({ length: rows }, (_, k) => mine[k % Math.max(1, mine.length)]).filter(Boolean).map((c, k) => <CardFace key={`${c.id}-${k}`} c={c} w={w} tip={false} />)}</div>;
+      })}
     </div>
   );
 }
@@ -60,10 +64,12 @@ function Landing({ cards }: { cards: GCard[] }) {
   const { tournament } = useTournament();
   const lines: [string, string][] = [[t('cards.collect'), '#fff'], [t('cards.build'), 'rgba(255,255,255,.6)'], [t('cards.win'), 'color-mix(in srgb, var(--accent) 78%, #fff)']];
   return (
-    <div className="relative h-full min-h-[480px] overflow-hidden text-white" style={{ background: '#08090d' }}>
-      <div className="absolute inset-y-0 right-0 w-full md:w-[64%] max-md:opacity-40"><Wall cards={cards} /></div>
-      <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, #08090d 0%, rgba(8,9,13,.92) 38%, rgba(8,9,13,.6) 60%, rgba(8,9,13,.15))' }} />
-      <div className="relative h-full site-gutter py-8 flex flex-col justify-center gap-6 [&>*]:max-w-[780px]">
+    <div className="relative flex-1 min-h-[560px] flex flex-col overflow-hidden text-white" style={{ background: '#08090d' }}>
+      <div className="absolute inset-y-0 right-0 w-full md:w-[64%] max-md:opacity-60"><Wall cards={cards} /></div>
+      {/* Beside the words on a computer; under them on a phone, where the wall shows below. */}
+      <div className="absolute inset-0 max-md:hidden" style={{ background: 'linear-gradient(90deg, #08090d 0%, rgba(8,9,13,.92) 38%, rgba(8,9,13,.6) 60%, rgba(8,9,13,.15))' }} />
+      <div className="absolute inset-0 md:hidden" style={{ background: 'linear-gradient(180deg, rgba(8,9,13,.95) 0%, rgba(8,9,13,.82) 48%, rgba(8,9,13,.2) 100%)' }} />
+      <div className="relative flex-1 site-gutter py-8 flex flex-col justify-center max-md:justify-start max-md:pt-10 gap-6 [&>*]:max-w-[780px]">
         <p className="text-[14px] text-white/65">{tournament?.name}</p>
         <h1 data-screen-title tabIndex={-1} className="font-logik-extended-bold uppercase leading-[0.9]" style={{ fontSize: 'clamp(40px, 8.5cqi, 116px)' }}>{lines.map(([text, color]) => <span key={text} className="block" style={{ color }}>{text}</span>)}</h1>
         <p className="text-base sm:text-lg text-white/80 max-w-[560px]">{t('cards.pitch')}</p>
@@ -86,12 +92,12 @@ function Lobby({ season, cards }: { season: Season; cards: GCard[] }) {
   const rivals = season.players.filter((p) => p.avatar && p.name !== persona.name).slice(3, 6);
   const table = [{ name: persona.name ?? '', avatar: persona.avatar, w: 3, l: 0, points: 1047, me: true }, ...rivals.map((p, i) => ({ name: p.name, avatar: p.avatar, w: [1, 0, 0][i], l: [1, 1, 2][i], points: [1001, 979, 973][i], me: false }))];
   return (
-    <div className="relative min-h-full site-gutter py-5 text-white" style={{ background: '#101014' }}>
+    <div className="relative flex-1 site-gutter py-5 flex flex-col text-white" style={{ background: '#101014' }}>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4">
         <h1 data-screen-title tabIndex={-1} className="font-logik-extended-bold uppercase text-2xl">{t('cards.deck')}</h1>
         <span className="ml-auto text-[14px] tabular-nums text-white/75">{t('cards.collection', { n: Math.round(cards.length * 0.65), all: cards.length })}</span>
       </div>
-      <div ref={ref}>{box.w > 0 && <div className="flex flex-wrap justify-center gap-2.5">{deck.map((c) => <CardFace key={c.id} c={c} w={w} tip={false} />)}</div>}</div>
+      <div ref={ref} className="flex-1 flex flex-col justify-center">{box.w > 0 && <div className="flex flex-wrap justify-center gap-2.5">{deck.map((c) => <CardFace key={c.id} c={c} w={w} tip={false} />)}</div>}</div>
       <div className="mt-6 grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_1fr_auto]">
         <div><Label color="color-mix(in srgb, var(--accent) 70%, #fff)">{t('cards.ranking')}</Label>
           <ol>{table.map((r, i) => <li key={r.name} className="flex items-center gap-3 py-2 border-b border-white/10" style={{ background: r.me ? 'color-mix(in srgb, var(--accent) 22%, transparent)' : undefined }}><span className="w-6 text-right tabular-nums">{i + 1}</span><PlayerAvatar player={{ name: r.name, avatar: r.avatar }} size={26} /><span className="flex-1 min-w-0 truncate">{r.name}</span><span className="tabular-nums text-white/60 text-[13px]">{r.w}–{r.l}</span><span className="w-12 text-right tabular-nums font-bold">{r.points}</span></li>)}</ol></div>
@@ -114,7 +120,8 @@ export function CardsScreen(_: ScreenProps) {
   const cards = cardsOf(season);
   return (
     <TooltipPrimitive.Provider>
-      <Pane className="flex flex-col"><div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden nav-scroll nav-in">
+      {/* The window's height under the frame's bars, set on the pane (which is never zoomed), so the page always fills the screen. */}
+      <Pane className="flex flex-col" style={{ minHeight: 'calc(100dvh - var(--v9-top, 0px) - var(--v9-bottom, 0px))' }}><div className="flex-1 min-h-0 flex flex-col overflow-y-auto overflow-x-hidden nav-scroll nav-in">
         {!cards.length ? <><ScreenTitle className="site-gutter pt-5">{t('places.cards')}</ScreenTitle><Empty>{t('cards.empty')}</Empty></> : persona.key === 'guest' ? <Landing cards={cards} /> : <Lobby season={season} cards={cards} />}
       </div></Pane>
     </TooltipPrimitive.Provider>

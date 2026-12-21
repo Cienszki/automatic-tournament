@@ -81,7 +81,7 @@ function Watch({ m }: { m: SeasonMatch }) {
     <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 pb-5 text-[15px]">
       {show && tournament?.twitchUrl && <a href={tournament.twitchUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-1.5 font-bold hover:underline underline-offset-4" style={{ color: 'var(--ink-heading)' }}><TwitchIcon width={18} height={18} />{t('match.watch')}</a>}
       {pair && m.status !== 'done' && <PlaceLink to={{ kind: 'prep', pair }} className="inline-flex items-center gap-2 py-1.5 font-bold hover:underline underline-offset-4" style={{ color: 'var(--ink-heading)' }}><ClipboardList className="w-4 h-4" aria-hidden />{t('schedule.prep')}</PlaceLink>}
-      {persona.isCaster && m.status !== 'done' && <PlaceLink to={{ kind: 'caster' }} className="inline-flex items-center gap-2 py-1.5 font-bold hover:underline underline-offset-4" style={{ color: 'var(--ink-heading)' }}>{t('places.caster')}</PlaceLink>}
+      {persona.isCaster && m.status !== 'done' && <PlaceLink to={{ kind: 'caster' }} query={{ match: m.slug }} className="inline-flex items-center gap-2 py-1.5 font-bold hover:underline underline-offset-4" style={{ color: 'var(--ink-heading)' }}>{t('places.caster')}</PlaceLink>}
     </div>
   );
 }

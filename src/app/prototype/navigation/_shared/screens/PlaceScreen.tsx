@@ -51,7 +51,7 @@ export function PlaceScreen({ place, ...props }: ScreenProps & { place: Place })
     case 'account': return <AccountScreen tab={place.tab} {...props} />;
     case 'signin': return <SignInScreen {...props} />;
     case 'notifications': return <NotificationsScreen {...props} />;
-    case 'caster': return <CasterScreen />;
+    case 'caster': return <CasterScreen {...props} />;
     case 'admin': return <AdminScreen {...props} />;
     case 'editions': return <EditionsScreen {...props} />;
     case 'unknown': return <NotFoundScreen {...props} />;
