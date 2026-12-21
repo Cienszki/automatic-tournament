@@ -8,7 +8,8 @@
 //     it can be clicked;
 //   - no live element; search at the bottom, above the account; nothing at the top but Start;
 //   - the current page (owner, round 6): its icon in the accent colour and filled, and one accent bar
-//     at the screen's edge that slides from place to place.
+//     at the screen's edge that slides from place to place, Start's logo included (WP-80);
+//   - a caster gets the caster's corner (a microphone) after the places, as a member gets Moja drużyna.
 // Whatever the page shows itself (rounds, teams, stages, stats categories) is not here.
 // Every row is `data-row`, its slot `data-rail-icon`; a word is `.v10r5-word` around `.v10r5-text`.
 
@@ -90,8 +91,9 @@ function Account5({ model }: { model: NavigationModel }) {
 
 /**
  * The current page's mark at the screen's edge (owner, round 6): one accent bar beside the current
- * place's icon that slides to the new place when the page changes, so the eye follows the move. It
- * sits where it is at once on the first paint, and hides on a page that is no place of the rail.
+ * place's icon that slides to the new place when the page changes, so the eye follows the move. Start
+ * (the logo) has it too (WP-80). It sits where it is at once on the first paint, and hides on a page
+ * that is no place of the rail.
  */
 function useEdgeMark(root: React.RefObject<HTMLDivElement | null>, edge: React.RefObject<HTMLSpanElement | null>, here: unknown) {
   const placed = useRef(false);
@@ -99,11 +101,15 @@ function useEdgeMark(root: React.RefObject<HTMLDivElement | null>, edge: React.R
     const el = root.current;
     const bar = edge.current;
     if (!el || !bar) return;
-    const row = el.querySelector<HTMLElement>('.v10r5-places .v10r-place[aria-current="page"]');
+    const row = el.querySelector<HTMLElement>('.v10r5-start[aria-current="page"], .v10r5-places .v10r-place[aria-current="page"]');
     const slot = row?.querySelector<HTMLElement>('.v10r-slot');
     if (!row || !slot) { bar.style.opacity = '0'; return; }
     if (!placed.current) bar.style.transition = 'none';
-    bar.style.translate = `0 ${row.offsetTop + slot.offsetTop + 12}px`;
+    // Measured on screen, then divided by the large-window zoom the rail is drawn with.
+    const box = el.getBoundingClientRect();
+    const z = box.height / (el.offsetHeight || 1) || 1;
+    const y = (slot.getBoundingClientRect().top - box.top) / z + (slot.offsetHeight - bar.offsetHeight) / 2;
+    bar.style.translate = `0 ${Math.round(y)}px`;
     bar.style.opacity = '1';
     if (!placed.current) { placed.current = true; requestAnimationFrame(() => { bar.style.transition = ''; }); }
   }, [root, edge, here]);
