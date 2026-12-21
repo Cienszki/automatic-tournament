@@ -21,6 +21,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/db/migrate.ts",
     "db:seed": "tsx scripts/seed/cli.ts",
+    "db:moment": "tsx scripts/moments/cli.ts",
     "dev:local": "tsx scripts/db/dev-local.ts",
     "smoke": "playwright test -c scripts/smoke/playwright.config.ts",
     "flow:shell": "playwright test -c scripts/smoke/shell.config.ts",
