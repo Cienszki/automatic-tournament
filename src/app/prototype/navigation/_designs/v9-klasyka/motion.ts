@@ -115,10 +115,12 @@ export function useMotionGo(nav: Nav, season: Season, from: Place, reduced: bool
  * a growing delay. Runs on the live page, so it shows inside a View Transition too.
  */
 export function cascade(main: HTMLElement | null): void {
-  const shown = (el: Element) => [...el.children].filter((x): x is HTMLElement => x instanceof HTMLElement && x.offsetHeight > 0);
+  const shown = (el: Element) => [...el.children].filter((x): x is HTMLElement => x instanceof HTMLElement && x.offsetHeight > 2);
   let el: HTMLElement | null = main;
   let parts = el ? shown(el) : [];
-  for (let depth = 0; parts.length === 1 && depth < 10; depth++) { el = parts[0]; parts = shown(el); }
+  for (let depth = 0; parts.length === 1 && depth < 24; depth++) { el = parts[0]; parts = shown(el); }
+  // A page drawn as one block (or not drawn yet) rises as one.
+  if (parts.length < 2 && main?.firstElementChild instanceof HTMLElement) parts = [main.firstElementChild];
   parts.forEach((x, i) => {
     x.style.setProperty('--v9-i', String(Math.min(i, 4)));
     x.classList.add('v9-cascade-part');

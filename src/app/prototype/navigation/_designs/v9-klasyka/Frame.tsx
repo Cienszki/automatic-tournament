@@ -266,7 +266,7 @@ export function Frame({ side }: { side: SideVariant }) {
           <main ref={main} key={bgKey} className={cn('v9-main relative z-[1] [&_.nav-in]:animate-none', entrance.current.cls, boxed ? 'v9-boxed' : 'v9-flow', column && 'v9-col')}>
             <Content here={bg} />
           </main>
-          {fx === 'kurtyna' && arrived && <span key={bgKey} aria-hidden className="v9-wipe" data-scope={arrived.scope} data-dir={arrived.dir}><span /></span>}
+          {fx === 'kurtyna' && arrived && <span key={`wipe ${bgKey}`} aria-hidden className="v9-wipe" data-scope={arrived.scope} data-dir={arrived.dir}><span /></span>}
         </div>
 
         {place.kind === 'match' && <MatchSheet id={place.id} closing={closing} setClosing={setClosing} onClose={closeSheet} />}

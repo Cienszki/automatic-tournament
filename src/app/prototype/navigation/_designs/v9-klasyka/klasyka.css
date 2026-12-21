@@ -271,9 +271,10 @@ html[data-v9-move="crest"] .v9-band section > div.relative > :first-child { view
 @keyframes v9-out-right { to { opacity: 0; transform: translateX(18px); } }
 @keyframes v9-in-right { from { opacity: 0; transform: translateX(30px); } }
 @keyframes v9-in-left { from { opacity: 0; transform: translateX(-30px); } }
-@keyframes v9-hold { to { opacity: 1; } }
 @keyframes v9-reveal-right { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes v9-reveal-left { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes v9-conceal-right { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
+@keyframes v9-conceal-left { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 100% 0 0); } }
 @keyframes v9-wipe-right { from { transform: translateX(-100%); } 92% { opacity: 1; } to { transform: translateX(0); opacity: 0; } }
 @keyframes v9-recede { to { opacity: 0; transform: scale(.93); } }
 @keyframes v9-forward { from { opacity: 0; transform: scale(1.06); } }
@@ -283,17 +284,21 @@ html[data-v9-move="crest"] .v9-band section > div.relative > :first-child { view
 @keyframes v9-blur-in { from { opacity: 0; filter: blur(12px); } }
 @keyframes v9-blur-in-soft { from { opacity: .3; filter: blur(5px); } }
 
-/* 1 "Kierunek" (the default): the page comes from where the rail moved, below for a place further
-   down the rail and above for one higher up (380 ms); a tab slides in from its side (260 ms). */
-html[data-v9-fx="kierunek"][data-v9-scope="page"]::view-transition-old(v9-main) { animation: v9-out-up 200ms ease-in both; }
-html[data-v9-fx="kierunek"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: v9-in-below 380ms 40ms var(--v9-ease) both; }
+/* The pages have no background of their own (the theme's is behind everything), so an old page that
+   lingers shows through the new one: each version lets the old one go before the new one is clear.
+   1 "Kierunek" (the default): the page comes from where the rail moved, below for a place further
+   down the rail and above for one higher up (430 ms); a tab slides in from its side (260 ms). */
+html[data-v9-fx="kierunek"][data-v9-scope="page"]::view-transition-old(v9-main) { animation: v9-out-up 160ms ease-in both; }
+html[data-v9-fx="kierunek"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: v9-in-below 340ms 90ms var(--v9-ease) both; }
 html[data-v9-fx="kierunek"][data-v9-scope="page"][data-v9-dir="up"]::view-transition-old(v9-main) { animation-name: v9-out-down; }
 html[data-v9-fx="kierunek"][data-v9-scope="page"][data-v9-dir="up"]::view-transition-new(v9-main) { animation-name: v9-in-above; }
 
 /* 2 "Kurtyna": an accent edge sweeps across and leaves the new page behind it (440 ms; a tab, 300 ms),
    from the left going down the rail or to a later tab, from the right going back. */
-html[data-v9-fx="kurtyna"][data-v9-scope="page"]::view-transition-old(v9-main),
-html[data-v9-fx="kurtyna"][data-v9-scope="sub"]::view-transition-old(v9-main) { animation: v9-hold 440ms both; }
+html[data-v9-fx="kurtyna"][data-v9-scope="page"]::view-transition-old(v9-main) { animation: v9-conceal-right 440ms cubic-bezier(.65, 0, .35, 1) both; }
+html[data-v9-fx="kurtyna"][data-v9-scope="sub"]::view-transition-old(v9-main) { animation: v9-conceal-right 300ms cubic-bezier(.65, 0, .35, 1) both; }
+html[data-v9-fx="kurtyna"][data-v9-dir="up"]::view-transition-old(v9-main),
+html[data-v9-fx="kurtyna"][data-v9-dir="left"]::view-transition-old(v9-main) { animation-name: v9-conceal-left; }
 html[data-v9-fx="kurtyna"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: v9-reveal-right 440ms cubic-bezier(.65, 0, .35, 1) both; }
 html[data-v9-fx="kurtyna"][data-v9-scope="sub"]::view-transition-new(v9-main) { animation: v9-reveal-right 300ms cubic-bezier(.65, 0, .35, 1) both; }
 html[data-v9-fx="kurtyna"][data-v9-dir="up"]::view-transition-new(v9-main),
@@ -309,9 +314,9 @@ html[data-v9-fx="kurtyna"][data-v9-dir="left"]::view-transition-new(v9-main) { a
 @keyframes v9-wipe-left { from { transform: translateX(100%) scaleX(-1); } 92% { opacity: 1; } to { transform: translateX(0) scaleX(-1); opacity: 0; } }
 .v9-wipe:is([data-dir="up"], [data-dir="left"]) > span { animation-name: v9-wipe-left; }
 
-/* 3 "Głębia": the old page recedes, the new one comes forward (420 ms); a tab settles in (240 ms). */
-html[data-v9-fx="glebia"][data-v9-scope="page"]::view-transition-old(v9-main) { animation: v9-recede 260ms ease-in both; }
-html[data-v9-fx="glebia"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: v9-forward 340ms 80ms var(--v9-ease) both; }
+/* 3 "Głębia": the old page recedes, the new one comes forward (440 ms); a tab settles in (240 ms). */
+html[data-v9-fx="glebia"][data-v9-scope="page"]::view-transition-old(v9-main) { animation: v9-recede 200ms ease-in both; }
+html[data-v9-fx="glebia"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: v9-forward 320ms 120ms var(--v9-ease) both; }
 
 /* 4 "Kaskada": the old page fades; the new page's title rises first, then its parts, 30 ms apart
    (320 ms each, 440 ms in all; motion.ts `cascade`). A tab rises as one (240 ms). */
@@ -319,9 +324,9 @@ html[data-v9-fx="kaskada"][data-v9-scope="page"]::view-transition-old(v9-main) {
 html[data-v9-fx="kaskada"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: none; }
 .v9-cascade-part { animation: v9-cascade 320ms var(--v9-ease) both; animation-delay: calc(var(--v9-i, 0) * 30ms); }
 
-/* 5 "Mgła": a cross-fade through a blur (380 ms); a tab comes into focus (220 ms). */
-html[data-v9-fx="mgla"][data-v9-scope="page"]::view-transition-old(v9-main) { animation: v9-blur-out 280ms ease-in both; }
-html[data-v9-fx="mgla"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: v9-blur-in 320ms 60ms ease-out both; }
+/* 5 "Mgła": a cross-fade through a blur (420 ms); a tab comes into focus (220 ms). */
+html[data-v9-fx="mgla"][data-v9-scope="page"]::view-transition-old(v9-main) { animation: v9-blur-out 220ms ease-in both; }
+html[data-v9-fx="mgla"][data-v9-scope="page"]::view-transition-new(v9-main) { animation: v9-blur-in 320ms 100ms ease-out both; }
 
 /* A tab of the same page: the smaller version of each. */
 html[data-v9-scope="sub"]::view-transition-old(v9-main) { animation: v9-fade-out 120ms ease-in both; }
