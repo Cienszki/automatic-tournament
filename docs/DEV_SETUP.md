@@ -20,14 +20,16 @@ npm run db:seed             # creates .local/pglite, migrates it, writes four to
 npm run dev:local           # http://localhost:3100
 ```
 
-`db:seed` writes one tournament per format: `/seed-liga` (league with divisions, mid-season), `/seed-grupy` (group stage with playoffs, in the playoffs), `/seed-swiss` (Swiss, finished) and `/seed-lan` (LAN qualifier, mid-season). Run it again at any time; it replaces the seed tournaments and touches nothing else. Other phases:
+`db:seed` writes one tournament per format: `/seed-liga` (league with divisions, mid-season), `/seed-grupy` (group stage with playoffs, in the playoffs), `/seed-swiss` (Swiss, finished), `/seed-lan` (LAN qualifier, mid-season) and `/seed-mmr` (MMR-limited groups that captains schedule within a week, the shape of Wiosenna, on a match day), and `/seed-liga-poprzednia`, the previous edition of the league. It also writes the facts the page rows need, and its summary says where each went: a proposed new time (`reschedule`), an undated match with a deadline (`undated`), stand-ins requested and approved for one game (`standin`), `tiebreak`, `showmatch`, `rematch` (with the match it replays), `walkover`, `casters`, draft `penalties`, `signups-full`, a LAN bracket before its teams are known (`lan-bracket`), `prizes` (on in seed-grupy, off elsewhere), `pickem`, `fantasy`, `cards` and `previous-edition`. Run it again at any time; it replaces the seed tournaments and touches nothing else. Other phases and facts:
 
 ```bash
 npm run db:seed -- --phase seed-liga=finished --phase seed-swiss=registration
 npm run db:seed -- --only seed-grupy --phase seed-grupy=mid-season
+npm run db:seed -- --facts none                 # the tournaments without the facts
+npm run db:seed -- --fact walkover --fact casters
 ```
 
-Phases are `registration`, `mid-season`, `playoffs` (group stage with playoffs only) and `finished`.
+Phases are `registration`, `draw` (sign-ups closed, nothing drawn), `mid-season`, `matchday` (the next round today: some matches over, one in progress with a game won and the next under way, the rest later), `playoffs` (formats with playoffs) and `finished`. Tests get the same with `buildSeed({ now, all: true, facts: FACTS })`; `buildSeed({ now })` alone is still the four tournaments without facts.
 
 `dev:local` serves the database folder over the PostgreSQL protocol on `127.0.0.1:54329` and starts `next dev` with every secret blank and `PLATFORM_ROUTING=on` (below). With `--start` it runs `next start` on the last production build instead, for measuring one (`node scripts/tools/build-offline.mjs` builds it). It also blanks every value from `.env` files, so a `.env.local` with real credentials cannot reach a local run. Options: `--port 3200`, `--db-port 54330`. Port 3000 is refused, because the owner's own dev server uses it. Stop it with Ctrl+C. Only one process can open the database folder: stop `dev:local` before running `db:seed` again.
 
@@ -59,6 +61,41 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run dev:lo
 ```
 
 The scripts accept only an address on this machine (`localhost`, `127.0.0.1`, `::1`) or CI's container (`postgres`). They never read `.env` files.
+
+**Season moments: the real tournaments at any moment of their season** (WP-86, `scripts/moments/`). The imported tournaments are the end of each season. `db:moment` copies one, or a seed tournament, to a new slug as it stood at a moment, with every time moved so that the moment is now; the copy is an ordinary public tournament, so every page shows it as if the season were at that point today. Stop `dev:local` first (or give the running site's database with `--database postgres://postgres:postgres@127.0.0.1:54329/postgres`, see below).
+
+```bash
+npm run db:moment -- --tournament wiosenna --at matchday     # -> /wiosenna-matchday
+npm run db:moment -- --tournament pdl-s2 --every             # one copy per moment it has
+npm run db:moment -- --tournament pdl --at 2026-03-05T21:30:00+01:00   # -> /pdl-at-20260305-2030
+npm run db:moment -- --list
+npm run db:moment -- --remove --slug wiosenna-matchday
+npm run db:moment -- --remove --tournament wiosenna          # every copy of Wiosenna
+npm run db:moment -- --remove --all
+```
+
+| Moment | What the copy shows | When, in the source's own data |
+|---|---|---|
+| `registration` | sign-ups open, about three in five of the teams in, nothing drawn | just after a team signed up, before sign-ups closed |
+| `draw` | sign-ups closed, every team in, no groups filled and no match | halfway between the close of sign-ups and the draw |
+| `stage` | the first stage half played, no match in progress | half an hour after a match ended, from the middle of the stage on |
+| `matchday` | exactly one match live, with a game won and the next under way, and other matches that day over and to come | the busiest later day of the first stage where that holds |
+| `playoffs` | the bracket under way, before the final is decided | half an hour before the second semifinal |
+| `finished` | everything played | the next day |
+| a date | the season at that time | `--at` with a zone, e.g. `2026-06-10T19:30:00+02:00` |
+
+The moment is chosen from the tournament's own data, and nothing in the copy knows what came after it: later sign-ups, the draw, results, games, player statistics, stand-in and reschedule answers, penalties, news, Pick'em and Fantasy entries are left out, Swiss rounds and bracket slots appear only once they were known, and a match whose new time was agreed later still stands at its old time with the proposal waiting. A moment a tournament's data does not reach is refused with the reason, for example `/pdl has no "playoffs" moment: it has no playoff bracket in the data` or `/pdl-s2 has no "finished" moment: it has not finished in the data`. Running the same command again replaces the copy. The copy leaves out the card game's collections, captain-change codes and domains, and belongs to no series (so the source's list of editions does not show it).
+
+**Which tournaments it may write and remove.** It uses the seed's target checks (`scripts/db/target.ts`): a local database always, staging only with `--staging` and only when the database itself says it is staging, never anything else; it reads no `.env` file and no service account. A copy is marked three ways: its id is `moment-<slug>`, its `created_by` is the tool's own user `dev-moment-tool`, and the row `dev.moment_copies` in `app.platform_settings` lists it. It writes over, and removes, only a tournament that has all three marks, and it only reads the source.
+
+**With the site running.** The site keeps what it read in its data cache. To change copies while `dev:local` runs, give the tool the served database and the site, with the same `PLATFORM_OPS_SECRET` in both, so it refreshes the cache of every copy it writes or removes:
+
+```bash
+PLATFORM_OPS_SECRET=<32+ characters> npm run dev:local -- --port 3300 --db-port 54331
+PLATFORM_OPS_SECRET=<same> npm run db:moment -- --database postgres://postgres:postgres@127.0.0.1:54331/postgres --site http://localhost:3300 --tournament wiosenna --at matchday
+```
+
+**Signing in as a person.** Not possible locally yet. `dev:local` points the browser at a placeholder Firebase project (`demo-dota2inhouse`) whose sign-in fails, the browser code never connects to the Firebase Auth emulator (no `connectAuthEmulator` in `src/lib/firebase.ts` or `src/features/accounts/browser-auth.ts`), and the server verifies tokens only against Google's keys (`src/platform/auth/token.ts`), which an emulator's unsigned tokens would fail. What is missing, and the package it belongs to, is in `docs/overhaul/spikes/WP-86.md`. The seeded people exist in the database already: the organizer `seed-admin` (admin of every seed tournament), the captains `seed-captain-<n>` (each team's `captain_user_id`), the casters `seed-mmr-caster-1` and `-2`, and the stand-in `seed-liga-standin`.
 
 **Starting over.** Stop `dev:local`, delete the `.local` folder, and run `npm run db:seed`.
 
