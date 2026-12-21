@@ -235,12 +235,13 @@ export function FantasyScreen(props: ScreenProps) {
   const asked = nav.query('round');
   const round = rounds.find((r) => r.key === asked) ?? openRound ?? rounds[rounds.length - 1] ?? null;
   const key = round?.key ?? 'first';
-  const editable = !guest && (!round || round.lock > now);
+  const started = !!round && round.lock <= now;
+  const editable = !guest && !started;
   const played = rounds.filter((r) => r.lock <= now);
   // A locked round the visitor never set in this browser shows the fixture's line-up for them.
   const lineOf = (k: string, locked: boolean): Lineup => kept[k] ?? (locked && persona.name ? entrantLineup(players, `me:${persona.name}`, rounds.find((r) => r.key === k) ?? k, pricing) : {});
   const line = guest ? {} : lineOf(key, !editable);
-  const scores = round && !editable ? scoresOf(round) : null;
+  const scores = round && started ? scoresOf(round) : null;
   const cost = costOf(line, byId, priceOf);
   const left = budget - cost;
   const total = (lines: (k: string) => Lineup) => played.reduce((s, r) => s + lineupPoints(lines(r.key), scoresOf(r)), 0);

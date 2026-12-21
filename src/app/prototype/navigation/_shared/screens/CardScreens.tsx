@@ -53,7 +53,7 @@ function Wall({ cards }: { cards: GCard[] }) {
       {box.w > 0 && Array.from({ length: cols }, (_, i) => {
         // Enough cards to run past the bottom of any window; the wall fades out there instead of ending.
         const mine = cards.filter((_, j) => j % cols === i);
-        const rows = Math.ceil(box.h / (w * 1.3)) + 2;
+        const rows = Math.max(8, Math.ceil(box.h / (w * 1.3)) + 2);
         return <div key={i} className={cn('flex flex-col gap-3.5 shrink-0', i % 2 ? '-mt-24' : '-mt-8')}>{Array.from({ length: rows }, (_, k) => mine[k % Math.max(1, mine.length)]).filter(Boolean).map((c, k) => <CardFace key={`${c.id}-${k}`} c={c} w={w} tip={false} />)}</div>;
       })}
     </div>
