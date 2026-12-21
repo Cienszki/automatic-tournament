@@ -16,7 +16,7 @@ import { FitText, Label, PlayerAvatar, TeamCrest, useBox } from '../pieces/basic
 import { PrimaryButton } from '../pieces/links';
 import { RoleIcon, scoreOf } from '../pieces/team';
 import {
-  budgetOf, bucketsFor, bracketSize, costOf, entrantLineup, entrantPicks, entrants, fantasyRounds, knownPlaces, lineupPoints, pickemLock, priceOf,
+  bucketsFor, bracketSize, costOf, entrantLineup, entrantPicks, entrants, fantasyRounds, knownPlaces, lineupPoints, pickemLock, pricingOf,
   roundScores, scorePicks, type Bucket, type Lineup, type PickState, type Picks,
 } from '../season/games';
 import { words } from '../season/time';
@@ -193,13 +193,13 @@ export function PickemScreen(props: ScreenProps) {
 
 // -- Fantasy ------------------------------------------------------------------------------------
 
-function Slot({ role, player, price, points, on, onClick }: { role: Role; player: Player | null; price: number | null; points: number | null | undefined; on: boolean; onClick?: () => void }) {
+function Slot({ role, player, price, points, on, onClick }: { role: Role; player: Player | null; price: string | null; points: number | null | undefined; on: boolean; onClick?: () => void }) {
   const season = useSeason();
   const body = (
     <>
       {player ? <PlayerAvatar player={player} size={64} className="max-sm:!w-11 max-sm:!h-11" ring={on ? 'var(--accent)' : undefined} /> : <span className="w-11 h-11 sm:w-16 sm:h-16 rounded-full grid place-items-center" style={{ border: '2px dashed var(--line-strong)' }}><RoleIcon role={role} className="w-5 h-5" /></span>}
       <FitText text={player?.name ?? role} max={16} min={10} lines={2} className="font-bold text-center" style={{ color: player ? 'var(--ink-title)' : 'var(--ink-muted)' }} />
-      <span className="text-[12px] text-center leading-tight min-h-[2.4em]" style={muted}>{player ? [season.world.teamById.get(player.teamId)?.name, price ? t('fantasyGame.mmr', { n: price }) : null].filter(Boolean).join(' · ') : t('fantasyGame.pick')}</span>
+      <span className="text-[12px] text-center leading-tight min-h-[2.4em]" style={muted}>{player ? [season.world.teamById.get(player.teamId)?.name, price].filter(Boolean).join(' · ') : t('fantasyGame.pick')}</span>
       {points !== undefined && <span className="font-logik-extended-bold tabular-nums text-[18px]" style={{ color: points ? 'var(--ink-heading)' : 'var(--ink-muted)' }}>{points === null ? '–' : points.toFixed(1)}</span>}
     </>
   );
@@ -223,7 +223,9 @@ export function FantasyScreen(props: ScreenProps) {
   const players = useMemo(() => season.players.filter((p) => p.role && !p.substitute), [season]);
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
   const people = useMemo(() => entrants(season, ENTRANTS, persona.name), [season, persona.name]);
-  const budget = budgetOf(season);
+  const pricing = useMemo(() => pricingOf(season, players, (id) => scoreOf(season, id)), [season, players]);
+  const { budget, price: priceOf } = pricing;
+  const unit = (n: number) => (pricing.mmr ? t('fantasyGame.mmr', { n }) : t('fantasyGame.points', { n }));
   if (!season.has.fantasy) return <NotFoundScreen {...props} />;
 
   const guest = persona.key === 'guest';
@@ -234,15 +236,17 @@ export function FantasyScreen(props: ScreenProps) {
   const editable = !guest && (!round || round.lock > now);
   const played = rounds.filter((r) => r.lock <= now);
   // A locked round the visitor never set in this browser shows the fixture's line-up for them.
-  const lineOf = (k: string, locked: boolean): Lineup => kept[k] ?? (locked && persona.name ? entrantLineup(players, `me:${persona.name}`, k, budget) : {});
+  const lineOf = (k: string, locked: boolean): Lineup => kept[k] ?? (locked && persona.name ? entrantLineup(players, `me:${persona.name}`, k, pricing) : {});
   const line = guest ? {} : lineOf(key, !editable);
   const scores = round && !editable ? roundScores(season, round) : null;
-  const cost = costOf(line, byId);
+  const cost = costOf(line, byId, priceOf);
   const left = budget - cost;
   const total = (lines: (k: string) => Lineup) => played.reduce((s, r) => s + lineupPoints(lines(r.key), roundScores(season, r)), 0);
+  // A round that has not scored yet has no table of its own: the season's stands in.
+  const shown = scores ? scope : 'season';
   const rows = [
-    ...people.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, points: Math.round((scope === 'season' ? total((k) => entrantLineup(players, p.id, k, budget)) : scores ? lineupPoints(entrantLineup(players, p.id, key, budget), scores) : 0) * 10) / 10 })),
-    ...(!guest && persona.name ? [{ id: 'me', name: persona.name, avatar: persona.avatar, me: true, points: Math.round((scope === 'season' ? total((k) => lineOf(k, true)) : scores ? lineupPoints(line, scores) : 0) * 10) / 10 }] : []),
+    ...people.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, points: Math.round((shown === 'season' ? total((k) => entrantLineup(players, p.id, k, pricing)) : scores ? lineupPoints(entrantLineup(players, p.id, key, pricing), scores) : 0) * 10) / 10 })),
+    ...(!guest && persona.name ? [{ id: 'me', name: persona.name, avatar: persona.avatar, me: true, points: Math.round((shown === 'season' ? total((k) => lineOf(k, true)) : scores ? lineupPoints(line, scores) : 0) * 10) / 10 }] : []),
   ];
   const w = round ? words(round.lock, season.zone) : null;
   const wide = size.w >= 1024;
@@ -252,7 +256,7 @@ export function FantasyScreen(props: ScreenProps) {
     setSaved(false);
     if (!on) { const next = ROLES.find((r) => r !== role && !line[r]); if (next) setRole(next); }
   };
-  const under = <p className="text-center mt-2 text-[14px] tabular-nums" style={muted}>{[round?.label, w ? t(editable ? 'fantasyGame.lock' : 'fantasyGame.locked', { date: w.dateLong, time: w.time }) : null, t('fantasyGame.budget', { n: budget })].filter(Boolean).join(' · ')}</p>;
+  const under = <p className="text-center mt-2 text-[14px] tabular-nums" style={muted}>{[round?.label, w ? t(editable ? 'fantasyGame.lock' : 'fantasyGame.locked', { date: w.dateLong, time: w.time }) : null, pricing.mmr ? t('fantasyGame.budget', { n: budget }) : t('fantasyGame.budgetPoints', { n: budget })].filter(Boolean).join(' · ')}</p>;
 
   return (
     <Screen {...props} heading={t('places.fantasy')} under={under}>
@@ -275,17 +279,17 @@ export function FantasyScreen(props: ScreenProps) {
                   <ul className="grid grid-cols-5 gap-2 sm:gap-5">
                     {ROLES.map((r) => {
                       const p = byId.get(line[r] ?? '') ?? null;
-                      return <li key={r} className="min-w-0"><Slot role={r} player={p} price={p ? priceOf(p) : null} points={scores ? (p ? scores.get(p.id) ?? null : null) : undefined} on={editable && r === role} onClick={editable ? () => setRole(r) : undefined} /></li>;
+                      return <li key={r} className="min-w-0"><Slot role={r} player={p} price={p ? unit(priceOf(p)) : null} points={scores ? (p ? scores.get(p.id) ?? null : null) : undefined} on={editable && r === role} onClick={editable ? () => setRole(r) : undefined} /></li>;
                     })}
                   </ul>
                 )}
                 {editable && (
                   <>
                     <div className="mt-4 flex flex-wrap items-center justify-end gap-4">
-                      <span className="mr-auto text-[14px] tabular-nums" style={{ color: left < 0 ? 'var(--ink-heading)' : 'var(--ink-muted)' }}>{t('fantasyGame.mmr', { n: cost })} / {budget}</span>
+                      <span className="mr-auto text-[14px] tabular-nums" style={{ color: left < 0 ? 'var(--ink-heading)' : 'var(--ink-muted)' }}>{unit(cost)} / {budget}</span>
                       <PrimaryButton disabled={saved || left < 0 || ROLES.some((r) => !line[r])} onClick={() => setSaved(true)}>{t(saved ? 'fantasyGame.saved' : 'fantasyGame.save')}</PrimaryButton>
                     </div>
-                    <Label className="mt-8" right={`MMR · ${t('hub.perGame')}`}>{role}</Label>
+                    <Label className="mt-8" right={`${pricing.mmr ? 'MMR' : t('fantasyGame.price')} · ${t('hub.perGame')}`}>{role}</Label>
                     <ul className={cn('grid gap-x-10', size.w >= 900 && 'grid-cols-2')}>
                       {players.filter((p) => p.role === role).sort((a, b) => priceOf(b) - priceOf(a)).map((p) => {
                         const on = line[role] === p.id;
@@ -310,7 +314,7 @@ export function FantasyScreen(props: ScreenProps) {
           </section>
           <div className="min-w-0">
             <div className="flex gap-5 mb-2 text-[13px]" role="radiogroup" aria-label={t('fantasyGame.table')}>
-              {(['round', 'season'] as const).map((s) => <button key={s} type="button" role="radio" aria-checked={scope === s} onClick={() => setScope(s)} className={cn('py-1 border-b-2', scope === s ? 'font-bold' : 'border-transparent')} style={{ borderColor: scope === s ? 'var(--accent)' : undefined, color: scope === s ? 'var(--ink-heading)' : 'var(--ink-muted)' }}>{s === 'round' ? round?.label ?? t('fantasyGame.round') : t('fantasyGame.season')}</button>)}
+              {(scores ? ['round', 'season'] as const : ['season'] as const).map((s) => <button key={s} type="button" role="radio" aria-checked={shown === s} onClick={() => setScope(s)} className={cn('py-1 border-b-2', shown === s ? 'font-bold' : 'border-transparent')} style={{ borderColor: shown === s ? 'var(--accent)' : undefined, color: shown === s ? 'var(--ink-heading)' : 'var(--ink-muted)' }}>{s === 'round' ? round?.label ?? t('fantasyGame.round') : t('fantasyGame.season')}</button>)}
             </div>
             <Ranking title={t('fantasyGame.table')} right={t('fantasyGame.entrants', { n: rows.length })} rows={rows} />
           </div>

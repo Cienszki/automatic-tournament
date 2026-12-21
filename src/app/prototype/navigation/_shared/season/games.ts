@@ -143,10 +143,23 @@ export function fantasyRounds(season: Season): FantasyRound[] {
   }));
 }
 
-/** The MMR limit: the tournament's own cap, else the live default. */
-export const budgetOf = (season: Season): number => season.world.bundle.config.mmrCap || 24000;
-export const priceOf = (p: Player): number => p.mmr ?? 0;
-export const costOf = (line: Lineup, byId: ReadonlyMap<string, Player>): number => Object.values(line).reduce((s, id) => s + (id ? priceOf(byId.get(id)!) || 0 : 0), 0);
+/**
+ * What a player costs and the limit for five: their MMR within the tournament's cap (the live
+ * default 24000 without one); where players have no MMR, their average score so far (10 before any
+ * game) within five times the middle price.
+ */
+export interface Pricing { mmr: boolean; budget: number; price: (p: Player) => number }
+export function pricingOf(season: Season, players: readonly Player[], score: (id: string) => number | null): Pricing {
+  const withMmr = players.filter((p) => (p.mmr ?? 0) > 0).length;
+  if (players.length && withMmr / players.length >= 0.6) {
+    const middle = [...players.map((p) => p.mmr ?? 0).filter(Boolean)].sort((a, b) => a - b)[Math.floor(withMmr / 2)] ?? 0;
+    return { mmr: true, budget: season.world.bundle.config.mmrCap || 24000, price: (p) => p.mmr ?? middle };
+  }
+  const price = (p: Player) => Math.max(5, Math.round(score(p.id) ?? 10));
+  const prices = players.map(price).sort((a, b) => a - b);
+  return { mmr: false, budget: Math.round((prices[Math.floor(prices.length / 2)] ?? 10) * 5 * 1.1), price };
+}
+export const costOf = (line: Lineup, byId: ReadonlyMap<string, Player>, price: (p: Player) => number): number => Object.values(line).reduce((s, id) => s + (id && byId.get(id) ? price(byId.get(id)!) : 0), 0);
 
 /** Each player's average performance score in the round's games so far; absent when they did not play. */
 export function roundScores(season: Season, round: FantasyRound): Map<string, number> {
@@ -164,15 +177,16 @@ export function roundScores(season: Season, round: FantasyRound): Map<string, nu
 export const lineupPoints = (line: Lineup, scores: ReadonlyMap<string, number>): number => ROLES.reduce((s, r) => s + (scores.get(line[r] ?? '') ?? 0), 0);
 
 /** An entrant's line-up for a round: per position, a player by a rule of their own, within the limit. */
-export function entrantLineup(players: readonly Player[], who: string, round: string, budget: number): Lineup {
+export function entrantLineup(players: readonly Player[], who: string, round: string, pricing: Pricing): Lineup {
   const out: Lineup = {};
-  let left = budget;
+  let left = pricing.budget;
+  const cheapest = Math.min(...players.map(pricing.price));
   for (const [i, role] of ROLES.entries()) {
-    const reserve = (ROLES.length - i - 1) * Math.min(...players.map(priceOf).filter((x) => x > 0), 3000);
-    const options = players.filter((p) => p.role === role && !p.substitute && priceOf(p) <= left - reserve)
+    const reserve = (ROLES.length - i - 1) * cheapest;
+    const options = players.filter((p) => p.role === role && !p.substitute && pricing.price(p) <= left - reserve)
       .sort((a, b) => hashOf(`${who}:${round}:${a.id}`) - hashOf(`${who}:${round}:${b.id}`));
     const pick = options[0];
-    if (pick) { out[role] = pick.id; left -= priceOf(pick); }
+    if (pick) { out[role] = pick.id; left -= pricing.price(pick); }
   }
   return out;
 }

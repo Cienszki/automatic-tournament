@@ -107,11 +107,12 @@ export const pl = {
     change: 'Możesz je zmieniać do {date}, {time}.', guestTable: 'Ranking pojawi się po rozpoczęciu turnieju.', final: 'Tak skończył się turniej',
   },
   fantasyGame: {
-    pitch: 'Wybierz pięciu graczy, po jednym na każdą pozycję, w limicie MMR. Zdobywają punkty fantasy za swoje gry w rundzie.',
+    pitch: 'Wybierz pięciu graczy, po jednym na każdą pozycję, w limicie ceny. Zdobywają punkty fantasy za swoje gry w rundzie.',
     budget: 'Limit {n} MMR', left: 'zostało {n}', over: 'ponad limit o {n}', lock: 'Skład do {date}, {time}', locked: 'Skład zamknięty {date}, {time}',
     lineup: 'Twój skład', table: 'Ranking', round: 'Runda', season: 'Cały sezon', pick: 'Wybierz', save: 'Zapisz skład', saved: 'Skład zapisany', points: '{n} pkt',
     pending: 'gra w tej rundzie', noGames: 'bez gier', empty: 'Nie ustawiono składu.', join: 'Zaloguj się i ułóż swój skład.', you: 'Ty', mmr: '{n} MMR',
     entrants: '{n, plural, one {# osoba gra} few {# osoby grają} many {# osób gra} other {# osoby gra}}', ended: 'Sezon fantasy zakończony',
+    budgetPoints: 'Limit {n} pkt', price: 'Cena',
   },
   casting: {
     mine: 'Twoje mecze', upcoming: 'Nadchodzące mecze', take: 'Castuję', join: 'Co-caster', drop: 'Rezygnuję', lead: 'prowadzisz', co: 'co-caster', handOver: 'Oddaj prowadzenie',
