@@ -5,7 +5,7 @@ const of = (q: string) => choiceOf(new URLSearchParams(q));
 
 describe('the picker’s choice in the address', () => {
   it('reads the defaults', () => {
-    expect(of('')).toEqual({ t: 'pdl-s2', s: 'season', u: 'guest', on: [], fx: 'kierunek' });
+    expect(of('')).toEqual({ t: 'pdl-s2', s: 'season', u: 'guest', on: [], fx: 'kierunek', phone: 0 });
   });
   it('falls back to the default of a value it does not know', () => {
     expect(of('t=nope&s=later&u=king&on=pickem,nope')).toMatchObject({ t: 'pdl-s2', s: 'season', u: 'guest', on: ['pickem'] });
@@ -30,5 +30,15 @@ describe('the picker’s choice in the address', () => {
     expect(of('fx=nope').fx).toBe('kierunek');
     expect(queryOf(of('v=10&fx=mgla')).toString()).toBe('v=10&t=pdl-s2&s=season&u=guest&fx=mgla');
     expect(queryOf(of('v=10&fx=kierunek')).toString()).toBe('v=10&t=pdl-s2&s=season&u=guest');
+  });
+  it('carries the phone’s navigation only when it is a version', () => {
+    expect(of('phone=3').phone).toBe(3);
+    expect(of('phone=0').phone).toBe(0);
+    expect(of('phone=99').phone).toBe(0);
+    expect(of('phone=1.5').phone).toBe(0);
+    expect(of('phone=x').phone).toBe(0);
+    expect(queryOf(of('v=10&phone=2')).toString()).toBe('v=10&t=pdl-s2&s=season&u=guest&phone=2');
+    expect(queryOf(of('v=10&phone=0')).toString()).toBe('v=10&t=pdl-s2&s=season&u=guest');
+    expect(queryOf(of('v=10&fx=mgla&phone=4')).toString()).toBe('v=10&t=pdl-s2&s=season&u=guest&fx=mgla&phone=4');
   });
 });

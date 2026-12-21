@@ -179,6 +179,6 @@ export const pl = {
     tabs: 'Sekcje',
     words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', teams: 'Drużyny', stats: 'Statystyki', cards: 'Gra karciana', myteam: 'Moja drużyna', caster: 'Kącik castera' },
   },
-  picker: { transition: 'Przejście', kierunek: 'Kierunek', kurtyna: 'Kurtyna', glebia: 'Głębia', kaskada: 'Kaskada', mgla: 'Mgła' },
+  picker: { transition: 'Przejście', kierunek: 'Kierunek', kurtyna: 'Kurtyna', glebia: 'Głębia', kaskada: 'Kaskada', mgla: 'Mgła', phone: 'Telefon', phoneNone: 'Obecny' },
   side: { search: 'Szukaj' },
 };

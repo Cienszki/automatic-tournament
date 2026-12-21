@@ -14,6 +14,8 @@ export type FeatureKey = (typeof FEATURES)[number];
 /** How a page change moves (the picker's "Przejście"); the first is the default. */
 export const TRANSITIONS = ['kierunek', 'kurtyna', 'glebia', 'kaskada', 'mgla'] as const;
 export type TransitionKey = (typeof TRANSITIONS)[number];
+/** The phone's navigation (the picker's "Telefon", WP-89): 0 is the frame's own bars, 1 to PHONES the versions. */
+export const PHONES = 6;
 
 /** What the picker chooses; carried by every address inside the prototype. */
 export interface Choice {
@@ -24,6 +26,8 @@ export interface Choice {
   on: FeatureKey[];
   /** How a page change moves. */
   fx: TransitionKey;
+  /** The phone's navigation: 0 the frame's own bars, else a version of WP-89. */
+  phone: number;
 }
 
 export type Position = 'carry' | 'mid' | 'offlane' | 'soft_support' | 'hard_support';

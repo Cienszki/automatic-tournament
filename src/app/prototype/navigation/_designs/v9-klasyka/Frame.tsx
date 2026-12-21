@@ -32,7 +32,7 @@ import { LivePill, PhoneTop, TabBar } from './Phone';
 import { useStatsCategories } from './Rows';
 import { SchedulePage } from './Schedule';
 import { SearchDialog } from './Search';
-import { PageTabs, usePageTabs } from './Selectors';
+import { PageTabs, usePageTabs, type TabRow } from './Selectors';
 import { Start } from './Start';
 import { StatsPage } from './Stats';
 import { TeamsPage } from './Teams';
@@ -42,6 +42,24 @@ export interface SideVariant {
   /** The column's width (px, before the large-window zoom). */
   width: number;
   Component: React.ComponentType<{ model: NavigationModel }>;
+}
+
+/** What a phone's navigation draws from: the model, the page's folder tabs, the page under everything and the place. */
+export interface PhoneBarProps { model: NavigationModel; tabs: TabRow[] | null; here: Place; place: Place }
+
+/**
+ * A version of the phone's navigation (WP-89, the picker's "Telefon", `&phone=N`). It replaces the
+ * frame's own bars under 1024 px: `Top` stands in the sticky head (none: no top bar), `Bottom` after the
+ * page. `tabs: 'own'` hides the frame's folder tabs on a phone, because the version draws the selector
+ * itself. Its bars set `--v9-head` and `--v9-bottom` (phone.css), so pages and sheets leave them room.
+ */
+export interface PhoneVariant {
+  name: string;
+  tabs: 'keep' | 'own';
+  /** How far above the bottom edge the picker stands on a phone (px). */
+  picker: number;
+  Top?: React.ComponentType<PhoneBarProps>;
+  Bottom: React.ComponentType<PhoneBarProps>;
 }
 
 function useIsPhone(): boolean {
@@ -81,7 +99,7 @@ export function Content({ here }: { here: Place }) {
   }
 }
 
-export function Frame({ side }: { side: SideVariant }) {
+export function Frame({ side, phones }: { side: SideVariant; phones?: readonly PhoneVariant[] }) {
   const nav = useNav();
   const season = useSeason();
   const t = useTranslations('v9');
@@ -92,14 +110,21 @@ export function Frame({ side }: { side: SideVariant }) {
   const reduced = reducedMotion;
   const { place } = nav;
   const fx = nav.choice.fx;
+  // The phone's navigation: the frame's own bars, or a version of WP-89 (`&phone=N`).
+  const phoneNo = phones?.[nav.choice.phone - 1] ? nav.choice.phone : 0;
+  const version = phoneNo ? phones![phoneNo - 1] : null;
   useClickMemory();
-  usePickerCorner('bottom-right', 10, phone ? 74 : 10);
+  usePickerCorner('bottom-right', 10, phone ? version?.picker ?? 74 : 10);
   // "Przejście": how a page change moves (motion.ts, klasyka.css); kept in the address as `fx`.
   const options = useMemo<PickerOption[]>(() => [{
     label: t('picker.transition'), value: fx,
     values: TRANSITIONS.map((k) => ({ value: k, text: t(`picker.${k}`) })),
     pick: (v) => nav.choose({ fx: TRANSITIONS.find((k) => k === v) ?? TRANSITIONS[0] }),
-  }], [fx, nav, t]);
+  }, ...(phones?.length ? [{
+    label: t('picker.phone'), value: String(phoneNo),
+    values: [{ value: '0', text: t('picker.phoneNone') }, ...phones.map((p, i) => ({ value: String(i + 1), text: p.name }))],
+    pick: (v: string) => nav.choose({ phone: Number(v) || 0 }),
+  }] : [])], [fx, nav, t, phones, phoneNo]);
   usePickerOptions(options);
   useEffect(() => {
     const root = document.documentElement;
@@ -244,6 +269,10 @@ export function Frame({ side }: { side: SideVariant }) {
   const Side = side.Component;
   const tabs = usePageTabs(bg);
   const column = !!word && TABBED.includes(word);
+  // A phone version that draws the selector itself, or Pick'em and Fantasy as places of their own
+  // (NAVIGATION.md 2), leave the folder tabs out on a phone.
+  const tabsOff = !!version && !!tabs && (version.tabs === 'own' || bg.kind === 'pickem' || bg.kind === 'fantasy');
+  const bars: PhoneBarProps = { model, tabs, here: bg, place };
 
   // "Kaskada": the new page's parts rise one after another (motion.ts).
   useLayoutEffect(() => {
@@ -253,17 +282,18 @@ export function Frame({ side }: { side: SideVariant }) {
   return (
     <NavScope over={over}>
       <div className={cn('v9 relative', scrolled && 'v9-scrolled')} data-layout="side" data-light={light ? '' : undefined}
-        data-band={tabs ? tabs.length : undefined} style={{ ['--v9-side' as string]: `${side.width}px` }}>
+        data-band={tabs ? tabs.length : undefined} data-phone={phoneNo || undefined} data-phone-tabs={tabsOff ? 'off' : undefined}
+        style={{ ['--v9-side' as string]: `${side.width}px` }}>
         <aside className="v9-side max-lg:hidden"><Side model={model} /></aside>
         <div className="v9-head sticky z-30">
-          <header className="v9-bar lg:hidden"><PhoneTop model={model} /></header>
+          {version ? version.Top && <div className="lg:hidden"><version.Top {...bars} /></div> : <header className="v9-bar lg:hidden"><PhoneTop model={model} /></header>}
           {loading && <span aria-hidden className="v9-loading absolute left-0 right-0 bottom-0 h-[2px] overflow-hidden"><span /></span>}
         </div>
 
         {/* The scene: what a page change animates (its own View Transition group, motion.ts). The tabs
             are a group of their own inside it, so they never move with the page. */}
         <div className="v9-scene relative">
-          {tabs && <div className="v9-tabsband v9-col"><div className="v9-tabsband-in"><PageTabs rows={tabs} /></div></div>}
+          {tabs && <div className={cn('v9-tabsband v9-col', tabsOff && 'max-lg:hidden')}><div className="v9-tabsband-in"><PageTabs rows={tabs} /></div></div>}
           <main ref={main} key={bgKey} className={cn('v9-main relative z-[1] [&_.nav-in]:animate-none', entrance.current.cls, boxed ? 'v9-boxed' : 'v9-flow', column && 'v9-col')}>
             <Content here={bg} />
           </main>
@@ -271,7 +301,7 @@ export function Frame({ side }: { side: SideVariant }) {
         </div>
 
         {place.kind === 'match' && <MatchSheet id={place.id} closing={closing} setClosing={setClosing} onClose={closeSheet} />}
-        <div className="lg:hidden"><TabBar model={model} /><LivePill live={model.live} hidden={place.kind === 'match'} /></div>
+        <div className="lg:hidden">{version ? <version.Bottom {...bars} /> : <><TabBar model={model} /><LivePill live={model.live} hidden={place.kind === 'match'} /></>}</div>
         <SearchDialog open={searching} onClose={() => setSearching(false)} />
       </div>
     </NavScope>
