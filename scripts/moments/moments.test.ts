@@ -93,6 +93,15 @@ describe('the cut', () => {
     expect(later.rescheduleRequests[0].status).toBe('approved');
   });
 
+  it('keeps a match that is live in the data live, with the games it has so far', () => {
+    const source = aTournamentRows();
+    source.matches[2] = { ...source.matches[2], status: 'live', scoreA: 1, scoreB: 0, winnerTeamId: null, completedAt: null };
+    source.games = source.games.filter((g) => g.id !== 'm3-2');
+    const s = buildStory(source);
+    expect(match(cutAt({ rows: source, story: s, at: day(8, 1) }), 'm3')).toMatchObject({ status: 'live', scoreA: 1, scoreB: 0 });
+    expect(match(cutAt({ rows: source, story: s, at: day(7) }), 'm3')).toMatchObject({ status: 'scheduled', scoreA: null });
+  });
+
   it('keeps a rematch out until the match it replaces is over', () => {
     const source = aTournamentRows();
     source.matches.push(aMatchRow({ id: 'again', kind: 'rematch', replacesMatchId: 'm3', round: 2, teamAId: 'blue', teamBId: 'red', winnerTeamId: 'red', scheduledAt: new Date(day(12)) }));

@@ -65,8 +65,10 @@ export function matchStates(rows: TournamentRows, story: Story, at: number): Map
     // A rematch is arranged after the match it replaces.
     if (m.replacesMatchId && (story.matches.get(m.replacesMatchId)?.end ?? Infinity) > at) continue;
     const times = story.matches.get(m.id)!;
-    // A match with no result in the data stays upcoming even when its date has passed.
+    // A match with no result in the data stays upcoming even when its date has passed; one that
+    // is live in the data (a seed at its match day) is live from its start on.
     const state: MatchState = m.status === 'bye' ? 'bye'
+      : m.status === 'live' ? (times.start <= at ? 'live' : 'upcoming')
       : m.status !== 'completed' ? 'upcoming'
       : times.end <= at ? 'done' : times.start <= at ? 'live' : 'upcoming';
     out.set(m.id, state);

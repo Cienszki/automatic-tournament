@@ -10,7 +10,7 @@ import { parseRankingRules } from '../../src/features/formats';
 import * as s from '../../src/platform/db/schema';
 import { jsonColumnSchemas } from '../../src/platform/db/schema/json';
 import { createTestDb, type TestDb } from '../../src/platform/db/testing';
-import { buildSeed, insertWorld, removeTournaments, SEED_TOURNAMENTS, type SeedWorld } from './index';
+import { buildSeed, FACTS, insertWorld, PREVIOUS_EDITION, removeTournaments, SEED_SERIES_ID, SEED_TOURNAMENTS, type SeedWorld } from './index';
 
 const NOW = new Date('2026-11-20T12:00:00.000Z');
 
@@ -24,8 +24,9 @@ describe('the default seed', () => {
   });
   afterAll(() => t.close());
 
-  it('has the four tournaments, one per format', () => {
-    expect(world.tournaments.map((x) => x.id)).toEqual(SEED_TOURNAMENTS.map((x) => x.id));
+  it('has the four tournaments, one per format, and no facts', () => {
+    expect(world.tournaments.map((x) => x.id)).toEqual(SEED_TOURNAMENTS.filter((x) => !x.optional).map((x) => x.id));
+    expect(world.facts).toEqual([]);
   });
 
   it('is the same every time for the same options', () => {
@@ -82,7 +83,7 @@ describe('the default seed', () => {
   it('places played matches before now and upcoming ones after it', () => {
     for (const m of world.matches) {
       if (!m.scheduledAt) continue;
-      if (m.status === 'completed') expect(m.scheduledAt.getTime()).toBeLessThan(NOW.getTime());
+      if (m.status === 'completed' || m.status === 'live') expect(m.scheduledAt.getTime()).toBeLessThan(NOW.getTime());
       else expect(m.scheduledAt.getTime()).toBeGreaterThan(NOW.getTime());
     }
   });
@@ -126,9 +127,27 @@ describe('every phase of every seed tournament', () => {
         const [row] = await t.db.select().from(s.tournaments).where(eq(s.tournaments.id, entry.id));
         expect(row.status).toBe(phase === 'registration' ? 'registration' : phase === 'finished' ? 'completed' : 'active');
         const played = world.matches.filter((m) => m.status === 'completed').length;
-        if (phase === 'registration') expect(world.matches).toEqual([]);
+        if (phase === 'registration' || phase === 'draw') expect(world.matches).toEqual([]);
         else expect(played).toBeGreaterThan(0);
+        if (phase === 'draw') {
+          expect(world.groupTeams).toEqual([]);
+          expect(world.teams.every((x) => x.status === 'verified')).toBe(true);
+          expect(row.settings.registration.enabled).toBe(false);
+        }
         if (phase === 'finished') expect(played).toBe(world.matches.length);
+        const live = world.matches.filter((m) => m.status === 'live');
+        if (phase !== 'matchday') expect(live).toEqual([]);
+        else {
+          // One match in progress with a game won, the next under way; others that day before and after it.
+          expect(live).toHaveLength(1);
+          const games = world.games.filter((g) => g.matchId === live[0].id);
+          expect(games.length).toBe((live[0].scoreA ?? 0) + (live[0].scoreB ?? 0));
+          expect(games.length).toBeGreaterThanOrEqual(1);
+          expect(live[0].winnerTeamId ?? null).toBeNull();
+          const today = world.matches.filter((m) => m.scheduledAt && Math.abs(m.scheduledAt.getTime() - NOW.getTime()) < 12 * 3_600_000);
+          expect(today.some((m) => m.status === 'completed')).toBe(true);
+          expect(today.some((m) => m.status === 'scheduled' && m.scheduledAt! > NOW)).toBe(today.length >= 3);
+        }
       });
     }
   }
@@ -136,5 +155,90 @@ describe('every phase of every seed tournament', () => {
   it('refuses a phase a format does not have', () => {
     expect(() => buildSeed({ now: NOW, phases: { 'seed-liga': 'playoffs' } })).toThrow(/no phase "playoffs"/);
     expect(() => buildSeed({ now: NOW, only: ['seed-x'] })).toThrow(/Unknown seed tournament/);
+  });
+});
+
+describe('every tournament with every fact (db:seed by default)', () => {
+  let t: TestDb;
+  let world: SeedWorld;
+  beforeAll(async () => {
+    t = await createTestDb();
+    world = buildSeed({ now: NOW, all: true, facts: FACTS });
+    await insertWorld(t.db, world);
+  });
+  afterAll(() => t.close());
+  const of = (id: string) => world.matches.filter((m) => m.tournamentId === id);
+
+  it('places every fact and says where', () => {
+    expect(world.facts.map((f) => f.fact).sort()).toEqual([...FACTS].sort());
+    expect(world.facts.filter((f) => f.where.startsWith('not placed'))).toEqual([]);
+    expect(world.tournaments.map((x) => x.id)).toEqual([...SEED_TOURNAMENTS.map((x) => x.id), PREVIOUS_EDITION.id]);
+    expect(JSON.stringify(buildSeed({ now: NOW, all: true, facts: FACTS }))).toBe(JSON.stringify(world));
+  });
+
+  it('writes rows the database and the JSON schemas accept', async () => {
+    for (const row of await t.db.select().from(s.tournaments)) {
+      for (const column of ['theme', 'presentation', 'settings', 'features'] as const) {
+        const result = jsonColumnSchemas[`app.tournaments.${column}`].safeParse(row[column]);
+        if (!result.success) throw new Error(`${row.id} ${column}: ${result.error.message}`);
+      }
+    }
+    for (const row of await t.db.select().from(s.stages)) expect(jsonColumnSchemas['app.stages.state'].safeParse(row.state).success).toBe(true);
+    for (const row of await t.db.select().from(s.matches)) expect(jsonColumnSchemas['app.matches.draft_penalties'].safeParse(row.draftPenalties).success).toBe(true);
+  });
+
+  it('has a proposed new time, an undated match with a deadline, and stand-ins', async () => {
+    const [request] = await t.db.select().from(s.rescheduleRequests);
+    expect(request).toMatchObject({ status: 'pending' });
+    expect(world.matches.find((m) => m.id === request.matchId)).toMatchObject({ scheduleState: 'proposed' });
+    const undated = world.matches.filter((m) => m.status === 'scheduled' && m.scheduledAt === null);
+    expect(undated.length).toBeGreaterThan(0);
+    expect(undated.every((m) => m.deadlineAt instanceof Date)).toBe(true);
+    const standins = await t.db.select().from(s.standinRequests);
+    expect(standins.map((r) => [r.status, r.gameNumbers])).toEqual(expect.arrayContaining([['approved', [2]], ['pending', []]]));
+    const approved = standins.find((r) => r.status === 'approved')!;
+    const game2 = world.games.find((g) => g.matchId === approved.matchId && g.number === 2)!;
+    expect(world.performances.some((p) => p.gameId === game2.id && p.steamId64 === approved.standinSteamId64)).toBe(true);
+  });
+
+  it('has tiebreak, showmatch, rematch with the match it replays, and a walkover', () => {
+    const kinds = new Set(world.matches.map((m) => m.kind ?? 'regular'));
+    expect([...kinds].sort()).toEqual(['regular', 'rematch', 'showmatch', 'tiebreak']);
+    const tiebreak = world.matches.find((m) => m.kind === 'tiebreak')!;
+    expect(world.stages.find((x) => x.tournamentId === tiebreak.tournamentId && x.id === tiebreak.stageId)!.state!.tieDecisions[0].tieRef).toBe(tiebreak.tieRef);
+    const rematch = world.matches.find((m) => m.kind === 'rematch')!;
+    expect(world.matches.find((m) => m.id === rematch.replacesMatchId)).toMatchObject({ status: 'completed' });
+    const walkover = world.matches.find((m) => m.forfeitScope === 'series')!;
+    const games = world.games.filter((g) => g.matchId === walkover.id);
+    expect(games.every((g) => g.isForfeit && g.dotaMatchId === null)).toBe(true);
+    expect(world.performances.some((p) => games.some((g) => g.id === p.gameId))).toBe(false);
+  });
+
+  it('has casters on matches, draft penalties and full sign-ups', async () => {
+    const casters = await t.db.select().from(s.matchCasters);
+    expect(casters.filter((c) => c.isMain).length).toBeGreaterThanOrEqual(2);
+    const live = world.matches.find((m) => m.status === 'live')!;
+    expect(casters.some((c) => c.matchId === live.id)).toBe(true);
+    expect(world.matches.filter((m) => m.draftPenalties?.length)).toHaveLength(1);
+    const lan = world.tournaments.find((x) => x.id === 'seed-lan')!;
+    expect(lan.settings!.registration.maxTeams).toBe(world.teams.filter((x) => x.tournamentId === 'seed-lan').length);
+  });
+
+  it('has a LAN bracket with no teams yet, prizes on and off, Pick\'em, Fantasy and the card game, and a previous edition', async () => {
+    const bracket = of('seed-lan').filter((m) => m.stageId === 'lan');
+    expect(bracket).toHaveLength(3);
+    expect(bracket.every((m) => !m.teamAId && !m.teamBId && m.status === 'scheduled')).toBe(true);
+    const features = (id: string) => world.tournaments.find((x) => x.id === id)!.features!;
+    expect([features('seed-grupy').prizes.enabled, features('seed-liga').prizes.enabled]).toEqual([true, false]);
+    expect(await t.db.select().from(s.prizes)).toHaveLength(3);
+    expect([features('seed-grupy').pickem.enabled, features('seed-liga').fantasy.enabled, features('seed-lan').cards.enabled]).toEqual([true, true, true]);
+    const series = world.tournaments.filter((x) => x.seriesId === SEED_SERIES_ID).map((x) => x.id);
+    expect(series).toEqual(['seed-liga', PREVIOUS_EDITION.id]);
+    expect(of(PREVIOUS_EDITION.id).every((m) => m.status === 'completed')).toBe(true);
+  });
+
+  it('keeps the four tournaments as they were when no facts and no fifth tournament are asked for', () => {
+    expect(JSON.stringify(buildSeed({ now: NOW, facts: [] }))).toBe(JSON.stringify(buildSeed({ now: NOW })));
+    expect(() => buildSeed({ now: NOW, facts: ['nope'] })).toThrow(/Unknown fact/);
   });
 });

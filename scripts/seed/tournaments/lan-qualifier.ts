@@ -6,7 +6,7 @@ import type { TournamentRow } from '../builders';
 import { defaultSettings, defaultTheme } from '../defaults';
 import { TournamentDraft, type DraftContext } from '../draft';
 import { swissPairs } from '../formats';
-import { firstRoundFor, statusFor, type Phase } from './phase';
+import { beforeDraw, firstRoundFor, statusFor, type Phase } from './phase';
 import { roundState, seedMmr, setState, swissRecords } from './swiss';
 import type { MatchRow } from '../builders';
 import type { StageState } from '../../../src/platform/db/schema/json/formats';
@@ -14,7 +14,7 @@ import type { StageState } from '../../../src/platform/db/schema/json/formats';
 const ROUNDS = 3;
 
 export function buildLanQualifier(ctx: DraftContext, phase: Phase, teamNames: readonly string[]): TournamentDraft {
-  const played = phase === 'registration' ? 0 : phase === 'mid-season' ? 2 : ROUNDS;
+  const played = beforeDraw(phase) ? 0 : phase === 'mid-season' || phase === 'matchday' ? 2 : ROUNDS;
   const d = new TournamentDraft(ctx, {
     id: 'seed-lan', name: 'Kwalifikacje LAN', shortName: 'LAN', formatPreset: 'swiss', status: statusFor(phase), leagueId: 99999,
     theme: defaultTheme('#ff7a45') as TournamentRow['theme'],
@@ -22,16 +22,17 @@ export function buildLanQualifier(ctx: DraftContext, phase: Phase, teamNames: re
   });
   const stageId = d.stage({
     id: 'qualifier', kind: 'swiss', name: 'Kwalifikacje', defaultBestOf: 3,
-    status: phase === 'registration' ? 'planned' : played === ROUNDS ? 'complete' : 'active',
+    status: beforeDraw(phase) ? 'planned' : played === ROUNDS ? 'complete' : 'active',
     settings: { format: 'lan-qualifier', useMmrSeeding: true, pairingBand: 1500, plannedRounds: ROUNDS, allowConsecutiveRematch: false },
   });
   const groupId = d.group({ id: 'swiss', stageId, name: 'Kwalifikacje', settings: { isSwissField: true } });
   const teams = d.teams(teamNames.slice(0, 12), { mmr: [3000, 7000] });
   const seeded = [...teams].sort((x, y) => seedMmr(d, y) - seedMmr(d, x));
-  d.join(groupId, seeded);
+  // Registration keeps the seed's old shape (the field already listed); the draw has none.
+  if (phase !== 'draw') d.join(groupId, seeded);
   const groupA = seeded.slice(0, 4);
   const groupB = seeded.slice(4);
-  if (phase === 'registration') {
+  if (beforeDraw(phase)) {
     setState(d.world.stages[0], { tieDecisions: [], lanQualifier: { groupA: [] } });
     return d;
   }
@@ -51,6 +52,7 @@ export function buildLanQualifier(ctx: DraftContext, phase: Phase, teamNames: re
     }));
     const matches: MatchRow[] = [...gsl, ...swiss];
     if (round <= played) matches.forEach((m) => d.play(m));
+    else if (phase === 'matchday') d.matchday(matches);
     rounds.push(roundState(round, matches, round <= played));
   }
   setState(d.world.stages[0], {

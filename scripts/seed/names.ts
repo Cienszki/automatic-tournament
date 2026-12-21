@@ -26,3 +26,9 @@ export function tagOf(name: string): string {
   const raw = words.length > 1 ? words.map((w) => w[0]).join('') : name.slice(0, 3);
   return raw.toUpperCase().slice(0, 4);
 }
+
+/** More names, for the tournaments added later (the MMR-limited one); kept apart so the others keep theirs. */
+export const MORE_TEAM_NAMES = [
+  'Pogromcy Mitów', 'Czarne Owce', 'Nieobecni', 'Kawa Bez Cukru', 'Ostatni Autobus', 'Leśni Ludzie',
+  'Zaspane Wiewiórki', 'Mistrzowie Pauzy', 'Gwiezdny Pył', 'Bez Nazwy', 'Późny Obiad', 'Wesoła Gromadka',
+] as const;
