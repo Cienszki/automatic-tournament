@@ -155,8 +155,10 @@ export function pricingOf(season: Season, players: readonly Player[], score: (id
     const middle = [...players.map((p) => p.mmr ?? 0).filter(Boolean)].sort((a, b) => a - b)[Math.floor(withMmr / 2)] ?? 0;
     return { mmr: true, budget: season.world.bundle.config.mmrCap || 24000, price: (p) => p.mmr ?? middle };
   }
-  const price = (p: Player) => Math.max(5, Math.round(score(p.id) ?? 10));
-  const prices = players.map(price).sort((a, b) => a - b);
+  // Worked out once: line-ups are filled many times over (every entrant, every round).
+  const known = new Map(players.map((p) => [p.id, Math.max(5, Math.round(score(p.id) ?? 10))]));
+  const price = (p: Player) => known.get(p.id) ?? Math.max(5, Math.round(score(p.id) ?? 10));
+  const prices = [...known.values()].sort((a, b) => a - b);
   return { mmr: false, budget: Math.round((prices[Math.floor(prices.length / 2)] ?? 10) * 5 * 1.1), price };
 }
 export const costOf = (line: Lineup, byId: ReadonlyMap<string, Player>, price: (p: Player) => number): number => Object.values(line).reduce((s, id) => s + (id && byId.get(id) ? price(byId.get(id)!) : 0), 0);
@@ -177,14 +179,19 @@ export function roundScores(season: Season, round: FantasyRound): Map<string, nu
 export const lineupPoints = (line: Lineup, scores: ReadonlyMap<string, number>): number => ROLES.reduce((s, r) => s + (scores.get(line[r] ?? '') ?? 0), 0);
 
 /** An entrant's line-up for a round: per position, a player by a rule of their own, within the limit. */
-export function entrantLineup(players: readonly Player[], who: string, round: string, pricing: Pricing): Lineup {
+export function entrantLineup(all: readonly Player[], who: string, round: FantasyRound | string, pricing: Pricing): Lineup {
+  // Picked from the teams that play in the round, as anyone would, when every position has someone there.
+  const playing = typeof round === 'string' ? null : new Set(round.matches.flatMap((m) => [m.a, m.b]).filter(Boolean));
+  const there = playing ? all.filter((p) => playing.has(p.teamId)) : [];
+  const players = ROLES.every((r) => there.some((p) => p.role === r)) ? there : all;
+  const key = typeof round === 'string' ? round : round.key;
   const out: Lineup = {};
   let left = pricing.budget;
   const cheapest = Math.min(...players.map(pricing.price));
   for (const [i, role] of ROLES.entries()) {
     const reserve = (ROLES.length - i - 1) * cheapest;
     const options = players.filter((p) => p.role === role && !p.substitute && pricing.price(p) <= left - reserve)
-      .sort((a, b) => hashOf(`${who}:${round}:${a.id}`) - hashOf(`${who}:${round}:${b.id}`));
+      .sort((a, b) => hashOf(`${who}:${key}:${a.id}`) - hashOf(`${who}:${key}:${b.id}`));
     const pick = options[0];
     if (pick) { out[role] = pick.id; left -= pricing.price(pick); }
   }

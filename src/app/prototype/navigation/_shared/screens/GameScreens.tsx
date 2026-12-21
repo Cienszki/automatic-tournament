@@ -83,7 +83,7 @@ function TeamLine({ id, state, onClick, drag, open }: { id: string; state?: Pick
     : <div className={cls} style={state === 'hit' ? { color: 'var(--ink-title)', fontWeight: 700 } : undefined}>{body}</div>;
 }
 
-function BucketColumn({ b, ids, on, open, choose, put, drop, states }: { b: Bucket; ids: string[]; on?: boolean; open: boolean; choose?: () => void; put?: (id: string) => void; drop?: (id: string) => void; states?: Map<string, PickState> }) {
+function BucketColumn({ b, ids, on, open, choose, put, drop, states, preview }: { b: Bucket; ids: string[]; on?: boolean; open: boolean; choose?: () => void; put?: (id: string) => void; drop?: (id: string) => void; states?: Map<string, PickState>; preview?: boolean }) {
   const size = b.to - b.from + 1;
   return (
     <section onDragOver={(e) => { if (open && ids.length < size) e.preventDefault(); }} onDrop={(e) => { e.preventDefault(); put?.(e.dataTransfer.getData('text')); }}>
@@ -91,7 +91,7 @@ function BucketColumn({ b, ids, on, open, choose, put, drop, states }: { b: Buck
         <span className="font-bold">{bucketName(b)}</span>
         <span className="text-[13px] tabular-nums" style={muted}>{open ? `${ids.length}/${size} · ` : ''}{t('pickemGame.points', { n: b.points })}</span>
       </button>
-      <ul className="grid content-start" style={{ borderLeft: `3px solid ${on && open ? 'var(--accent)' : 'var(--line-strong)'}`, minHeight: size * 42 }}>
+      <ul className="grid content-start" style={{ borderLeft: `3px solid ${on && open ? 'var(--accent)' : 'var(--line-strong)'}`, minHeight: preview ? 24 : size * 42 }}>
         {ids.map((id) => <li key={id}><TeamLine id={id} open={open} drag={false} state={states?.get(id)} onClick={open && drop ? () => drop(id) : undefined} /></li>)}
       </ul>
     </section>
@@ -159,7 +159,7 @@ export function PickemScreen(props: ScreenProps) {
               )}
               <div className={cn(guest && wide && 'col-span-2')}>
                 <div className={cn('grid gap-x-8 gap-y-6', size.w >= 420 && 'grid-cols-2', size.w >= 900 && 'grid-cols-3')}>
-                  {buckets.map((b, i) => <BucketColumn key={b.id} b={b} ids={guest ? [] : inBucket(i)} on={!guest && i === target} open={!guest} choose={() => setTarget(i)} put={(id) => put(id, i)} drop={drop} />)}
+                  {buckets.map((b, i) => <BucketColumn key={b.id} b={b} preview={guest} ids={guest ? [] : inBucket(i)} on={!guest && i === target} open={!guest} choose={() => setTarget(i)} put={(id) => put(id, i)} drop={drop} />)}
                 </div>
                 {!guest && (
                   <div className="mt-8 flex flex-wrap items-center justify-end gap-4">
@@ -220,6 +220,8 @@ export function FantasyScreen(props: ScreenProps) {
   const [saved, setSaved] = useState(false);
   const [scope, setScope] = useState<'round' | 'season'>('round');
   const rounds = useMemo(() => fantasyRounds(season), [season]);
+  // Each round's scores once per moment, not once per entrant.
+  const scoresOf = useMemo(() => { const kept = new Map<string, Map<string, number>>(); return (r: (typeof rounds)[number]) => { if (!kept.has(r.key)) kept.set(r.key, roundScores(season, r)); return kept.get(r.key)!; }; }, [season]);
   const players = useMemo(() => season.players.filter((p) => p.role && !p.substitute), [season]);
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
   const people = useMemo(() => entrants(season, ENTRANTS, persona.name), [season, persona.name]);
@@ -236,16 +238,16 @@ export function FantasyScreen(props: ScreenProps) {
   const editable = !guest && (!round || round.lock > now);
   const played = rounds.filter((r) => r.lock <= now);
   // A locked round the visitor never set in this browser shows the fixture's line-up for them.
-  const lineOf = (k: string, locked: boolean): Lineup => kept[k] ?? (locked && persona.name ? entrantLineup(players, `me:${persona.name}`, k, pricing) : {});
+  const lineOf = (k: string, locked: boolean): Lineup => kept[k] ?? (locked && persona.name ? entrantLineup(players, `me:${persona.name}`, rounds.find((r) => r.key === k) ?? k, pricing) : {});
   const line = guest ? {} : lineOf(key, !editable);
-  const scores = round && !editable ? roundScores(season, round) : null;
+  const scores = round && !editable ? scoresOf(round) : null;
   const cost = costOf(line, byId, priceOf);
   const left = budget - cost;
-  const total = (lines: (k: string) => Lineup) => played.reduce((s, r) => s + lineupPoints(lines(r.key), roundScores(season, r)), 0);
+  const total = (lines: (k: string) => Lineup) => played.reduce((s, r) => s + lineupPoints(lines(r.key), scoresOf(r)), 0);
   // A round that has not scored yet has no table of its own: the season's stands in.
   const shown = scores ? scope : 'season';
   const rows = [
-    ...people.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, points: Math.round((shown === 'season' ? total((k) => entrantLineup(players, p.id, k, pricing)) : scores ? lineupPoints(entrantLineup(players, p.id, key, pricing), scores) : 0) * 10) / 10 })),
+    ...people.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, points: Math.round((shown === 'season' ? total((k) => entrantLineup(players, p.id, rounds.find((r) => r.key === k) ?? k, pricing)) : scores ? lineupPoints(entrantLineup(players, p.id, round ?? key, pricing), scores) : 0) * 10) / 10 })),
     ...(!guest && persona.name ? [{ id: 'me', name: persona.name, avatar: persona.avatar, me: true, points: Math.round((shown === 'season' ? total((k) => lineOf(k, true)) : scores ? lineupPoints(line, scores) : 0) * 10) / 10 }] : []),
   ];
   const w = round ? words(round.lock, season.zone) : null;
