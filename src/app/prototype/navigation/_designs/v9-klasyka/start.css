@@ -29,8 +29,8 @@
 @media (max-width: 1023px) { .v9-recs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 639px) { .v9-recs { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 .v9-rec { display: block; position: relative; color: var(--ink); outline: none; }
-.v9-rec-art { display: block; overflow: hidden; aspect-ratio: 16 / 7; -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 96%); mask-image: linear-gradient(180deg, #000 30%, transparent 96%); }
-.v9-rec-art > * { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform 400ms var(--v9-ease, ease); }
+.v9-rec-art { display: block; overflow: hidden; aspect-ratio: 16 / 7; background: radial-gradient(120% 90% at 30% 35%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%); -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 96%); mask-image: linear-gradient(180deg, #000 30%, transparent 96%); }
+.v9-rec-art > * { width: 100%; height: 100%; background: transparent !important; object-fit: cover; object-position: 50% 30%; transition: transform 400ms var(--v9-ease, ease); }
 .v9-rec:hover .v9-rec-art > *, .v9-rec:focus-visible .v9-rec-art > * { transform: scale(1.04); }
 .v9-rec-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: -54px; padding-left: 14px; border-left: 2px solid var(--accent); }
 .v9-rec-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: var(--mark); }
@@ -48,7 +48,7 @@
 .v9-start { --v9-peek: 68px; }
 .v9-hero { position: relative; }
 @media (min-width: 1024px) {
-  .v9-start .v9-hero { height: calc((100dvh - var(--v9-top)) / var(--v9-z, 1) - var(--v9-peek)); min-height: 560px; max-height: none; }
+  .v9-start .v9-hero { height: calc((100dvh - var(--v9-top)) / var(--v9-z, 1) - var(--v9-peek)); min-height: 560px; max-height: 1120px; }
   .v9-start .v9-hero-block { justify-content: flex-end; padding-block: 24px 40px; }
   .v9-start .v9-hero-media { flex: 1 1 0; max-height: none; align-items: center; }
   .v9-start .v9-hero-media > * { max-height: min(540px, 100%); }
