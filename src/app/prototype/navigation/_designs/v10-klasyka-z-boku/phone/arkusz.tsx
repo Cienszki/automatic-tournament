@@ -10,6 +10,7 @@ import { ChevronUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useRef, useState } from 'react';
 import { PlaceLink } from '../../../_shared/nav';
+import { Dot } from '../../v9-klasyka/Header';
 import type { PhoneBarProps, PhoneVariant } from '../../v9-klasyka';
 import { AccountTarget, Glyph, LiveTarget, LogoLink, SearchTarget, Sheet, useBarSize, usePhonePlaces, useSwipeUp } from './parts';
 
@@ -27,12 +28,12 @@ function Bottom({ model, tabs }: PhoneBarProps) {
     <>
       <div ref={bar} className="v9p-bottom v9p2-bar">
         <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-label={t('open')} className="v9p2-open" {...swipe}>
-          {here ? <Glyph entry={{ ...here, dot }} /> : <Glyph entry={{ Icon: ChevronUp, dot }} />}
+          {here ? <Glyph entry={{ ...here, dot: false }} /> : <Glyph entry={{ Icon: ChevronUp, dot: false }} />}
           <span className="min-w-0 flex flex-col items-start leading-tight">
             <span className="v9p2-word truncate max-w-full">{here?.label ?? t('places')}</span>
             {tab && <span className="v9p2-sub truncate max-w-full">{tab.title ?? tab.label}</span>}
           </span>
-          <ChevronUp aria-hidden className="ml-auto w-5 h-5 shrink-0 opacity-60" />
+          <span className="relative ml-auto shrink-0"><ChevronUp aria-hidden className="w-5 h-5 opacity-60" />{dot && <Dot className="absolute -top-1 -right-1.5" />}</span>
         </button>
         <LiveTarget live={model.live} className="mr-1.5" />
       </div>

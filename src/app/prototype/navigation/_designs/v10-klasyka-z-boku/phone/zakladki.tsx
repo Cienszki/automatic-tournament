@@ -31,7 +31,7 @@ function Bottom({ model, tabs }: PhoneBarProps) {
   const dot = places.some((p) => p.dot && !MAIN.includes(p.id));
   const button = (
     <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-label={t('places')} aria-current={rows && here ? 'page' : undefined} className="v9p4-here">
-      {rows && here ? <Glyph entry={here} /> : <Glyph entry={{ Icon: LayoutGrid, dot }} />}
+      {rows && here ? <Glyph entry={{ ...here, dot: here.dot || dot }} /> : <Glyph entry={{ Icon: LayoutGrid, dot }} />}
       <span className="v9p-tab-word">{rows && here ? here.label : t('more')}</span>
     </button>
   );

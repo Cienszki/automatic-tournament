@@ -107,14 +107,16 @@ function Dial({ places }: { places: PhonePlace[] }) {
     first.current = false;
   }, [current]);
 
-  // A turn by the finger: the word that comes to rest in the middle opens.
+  // A turn by the finger: the word that comes to rest in the middle opens, once the finger has let go
+  // and the row has stopped.
   useEffect(() => {
     const box = dial.current;
     if (!box) return;
     let timer = 0;
+    let holding = false;
     const settle = () => {
       window.clearTimeout(timer);
-      if (!touched.current) return;
+      if (holding || !touched.current) return;
       touched.current = false;
       const mid = box.scrollLeft + box.clientWidth / 2;
       let best: HTMLElement | null = null;
@@ -128,18 +130,28 @@ function Dial({ places }: { places: PhonePlace[] }) {
       const to = list.find((p) => p.id === id);
       if (to && to.id !== here) n.go(to.place);
     };
-    const onScroll = () => { window.clearTimeout(timer); timer = window.setTimeout(settle, 160); };
-    const touch = () => { touched.current = true; };
-    box.addEventListener('scroll', onScroll, { passive: true });
-    box.addEventListener('pointerdown', touch);
-    box.addEventListener('touchstart', touch, { passive: true });
-    box.addEventListener('wheel', touch, { passive: true });
+    const later = () => { window.clearTimeout(timer); timer = window.setTimeout(settle, 180); };
+    const down = () => { touched.current = true; holding = true; };
+    const up = () => { holding = false; later(); };
+    const wheel = () => { touched.current = true; later(); };
+    box.addEventListener('scroll', later, { passive: true });
+    box.addEventListener('scrollend', settle);
+    box.addEventListener('pointerdown', down);
+    box.addEventListener('touchstart', down, { passive: true });
+    box.addEventListener('touchend', up);
+    box.addEventListener('touchcancel', up);
+    box.addEventListener('pointerup', up);
+    box.addEventListener('wheel', wheel, { passive: true });
     return () => {
       window.clearTimeout(timer);
-      box.removeEventListener('scroll', onScroll);
-      box.removeEventListener('pointerdown', touch);
-      box.removeEventListener('touchstart', touch);
-      box.removeEventListener('wheel', touch);
+      box.removeEventListener('scroll', later);
+      box.removeEventListener('scrollend', settle);
+      box.removeEventListener('pointerdown', down);
+      box.removeEventListener('touchstart', down);
+      box.removeEventListener('touchend', up);
+      box.removeEventListener('touchcancel', up);
+      box.removeEventListener('pointerup', up);
+      box.removeEventListener('wheel', wheel);
     };
   }, []);
 
