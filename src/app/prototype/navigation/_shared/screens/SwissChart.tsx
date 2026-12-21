@@ -56,7 +56,7 @@ function layout(buckets: Bucket[], cols: number, width: number, height: number) 
   const bandH = (band: Band, row: number) => Math.max(0, ...Array.from({ length: cols }, (_, i) => stackH(band, i + 1, row)));
   const total = (row: number) => HEAD + LABEL + bandH('top', row) + BAND_GAP + LABEL + bandH('bottom', row);
   // The tallest rows that fit, between readable and comfortable.
-  let row = 40;
+  let row = 52;
   while (row > 24 && total(row) > height) row -= 1;
   const gap = Math.round(Math.max(18, Math.min(44, width * 0.02)));
   const card = Math.floor((width - (cols - 1) * gap) / cols);

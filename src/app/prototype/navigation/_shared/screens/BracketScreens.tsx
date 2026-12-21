@@ -75,7 +75,7 @@ const BETWEEN = 26;
 interface Geometry { card: number; gap: number; row: number; pitch: number; zoom: number; width: number; height: number; scroll: boolean }
 
 /**
- * Fits the tree to the box: a larger box zooms it (up to 2.2×, so a LAN of four fills the page) and
+ * Fits the tree to the box: a larger box zooms it (up to 2.6× a 1440 px page, so a LAN of four fills it) and
  * spreads its rows over the height; a smaller one narrows its cards and rows.
  */
 function fit(shape: Shape, box: { w: number; h: number }): Geometry | null {
@@ -86,7 +86,7 @@ function fit(shape: Shape, box: { w: number; h: number }): Geometry | null {
   const needH = fixed + slots * (ch(ROW) + SPACE);
   const z = Math.min(box.w / needW, box.h / needH);
   if (z >= 1) {
-    const zoom = Math.min(z, 2.2);
+    const zoom = Math.min(z, 2.6 * Math.max(1, box.w / 1440));
     const pitch = Math.min(3 * ch(ROW), Math.max(ch(ROW) + SPACE, (box.h / zoom - fixed - 8) / slots));
     return { card: CARD, gap: GAP, row: ROW, pitch, zoom, width: needW, height: fixed + slots * pitch, scroll: false };
   }

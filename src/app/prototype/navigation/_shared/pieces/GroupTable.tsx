@@ -67,8 +67,8 @@ export function StandingsTable<R extends Row>({ rows, columns, lines = [], mine,
                 <td className="place">{i > 0 && rows[i - 1].place === r.place ? '' : r.place}</td>
                 <td className="w-full max-w-0">
                   <PlaceLink to={r.team.place} className="flex items-center gap-3 min-w-0 py-1">
-                    <TeamCrest team={r.team} size={big ? 38 : 30} />
-                    <FitText text={r.team.name} max={big ? 19 : 16} min={12} lines={2} className="font-semibold leading-tight" style={{ color: 'var(--ink)' }} />
+                    <TeamCrest team={r.team} size={row && row >= 80 ? 46 : big ? 38 : 30} />
+                    <FitText text={r.team.name} max={row && row >= 80 ? 22 : big ? 19 : 16} min={12} lines={2} className="font-semibold leading-tight" style={{ color: 'var(--ink)' }} />
                   </PlaceLink>
                 </td>
                 {columns.map((c) => <td key={c.key} className={cn(c.align === 'left' ? 'px-1.5' : 'num', cls(c), c.strong && 'strong font-logik-extended-bold')}>{c.cell(r)}</td>)}

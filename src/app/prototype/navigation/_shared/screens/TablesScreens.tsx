@@ -43,7 +43,7 @@ export function TableViews({ place }: { place: Place }) {
 }
 
 /**
- * Rows tall enough for the tables to fill a computer's window (50 to 76 px), from how many rows the
+ * Rows tall enough for the tables to fill a computer's window (50 to 76 px; 92 on a tall one), from how many rows the
  * tallest column of the page has: tables side by side (as the grid lays out the page's column, two or
  * three of them) count once, tables one under another add up. None on a phone.
  */
@@ -60,7 +60,7 @@ function useRowHeight(sizes: readonly number[]): number | undefined {
   const lines: number[] = [];
   for (let i = 0; i < sizes.length; i += across) lines.push(Math.max(...sizes.slice(i, i + across)));
   const rows = lines.reduce((a, b) => a + b, 0);
-  return Math.round(Math.max(50, Math.min(76, (win.h - 190 - lines.length * 100) / rows)));
+  return Math.round(Math.max(50, Math.min(win.h >= 1300 ? 92 : 76, (win.h - 190 - lines.length * 100) / rows)));
 }
 
 export function TablesScreen(props: ScreenProps & { views?: React.ReactNode }) {
