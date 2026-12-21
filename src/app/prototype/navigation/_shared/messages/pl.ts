@@ -61,10 +61,14 @@ export const pl = {
     register: 'Zapisz drużynę', myTeam: 'Moja drużyna', live: 'Mecz na żywo', next: 'Następny mecz', champion: 'Zwycięzca', trailer: 'Zwiastun', sponsor: 'Sponsor', closes: 'Zapisy do {date}, {time}',
   },
   tables: { team: 'Drużyna', m: 'M', w: 'W', d: 'R', l: 'P', pts: 'Pkt', form: 'Forma', crossbox: 'Kto z kim', beforeDraw: 'Tabele pojawią się po losowaniu.', move: '{n, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} w tydzień' },
-  bracket: { final: 'Wielki finał', third: 'Mecz o 3. miejsce', semi: 'Półfinał', round: 'Runda {n}', upper: 'Górna drabinka, runda {n}', lower: 'Dolna drabinka, runda {n}', wildcard: 'Dzika karta', empty: 'Drabinka pojawi się po losowaniu.' },
+  bracket: { final: 'Wielki finał', third: 'Mecz o 3. miejsce', semi: 'Półfinał', round: 'Runda {n}', upper: 'Górna drabinka, runda {n}', lower: 'Dolna drabinka, runda {n}', wildcard: 'Dzika karta', empty: 'Drabinka pojawi się po losowaniu.',
+    finalPlain: 'Finał', quarter: 'Ćwierćfinał',
+    of: { final: 'wielkiego finału', finalPlain: 'finału', third: 'meczu o 3. miejsce', semi: 'półfinału', quarter: 'ćwierćfinału', round: 'rundy {n}', upper: 'rundy {n} górnej drabinki', lower: 'rundy {n} dolnej drabinki', wildcard: 'dzikiej karty' },
+  },
   match: {
     game: 'Gra {n}', bye: 'Wolny los', winnerOf: 'Zwycięzca {code}', loserOf: 'Przegrany {code}', watch: 'Oglądaj na Twitchu', gold: '{team}: +{n}k złota', bans: 'Bany', unknown: 'Nieznany gracz',
     teamsUnknown: 'Drużyny nie są jeszcze znane.', h2h: 'Wcześniej', forfeited: 'Mecz oddany walkowerem, bez gier.', noGames: 'Ten mecz nie ma zapisanych gier.', standin: 'Stand-in: {name} ({team})',
+    winnerOfRound: 'Zwycięzca {round}', loserOfRound: 'Przegrany {round}', substitute: 'W zastępstwie: {name} ({team})',
   },
   team: {
     place: '{n}. miejsce', series: 'Serie', games: 'Gry', won: 'Wygrane', mmr: 'Suma MMR', captain: 'Kapitan', next: 'Następny mecz', noNext: 'Brak zaplanowanego meczu', last: 'Ostatnia seria',

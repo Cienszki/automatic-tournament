@@ -9,6 +9,7 @@ import { useNow, useSeason } from '../context';
 import { liveGameOf, type LiveGame } from '../fixtures/live';
 import { PlaceLink } from '../nav';
 import type { SeasonRecord } from '../season/numbers';
+import { roundOf } from '../season/rounds';
 import type { SeasonMatch, Table } from '../season/season';
 import { DAY, HOUR, MINUTE, words } from '../season/time';
 import type { Team } from '../season/world';
@@ -45,13 +46,16 @@ export function useLiveGame(m: SeasonMatch | null | undefined): LiveGame | null 
   return m?.status === 'live' ? liveGameOf(season.world.matchById.get(m.id), now) : null;
 }
 
-/** A side's name: the team, or where it comes from ("Zwycięzca U2A"), or "Do ustalenia". */
+/** A side's name: the team, or where it comes from in plain words ("Zwycięzca półfinału"), or "Do ustalenia". */
 export function useSideName(m: SeasonMatch, side: 'a' | 'b'): { team: Team | null; text: string } {
   const season = useSeason();
-  const { team, from } = season.slot(m, side);
+  const team = season.team(m[side]);
   if (team) return { team, text: team.name };
   if (m.status === 'bye') return { team: null, text: t('match.bye') };
-  return { team: null, text: from?.code ? t(from.result === 'winner' ? 'match.winnerOf' : 'match.loserOf', { code: from.code }) : t('common.tbd') };
+  const feeder = side === 'a' ? m.feederA : m.feederB;
+  const from = feeder ? season.world.matchById.get(feeder.matchId) : null;
+  if (!feeder || !from) return { team: null, text: t('common.tbd') };
+  return { team: null, text: t(feeder.result === 'winner' ? 'match.winnerOfRound' : 'match.loserOfRound', { round: roundOf(from, season) }) };
 }
 
 function Side({ m, side, right, size, nameSize, record }: { m: SeasonMatch; side: 'a' | 'b'; right?: boolean; size: number; nameSize: number; record?: string }) {

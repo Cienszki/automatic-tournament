@@ -3,13 +3,29 @@
 import { t } from '../text';
 import type { Season, SeasonMatch } from './season';
 
-/** A round's name: the final, the semifinals, or its number on its side. */
-export function roundName(m: Pick<SeasonMatch, 'side' | 'round' | 'nextWinner'>, season: Season): string {
-  if (!m.nextWinner && m.side !== 'third_place') return t('bracket.final');
-  if (m.side === 'third_place') return t('bracket.third');
+type Round = Pick<SeasonMatch, 'side' | 'round' | 'nextWinner'>;
+type Kind = 'final' | 'finalPlain' | 'third' | 'semi' | 'quarter' | 'round' | 'upper' | 'lower' | 'wildcard';
+
+/** Which round it is: the final, the semifinals, the quarterfinals, or its number on its side. */
+function kindOf(m: Round, season: Season): Kind {
+  const double = season.bracket.some((x) => x.side === 'lower');
+  if (!m.nextWinner && m.side !== 'third_place') return double ? 'final' : 'finalPlain';
+  if (m.side === 'third_place') return 'third';
   const final = season.bracket.find((x) => !x.nextWinner && x.side !== 'third_place');
   const intoFinal = season.bracket.filter((x) => x.nextWinner?.matchId === final?.id);
-  const double = season.bracket.some((x) => x.side === 'lower');
-  if (!double && intoFinal.length === 2 && m.nextWinner?.matchId === final?.id) return t('bracket.semi');
-  return t(m.side === 'lower' ? 'bracket.lower' : m.side === 'wildcard' ? 'bracket.wildcard' : double ? 'bracket.upper' : 'bracket.round', { n: m.round });
+  if (!double && intoFinal.length === 2) {
+    if (m.nextWinner?.matchId === final?.id) return 'semi';
+    if (intoFinal.some((x) => x.id === m.nextWinner?.matchId)) return 'quarter';
+  }
+  return m.side === 'lower' ? 'lower' : m.side === 'wildcard' ? 'wildcard' : double ? 'upper' : 'round';
+}
+
+/** A round's name: "Finał" ("Wielki finał" after a lower bracket), "Półfinał", "Ćwierćfinał", "Runda 1". */
+export function roundName(m: Round, season: Season): string {
+  return t(`bracket.${kindOf(m, season)}`, { n: m.round });
+}
+
+/** The same after "Zwycięzca" or "Przegrany": "półfinału", "rundy 1 górnej drabinki". */
+export function roundOf(m: Round, season: Season): string {
+  return t(`bracket.of.${kindOf(m, season)}`, { n: m.round });
 }
