@@ -61,6 +61,16 @@ export const pl = {
   },
   tables: { team: 'Drużyna', m: 'M', w: 'W', d: 'R', l: 'P', pts: 'Pkt', form: 'Forma', crossbox: 'Kto z kim', beforeDraw: 'Tabele pojawią się po losowaniu.', move: '{n, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} w tydzień' },
   bracket: { final: 'Wielki finał', third: 'Mecz o 3. miejsce', semi: 'Półfinał', round: 'Runda {n}', upper: 'Górna drabinka, runda {n}', lower: 'Dolna drabinka, runda {n}', wildcard: 'Dzika karta', empty: 'Drabinka pojawi się po losowaniu.' },
+  standings: {
+    played: 'M', record: 'Bilans', games: 'Gry', diff: '+/−', pts: 'Pkt', matches: 'Mecze',
+    advance: 'Awans do playoffów', up: 'Awans', down: 'Spadek', out: 'Odpadają', lan: 'LAN', final: 'Finał kwalifikacji', seeded: 'Rozstawione', places: 'Mecze o miejsca', order: 'Kolejność końcowa',
+    groupsOf: '{n, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}}', teams: '{n, plural, one {# drużyna} few {# drużyny} many {# drużyn} other {# drużyny}}',
+    eachAdvance: '{n, plural, one {z każdej awansuje najlepsza} few {z każdej awansują # najlepsze} many {z każdej awansuje # najlepszych} other {z każdej awansuje # najlepszych}}',
+    single: 'pojedyncza drabinka', double: 'podwójna drabinka', qualifierDetail: '{seeded} rozstawione, {rest} w Swissie', lanDetail: '{n} najlepsze drużyny',
+    registration: 'Zapisy', draw: 'Losowanie', taken: '{n} z {of} miejsc zajętych',
+    semis: 'Półfinały', quarters: 'Ćwierćfinały', eighths: '1/8 finału', theFinal: 'Finał', grandFinal: 'Wielki finał', round: 'Runda {n}', upper: 'Górna drabinka', lower: 'Dolna drabinka',
+    upperFinal: 'Finał górnej', lowerFinal: 'Finał dolnej', wildcard: 'Dzika karta', third: 'Mecz o 3. miejsce', tiebreak: 'Dogrywka o awans', bye: 'wolny los', place: '{n}. miejsce',
+  },
   match: {
     game: 'Gra {n}', bye: 'Wolny los', winnerOf: 'Zwycięzca {code}', loserOf: 'Przegrany {code}', watch: 'Oglądaj na Twitchu', gold: '{team}: +{n}k złota', bans: 'Bany', unknown: 'Nieznany gracz',
     teamsUnknown: 'Drużyny nie są jeszcze znane.', h2h: 'Wcześniej', forfeited: 'Mecz oddany walkowerem, bez gier.', noGames: 'Ten mecz nie ma zapisanych gier.', standin: 'Stand-in: {name} ({team})',
