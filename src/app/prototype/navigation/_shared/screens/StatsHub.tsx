@@ -18,7 +18,7 @@ import { useIsLight, useSeason } from '../context';
 import { PAST, type PastLeader, type PastRecord } from '../fixtures/past';
 import { PlaceLink, useReducedMotion } from '../nav';
 import type { Place } from '../places';
-import { HeroIcon, HeroWide, Label, PlayerAvatar, TeamCrest, useBox } from '../pieces/basics';
+import { FitText, HeroIcon, HeroWide, Label, PlayerAvatar, TeamCrest, useBox } from '../pieces/basics';
 import { HeroButtons } from '../pieces/links';
 import type { Season } from '../season/season';
 import { recordLabel, topPlayers } from '../season/numbers';
@@ -82,8 +82,8 @@ function Row({ to, lead, visual, name, line, value, strong }: { to?: Place; lead
       {lead !== undefined && <span className="w-32 shrink-0 text-[11px] uppercase tracking-[0.1em] max-sm:w-[4.5rem] max-sm:tracking-normal" style={muted}>{lead}</span>}
       {visual}
       <span className="flex-1 min-w-0">
-        <span className={cn('block font-logik-extended-bold leading-tight [overflow-wrap:anywhere]', strong ? 'text-[22px]' : 'text-[17px]')} style={{ color: 'var(--ink-title)' }}>{name}</span>
-        {line && <span className="block text-[13px] truncate" style={muted}>{line}</span>}
+        <FitText text={name} max={strong ? 22 : 17} min={11} className="font-logik-extended-bold leading-tight" style={{ color: 'var(--ink-title)' }} />
+        {line && <span className="block text-[13px] leading-snug" style={muted}>{line}</span>}
       </span>
       <span className={cn('font-logik-extended-bold tabular-nums shrink-0', strong ? 'text-[30px]' : 'text-[22px]')} style={{ color: strong ? 'var(--mark)' : 'var(--ink-heading)' }}>{value}</span>
     </span>
@@ -143,8 +143,8 @@ function Index({ d, on, paused, pick, links }: { d: OverviewData; on: number; pa
               <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[3px]" style={{ background: here ? 'var(--accent)' : 'transparent' }} />
               <span className="w-10 h-10 grid place-items-center shrink-0">{f.visual}</span>
               <span className="flex-1 min-w-0">
-                <span className="flex items-center gap-1.5 text-[13px] font-logik-extended-bold uppercase leading-tight" style={heading}><Icon className="w-3.5 h-3.5 shrink-0" style={here ? { color: 'var(--mark)' } : muted} aria-hidden /><span className="truncate">{pageTitle(page, season.format)}</span></span>
-                <span className="block text-[12px] truncate mt-0.5" style={muted}>{f.line}</span>
+                <span className="flex items-center gap-1.5 uppercase leading-tight" style={heading}><Icon className="w-3.5 h-3.5 shrink-0" style={here ? { color: 'var(--mark)' } : muted} aria-hidden /><span className="flex-1 min-w-0"><FitText text={pageTitle(page, season.format)} max={13} min={9} className="font-logik-extended-bold" /></span></span>
+                <span className="block text-[12px] leading-snug mt-0.5" style={muted}>{f.line}</span>
               </span>
               <span className="font-logik-extended-bold tabular-nums text-[19px] shrink-0" style={{ color: here ? 'var(--mark)' : 'var(--ink-heading)' }}>{f.value}</span>
             </PlaceLink>
@@ -225,7 +225,7 @@ export function StatsHub() {
   const light = useIsLight();
   return (
     <div ref={ref} className={cn('min-h-full', wide && 'h-full min-h-[600px]')}>
-      {box.w > 0 && (
+      {(
         <div className={cn('grid gap-x-14 gap-y-10 pt-2', wide ? 'h-full grid-cols-[minmax(0,2.4fr)_minmax(300px,1fr)]' : 'grid-cols-1')}>
           <div className={cn('min-w-0 grid gap-x-10 gap-y-8', wide ? 'h-full min-h-0 grid-cols-[minmax(280px,340px)_minmax(0,1fr)]' : 'grid-cols-1')} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
             {wide && <Index d={d} on={on} paused={paused} pick={setOn} links={false} />}
@@ -263,7 +263,7 @@ function PastRow({ lead, avatar, name, line, value, strong, heroId }: { lead: st
     <li className="flex items-center gap-4 py-2.5" style={{ borderBottom: '1px solid var(--line)' }}>
       <span className="w-28 shrink-0 text-[12px] uppercase tracking-[0.14em] max-sm:w-20 max-sm:tracking-normal" style={muted}>{lead}</span>
       {heroId ? <HeroIcon heroId={heroId} size={40} className="rounded-full" /> : <PlayerAvatar player={avatar} size={40} />}
-      <span className="flex-1 min-w-0"><span className="block font-logik-extended-bold text-[16px] leading-tight [overflow-wrap:anywhere]" style={{ color: 'var(--ink-title)' }}>{name}</span><span className="block text-[13px] truncate" style={muted}>{line}</span></span>
+      <span className="flex-1 min-w-0"><FitText text={name} max={16} min={11} className="font-logik-extended-bold leading-tight" style={{ color: 'var(--ink-title)' }} /><span className="block text-[13px] leading-snug" style={muted}>{line}</span></span>
       <span className={cn('font-logik-extended-bold tabular-nums shrink-0', strong ? 'text-[26px]' : 'text-[20px]')} style={{ color: strong ? 'var(--mark)' : 'var(--ink-heading)' }}>{value}</span>
     </li>
   );
@@ -290,7 +290,7 @@ export function StatsBefore({ fallback }: { fallback: React.ReactNode }) {
       <div className={cn('grid gap-x-14 gap-y-10 pt-8', wide ? 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : 'grid-cols-1')}>
         <section className="min-w-0">
           <p className="text-[12px] uppercase tracking-[0.2em] font-logik-extended-bold" style={{ color: 'var(--mark)' }}>{t('past.edition')}</p>
-          <h2 className="mt-1 font-logik-extended-bold uppercase leading-[0.95] tracking-tight [overflow-wrap:anywhere]" style={{ color: 'var(--ink-title)', fontSize: wide ? 'clamp(30px, 2.6cqi, 46px)' : '28px' }}>{edition.name}</h2>
+          <h2 className="mt-1 font-logik-extended-bold uppercase leading-[0.95] tracking-tight"><FitText text={edition.name} max={wide ? 46 : 28} min={16} lines={2} style={{ color: 'var(--ink-title)' }} /></h2>
           <p className="mt-2 text-[14px]" style={muted}>{[t('common.games', { n: stats.games }), t('common.teams', { n: edition.teams }), edition.champion ? t('past.champion', { team: edition.champion }) : null].filter(Boolean).join(' · ')}</p>
           <Label className="mt-7" right={t('hub.perGame')}>{t('past.best')}</Label>
           <ol>{stats.roles.map((r) => <PastRow key={r.role} lead={r.role ?? ''} avatar={leader(r)} name={r.name} line={[r.team, t('common.games', { n: r.games })].filter(Boolean).join(' · ')} value={num(r.value)} strong={r.value === best} />)}</ol>

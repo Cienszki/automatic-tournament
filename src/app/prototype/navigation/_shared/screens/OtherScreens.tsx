@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { usePersona, useSeason } from '../context';
 import { PlaceLink, useNav } from '../nav';
 import { useKept } from '../kept';
-import { Label, LiveDot, PlayerAvatar, TeamCrest, useBox } from '../pieces/basics';
+import { FitText, Label, LiveDot, PlayerAvatar, TeamCrest, useBox } from '../pieces/basics';
 import { PrimaryButton, TwitchIcon } from '../pieces/links';
 import { LiveScore } from '../pieces/matches';
 import { scoreOf, statsTeam } from '../pieces/team';
@@ -87,9 +87,9 @@ function Teams({ m, size = 26 }: { m: SeasonMatch; size?: number }) {
   const b = season.team(m.b);
   return (
     <span className="flex items-center gap-2.5 min-w-0 font-logik-extended-bold text-[15px]" style={{ color: 'var(--ink-title)' }}>
-      <TeamCrest team={a} size={size} /><span className="min-w-0 [overflow-wrap:anywhere] leading-tight">{a?.name}</span>
+      <TeamCrest team={a} size={size} /><span className="flex-1 min-w-0"><FitText text={a?.name ?? ''} max={15} min={10} lines={2} className="leading-tight" /></span>
       <span className="text-[11px] font-normal shrink-0" style={{ color: 'var(--ink-muted)' }}>{t('common.vs')}</span>
-      <span className="min-w-0 [overflow-wrap:anywhere] leading-tight">{b?.name}</span><TeamCrest team={b} size={size} />
+      <span className="flex-1 min-w-0 text-right"><FitText text={b?.name ?? ''} max={15} min={10} lines={2} className="leading-tight" /></span><TeamCrest team={b} size={size} />
     </span>
   );
 }

@@ -51,7 +51,7 @@ function Ranking({ rows, title, right }: { rows: { id: string; name: string; ava
           <li key={r.id} className="flex items-center gap-3 py-2 px-2" style={{ borderBottom: '1px solid var(--line)', background: r.me ? 'var(--accent-wash)' : undefined }}>
             <span className="w-6 text-right tabular-nums text-[13px]" style={muted}>{i + 1}</span>
             <PlayerAvatar player={r} size={28} />
-            <span className="flex-1 min-w-0"><span className={cn('block truncate', r.me && 'font-bold')}>{r.me ? `${r.name} · ${t('pickemGame.you')}` : r.name}</span>{r.sub && <span className="block text-[12px] truncate" style={muted}>{r.sub}</span>}</span>
+            <span className="flex-1 min-w-0"><FitText text={r.me ? `${r.name} · ${t('pickemGame.you')}` : r.name} max={15} min={10} className={cn(r.me && 'font-bold')} />{r.sub && <span className="block text-[12px]" style={muted}>{r.sub}</span>}</span>
             <span className="font-logik-extended-bold tabular-nums text-[17px]" style={{ color: top > 0 && r.points === top ? 'var(--mark)' : 'var(--ink-heading)' }}>{r.points % 1 ? r.points.toFixed(1) : r.points}</span>
           </li>
         ))}
@@ -71,7 +71,7 @@ function TeamLine({ id, state, onClick, drag, open }: { id: string; state?: Pick
   const body = (
     <>
       <TeamCrest team={x} size={26} />
-      <span className={cn('flex-1 min-w-0 text-[14px] leading-tight [overflow-wrap:anywhere]', state === 'miss' && 'line-through')}>{x.name}</span>
+      <span className={cn('flex-1 min-w-0', state === 'miss' && 'line-through')}><FitText text={x.name} max={14} min={10} lines={2} className="leading-tight" /></span>
       {state === 'hit' && <Check className="w-4 h-4 shrink-0" style={{ color: 'var(--mark)' }} aria-label={t('pickemGame.hit')} />}
       {state === 'miss' && <span className="sr-only">{t('pickemGame.miss')}</span>}
       {open && onClick && state === undefined && drag === false && <X className="w-4 h-4 opacity-40 group-hover:opacity-100" aria-label={t('pickem.remove')} />}
@@ -301,7 +301,7 @@ export function FantasyScreen(props: ScreenProps) {
                           <li key={`${p.teamId}-${p.id}`} style={{ borderBottom: '1px solid var(--line)' }}>
                             <button type="button" disabled={!ok} aria-pressed={on} onClick={() => choose(p)} className="w-full flex items-center gap-3 min-h-[52px] px-2 text-left hover:bg-[var(--wash)] disabled:opacity-40" style={on ? { background: 'var(--accent-wash)' } : undefined}>
                               <PlayerAvatar player={p} size={34} />
-                              <span className="flex-1 min-w-0"><span className="block truncate font-semibold">{p.name}</span><span className="block truncate text-[12px]" style={muted}>{season.world.teamById.get(p.teamId)?.name}</span></span>
+                              <span className="flex-1 min-w-0"><FitText text={p.name} max={15} min={10} className="font-semibold" /><span className="block text-[12px] leading-snug" style={muted}>{season.world.teamById.get(p.teamId)?.name}</span></span>
                               <span className="tabular-nums text-[14px] w-12 text-right" style={muted}>{s === null ? '' : s.toFixed(1)}</span>
                               <span className="w-16 text-right font-logik-extended-bold tabular-nums" style={{ color: 'var(--ink-heading)' }}>{priceOf(p) || '–'}</span>
                             </button>
