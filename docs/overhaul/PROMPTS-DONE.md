@@ -180,6 +180,20 @@ End as in PROMPTS.md.
 
 ---
 
+## S13 WP-09b, WP-86 and WP-89: the frame, season moments, phone prototypes
+
+**Done 2026-12-22 (kept as a record).** WP-09b, WP-86 and WP-89 merged after Opus reviews; copies of Wiosenna and PDL S2 left in the local database; contact sheets `screens/s13-frame-1920.png`, `s13-frame-phone.png`, `wp89-phone-matchday.png`.
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md, docs/overhaul/NAVIGATION.md and docs/overhaul/ROADMAP.md sections WP-09 (the part "Common to every part" and part 09b), WP-86 and WP-89. You are running step S13: WP-09b, the frame of the public site, WP-86, season moments on real data, and WP-89, prototypes of the phone's navigation.
+1. Three implementer agents in parallel, each on its own branch and worktree from overhaul: wp/09b-frame, wp/86-season-moments and wp/89-phone-prototypes. Brief each fully: its ROADMAP section, NAVIGATION.md, the limits of BRIEF.md, the worktree path, the report you want. 09b ports the prototype's places, navigation model, rail, phone bars, folder tabs, search and motion into src/features/site (NAVIGATION.md section 11; never imports src/app/prototype), puts the frame in the route group (site), moves TournamentChrome into (legacy)/layout.tsx and S12's /teams and /schedule views into (site) unchanged; FEATURES.md "Start and the frame" rows 7, 9 to 20 and 24 with my marks; on the phone only the plain stand-in of ROADMAP 09b (no floating pill), since WP-09h builds the phone navigation I choose. 86 ports the prototype's season rules (_shared/season/cut.ts, world.ts, season.ts) into scripts/moments, adds the seed's missing phases and facts, and never writes to production. 89 adds four to six phone navigations made for fingers to the prototype (picker "Telefon", &phone=N), changing nothing else in it.
+2. An Opus reviewer per branch with this list besides the acceptance criteria. 09b: every rail icon and the first folder tab at the same pixel on every page and tab at 1920×1080 and 3440×1440 and on a 390 px phone (measured); Mgła on a page move and its smaller version on a tab move, nothing else moving; no word for a place that is switched off or does not belong to the visitor (Pick'em, Fantasy, Gra karciana, Moja drużyna, Kącik castera, each tested); every old address of the one-page home redirects (tested); no request added to a warm move; the prototype still builds and nothing imports it; the WP-08 recipe, entries.mjs, npm run ratchet. 86: can it ever write to production or change a tournament it did not create (check this first); a match-day copy has exactly one live match with a game won; copies are removed cleanly; the four imported tournaments work at every moment. 89: every version used with touch emulation at 360 to 430 px; targets of at least 44 px; nothing over the content unless it is the version's stated idea; the computer frame of the prototype unchanged.
+3. Fixes, merge all three with --no-ff, full checks, rebuild the local build (node scripts/tools/build-offline.mjs) and leave copies of Wiosenna and PDL S2 at the moments registration, matchday and finished. Show me the frame on the real pages at 1920×1080 and on a phone at those moments (contact sheets), a contact sheet of every phone version at 390 px on a match day, and the command to open them myself so that I can choose a phone navigation in S14.
+End as in PROMPTS.md.
+```
+
+---
+
 ## Earlier prompts (sessions S0 to S5, done; kept for reference)
 
 ### S0 Groundwork (Opus)

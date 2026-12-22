@@ -238,7 +238,7 @@ What they lack:
 - Never against production: it uses the seed's target checks (`assertMaySeed`).
 - The prototype keeps its own season code; the tool ports the rules with their tests, it does not import the prototype.
 
-Every page package checks its page at every moment with this tool, and its review looks at the same moments (sign-ups, draw, stage, a match day with a live match, playoffs, finished) on the four imported tournaments and the seed.
+**Built in S13 (2026-12-22):** `npm run db:moment` (`scripts/moments`, `docs/DEV_SETUP.md`), the seed's `draw` and `matchday` phases, `seed-mmr` and the facts above as seed options. Still missing: a game in progress (WP-13b) and signing in locally as a person (WP-38). Every page package checks its page at every moment with this tool, and its review looks at the same moments (sign-ups, draw, stage, a match day with a live match, playoffs, finished) on the four imported tournaments and the seed.
 
 ## 14. The owner's answers to question 47 (2026-12-21)
 
