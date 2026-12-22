@@ -1,6 +1,6 @@
 // The options of `npm run db:moment`, and the check of the database it may write to.
 
-import { assertMaySeed, type DatabaseTarget } from '../db/target';
+import { describeTarget, type DatabaseTarget } from '../db/target';
 import { MOMENTS } from './moments';
 
 export interface MomentArgs {
@@ -36,8 +36,12 @@ export const USAGE = [
 
 export function parseMomentArgs(argv: string[]): MomentArgs {
   const args: MomentArgs = { remove: false, all: false, list: false, every: false, staging: false };
+  const seen = new Set<string>();
   for (let i = 0; i < argv.length; i++) {
     const key = argv[i];
+    // Every option is given once: a second --slug or --tournament would silently win over the first.
+    if (seen.has(key)) throw new Error(`${key} is given twice`);
+    seen.add(key);
     const next = () => {
       const value = argv[++i];
       if (value === undefined || value.startsWith('--')) throw new Error(`${key} needs a value`);
@@ -56,6 +60,7 @@ export function parseMomentArgs(argv: string[]): MomentArgs {
     else if (key === '--now') args.now = next();
     else throw new Error(`Unknown option ${key}\n\n${USAGE}`);
   }
+  if (args.site) assertSiteAllowed(args.site, args.staging);
   if (args.list) return args;
   if (args.remove) {
     if (!args.all && !args.slug && !args.tournament) throw new Error(`--remove needs --slug, --tournament or --all\n\n${USAGE}`);
@@ -67,12 +72,40 @@ export function parseMomentArgs(argv: string[]): MomentArgs {
   return args;
 }
 
+const LOCAL_SITE_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+
+/** --site sends PLATFORM_OPS_SECRET to the site: only to this machine, unless --staging says the site is staging. */
+export function assertSiteAllowed(site: string, staging: boolean): void {
+  let url: URL;
+  try {
+    url = new URL(site);
+  } catch {
+    throw new Error('--site takes the address of the running site, e.g. http://localhost:3300');
+  }
+  if (!LOCAL_SITE_HOSTS.has(url.hostname.toLowerCase()) && !staging) {
+    throw new Error(`db:moment refuses to send the ops secret to ${url.hostname}: --site must be on this machine, or the staging site with --staging.`);
+  }
+}
+
 /**
- * Throws unless moment copies may be written to `target`: the seed's rules (scripts/db/target.ts).
- * A local database is always allowed unless it says it is something else; any other database
- * needs --staging and must itself say it is staging. `environment` is null when the database has
- * no such row (or the caller has not connected yet).
+ * Throws unless moment copies may be written to `target`. The seed's rules (scripts/db/target.ts):
+ * a local database is always allowed unless it says it is something else; any other database
+ * needs --staging and must itself say it is staging. `environment` is the database's own
+ * `environment` setting, or null when it has none; `connected` is false before connecting, when
+ * only the URL and the flags can be checked.
  */
-export function assertMayWriteMoments(target: DatabaseTarget, flags: { staging: boolean }, environment: string | null): void {
-  assertMaySeed(target, { staging: flags.staging }, environment);
+export function assertMayWriteMoments(target: DatabaseTarget, flags: { staging: boolean }, environment: string | null, connected = true): void {
+  if (target.kind === 'pglite' || target.local) {
+    if (environment && environment !== 'local' && environment !== 'staging') {
+      throw new Error(`db:moment refuses to write: the database says it is "${environment}".`);
+    }
+    return;
+  }
+  if (!flags.staging) {
+    throw new Error(`db:moment refuses to write to a ${describeTarget(target)}. Only a local database or staging (with --staging) may hold moment copies.`);
+  }
+  if (connected && environment !== 'staging') {
+    const said = environment === null ? 'missing' : `"${environment}"`;
+    throw new Error(`db:moment refuses to write to a ${describeTarget(target)}: its app.platform_settings row "environment" is ${said}, not "staging".`);
+  }
 }

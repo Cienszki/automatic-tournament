@@ -14,7 +14,7 @@ const PRODUCTION = 'postgresql://postgres.abcdefgh:secret@aws-0-eu-central-1.poo
 describe('where db:moment may write', () => {
   it('refuses a non-local database without --staging, before connecting', () => {
     expect(() => assertMayWriteMoments(parseDatabaseUrl(PRODUCTION), { staging: false }, null)).toThrow(/Only a local database or staging \(with --staging\)/);
-    expect(() => assertMayWriteMoments(parseDatabaseUrl('postgres://u:p@db.example.org:5432/x'), { staging: false }, null)).toThrow(/Refusing/);
+    expect(() => assertMayWriteMoments(parseDatabaseUrl('postgres://u:p@db.example.org:5432/x'), { staging: false }, null)).toThrow(/db:moment refuses/);
   });
   it('refuses a production database, with or without --staging, and wherever it is', () => {
     expect(() => assertMayWriteMoments(parseDatabaseUrl(PRODUCTION), { staging: true }, 'production')).toThrow(/not "staging"/);
