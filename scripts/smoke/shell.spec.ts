@@ -7,6 +7,8 @@
 // reports a hydration error, and the preview image answers. Read-only. Settings and how to run it:
 // shell.config.ts.
 
+import fs from 'node:fs';
+import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 const BASE = (process.env.SHELL_BASE_URL ?? '').replace(/\/$/, '');
@@ -289,4 +291,43 @@ test("an old address of the one-page home goes to the place that replaces it", a
   expect(await to(`/${FIRST}?view=schedule`)).toEqual([307, `/${FIRST}/schedule`]);
   // The places not built yet stay on the home page's section.
   for (const view of ['groups', 'playoffs', 'stats', 'cards']) expect((await to(`/${FIRST}?view=${view}`))[0], view).toBe(200);
+});
+
+/**
+ * Where the frame's fixed parts stand on a page: every rail icon (a computer) or tab bar item (a
+ * phone), and the first folder tab of the band as a tabbed section draws it (the fixture written by
+ * src/features/site/components/folder-band.test.tsx, put at the top of the page: no moved page has
+ * tabs yet, and its place comes from the frame's CSS alone).
+ */
+async function framePositions(page: Page) {
+  const band = fs.readFileSync(path.join(__dirname, 'fixtures', 'folder-band.html'), 'utf8');
+  return page.evaluate((markup) => {
+    const at = (el: Element) => { const b = el.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map((n) => Math.round(n * 10) / 10).join(','); };
+    const out: Record<string, string> = {};
+    for (const el of document.querySelectorAll('.site-rail [data-rail-icon], .site-tabbar .site-tab-item')) {
+      if (el.getBoundingClientRect().width > 0) out[el.getAttribute('data-rail-icon') ?? el.textContent ?? ''] = at(el);
+    }
+    const holder = document.createElement('div');
+    holder.innerHTML = markup;
+    document.querySelector('.site-page')!.prepend(holder.firstElementChild!);
+    const tab = document.querySelector('.site-page > .site-col .site-ftab')!;
+    const b = tab.getBoundingClientRect();
+    out.firstTab = `${Math.round(b.x * 10) / 10},${Math.round(b.y * 10) / 10}`;
+    return out;
+  }, band);
+}
+
+test('the rail and the folder tabs stand at the same pixel on every page of the frame', async ({ page }, info) => {
+  const sizes = info.project.name === 'phone' ? [{ width: 390, height: 844 }] : [{ width: 1920, height: 1080 }, { width: 3440, height: 1440 }];
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    const seen: Record<string, string>[] = [];
+    for (const place of ['teams', 'schedule']) {
+      await page.goto(`${BASE}/${FIRST}/${place}`);
+      await page.waitForLoadState('networkidle');
+      seen.push(await framePositions(page));
+    }
+    expect(Object.keys(seen[0]).length, `${size.width}: measured parts`).toBeGreaterThan(4);
+    expect(seen[1], `${size.width}×${size.height}`).toEqual(seen[0]);
+  }
 });
