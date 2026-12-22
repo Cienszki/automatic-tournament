@@ -38,6 +38,10 @@ export function startMove(scope: MoveScope, update: () => Promise<void>): void {
   if (!doc.startViewTransition || prefersReducedMotion()) { void update(); return; }
   const root = document.documentElement;
   root.dataset.siteMove = scope;
+  // While a transition runs the page is not hit-tested, so the hovered row of the rail would lose its
+  // hover and its word would flicker: the row is held as it is until the move is over.
+  const held = document.querySelector<HTMLElement>('.site-rail [data-rail-row]:hover');
+  held?.setAttribute('data-held', '');
   let done = false;
   const transition = doc.startViewTransition.call(document, () => {
     const shown = update().finally(() => { done = true; });
@@ -49,5 +53,8 @@ export function startMove(scope: MoveScope, update: () => Promise<void>): void {
   // A skipped transition rejects these; that is expected, not an error.
   transition.ready.catch(() => {});
   transition.updateCallbackDone.catch(() => {});
-  transition.finished.catch(() => {}).finally(() => { if (root.dataset.siteMove === scope) delete root.dataset.siteMove; });
+  transition.finished.catch(() => {}).finally(() => {
+    held?.removeAttribute('data-held');
+    if (root.dataset.siteMove === scope) delete root.dataset.siteMove;
+  });
 }

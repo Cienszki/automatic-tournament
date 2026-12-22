@@ -96,7 +96,7 @@ function FolderTabRow({ row, level }: { row: TabRow; level: 1 | 2 }) {
           {row.tabs.map((x, i) => (
             <React.Fragment key={x.key}>
               {i > 0 && x.group && x.group !== row.tabs[i - 1].group && <span aria-hidden className="site-ftab-gap" />}
-              <Link href={href(x.place)} prefetch={isBuilt(x.place) ? undefined : false} replace aria-current={x.key === current ? 'page' : undefined}
+              <Link href={href(x.place)} prefetch={isBuilt(x.place) ? undefined : false} aria-current={x.key === current ? 'page' : undefined}
                 className="site-ftab" data-tab={x.key}>
                 {x.label}
                 {x.dot && <span aria-hidden className="site-live-dot" />}

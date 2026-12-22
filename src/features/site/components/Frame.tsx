@@ -6,7 +6,8 @@
 //
 // Moves: a plain click on a link to a page of the frame, anywhere inside it (the rail, the tabs, a
 // page's own links), is taken before Next's link sees it and made through `go`, which wraps Next's
-// client navigation in "Mgła" (motion.ts). Links to the old pages are left to Next as they are.
+// client navigation in "Mgła" (motion.ts); a click in the rail, the bars or the tabs on a link to an
+// old page goes through `go` too, for its 2 px line. A page's own links to old pages stay Next's.
 
 import dynamic from 'next/dynamic';
 import { Suspense, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
@@ -32,7 +33,14 @@ function SearchHost() {
   return opened.current ? <SearchDialog /> : null;
 }
 
-/** The address of a plain click on a link to a page of the frame, or null when Next should have it. */
+/** The frame's own navigation: the rail, the phone's bars and the folder tabs. */
+const FRAME_NAV = '.site-rail, .site-top, .site-tabbar, .site-band';
+
+/**
+ * The address of a plain click the frame moves itself: a link to a page of the frame anywhere in it,
+ * or any link of the tournament in the frame's own navigation (an old page too, so that its 2 px
+ * line shows while that page comes). Null when Next's link should have it.
+ */
 export function frameLinkOf(event: MouseEvent, base: string): string | null {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
   const target = event.target as Element | null;
@@ -41,7 +49,8 @@ export function frameLinkOf(event: MouseEvent, base: string): string | null {
   const url = new URL(a.href, window.location.href);
   if (url.origin !== window.location.origin) return null;
   const rest = pathAfter(base, url.pathname);
-  return rest !== null && isBuilt(parsePath(rest)) ? `${url.pathname}${url.search}${url.hash}` : null;
+  if (rest === null) return null;
+  return isBuilt(parsePath(rest)) || a.closest(FRAME_NAV) ? `${url.pathname}${url.search}${url.hash}` : null;
 }
 
 function ProgressLine() {

@@ -6,7 +6,7 @@
 // client navigation), so none of this is read again on a move.
 
 import { usePathname, useRouter } from 'next/navigation';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { navigationModel, type NavigationModel } from '../domain/navigation';
 import { parsePath, type Place } from '../domain/places';
 import { hrefOf, isBuilt } from '../domain/redirects';
@@ -55,15 +55,23 @@ export function pathAfter(base: string, pathname: string): string | null {
 
 const SLOW_MS = 150;
 
+/**
+ * Moves, and the 2 px line: Next's navigation runs inside a React transition, so the line shows only
+ * while the new page really is on its way (`isPending`) and longer than 150 ms, and goes the moment it
+ * is shown, whatever changed in the address (the path, or only the query).
+ */
 function useMoves(data: FrameData, here: Place, pathname: string) {
   const router = useRouter();
+  const [pending, startTransition] = useTransition();
   const [slow, setSlow] = useState(false);
   const shown = useRef<(() => void) | null>(null);
-  const timer = useRef<number>(0);
-  // The new page is on screen: the move's View Transition may take its picture, the line goes.
   useEffect(() => {
-    window.clearTimeout(timer.current);
-    setSlow(false);
+    if (!pending) { setSlow(false); return; }
+    const timer = window.setTimeout(() => setSlow(true), SLOW_MS);
+    return () => window.clearTimeout(timer);
+  }, [pending]);
+  // The new page is on screen: the move's View Transition may take its picture.
+  useEffect(() => {
     shown.current?.();
     shown.current = null;
   }, [pathname]);
@@ -74,12 +82,11 @@ function useMoves(data: FrameData, here: Place, pathname: string) {
     // Only a page of the frame is drawn in it, and the same page with another query is not a move.
     const scope: MoveScope | null = to && isBuilt(to) && url.pathname !== window.location.pathname ? moveScope(here, to) : null;
     const address = `${url.pathname}${url.search}${url.hash}`;
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setSlow(true), SLOW_MS);
-    if (!scope) { router.push(address); return; }
+    const push = () => startTransition(() => router.push(address));
+    if (!scope) { push(); return; }
     startMove(scope, () => new Promise<void>((resolve) => {
       shown.current = resolve;
-      router.push(address);
+      push();
     }));
   }, [data.base, here, router]);
   return { go, slow };

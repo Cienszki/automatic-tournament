@@ -8,10 +8,10 @@ import messages from '../../../../messages/pl.json';
 import type { FrameData } from '../frame-data';
 import { AccountProvider } from './Account';
 import { frameLinkOf } from './Frame';
-import { FrameProvider } from './frame-context';
+import { FrameProvider, useFrame } from './frame-context';
 import { currentTab } from './FolderTabs';
 import { FrameKeys } from './Keys';
-import { moveScope } from './motion';
+import { moveScope, startMove } from './motion';
 import { edgeOffset, Rail } from './Rail';
 
 const nav = vi.hoisted(() => ({ path: '/pdl-s2/teams', push: vi.fn() }));
@@ -124,6 +124,30 @@ describe('the keys', () => {
     expect(nav.push).not.toHaveBeenCalled();
   });
 
+  it('belong to what is open: Escape closes a list without leaving, digits stay while a dialog is open', async () => {
+    frame(DATA, <><FrameKeys /><button aria-expanded="true">Runda 1</button></>);
+    await press('Escape');
+    await press('1');
+    expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it('keep the digits while a dialog is open', async () => {
+    frame(DATA, <><FrameKeys /><dialog open>mecz</dialog></>);
+    await press('2');
+    expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it('let the arrows scroll when no tab is beside, and leave a key the page used', async () => {
+    frame(DATA, <FrameKeys />);
+    const right = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+    await act(() => { window.dispatchEvent(right); });
+    expect(right.defaultPrevented).toBe(false);
+    const used = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    used.preventDefault();
+    await act(() => { window.dispatchEvent(used); });
+    expect(nav.push).not.toHaveBeenCalled();
+  });
+
   it('make 1 Start when the organizer has no inline logo', async () => {
     frame({ ...DATA, logos: { organizer: null, inline: null } }, <FrameKeys />);
     await press('1');
@@ -153,6 +177,52 @@ describe('moves', () => {
     expect(frameLinkOf(click('https://example.com/pdl-s2/teams'), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('/pdl-s2/schedule', { ctrlKey: true }), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('/pdl-s2/schedule', { button: 1 }), '/pdl-s2')).toBeNull();
+  });
+
+  it('takes a click in the rail, the bars or the tabs on a link to an old page too, for its line', () => {
+    const rail = document.createElement('div');
+    rail.className = 'site-rail';
+    document.body.append(rail);
+    const a = document.createElement('a');
+    a.href = '/pdl-s2?view=stats';
+    rail.append(a);
+    const event = new MouseEvent('click', { button: 0, bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'target', { value: a });
+    expect(frameLinkOf(event, '/pdl-s2')).toBe('/pdl-s2?view=stats');
+    rail.remove();
+  });
+
+  it('shows no 2 px line after a move that keeps the path (a team chosen on Drużyny)', async () => {
+    let frameApi: ReturnType<typeof useFrame> | null = null;
+    const Probe = () => { frameApi = useFrame(); return frameApi.slow ? <span>linia</span> : null; };
+    frame(DATA, <Probe />);
+    await act(async () => { frameApi!.go('/pdl-s2/teams?team=x'); });
+    expect(nav.push).toHaveBeenCalledWith('/pdl-s2/teams?team=x');
+    await act(() => new Promise((r) => setTimeout(r, 300)));
+    expect(screen.queryByText('linia')).toBeNull();
+  });
+
+  it('holds the hovered rail row as it is until the move is over', async () => {
+    const row = document.createElement('a');
+    const real = document.querySelector.bind(document);
+    const spy = vi.spyOn(document, 'querySelector').mockImplementation((q: string) => (q.includes(':hover') ? row : real(q)));
+    let finish: () => void = () => {};
+    const finished = new Promise<void>((r) => { finish = r; });
+    const doc = document as unknown as { startViewTransition?: unknown };
+    doc.startViewTransition = (update: () => Promise<void>) => { void update(); return { finished, ready: finished, updateCallbackDone: finished, skipTransition: vi.fn() }; };
+    try {
+      startMove('page', async () => {});
+      expect(row.hasAttribute('data-held')).toBe(true);
+      expect(document.documentElement.dataset.siteMove).toBe('page');
+      finish();
+      await act(() => finished);
+      await act(() => new Promise((r) => setTimeout(r, 0)));
+      expect(row.hasAttribute('data-held')).toBe(false);
+      expect(document.documentElement.dataset.siteMove).toBeUndefined();
+    } finally {
+      delete doc.startViewTransition;
+      spy.mockRestore();
+    }
   });
 
   it('is a page move between places and a tab move inside one', () => {

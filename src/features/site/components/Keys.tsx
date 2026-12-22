@@ -3,7 +3,8 @@
 // The keys of NAVIGATION.md section 5: `0` Start when the organizer has an inline logo (else `1`),
 // then `1` to `n` the rail's places in order; `/` and Ctrl+K search; ← and → the neighbouring tab;
 // Escape one level up (what the place's address goes up to); `?` lists the keys. Ignored while
-// typing in a field, and Escape is left alone when a menu or a window used it first.
+// typing in a field, while a menu, a list or a window is open (the frame's keys belong to the page
+// then: Escape closes what is open and nothing else), and when the page used the key itself.
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -17,20 +18,27 @@ export const typing = (target: EventTarget | null): boolean => {
   return !!el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
 };
 
-/** Something open that Escape belongs to: a menu, a dialog. */
-const somethingOpen = () => !!document.querySelector('[data-radix-popper-content-wrapper], dialog[open], [role="dialog"][data-state="open"]');
+/**
+ * Something open that the keys belong to: a Radix menu, an open `<dialog>` (the match dialog, search,
+ * the keys' sheet), or anything that says it is expanded (S12's round list).
+ */
+export const somethingOpen = (): boolean =>
+  !!document.querySelector('[data-radix-popper-content-wrapper], dialog[open], [role="dialog"][data-state="open"], [aria-expanded="true"]');
 
-export interface KeyEntry { keys: string; label: string; run: () => void }
+/** A key's action; false when it had nothing to do, so the key keeps its own meaning (arrows scroll). */
+export interface KeyEntry { keys: string; label: string; run: () => boolean | void }
 
 function useEntries(): KeyEntry[] {
   const { model, here, href, go, tabs, setSearchOpen } = useFrame();
   const t = useTranslations('site');
-  const step = useCallback((dir: -1 | 1) => {
+  const step = useCallback((dir: -1 | 1): boolean => {
     const row = tabs?.[tabs.length - 1];
-    if (!row) return;
+    if (!row) return false;
     const i = row.tabs.findIndex((x) => x.key === currentTab(row, here));
     const to = i >= 0 ? row.tabs[i + dir] : undefined;
-    if (to) go(href(to.place));
+    if (!to) return false;
+    go(href(to.place));
+    return true;
   }, [tabs, here, go, href]);
   return useMemo(() => [
     ...(model.home.key === '0' ? [{ keys: '0', label: t('keys.start'), run: () => go(href(model.home.place)) }] : []),
@@ -38,7 +46,7 @@ function useEntries(): KeyEntry[] {
     { keys: '/', label: t('keys.search'), run: () => setSearchOpen(true) },
     { keys: 'ArrowLeft', label: t('keys.prev'), run: () => step(-1) },
     { keys: 'ArrowRight', label: t('keys.next'), run: () => step(1) },
-    { keys: 'Escape', label: t('keys.up'), run: () => { const up = parentOf(here); if (up) go(href(up)); } },
+    { keys: 'Escape', label: t('keys.up'), run: () => { const up = parentOf(here); if (up) go(href(up)); return !!up; } },
   ], [model, here, href, go, step, setSearchOpen, t]);
 }
 
@@ -54,17 +62,21 @@ export function FrameKeys() {
   const [sheet, setSheet] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    // What was open when the key went down, seen before the page's own handlers close it (a round
+    // list that closes on Escape must not also send the visitor up a level).
+    let open = false;
+    const before = () => { open = somethingOpen(); };
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.altKey || typing(e.target)) return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearchOpen((o) => !o); return; }
+      if (e.defaultPrevented || e.altKey || typing(e.target) || open) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearchOpen(true); return; }
       if (e.ctrlKey || e.metaKey) return;
-      if (e.key === '?') { e.preventDefault(); setSheet((o) => !o); return; }
-      if (e.key === 'Escape' && somethingOpen()) return;
+      if (e.key === '?') { e.preventDefault(); setSheet(true); return; }
       const hit = latest.current.find((x) => x.keys === e.key);
-      if (hit) { e.preventDefault(); hit.run(); }
+      if (hit && hit.run() !== false) e.preventDefault();
     };
+    window.addEventListener('keydown', before, true);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', before, true); window.removeEventListener('keydown', onKey); };
   }, [setSearchOpen]);
   useEffect(() => {
     const el = dialog.current;
