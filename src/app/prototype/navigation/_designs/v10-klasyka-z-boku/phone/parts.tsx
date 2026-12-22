@@ -96,25 +96,36 @@ export function useBarSize(ref: React.RefObject<HTMLElement | null>, name: '--v9
 
 // -- The bottom sheet ----------------------------------------------------------------------------
 
+/** The open sheets, the newest last: Escape closes only the one on top. */
+const openSheets: symbol[] = [];
+
+/** How far a finger must move before a sheet follows it (px); less stays a tap. */
+const SLOP = 6;
+
 /**
- * A sheet from the bottom edge over a scrim. A finger (or the mouse) drags it down by its grip to
- * close it; the scrim, Escape and Back close it too. `grip` marks the parts that drag (its head).
+ * A sheet from the bottom edge over a scrim. A finger drags it down to close it: by its grip (44 px
+ * at the top, with the head), or from its body when the body is scrolled to its top; otherwise the
+ * body scrolls. The mouse drags it by the grip (the whole screen for `full`). The scrim and Escape
+ * close it too, and any move to another place (a link in it, the browser's Back, a key) closes it
+ * because the place changed.
  */
 export function Sheet({ label, onClose, children, className, head, full = false }: {
   label: string; onClose: () => void; children: React.ReactNode; className?: string;
-  /** Drawn at the top, beside the grip; dragging it drags the sheet. */
+  /** Drawn at the top, in the grip; dragging it drags the sheet. */
   head?: React.ReactNode;
-  /** The whole screen, dragged down from anywhere on it. */
+  /** The whole screen. */
   full?: boolean;
 }) {
   const t = useTranslations('phone');
   const reduced = useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const [closing, setClosing] = useState(false);
-  const drag = useRef<{ y: number; dy: number; t: number; on: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
   const close = useCallback(() => { if (reduced) onClose(); else setClosing(true); }, [reduced, onClose]);
-  // Any move to another place (a link in it, Back, a key) closes the sheet at once.
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  // Any move to another place closes the sheet at once.
   const at = pathOf(useNav().place);
   const opened = useRef(at);
   const closeNow = useRef(onClose);
@@ -124,53 +135,102 @@ export function Sheet({ label, onClose, children, className, head, full = false 
   useEffect(() => {
     const root = document.documentElement;
     const before = document.activeElement as HTMLElement | null;
+    const me = Symbol('sheet');
+    openSheets.push(me);
     root.classList.add('v9-locked');
     panel.current?.focus({ preventScroll: true });
-    // Escape closes the sheet, before the frame's own Escape (which goes up a level) hears it.
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+    // Escape closes the sheet on top, before the frame's own Escape (which goes up a level) hears it.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || openSheets[openSheets.length - 1] !== me) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closeRef.current();
+    };
     window.addEventListener('keydown', onKey, true);
-    return () => { root.classList.remove('v9-locked'); window.removeEventListener('keydown', onKey, true); before?.focus?.({ preventScroll: true }); };
-  }, [close]);
+    return () => {
+      openSheets.splice(openSheets.indexOf(me), 1);
+      if (!openSheets.length) root.classList.remove('v9-locked');
+      window.removeEventListener('keydown', onKey, true);
+      before?.focus?.({ preventScroll: true });
+    };
+  }, []);
 
-  // A drag starts only once the finger has moved, so a tap on a button in the head stays a tap.
-  const onDown = (e: React.PointerEvent) => {
-    if (e.button !== 0) return;
-    drag.current = { y: e.clientY, dy: 0, t: performance.now(), on: false };
-  };
-  const onMove = (e: React.PointerEvent) => {
-    const d = drag.current;
-    if (!d || !panel.current) return;
-    d.dy = Math.max(0, e.clientY - d.y);
-    if (!d.on) {
-      if (d.dy < 6) return;
-      d.on = true;
-      try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* a pointer that is already gone */ }
-      setDragging(true);
-    }
-    panel.current.style.transform = `translateY(${d.dy}px)`;
-  };
-  const onUp = () => {
-    const d = drag.current;
-    drag.current = null;
-    setDragging(false);
-    if (!d?.on || !panel.current) return;
-    const fast = d.dy > 30 && d.dy / Math.max(1, performance.now() - d.t) > 0.6;
-    panel.current.style.transform = '';
-    if (d.dy > 90 || fast) { panel.current.style.setProperty('--v9p-from', `${d.dy}px`); close(); }
-  };
-  const grip = { onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp };
+  // The drag. A finger uses touch events, so a body that can scroll still can: the sheet takes the
+  // gesture (preventDefault on a non-passive touchmove) only when it moves down from the grip, or from
+  // a body already at its top. The mouse uses pointer events on the grip.
+  useEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    type Drag = { y: number; x: number; dy: number; t: number; on: boolean; may: boolean; decided: boolean };
+    let d: Drag | null = null;
+    const follow = (dy: number) => { el.style.transform = `translateY(${dy}px)`; };
+    const finish = () => {
+      const g = d;
+      d = null;
+      setDragging(false);
+      if (!g?.on) return;
+      const fast = g.dy > 30 && g.dy / Math.max(1, performance.now() - g.t) > 0.6;
+      el.style.transform = '';
+      if (g.dy > 90 || fast) { el.style.setProperty('--v9p-from', `${g.dy}px`); closeRef.current(); }
+    };
+    const begin = (x: number, y: number, target: EventTarget | null) => {
+      const inGrip = target instanceof Element && !!target.closest('.v9p-grip');
+      const top = (body.current?.scrollTop ?? 0) <= 0;
+      d = { x, y, dy: 0, t: performance.now(), on: false, may: inGrip || top, decided: false };
+    };
+    const move = (x: number, y: number): boolean => {
+      if (!d || !d.may) return false;
+      const dy = y - d.y;
+      const dx = x - d.x;
+      if (!d.on) {
+        if (!d.decided && (Math.abs(dy) >= SLOP || Math.abs(dx) >= SLOP)) {
+          d.decided = true;
+          if (dy <= 0 || Math.abs(dx) > Math.abs(dy)) { d.may = false; return false; }
+        }
+        if (dy < SLOP) return dy > 0;
+        d.on = true;
+        setDragging(true);
+      }
+      d.dy = Math.max(0, dy);
+      follow(d.dy);
+      return true;
+    };
+    const touchStart = (e: TouchEvent) => { if (e.touches.length === 1) begin(e.touches[0].clientX, e.touches[0].clientY, e.target); else d = null; };
+    const touchMove = (e: TouchEvent) => { if (d && move(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault(); };
+    const mouseDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (!full && !(e.target instanceof Element && e.target.closest('.v9p-grip'))) return;
+      begin(e.clientX, e.clientY, e.target);
+      const mm = (m: PointerEvent) => { move(m.clientX, m.clientY); };
+      const mu = () => { window.removeEventListener('pointermove', mm); window.removeEventListener('pointerup', mu); finish(); };
+      window.addEventListener('pointermove', mm);
+      window.addEventListener('pointerup', mu);
+    };
+    el.addEventListener('touchstart', touchStart, { passive: true });
+    el.addEventListener('touchmove', touchMove, { passive: false });
+    el.addEventListener('touchend', finish);
+    el.addEventListener('touchcancel', finish);
+    el.addEventListener('pointerdown', mouseDown);
+    return () => {
+      el.removeEventListener('touchstart', touchStart);
+      el.removeEventListener('touchmove', touchMove);
+      el.removeEventListener('touchend', finish);
+      el.removeEventListener('touchcancel', finish);
+      el.removeEventListener('pointerdown', mouseDown);
+    };
+  }, [full]);
 
   return (
     <div className="v9p-sheet-wrap">
       <button type="button" tabIndex={-1} aria-label={t('close')} onClick={close} className={cn('v9p-scrim', closing && 'v9p-scrim-out')} />
       <div ref={panel} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}
         className={cn('v9p-sheet', full && 'v9p-sheet-full', closing && 'v9p-sheet-out', dragging && 'v9p-dragging', className)}
-        onAnimationEnd={(e) => { if (closing && e.target === panel.current) onClose(); }} {...(full ? grip : {})}>
-        <div className="v9p-grip" {...(full ? {} : grip)}>
+        onAnimationEnd={(e) => { if (closing && e.target === panel.current) onClose(); }}>
+        <div className="v9p-grip">
           <span aria-hidden className="v9p-handle" />
           {head}
         </div>
-        <div className="v9p-sheet-body">{children}</div>
+        <div ref={body} className="v9p-sheet-body">{children}</div>
       </div>
     </div>
   );

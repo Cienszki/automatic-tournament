@@ -79,7 +79,8 @@
 .v9p-sheet-out { animation: v9p-down 200ms ease-in both; }
 @keyframes v9p-up { from { transform: translateY(100%); } }
 @keyframes v9p-down { from { transform: translateY(var(--v9p-from, 0px)); } to { transform: translateY(100%); } }
-.v9p-grip { position: relative; flex: none; min-height: 22px; touch-action: none; cursor: grab; }
+/* The grip: a 44 px target at the top (with the head, if any); a finger also drags the body from its top. */
+.v9p-grip { position: relative; flex: none; min-height: 44px; touch-action: none; cursor: grab; }
 .v9p-handle { position: absolute; left: 50%; top: 8px; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--line-strong); }
 .v9p-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 /* Rows of the frame's menus (the account, the live matches) become 48 px targets in a sheet. */
@@ -191,7 +192,6 @@
 @media (max-width: 1023px) { .v9[data-phone="5"] { padding-bottom: 88px; } }
 .v9p-sheet-full { top: 0; max-height: none; border-radius: 0; border-top: 0; animation-duration: 280ms; }
 .v9p-sheet-full .v9p-sheet-body { display: flex; flex-direction: column; overflow-y: auto; }
-.v9p5-home { touch-action: none; }
 .v9p5-brand { flex: 1 0 auto; display: grid; place-items: center; min-height: 96px; padding: 24px 24px 12px; }
 .v9p5-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 16px; }
 .v9p5-tile {
@@ -213,7 +213,7 @@
 .v9p5-fab {
   position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 46;
   display: grid; place-items: center; width: 56px; height: 56px; border-radius: 999px;
-  background: var(--accent); color: #fff; box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .55), 0 0 0 1px color-mix(in srgb, #fff 14%, transparent) inset;
+  background: var(--accent); color: var(--v9p-on-accent, #fff); box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .55), 0 0 0 1px color-mix(in srgb, #fff 14%, transparent) inset;
   outline: none; -webkit-tap-highlight-color: transparent; transition: transform 150ms var(--v9-ease);
 }
 .v9p5-fab:active { transform: scale(.94); }

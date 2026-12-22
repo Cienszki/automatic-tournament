@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { barSlots, neighbourWord, phoneCurrent, phonePlace, phoneWords } from './model';
+import { barSlots, inkOn, neighbourWord, phoneCurrent, phonePlace, phoneWords } from './model';
 
 const none = { pickem: false, fantasy: false };
 
@@ -37,5 +37,12 @@ describe('the phone’s places', () => {
     expect(barSlots(['start', 'schedule', 'tables', 'teams', 'stats'])).toEqual({ main: ['schedule', 'tables', 'teams', 'stats'], rest: ['start'], fifth: 'start' });
     expect(barSlots(['start', 'schedule', 'tables', 'teams', 'stats', 'cards']).fifth).toBe('more');
     expect(barSlots(['schedule', 'tables', 'teams', 'stats']).fifth).toBeNull();
+  });
+  it('writes white on a dark accent and near black on a light one', () => {
+    expect(inkOn('rgb(155, 17, 54)')).toBe('#fff');
+    expect(inkOn('rgb(230, 0, 122)')).toBe('#fff');
+    expect(inkOn('rgb(255, 214, 10)')).toBe('#0b0b10');
+    expect(inkOn('rgba(120, 230, 200, 1)')).toBe('#0b0b10');
+    expect(inkOn('color(srgb 1 1 1)')).toBe('#fff');
   });
 });

@@ -55,3 +55,13 @@ export function barSlots(words: readonly PhoneWord[]): { main: PhoneWord[]; rest
   const rest = words.filter((w) => !MAIN.includes(w));
   return { main, rest, fifth: rest.length === 0 ? null : rest.length === 1 ? rest[0] : 'more' };
 }
+
+/** The ink that reads on a colour given as the browser computes it ("rgb(r, g, b)"): white, or near black on a light colour. */
+export function inkOn(color: string): '#fff' | '#0b0b10' {
+  const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(color);
+  if (!m) return '#fff';
+  const lin = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const l = 0.2126 * lin(+m[1]) + 0.7152 * lin(+m[2]) + 0.0722 * lin(+m[3]);
+  // WCAG contrast against white (1.0) and against #0b0b10 (about 0.0037): the larger wins.
+  return (1.05) / (l + 0.05) >= (l + 0.05) / (0.0037 + 0.05) ? '#fff' : '#0b0b10';
+}

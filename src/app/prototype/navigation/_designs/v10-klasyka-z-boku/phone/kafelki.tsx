@@ -9,11 +9,12 @@
 
 import { LayoutGrid, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { PlaceLink } from '../../../_shared/nav';
 import { TournamentLogo } from '../../../_shared/pieces/links';
 import type { PhoneBarProps, PhoneVariant } from '../../v9-klasyka';
 import { Dot } from '../../v9-klasyka/Header';
+import { inkOn } from './model';
 import { AccountTarget, Glyph, SearchTarget, Sheet, TopBar, useLiveWords, usePhonePlaces, type PhonePlace } from './parts';
 
 function Top({ model }: PhoneBarProps) {
@@ -37,6 +38,12 @@ function Bottom({ model }: PhoneBarProps) {
   const live = useLiveWords(model.live);
   const dot = places.some((p) => p.dot) || model.account.dot;
   const close = () => setOpen(false);
+  // The icon in white, or near black on a light accent: whichever reads on the organizer's colour.
+  const fab = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const el = fab.current;
+    if (el) el.style.setProperty('--v9p-on-accent', inkOn(getComputedStyle(el).backgroundColor));
+  });
   return (
     <>
       {open && (
@@ -53,7 +60,7 @@ function Bottom({ model }: PhoneBarProps) {
           </div>
         </Sheet>
       )}
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={open ? t('close') : t('open')} className="v9p5-fab">
+      <button ref={fab} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={open ? t('close') : t('open')} className="v9p5-fab">
         {open ? <X className="w-6 h-6" aria-hidden /> : <LayoutGrid className="w-6 h-6" aria-hidden />}
         {!open && dot && <Dot className="absolute top-1.5 right-1.5" />}
       </button>
