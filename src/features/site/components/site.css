@@ -16,6 +16,7 @@
   --site-accent: var(--tournament-primary);
   --site-accent-wash: color-mix(in srgb, var(--tournament-primary) 16%, transparent);
   --site-surface: var(--tournament-background, #0b0b10);
+  /* A live match's mark. The theme has no colour for it; the prototype's red, as the live site's. */
   --site-live: #e5534b;
   --site-ease: cubic-bezier(.2, .8, .2, 1);
   /* The large-window zoom (as the live site's pages), the rail's width, the phone's bars. */
@@ -26,14 +27,21 @@
   --site-colmax: 1440px;
   --site-gut: 1rem;
 }
-.site[data-light], .site-pop[data-light], .site-search[data-light] { --site-surface: color-mix(in srgb, var(--tournament-primary) 5%, #f0edeb); }
+/* A light theme's surface: its page colour with a breath of the accent (the prototype's #f0edeb only
+   where a theme names no background). */
+.site[data-light], .site-pop[data-light], .site-search[data-light] { --site-surface: color-mix(in srgb, var(--tournament-primary) 5%, var(--tournament-background, #f0edeb)); }
 @media (min-width: 640px) { .site { --site-gut: 1.5rem; } }
 @media (min-width: 1280px) { .site { --site-gut: 3rem; } }
 @media (min-width: 1900px) { .site, .site-pop, .site-search { --site-z: 1.15; } }
 @media (min-width: 2200px) { .site, .site-pop, .site-search { --site-z: 1.3; } }
 @media (min-width: 2500px) { .site, .site-pop, .site-search { --site-z: 1.45; } }
 
-html:has(.site) { scrollbar-gutter: stable; }
+/* The window's scrollbar and its kept gutter take the page's colours, not the browser's white. */
+html:has(.site) {
+  scrollbar-gutter: stable; background: var(--tournament-background, #0b0b10); color-scheme: dark;
+  scrollbar-color: color-mix(in srgb, var(--tournament-text, #fff) 28%, transparent) var(--tournament-background, #0b0b10);
+}
+html:has(.site[data-light]) { color-scheme: light; }
 .site { position: relative; min-height: 100vh; min-height: 100dvh; color: var(--site-text); }
 .site-scene { position: relative; z-index: 10; min-width: 0; }
 .site-page { position: relative; min-width: 0; }
@@ -88,6 +96,11 @@ html:has(.site) { scrollbar-gutter: stable; }
 .site-row:is(:hover, :focus-visible) .site-glyph { opacity: 0; scale: .4; transition-delay: 0ms; }
 .site-rail-nav:has(.site-row:hover) .site-row:not(:hover) :is(.site-word, .site-glyph) { transition-delay: 0ms; }
 .site-account .site-word { left: 72px; }
+/* The row a move started from stays as it was under the pointer until the move is over (motion.ts). */
+.site-row[data-held] .site-word { opacity: 1; transition: none; }
+.site-row[data-held] .site-glyph { opacity: 0; scale: .4; transition: none; }
+.site-start[data-held] .site-startwide { opacity: 1; transition: none; }
+.site-start[data-held] .site-startmark { opacity: 0; scale: .8; transition: none; }
 .site-account:hover .site-glyph:has(.site-avatar) { opacity: 1; scale: 1; }
 
 /* Start: the organizer's mark folded, the inline logo (or the name) on hover, all of it the link. */
