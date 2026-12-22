@@ -41,6 +41,14 @@ describe('the rewrites with an old site to forward to', () => {
     }
   });
 
+  it("render a match's address of such a tournament (WP-09b), and forward an old-site tournament's", async () => {
+    expect(await routed('/pdl-s2/matches/psy-vs-puck-it')).toEqual({ url: null, route: 'platform' });
+    expect(await routed('/pdl-s2/matches/2f2hIwdITgZW7UjwmGQY.rsc')).toEqual({ url: here('/pdl-s2/matches/2f2hIwdITgZW7UjwmGQY'), route: 'platform' });
+    expect((await routed('/pdl/matches/abc')).url).toBe(`${OLD}/pdl/matches/abc`);
+    expect((await routed('/pdl-s2/matches')).route).toBeNull();
+    expect((await routed('/pdl-s2/matches/a/b')).route).toBeNull();
+  });
+
   it('render them for a client navigation too, without the suffix', async () => {
     expect(await routed('/pdl-s2/teams/abc.rsc')).toEqual({ url: here('/pdl-s2/teams/abc'), route: 'platform' });
     expect((await routed('/pdl-s2/teams/abc.prefetch.rsc')).url).toBe(here('/pdl-s2/teams/abc'));

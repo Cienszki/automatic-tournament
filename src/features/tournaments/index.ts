@@ -5,7 +5,8 @@
 // and `tournamentHref`. Does not own a tournament's own pages (each feature reads its part) or
 // creating and editing tournaments (WP-43, WP-18a).
 // Entry points: sitemapEntries, themeStyle, firstScreen (what to preload), longestPiece (does a heading fit), themeCssVariables, fontFamily, toTournamentConfig,
-// tournamentHref (pure), TournamentChrome (the client part of the layout); the server reads are in queries.ts.
+// tournamentHref (pure), TournamentBackground; the server reads are in queries.ts. The old pages' navbar
+// (LegacyChrome, TournamentChrome) is in legacy.ts, apart, so that no page of the new frame loads it.
 
 export { sitemapEntries, type ListedTournament, type SitemapEntry } from './domain/sitemap';
 export { flatThemeCssVariables, themeCssVariables, type CssVariables } from './domain/theme';
@@ -17,5 +18,5 @@ export { legacyTheme, toTournamentConfig, type ShellStage, type TournamentShellR
 export { tournamentHref, type Linkable } from './domain/links';
 export { openGraphLocale } from './domain/locale';
 export { chromeImages, type ChromeImages } from './components/chrome-images';
-export { TournamentChrome } from './components/TournamentChrome';
+export { TournamentBackground } from './components/TournamentBackground';
 export { LegacyAdminNotice } from './components/LegacyAdminNotice';

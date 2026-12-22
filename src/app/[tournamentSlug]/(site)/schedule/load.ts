@@ -3,7 +3,7 @@
 
 import { buildSchedule } from '@/features/schedule';
 import { getSchedule } from '@/features/schedule/queries';
-import { loadShell } from '../load-shell';
+import { loadShell } from '../../load-shell';
 
 export async function loadSchedulePage(slug: string) {
   const shell = await loadShell(slug);

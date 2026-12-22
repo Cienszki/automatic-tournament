@@ -46,6 +46,9 @@ const isImpureForDomain = (t) =>
   || (/^src\/platform\/errors(\/|$)/.test(t) && t !== 'src/platform/errors/app-errors')
   || /^src\/server(\/|$)/.test(t)
   || /^src\/lib\/(.*\/)?[^/]*(firebase|admin)[^/]*$/.test(t);
+/** The navigation prototype (src/app/prototype/navigation), whose shared part the site ports (NAVIGATION.md 11). The card
+ * prototypes' data is still shared with the card game's tests (src/features/cards/state). */
+const isPrototype = (file) => file === 'src/app/prototype/navigation' || file.startsWith('src/app/prototype/navigation/');
 const isOutsideKernel = (t) => /^src\/(features|lib|components|server|hooks|context|app)(\/|$)/.test(t);
 
 /**
@@ -88,6 +91,13 @@ export const BOUNDARIES = {
       return match !== null && match[1] !== featureOf(f) && match[2] !== 'index';
     },
     message: 'A feature imports another feature only through its index.ts (@/features/<name>)',
+  },
+  'no-prototype-imports': {
+    // The prototypes are a reference, never a source: their code is ported with its tests, so that
+    // a prototype can be deleted without breaking the site (ROADMAP WP-09, "Common to every part").
+    applies: (f) => f.startsWith('src/') && !isPrototype(f),
+    forbids: (t) => isPrototype(t),
+    message: 'Nothing outside src/app/prototype/navigation imports the navigation prototype: port the code (with its tests) into src/features',
   },
   'domain-is-pure': {
     applies: (f) => /^src\/features\/[^/]+\/domain\//.test(f),

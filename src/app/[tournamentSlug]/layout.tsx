@@ -3,17 +3,16 @@
 // platform/tenancy (a draft is never served) and read in one cached statement; an unknown slug is
 // a real 404, sent before anything else because no loading screen wraps the page.
 //
-// Moved pages live next to this file (`teams/`) and are static per tournament; the pages not
-// moved yet are in `(legacy)/`. See docs/overhaul/spikes/WP-08.md.
+// Moved pages live in `(site)/`, whose layout draws the frame of NAVIGATION.md (WP-09b), and are
+// static per tournament; the pages not moved yet are in `(legacy)/`, whose layout keeps the old
+// navbar (`TournamentChrome`). See docs/overhaul/spikes/WP-08.md and WP-09b.md.
 
 import type { Metadata, ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { preconnect, preload } from 'react-dom';
 import { TournamentProvider } from '@/context/TournamentContext';
-import {
-  TournamentChrome, chromeImages, firstScreen, openGraphLocale, themeStyle, toTournamentConfig,
-} from '@/features/tournaments';
+import { chromeImages, firstScreen, openGraphLocale, themeStyle, toTournamentConfig } from '@/features/tournaments';
 import { assetOrigin } from '@/platform/origins';
 import { loadShell } from './load-shell';
 
@@ -57,16 +56,11 @@ export default async function TournamentLayout({ children, params }: Props) {
       {/* The theme as CSS, in the HTML: the first paint has the tournament's colours and fonts. */}
       <style dangerouslySetInnerHTML={{ __html: style.css }} />
       {style.googleFontUrls.map((href) => <link key={href} rel="stylesheet" href={href} />)}
-      {/* Beside the menu, so on a wide screen the menu's place depends on it. On a phone it can wait
-          for the fonts. */}
-      {images.inlineLogo && (
-        <link rel="preload" as="image" href={images.inlineLogo.src} imageSrcSet={images.inlineLogo.srcSet} media="(min-width: 1024px)" fetchPriority="high" />
-      )}
       {/* The tournament's language for everything inside (<html lang> stays the platform's until WP-29),
           and its slug for the old per-tournament style sheets (src/styles), which match it with :has(). */}
       <div lang={shell.locale} data-tournament={shell.slug} className={`contents theme-${shell.slug}`}>
         <TournamentProvider tournament={toTournamentConfig(shell)}>
-          <TournamentChrome images={images}>{children}</TournamentChrome>
+          {children}
         </TournamentProvider>
       </div>
     </>

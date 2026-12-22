@@ -13,12 +13,15 @@ import { useSchedule, type OpenMatch } from './schedule-context';
 import styles from './schedule.module.css';
 import { useMatchDetail } from './use-match-detail';
 
-export default function MatchDialog({ match, onClose }: { match: OpenMatch; onClose: () => void }) {
+export default function MatchDialog({ match, onClose }: { match: OpenMatch; onClose: (closed: OpenMatch) => void }) {
   const t = useTranslations('matchDialog');
   const dialog = useRef<HTMLDialogElement>(null);
+  // Each opening shows the dialog, the same match opened again before its close event came included.
   useEffect(() => {
     const element = dialog.current;
     if (element && !element.open) element.showModal();
+  }, [match]);
+  useEffect(() => {
     const { overflow } = document.documentElement.style;
     document.documentElement.style.overflow = 'hidden';
     return () => {
@@ -31,7 +34,9 @@ export default function MatchDialog({ match, onClose }: { match: OpenMatch; onCl
       ref={dialog}
       // Every way out closes the element itself, and its close event ends the dialog here: closing is
       // what gives the focus back to the match's card.
-      onClose={onClose}
+      // A close event that comes after the dialog was shown again (the same match opened in the moment
+      // between closing and the event) ends nothing.
+      onClose={(e) => { if (!e.currentTarget.open) onClose(match); }}
       // A click on the backdrop lands on the dialog element itself, not on its content.
       onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
       aria-label={t('title')}

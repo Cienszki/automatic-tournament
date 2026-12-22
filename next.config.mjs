@@ -168,7 +168,11 @@ const buildConfig = (phase) => {
     },
     // The middleware's copy of the switch, fixed at build time like the rewrites above.
     // LEGACY_ORIGIN_AT_BUILD: where the old admin panel lives, for the notice that replaces it here.
-    env: { PLATFORM_ROUTING_AT_BUILD: ROUTING.enabled ? 'on' : 'off', LEGACY_ORIGIN_AT_BUILD: ROUTING.legacyOrigin ?? '' },
+    env: {
+        PLATFORM_ROUTING_AT_BUILD: ROUTING.enabled ? 'on' : 'off', LEGACY_ORIGIN_AT_BUILD: ROUTING.legacyOrigin ?? '',
+        // The old site's tournaments: their old home addresses stay theirs (src/middleware.ts).
+        LEGACY_SLUGS_AT_BUILD: ROUTING.enabled && ROUTING.legacyOrigin ? [...ROUTING.legacySlugs].join(',') : '',
+    },
     async redirects() {
         return [
             // Creator shorthand

@@ -28,7 +28,7 @@ import { toOrigin } from '../origins/config.mjs';
  * preview image. WP-09 and WP-10 add each page they move. A moved page keeps its address; it is
  * simply not forwarded. A `[parameter]` stands for one id (ID_PATTERN).
  */
-export const PLATFORM_PAGES = ['/teams', '/teams/[teamId]', '/teams/[teamId]/players/[playerId]', '/schedule', '/opengraph-image'];
+export const PLATFORM_PAGES = ['/teams', '/teams/[teamId]', '/teams/[teamId]/players/[playerId]', '/schedule', '/matches/[matchId]', '/opengraph-image'];
 
 /**
  * The value of a `[parameter]` of a moved page: an id of this platform or of an imported tournament.

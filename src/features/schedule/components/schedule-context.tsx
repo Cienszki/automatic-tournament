@@ -34,7 +34,9 @@ export function useSchedule(): ScheduleContextValue {
 
 export function ScheduleProvider({ tournament, teams, children }: { tournament: ScheduleTournament; teams: Schedule['teams']; children: ReactNode }) {
   const [match, setMatch] = useState<OpenMatch | null>(null);
-  const close = useCallback(() => setMatch(null), []);
+  // A dialog's close event comes a moment after it closed; a match opened again in that moment (a fast
+  // Enter on the card the focus went back to) is a new opening, which that late event must not end.
+  const close = useCallback((closed: OpenMatch) => setMatch((current) => (current === closed ? null : current)), []);
   const value = useMemo(() => ({ tournament, teams, open: setMatch }), [tournament, teams]);
   return (
     <ScheduleContext.Provider value={value}>

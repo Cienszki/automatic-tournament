@@ -1,0 +1,301 @@
+/* The frame of a tournament's public site (NAVIGATION.md sections 2, 7 and 8), ported from the
+   prototype's rail.css, klasyka.css and selectors.css. Colours only through the theme's variables;
+   type only from the theme (the rail's words: the organizer's navbar font, else the heading font).
+   Only transform and opacity animate on the page; a blur only inside View Transition snapshots. */
+
+/* -- Colours and sizes ---------------------------------------------------------------------------- */
+
+.site, .site-pop {
+  --site-text: var(--tournament-text, #fff);
+  --site-ink: var(--site-rail-ink, var(--site-text));
+  --site-heading: var(--tournament-heading, var(--site-text));
+  --site-muted: var(--tournament-secondary-text, color-mix(in srgb, var(--site-text) 60%, transparent));
+  --site-line: color-mix(in srgb, var(--site-text) 14%, transparent);
+  --site-line-strong: color-mix(in srgb, var(--site-text) 28%, transparent);
+  --site-wash: color-mix(in srgb, var(--site-text) 6%, transparent);
+  --site-accent: var(--tournament-primary);
+  --site-accent-wash: color-mix(in srgb, var(--tournament-primary) 16%, transparent);
+  --site-surface: var(--tournament-background, #0b0b10);
+  /* A live match's mark. The theme has no colour for it; the prototype's red, as the live site's. */
+  --site-live: #e5534b;
+  --site-ease: cubic-bezier(.2, .8, .2, 1);
+  /* The large-window zoom (as the live site's pages), the rail's width, the phone's bars. */
+  --site-z: 1;
+  --site-rail: 72px;
+  --site-top: 52px;
+  --site-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  --site-colmax: 1440px;
+  --site-gut: 1rem;
+}
+/* A light theme's surface: its page colour with a breath of the accent (the prototype's #f0edeb only
+   where a theme names no background). */
+.site[data-light], .site-pop[data-light], .site-search[data-light] { --site-surface: color-mix(in srgb, var(--tournament-primary) 5%, var(--tournament-background, #f0edeb)); }
+@media (min-width: 640px) { .site { --site-gut: 1.5rem; } }
+@media (min-width: 1280px) { .site { --site-gut: 3rem; } }
+@media (min-width: 1900px) { .site, .site-pop, .site-search { --site-z: 1.15; } }
+@media (min-width: 2200px) { .site, .site-pop, .site-search { --site-z: 1.3; } }
+@media (min-width: 2500px) { .site, .site-pop, .site-search { --site-z: 1.45; } }
+
+/* The window's scrollbar and its kept gutter take the page's colours, not the browser's white. */
+html:has(.site) {
+  scrollbar-gutter: stable; background: var(--tournament-background, #0b0b10); color-scheme: dark;
+  scrollbar-color: color-mix(in srgb, var(--tournament-text, #fff) 28%, transparent) var(--tournament-background, #0b0b10);
+}
+html:has(.site[data-light]) { color-scheme: light; }
+.site { position: relative; min-height: 100vh; min-height: 100dvh; color: var(--site-text); }
+.site-scene { position: relative; z-index: 10; min-width: 0; }
+.site-page { position: relative; min-width: 0; }
+
+/* -- The layouts: the rail from 1024 px, the phone's bars below it ------------------------------- */
+
+@media (min-width: 1024px) {
+  .site { padding-left: calc(var(--site-rail) * var(--site-z)); }
+  .site-top, .site-tabbar { display: none; }
+}
+@media (max-width: 1023px) {
+  .site { padding-bottom: var(--site-bottom); }
+  .site-rail { display: none; }
+}
+
+/* -- The rail ("Pojedyncza 2") ------------------------------------------------------------------------ */
+
+.site-rail { position: fixed; left: 0; top: 0; bottom: 0; z-index: 40; width: calc(var(--site-rail) * var(--site-z)); }
+.site-rail-in { zoom: var(--site-z); height: calc(100dvh / var(--site-z)); }
+.site-rail-nav {
+  --site-halo: 0 0 3px var(--site-surface), 0 0 8px var(--site-surface), 0 0 16px var(--site-surface), 0 0 28px var(--site-surface);
+  position: relative; display: flex; flex-direction: column; width: var(--site-rail); height: 100%; color: var(--site-ink);
+}
+.site-row { position: relative; display: flex; align-items: center; flex: none; width: 100%; height: 54px; padding-left: 12px; outline: none; text-align: left; color: color-mix(in srgb, var(--site-ink) 76%, transparent); }
+.site-slot { position: relative; flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; transition: background-color 120ms; }
+.site-glyph { display: grid; place-items: center; transition: opacity 90ms 120ms, scale 110ms 120ms var(--site-ease); }
+.site-icon { position: relative; display: inline-grid; place-items: center; flex: none; }
+.site-row:hover, .site-row:focus-visible { color: var(--site-ink); }
+.site-row:focus-visible .site-slot, .site-start:focus-visible .site-slot { box-shadow: inset 0 0 0 2px var(--site-accent); }
+.site-places { flex: none; display: grid; align-content: start; margin-top: 4px; }
+.site-rail-bottom { margin-top: auto; flex: none; display: grid; padding-bottom: 12px; }
+
+/* The current place: no fill behind it; its icon in the accent colour and filled; and the one bar at
+   the screen's edge that slides from place to place (Rail.tsx places it). */
+.site-place[aria-current="page"] .site-glyph { color: var(--site-accent); }
+.site-place[aria-current="page"] .site-glyph svg { fill: color-mix(in srgb, var(--site-accent) 30%, transparent); }
+.site-edge {
+  position: absolute; left: 0; top: 0; z-index: 1; width: 3px; height: 24px; border-radius: 0 3px 3px 0; pointer-events: none;
+  background: var(--site-accent); box-shadow: 0 0 12px var(--site-accent);
+  transition: translate 240ms var(--site-ease), opacity 120ms;
+}
+
+/* The word: over the page, from the icon's left edge, with a halo of the page's colour. Only the
+   hovered icon turns into its word, at once; it goes after a short delay that forgives a slipping
+   pointer, or at once when another icon is hovered. */
+.site-word, .site-name {
+  font-family: var(--site-rail-font, var(--tournament-header-font, inherit)); font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: .01em;
+  color: var(--site-heading); text-shadow: var(--site-halo); white-space: nowrap;
+}
+.site-word { position: absolute; left: 24px; top: 50%; translate: 0 -50%; pointer-events: none; opacity: 0; transition: opacity 90ms 120ms; }
+.site-row:is(:hover, :focus-visible) .site-word { opacity: 1; transition-delay: 0ms; pointer-events: auto; }
+.site-row:is(:hover, :focus-visible) .site-glyph { opacity: 0; scale: .4; transition-delay: 0ms; }
+.site-rail-nav:has(.site-row:hover) .site-row:not(:hover) :is(.site-word, .site-glyph) { transition-delay: 0ms; }
+.site-account .site-word { left: 72px; }
+/* The row a move started from stays as it was under the pointer until the move is over (motion.ts). */
+.site-row[data-held] .site-word { opacity: 1; transition: none; }
+.site-row[data-held] .site-glyph { opacity: 0; scale: .4; transition: none; }
+.site-start[data-held] .site-startwide { opacity: 1; transition: none; }
+.site-start[data-held] .site-startmark { opacity: 0; scale: .8; transition: none; }
+.site-account:hover .site-glyph:has(.site-avatar) { opacity: 1; scale: 1; }
+
+/* Start: the organizer's mark folded, the inline logo (or the name) on hover, all of it the link. */
+.site-markrow { position: relative; flex: none; display: flex; align-items: center; height: 76px; }
+.site-start { position: relative; display: flex; align-items: center; height: 76px; padding-left: 12px; outline: none; color: var(--site-heading); }
+.site-startmark { width: 36px; height: 36px; overflow: hidden; border-radius: 9px; }
+.site-startmark > img { width: 36px; height: 36px; object-fit: contain; }
+.site-startwide {
+  position: absolute; left: 12px; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 18px 0 6px; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity 90ms 120ms; filter: drop-shadow(0 0 6px var(--site-surface)) drop-shadow(0 0 14px var(--site-surface));
+}
+.site-startwide:has(.site-name) { padding-left: 12px; }
+.site-wide-logo { height: 30px; width: auto; max-width: 280px; object-fit: contain; }
+.site-start:is(:hover, :focus-visible) .site-startwide { opacity: 1; pointer-events: auto; transition-delay: 0ms; }
+.site-start:is(:hover, :focus-visible) .site-startmark { opacity: 0; scale: .8; transition-delay: 0ms; }
+
+.site-ring { width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--site-line-strong); color: var(--site-heading); }
+.site-ring-avatar { position: relative; width: 40px; height: 40px; }
+.site-avatar { width: 32px; height: 32px; border-radius: 999px; object-fit: cover; }
+.site-avatar-letter { display: grid; place-items: center; background: var(--site-accent); color: #fff; font-weight: 700; font-size: 14px; }
+.site-count {
+  position: absolute; top: -2px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; line-height: 18px; text-align: center; color: #fff; background: var(--site-accent); box-shadow: 0 0 0 2px var(--site-surface);
+}
+.site-dot { position: absolute; top: -4px; right: -6px; width: 8px; height: 8px; border-radius: 999px; background: var(--site-accent); box-shadow: 0 0 0 2px var(--site-surface); }
+
+/* -- The phone's stand-in (WP-09h replaces it) ------------------------------------------------------ */
+
+.site-top { position: sticky; top: 0; z-index: 30; height: var(--site-top); background: var(--site-surface); border-bottom: 1px solid var(--site-line); }
+.site-topbar { display: flex; align-items: center; gap: 4px; height: 100%; padding-inline: 8px 4px; }
+.site-toplogo { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding-inline: 8px; color: var(--site-heading); outline: none; }
+.site-toplogo-img { height: 22px; width: auto; max-width: 180px; object-fit: contain; }
+.site-toplogo-mark { height: 32px; width: 32px; object-fit: contain; border-radius: 6px; }
+.site-topname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.site-topbtn { display: grid; place-items: center; width: 44px; height: 44px; color: var(--site-ink); outline: none; }
+.site-topbtn .site-slot { width: 44px; height: 44px; }
+.site-topbtn:focus-visible .site-slot { box-shadow: inset 0 0 0 2px var(--site-accent); }
+
+.site-tabbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; background: var(--site-surface); border-top: 1px solid var(--site-line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.site-tabbar-in { display: grid; overflow-x: auto; scrollbar-width: none; }
+.site-tabbar-in::-webkit-scrollbar { display: none; }
+.site-tab-item {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-width: 48px; height: 58px; padding: 9px 2px 0;
+  color: var(--site-muted); outline: none; -webkit-tap-highlight-color: transparent; transition: color 150ms;
+}
+.site-tab-item[aria-current="page"] { color: var(--site-heading); }
+.site-tab-item::before { content: ""; position: absolute; top: -1px; left: 50%; width: 28px; height: 2px; margin-left: -14px; background: var(--site-accent); transform: scaleX(0); transition: transform 200ms var(--site-ease); }
+.site-tab-item[aria-current="page"]::before { transform: scaleX(1); }
+.site-tab-item:focus-visible { background: var(--site-wash); }
+.site-tab-word { font-size: 10px; font-weight: 600; line-height: 1.05; text-align: center; max-width: 100%; overflow-wrap: anywhere; }
+
+/* -- The page column and its folder tabs ------------------------------------------------------------ */
+
+.site-col { width: min(100% - 2 * var(--site-gut), var(--site-colmax) * var(--site-z)); margin-inline: auto; }
+.site-band { position: relative; z-index: 1; }
+.site-band-in { zoom: var(--site-z); padding-top: 14px; }
+@media (max-width: 1023px) { .site-band-in { padding-top: 10px; } }
+
+.site-ftabs {
+  --ft-r: 10px; --ft-h: 44px; --ft-drop: 6px; --ft-pad: 16px; --ft-size: 12.5px; --ft-fade: 36px;
+  --ft-line: var(--site-line-strong);
+  --ft-back: color-mix(in srgb, #000 22%, transparent);
+  --ft-hover: color-mix(in srgb, #000 12%, transparent);
+  position: relative; z-index: 2; min-width: 0;
+}
+.site[data-light] .site-ftabs { --ft-back: color-mix(in srgb, var(--site-text) 3%, transparent); --ft-hover: color-mix(in srgb, var(--site-text) 6%, transparent); }
+.site-ftabs[data-level="2"] { --ft-r: 8px; --ft-h: 36px; --ft-drop: 5px; --ft-pad: 13px; --ft-size: 11.5px; margin-top: 6px; }
+@media (max-width: 1023px) {
+  .site-ftabs { --ft-h: 40px; --ft-drop: 5px; --ft-pad: 12px; --ft-size: 11.5px; --ft-fade: 28px; }
+  .site-ftabs[data-level="2"] { --ft-h: 34px; --ft-drop: 4px; --ft-pad: 10px; --ft-size: 11px; }
+}
+.site-ftabs-strip { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.site-ftabs-strip::-webkit-scrollbar { display: none; }
+.site-ftabs-strip[data-more-start] { mask-image: linear-gradient(90deg, transparent, #000 var(--ft-fade)); }
+.site-ftabs-strip[data-more-end] { mask-image: linear-gradient(90deg, #000 calc(100% - var(--ft-fade)), transparent); }
+.site-ftabs-strip[data-more-start][data-more-end] { mask-image: linear-gradient(90deg, transparent, #000 var(--ft-fade), #000 calc(100% - var(--ft-fade)), transparent); }
+.site-ftabs-row { display: flex; align-items: flex-end; height: var(--ft-h); width: max-content; min-width: 100%; }
+.site-ftabs-row::after { content: ""; flex: 1 0 0; align-self: stretch; border-bottom: 1px solid var(--ft-line); }
+.site-ftab-gap { position: relative; flex: 0 0 22px; align-self: stretch; border-bottom: 1px solid var(--ft-line); }
+.site-ftab-gap::before { content: ""; position: absolute; left: 10px; bottom: 9px; width: 1px; height: calc(var(--ft-h) - var(--ft-drop) - 18px); background: var(--ft-line); }
+.site-ftab {
+  position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px;
+  height: calc(var(--ft-h) - var(--ft-drop)); padding-inline: var(--ft-pad); margin-right: 4px;
+  border: 1px solid var(--site-line); border-bottom-color: var(--ft-line); border-radius: var(--ft-r) var(--ft-r) 0 0;
+  background: var(--ft-back); color: var(--site-muted);
+  font-size: var(--ft-size); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; white-space: nowrap;
+  outline: none; transition: background-color 140ms, color 140ms;
+}
+.site-ftab::after { content: ""; position: absolute; right: -5px; bottom: -1px; width: 4px; height: 1px; background: var(--ft-line); pointer-events: none; }
+.site-ftab:hover, .site-ftab:focus-visible { color: var(--site-text); background: var(--ft-hover); }
+.site-ftab:focus-visible { box-shadow: inset 0 0 0 2px var(--site-accent); }
+.site-ftab[aria-current="page"] {
+  z-index: 1; height: var(--ft-h); color: var(--site-heading); border-color: var(--ft-line); border-bottom-color: transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--site-text) 6%, transparent), transparent); box-shadow: inset 0 3px 0 var(--site-accent);
+}
+.site[data-light] .site-ftab[aria-current="page"] { background: linear-gradient(180deg, color-mix(in srgb, var(--site-accent) 7%, transparent), transparent); }
+.site-ftabs[data-level="2"] .site-ftab[aria-current="page"] { box-shadow: inset 0 2px 0 var(--site-accent); }
+@keyframes site-live { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.site-live-dot { width: 6px; height: 6px; border-radius: 999px; flex: none; background: var(--site-live); animation: site-live 1.6s ease-in-out infinite; }
+
+/* -- The 2 px line of a move that takes longer than 150 ms ----------------------------------------- */
+
+.site-progress { position: fixed; left: 0; right: 0; top: 0; z-index: 70; height: 2px; overflow: hidden; pointer-events: none; }
+.site-progress > span { display: block; height: 100%; width: 40%; background: var(--site-accent); animation: site-progress 900ms ease-in-out infinite both; }
+@keyframes site-progress { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+
+/* -- Menus of the account (portalled out of the frame: .site-pop carries the colours) -------------- */
+
+.site-pop { background: var(--site-surface) !important; color: var(--site-text) !important; border: 1px solid var(--site-line-strong) !important; border-radius: 8px !important; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .45) !important; }
+.site-pop > * { zoom: var(--site-z); }
+.site-menu-pad { display: grid; gap: 10px; padding: 16px; }
+.site-menu-note { font-size: 13px; color: var(--site-muted); }
+.site-brand { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 44px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+.site-brand-discord { background: #5865F2; color: #fff; }
+.site-brand-google { background: #fff; color: #1f1f1f; box-shadow: inset 0 0 0 1px #dadce0; }
+.site-menu-quiet { justify-self: start; padding-block: 6px; font-size: 13px; color: var(--site-muted); }
+.site-menu-quiet:hover { text-decoration: underline; text-underline-offset: 4px; }
+.site-menu-list { padding-block: 6px; }
+.site-menu-head { display: flex; align-items: center; gap: 12px; padding: 8px 16px 12px; border-bottom: 1px solid var(--site-line); }
+.site-menu-name { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-menu-sub { display: block; font-size: 12.5px; color: var(--site-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-menu-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 16px; font-size: 14px; text-align: left; outline: none; transition: background-color 120ms; }
+.site-menu-row:hover, .site-menu-row:focus-visible { background: var(--site-wash); }
+.site-menu-last { border-top: 1px solid var(--site-line); margin-top: 4px; opacity: .85; }
+.site-menu-mark { font-style: normal; font-size: 12px; font-weight: 600; color: var(--site-heading); }
+.site-menu-back { display: flex; align-items: center; gap: 4px; padding: 12px 12px 0; font-size: 13px; color: var(--site-muted); }
+
+/* -- Search and the keys' sheet ------------------------------------------------------------------- */
+
+.site-search, .site-keys { margin: 0; padding: 0; max-width: none; max-height: none; background: transparent; color: var(--site-text); border: 0; }
+.site-search { width: 100%; height: 100%; }
+.site-search[open] { display: block; }
+.site-search::backdrop, .site-keys::backdrop { background: color-mix(in srgb, #050508 55%, transparent); }
+@keyframes site-pop { from { opacity: 0; transform: translateY(-4px); } }
+.site-search-panel {
+  display: flex; flex-direction: column; overflow: hidden; margin: 11vh auto 0; width: min(660px, calc(100vw - 24px)); max-height: min(620px, 76vh);
+  border-radius: 8px; background: var(--site-surface); border: 1px solid var(--site-line-strong); box-shadow: 0 40px 100px -30px rgba(0, 0, 0, .7);
+  zoom: var(--site-z); animation: site-pop 160ms var(--site-ease) both;
+}
+@media (max-width: 639px) { .site-search-panel { margin-top: 0; width: 100%; height: 100dvh; max-height: none; border-radius: 0; border: 0; } }
+.site-search-field { display: flex; align-items: center; gap: 12px; padding-inline: 16px; border-bottom: 1px solid var(--site-line); }
+.site-search-field input { flex: 1; min-width: 0; height: 56px; background: transparent; font-size: 17px; outline: none; color: var(--site-text); }
+.site-search-field input::placeholder { color: var(--site-muted); }
+.site-search-x { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; border-radius: 999px; }
+.site-search-x:hover { background: var(--site-wash); }
+.site-search-list { flex: 1; min-height: 0; overflow-y: auto; padding-block: 8px; }
+.site-search-empty { padding: 40px 20px; text-align: center; color: var(--site-muted); }
+.site-search-group { padding: 10px 20px 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .16em; color: var(--site-muted); }
+.site-search-row { display: flex; align-items: center; gap: 12px; margin-inline: 8px; padding: 8px 12px; min-height: 44px; font-size: 14.5px; border-radius: 3px; outline: none; }
+.site-search-row[data-active] { background: var(--site-accent-wash); }
+.site-search-title { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-search-sub { display: block; font-size: 12.5px; color: var(--site-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-search-pic { width: 28px; height: 28px; flex: none; object-fit: contain; }
+.site-search-pic-empty { display: grid; place-items: center; color: var(--site-muted); }
+.site-search-keys { display: flex; align-items: center; gap: 20px; height: 40px; padding-inline: 20px; font-size: 12px; border-top: 1px solid var(--site-line); color: var(--site-muted); }
+@media (max-width: 639px) { .site-search-keys { display: none; } }
+.site-search kbd, .site-keys kbd { display: inline-block; min-width: 1.4em; padding: 0 5px; border: 1px solid var(--site-line-strong); border-radius: 3px; font-size: 11px; font-family: inherit; text-align: center; }
+.site-keys[open] { margin: auto; width: min(92vw, 26rem); max-height: 80dvh; overflow-y: auto; padding: 24px; background: var(--site-surface); border: 1px solid var(--site-line); }
+.site-keys-title { font-size: 18px; margin-bottom: 12px; color: var(--site-heading); }
+.site-keys li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 8px; font-size: 14px; border-top: 1px solid var(--site-line); }
+
+/* -- "Mgła" (motion.ts) ------------------------------------------------------------------------------- */
+
+/* Named groups: the scene (the page) moves; the rail, the phone's bars and the folder tabs never do. */
+.site-scene { view-transition-name: site-main; }
+.site-band { view-transition-name: site-band; }
+@media (min-width: 1024px) { .site-rail { view-transition-name: site-rail; } }
+@media (max-width: 1023px) { .site-top { view-transition-name: site-top; } .site-tabbar { view-transition-name: site-tabbar; } }
+
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(site-main) { z-index: 1; animation: none; }
+::view-transition-group(site-band) { z-index: 2; animation: none; }
+::view-transition-group(site-rail), ::view-transition-group(site-top), ::view-transition-group(site-tabbar) { z-index: 6; animation: none; }
+::view-transition-old(site-rail), ::view-transition-old(site-top), ::view-transition-old(site-tabbar) { animation: none; opacity: 0; }
+::view-transition-new(site-rail), ::view-transition-new(site-top), ::view-transition-new(site-tabbar) { animation: none; }
+::view-transition-old(site-main), ::view-transition-new(site-main) { transform-origin: 50% 30vh; }
+
+@keyframes site-blur-out { to { opacity: 0; filter: blur(12px); } }
+@keyframes site-blur-in { from { opacity: 0; filter: blur(12px); } }
+@keyframes site-blur-in-soft { from { opacity: .3; filter: blur(5px); } }
+@keyframes site-fade-out { to { opacity: 0; } }
+@keyframes site-fade-in { from { opacity: 0; } }
+
+/* Another place: a cross-fade through a blur (420 ms); its tabs cross-fade to the new page's. */
+html[data-site-move="page"]::view-transition-old(site-main) { animation: site-blur-out 220ms ease-in both; }
+html[data-site-move="page"]::view-transition-new(site-main) { animation: site-blur-in 320ms 100ms ease-out both; }
+html[data-site-move="page"]::view-transition-old(site-band) { animation: site-fade-out 120ms ease-in both; }
+html[data-site-move="page"]::view-transition-new(site-band) { animation: site-fade-in 180ms 60ms both; }
+/* A tab of the same place: the page comes into focus (220 ms); the tabs simply update. */
+html[data-site-move="tab"]::view-transition-old(site-main) { animation: site-fade-out 120ms ease-in both; }
+html[data-site-move="tab"]::view-transition-new(site-main) { animation: site-blur-in-soft 220ms ease-out both; }
+html[data-site-move="tab"]::view-transition-old(site-band) { animation: none; opacity: 0; }
+html[data-site-move="tab"]::view-transition-new(site-band) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site *, .site *::before, .site *::after, .site-search-panel { animation-duration: 1ms !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

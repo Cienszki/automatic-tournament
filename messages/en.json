@@ -1159,5 +1159,90 @@
     "standins": "Stand-ins",
     "wholeSeries": "whole series",
     "perMinute": "{gpm}g · {xpm}x"
+  },
+  "site": {
+    "words": {
+      "start": "Home",
+      "schedule": "Schedule",
+      "tables": "Standings",
+      "teams": "Teams",
+      "stats": "Stats",
+      "pickem": "Pick’em",
+      "fantasy": "Fantasy",
+      "cards": "Card game",
+      "myteam": "My team",
+      "caster": "Caster corner"
+    },
+    "rail": {
+      "label": "Sections",
+      "start": "Home: {name}"
+    },
+    "places": {
+      "schedule": "Schedule",
+      "table": "Standings",
+      "groups": "Groups",
+      "divisions": "Divisions",
+      "teams": "Teams",
+      "stats": "Stats",
+      "prep": "Match preparation",
+      "pickem": "Pick’em",
+      "fantasy": "Fantasy",
+      "cards": "Card game",
+      "rules": "Rules",
+      "prizes": "Prizes",
+      "privacy": "Privacy"
+    },
+    "steps": {
+      "round": "Round {n}",
+      "matchday": "Matchday {n}",
+      "roundMatchday": "Round {round}, matchday {n}",
+      "playoffs": "Playoffs"
+    },
+    "search": {
+      "open": "Search",
+      "label": "Search the tournament",
+      "placeholder": "Team, player, match, round, rules",
+      "empty": "Nothing like that here",
+      "failed": "Search could not be loaded.",
+      "quick": "Shortcuts",
+      "keys": "choose",
+      "go": "open",
+      "close": "close",
+      "groups": {
+        "sections": "Pages",
+        "teams": "Teams",
+        "players": "Players",
+        "matches": "Matches",
+        "steps": "Rounds and groups",
+        "stats": "Stats",
+        "rules": "Rules"
+      }
+    },
+    "account": {
+      "signIn": "Sign in",
+      "signInWith": "Sign in with",
+      "discord": "Discord",
+      "google": "Google",
+      "menu": "Account",
+      "profile": "Account",
+      "notifications": "Notifications",
+      "unread": "{n, plural, one {# new} other {# new}}",
+      "admin": "Organizer panel",
+      "caster": "Caster corner",
+      "steam": "Steam profile",
+      "connectSteam": "Connect Steam",
+      "privacy": "Privacy",
+      "signOut": "Sign out",
+      "back": "Back"
+    },
+    "keys": {
+      "title": "Keyboard shortcuts",
+      "start": "Home",
+      "search": "Search",
+      "prev": "Previous tab",
+      "next": "Next tab",
+      "up": "Close, one level up",
+      "help": "Shortcuts"
+    }
   }
 }
