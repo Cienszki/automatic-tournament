@@ -115,4 +115,26 @@ describe('moment copies', () => {
     expect(await removeCopies(t.db, { sourceSlug: 'seed-grupy' })).toEqual(['seed-grupy-finished', 'seed-grupy-stage']);
     expect((await listCopies(t.db)).map((c) => c.slug)).toEqual(['seed-liga-finished']);
   });
+
+  it('keeps the bracket links of the source, and writes a tournament with more matches than one statement holds', async () => {
+    const { plan } = await copy(t, 'seed-grupy', 'finished');
+    const links = (rows: { id: string; nextWinnerMatchId: string | null; nextWinnerSlot: string | null }[]) =>
+      rows.map((m) => [m.id, m.nextWinnerMatchId, m.nextWinnerSlot]).sort();
+    const source = (await readTournament(t.db, { slug: 'seed-grupy' }))!;
+    expect(links((await readTournament(t.db, { slug: plan.slug }))!.matches)).toEqual(links(source.matches));
+    // 2,000 matches of 36 values each: far over 65,535 parameters in one statement.
+    const big = buildSeed({ now: SEED_NOW, only: ['seed-swiss'], phases: { 'seed-swiss': 'mid-season' } });
+    big.tournaments[0] = { ...big.tournaments[0], id: 'seed-big', slug: 'seed-big' };
+    const retag = <R extends { tournamentId: string }>(r: R): R => ({ ...r, tournamentId: 'seed-big' });
+    for (const key of ['tournamentMembers', 'stages', 'groups', 'teams', 'groupTeams', 'teamMembers', 'games', 'performances'] as const) {
+      (big[key] as { tournamentId: string }[]) = (big[key] as { tournamentId: string }[]).map(retag);
+    }
+    const template = big.matches.find((m) => m.status === 'scheduled')!;
+    big.matches = [...big.matches.map(retag), ...Array.from({ length: 2000 }, (_, i) => ({ ...retag(template), round: 1, id: `extra-${i}` }))];
+    await insertWorld(t.db, big);
+    const { plan: bigPlan } = await copy(t, 'seed-big', 'stage');
+    const written = await t.db.select({ id: s.matches.id }).from(s.matches).where(eq(s.matches.tournamentId, bigPlan.id));
+    expect(written.length).toBe(bigPlan.rows.matches.length);
+    expect(written.length).toBeGreaterThan(2000);
+  });
 });

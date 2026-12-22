@@ -250,6 +250,18 @@ describe('moving a cut in time', () => {
 
 describe('a planned copy', () => {
   const now = Date.UTC(2026, 11, 21, 18, 0);
+  it('carries no live hooks: no league id, no lobby bot, no automatic result sync', () => {
+    const source = aTournamentRows();
+    source.tournament = {
+      ...source.tournament, leagueId: 17_999,
+      botSettings: { enabled: true, postMatch: { syncDelayMinutes: 5, autoSyncEnabled: true } } as unknown as typeof source.tournament.botSettings,
+    };
+    const copied = planCopy(source, 'stage', { now }).rows.tournament;
+    expect(copied.leagueId).toBeNull();
+    expect(copied.botSettings).toMatchObject({ enabled: false, postMatch: { autoSyncEnabled: false, syncDelayMinutes: 5 } });
+    expect(planCopy(rows, 'stage', { now }).rows.tournament.botSettings).toBeNull();
+  });
+
   it('lands its moment on now, under its own id and slug, with the marks of a copy', () => {
     const plan = planCopy(rows, 'matchday', { now });
     expect(plan.slug).toBe('testowy-matchday');

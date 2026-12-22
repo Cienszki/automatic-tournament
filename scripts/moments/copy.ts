@@ -54,9 +54,17 @@ export function isCopy(row: { id: string; slug: string; createdBy: string | null
 }
 
 /** Gives every row the copy's tournament id, and the tournament its slug and marks. */
+/**
+ * Gives every row the copy's tournament id, and the tournament its slug and marks. A copy has no
+ * live hooks: no Valve league id (the results sync would import the source's games into it) and
+ * no lobby bot or automatic result sync. It stays `active` in visibility: no listing reads that
+ * column today (the site map and the slug lookup look only at `status`), and the old pages may.
+ */
 export function retarget(rows: TournamentRows, id: string, slug: string): TournamentRows {
+  const bot = rows.tournament.botSettings;
   const out = emptyRows({
     ...rows.tournament, id, slug, createdBy: TOOL_USER_ID, previewToken: null, seriesId: null, redirectToTournamentId: null, visibility: 'active',
+    leagueId: null, botSettings: bot ? { ...bot, enabled: false, postMatch: { ...bot.postMatch, autoSyncEnabled: false } } : null,
   });
   for (const key of TABLE_ORDER) (out[key] as unknown[]) = (rows[key] as { tournamentId: string }[]).map((r) => ({ ...r, tournamentId: id }));
   return out;
@@ -118,15 +126,34 @@ export async function readTournament(db: Db, by: { slug: string } | { id: string
   return rows;
 }
 
+// About forty columns a row at most (performances): 500 rows stay far below 65,535 parameters.
 const CHUNK = 500;
 
-async function insertRows(db: Db, key: TableKey, rows: unknown[]): Promise<void> {
+/** Columns that point at another row of the same table: written after every row is in. */
+const SELF_LINKS: Partial<Record<TableKey, readonly string[]>> = {
+  matches: ['replacesMatchId', 'nextWinnerMatchId', 'nextWinnerSlot', 'nextLoserMatchId', 'nextLoserSlot'],
+  ruleParagraphs: ['parentId'],
+};
+
+/**
+ * Writes rows in chunks (PostgreSQL takes at most 65,535 parameters per statement). Matches and
+ * rule paragraphs point at each other, so they go in without those links first, and the links
+ * are set row by row once all are in.
+ */
+async function insertRows(db: Db, key: TableKey, rows: Record<string, unknown>[]): Promise<void> {
   if (!rows.length) return;
   const table = TABLES[key] as typeof s.games;
-  // Matches and rule paragraphs point at each other; a foreign key is checked at the end of the
-  // statement that writes it, so they go in one statement each.
-  const chunk = key === 'matches' || key === 'ruleParagraphs' ? rows.length : CHUNK;
-  for (let i = 0; i < rows.length; i += chunk) await db.insert(table).values(rows.slice(i, i + chunk) as never);
+  const links = SELF_LINKS[key] ?? [];
+  const bare = links.length ? rows.map((r) => ({ ...r, ...Object.fromEntries(links.map((c) => [c, null])) })) : rows;
+  for (let i = 0; i < bare.length; i += CHUNK) await db.insert(table).values(bare.slice(i, i + CHUNK) as never);
+  if (!links.length) return;
+  const t = TABLES[key] as unknown as Record<string, unknown> & { tournamentId: typeof s.matches.tournamentId; id: typeof s.matches.id };
+  for (const r of rows) {
+    const set = Object.fromEntries(links.filter((c) => r[c] !== null && r[c] !== undefined).map((c) => [c, r[c]]));
+    if (!Object.keys(set).length) continue;
+    await db.update(TABLES[key] as typeof s.matches).set(set as never)
+      .where(and(eq(t.tournamentId, r.tournamentId as string), eq(t.id, r.id as string)));
+  }
 }
 
 /** Deletes copies by id. Each must be a copy by all three marks; the statement checks two of them again. */
@@ -164,7 +191,7 @@ export async function writeCopy(db: Db, plan: Plan, source: { id: string; slug: 
     await deleteCopies(tx, existing, registry);
     await tx.insert(s.users).values({ id: TOOL_USER_ID, nickname: 'Narzędzie momentów', displayName: 'Narzędzie momentów (db:moment)' }).onConflictDoNothing();
     await tx.insert(s.tournaments).values(plan.rows.tournament);
-    for (const key of TABLE_ORDER) await insertRows(tx, key, plan.rows[key]);
+    for (const key of TABLE_ORDER) await insertRows(tx, key, plan.rows[key] as Record<string, unknown>[]);
     for (const id of existing) delete registry[id];
     registry[plan.id] = {
       slug: plan.slug, sourceId: source.id, sourceSlug: source.slug, moment: plan.moment.name,
