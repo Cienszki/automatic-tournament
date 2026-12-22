@@ -12,7 +12,7 @@
 // Five tournaments (seed-liga, seed-grupy, seed-swiss, seed-lan, seed-mmr) and every fact of
 // scripts/seed/facts.ts by default, with the previous edition of seed-liga.
 // Phases: registration, draw, mid-season, matchday, playoffs (formats with playoffs), finished.
-// A local database is migrated first; staging is migrated only by CI's approved job.
+// A local database is migrated after it says what it is; staging is migrated only by CI's approved job.
 
 import { platformSettings } from '../../src/platform/db/schema';
 import { databaseUrlFrom, parseDbArgs } from '../db/args';
@@ -49,9 +49,10 @@ async function main() {
   const world = buildSeed({ now: new Date(), phases: args.phases, only: args.only, all: true, facts });
   const open = await openDatabase(target);
   try {
-    if (isLocal) await open.migrate();
+    // The database says what it is before anything is written to it, migrations included.
     const environment = await readEnvironment(open.db);
     assertMaySeed(target, args, environment);
+    if (isLocal) await open.migrate();
     if (isLocal && environment === null) {
       await open.db.insert(platformSettings).values({ key: 'environment', value: 'local' }).onConflictDoNothing();
     }

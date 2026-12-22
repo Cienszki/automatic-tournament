@@ -103,9 +103,10 @@ export async function runMoments(argv: string[], deps: RunDeps): Promise<number>
 
   const open = await deps.open(target);
   try {
-    if (isLocal) await open.migrate();
+    // The database says what it is before anything is written to it, migrations included.
     const environment = await deps.readEnvironment(open.db);
     assertMayWriteMoments(target, args, environment);
+    if (isLocal) await open.migrate();
     if (isLocal && environment === null) {
       await open.db.insert(platformSettings).values({ key: 'environment', value: 'local' }).onConflictDoNothing();
     }

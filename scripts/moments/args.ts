@@ -82,8 +82,12 @@ export function assertSiteAllowed(site: string, staging: boolean): void {
   } catch {
     throw new Error('--site takes the address of the running site, e.g. http://localhost:3300');
   }
-  if (!LOCAL_SITE_HOSTS.has(url.hostname.toLowerCase()) && !staging) {
+  const local = LOCAL_SITE_HOSTS.has(url.hostname.toLowerCase());
+  if (!local && !staging) {
     throw new Error(`db:moment refuses to send the ops secret to ${url.hostname}: --site must be on this machine, or the staging site with --staging.`);
+  }
+  if (!local && url.protocol !== 'https:') {
+    throw new Error(`db:moment refuses to send the ops secret over ${url.protocol}: the staging site must be https.`);
   }
 }
 

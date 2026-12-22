@@ -53,7 +53,6 @@ export function isCopy(row: { id: string; slug: string; createdBy: string | null
   return row.id.startsWith(COPY_ID_PREFIX) && row.createdBy === TOOL_USER_ID && registry[row.id]?.slug === row.slug;
 }
 
-/** Gives every row the copy's tournament id, and the tournament its slug and marks. */
 /**
  * Gives every row the copy's tournament id, and the tournament its slug and marks. A copy has no
  * live hooks: no Valve league id (the results sync would import the source's games into it) and
