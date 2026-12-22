@@ -118,6 +118,9 @@ function watchPage(page: Page) {
   return { firestore, errors };
 }
 
+/** The match dialog's name (messages/pl.json, matchDialog.title). */
+const MATCH_DIALOG = 'Szczegóły meczu';
+
 const matchIdOf = (html: string) => /data-match="([^"]+)"/.exec(html)?.[1];
 
 test('the first HTML of a schedule has every match, and shows the open round without a script', async ({ request, browser }) => {
@@ -198,11 +201,14 @@ test('the match dialog opens with the games of the match and closes again', asyn
   const opener = page.locator(`[data-match="${id}"]`);
   await dialog.getByRole('button').first().click();
   await expect(dialog).toHaveCount(0);
+  // The element itself is gone only after its close event: wait for it, as a person would see it go.
+  await expect(page.locator(`dialog[aria-label="${MATCH_DIALOG}"]`)).toHaveCount(0);
   await expect(opener).toBeFocused();
   await opener.press('Enter');
   await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
+  await expect(page.locator(`dialog[aria-label="${MATCH_DIALOG}"]`)).toHaveCount(0);
   await expect(opener).toBeFocused();
   expect(seen.firestore).toEqual([]);
   expect(seen.errors).toEqual([]);
@@ -317,6 +323,23 @@ async function framePositions(page: Page) {
   }, band);
 }
 
+/**
+ * The measured places (WP-09b): the first folder tab at 165.9, 16.1 at 1920×1080 is the prototype's
+ * own number; the rail's slots are 48 px at 12 px from the left, under the large-window zoom (1.15 at
+ * 1920, 1.45 at 3440). The seed tournaments have no inline logo and no optional places.
+ */
+const PINNED: Record<number, Record<string, string>> = {
+  1920: {
+    firstTab: '165.9,16.1', start: '13.8,16.1', schedule: '13.8,95.4', tables: '13.8,157.5', teams: '13.8,219.6', stats: '13.8,281.7',
+    search: '13.8,945.5', account: '13.8,1007.6',
+  },
+  3440: {
+    firstTab: '720.7,20.3', start: '17.4,20.3', schedule: '17.4,120.3', tables: '17.4,198.6', teams: '17.4,276.9', stats: '17.4,355.2',
+    search: '17.4,1270.4', account: '17.4,1348.7',
+  },
+  390: { firstTab: '16,62' },
+};
+
 test('the rail and the folder tabs stand at the same pixel on every page of the frame', async ({ page }, info) => {
   const sizes = info.project.name === 'phone' ? [{ width: 390, height: 844 }] : [{ width: 1920, height: 1080 }, { width: 3440, height: 1440 }];
   for (const size of sizes) {
@@ -329,5 +352,8 @@ test('the rail and the folder tabs stand at the same pixel on every page of the 
     }
     expect(Object.keys(seen[0]).length, `${size.width}: measured parts`).toBeGreaterThan(4);
     expect(seen[1], `${size.width}×${size.height}`).toEqual(seen[0]);
+    // And where they stand, so that both pages cannot move together unnoticed (x,y before the size).
+    const pinned = PINNED[size.width];
+    for (const [part, at] of Object.entries(pinned)) expect(seen[0][part]?.split(',').slice(0, 2).join(','), `${size.width}: ${part}`).toBe(at);
   }
 });
