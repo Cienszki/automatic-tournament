@@ -186,6 +186,29 @@ describe('MatchDialog', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('stays open when its card is opened again before the close event of the last closing comes', async () => {
+    vi.stubGlobal('fetch', () => answer(200, detail));
+    // A browser fires `close` a moment after the dialog closed, not at once.
+    const late: (() => void)[] = [];
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      if (!this.open) return;
+      this.open = false;
+      late.push(() => this.dispatchEvent(new Event('close')));
+    };
+    const { container } = render(page(<RoundCarousel rounds={[{ number: 1, cards: [card('m1', 1)], byeTeams: [] }]} />));
+    const opener = container.querySelector<HTMLElement>('[data-match="m1"]')!;
+    fireEvent.click(opener);
+    const dialog = await screen.findByRole('dialog') as HTMLDialogElement;
+    act(() => dialog.close());
+    fireEvent.click(opener);
+    act(() => late.splice(0).forEach((fire) => fire()));
+    expect(container.ownerDocument.querySelector('dialog')).toBe(dialog);
+    expect(dialog.open).toBe(true);
+    act(() => dialog.close());
+    act(() => late.splice(0).forEach((fire) => fire()));
+    expect(container.ownerDocument.querySelector('dialog')).toBeNull();
+  });
+
   it('gives the focus back to the match’s card, whichever way it is closed', async () => {
     vi.stubGlobal('fetch', () => answer(200, detail));
     const { container } = render(page(<RoundCarousel rounds={[{ number: 1, cards: [card('m1', 1), card('m2', 2)], byeTeams: [] }]} />));
