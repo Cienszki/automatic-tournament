@@ -96,11 +96,11 @@ function matchdayMoment(rows: TournamentRows, story: Story): { at: number; live:
   const startOf = (m: MatchRow) => story.matches.get(m.id)!.start;
   // The day a match is shown on: its real start if it was played, else its date (a walkover
   // recorded on another day stays on its own date, cut.ts).
-  const shownOn = (m: MatchRow) => {
+  const shownAt = (m: MatchRow) => {
     const played = (story.gamesOf.get(m.id) ?? []).some((g) => !g.isForfeit);
-    const date = played ? startOf(m) : m.scheduledAt?.getTime();
-    return date === undefined ? null : dayKey(date, zone);
+    return played ? startOf(m) : m.scheduledAt?.getTime() ?? null;
   };
+  const shownOn = (m: MatchRow) => { const at = shownAt(m); return at === null ? null : dayKey(at, zone); };
   const byDay = new Map<string, MatchRow[]>();
   for (const m of all) { const k = shownOn(m); if (k) byDay.set(k, [...(byDay.get(k) ?? []), m]); }
   const first = new Set(firstStage(rows).map((m) => m.id));
@@ -120,7 +120,8 @@ function matchdayMoment(rows: TournamentRows, story: Story): { at: number; live:
         if (live.length !== 1 || live[0].id !== m.id) continue;
         const day = (byDay.get(shownOn(m) ?? '') ?? []).filter((x) => x.id !== m.id);
         const before = day.filter((x) => x.status === 'completed' && story.matches.get(x.id)!.end <= at).length;
-        const after = day.filter((x) => startOf(x) > at).length;
+        // Still to come: not begun, and shown later that day (a match left unplayed is overdue, not to come).
+        const after = day.filter((x) => startOf(x) > at && (shownAt(x) ?? 0) > at).length;
         if (!before && !after) continue;
         const score = (before && after ? 1000 : 0) + day.length * 10 + (first.has(m.id) ? 5 : 0) + (startOf(m) >= laterHalf ? 3 : 0) + (k === 1 ? 1 : 0);
         if (!best || score > best.score || (score === best.score && at > best.at)) best = { at, live: { matchId: m.id, gamesOver: k, before, after }, score };
