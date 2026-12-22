@@ -4,8 +4,9 @@
 // reach (no playoff stage, a season that has not finished) is refused with the reason, so the
 // tool never writes a copy that pretends. Pure.
 //
-// Ported from the prototype's fixtures/moments.ts; the match day is stricter here (exactly one
-// match live, with a game won and the next under way, and other matches that day before and after).
+// Ported from the prototype's fixtures/moments.ts; the match day is stricter here: exactly one
+// match live, with a game won and the next under way, and other matches that day before and after
+// it where the data has such a moment (on one side only where it has none).
 
 import type { MatchRow, TournamentRows } from './rows';
 import { HOUR, MINUTE, type Story } from './story';
@@ -21,6 +22,9 @@ export interface LiveChoice {
   matchId: string;
   /** Games of the live match that are over at the moment. */
   gamesOver: number;
+  /** Other matches that day already over, and still to come. */
+  before: number;
+  after: number;
 }
 
 export interface Moment {
@@ -80,46 +84,51 @@ function stageMoment(rows: TournamentRows, story: Story): number {
 }
 
 /**
- * A match day: a day of the first stage with several matches, at a time when exactly one of them
- * is being played, it has finished at least one game and the next game is under way, and other
- * matches that day are over and still to come. The later and busier days are preferred.
+ * A match day: a moment when exactly one match is being played, it has finished at least one
+ * game and the next game is under way (the hard rule), preferably with other matches that day
+ * already over and others still to come. Every stage and every day is searched; a moment with
+ * matches both before and after the live one wins over one with matches on one side only, then
+ * the busier day, then the first stage, then the later half of the season.
  */
 function matchdayMoment(rows: TournamentRows, story: Story): { at: number; live: LiveChoice } {
   const zone = rows.tournament.timeZone;
-  const stage = firstStage(rows);
-  const dayOf = (m: MatchRow) => dayKey(story.matches.get(m.id)!.start, zone);
+  const all = rows.matches.filter((m) => m.status !== 'bye');
+  const startOf = (m: MatchRow) => story.matches.get(m.id)!.start;
+  // The day a match is shown on: its real start if it was played, else its date (a walkover
+  // recorded on another day stays on its own date, cut.ts).
+  const shownOn = (m: MatchRow) => {
+    const played = (story.gamesOf.get(m.id) ?? []).some((g) => !g.isForfeit);
+    const date = played ? startOf(m) : m.scheduledAt?.getTime();
+    return date === undefined ? null : dayKey(date, zone);
+  };
   const byDay = new Map<string, MatchRow[]>();
-  for (const m of stage) byDay.set(dayOf(m), [...(byDay.get(dayOf(m)) ?? []), m]);
-  const half = [...stage].sort((a, b) => story.matches.get(a.id)!.start - story.matches.get(b.id)!.start)[Math.floor(stage.length / 2)];
-  const laterHalf = half ? story.matches.get(half.id)!.start : 0;
-  type Candidate = { at: number; live: LiveChoice; score: number };
-  const candidates: Candidate[] = [];
-  for (const m of stage) {
+  for (const m of all) { const k = shownOn(m); if (k) byDay.set(k, [...(byDay.get(k) ?? []), m]); }
+  const first = new Set(firstStage(rows).map((m) => m.id));
+  const sorted = [...all].sort((a, b) => startOf(a) - startOf(b));
+  const laterHalf = sorted.length ? startOf(sorted[Math.floor(sorted.length / 2)]) : 0;
+  let best: { at: number; live: LiveChoice; score: number } | null = null;
+  for (const m of all) {
     const games = (story.gamesOf.get(m.id) ?? []).filter((g) => !g.isForfeit);
     if (!real(rows, story, m) || games.length < 2) continue;
-    const day = byDay.get(dayOf(m))!;
     for (let k = 1; k < games.length; k++) {
       const g = story.games.get(games[k].id)!;
-      for (const share of [0.6, 0.4, 0.8, 0.25]) {
+      for (let share = 0.1; share < 0.95; share += 0.1) {
         const at = Math.round(g.start + share * (g.end - g.start));
         // Every game before this one is over (some captures have overlapping games).
         if (games.slice(0, k).some((x) => story.games.get(x.id)!.end > at)) continue;
         const live = liveAt(rows, story, at);
         if (live.length !== 1 || live[0].id !== m.id) continue;
-        const before = day.filter((x) => x.id !== m.id && story.matches.get(x.id)!.end <= at).length;
-        const after = day.filter((x) => x.id !== m.id && story.matches.get(x.id)!.start > at).length;
+        const day = (byDay.get(shownOn(m) ?? '') ?? []).filter((x) => x.id !== m.id);
+        const before = day.filter((x) => x.status === 'completed' && story.matches.get(x.id)!.end <= at).length;
+        const after = day.filter((x) => startOf(x) > at).length;
         if (!before && !after) continue;
-        const score = (before && after ? 1000 : 0) + day.length * 10 + (story.matches.get(m.id)!.start >= laterHalf ? 5 : 0) + (k === 1 ? 1 : 0);
-        candidates.push({ at, live: { matchId: m.id, gamesOver: k }, score });
-        break;
+        const score = (before && after ? 1000 : 0) + day.length * 10 + (first.has(m.id) ? 5 : 0) + (startOf(m) >= laterHalf ? 3 : 0) + (k === 1 ? 1 : 0);
+        if (!best || score > best.score || (score === best.score && at > best.at)) best = { at, live: { matchId: m.id, gamesOver: k, before, after }, score };
       }
     }
   }
-  if (!candidates.length) {
-    throw new MomentUnavailable('no day of the first stage has a match in progress alone with other matches that day');
-  }
-  candidates.sort((a, b) => b.score - a.score || b.at - a.at);
-  return candidates[0];
+  if (!best) throw new MomentUnavailable('no moment has exactly one match in progress, with a game won, and other matches that day');
+  return best;
 }
 
 /** Between the two matches that decide who plays the final, half an hour before the second. */

@@ -201,6 +201,16 @@ describe('the moments of a tournament', () => {
     expect(match(cut, 'show')!.status).toBe('scheduled');
   });
 
+  it('prefers matches before and after the live one, and falls back to one side only when no moment has both', () => {
+    expect(momentOf(rows, story, 'matchday').live).toMatchObject({ matchId: 'm4', gamesOver: 1, before: 1, after: 1 });
+    const fewer = aTournamentRows();
+    fewer.matches = fewer.matches.filter((m) => m.id !== 'show');
+    fewer.games = fewer.games.filter((g) => g.matchId !== 'show');
+    const moment = momentOf(fewer, buildStory(fewer), 'matchday');
+    expect(moment.live!.before + moment.live!.after).toBe(1);
+    expect(liveMatches(cutAt({ rows: fewer, story: buildStory(fewer), at: moment.at }))).toHaveLength(1);
+  });
+
   it('refuses a moment the data does not have, and says why', () => {
     const league = aTournamentRows();
     league.stages = league.stages.slice(0, 1);

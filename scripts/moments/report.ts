@@ -27,7 +27,8 @@ export function describePlan(source: TournamentRows, plan: Plan): string[] {
   ];
   for (const m of r.matches.filter((x) => x.status === 'live')) {
     const played = (m.scoreA ?? 0) + (m.scoreB ?? 0);
-    lines.push(`live: ${describeMatch(r, m)}${plan.moment.live ? `, game ${played + 1} under way` : ''}`);
+    const live = plan.moment.live;
+    lines.push(`live: ${describeMatch(r, m)}${live ? `, game ${played + 1} under way; ${live.before} other matches that day over, ${live.after} to come` : ''}`);
   }
   return lines;
 }
