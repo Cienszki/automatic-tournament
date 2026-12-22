@@ -93,6 +93,58 @@ describe('the cut', () => {
     expect(later.rescheduleRequests[0].status).toBe('approved');
   });
 
+  it('keeps a walkover recorded later out of a match played before it', () => {
+    // Blue won m3 on day 8 in two real games; on day 12 a disqualification gave it to red by walkover.
+    const source = aTournamentRows();
+    source.games = source.games.map((g) => (g.matchId === 'm3' ? { ...g, number: g.number + 2 } : g));
+    const forfeit = (n: number) => ({
+      ...source.games.find((g) => g.matchId === 'm3')!, id: `m3-forfeit-${n}`, number: n, dotaMatchId: null, isForfeit: true, forfeitTeamId: 'blue',
+      radiantTeamId: 'blue', direTeamId: 'red', radiantWin: false, startedAt: new Date(day(12)), durationSeconds: null,
+    });
+    source.games.push(forfeit(1), forfeit(2));
+    Object.assign(source.matches[2], {
+      scoreA: 0, scoreB: 2, winnerTeamId: 'red', forfeitTeamId: 'blue', forfeitScope: 'series', forfeitReason: 'Dyskwalifikacja', completedAt: new Date(day(12)),
+    });
+    const s = buildStory(source);
+    const before = cutAt({ rows: source, story: s, at: day(10) });
+    expect(before.matches.find((m) => m.id === 'm3')).toMatchObject({
+      status: 'completed', scoreA: 2, scoreB: 0, winnerTeamId: 'blue', forfeitTeamId: null, forfeitScope: null, forfeitReason: null,
+      completedAt: new Date(day(8, 1.5)),
+    });
+    expect(before.games.filter((g) => g.matchId === 'm3').map((g) => g.id)).toEqual(['m3-1', 'm3-2']);
+    const after = cutAt({ rows: source, story: s, at: day(13) });
+    expect(after.matches.find((m) => m.id === 'm3')).toMatchObject({ scoreA: 0, scoreB: 2, winnerTeamId: 'red', forfeitTeamId: 'blue' });
+    expect(after.games.filter((g) => g.matchId === 'm3')).toHaveLength(4);
+  });
+
+  it('moves no date for a walkover: only a real game says when a match was played', () => {
+    const source = aTournamentRows();
+    // m2 was never played: both games are walkovers recorded the next afternoon.
+    source.games = source.games.map((g) => (g.matchId === 'm2'
+      ? { ...g, isForfeit: true, dotaMatchId: null, forfeitTeamId: 'gold', startedAt: new Date(day(1, -4.25)), durationSeconds: null } : g));
+    source.performances = source.performances.filter((p) => !p.gameId.startsWith('m2-'));
+    const cut = cutAt({ rows: source, story: buildStory(source), at: day(2) });
+    expect(cut.matches.find((m) => m.id === 'm2')!.scheduledAt).toEqual(source.matches[1].scheduledAt);
+  });
+
+  it('shows a ban only from the day it was given', () => {
+    const source = aTournamentRows();
+    Object.assign(source.teams[3], { status: 'banned', bannedAt: new Date(day(9)), bannedBy: 'admin', banReason: 'Smurf' });
+    const s = buildStory(source);
+    expect(cutAt({ rows: source, story: s, at: day(5) }).teams[3]).toMatchObject({ status: 'verified', bannedAt: null, bannedBy: null, banReason: null });
+    expect(cutAt({ rows: source, story: s, at: day(10) }).teams[3]).toMatchObject({ status: 'banned', banReason: 'Smurf' });
+  });
+
+  it('assigns a coach to a match only from the time it was done', () => {
+    const source = aTournamentRows();
+    source.matchCoaches = [{
+      tournamentId: 't', matchId: 'm3', teamId: 'blue', steamId64: null, profileUrl: null, nickname: 'Trener', assignedBy: null, assignedAt: new Date(day(7)),
+    }];
+    const s = buildStory(source);
+    expect(cutAt({ rows: source, story: s, at: day(5) }).matchCoaches).toEqual([]);
+    expect(cutAt({ rows: source, story: s, at: day(7.5) }).matchCoaches).toHaveLength(1);
+  });
+
   it('keeps a match that is live in the data live, with the games it has so far', () => {
     const source = aTournamentRows();
     source.matches[2] = { ...source.matches[2], status: 'live', scoreA: 1, scoreB: 0, winnerTeamId: null, completedAt: null };

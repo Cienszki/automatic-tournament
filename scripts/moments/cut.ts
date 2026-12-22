@@ -7,7 +7,7 @@
 // round is known once the round before it is over, a bracket slot once its feeder and every
 // earlier stage are; sign-ups, the draw and the stage's end follow the same dates (story.ts).
 
-import type { MatchRow, Rows, StageRow, TournamentRows } from './rows';
+import type { GameRow, MatchRow, Rows, StageRow, TournamentRows } from './rows';
 import type { Story } from './story';
 
 export type MatchState = 'upcoming' | 'live' | 'done' | 'bye';
@@ -76,9 +76,31 @@ export function matchStates(rows: TournamentRows, story: Story, at: number): Map
   return out;
 }
 
+/** Real games, and walkover games recorded by the moment (a walkover decided later is a later fact). */
+function gamesKnownAt(m: MatchRow, story: Story, at: number): GameRow[] {
+  return (story.gamesOf.get(m.id) ?? []).filter((g) => !g.isForfeit || story.games.get(g.id)!.start <= at);
+}
+
+/** A played match as it stood: without the walkovers recorded after the moment, its score from the games known then. */
+function doneMatch(m: MatchRow, story: Story, at: number): MatchRow {
+  const times = story.matches.get(m.id)!;
+  const completedAt = m.completedAt && m.completedAt.getTime() > at ? new Date(times.end) : m.completedAt;
+  const all = story.gamesOf.get(m.id) ?? [];
+  const known = gamesKnownAt(m, story, at);
+  if (known.length === all.length) return { ...m, completedAt };
+  const won = (teamId: string | null) => known.filter((g) => (g.radiantWin ? g.radiantTeamId : g.direTeamId) === teamId).length;
+  const scoreA = won(m.teamAId);
+  const scoreB = won(m.teamBId);
+  return {
+    ...m, completedAt, scoreA, scoreB, winnerTeamId: scoreA > scoreB ? m.teamAId : scoreB > scoreA ? m.teamBId : null,
+    forfeitTeamId: null, forfeitScope: null, forfeitReason: null,
+  };
+}
+
 function cutMatch(m: MatchRow, state: MatchState, story: Story, at: number, slots: { a: boolean; b: boolean }): MatchRow {
   const times = story.matches.get(m.id)!;
-  const played = (story.gamesOf.get(m.id)?.length ?? 0) > 0;
+  // A walkover game moves no date: only a real game says when the match was played.
+  const played = (story.gamesOf.get(m.id) ?? []).some((g) => !g.isForfeit);
   const base: MatchRow = {
     ...m,
     teamAId: slots.a ? m.teamAId : null,
@@ -87,7 +109,7 @@ function cutMatch(m: MatchRow, state: MatchState, story: Story, at: number, slot
     scheduledAt: played && times.at !== null ? new Date(times.at) : m.scheduledAt,
     draftPenalties: m.draftPenalties.filter((p) => Date.parse(p.issuedAt) <= at),
   };
-  if (state === 'done') return base;
+  if (state === 'done') return doneMatch(base, story, at);
   const open: MatchRow = {
     ...base, scoreA: null, scoreB: null, winnerTeamId: null, completedAt: null, forfeitTeamId: null, forfeitScope: null, forfeitReason: null,
   };
@@ -152,14 +174,10 @@ export interface CutOptions {
   at: number;
 }
 
-export function cutAt({ rows, story, at }: CutOptions): TournamentRows {
-  const { window } = story;
-  const drawn = at >= window.draw;
-  const signedUp = (registeredAt: Date) => registeredAt.getTime() <= at || at >= window.closes;
+type Cutting = CutOptions & { states: Map<string, MatchState>; teamIds: Set<string>; matchIds: Set<string> };
 
-  const teams = rows.teams.filter((x) => signedUp(x.registeredAt));
-  const teamIds = new Set(teams.map((x) => x.id));
-  const states = matchStates(rows, story, at);
+/** The matches known at the moment, as they stood, with their games and player lines. */
+function cutResults({ rows, story, at }: CutOptions, states: Map<string, MatchState>) {
   const { slotKnown, kind } = knowledge(rows, story, at);
   const matches = rows.matches
     .filter((m) => states.has(m.id))
@@ -173,18 +191,17 @@ export function cutAt({ rows, story, at }: CutOptions): TournamentRows {
     if (m.nextWinnerMatchId && !matchIds.has(m.nextWinnerMatchId)) Object.assign(m, { nextWinnerMatchId: null, nextWinnerSlot: null });
     if (m.nextLoserMatchId && !matchIds.has(m.nextLoserMatchId)) Object.assign(m, { nextLoserMatchId: null, nextLoserSlot: null });
   }
-
   const games = rows.games.filter((g) => {
     const state = states.get(g.matchId);
-    if (state === 'done') return true;
+    if (state === 'done') return !g.isForfeit || story.games.get(g.id)!.start <= at;
     return state === 'live' && !g.isForfeit && story.games.get(g.id)!.end <= at;
   });
   const gameIds = new Set(games.map((g) => g.id));
+  return { matches, matchIds, games, performances: rows.performances.filter((p) => gameIds.has(p.gameId)) };
+}
 
-  const stages = rows.stages.map((s) => cutStage(s, matches, states, at, drawn));
-  const finished = rows.matches.every((m) => m.status === 'bye' || m.status === 'void' || (m.status === 'completed' && states.get(m.id) === 'done'));
-
-  // Rosters: who had joined by then (a team's first players joined when it signed up), and nobody had left yet.
+/** Who had signed up, and their rosters: who had joined by then (a team's first players when it signed up), nobody yet gone. */
+function cutPeople({ rows, story, at }: CutOptions, teams: Rows<'teams'>[], stages: StageRow[], states: Map<string, MatchState>) {
   const roster = new Map(teams.map((x) => [x.id, x.registeredAt.getTime()]));
   const members = rows.teamMembers
     .filter((m) => roster.has(m.teamId) && (m.joinedAt.getTime() <= at || m.joinedAt.getTime() <= roster.get(m.teamId)! + 3_600_000))
@@ -196,14 +213,21 @@ export function cutAt({ rows, story, at }: CutOptions): TournamentRows {
     active.add(m.steamId64);
     return true;
   });
-  const memberIds = new Set(teamMembers.map((m) => m.id));
-
-  const registrations = rows.standinRegistrations
+  // A ban or an elimination decided later was not there yet.
+  const asThen = teams.map((x) => {
+    if (x.bannedAt && x.bannedAt.getTime() > at) return { ...x, status: 'verified' as const, bannedAt: null, bannedBy: null, banReason: null };
+    if (x.status === 'eliminated' && !eliminatedAt(x.id, rows, story, states, stages, at)) return { ...x, status: 'verified' as const };
+    return x;
+  });
+  const standinRegistrations = rows.standinRegistrations
     .filter((r) => r.createdAt.getTime() <= at)
     .map((r) => (notAfter(r.verifiedAt, at) ? r : { ...r, status: 'pending' as const, verifiedAt: null }));
-  const registered = new Set(registrations.map((r) => r.userId));
+  return { teams: asThen, teamMembers, standinRegistrations };
+}
 
-  const standinRequests = rows.standinRequests
+/** Stand-in requests made by then, answered only if answered by then. */
+function cutStandins({ rows, at, teamIds, matchIds }: Cutting, memberIds: Set<string>, registered: Set<string>): Rows<'standinRequests'>[] {
+  return rows.standinRequests
     .filter((r) => matchIds.has(r.matchId) && teamIds.has(r.teamId) && r.createdAt.getTime() <= at)
     .map((r) => standinAt(r, at))
     .map((r) => ({
@@ -211,17 +235,21 @@ export function cutAt({ rows, story, at }: CutOptions): TournamentRows {
       replacedMemberId: r.replacedMemberId && memberIds.has(r.replacedMemberId) ? r.replacedMemberId : null,
       standinRegistrationUserId: r.standinRegistrationUserId && registered.has(r.standinRegistrationUserId) ? r.standinRegistrationUserId : null,
     }));
+}
 
-  // Reschedule requests: one waiting per match at most, the newest; a match whose new time was
-  // agreed later still stood at its old time.
+/**
+ * Reschedule requests: one waiting per match at most, the newest; a match whose new time was
+ * agreed later still stood at its old time, with the proposal waiting. Changes `matches` in place.
+ */
+function cutReschedules({ rows, at, states, teamIds, matchIds }: Cutting, matches: MatchRow[]): Rows<'rescheduleRequests'>[] {
   const waiting = new Map<string, Rows<'rescheduleRequests'>>();
   const answered: Rows<'rescheduleRequests'>[] = [];
   for (const r of rows.rescheduleRequests.filter((x) => matchIds.has(x.matchId) && teamIds.has(x.teamId) && x.createdAt.getTime() <= at)) {
-    const at0 = notAfter(r.respondedAt, at) ? r : { ...r, status: 'pending' as const, respondedAt: null, respondedBy: null };
-    if (at0.status !== 'pending') { answered.push(at0); continue; }
+    const then = notAfter(r.respondedAt, at) ? r : { ...r, status: 'pending' as const, respondedAt: null, respondedBy: null };
+    if (then.status !== 'pending') { answered.push(then); continue; }
     const before = waiting.get(r.matchId);
-    if (before && before.createdAt > at0.createdAt) answered.push({ ...at0, status: 'cancelled' });
-    else { if (before) answered.push({ ...before, status: 'cancelled' }); waiting.set(r.matchId, at0); }
+    if (before && before.createdAt > then.createdAt) answered.push({ ...then, status: 'cancelled' });
+    else { if (before) answered.push({ ...before, status: 'cancelled' }); waiting.set(r.matchId, then); }
   }
   for (const m of matches) {
     if (states.get(m.id) !== 'upcoming') continue;
@@ -232,34 +260,60 @@ export function cutAt({ rows, story, at }: CutOptions): TournamentRows {
       if (original?.status === 'approved' && pending.originalAt) m.scheduledAt = pending.originalAt;
     } else if (m.scheduleState === 'proposed') m.scheduleState = m.scheduledAt ? 'confirmed' : 'unscheduled';
   }
+  return [...answered, ...waiting.values()];
+}
 
-  const eliminated = (x: Rows<'teams'>) => x.status === 'eliminated' && !eliminatedAt(x.id, rows, story, states, stages, at);
+/** The tournament row: its status and sign-up dates at the moment. */
+function cutTournament({ rows, story, at }: CutOptions, states: Map<string, MatchState>): TournamentRows['tournament'] {
+  const { window } = story;
+  const finished = rows.matches.every((m) => m.status === 'bye' || m.status === 'void' || (m.status === 'completed' && states.get(m.id) === 'done'));
   const reg = rows.tournament.settings.registration;
-  const tournament = {
+  return {
     ...rows.tournament,
-    status: at < window.closes ? 'registration' as const : finished ? 'completed' as const : 'active' as const,
+    status: at < window.closes ? 'registration' : finished ? 'completed' : 'active',
     settings: {
       ...rows.tournament.settings,
       registration: { ...reg, enabled: at >= window.opens && at < window.closes, opensAt: iso(window.opens), closesAt: iso(window.closes) },
     },
   };
+}
 
+/**
+ * The tournament's rows as they stood at `at`. Groups stay before the draw: they are the format
+ * the organizer set up with the tournament (Tabela shows the format during sign-ups,
+ * NAVIGATION.md section 10); only their teams come with the draw.
+ */
+export function cutAt(options: CutOptions): TournamentRows {
+  const { rows, story, at } = options;
+  const drawn = at >= story.window.draw;
+  const signed = rows.teams.filter((x) => x.registeredAt.getTime() <= at || at >= story.window.closes);
+  const teamIds = new Set(signed.map((x) => x.id));
+  const states = matchStates(rows, story, at);
+  const results = cutResults(options, states);
+  const { matches, matchIds } = results;
+  const stages = rows.stages.map((s) => cutStage(s, matches, states, at, drawn));
+  const people = cutPeople(options, signed, stages, states);
+  const cutting: Cutting = { ...options, states, teamIds, matchIds };
+  const memberIds = new Set(people.teamMembers.map((m) => m.id));
+  const registered = new Set(people.standinRegistrations.map((r) => r.userId));
+  const standinRequests = cutStandins(cutting, memberIds, registered);
+  const rescheduleRequests = cutReschedules(cutting, matches);
   return {
-    tournament,
+    tournament: cutTournament(options, states),
     tournamentMembers: rows.tournamentMembers,
     stages,
     groups: rows.groups,
-    teams: teams.map((x) => (eliminated(x) ? { ...x, status: 'verified' as const } : x)),
+    teams: people.teams,
     groupTeams: drawn ? rows.groupTeams.filter((g) => teamIds.has(g.teamId)) : [],
-    teamMembers,
-    standinRegistrations: registrations,
+    teamMembers: people.teamMembers,
+    standinRegistrations: people.standinRegistrations,
     matches,
-    games,
-    performances: rows.performances.filter((p) => gameIds.has(p.gameId)),
+    games: results.games,
+    performances: results.performances,
     matchCasters: rows.matchCasters.filter((c) => matchIds.has(c.matchId)),
-    matchCoaches: rows.matchCoaches.filter((c) => matchIds.has(c.matchId) && teamIds.has(c.teamId)),
+    matchCoaches: rows.matchCoaches.filter((c) => matchIds.has(c.matchId) && teamIds.has(c.teamId) && c.assignedAt.getTime() <= at),
     standinRequests,
-    rescheduleRequests: [...answered, ...waiting.values()],
+    rescheduleRequests,
     ignoredDotaMatches: rows.ignoredDotaMatches,
     announcements: rows.announcements.filter((a) => a.publishedAt.getTime() <= at),
     ruleSections: rows.ruleSections,
@@ -274,4 +328,3 @@ export function cutAt({ rows, story, at }: CutOptions): TournamentRows {
 
 /** The live matches of a cut, for reports and checks. */
 export const liveMatches = (rows: TournamentRows): MatchRow[] => rows.matches.filter((m) => m.status === 'live');
-
