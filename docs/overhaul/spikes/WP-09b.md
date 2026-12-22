@@ -91,3 +91,13 @@ Listed for later: Moja drużyna's dot (captain's tasks: WP-17); the live state i
 | 10 A white strip at the right edge | The window's scrollbar and its kept gutter take the theme's background (`color-scheme`, `scrollbar-color`); the desktop contact sheet was taken again. On the dark themes the strip is gone; on Wiosenna it is the theme's own light background colour (rgb 238, 235, 232), which is lighter than its darkened picture. |
 
 After the fixes: flow 1 31 passed, 1 skipped (keys on a phone), the position test included; in Edge a click on the current place and key 3 on Drużyny leave no line, and the clicked word's opacity stays 1 through the whole move.
+
+## Second review pass (2026-12-22)
+
+| Finding | Fix |
+|---|---|
+| The keys died after search was opened once (its field always said `aria-expanded`) | The field is expanded only while search is open. The keys stop only for a Radix menu, an open `<dialog>`, or a popup (`aria-haspopup`) or combobox that is expanded, never for an accordion or anything inside a closed dialog. S12's round list now says it is a popup (`aria-haspopup`). Tested: open and close search, then a digit moves. |
+| Flow 1's match dialog test failed about half the time | A real race in S12's dialog: its `close` event comes a moment after it closed, and a match opened again in that moment was ended by the late event. The event now ends only a dialog still closed, and only its own opening (`MatchDialog.tsx`, `schedule-context.tsx`, tested with a late event). The flow waits for the dialog element to go. `--repeat-each 10`: 20 of 20 passed (phone and desktop). |
+| The position guard compared the two pages only | Flow 1 also pins the first tab at 165.9, 16.1 (1920×1080) and 720.7, 20.3 (3440×1440), and every rail icon's x and y. |
+
+Flow 1 after this pass: 31 passed, 1 skipped.
