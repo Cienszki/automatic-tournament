@@ -51,6 +51,7 @@ function guardedEnv(log, trace) {
   const env = { ...process.env };
   for (const key of [...envFileKeys(), ...SECRETS]) env[key] = '';
   for (const [key, value] of Object.entries(FIREBASE_PLACEHOLDERS)) if (!process.env[key]) env[key] = value;
+  env.SENTRY_OFFLINE = '1'; // next.config.mjs: an empty token even when .env.sentry-build-plugin holds one
   env.NEXT_TELEMETRY_DISABLED = '1';
   env.NO_NETWORK_LOG = log;
   env.NO_NETWORK_TRACE = trace;

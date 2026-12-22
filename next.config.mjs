@@ -204,7 +204,11 @@ const buildConfig = (phase) => {
 // Sentry's build step. It never talks to the network unless SENTRY_AUTH_TOKEN is
 // set: then it creates the release and uploads source maps; otherwise it only
 // injects the release name. Runtime set-up is in src/platform/errors/sentry.ts.
-const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN || undefined;
+// SENTRY_OFFLINE=1 (scripts/tools/build-offline.mjs) gives the plugin an empty token: the plugin
+// copies .env.sentry-build-plugin into process.env, and Next's build workers inherit that token,
+// so without this a local build with the file present would try to reach sentry.io.
+const sentryOffline = process.env.SENTRY_OFFLINE === '1';
+const sentryAuthToken = sentryOffline ? '' : process.env.SENTRY_AUTH_TOKEN || undefined;
 const sentryUpload = Boolean(sentryAuthToken);
 // The commit being built, from the hosting provider (Vercel) or CI (GitHub Actions).
 const release =
