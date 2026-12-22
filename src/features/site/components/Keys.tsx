@@ -20,10 +20,12 @@ export const typing = (target: EventTarget | null): boolean => {
 
 /**
  * Something open that the keys belong to: a Radix menu, an open `<dialog>` (the match dialog, search,
- * the keys' sheet), or anything that says it is expanded (S12's round list).
+ * the keys' sheet), or a real popup that says it is expanded (S12's round list, a combobox). An
+ * expanded accordion is not a popup, and nothing inside a closed dialog counts.
  */
-export const somethingOpen = (): boolean =>
-  !!document.querySelector('[data-radix-popper-content-wrapper], dialog[open], [role="dialog"][data-state="open"], [aria-expanded="true"]');
+const OPEN = '[data-radix-popper-content-wrapper], dialog[open], [role="dialog"][data-state="open"], '
+  + '[aria-haspopup][aria-expanded="true"], [role="combobox"][aria-expanded="true"]';
+export const somethingOpen = (): boolean => [...document.querySelectorAll(OPEN)].some((el) => !el.closest('dialog:not([open])'));
 
 /** A key's action; false when it had nothing to do, so the key keeps its own meaning (arrows scroll). */
 export interface KeyEntry { keys: string; label: string; run: () => boolean | void }

@@ -111,7 +111,7 @@ export default function SearchDialog() {
         <div className="site-search-field">
           <SearchIcon className="h-5 w-5 shrink-0 opacity-70" aria-hidden />
           <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('search.placeholder')} aria-label={t('search.label')}
-            role="combobox" aria-expanded aria-controls="site-results" aria-activedescendant={flat[active] ? `site-r-${active}` : undefined} />
+            role="combobox" aria-expanded={searchOpen} aria-controls="site-results" aria-activedescendant={flat[active] ? `site-r-${active}` : undefined} />
           <button type="button" onClick={close} aria-label={t('search.close')} className="site-search-x"><X className="h-4 w-4" aria-hidden /></button>
         </div>
         <div ref={list} id="site-results" role="listbox" className="site-search-list">

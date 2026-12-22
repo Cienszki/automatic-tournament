@@ -12,6 +12,7 @@ import { FrameProvider, useFrame } from './frame-context';
 import { currentTab } from './FolderTabs';
 import { FrameKeys } from './Keys';
 import { moveScope, startMove } from './motion';
+import SearchDialog from './SearchDialog';
 import { edgeOffset, Rail } from './Rail';
 
 const nav = vi.hoisted(() => ({ path: '/pdl-s2/teams', push: vi.fn() }));
@@ -125,10 +126,31 @@ describe('the keys', () => {
   });
 
   it('belong to what is open: Escape closes a list without leaving, digits stay while a dialog is open', async () => {
-    frame(DATA, <><FrameKeys /><button aria-expanded="true">Runda 1</button></>);
+    frame(DATA, <><FrameKeys /><button aria-haspopup="true" aria-expanded="true">Runda 1</button></>);
     await press('Escape');
     await press('1');
     expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it('stay on beside an expanded accordion, which is not a popup', async () => {
+    frame(DATA, <><FrameKeys /><button aria-expanded="true">Regulamin</button></>);
+    await press('1');
+    expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2/schedule');
+  });
+
+  it('work again after search was opened and closed', async () => {
+    answers = { '/api/v1/search': { items: [] } };
+    frame(DATA, <><FrameKeys /><SearchDialog /></>);
+    await press('/');
+    // jsdom shows no modal dialog, so the field is found in the closed one.
+    const field = document.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    expect(field.getAttribute('aria-expanded')).toBe('true');
+    await act(() => { fireEvent.keyDown(field, { key: 'Escape' }); });
+    expect(field.getAttribute('aria-expanded')).toBe('false');
+    await press('1');
+    expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2/schedule');
+    await press('/');
+    expect(field.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('keep the digits while a dialog is open', async () => {

@@ -32,6 +32,7 @@ export function RoundSelect({ labels, current, onSelect }: { labels: string[]; c
       <button
         type="button"
         onClick={() => setOpen(!open)}
+        aria-haspopup="true"
         aria-expanded={open}
         aria-label={`${t('chooseRound')}: ${labels[current]}`}
         className="flex min-w-[160px] items-center justify-between gap-3 rounded-full border border-white/10 bg-black/80 px-6 py-2.5 font-logik-extended-bold text-xs uppercase tracking-widest text-[var(--tournament-primary)] backdrop-blur-md transition-all duration-300 hover:bg-black hover:shadow-[0_0_15px_rgba(255,215,0,0.1)] aria-expanded:border-pdl-gold/50 aria-expanded:bg-black sm:min-w-[200px] sm:px-8 sm:py-3 sm:text-sm"
