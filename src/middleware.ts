@@ -26,6 +26,12 @@ const PLATFORM_PREFIX = '/platform';
 // the built rewrites; changing PLATFORM_ROUTING on a running deployment has no effect.
 const ROUTING_ON = process.env.PLATFORM_ROUTING_AT_BUILD === 'on';
 
+/**
+ * The tournaments the old site still serves whole (LEGACY_SLUGS, when it is forwarded to): their old
+ * home addresses are the old site's, which draws the section itself.
+ */
+const LEGACY_SLUGS = new Set((process.env.LEGACY_SLUGS_AT_BUILD ?? '').split(',').filter(Boolean));
+
 /** A tournament's home page, as an address (with the suffix a client navigation may carry). */
 const HOME = /^\/([a-z0-9][a-z0-9-]{0,62})(?:\.prefetch\.rsc|\.rsc)?$/;
 
@@ -38,7 +44,7 @@ const HOME = /^\/([a-z0-9][a-z0-9-]{0,62})(?:\.prefetch\.rsc|\.rsc)?$/;
 function oldHomeAddress(request: NextRequest): NextResponse | null {
   const { pathname, searchParams } = request.nextUrl;
   const slug = HOME.exec(pathname)?.[1];
-  if (!slug || NOT_SLUGS.includes(slug) || !searchParams.has('view')) return null;
+  if (!slug || NOT_SLUGS.includes(slug) || LEGACY_SLUGS.has(slug) || !searchParams.has('view')) return null;
   const to = oldHomeRedirect(searchParams);
   if (to === null) return null;
   const [path, query = ''] = to.split('?');

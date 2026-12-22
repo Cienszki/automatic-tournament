@@ -6,9 +6,10 @@ import { getRewrittenUrl, unstable_doesMiddlewareMatch } from 'next/experimental
 const BASE = 'http://localhost:3100';
 
 /** The middleware module as a build with routing on or off makes it; it reads the switch at load. */
-async function load(routing: 'on' | 'off' = 'off') {
+async function load(routing: 'on' | 'off' = 'off', legacySlugs = '') {
   vi.resetModules();
   vi.stubEnv('PLATFORM_ROUTING_AT_BUILD', routing);
+  vi.stubEnv('LEGACY_SLUGS_AT_BUILD', legacySlugs);
   return import('./middleware');
 }
 
@@ -104,6 +105,12 @@ describe('old addresses of the one-page home (WP-09b)', () => {
     '/pdl-s2?view=nope', '/pdl-s2?team=x',
   ])('leaves %s on the home page, whose section draws it until its place is built', async (path) => {
     expect((await redirected(path)).status).not.toBe(307);
+  });
+
+  it("leaves a tournament the old site still serves to the old site's own home section", async () => {
+    const { middleware } = await load('on', 'pdl,letnia');
+    expect(middleware(new NextRequest(`${BASE}/pdl?view=teams`)).status).not.toBe(307);
+    expect(middleware(new NextRequest(`${BASE}/pdl-s2?view=teams`)).status).toBe(307);
   });
 
   it('never takes a reserved word or a deeper path for a home page', async () => {
