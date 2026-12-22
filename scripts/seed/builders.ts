@@ -22,6 +22,12 @@ export type TeamMemberRow = typeof s.teamMembers.$inferInsert;
 export type MatchRow = typeof s.matches.$inferInsert;
 export type GameRow = typeof s.games.$inferInsert;
 export type PerformanceRow = typeof s.performances.$inferInsert;
+export type SeriesRow = typeof s.series.$inferInsert;
+export type StandinRegistrationRow = typeof s.standinRegistrations.$inferInsert;
+export type StandinRequestRow = typeof s.standinRequests.$inferInsert;
+export type RescheduleRequestRow = typeof s.rescheduleRequests.$inferInsert;
+export type MatchCasterRow = typeof s.matchCasters.$inferInsert;
+export type PrizeRow = typeof s.prizes.$inferInsert;
 
 export const SEED_ORGANIZATION_ID = 'seed-org';
 export const SEED_ADMIN_USER_ID = 'seed-admin';

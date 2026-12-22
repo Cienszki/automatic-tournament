@@ -4,6 +4,6 @@
     "incremental": false,
     "types": ["node"]
   },
-  "include": ["./**/*.ts", "../db/**/*.ts"],
+  "include": ["./**/*.ts", "../db/**/*.ts", "../moments/**/*.ts"],
   "exclude": []
 }

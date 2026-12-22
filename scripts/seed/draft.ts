@@ -99,13 +99,68 @@ export class TournamentDraft {
   }
 
   /** Plays a scheduled match: its games, performances, score and winner; a bracket winner moves on. */
-  play(match: MatchRow): void {
-    const { random, counters } = this.ctx;
+  play(match: MatchRow, aChance?: number): void {
+    const { a, b, winners } = this.series(match, aChance);
+    const at = this.writeGames(match, a, b, winners);
+    const scoreA = winners.filter(Boolean).length;
+    const scoreB = winners.length - scoreA;
+    Object.assign(match, {
+      status: 'completed', scoreA, scoreB, completedAt: new Date(at),
+      winnerTeamId: scoreA === scoreB ? null : scoreA > scoreB ? a : b,
+    });
+    this.advance(match);
+  }
+
+  /**
+   * A match in progress: the first `gamesOver` games of its series are played and stored, the next
+   * one is under way (it has no row until it ends). Status `live`, the score so far, no winner.
+   */
+  playLive(match: MatchRow, gamesOver = 1): void {
+    const { a, b, winners } = this.series(match);
+    const over = winners.slice(0, Math.min(gamesOver, winners.length - 1));
+    this.writeGames(match, a, b, over);
+    const scoreA = over.filter(Boolean).length;
+    Object.assign(match, { status: 'live', scoreA, scoreB: over.length - scoreA, completedAt: null, winnerTeamId: null });
+  }
+
+  /**
+   * Today's matches of a round: the first ones over, one in progress (a game won, the next under
+   * way), the rest later today. With one or two matches there is nothing before or after it.
+   * Returns the match in progress.
+   */
+  matchday(matches: MatchRow[]): MatchRow | null {
+    if (!matches.length) return null;
+    const now = this.ctx.now.getTime();
+    const MIN = 60_000;
+    const liveIndex = matches.length >= 3 ? Math.max(1, Math.floor((matches.length - 1) / 2)) : matches.length - 1;
+    matches.forEach((m, i) => {
+      if (i < liveIndex) {
+        // Long enough before now for a whole series (at most 70 minutes a game).
+        m.scheduledAt = new Date(now - ((m.bestOf ?? 3) * 70 + 30 + (liveIndex - 1 - i) * 30) * MIN);
+        this.play(m);
+      } else if (i === liveIndex) {
+        // A first game of at most 55 minutes and a 15-minute break: the second has begun by now.
+        m.scheduledAt = new Date(now - 75 * MIN);
+        this.playLive(m, 1);
+      } else {
+        m.scheduledAt = new Date(now + (60 + (i - liveIndex - 1) * 90) * MIN);
+      }
+    });
+    return matches[liveIndex];
+  }
+
+  /** The winner of each game; `aChance` (the chance side A wins a game) defaults to the teams' strength. */
+  private series(match: MatchRow, chance?: number): { a: string; b: string; winners: boolean[] } {
     const a = match.teamAId;
     const b = match.teamBId;
     if (!a || !b) throw new Error(`Match ${match.id} has no two teams`);
-    const aChance = 0.5 + (this.strength.get(a)! - this.strength.get(b)!) * 0.4;
-    const winners = seriesGames(random, match.bestOf ?? 3, aChance);
+    const aChance = chance ?? 0.5 + (this.strength.get(a)! - this.strength.get(b)!) * 0.4;
+    return { a, b, winners: seriesGames(this.ctx.random, match.bestOf ?? 3, aChance) };
+  }
+
+  /** Writes the games of a series with their performances; returns when the last one ended. */
+  private writeGames(match: MatchRow, a: string, b: string, winners: boolean[]): number {
+    const { random, counters } = this.ctx;
     const start = match.scheduledAt ?? new Date(this.ctx.now.getTime() - 24 * HOUR);
     let at = start.getTime();
     winners.forEach((aWins, i) => {
@@ -132,13 +187,7 @@ export class TournamentDraft {
       }
       at += (minutes + 15) * 60_000;
     });
-    const scoreA = winners.filter(Boolean).length;
-    const scoreB = winners.length - scoreA;
-    Object.assign(match, {
-      status: 'completed', scoreA, scoreB, completedAt: new Date(at),
-      winnerTeamId: scoreA === scoreB ? null : scoreA > scoreB ? a : b,
-    });
-    this.advance(match);
+    return at;
   }
 
   private advance(match: MatchRow): void {

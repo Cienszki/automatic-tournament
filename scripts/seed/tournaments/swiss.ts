@@ -6,7 +6,7 @@ import type { StageState } from '../../../src/platform/db/schema/json/formats';
 import { defaultSettings, defaultTheme } from '../defaults';
 import { TournamentDraft, type DraftContext } from '../draft';
 import { swissPairs, type SwissRecord } from '../formats';
-import { firstRoundFor, statusFor, type Phase } from './phase';
+import { beforeDraw, firstRoundFor, statusFor, type Phase } from './phase';
 
 const ROUNDS = 3;
 
@@ -39,7 +39,7 @@ export function roundState(round: number, matches: MatchRow[], done: boolean): N
 }
 
 export function buildSwiss(ctx: DraftContext, phase: Phase, teamNames: readonly string[]): TournamentDraft {
-  const played = phase === 'registration' ? 0 : phase === 'mid-season' ? 2 : ROUNDS;
+  const played = beforeDraw(phase) ? 0 : phase === 'mid-season' || phase === 'matchday' ? 2 : ROUNDS;
   const d = new TournamentDraft(ctx, {
     id: 'seed-swiss', name: 'Turniej szwajcarski', shortName: 'Swiss', formatPreset: 'swiss', status: statusFor(phase),
     theme: defaultTheme('#c084fc') as TournamentRow['theme'],
@@ -47,14 +47,15 @@ export function buildSwiss(ctx: DraftContext, phase: Phase, teamNames: readonly 
   });
   const stageId = d.stage({
     id: 'swiss', kind: 'swiss', name: 'System szwajcarski', defaultBestOf: 3,
-    status: phase === 'registration' ? 'planned' : played === ROUNDS ? 'complete' : 'active',
+    status: beforeDraw(phase) ? 'planned' : played === ROUNDS ? 'complete' : 'active',
     settings: { format: 'standard', useMmrSeeding: true, plannedRounds: ROUNDS, allowConsecutiveRematch: false },
   });
   const groupId = d.group({ id: 'swiss', stageId, name: 'Swiss', settings: { isSwissField: true } });
   const teams = d.teams(teamNames.slice(0, 8), { mmr: [2500, 6000] });
   const seeded = [...teams].sort((x, y) => seedMmr(d, y) - seedMmr(d, x));
-  d.join(groupId, seeded);
-  if (phase === 'registration') return d;
+  // Registration keeps the seed's old shape (the field already listed); the draw has none.
+  if (phase !== 'draw') d.join(groupId, seeded);
+  if (beforeDraw(phase)) return d;
 
   const first = firstRoundFor(ctx.now, played);
   const rounds: NonNullable<StageState['rounds']> = [];
@@ -67,6 +68,7 @@ export function buildSwiss(ctx: DraftContext, phase: Phase, teamNames: readonly 
       id: `r${round}-m${k + 1}`, stageId, groupId, round, bestOf: 3, teamAId: a, teamBId: b, scheduledAt: d.roundTime(first, round, k),
     }));
     if (round <= played) matches.forEach((m) => d.play(m));
+    else if (phase === 'matchday') d.matchday(matches);
     rounds.push(roundState(round, matches, round <= played));
   }
   setState(d.world.stages.find((s) => s.id === stageId)!, { tieDecisions: [], currentRound: Math.min(ROUNDS, played + 1), rounds });
