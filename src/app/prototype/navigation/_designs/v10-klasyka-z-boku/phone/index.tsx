@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { DesignMessages } from '../../../_shared/DesignMessages';
+import { PHONE_KEYS, type PhoneKey } from '../../../_shared/types';
 import type { PhoneBarProps, PhoneVariant } from '../../v9-klasyka';
 import arkusz from './arkusz';
 import kafelki from './kafelki';
@@ -24,4 +25,7 @@ function withText(v: PhoneVariant): PhoneVariant {
   return { ...v, Top: v.Top && wrap(v.Top), Bottom: wrap(v.Bottom) };
 }
 
-export const PHONE_VERSIONS: readonly PhoneVariant[] = [pasek, arkusz, pokretlo, zakladki, kafelki].map(withText);
+/** One version per key of `PHONE_KEYS`, which sets their order in the picker and their numbers. */
+const VERSIONS: Record<PhoneKey, PhoneVariant> = { pasek, arkusz, pokretlo, zakladki, kafelki };
+
+export const PHONE_VERSIONS: readonly PhoneVariant[] = PHONE_KEYS.map((k) => withText(VERSIONS[k]));

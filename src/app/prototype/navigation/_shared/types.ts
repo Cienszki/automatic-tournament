@@ -14,8 +14,14 @@ export type FeatureKey = (typeof FEATURES)[number];
 /** How a page change moves (the picker's "Przejście"); the first is the default. */
 export const TRANSITIONS = ['kierunek', 'kurtyna', 'glebia', 'kaskada', 'mgla'] as const;
 export type TransitionKey = (typeof TRANSITIONS)[number];
-/** The phone's navigation (the picker's "Telefon", WP-89): 0 is the frame's own bars, 1 to PHONES the versions. */
-export const PHONES = 6;
+/**
+ * The phone's navigations of WP-89 in the picker's order ("Telefon", `&phone=1` is the first). The
+ * design's registry (`v10-klasyka-z-boku/phone/index.tsx`) has exactly one version for each key.
+ */
+export const PHONE_KEYS = ['pasek', 'arkusz', 'pokretlo', 'zakladki', 'kafelki'] as const;
+export type PhoneKey = (typeof PHONE_KEYS)[number];
+/** 0 is the frame's own bars, 1 to PHONES the versions. */
+export const PHONES = PHONE_KEYS.length;
 
 /** What the picker chooses; carried by every address inside the prototype. */
 export interface Choice {
