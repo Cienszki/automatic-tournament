@@ -69,6 +69,25 @@ Listed for later: Moja drużyna's dot (captain's tasks: WP-17); the live state i
 ## Deviations from NAVIGATION.md, and why
 
 - No moved page has folder tabs yet (S12's views must stay unchanged); the band was measured with its injected markup.
+- **The band is drawn by one component (`PageColumn` with `FolderTabs`), which each tabbed section's layout places, not by the frame's own layout** (section 11 says "one frame component at one fixed place"). The frame's layout cannot know a section's tabs in its server HTML: a layout gets no address, so the tabs would come either after the first paint (a portal, the band jumping in) or through a second parallel slot `@tabs` beside the match sheet's `@sheet`, whose soft-navigation rules (a slot keeps its last page when the new address has none) would make the band stay on pages without tabs. The place is held instead by CSS alone (`.site-col`, `.site-band` in `site.css`) and guarded: `folder-band.test.tsx` keeps a fixture equal to what `PageColumn` renders, and flow 1 puts it on every page of the frame and checks that its first tab and every rail icon stand at the same pixel at 1920×1080, 3440×1440 and 390 px. WP-09c can switch the flow to its real tabs.
 - "Mgła" gives up its animation when the new page is not on screen within 150 ms (an unprefetched move): the old page stays usable and the 2 px line shows, instead of a frozen screen.
 - The word's close delay is 120 ms, cut to 0 when another icon is hovered, so two words never stand together for long.
 - The phone's tab bar scrolls sideways when more than about eight places do not fit at 48 px each.
+- Two colours are not the theme's: a live match's mark `#e5534b` (no theme colour means "live"; the live site and the prototype use it), and `#f0edeb` only as the fallback of a light theme's surface when the theme names no background (the surface is now the theme's background with 5 % of its accent).
+
+## After the review (2026-12-22)
+
+| Finding | Fix |
+|---|---|
+| 1 The 2 px line stayed after a move that kept the path | Moves run `router.push` inside a React transition; the line shows only while it is pending and longer than 150 ms (`frame-context.tsx`). Tested: a team chosen on Drużyny shows no line. |
+| 2 The clicked rail word flickered during "Mgła" | The hovered row is held (`data-held`, word shown, no transition) until the View Transition is finished (`motion.ts`, `site.css`). Tested. |
+| 3 Escape closed S12's round list and left the page | What is open is read before the page's own handlers (capture), and any Radix menu, open `<dialog>` or `[aria-expanded="true"]` takes the keys; a key the page used is left alone. Digits do nothing while the match dialog is open. Tested. |
+| 4 No automated position test | Flow 1 compares every rail icon and the band's first tab on Drużyny and Terminarz at 1920×1080 and 3440×1440 (desktop) and 390 px (phone); the band's fixture is guarded by `folder-band.test.tsx`. Why the band is not in the frame's own layout: above. |
+| 5 No feedback on moves to old pages | A click in the rail, the phone's bars or the tabs on any link of the tournament goes through the frame's move, so the line shows while the old page comes. Tested. |
+| 6 Arrows lost their scrolling | ← and → call `preventDefault` only when a tab move happens. Tested. |
+| 7 Tabs said `replace` but the move pushed | `replace` is gone: a tab move pushes, so Back restores the tab. |
+| 8 A legacy slug's `?view=teams` went to the old site's `/teams` | The middleware skips the slugs the old site still serves (`LEGACY_SLUGS_AT_BUILD`, set by `next.config.mjs` only when forwarding is on). Tested. |
+| 9 Hard-coded colours | The light surface comes from the theme's background; the live mark stays (listed above). |
+| 10 A white strip at the right edge | The window's scrollbar and its kept gutter take the theme's background (`color-scheme`, `scrollbar-color`); the desktop contact sheet was taken again. On the dark themes the strip is gone; on Wiosenna it is the theme's own light background colour (rgb 238, 235, 232), which is lighter than its darkened picture. |
+
+After the fixes: flow 1 31 passed, 1 skipped (keys on a phone), the position test included; in Edge a click on the current place and key 3 on Drużyny leave no line, and the clicked word's opacity stays 1 through the whole move.
