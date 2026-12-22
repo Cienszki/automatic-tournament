@@ -57,7 +57,7 @@ describe('db:moment decides where it may write', () => {
 
   it('sends the ops secret only to a site on this machine unless --staging, and takes each option once', async () => {
     const s = stubs('local');
-    await expect(runMoments(['--list', '--site', 'https://dota2inhouse.pl'], s.deps)).rejects.toThrow(/refuses to send the ops secret to dota2inhouse.pl/);
+    await expect(runMoments(['--list', '--site', 'https://site.example.org'], s.deps)).rejects.toThrow(/refuses to send the ops secret to site.example.org/);
     await expect(runMoments(['--tournament', 'pdl', '--at', 'stage', '--slug', 'a', '--slug', 'b'], s.deps)).rejects.toThrow(/--slug is given twice/);
     expect(s.opened).toEqual([]);
     await runMoments(['--list', '--site', 'http://localhost:3300'], s.deps);
