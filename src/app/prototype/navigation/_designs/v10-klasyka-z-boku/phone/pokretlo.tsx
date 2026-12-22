@@ -43,6 +43,8 @@ function usePageSwipe(places: PhonePlace[], enabled: boolean) {
     const start = (e: TouchEvent) => {
       s = null;
       if (!latest.current.enabled || e.touches.length !== 1 || document.documentElement.classList.contains('v9-locked')) return;
+      // Never on the computer's frame, also on a touch screen of 1024 px or more.
+      if (!window.matchMedia('(max-width: 1023px)').matches) return;
       if (!(e.target instanceof Element) || !e.target.closest('.v9-scene') || ownsSwipe(e.target)) return;
       s = { x: e.touches[0].clientX, y: e.touches[0].clientY, axis: null, dx: 0 };
     };
