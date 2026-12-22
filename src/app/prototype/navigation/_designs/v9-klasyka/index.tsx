@@ -8,22 +8,23 @@
 import { DesignMessages } from '../../_shared/DesignMessages';
 import { useNav } from '../../_shared/nav';
 import { CardGameScreen } from '../../_shared/screens/CardScreens';
-import { Frame, type SideVariant } from './Frame';
+import { Frame, type PhoneVariant, type SideVariant } from './Frame';
 import { pl } from './pl';
 import './klasyka.css';
 
 export type { NavigationModel, NavEntry } from './navigation';
-export type { SideVariant } from './Frame';
+export type { PhoneBarProps, PhoneVariant, SideVariant } from './Frame';
 
 /**
- * The frame with its navigation in a side column on a computer, and the phone's bars. The card game
+ * The frame with its navigation in a side column on a computer, and the phone's bars (or one of the
+ * versions of WP-89 the picker's "Telefon" chooses). The card game
  * brings its own full window; every other place, the caster's corner too (WP-80), is a page of the frame.
  */
-export function Klasyka({ side }: { side: SideVariant }) {
+export function Klasyka({ side, phones }: { side: SideVariant; phones?: readonly PhoneVariant[] }) {
   const { place } = useNav();
   return (
     <DesignMessages ns="v9" messages={pl}>
-      {place.kind === 'card-game' ? <CardGameScreen /> : <Frame side={side} />}
+      {place.kind === 'card-game' ? <CardGameScreen /> : <Frame side={side} phones={phones} />}
     </DesignMessages>
   );
 }
