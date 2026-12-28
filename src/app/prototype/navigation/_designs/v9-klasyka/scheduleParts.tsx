@@ -83,8 +83,32 @@ export function useMyNext(): SeasonMatch | null {
   return season.matchesOf(team.id).filter((m) => m.status === 'upcoming').sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity))[0] ?? null;
 }
 
+/**
+ * "Twój następny mecz" when it stands on another tab than the one shown (on this one its own row says
+ * so): one quiet line with the opponent and the time, or the day by which it must be played.
+ */
+export function MyNextLine({ shown }: { shown: readonly SeasonMatch[] }) {
+  const season = useSeason();
+  const team = useMyTeam();
+  const t = useTranslations('v9');
+  const m = useMyNext();
+  if (!m || !team || shown.some((x) => x.id === m.id)) return null;
+  const other = season.opponent(m, team.id);
+  const w = m.at === null ? null : words(m.at, season.zone);
+  const when = w ? `${w.weekday} ${w.date}, ${w.time}` : m.deadline ? shared('schedule.until', { date: words(m.deadline, season.zone).date }) : shared('schedule.toBeSet');
+  return (
+    <div className="v9-zoom pt-3 px-4 lg:px-0 text-[14px]">
+      <PlaceLink to={m.place} className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-0.5 hover:underline underline-offset-4 outline-none focus-visible:ring-2 ring-[var(--accent)] rounded-sm">
+        <span style={{ color: 'var(--mark)' }} className="font-bold">{t('plakat.mine')}</span>
+        {other && <span className="inline-flex items-center gap-1.5 font-bold" style={{ color: 'var(--ink)' }}><TeamCrest team={other} size={18} />{other.name}</span>}
+        <span className="tabular-nums" style={{ color: 'var(--ink-muted)' }}>{when}</span>
+      </PlaceLink>
+    </div>
+  );
+}
+
 /** A replayed match: another one took its place. */
-export const isReplayed = (season: Season, m: SeasonMatch) => season.world.replaced.has(m.id);
+export const isReplayed = (season: Season, m: SeasonMatch) => m.status === 'done' && season.world.replaced.has(m.id);
 
 /** "Dodatkowy mecz", "Showmatch", "Powtórka", "Powtórzony". */
 export function kindOf(season: Season, m: SeasonMatch): string | null {
@@ -153,7 +177,7 @@ export function Fixture({ m, size, day, stage, tone }: { m: SeasonMatch; size: n
   const scored = m.scoreA !== null && m.scoreB !== null;
   const digit = (s: 'a' | 'b') => (won(m, s) ? 'var(--mark)' : lost(m, s) ? GREY : m.status === 'live' ? 'var(--ink-title)' : 'var(--ink)');
   return (
-    <div className="v9-fx" data-status={m.status} data-tone={tone} data-replayed={isReplayed(season, m) ? '' : undefined} style={{ '--s': `${size}px` } as React.CSSProperties}>
+    <div className="v9-fx" data-status={m.status} data-scored={scored ? '' : undefined} data-tone={tone} data-replayed={isReplayed(season, m) ? '' : undefined} style={{ '--s': `${size}px` } as React.CSSProperties}>
       <PlaceLink to={m.place} aria-label={`${a.text} – ${b.text}`} className="v9-fx-link" />
       <div className="v9-fx-in">
         {!scored && (

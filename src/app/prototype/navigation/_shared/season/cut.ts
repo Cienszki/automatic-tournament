@@ -86,6 +86,8 @@ function cutMatches(world: World, at: number): SeasonMatch[] {
   const deadlineOf = undated(world, at);
   return world.matches.flatMap((m): SeasonMatch[] => {
     if (m.stageKind === 'swiss' && !swissKnown(m)) return [];
+    // A replay is announced once the match it replaces is over.
+    if (m.replacesMatchId && (world.matchById.get(m.replacesMatchId)?.end ?? 0) > at) return [];
     const bracket = m.stageKind === 'bracket';
     const a = bracket && !slotKnown(m, 'a') ? null : m.a;
     const b = bracket && !slotKnown(m, 'b') ? null : m.b;

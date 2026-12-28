@@ -100,19 +100,18 @@ export interface MatchRowProps {
 /** A match as one hairline row, the way the live Terminarz draws it. On a narrow pane the teams stack, so no name ever breaks by letters. */
 export function MatchRow({ match: m, tag, showDay = true, records, className }: MatchRowProps) {
   const season = useSeason();
-  const now = useNow(30_000);
   const w = m.at === null ? null : words(m.at, season.zone);
   const live = m.status === 'live';
-  const soon = m.status === 'upcoming' && m.at !== null && m.at - now < DAY;
-  const bar = live ? 'var(--live)' : soon ? 'var(--accent)' : m.status === 'done' ? 'var(--line-strong)' : 'var(--line)';
-  const extra = m.kind === 'tiebreak' ? t('schedule.extra') : m.kind === 'rematch' ? t('schedule.rematch') : null;
+  const replayed = m.status === 'done' && season.world.replaced.has(m.id);
+  const bar = live ? 'var(--live)' : m.status === 'done' ? 'var(--line-strong)' : 'var(--line)';
+  const extra = replayed ? t('schedule.replayed') : m.kind === 'showmatch' ? t('schedule.showmatch') : m.kind === 'tiebreak' ? t('schedule.extra') : m.kind === 'rematch' ? t('schedule.rematch') : null;
   return (
-    <PlaceLink to={m.place} className={cn('group flex items-stretch gap-3 min-h-[60px] py-1 transition-colors hover:bg-[var(--wash)] focus-visible:bg-[var(--wash)] outline-none focus-visible:ring-2 ring-inset ring-[var(--accent)]', className)} style={{ borderBottom: '1px solid var(--line)' }}>
+    <PlaceLink to={m.place} className={cn('group flex items-stretch gap-3 min-h-[60px] py-1 transition-colors hover:bg-[var(--wash)] focus-visible:bg-[var(--wash)] outline-none focus-visible:ring-2 ring-inset ring-[var(--accent)]', className)} style={{ borderBottom: '1px solid var(--line)', opacity: replayed ? 0.5 : undefined }}>
       <span className={cn('w-[3px] my-1.5 shrink-0', live && 'nav-live-dot')} style={{ background: bar }} />
       <span className="w-[62px] shrink-0 flex flex-col justify-center leading-tight">
         {live ? <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--live)' }}>{t('common.live')}</span>
-          : w ? <><span className="text-[14px] font-bold tabular-nums" style={{ color: soon ? 'var(--ink-heading)' : m.status === 'done' ? 'var(--ink-muted)' : 'var(--ink)' }}>{w.time}</span>{showDay && <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{w.weekday} {w.date}</span>}</>
-            : <span className="text-[11px] leading-tight" style={{ color: 'var(--ink-muted)' }}>{m.status === 'done' ? '' : t('schedule.toBeSet')}</span>}
+          : w ? <><span className="text-[14px] font-bold tabular-nums" style={{ color: m.status === 'done' ? 'var(--ink-muted)' : 'var(--ink)' }}>{w.time}</span>{showDay && <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{w.weekday} {w.date}</span>}</>
+            : <span className="text-[11px] leading-tight" style={{ color: 'var(--ink-muted)' }}>{m.status === 'done' ? '' : m.deadline ? t('schedule.until', { date: words(m.deadline, season.zone).date }) : t('schedule.toBeSet')}</span>}
       </span>
       <span className="flex-1 min-w-0 flex flex-col justify-center pr-1">
         {(tag || m.forfeit || extra) && (
