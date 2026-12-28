@@ -32,7 +32,7 @@ export function Numbers({ items }: { items: NumberItem[] }) {
       const all = [...el.querySelectorAll<HTMLElement>('[data-number]')];
       for (let px = 24; px >= 11; px--) {
         el.style.setProperty('--number', `${px}px`);
-        if (all.every((x) => x.scrollWidth <= x.clientWidth)) break;
+        if (all.every((x) => x.scrollWidth <= x.clientWidth + 1)) break;
       }
     };
     fit();

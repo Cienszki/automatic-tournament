@@ -335,7 +335,7 @@ html[data-v9-fx="kaskada"][data-v9-scope="sub"]::view-transition-new(v9-main) { 
 html[data-v9-fx="mgla"][data-v9-scope="sub"]::view-transition-new(v9-main) { animation: v9-blur-in-soft 220ms ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .v9 *, .v9 *::before, .v9 *::after, .v9-search-panel { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  .v9 *, .v9 *::before, .v9 *::after, .v9-search-panel { animation-duration: 1ms !important; transition-duration: 0s !important; } /* not 1ms: it would delay every font size FitText measures */
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 

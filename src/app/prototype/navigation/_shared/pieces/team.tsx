@@ -4,7 +4,7 @@
 // team's own colour, the line-up, the matches and how it plays. All links; all follow their pane.
 
 import { Ban, Check, Copy, TriangleAlert } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useLogoColor } from '@/components/teams-section/fit';
 import { useMyTeam, useSeason } from '../context';
@@ -96,12 +96,38 @@ export function TeamBackdrop({ team, glow = '12% 50%', mark = true, grey, classN
   );
 }
 
-function Big({ k, v, color, small, tip }: { k: string; v: string; color?: string; small?: boolean; tip?: React.ReactNode }) {
+interface BigItem { k: string; v: string; color?: string; tip?: React.ReactNode }
+/** The header's numbers, as large as one line of them allows (a wide heading font, five numbers); on a phone they wrap. */
+function BigNumbers({ items, max }: { items: BigItem[]; max: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const text = items.map((x) => x.v).join();
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      const one = () => el.lastElementChild!.getBoundingClientRect().top - el.firstElementChild!.getBoundingClientRect().top < 4;
+      let px = max;
+      for (; px >= 19; px--) { el.style.setProperty('--big', `${px}px`); if (one()) return; }
+      el.style.setProperty('--big', `${Math.min(max, 24)}px`);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el.parentElement!);
+    document.fonts?.ready.then(fit).catch(() => {});
+    const late = window.setTimeout(fit, 700);
+    return () => { window.clearTimeout(late); ro.disconnect(); };
+  }, [text, max]);
   return (
-    <Tip tip={tip} className="flex flex-col px-3.5 border-l border-white/15">
-      <span className={cn('font-logik-extended-bold tabular-nums leading-none whitespace-nowrap', small ? 'text-[21px]' : 'text-[28px]')} style={{ color }}>{v}</span>
-      <span className="mt-1.5 text-[10px] uppercase tracking-[0.16em] text-white/60 whitespace-nowrap"><span className={tip ? 'v9-tip-word' : undefined}>{k}</span></span>
-    </Tip>
+    <div className="overflow-hidden">
+      <div ref={ref} className="flex flex-wrap items-end gap-y-3" style={{ marginLeft: `calc(-1px - var(--big, ${max}px) / 2)` }}>
+        {items.map(({ k, v, color, tip }) => (
+          <Tip key={k} tip={tip} className="flex flex-col border-l border-white/15" style={{ paddingInline: `calc(var(--big, ${max}px) / 2)` }}>
+            <span className="font-logik-extended-bold tabular-nums leading-none whitespace-nowrap" style={{ color, fontSize: `var(--big, ${max}px)` }}>{v}</span>
+            <span className="mt-1.5 text-[10px] uppercase tracking-[0.16em] text-white/60 whitespace-nowrap"><span className={tip ? 'v9-tip-word' : undefined}>{k}</span></span>
+          </Tip>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -168,14 +194,14 @@ export function TeamHead({ team, size = 'wide' }: { team: Team; size?: 'wide' | 
     x && x.games.length > 0 && { k: t('team.won'), v: pct(x.wr), color: bandWrColor(x.wr) },
     score !== null && { k: t('teamPage.fantasy'), v: score.toFixed(1), tip: <TipText title={placeText(teamScorePlace(season, team))}>{t('teamPage.fantasyTip')}</TipText> },
     mmr > 0 && { k: t('team.mmr'), v: mmr.toLocaleString('pl-PL'), tip: <TipText title={placeText(placeAmong(mmr, season.teams.map((y) => teamMmr(season.world, y) || null)))}>{[t('teamPage.mmrTip', { avg: Math.round(mmr / Math.max(1, team.players.filter((p) => !p.substitute && mmrOf(season.world, p)).length)).toLocaleString('pl-PL') }), cap ? t('teamPage.mmrCap', { cap: Number(cap).toLocaleString('pl-PL') }) : null].filter(Boolean).join(' ')}</TipText> },
-  ].filter(Boolean) as { k: string; v: string; color?: string; tip?: React.ReactNode }[];
+  ].filter(Boolean) as BigItem[];
   const form = x && x.form.length >= FORM_MIN ? x.form : null;
   return (
     <div className="min-w-0 w-full">
       <p className="text-[11px] uppercase tracking-[0.3em] flex flex-wrap items-center gap-x-4 gap-y-1.5 min-h-[20px]" style={{ color: TEAM_LIT }}>{kicker.map((k) => <span key={k}>{k}</span>)}{standing && <StandingWord standing={standing} />}</p>
       <h1 data-screen-title tabIndex={-1} className="mt-1.5 outline-none"><FitText text={team.name} max={size === 'wide' ? 56 : size === 'compact' ? 34 : 44} min={18} lines={2} className="font-logik-extended-bold uppercase leading-[0.95]" /></h1>
       {team.motto && <p className="text-sm text-white/65 italic mt-1.5 line-clamp-1" title={team.motto}>„{team.motto}”</p>}
-      {numbers.length > 0 && <div className={cn('overflow-hidden', small ? 'mt-3' : 'mt-4')}><div className="flex flex-wrap gap-y-3 -ml-[15px]">{numbers.map((n) => <Big key={n.k} {...n} small={small} />)}</div></div>}
+      {numbers.length > 0 && <div className={small ? 'mt-3' : 'mt-4'}><BigNumbers items={numbers} max={small ? 21 : 28} /></div>}
       {(form || team.captainDiscord) && (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-3">
           {form && <Tip tip={<TipText>{t('teamPage.formTip')}</TipText>} className="inline-flex"><FormBars form={form} max={size === 'wide' ? 20 : 14} /></Tip>}

@@ -106,6 +106,9 @@
 @keyframes v9-player-in { from { opacity: 0; transform: translateX(28px); } }
 .v9-player-in { animation: v9-player-in 240ms var(--v9-ease) both; }
 
+/* As wide as the window without its scrollbar (100vw counts it). */
+.v9-drawer { max-width: 100%; }
+
 /* -- The phone: Pasy as a row to swipe -------------------------------------------------------- */
 
 .v9-pasy-phone { display: flex; gap: 3px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; padding: 10px 22px; mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); }

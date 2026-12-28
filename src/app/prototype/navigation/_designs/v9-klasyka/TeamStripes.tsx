@@ -72,7 +72,7 @@ function StripePanel({ team, layout, swap, dir }: { team: Team; layout: PasyLayo
   const left = layout.inset + layout.lean;
   const out = useOut(team);
   return (
-    <span className="v9-pasy-panel" data-swap={swap} style={{ left: -layout.lean, width, paddingLeft: left, paddingRight: layout.lean + 40, ['--v9-dir' as string]: dir, ['--team' as string]: color ?? 'var(--accent)' }}>
+    <span className="v9-pasy-panel" data-swap={swap} style={{ left: -layout.lean, width, paddingLeft: left, paddingRight: layout.lean + 16, ['--v9-dir' as string]: dir, ['--team' as string]: color ?? 'var(--accent)' }}>
         <span className="v9-pasy-bd"><TeamBackdrop team={team} grey={out} glow={`${Math.round(((left + crest / 2) / width) * 100)}% 50%`} /></span>
         <span className="v9-pasy-words" style={{ gap: layout.wide < 820 ? 24 : 36 }}>
           <span className="v9-swap-in v9-swap-crest shrink-0" data-pasy-crest="">

@@ -179,9 +179,11 @@ function SeriesRow({ m, team, shape, width }: { m: SeasonMatch; team: Team; shap
   );
 }
 
+/** The least a row needs; in a narrow column a series' games go on a line of their own. */
 const ROW = 56;
+const ROW_NARROW = 100;
 /** How much each series shows: every game as a line when all of them fit, else one row each, and how many rows a page holds. */
-export function shapeOf(rest: SeasonMatch[], room: number | null): { shape: Shape; per: number } {
+export function shapeOf(rest: SeasonMatch[], room: number | null, width = 520): { shape: Shape; per: number } {
   const n = Math.max(1, rest.length);
   const games = rest.reduce((s, m) => s + m.games.length, 0);
   if (room === null) return rest.length <= 3 ? { shape: { kind: 'lines', head: 60, line: 30 }, per: n } : { shape: { kind: 'row', row: 64 }, per: 6 };
@@ -191,7 +193,7 @@ export function shapeOf(rest: SeasonMatch[], room: number | null): { shape: Shap
     const k = Math.min(n === 1 ? 2.3 : 1.95, (room - loose) / (small - loose));
     return { shape: { kind: 'lines', head: Math.min(84, Math.floor(50 * k)), line: Math.floor(32 * k) }, per: n };
   }
-  const per = Math.max(3, Math.floor(room / ROW));
+  const per = Math.max(3, Math.floor(room / (width < 480 ? ROW_NARROW : ROW)));
   return { shape: { kind: 'row', row: Math.min(96, Math.floor(room / Math.min(per, n)) - 1) }, per };
 }
 
@@ -204,7 +206,7 @@ export function TeamMatches({ team, room = null, width = 520 }: { team: Team; ro
   // Between rounds the opponent is not known yet, though the team still plays.
   const waiting = !next && season.drawn && season.phase !== 'over' && !standingOf(season, team)?.out && (season.has.swiss || season.phase === 'bracket' || !season.stageOver);
   const top = next ? (room === null ? 100 : Math.max(96, Math.min(124, Math.round(room * 0.19)))) : waiting ? 60 : 0;
-  const { shape, per } = shapeOf(rest, room === null ? null : room - top - (top ? 6 : 0));
+  const { shape, per } = shapeOf(rest, room === null ? null : room - top - (top ? 6 : 0), width);
   const [page, setPage] = useState(0);
   useEffect(() => { setPage(0); }, [team.id]);
   const pages = Math.max(1, Math.ceil(rest.length / per));
