@@ -7,8 +7,8 @@ import React, { useEffect, useState } from 'react';
 import { useMyTeam, useSeason } from '../context';
 import { PlaceLink } from '../nav';
 import type { Place } from '../places';
-import { Crossbox, dash, GroupStandings, groupColor, StandingsTable, TableHeading, type Column } from '../pieces/GroupTable';
-import { Empty, Label, TeamCrest } from '../pieces/basics';
+import { Crossbox, dash, GroupStandings, groupColor, PlaceMark, StandingsTable, TableHeading, type Column } from '../pieces/GroupTable';
+import { Empty, TeamCrest } from '../pieces/basics';
 import { siblingsOf } from '../season/resolve';
 import { tablesName } from '../season/search';
 import type { Season } from '../season/season';
@@ -132,11 +132,24 @@ function QualifierTables() {
 
 // -- One group --------------------------------------------------------------------------------------
 
+/** How far a group is: a league's current matchday, otherwise its matches played of all. */
+function groupProgress(season: Season, groupId: string): string {
+  const mine = season.matches.filter((m) => m.groupId === groupId && m.status !== 'bye' && m.kind === 'regular');
+  const done = mine.filter((m) => m.status === 'done').length;
+  const days = [...new Set(mine.map((m) => m.matchday))].filter((d): d is number => d !== null).sort((a, b) => a - b);
+  if (season.has.divisions && days.length > 1 && done < mine.length) {
+    const now = days.find((d) => mine.some((m) => m.matchday === d && m.status !== 'done')) ?? days[days.length - 1];
+    return t('standings.matchdayOf', { n: now, of: days[days.length - 1] });
+  }
+  return t('standings.playedOf', { n: done, of: mine.length });
+}
+
 /** `views`: a design's own selector instead of the heading with the other groups. */
 export function GroupScreen({ id, views, ...props }: ScreenProps & { id: string; views?: React.ReactNode }) {
   const season = useSeason();
   const mine = useMyTeam()?.id;
   const table = season.table(id);
+  const row = useRowHeight(table ? [table.rows.length] : []);
   if (!table) return <NotFoundScreen {...props} />;
   const color = groupColor(table.group, season.has.divisions);
   const played = season.matches.some((m) => m.groupId === table.group.id);
@@ -145,10 +158,10 @@ export function GroupScreen({ id, views, ...props }: ScreenProps & { id: string;
       <h1 data-screen-title tabIndex={-1} className="sr-only">{table.group.name}</h1>
       <div className="grid gap-x-12 gap-y-10 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
         <section className="min-w-0">
-          <TableHeading name={table.group.name} color={color} medal={table.group.medalUrl} />
-          <GroupStandings table={table} mine={mine} heading={false} />
+          <TableHeading name={table.group.name} color={color} medal={table.group.medalUrl} right={groupProgress(season, table.group.id)} />
+          <GroupStandings table={table} mine={mine} heading={false} row={row} />
         </section>
-        {played && <div className="min-w-0"><Label>{t('tables.crossbox')}</Label><Crossbox table={table} /></div>}
+        {played && <div className="min-w-0"><TableHeading name={t('tables.crossbox')} /><Crossbox table={table} cell={row ? Math.min(66, row - 8) : 44} /></div>}
       </div>
     </Screen>
   );
@@ -172,7 +185,7 @@ function EmptyTable({ table }: { table: PreviewTable }) {
               return (
                 <React.Fragment key={i}>
                   <tr style={{ borderBottom: '1px solid var(--line)' }}>
-                    <td className="place">{i + 1}</td>
+                    <td className="place" data-marked={table.marks?.some(Boolean) ? '' : undefined}><PlaceMark mark={table.marks?.[i]} />{i + 1}</td>
                     <td className="w-full"><span className="st-empty" style={{ width: `${30 + ((i * 37) % 30)}%` }} /></td>
                     {heads.map((h) => <td key={h} className="num" style={{ color: 'var(--ink-muted)' }}>–</td>)}
                   </tr>

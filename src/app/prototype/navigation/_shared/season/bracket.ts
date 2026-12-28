@@ -34,7 +34,7 @@ export function sectionOf(m: Pick<M, 'side' | 'nextWinner'>): Section {
 }
 
 /** A single bracket's round by how many matches it has: "Półfinały", "Ćwierćfinały", "1/8 finału". */
-function singleName(count: number, round: number): string {
+export function singleName(count: number, round: number): string {
   if (count === 1) return t('standings.theFinal');
   if (count === 2) return t('standings.semis');
   if (count === 4) return t('standings.quarters');

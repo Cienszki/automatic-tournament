@@ -74,12 +74,17 @@ export const pl = {
     registration: 'Zapisy', draw: 'Losowanie', taken: '{n} z {of} miejsc zajętych',
     semis: 'Półfinały', quarters: 'Ćwierćfinały', eighths: '1/8 finału', theFinal: 'Finał', grandFinal: 'Wielki finał', round: 'Runda {n}', upper: 'Górna drabinka', lower: 'Dolna drabinka',
     upperFinal: 'Finał górnej', lowerFinal: 'Finał dolnej', wildcard: 'Dzika karta', third: 'Mecz o 3. miejsce', tiebreak: 'Dogrywka o awans', bye: 'wolny los', place: '{n}. miejsce',
+    matchdayOf: 'Kolejka {n} z {of}', playedOf: '{n} z {of} meczów',
+    tie: { head_to_head: 'Bezpośrednio', head_to_head_wins: 'Bezpośrednio', neustadtl: 'Neustadtl', buchholz: 'Buchholz', lower_mmr: 'Niższe MMR', game_difference: 'Różnica gier', games_won: 'Wygrane gry', match_wins: 'Wygrane serie', tiebreak_match: 'Dogrywka', manual: 'Decyzja organizatora' },
     fromSeeded: 'Rozstawione, {n}. miejsce', fromFinal: 'Finał kwalifikacji, {n}. miejsce',
   },
   match: {
     game: 'Gra {n}', bye: 'Wolny los', winnerOf: 'Zwycięzca {code}', loserOf: 'Przegrany {code}', watch: 'Oglądaj na Twitchu', gold: '{team}: +{n}k złota', bans: 'Bany', unknown: 'Nieznany gracz',
     teamsUnknown: 'Drużyny nie są jeszcze znane.', h2h: 'Wcześniej', forfeited: 'Mecz oddany walkowerem, bez gier.', noGames: 'Ten mecz nie ma zapisanych gier.', standin: 'Stand-in: {name} ({team})',
     kills: 'Zabójstwa', duration: 'Czas', cast: 'Castuj',
+    calendar: 'Dodaj do kalendarza Google', calendarTitle: '{tournament}: {a} – {b}', proposed: 'Propozycja nowego terminu: {when}',
+    penalty: 'Kara draftu dla {team}: −{n} s, {scope},', penaltyWhy: { late: 'za spóźnienie', standin: 'za późno zgłoszonego stand-ina' }, series: 'cała seria', games: '{n, plural, one {gra} other {gry}} {list}',
+    standins: 'Zastępstwa', replaces: 'za {name}', reserves: 'Rezerwowi', leads: 'Prowadzi transmisję',
     winnerOfRound: 'Zwycięzca {round}', loserOfRound: 'Przegrany {round}', substitute: 'W zastępstwie: {name} ({team})',
   },
   team: {
@@ -90,7 +95,7 @@ export const pl = {
   teamPage: {
     record: 'Bilans serii', fantasy: 'Punkty fantasy', winRadiant: 'Wygrane jako Radiant', winDire: 'Wygrane jako Dire', form: 'Forma', copy: 'Kopiuj nick kapitana', copied: 'Skopiowano',
     next: 'Następny mecz', played: 'Rozegrane', places: 'Zapisane drużyny', placesOf: '{n} / {all}', closes: 'Zapisy do {date}, {time}', register: 'Zapisz drużynę', avgMmr: 'Średni MMR',
-    status: { verified: 'Zweryfikowana', pending: 'Czeka na weryfikację', rejected: 'Odrzucona', warning: 'Ostrzeżenie', eliminated: 'Poza turniejem', banned: 'Zbanowana' },
+    status: { verified: 'Zweryfikowana', pending: 'Czeka na weryfikację', rejected: 'Odrzucona', warning: 'Ostrzeżenie', eliminated: 'Wyeliminowana', banned: 'Zbanowana' },
     recordTip: 'Serie wygrane, zremisowane i przegrane.', formTip: 'Ostatnie gry, od najstarszej do najnowszej.', placeOfTeams: '{n}. wynik z {all} drużyn',
     fantasyTip: 'Średnia graczy drużyny na grę. Punkty dają zabójstwa, asysty, złoto, obrażenia i wizja, a zabierają śmierci. Wagi zależą od roli.',
     mmrTip: 'Podane przy zapisach, średnio {avg} na gracza.', mmrCap: 'Limit turnieju: {cap}.',
