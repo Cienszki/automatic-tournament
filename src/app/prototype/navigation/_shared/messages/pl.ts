@@ -126,6 +126,7 @@ export const pl = {
     left: 'Pozostało pytań dziś: {n}', noneLeft: 'Na dziś to wszystko, wróć jutro', needsAccount: 'Odpowiedzi są dla zalogowanych.', signInAnswer: 'Zaloguj się, a odpowiedź pojawi się tutaj.', changeQuestion: 'Zmień pytanie',
     mayErr: 'AI może się mylić, więc w ważnych sprawach pytaj', onDiscordShort: 'na Discordzie',
   },
+  prizes: { none: 'Nagrody ogłosimy wkrótce.' },
   caster: { only: 'Kącik castera jest dla casterów turnieju.', stream: 'Mój stream', pick: '{team} najczęściej wybiera: {hero} ({n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}, wygrane {wins})', ban: 'Rywale najczęściej banują przeciwko {team}: {hero} ({n}×)', lane: '{role}: {a} ({sa}) i {b} ({sb}), na papierze lepszy {better}' },
   // WP-85: the stats hub, the earlier editions, Pick'em, Fantasy and the caster's matches.
   hub: {

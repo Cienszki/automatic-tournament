@@ -211,7 +211,7 @@ function FormatPreviewView() {
     ...preview.stages.map((s) => ({ id: s.id, name: s.name, detail: s.detail, now: false })),
   ];
   return (
-    <div>
+    <div className="pt-4">
       <ol className="st-stages">
         {steps.map((s) => (
           <li key={s.id}>
