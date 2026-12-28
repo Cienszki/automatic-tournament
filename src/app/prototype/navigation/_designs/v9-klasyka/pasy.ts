@@ -7,8 +7,8 @@
 export const SKEW_DEG = 16;
 export const BAND_H = 320;
 export const GAP = 3;
-/** The page's widest content (shared.css `--site-max`). */
-const SITE_MAX = 1760;
+/** The page's widest content (teams.css `--site-max`): wider than other pages, whose columns are text. */
+const SITE_MAX = 2200;
 
 export interface PasyLayout {
   /** The band's padding at each end: a slanted corner reaches this far past its stripe's box. */
@@ -28,7 +28,7 @@ export interface PasyLayout {
   nameRoom: number;
 }
 
-/** The page's gutter at this width (shared.css: 1.5rem from 640 px, 3rem from 1280 px; centred past `--site-max`). */
+/** The page's gutter at this width (shared.css: 1.5rem from 640 px, 3rem from 1280 px; centred past `SITE_MAX`). */
 export function gutterLeft(width: number): number {
   const g = width >= 1280 ? 48 : width >= 640 ? 24 : 16;
   return Math.max(g, (width - SITE_MAX) / 2 + g);

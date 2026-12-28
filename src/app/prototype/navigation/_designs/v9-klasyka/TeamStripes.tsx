@@ -10,6 +10,9 @@
 import { useTranslations } from 'next-intl';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLogoColor } from '@/components/teams-section/fit';
+import { cn } from '@/lib/utils';
+import { useSeason } from '../../_shared/context';
+import { standingOf } from '../../_shared/fixtures/teams';
 import { PlaceLink, useNav, useReducedMotion } from '../../_shared/nav';
 import { TeamCrest, useBox } from '../../_shared/pieces/basics';
 import { TeamBackdrop, TeamHead } from '../../_shared/pieces/team';
@@ -27,11 +30,15 @@ function useStripeColor(team: Team, i: number): string {
   return useLogoColor(team.logoUrl ?? undefined) ?? PALETTE[i % PALETTE.length];
 }
 
+/** A team that no longer plays (out of the tournament, banned) keeps its stripe, without its colour. */
+const OUT_COLOR = '#565a63';
+const useOut = (team: Team): boolean => !!standingOf(useSeason(), team)?.out;
+
 // -- How a change of team moves ----------------------------------------------------------------------
 
 export const SWAPS = ['slide', 'fade', 'wipe', 'push', 'crest'] as const;
 export type Swap = (typeof SWAPS)[number];
-const DEFAULT_SWAP: Swap = 'slide';
+const DEFAULT_SWAP: Swap = 'crest';
 const EASE = 'cubic-bezier(.2, .8, .2, 1)';
 const SLIDE_MS = 380;
 
@@ -63,12 +70,13 @@ function StripePanel({ team, layout, swap, dir }: { team: Team; layout: PasyLayo
   const width = layout.wide + 2 * layout.lean;
   const crest = Math.round(Math.max(96, Math.min(170, layout.wide * 0.16)));
   const left = layout.inset + layout.lean;
+  const out = useOut(team);
   return (
     <span className="v9-pasy-panel" data-swap={swap} style={{ left: -layout.lean, width, paddingLeft: left, paddingRight: layout.lean + 40, ['--v9-dir' as string]: dir, ['--team' as string]: color ?? 'var(--accent)' }}>
-        <span className="v9-pasy-bd"><TeamBackdrop team={team} glow={`${Math.round(((left + crest / 2) / width) * 100)}% 50%`} /></span>
+        <span className="v9-pasy-bd"><TeamBackdrop team={team} grey={out} glow={`${Math.round(((left + crest / 2) / width) * 100)}% 50%`} /></span>
         <span className="v9-pasy-words" style={{ gap: layout.wide < 820 ? 24 : 36 }}>
           <span className="v9-swap-in v9-swap-crest shrink-0" data-pasy-crest="">
-            <TeamCrest team={team} size={crest} className="drop-shadow-[0_10px_30px_rgba(0,0,0,.6)]" />
+            <TeamCrest team={team} size={crest} className={cn('drop-shadow-[0_10px_30px_rgba(0,0,0,.6)]', out && 'grayscale')} />
           </span>
           <span className="v9-swap-in min-w-0 flex-1 block"><TeamHead team={team} size={layout.wide < 820 ? 'compact' : 'wide'} /></span>
         </span>
@@ -97,14 +105,16 @@ function Stripe({ team, i, k, on, layout, measured, swap, dir, keep, refOf, n }:
   team: Team; i: number; k: string; on: boolean; layout: PasyLayout; measured: boolean; swap: Swap; dir: number; keep: Record<string, string>;
   refOf: (k: string, el: HTMLElement | null) => void; n: number;
 }) {
-  const color = useStripeColor(team, i);
+  const own = useStripeColor(team, i);
+  const out = useOut(team);
+  const color = out ? OUT_COLOR : own;
   const style = { ['--c' as string]: color, ...(measured ? { width: on ? layout.wide : layout.narrow } : { flexGrow: on ? 1.1 * Math.max(1, n - 1) : 1 }) };
   const inside = (
     <>
       <span aria-hidden className="v9-pasy-bg" />
       <span className="v9-pasy-clip">
         {!on && measured && <StripeName team={team} layout={layout} />}
-        <span aria-hidden className="v9-pasy-crest"><TeamCrest team={team} size={layout.crest} /></span>
+        <span aria-hidden className="v9-pasy-crest"><TeamCrest team={team} size={layout.crest} className={cn(out && 'v9-pasy-out')} /></span>
         {on && <StripePanel team={team} layout={layout} swap={swap} dir={dir} />}
       </span>
     </>
@@ -177,10 +187,12 @@ export function TeamStripes({ team, swap, keep }: { team: Team; swap: Swap; keep
 // -- The phone ---------------------------------------------------------------------------------------
 
 function PhoneStripe({ team, i, k, on, keep }: { team: Team; i: number; k: string; on: boolean; keep: Record<string, string> }) {
-  const color = useStripeColor(team, i);
+  const own = useStripeColor(team, i);
+  const out = useOut(team);
+  const color = out ? OUT_COLOR : own;
   return (
     <PlaceLink to={team.place} query={keep} aria-current={on ? 'page' : undefined} aria-label={team.name} title={team.name} data-v9-own-motion="" data-key={k} style={{ ['--c' as string]: color }}>
-      <span aria-hidden><TeamCrest team={team} size={34} /><span className="v9-pasy-phone-tag">{team.name.length <= 7 ? team.name : shortName(team.name, team.tag)}</span></span>
+      <span aria-hidden><TeamCrest team={team} size={34} className={cn(out && 'v9-pasy-out')} /><span className="v9-pasy-phone-tag">{team.name.length <= 7 ? team.name : shortName(team.name, team.tag)}</span></span>
     </PlaceLink>
   );
 }

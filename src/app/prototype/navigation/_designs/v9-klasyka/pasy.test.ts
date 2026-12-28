@@ -31,7 +31,7 @@ describe('Pasy', () => {
       expect(l.x(0) + l.inset).toBeCloseTo(gutterLeft(w), 5);
     }
     // At 3440 the columns start far in: the words follow them.
-    expect(gutterLeft(2323)).toBeGreaterThan(300);
+    expect(gutterLeft(2323)).toBeGreaterThan(100);
   });
   it('keeps a margin for a team further along the band', () => {
     expect(pasyLayout(1848, 12, 6).inset).toBe(40);
