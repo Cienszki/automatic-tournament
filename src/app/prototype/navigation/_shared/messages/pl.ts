@@ -120,7 +120,12 @@ export const pl = {
     join: 'Wytypuj końcowe miejsca drużyn.', until: 'Typy do {date}, {time}', locked: 'Typy zamknięte {date}, {time}', place: 'Miejsce {n}', places: 'Miejsca {from}–{to}', remove: 'Usuń', reset: 'Wyczyść', send: 'Wyślij typy', sent: 'Typy wysłane',
   },
   fantasy: { join: 'Ułóż skład z graczy turnieju.', left: 'zostało {n} z {all}', price: 'Cena', rankings: 'Rankingi' },
-  rules: { ask: 'Zapytaj', placeholder: 'Ilu rezerwowych możemy mieć?', noAnswer: 'Regulamin o tym nie mówi.', onDiscord: 'Regulamin jest na Discordzie', none: 'Ten turniej nie ma regulaminu.' },
+  rules: {
+    ask: 'Zapytaj', askTitle: 'Zapytaj o regulamin', placeholder: 'Twoje pytanie', followUp: 'Dopytaj', onDiscord: 'Regulamin jest na Discordzie', none: 'Ten turniej nie ma regulaminu.',
+    commentary: 'Komentarz organizatora', newTalk: 'Nowa rozmowa', thinking: 'Szukam w regulaminie', notCovered: 'Regulamin tego nie opisuje. Zapytaj administrację', askDiscord: 'na Discordzie',
+    left: 'Pozostało pytań dziś: {n}', noneLeft: 'Na dziś to wszystko, wróć jutro', needsAccount: 'Odpowiedzi są dla zalogowanych.', signInAnswer: 'Zaloguj się, a odpowiedź pojawi się tutaj.', changeQuestion: 'Zmień pytanie',
+    mayErr: 'AI może się mylić, więc w ważnych sprawach pytaj', onDiscordShort: 'na Discordzie',
+  },
   caster: { only: 'Kącik castera jest dla casterów turnieju.', stream: 'Mój stream', pick: '{team} najczęściej wybiera: {hero} ({n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}, wygrane {wins})', ban: 'Rywale najczęściej banują przeciwko {team}: {hero} ({n}×)', lane: '{role}: {a} ({sa}) i {b} ({sb}), na papierze lepszy {better}' },
   // WP-85: the stats hub, the earlier editions, Pick'em, Fantasy and the caster's matches.
   hub: {
