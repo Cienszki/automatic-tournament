@@ -138,21 +138,21 @@ Live: `FullScreenHomePage` groups and playoffs sections, `pdl/DivisionTable`, `d
 
 | # | Functionality | Live | Prototype | Owner |
 |---|---|---|---|---|
-| 1 | Section named by format: Tabela, Grupy, Dywizje; Playoffs beside it, open by default once playoffs show | `FullScreenHomePage:287,300,589,1031` | Part (folder tabs; the default tab once playoffs start not checked) | |
+| 1 | Section named by format: Tabela, Grupy, Dywizje; Playoffs beside it, open by default once playoffs show | `FullScreenHomePage:287,300,589,1031` | Yes (folder tabs; opens on the playoffs once they start, checked 2026-12-28) | |
 | 2 | Before the start: "Tabele pojawią się…" | `:591,1065` | Yes, better (format preview, places taken, empty tables) | |
 | 3 | Overview: every group's table in its colour with its medal; a click opens the group | `DivisionTable:25-162` | Yes | |
 | 4 | **Tie-break score on hover (Neustadtl; Buchholz for Swiss)** | `DivisionTable:140`, `DivisionStandingsTable:263-271` | **No** | |
 | 5 | Columns: place, crest, name, M, W/D/L, Pkt | `DivisionStandingsTable:216-222` | Yes (adds game difference, games W–L) | |
 | 6 | **Form: the last 10 results** beside each team | `DivisionStandingsTable:74-100,313` | **No** | |
-| 7 | **Organizer's qualification marks**: top N or bottom N, in their own colour | `DivisionStandingsTable:51-71` | Part (a generic "dalej/spada" line; the organizer's colour and count lost) | |
-| 8 | BYE row in Swiss, greyed | `:276` | Not checked | |
+| 7 | **Organizer's qualification marks**: top N or bottom N, in their own colour | `DivisionStandingsTable:51-71` | Part (a "dalej/spada" line drawn from the organizer's counts, checked 2026-12-28; the mark's colour is lost and several marks at one end become one line) | |
+| 8 | BYE row in Swiss, greyed | `:255` | No (the prototype's tables list real teams only, checked 2026-12-28) | |
 | 9 | Row leads to the team | `:162,253` | Yes (own team marked) | |
 | 10 | Group page: medal, name, matchday text, "Wszystkie grupy" | `InlineDivisionView:45-244` | Part (no matchday text; tabs instead of the back link) | |
 | 11 | Crossbox of who played whom, hover lights row and column, date of upcoming, click opens the match | `FixtureCrossbox:57-239` | Yes | |
 | 12 | Bracket fits the screen; live card pulses; date or score; winner lit | `MirroredPlayoffBracket:88-130`, `BracketMatchCard:50-150` | Yes | |
 | 13 | Mirrored double bracket, codes "UB R1", "U2A Winner" | `MirroredPlayoffBracket:132-216` | Dropped (plain names, no codes; CLASSIC Round 7) | |
 | 14 | Bye in a bracket drawn as an empty dashed card | `:190` | Part (hidden) | |
-| 15 | Times a captain set are merged into the bracket | `:38-55` | Not checked | |
+| 15 | Times a captain set are merged into the bracket | `:38-55` | Yes (a match has one time everywhere, so there is nothing to merge, checked 2026-12-28) | |
 | 16 | **League season points table: ranking, top 4 marked as going to playoffs** | `SeasonPointsTable:19-135` | **No** | |
 | 17 | LAN qualifier views Swiss, Tabela, LAN | `FormatViews:21-133` | Yes | |
 | 18 | Swiss chart: matches by record; hovering a match draws where its teams came from and go | `FormatFlow:220-540` | Part (fits the screen; no hover lines) | |
@@ -181,7 +181,7 @@ Live: `src/components/teams-section/{TeamsSection,data,fit}.ts(x)` (production's
 | 13 | Player: avatar, role, MMR, Steam, Dotabuff, OpenDota | `:543-568` | Part (links only from a 17-digit Steam id; live also uses the profile link and OpenDota id) | |
 | 14 | **Player's smurf accounts** (up to 3, each with links) | `:569-578` | **No** | |
 | 15 | Player: games, win %, K/D/A, points, hero strips (season, pubs 6 months, pubs overall), game history | `:579-623` | Yes (not paged) | |
-| 16 | Esc closes the player | `:658-664` | Not checked | |
+| 16 | Esc closes the player | `:658-664` | Yes (Escape goes up to the team, checked 2026-12-28) | |
 | 17 | `?team=` address | `FullScreenHomePage:348-352` | Yes (`/teams/<team>`, and a player address, new) | |
 | 18 | Animation between teams | `:240-250` | Yes (five versions; owner likes "Herb") | |
 | 19 | Empty: "Brak zarejestrowanych drużyn. Bądź pierwszy!" | `:666-672` | Yes, better (places taken, countdown, register) | |
