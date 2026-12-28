@@ -21,7 +21,7 @@ export interface SeasonMatch extends Omit<WorldMatch, 'a' | 'b' | 'scoreA' | 'sc
   winnerId: string | null;
   forfeit: boolean;
   /** The last day to play it, for a match the captains have not dated yet (a league, a Swiss); null otherwise. */
-  deadline: number | null;
+  deadline?: number | null;
   /** Games that are over. */
   games: WorldMatch['games'];
 }

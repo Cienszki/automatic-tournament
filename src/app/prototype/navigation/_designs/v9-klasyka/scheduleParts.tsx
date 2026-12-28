@@ -5,7 +5,7 @@
 
 import { CalendarClock, Mic } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
 import { useMyTeam, useSeason } from '../../_shared/context';
@@ -14,12 +14,14 @@ import { PlaceLink } from '../../_shared/nav';
 import { LiveDot, TeamCrest } from '../../_shared/pieces/basics';
 import { streamHref, useCastable, useCastersOf } from '../../_shared/pieces/casters';
 import { TwitchIcon } from '../../_shared/pieces/links';
-import { useLiveGame, useSideName } from '../../_shared/pieces/matches';
+import { Name, useLiveGame, useSideName } from '../../_shared/pieces/matches';
 import { roundName } from '../../_shared/season/rounds';
 import type { Season, SeasonMatch } from '../../_shared/season/season';
 import { words } from '../../_shared/season/time';
 import { t as shared } from '../../_shared/text';
 import './schedule.css';
+
+export { Name };
 
 export const won = (m: SeasonMatch, side: 'a' | 'b') => m.status === 'done' && !!m[side] && m.winnerId === m[side];
 export const lost = (m: SeasonMatch, side: 'a' | 'b') => m.status === 'done' && !!m.winnerId && m.winnerId !== m[side];
@@ -28,45 +30,6 @@ export const GREY = 'color-mix(in srgb, var(--ink) 50%, transparent)';
 /** Winners in the theme's colour, losers greyed, a match to come in plain text, a live one bright. */
 export const inkOf = (m: SeasonMatch, side: 'a' | 'b') =>
   won(m, side) ? 'var(--mark)' : lost(m, side) ? GREY : m.status === 'live' ? 'var(--ink-title)' : 'color-mix(in srgb, var(--ink) 88%, transparent)';
-
-/**
- * A team's name in the theme's heading font, as large as it fits: on one line, or, when that would make
- * it too small, on two lines between words. Never cut and never broken inside a word. Its largest size
- * is `share` of the row's line height (`--s`), so a container query can resize a row. The text's own
- * box is watched too, because the theme's (wider) font may arrive after the first measure.
- */
-export function Name({ text, share = 0.62, className, style }: { text: string; share?: number; className?: string; style?: React.CSSProperties }) {
-  const box = useRef<HTMLSpanElement>(null);
-  const ink = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const el = box.current;
-    const inner = ink.current;
-    if (!el || !inner) return;
-    const fit = () => {
-      const room = el.clientWidth;
-      if (!room) return;
-      const max = Math.round((parseFloat(getComputedStyle(el).getPropertyValue('--s')) || 30) * share);
-      const set = (px: number, wrap: boolean) => { inner.style.fontSize = `${px}px`; inner.style.whiteSpace = wrap ? 'normal' : 'nowrap'; };
-      set(max, false);
-      const wide = inner.offsetWidth;
-      if (wide <= room) return;
-      const one = Math.floor(((max * room) / wide) * 2) / 2 - 0.5;
-      if (one >= max * 0.5 || !text.includes(' ')) { set(one, false); return; }
-      for (let px = Math.round(max * 0.7); px > one; px -= 0.5) {
-        set(px, true);
-        if (inner.scrollWidth <= room && inner.offsetHeight <= px * 2.2) return;
-      }
-      set(one, false);
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    ro.observe(inner);
-    document.fonts?.ready.then(fit).catch(() => {});
-    return () => ro.disconnect();
-  }, [text, share, style?.textAlign]);
-  return <span ref={box} className={cn('block w-full leading-[1.02]', className)} style={style}><span ref={ink} className="inline-block max-w-none align-top">{text}</span></span>;
-}
 
 /** A match's group or playoff stage, in plain words; nothing when the tab already says it (a Swiss round). */
 export function stageOf(season: Season, m: SeasonMatch): string | null {

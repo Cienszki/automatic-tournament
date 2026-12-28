@@ -2,7 +2,7 @@
 
 // Matches and tables in small: rows, one-liners, the countdown, a short table, a record.
 
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { heroName } from '@/lib/stats-lab/heroes';
 import { useNow, useSeason } from '../context';
@@ -56,6 +56,45 @@ export function useSideName(m: SeasonMatch, side: 'a' | 'b'): { team: Team | nul
   const from = feeder ? season.world.matchById.get(feeder.matchId) : null;
   if (!feeder || !from) return { team: null, text: t('common.tbd') };
   return { team: null, text: t(feeder.result === 'winner' ? 'match.winnerOfRound' : 'match.loserOfRound', { round: roundOf(from, season) }) };
+}
+
+/**
+ * A team's name in the theme's heading font, as large as it fits: on one line, or, when that would make
+ * it too small, on two lines between words. Never cut and never broken inside a word. Its largest size
+ * is `max`, or `share` of the row's line height (`--s`), so a container query can resize a row. The text's own
+ * box is watched too, because the theme's (wider) font may arrive after the first measure.
+ */
+export function Name({ text, max: asked, share = 0.62, className, style }: { text: string; max?: number; share?: number; className?: string; style?: React.CSSProperties }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const ink = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    const inner = ink.current;
+    if (!el || !inner) return;
+    const fit = () => {
+      const room = el.clientWidth;
+      if (!room) return;
+      const max = asked ?? Math.round((parseFloat(getComputedStyle(el).getPropertyValue('--s')) || 30) * share);
+      const set = (px: number, wrap: boolean) => { inner.style.fontSize = `${px}px`; inner.style.whiteSpace = wrap ? 'normal' : 'nowrap'; };
+      set(max, false);
+      const wide = inner.offsetWidth;
+      if (wide <= room) return;
+      const one = Math.floor(((max * room) / wide) * 2) / 2 - 0.5;
+      if (one >= max * 0.5 || !text.includes(' ')) { set(one, false); return; }
+      for (let px = Math.round(max * 0.7); px > one; px -= 0.5) {
+        set(px, true);
+        if (inner.scrollWidth <= room && inner.offsetHeight <= px * 2.2) return;
+      }
+      set(one, false);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    ro.observe(inner);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => ro.disconnect();
+  }, [text, asked, share]);
+  return <span ref={box} className={cn('block w-full leading-[1.02]', className)} style={style}><span ref={ink} className="inline-block max-w-none align-top">{text}</span></span>;
 }
 
 function Side({ m, side, right, size, nameSize, record }: { m: SeasonMatch; side: 'a' | 'b'; right?: boolean; size: number; nameSize: number; record?: string }) {
