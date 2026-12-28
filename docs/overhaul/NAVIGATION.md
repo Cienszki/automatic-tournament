@@ -128,7 +128,7 @@ The look of every page is the prototype's after Round 7; what each page does is 
 
 ## 7. The phone (under 1024 px)
 
-**The phone gets its own navigation, made for fingers** (owner, 2026-12-21: "on the phone we can use totally different navigation, made bespoke for phones, as using fingers to click requires different solutions"). It does not have to copy the computer's rail or the prototype's bars, and the owner is not sure about floating elements, so **nothing floats over the content** unless the owner picks a version that does. WP-89 builds several phone navigations as prototypes for the owner to choose from; WP-09h builds the chosen one. Until then this holds:
+**The phone gets its own navigation, made for fingers** (owner, 2026-12-21: "on the phone we can use totally different navigation, made bespoke for phones, as using fingers to click requires different solutions"). It does not have to copy the computer's rail or the prototype's bars, and the owner is not sure about floating elements, so **nothing floats over the content** unless the owner picks a version that does. WP-89 built five phone navigations as prototypes. **The owner's choice (2026-12-28): "Obecny", the prototype's own phone bars** (a top bar with the logo, search and the account; a bottom tab bar with every place), **without the floating live pill**: on a match day the live match is shown inside the top bar, so nothing covers the page. The tab bar's avatar must not overlap a label (section 12). "Maybe someday we do something better" (owner): the other four stay in the prototype's picker. WP-09b's phone stand-in is already this layout; WP-09h finishes it. What holds:
 
 - The places, their order and their addresses are the same as on a computer (sections 2 and 3); only how they are reached differs.
 - Every target is at least 44 px and the places most used sit within the thumb's reach; up to nine places must fit.
@@ -209,7 +209,7 @@ The prototype loads the whole tournament once into the browser and draws every p
 - **Two namings of playoff rounds** (`season/rounds.ts` and `season/bracket.ts`). One in the real build.
 - **Container queries by a script** that rewrites style sheets before the first paint (`cq-script.ts`). The real build uses CSS container queries.
 - **Faked services:** sign-in, the bell's settings, the rules assistant (a keyword match instead of the live AI), picks kept in the browser, caster actions kept locally.
-- **The phone's bars:** the floating live pill covers content and the tab bar's avatar overlaps a label. The phone gets its own navigation (section 7).
+- **The phone's bars:** the floating live pill covers content and the tab bar's avatar overlaps a label. The owner chose these bars without the pill, with the avatar fixed (section 7).
 - **A flag crest** (Team Poland) shows a pale rectangle as its watermark in the team header, as on the live site.
 - **Brackets sized for one look.** The LAN bracket before its teams are known, zoomed up to 2.6×, has four heavy empty boxes. Sizes depend on the organizer's settings (fonts, colours, the number of teams), so every bracket must fit its pane with any theme. For PDL S2 the live site's LAN bracket "works great and looks fantastic" (owner, 2026-12-21): it is the reference there.
 - **The version picker** (bottom right) is a prototype tool, not part of the site.

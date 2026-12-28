@@ -329,7 +329,7 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 
 #### WP-09h. The phone's navigation
 
-- **Goal.** The phone navigation the owner chooses from WP-89's prototypes, built in the frame for every place, replacing WP-09b's stand-in.
+- **Goal.** The phone navigation the owner chose from WP-89's prototypes (2026-12-28: "Obecny", the prototype's own top bar and bottom tab bar, without the floating live pill), finished in the frame for every place. WP-09b's stand-in already has this layout; 09h adds the live match in the top bar (from WP-09c's live endpoint), fixes the tab bar's avatar overlapping a label, and adds the touch behaviour of `NAVIGATION.md` section 7 (the match as a bottom sheet dragged down to close, a sideways swipe between teams; on Android, Back closes an open sheet first).
 - **Files.** `src/features/site/components/` (the phone part), ported from the chosen prototype version.
 - **Design.** `NAVIGATION.md` section 7 and the owner's choice (written into `NAVIGATION.md` by the step that records it).
 - **Acceptance.** Every place of every visitor reachable on a 390 px phone with the chosen navigation; targets of at least 44 px; nothing covers the content unless the chosen version does so on purpose; the live state on a match day visible; checked on the four imported tournaments at every WP-86 moment, on a dark and a light theme; Back, the sheet's drag to close and the team swipe work.
@@ -372,6 +372,7 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 - **Design.** Four to six versions that differ in their idea, each for one hand and the thumb, on the prototype's real places and states (nine places with everything on, a guest, a captain, a caster, a match day). Every version: targets of at least 44 px; the places most used within the thumb's reach; the live state on a match day somewhere that covers no content; the folder tabs of Terminarz, Tabela and Statystyki either kept or replaced by the version's own idea; no floating element over the content unless that is the version's idea and it says so. Seeds, not limits: a bottom bar with the four main places and a sheet for the rest; a bottom sheet that is the whole navigation, opened by one thumb button; places as a swipeable pager under a top strip; a bar that turns into the current page's own selector; one large-button home screen of places. The owner's product rules hold (no box in a box, no explanatory text, the organizer's fonts and colours).
 - **Acceptance.** Every version reachable from the picker, at 360 to 430 px, dark and light theme, every place and state; the computer's frame unchanged (screenshots before and after); a contact sheet of every version at 390 px on a match day in the report.
 - **Dependencies.** None; can run beside WP-09b. **Size.** M. **Review.** Opus, by using every version with touch emulation; then the owner chooses.
+- **Built** in S13 (`&phone=1` Pasek, `2` Arkusz, `3` Pokrętło, `4` Zakładki, `5` Kafelki). **Chosen** (owner, 2026-12-28): "Obecny", the prototype's own bars without the floating live pill (`NAVIGATION.md` section 7). The five versions stay in the picker.
 
 ### WP-90 and WP-91. Design rounds 8 and 9 in the prototype
 
@@ -907,6 +908,8 @@ For each part of WP-18, "the part's S2 acceptance criteria" are: every control t
 - **Size.** L. **Review.** Fable.
 
 ### WP-45. The look screen: draft, live preview, publish, history
+
+> **Owner, 2026-12-28 (question 48 a):** the side rail has no background, so the navbar's background colour, opacity and blur settings go when the admin panel is remade; the navbar font and text colour stay (the rail uses them).
 
 - **Goal.** An organizer changes their tournament's look against the real site and cannot publish one that is unreadable.
 - **Files.** New `src/app/[tournamentSlug]/admin/look/`, `src/features/tournaments/{commands.ts,domain/theme-derive.ts,domain/presets-look.ts}`, a migration for `tournaments.theme_draft`, the tournament layout (render the draft for an admin's preview request), `platform/files` (image conversion and limits).
