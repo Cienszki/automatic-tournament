@@ -28,7 +28,7 @@ import { isBoxed, isSheet, MY_TEAM, same, scheduleOf, statsOrder, tableItems, wo
 import { arrivedInTransition, cascade, useClickMemory, useMotionGo, type MoveInfo } from './motion';
 import { MyTeamPage } from './MyTeam';
 import { teamShown, useNavigation, type NavigationModel } from './navigation';
-import { LivePill, PhoneTop, TabBar } from './Phone';
+import { PhoneTop, TabBar } from './Phone';
 import { useStatsCategories } from './Rows';
 import { SchedulePage } from './Schedule';
 import { SearchDialog } from './Search';
@@ -307,7 +307,7 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
         </div>
 
         {place.kind === 'match' && <MatchSheet id={place.id} closing={closing} setClosing={setClosing} onClose={closeSheet} />}
-        <div className="lg:hidden">{version ? versionBars && <versionBars.Bottom {...bars} /> : <><TabBar model={model} /><LivePill live={model.live} hidden={place.kind === 'match'} /></>}</div>
+        <div className="lg:hidden">{version ? versionBars && <versionBars.Bottom {...bars} /> : <TabBar model={model} />}</div>
         <SearchDialog open={searching} onClose={() => setSearching(false)} />
       </div>
     </NavScope>

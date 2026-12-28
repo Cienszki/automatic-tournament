@@ -316,19 +316,6 @@ export function MatchScreen({ id, context = true, ...props }: ScreenProps & { id
         {m.status === 'live' && <LiveGamePanel m={m} />}
         {[...games].reverse().map((g) => { const n = games.indexOf(g) + 1; return <Game key={g.id} game={g} m={m} n={n} standins={standins} open={n === games.length} />; })}
         {m.status === 'done' && !games.length && <p className="text-center py-8" style={{ color: 'var(--ink-muted)' }}>{t(m.forfeit ? 'match.forfeited' : 'match.noGames')}</p>}
-        {standins.length > 0 && !preview && (
-          <section className="pt-7">
-            <Label>{t('match.standins')}</Label>
-            <ul className="flex flex-wrap gap-x-8 gap-y-2 text-[14px]">
-              {standins.map((s) => (
-                <li key={`${s.teamId}${s.name}`} className="inline-flex items-center gap-2">
-                  <TeamCrest team={season.team(s.teamId)} size={20} alt={season.team(s.teamId)?.name} />
-                  <span><span className="font-semibold">{s.name}</span> {s.replaced && t('match.replaces', { name: s.replaced })}<span style={{ color: 'var(--ink-muted)' }}>, {scopeText(s.games)}</span></span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
         {preview && <Preview m={m} standins={standins} />}
       </div>
     </Screen>
