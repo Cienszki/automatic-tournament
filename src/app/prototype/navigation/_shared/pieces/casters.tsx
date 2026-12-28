@@ -9,6 +9,9 @@ import { useKept } from '../kept';
 import { seedCasters, type Caster } from '../season/casting';
 import type { SeasonMatch } from '../season/season';
 
+/** A stored stream ("twitch.tv/nick") as a link. */
+export const streamHref = (stream: string): string => (/^https?:/.test(stream) ? stream : `https://${stream}`);
+
 /** The tournament's other casters (FIXTURE: players of the last teams, by rule) and the visitor as a caster. */
 export function useCasters(): { me: Omit<Caster, 'main'>; others: Omit<Caster, 'main'>[] } {
   const season = useSeason();
@@ -25,6 +28,24 @@ export function useCasters(): { me: Omit<Caster, 'main'>; others: Omit<Caster, '
 export function useCastingChanges(): [Record<string, Caster[]>, (v: Record<string, Caster[]>) => void] {
   const season = useSeason();
   return useKept<Record<string, Caster[]>>(`nav-casting:${season.world.slug}`, {});
+}
+
+/**
+ * Who casts a match, the lead first, for every visitor: the fixture's casters (one of them the picker's
+ * caster) with the changes made in this browser. Empty when nobody does, or the teams are not known yet.
+ */
+export function useCastersOf(): (m: SeasonMatch) => Caster[] {
+  const season = useSeason();
+  const { me, others } = useCasters();
+  const [changed] = useCastingChanges();
+  const persona = usePersona();
+  const caster = season.persona('caster');
+  const self = persona.isCaster ? me : { id: 'me', name: caster.name ?? '', avatar: caster.avatar, stream: caster.player ? `twitch.tv/${caster.player.slug}` : caster.discord ? `twitch.tv/${caster.discord.replace('@', '')}` : null };
+  return (m) => {
+    if (!m.a || !m.b || m.status === 'bye') return [];
+    const list = changed[m.id] ?? seedCasters(m.id, self, others.filter((o) => o.name !== self.name));
+    return [...list].sort((x, y) => Number(y.main) - Number(x.main));
+  };
 }
 
 /**

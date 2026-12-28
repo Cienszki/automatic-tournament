@@ -136,7 +136,7 @@ export const pl = {
     signIn: 'Zaloguj się',
   },
   schedule: { earlier: 'Wcześniej', later: 'Później' },
-  plakat: { liveGame: 'Na żywo · gra {n}', game: 'gra {n}', watch: 'Oglądaj', cast: 'Castuj' },
+  plakat: { liveGame: 'Na żywo · gra {n}', game: 'gra {n}', watch: 'Oglądaj', cast: 'Castuj', today: 'dziś, {day}', mine: 'Twój następny mecz', noMatches: 'Brak meczów' },
   calendar: {
     title: 'Kalendarz sezonu',
     note: 'Pary i godziny meczów pojawią się po losowaniu.',

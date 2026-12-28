@@ -49,6 +49,9 @@
 }
 /* The gap after a tab carries the line too. */
 .v9-ftab::after { content: ""; position: absolute; right: -5px; bottom: -1px; width: 4px; height: 1px; background: var(--ft-line); pointer-events: none; }
+/* How much of a step is over: a thin line on the tab's foot. */
+.v9-ftab-done { position: absolute; left: 0; bottom: 0; height: 2px; background: color-mix(in srgb, var(--ink) 34%, transparent); }
+.v9-ftab[aria-current="page"] .v9-ftab-done { display: none; } /* open into the page */
 .v9-ftab:hover, .v9-ftab:focus-visible { color: var(--ink); height: calc(var(--ft-h) - 2px); background: var(--ft-hover); }
 .v9-ftab:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .v9-ftab[aria-current="page"] {

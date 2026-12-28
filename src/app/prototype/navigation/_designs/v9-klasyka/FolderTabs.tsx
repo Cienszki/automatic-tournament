@@ -29,6 +29,8 @@ export interface FolderTab {
   group?: string;
   /** A small dot after the label (a live match). */
   dot?: boolean;
+  /** How much of it is over, 0 to 1: a thin line along the tab's foot (Terminarz's weeks). */
+  progress?: number;
 }
 
 /** The width of a soft edge (px): a tab under it counts as out of view. */
@@ -104,6 +106,7 @@ export function FolderTabs({ tabs, label, level = 1, className }: {
               {i > 0 && x.group && x.group !== tabs[i - 1].group && <span aria-hidden className="v9-ftab-gap" />}
               <PlaceLink to={x.to} replace title={x.title} aria-current={x.current ? 'page' : undefined} className="v9-ftab">
                 {x.label}
+                {!!x.progress && <span aria-hidden className="v9-ftab-done" style={{ width: `${x.progress * 100}%` }} />}
                 {x.dot && <span aria-hidden className="nav-live-dot w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'var(--live)' }} />}
               </PlaceLink>
             </React.Fragment>

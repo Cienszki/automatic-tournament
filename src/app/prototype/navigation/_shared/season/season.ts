@@ -176,7 +176,7 @@ export class Season {
   /** A team's series so far: wins, draws, losses. */
   recordOfTeam(teamId: string): { w: number; d: number; l: number } {
     const r = { w: 0, d: 0, l: 0 };
-    for (const m of this.matchesOf(teamId)) { const x = this.resultFor(m, teamId); if (x === 'W') r.w++; else if (x === 'D') r.d++; else if (x === 'L') r.l++; }
+    for (const m of this.matchesOf(teamId)) { if (m.kind === 'showmatch' || this.world.replaced.has(m.id)) continue; const x = this.resultFor(m, teamId); if (x === 'W') r.w++; else if (x === 'D') r.d++; else if (x === 'L') r.l++; }
     return r;
   }
   /** Won (or, when `lost`, lost) series in a row, newest first. */
@@ -248,7 +248,7 @@ export class Season {
     });
   }
   get unitIndex(): number { return currentUnit(this.units, this.now, this.zone); }
-  unit(key: string): Unit | null { return unitByKey(this.units, key, this.zone); }
+  unit(key: string): Unit | null { return unitByKey(this.units, key); }
   unitOf(m: SeasonMatch): Unit | null { return this.units.find((u) => u.matches.some((x) => x.id === m.id)) ?? null; }
   /** Every day with a match, in order. */
   get days(): { key: string; at: number; matches: SeasonMatch[] }[] {

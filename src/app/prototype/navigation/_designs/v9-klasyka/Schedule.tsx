@@ -11,6 +11,7 @@ import { NotFoundScreen } from '../../_shared/screens/NotFoundScreen';
 import { unitIndexOf } from './navigation';
 import { ScheduleCalendar } from './ScheduleCalendar';
 import { SchedulePoster } from './SchedulePoster';
+import { ScheduleWeek } from './ScheduleWeek';
 
 /** Terminarz: the poster of the chosen step, or the season's calendar before the draw. */
 export function SchedulePage({ unit }: { unit?: string }) {
@@ -18,5 +19,6 @@ export function SchedulePage({ unit }: { unit?: string }) {
   const at = unitIndexOf(season, { kind: 'schedule', unit });
   if (!season.units.length) return <ScheduleCalendar />;
   if (at < 0) return <NotFoundScreen />;
+  if (season.format === 'mmr-limited') return <div className="v9-sched v9-fill pb-4 flex flex-col"><ScheduleWeek key={season.units[at].key} unit={season.units[at]} /></div>;
   return <SchedulePoster at={at} />;
 }

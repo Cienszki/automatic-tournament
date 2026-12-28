@@ -24,7 +24,7 @@ export const pl = {
     played: 'Rozegrane', next: 'Następny mecz', mine: 'Twój następny mecz', prep: 'Przygotuj draft', pendingTitle: 'Pary jeszcze nieznane',
     pending: 'Runda {n} zostanie ustalona po zakończeniu rundy {prev}.', byes: '{n, plural, one {Wolny los} other {Wolne losy}}', empty: 'Terminarz pojawi się po losowaniu.',
     emptyDay: 'Brak meczów', toBeSet: 'termin do ustalenia', earlier: 'Wcześniej', later: 'Później', extra: 'Dodatkowy mecz', rematch: 'Powtórka',
-    groupStage: 'Faza grupowa',
+    groupStage: 'Faza grupowa', weeks: 'Tygodnie', showmatch: 'Showmatch', replayed: 'Powtórzony', moved: 'Zmiana terminu', until: 'do {date}', cast: 'Castuje: {names}',
   },
   search: {
     hero: '{picks}× wybrany, {wins}% wygranych', placeholder: 'Gracz, drużyna, bohater, runda', empty: 'Nic takiego tu nie ma',
@@ -74,6 +74,7 @@ export const pl = {
     registration: 'Zapisy', draw: 'Losowanie', taken: '{n} z {of} miejsc zajętych',
     semis: 'Półfinały', quarters: 'Ćwierćfinały', eighths: '1/8 finału', theFinal: 'Finał', grandFinal: 'Wielki finał', round: 'Runda {n}', upper: 'Górna drabinka', lower: 'Dolna drabinka',
     upperFinal: 'Finał górnej', lowerFinal: 'Finał dolnej', wildcard: 'Dzika karta', third: 'Mecz o 3. miejsce', tiebreak: 'Dogrywka o awans', bye: 'wolny los', place: '{n}. miejsce',
+    fromSeeded: 'Rozstawione, {n}. miejsce', fromFinal: 'Finał kwalifikacji, {n}. miejsce',
   },
   match: {
     game: 'Gra {n}', bye: 'Wolny los', winnerOf: 'Zwycięzca {code}', loserOf: 'Przegrany {code}', watch: 'Oglądaj na Twitchu', gold: '{team}: +{n}k złota', bans: 'Bany', unknown: 'Nieznany gracz',
@@ -87,11 +88,20 @@ export const pl = {
     style: 'Styl gry', length: 'Czas gry', kills: 'Zabójstwa', picks: 'Najczęściej wybierają', bansAgainst: 'Rywale banują im', bansBy: 'Sami banują', none: 'Nie ma jeszcze drużyn.',
   },
   teamPage: {
-    record: 'Bilans serii', fantasy: 'Punkty fantasy', winRadiant: 'Wygrane jako Radiant', winDire: 'Wygrane jako Dire', form: 'Forma: ostatnie gry, od najstarszej', copy: 'Kopiuj nick kapitana', copied: 'Skopiowano',
+    record: 'Bilans serii', fantasy: 'Punkty fantasy', winRadiant: 'Wygrane jako Radiant', winDire: 'Wygrane jako Dire', form: 'Forma', copy: 'Kopiuj nick kapitana', copied: 'Skopiowano',
     next: 'Następny mecz', played: 'Rozegrane', places: 'Zapisane drużyny', placesOf: '{n} / {all}', closes: 'Zapisy do {date}, {time}', register: 'Zapisz drużynę', avgMmr: 'Średni MMR',
-    status: { verified: 'Zweryfikowana', pending: 'Czeka na weryfikację', rejected: 'Odrzucona' },
+    status: { verified: 'Zweryfikowana', pending: 'Czeka na weryfikację', rejected: 'Odrzucona', warning: 'Ostrzeżenie', eliminated: 'Poza turniejem', banned: 'Zbanowana' },
+    recordTip: 'Serie wygrane, zremisowane i przegrane.', formTip: 'Ostatnie gry, od najstarszej do najnowszej.', placeOfTeams: '{n}. wynik z {all} drużyn',
+    fantasyTip: 'Średnia graczy drużyny na grę. Punkty dają zabójstwa, asysty, złoto, obrażenia i wizja, a zabierają śmierci. Wagi zależą od roli.',
+    mmrTip: 'Podane przy zapisach, średnio {avg} na gracza.', mmrCap: 'Limit turnieju: {cap}.',
+    min: '{n} min', newer: 'Nowsze mecze', older: 'Starsze mecze', pageOf: '{from}–{to} z {all}', details: 'Szczegóły meczu', toMatch: 'Mecz: {team}', nextUnknown: 'Następny rywal będzie znany po tej rundzie.',
+    killsTip: 'Zabójstwa: {us} {a}, {them} {b}', killsAvgTip: 'Średnio na grę. Rywale zabijają ich {them} razy.', lengthTip: 'Średnio.', lengthWon: 'wygrane gry {time}', lengthLost: 'przegrane {time}',
+    sideTip: 'Wygrane jako {side}: {w} z {n, plural, one {# gry} few {# gier} many {# gier} other {# gry}}.', heroTip: '{n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}, wygrane {wr}', banTip: 'Zbanowany w {n} z {all, plural, one {# gry} few {# gier} many {# gier} other {# gry}}',
   },
-  player: { score: 'Punkty',heroes: 'Bohaterowie w sezonie', recent: 'Puby, ostatnie 6 miesięcy', overall: 'Puby, ogólnie', history: 'Historia gier', noGames: 'Brak rozegranych gier w tym sezonie.' },
+  player: {
+    score: 'Punkty', heroes: 'Bohaterowie w sezonie', recent: 'Puby, ostatnie 6 miesięcy', overall: 'Puby, ogólnie', history: 'Historia gier', noGames: 'Brak rozegranych gier w tym sezonie.', smurfs: 'Inne konta',
+    scoreTip: 'Punkty fantasy, średnio na grę.', scorePlace: '{role}: {n}. wynik z {all}.',
+  },
   stats: { empty: 'Statystyki pojawią się po pierwszych rozegranych grach.' },
   prep: {
     us: 'Moja drużyna', them: 'Rywal', other: 'Inny mecz', series: 'serie {record}', length: 'średnio {time}',

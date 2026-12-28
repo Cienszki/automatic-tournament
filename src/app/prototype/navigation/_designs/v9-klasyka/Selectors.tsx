@@ -73,7 +73,7 @@ export function TeamPicker({ selected, className }: { selected: string | null; c
 /** One row of tabs, with its name for the screen reader. */
 export interface TabRow { label: string; tabs: FolderTab[] }
 
-/** A step of Terminarz as a tab: its name, or for a column of the calendar its dates in short ("22–26 cze"). */
+/** A step of Terminarz as a tab: its name, or for a week its dates in short ("22–26 cze"). */
 function unitLabel(season: Season, u: Unit): string {
   return season.format === 'mmr-limited' ? u.short : u.label;
 }
@@ -94,6 +94,7 @@ export function usePageTabs(here: Place): TabRow[] | null {
         tabs: season.units.map((u, i) => ({
           key: u.key, to: u.place, current: i === at, group: u.group, title: u.label, label: unitLabel(season, u),
           dot: u.matches.some((m) => m.status === 'live'),
+          ...(season.format === 'mmr-limited' ? { progress: u.matches.filter((m) => m.status === 'done').length / (u.matches.length || 1) } : {}),
         })),
       }];
     }
