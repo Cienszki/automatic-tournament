@@ -17,6 +17,7 @@ Written on 2026-12-21 (S12p, after Round 7). The owner asked for it because the 
 
 - **Pick'em and the Fantasy game are remade from scratch:** the whole systems (rules, data, saving, admin, pages), not only their pages. The Pick'em and Fantasy rows below describe what exists today and are not a checklist. **Fantasy points for players stay** as they are (shown on team and player pages and in Rankingi).
 - **Start teases every page in the navigation.** Each place the rail offers has something on Start that makes a visitor want to click it, so people reach pages out of curiosity, not only when they come looking for something. Worked out in detail when Start is built.
+- **Terminarz, the match window, Drużyny, Tabela, Regulamin, Nagrody, Prywatność (2026-12-28, S14):** the owner took the session's suggestions "for now" and judges the rest by eye on the prototype. An empty cell on these pages means keep.
 - Every other page: its rows are decided when that page is built.
 
 Three things the brief assumed turned out wrong:
@@ -97,20 +98,20 @@ Round 7's brief asked for "columns of five matches", taken from the other compon
 
 | # | Functionality | Live | Prototype | Owner |
 |---|---|---|---|---|
-| 1 | MMR-limited: one column per match day (weekday, date, "x/y rozegrane"), as many side by side as fit, up to 5, arrows | `schedule-model:136`, `ScheduleSection:271-289,343,375` | **No** (5-match columns) | |
-| 2 | Day strip grouped by month, progress per day, live dot, "dziś", tooltip "x / y meczów rozegranych", visible range lit | `ScheduleSection:108-160` | **Part** (tabs with progress; no month groups, no "dziś") | |
+| 1 | MMR-limited: one column per match day (weekday, date, "x/y rozegrane"), as many side by side as fit, up to 5, arrows | `schedule-model:136`, `ScheduleSection:271-289,343,375` | **No** (5-match columns) | keep the day columns; drop the "x/y rozegrane" text. Not tabs grouped by month: see `NAVIGATION.md` 9 (2026-12-28) |
+| 2 | Day strip grouped by month, progress per day, live dot, "dziś", tooltip "x / y meczów rozegranych", visible range lit | `ScheduleSection:108-160` | **Part** (tabs with progress; no month groups, no "dziś") | keep the use (what is when, live, today); no month groups (2026-12-28) |
 | 3 | Opens on the next match day | `schedule-model:152` | Yes | |
 | 4 | Row: time, crests, names, stage tag ("Grupa A", "Playoffs · U2A") | `ScheduleSection:201-267` | Yes | |
 | 5 | Live row: "Na żywo", pulsing bar, score | `:226` | Yes (plus game number, stream button, live panel) | |
-| 6 | A row within 24 hours is highlighted | `:210,218` | No | |
+| 6 | A row within 24 hours is highlighted | `:210,218` | No | drop |
 | 7 | **Casters of a match** with a microphone icon in the row | `:217,245` | No (only a caster's own "Castuj") | |
 | 8 | **"Zmiana terminu"** badge while a new time is proposed | `:211,248` | No | |
 | 9 | Undated match: "TBD" and "do dd.mm" (the deadline) | `:233-237` | Part (no deadline) | |
 | 10 | Tags: tiebreak, showmatch, rematch, "Powtórzony" (dimmed), walkover, Bo | `:214-222,247` | Part (no showmatch, no replayed) | |
 | 11 | Winner lit in the accent, loser dimmed | `:186-196` | Yes | |
-| 12 | Line under the title: live matches, else "Następny mecz" with day, time and "za 2 dni" | `:57-100` | No in v10 (exists in the unused `ScheduleScreen`) | |
+| 12 | Line under the title: live matches, else "Następny mecz" with day, time and "za 2 dni" | `:57-100` | No in v10 (exists in the unused `ScheduleScreen`) | drop |
 | 13 | **"Twój następny mecz"** for a captain's own team, also undated | `schedule-model:252`, `:62,86` | No in v10 | |
-| 14 | "Przygotuj draft ›" on the next match | `:95` | Part (match sheet only) | |
+| 14 | "Przygotuj draft ›" on the next match | `:95` | Part (match sheet only) | drop in the list; keep in the match window |
 | 15 | Arrows name the neighbouring step | `:164-175` | Yes | |
 | 16 | Empty: "Terminarz pojawi się po zaplanowaniu meczów." | `:427` | Yes, better (season calendar before the draw) | |
 | 17 | League: matchdays by "Runda N", playoffs by round | `schedule-model:101-113` | Yes | |
@@ -143,21 +144,21 @@ Live: `FullScreenHomePage` groups and playoffs sections, `pdl/DivisionTable`, `d
 | 3 | Overview: every group's table in its colour with its medal; a click opens the group | `DivisionTable:25-162` | Yes | |
 | 4 | **Tie-break score on hover (Neustadtl; Buchholz for Swiss)** | `DivisionTable:140`, `DivisionStandingsTable:263-271` | **No** | |
 | 5 | Columns: place, crest, name, M, W/D/L, Pkt | `DivisionStandingsTable:216-222` | Yes (adds game difference, games W–L) | |
-| 6 | **Form: the last 10 results** beside each team | `DivisionStandingsTable:74-100,313` | **No** | |
+| 6 | **Form: the last 10 results** beside each team | `DivisionStandingsTable:74-100,313` | **No** | drop |
 | 7 | **Organizer's qualification marks**: top N or bottom N, in their own colour | `DivisionStandingsTable:51-71` | Part (a "dalej/spada" line drawn from the organizer's counts, checked 2026-12-28; the mark's colour is lost and several marks at one end become one line) | |
-| 8 | BYE row in Swiss, greyed | `:255` | No (the prototype's tables list real teams only, checked 2026-12-28) | |
+| 8 | BYE row in Swiss, greyed | `:255` | No (the prototype's tables list real teams only, checked 2026-12-28) | drop |
 | 9 | Row leads to the team | `:162,253` | Yes (own team marked) | |
 | 10 | Group page: medal, name, matchday text, "Wszystkie grupy" | `InlineDivisionView:45-244` | Part (no matchday text; tabs instead of the back link) | |
 | 11 | Crossbox of who played whom, hover lights row and column, date of upcoming, click opens the match | `FixtureCrossbox:57-239` | Yes | |
 | 12 | Bracket fits the screen; live card pulses; date or score; winner lit | `MirroredPlayoffBracket:88-130`, `BracketMatchCard:50-150` | Yes | |
-| 13 | Mirrored double bracket, codes "UB R1", "U2A Winner" | `MirroredPlayoffBracket:132-216` | Dropped (plain names, no codes; CLASSIC Round 7) | |
+| 13 | Mirrored double bracket, codes "UB R1", "U2A Winner" | `MirroredPlayoffBracket:132-216` | Dropped (plain names, no codes; CLASSIC Round 7) | drop |
 | 14 | Bye in a bracket drawn as an empty dashed card | `:190` | Part (hidden) | |
 | 15 | Times a captain set are merged into the bracket | `:38-55` | Yes (a match has one time everywhere, so there is nothing to merge, checked 2026-12-28) | |
-| 16 | **League season points table: ranking, top 4 marked as going to playoffs** | `SeasonPointsTable:19-135` | **No** | |
+| 16 | **League season points table: ranking, top 4 marked as going to playoffs** | `SeasonPointsTable:19-135` | **No** | later |
 | 17 | LAN qualifier views Swiss, Tabela, LAN | `FormatViews:21-133` | Yes | |
 | 18 | Swiss chart: matches by record; hovering a match draws where its teams came from and go | `FormatFlow:220-540` | Part (fits the screen; no hover lines) | |
 | 19 | Final table: places, LAN badge, record, two columns above 14 teams | `FinalTable:15-67` | Yes (adds stage tables) | |
-| 20 | Refreshes every 60 s and on returning to the tab | `LanQualifierSection:24-47` | Not applicable (fake season); needed in the real build | |
+| 20 | Refreshes every 60 s and on returning to the tab | `LanQualifierSection:24-47` | Not applicable (fake season); needed in the real build | keep for the real build; nothing to design |
 | 21 | Hovering a team lights its path through the bracket | none | New | |
 
 ## Drużyny, a team and a player
@@ -172,7 +173,7 @@ Live: `src/components/teams-section/{TeamsSection,data,fit}.ts(x)` (production's
 | 4 | Form bars | `:268-274` | Yes | |
 | 5 | Captain's Discord with a copy button | `:76-87,275-280` | Yes | |
 | 6 | **Next match panel**: opponent (a click switches to that team), date, Bo, "Szczegóły meczu" | `:285-301` | Part (a row in the list; the opponent leads to the match) | |
-| 7 | **Last series** with a click to the opponent | `:302-315` | Part (a row in the list) | |
+| 7 | **Last series** with a click to the opponent | `:302-315` | Part (a row in the list) | drop |
 | 8 | Line-up in role order, role icon with tooltip, avatar, MMR, best player ringed, fantasy score, two main heroes, coach | `:325-376` | Yes (no role tooltip) | |
 | 9 | Matches as games: **kills, length**, win bar; paged to fit; a click on the opponent's crest goes to that team | `:380-435` | Part (series with score and date; no kills, length, paging, opponent jump) | |
 | 10 | Style: game length, kills, Radiant %, Dire %, with tooltips | `:498-503` | Part (no tooltips) | |

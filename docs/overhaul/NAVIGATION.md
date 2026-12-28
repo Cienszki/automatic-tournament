@@ -4,7 +4,7 @@ Written on 2026-12-21 (S12d, Opus) from the owner's choice. **This file is the d
 
 Sources, in the order they win when two disagree:
 
-1. **The owner's choice of 2026-12-21:** prototype v10 "Klasyka z boku" as it stands after S12p (side navigation "Pojedyncza 2", "Pasy" on Drużyny, "Plakat" on Terminarz, "Typografia" on Start, folder tabs), the page transition "Mgła", the team change "Herb", Wiosenna's Terminarz by match days as on the live site, and Pick'em and Fantasy as their own places in the side navigation when switched on.
+1. **The owner's choice of 2026-12-21:** prototype v10 "Klasyka z boku" as it stands after S12p (side navigation "Pojedyncza 2", "Pasy" on Drużyny, "Plakat" on Terminarz, "Typografia" on Start, folder tabs), the page transition "Mgła", the team change "Herb", Wiosenna's Terminarz (since 2026-12-28 by weeks, section 9), and Pick'em and Fantasy as their own places in the side navigation when switched on.
 2. `prototypes/navigation/CLASSIC.md`, sections "Decision" and "Round 7" (and the rules of rounds 2 to 6 that they keep).
 3. The prototype at `/prototype/navigation` (`src/app/prototype/navigation`). It shows the navigation and the look. **It never sets a page's scope:** what a page does is its rows in `inventory/FEATURES.md`, decided by the owner when the page is built (owner, 2026-12-21).
 4. `SCREENS.md` for how the live screens look today.
@@ -144,19 +144,19 @@ The look of every page is the prototype's after Round 7; what each page does is 
 - **The match sheet** rises from the row that opened it; numbers count up only the first time.
 - Only `transform` and `opacity` animate on the page itself; a blur is allowed inside a View Transition's snapshots only, where it costs no layout. Nothing bounces. A move never waits for data before it starts: the next page is prefetched (section 11).
 
-## 9. Wiosenna's Terminarz: match days as on the live site
+## 9. Wiosenna's Terminarz: weeks, and the days inside them
 
-The owner's decision of 2026-12-21: "for now Wiosenna's Terminarz shows match days as on the live site (a month-grouped day strip, several day columns side by side), not columns of five, but we will try to work with that so it looks more in line with the design and keeps the utility of the old Wiosenna schedule." It applies to every MMR-limited tournament (format `mmr-limited`). Round 7's columns of five matches were a wrong brief and are not built.
+**Changed by the owner on 2026-12-28 (S14).** The earlier design (days as tabs grouped by month, several day columns side by side) is dropped before it was drawn. It applies to every MMR-limited tournament (format `mmr-limited`).
 
-What the live site does (`src/components/schedule/ScheduleSection.tsx:108-160,271-289,343,375`, `schedule-model.ts:136,152`): a strip of every match day across the top, grouped under month names; each day with its weekday letter, a progress bar, a live dot and "dziś"; three to five day columns side by side below; the visible days lit in the strip as a range; it opens on the next match day.
+**How these tournaments are scheduled (owner):** the admin sets only a deadline; the captains agree on the time of each match, and only then does it appear in Terminarz. So the calendar is very irregular: some days have many matches, then there may be none for three days. Tournaments mostly take 1 to 1.5 months, so grouping by months is pointless. The live site's three columns, with the next match day in the middle one, make sense but are not polished. In the data, Wiosenna has 1 to 5 matches on a match day and gaps of up to four days, over 60 days.
 
-The design that keeps that utility in the chosen look (recommended; the owner judges it on the real page in its package, section 14 (d)):
+**The design being tried in the prototype (WP-90; the owner judges it by eye, nothing is approved):**
 
-- **The day strip becomes the folder tabs.** One tab per match day ("wt 14"), with a thin progress line along its bottom edge and the live dot; a new month starts a new group of tabs after a gap with its hairline, and the month's name ("czerwiec") is the group's first label, as the playoffs follow the Swiss rounds. "dziś" is the day's own tab label on the day.
-- **Several day columns side by side.** The page shows as many day columns as fit the column's width, up to five (at 1920×1080 about four). Each column is a small poster: the day as its title ("wtorek 14 czerwca", "x z y rozegrane" only if the owner keeps that row), then its matches in time order in the Plakat style (crests, names, time or score, stage, Bo, the live band).
-- **The visible days are lit as a range:** the first visible day is the current tab; the others in view get a quieter mark on the same tabs. Choosing a tab scrolls the columns so that day comes first; ← and → move one day.
-- **The address** is the first visible day (`/schedule/2026-06-14`). It opens on the next match day, as the live site does.
-- **Phone:** one day column at a time under the same tabs; a sideways swipe moves a day.
+- **A tab is a week** ("29 cze – 5 lip"), so the tabs stay few and regular however irregular the days are. A week without matches has no tab. It opens on the week of the live or next match.
+- **Inside a week, each day with matches is a row:** its date on the left, its matches beside it, as many across as fit. A busy day grows, a day with one match is slim, a day without matches is not drawn.
+- **Today, or else the next match day, is the loudest;** days already played are quieter.
+- Matches the captains have not dated yet are not shown.
+- **Phone:** the same days one under another.
 
 ## 10. States
 
