@@ -115,3 +115,17 @@ a.st-head:hover h2 { text-decoration: underline; text-underline-offset: 5px; tex
 .v9[data-light] :is(.br-bye, .br-open) { border-color: color-mix(in srgb, var(--ink) 48%, transparent); }
 .v9[data-light] .br-line:not([data-done]) { stroke: color-mix(in srgb, var(--ink) 42%, transparent); }
 @media (prefers-reduced-motion: reduce) { .br-card { transition: none; } .br-card[data-live]::before { animation: none; } .br-link:hover { transform: none; } }
+
+/* -- The Swiss chart's roads (WP-90) ------------------------------------------------------------------ */
+
+.sw-card { transition: opacity 160ms; }
+.sw-card[data-away] { opacity: .26; }
+.sw-roads { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 2; }
+.sw-roads path { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+.sw-roads [data-tone="won"] path { stroke: var(--mark); }
+.sw-roads [data-tone="won"] circle { fill: var(--mark); }
+.sw-roads [data-tone="lost"] path { stroke: color-mix(in srgb, var(--ink) 50%, var(--surface)); }
+.sw-roads [data-tone="lost"] circle { fill: color-mix(in srgb, var(--ink) 50%, var(--surface)); }
+.sw-roads [data-tone="open"] path { stroke: color-mix(in srgb, var(--ink) 55%, var(--surface)); stroke-width: 1.75; stroke-dasharray: 3 6; }
+.sw-roads [data-tone="open"] circle { fill: color-mix(in srgb, var(--ink) 55%, var(--surface)); }
+@media (prefers-reduced-motion: reduce) { .sw-card { transition: none; } }
