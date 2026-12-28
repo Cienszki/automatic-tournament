@@ -3,7 +3,7 @@
 // A team and its players, in the look of the live teams section: the wall of crests, the band in the
 // team's own colour, the line-up, the matches and how it plays. All links; all follow their pane.
 
-import { Ban, Check, Copy, TriangleAlert } from 'lucide-react';
+import { Ban, Check, Copy } from 'lucide-react';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useLogoColor } from '@/components/teams-section/fit';
@@ -159,15 +159,15 @@ export function CaptainCopy({ name, light }: { name: string; light?: boolean }) 
   );
 }
 
-/** Where the team stands with the organizer: a quiet word until it is a warning, a ban or the end. */
+/** Where the team stands with the organizer: a quiet word until it is a ban or the end. */
 function StandingWord({ standing }: { standing: Standing }) {
   const { status, reason, out } = standing;
-  const loud = out || status === 'warning' || status === 'rejected';
-  const Icon = status === 'warning' ? TriangleAlert : status === 'banned' || status === 'rejected' ? Ban : null;
+  const loud = out || status === 'rejected';
+  const Icon = status === 'banned' || status === 'rejected' ? Ban : null;
   const word = t(`teamPage.status.${status}`);
   if (!loud) return <span style={{ color: status === 'pending' ? '#fff' : 'rgba(255,255,255,.6)' }}>{word}</span>;
   return (
-    <Tip tip={reason && <TipText>{reason}</TipText>} className="inline-flex items-center gap-1.5 font-bold uppercase tracking-[inherit] -my-1 px-2 py-1 text-[#0b0b10]" style={{ background: status === 'warning' ? '#ffc24d' : status === 'eliminated' ? '#c9ccd3' : '#ff8a80' }}>
+    <Tip tip={reason && <TipText>{reason}</TipText>} className="inline-flex items-center gap-1.5 font-bold uppercase tracking-[inherit] -my-1 px-2 py-1 text-[#0b0b10]" style={{ background: status === 'eliminated' ? '#c9ccd3' : '#ff8a80' }}>
       {Icon && <Icon className="w-3.5 h-3.5" strokeWidth={2.6} aria-hidden />}<span className="-mr-[0.2em]">{word}</span>
     </Tip>
   );

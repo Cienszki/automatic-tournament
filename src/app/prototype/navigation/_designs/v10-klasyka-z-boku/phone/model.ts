@@ -1,40 +1,20 @@
 // The places of the phone's navigations (WP-89), without React. The same words, order and addresses
-// as the rail (NAVIGATION.md 2 and 3), with two differences the phone allows: Start is always a place
-// (the logo is not always on screen), and Pick'em and Fantasy are places of their own after
-// Statystyki when the organizer switched them on, as NAVIGATION.md 2 decides for the real build.
+// as the rail (NAVIGATION.md 2 and 3), with one difference: Start is always a place (the logo is not
+// always on screen).
 
 import type { Place } from '../../../_shared/places';
 import type { Word } from '../../v9-klasyka/model';
 
-export type PhoneWord = Word | 'pickem' | 'fantasy';
+export type PhoneWord = Word;
 
 /** The four places every visitor uses most, under the thumb in the versions that keep a few at hand. */
 export const MAIN: readonly PhoneWord[] = ['schedule', 'tables', 'teams', 'stats'];
 
-/** The phone's words in order: Start first, Pick'em and Fantasy after Statystyki when they are on. */
-export function phoneWords(railWords: readonly Word[], has: { pickem: boolean; fantasy: boolean }): PhoneWord[] {
-  const out: PhoneWord[] = ['start'];
-  for (const w of railWords) {
-    if (w === 'start') continue;
-    out.push(w);
-    if (w === 'stats') {
-      if (has.pickem) out.push('pickem');
-      if (has.fantasy) out.push('fantasy');
-    }
-  }
-  return out;
-}
+/** The phone's words in order: the rail's, Start first. */
+export const phoneWords = (railWords: readonly Word[]): PhoneWord[] => ['start', ...railWords.filter((w) => w !== 'start')];
 
-/** The phone's word of the page under everything: Pick'em and Fantasy are their own, not Statystyki's. */
-export function phoneCurrent(here: Place, railCurrent: Word | null): PhoneWord | null {
-  if (here.kind === 'pickem') return 'pickem';
-  if (here.kind === 'fantasy') return 'fantasy';
-  return railCurrent;
-}
-
-/** Where a word opens: the rail's door for the rail's words, the place itself for Pick'em and Fantasy. */
+/** Where a word opens: the rail's door; Start itself, which the rail may not list. */
 export function phonePlace(word: PhoneWord, railPlace: Place | undefined): Place {
-  if (word === 'pickem' || word === 'fantasy') return { kind: word };
   if (word === 'start') return { kind: 'start' };
   return railPlace ?? { kind: 'start' };
 }

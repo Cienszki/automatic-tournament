@@ -8,7 +8,7 @@ import type { Season, SeasonMatch } from '../../_shared/season/season';
 import { t } from '../../_shared/text';
 
 /** Every place of the frame, in the order the words stand; a visitor sees the ones `shownWords` gives. */
-export const WORDS = ['start', 'schedule', 'tables', 'teams', 'stats', 'cards', 'myteam', 'caster'] as const;
+export const WORDS = ['start', 'schedule', 'tables', 'teams', 'stats', 'pickem', 'fantasy', 'cards', 'myteam', 'caster'] as const;
 export type Word = (typeof WORDS)[number];
 
 /** Moja drużyna's own address. */
@@ -16,11 +16,11 @@ export const MY_TEAM: Place = { kind: 'account', tab: 'team' };
 
 /**
  * The words a visitor sees, in order. Start is a word only when the organizer has no inline logo
- * (the logo is the way to Start); Gra karciana when the card game is on; Moja drużyna for a member;
+ * (the logo is the way to Start); Pick'em, Fantasy and Gra karciana when they are on; Moja drużyna for a member;
  * the caster's corner for a caster (WP-80), last, so no other word moves.
  */
 export function shownWords(season: Season, options: { logo: boolean; team: boolean; caster?: boolean }): Word[] {
-  return WORDS.filter((w) => (w === 'start' ? !options.logo : w === 'cards' ? season.has.cards : w === 'myteam' ? options.team : w === 'caster' ? !!options.caster : true));
+  return WORDS.filter((w) => (w === 'start' ? !options.logo : w === 'cards' || w === 'pickem' || w === 'fantasy' ? season.has[w] : w === 'myteam' ? options.team : w === 'caster' ? !!options.caster : true));
 }
 
 /** The word a place lives under; null for the places beside them (rules, profile…). */
@@ -30,7 +30,8 @@ export function wordOf(place: Place): Word | null {
     case 'schedule': case 'match': return 'schedule';
     case 'tables': case 'group': case 'bracket': case 'swiss': case 'lan': return 'tables';
     case 'teams': case 'team': case 'player': return 'teams';
-    case 'stats': case 'stats-advanced': case 'stats-page': case 'prep': case 'pickem': case 'fantasy': return 'stats';
+    case 'stats': case 'stats-advanced': case 'stats-page': case 'prep': return 'stats';
+    case 'pickem': case 'fantasy': return place.kind;
     case 'cards': case 'card-game': return 'cards';
     case 'caster': return 'caster';
     case 'account': return place.tab === 'team' || place.tab === 'roster' || place.tab === 'availability' || place.tab === 'matches' ? 'myteam' : null;
@@ -45,7 +46,7 @@ export function wordPlace(season: Season, word: Word): Place {
     case 'schedule': return { kind: 'schedule' };
     case 'teams': return { kind: 'teams' };
     case 'stats': return { kind: 'stats' };
-    case 'cards': return { kind: 'cards' };
+    case 'pickem': case 'fantasy': case 'cards': return { kind: word };
     case 'myteam': return MY_TEAM;
     case 'caster': return { kind: 'caster' };
     case 'tables': {

@@ -67,8 +67,8 @@ describe('Etap turnieju in Swiss', () => {
 
 describe('the words', () => {
   it('has Start only without a logo, the card game when it is on, Moja drużyna for a member', () => {
-    expect(shownWords(at(2), { logo: true, team: false })).toEqual(['schedule', 'tables', 'teams', 'stats', 'cards']);
-    expect(shownWords(at(2), { logo: false, team: true })).toEqual(['start', 'schedule', 'tables', 'teams', 'stats', 'cards', 'myteam']);
+    expect(shownWords(at(2), { logo: true, team: false })).toEqual(['schedule', 'tables', 'teams', 'stats', 'pickem', 'cards']);
+    expect(shownWords(at(2), { logo: false, team: true })).toEqual(['start', 'schedule', 'tables', 'teams', 'stats', 'pickem', 'cards', 'myteam']);
   });
   it('puts the card game and the team’s own pages under their words', () => {
     expect(wordOf({ kind: 'card-game' })).toBe('cards');

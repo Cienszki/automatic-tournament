@@ -20,29 +20,29 @@ import { words as timeWords } from '../../../_shared/season/time';
 import type { NavigationModel } from '../../v9-klasyka';
 import { AccountMenuItems, Dot, livePlace, LiveContent, LiveList, type LiveState } from '../../v9-klasyka/Header';
 import { ICONS } from '../../v9-klasyka/navigation';
-import { phoneCurrent, phonePlace, phoneWords, type PhoneWord } from './model';
+import { phonePlace, phoneWords, type PhoneWord } from './model';
 import './phone.css';
 
 // -- The places ------------------------------------------------------------------------------------
 
 export interface PhonePlace { id: PhoneWord; label: string; Icon: LucideIcon; place: Place; current: boolean; dot: boolean }
 
-const PHONE_ICONS: Record<PhoneWord, LucideIcon> = { ...ICONS, pickem: Target, fantasy: Sparkles };
+const PHONE_ICONS: Record<PhoneWord, LucideIcon> = ICONS;
 
 /** Every place this visitor has on the phone, in order, with where each opens now and whether it is here. */
 export function usePhonePlaces(model: NavigationModel): { places: PhonePlace[]; current: PhoneWord | null } {
   const season = useSeason();
   const t = useTranslations('phone');
   return useMemo(() => {
-    const current = phoneCurrent(model.here, model.current);
+    const current = model.current;
     const rail = new Map(model.places.map((p) => [p.id as PhoneWord, p]));
-    const words = phoneWords(model.places.map((p) => p.id), { pickem: season.has.pickem, fantasy: season.has.fantasy });
+    const words = phoneWords(model.places.map((p) => p.id));
     const places = words.map((id): PhonePlace => ({
-      id, label: t(`words.${id}`), Icon: PHONE_ICONS[id], place: phonePlace(id, rail.get(id)?.place),
+      id, label: rail.get(id)?.label ?? t(`words.${id}`), Icon: PHONE_ICONS[id], place: phonePlace(id, rail.get(id)?.place),
       current: id === current, dot: !!rail.get(id)?.dot,
     }));
     return { places, current };
-  }, [model, season.has.pickem, season.has.fantasy, t]);
+  }, [model, t]);
 }
 
 /** A place's icon: filled in the accent colour when it is the current place (as in the rail), with its dot. */

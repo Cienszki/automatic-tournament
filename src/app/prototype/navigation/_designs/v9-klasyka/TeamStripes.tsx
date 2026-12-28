@@ -5,9 +5,8 @@
 // widens into the team's header, drawn as the live site draws it (the dark base, the crest's own
 // colours as a glow, the crest as a large faded mark). Every stripe is whole; a stripe shows its team's
 // name where it fits and its tag where it does not. On a phone the same stripes are a row to swipe.
-// How a change of team moves is the picker's "Zmiana drużyny" (`&swap`, teams.css).
+// A change of team moves as "Herb", the owner's choice (the others only by `&swap`, teams.css).
 
-import { useTranslations } from 'next-intl';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLogoColor } from '@/components/teams-section/fit';
 import { cn } from '@/lib/utils';
@@ -16,7 +15,6 @@ import { standingOf } from '../../_shared/fixtures/teams';
 import { PlaceLink, useNav, useReducedMotion } from '../../_shared/nav';
 import { TeamCrest, useBox } from '../../_shared/pieces/basics';
 import { TeamBackdrop, TeamHead } from '../../_shared/pieces/team';
-import { usePickerOptions } from '../../_shared/picker';
 import type { Team } from '../../_shared/season/world';
 import { BAND_H, pasyLayout, shiftOf, shortName, type PasyLayout } from './pasy';
 import { useCentered } from './Rows';
@@ -42,20 +40,13 @@ const DEFAULT_SWAP: Swap = 'crest';
 const EASE = 'cubic-bezier(.2, .8, .2, 1)';
 const SLIDE_MS = 380;
 
-/** The chosen way (`&swap`), the parameters a team's link keeps, and the picker's row. */
+/** The chosen way (`&swap`), the parameters a team's link keeps. */
 export function useSwap(): { swap: Swap; keep: Record<string, string> } {
   const nav = useNav();
-  const t = useTranslations('v9');
   const asked = nav.query('swap');
   const swap: Swap = (SWAPS as readonly string[]).includes(asked ?? '') ? (asked as Swap) : DEFAULT_SWAP;
   const fill = nav.query('fill');
   const keep = useMemo(() => ({ ...(asked ? { swap: asked } : {}), ...(fill ? { fill } : {}) }), [asked, fill]);
-  const options = useMemo(() => [{
-    label: t('teams.swap'), value: swap,
-    values: SWAPS.map((value) => ({ value, text: t(`teams.swaps.${value}`) })),
-    pick: (v: string) => nav.setQuery({ swap: v === DEFAULT_SWAP ? null : v }),
-  }], [swap, nav, t]);
-  usePickerOptions(options);
   return { swap, keep };
 }
 

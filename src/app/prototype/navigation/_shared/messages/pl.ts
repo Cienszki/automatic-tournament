@@ -95,7 +95,7 @@ export const pl = {
   teamPage: {
     record: 'Bilans serii', fantasy: 'Punkty fantasy', winRadiant: 'Wygrane jako Radiant', winDire: 'Wygrane jako Dire', form: 'Forma', copy: 'Kopiuj nick kapitana', copied: 'Skopiowano',
     next: 'Następny mecz', played: 'Rozegrane', places: 'Zapisane drużyny', placesOf: '{n} / {all}', closes: 'Zapisy do {date}, {time}', register: 'Zapisz drużynę', avgMmr: 'Średni MMR',
-    status: { verified: 'Zweryfikowana', pending: 'Czeka na weryfikację', rejected: 'Odrzucona', warning: 'Ostrzeżenie', eliminated: 'Wyeliminowana', banned: 'Zbanowana' },
+    status: { verified: 'Zweryfikowana', pending: 'Czeka na weryfikację', rejected: 'Odrzucona', eliminated: 'Wyeliminowana', banned: 'Zbanowana' },
     recordTip: 'Serie wygrane, zremisowane i przegrane.', formTip: 'Ostatnie gry, od najstarszej do najnowszej.', placeOfTeams: '{n}. wynik z {all} drużyn',
     fantasyTip: 'Średnia graczy drużyny na grę. Punkty dają zabójstwa, asysty, złoto, obrażenia i wizja, a zabierają śmierci. Wagi zależą od roli.',
     mmrTip: 'Podane przy zapisach, średnio {avg} na gracza.', mmrCap: 'Limit turnieju: {cap}.',

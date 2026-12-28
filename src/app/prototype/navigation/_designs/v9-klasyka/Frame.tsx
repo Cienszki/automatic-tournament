@@ -14,7 +14,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { cn } from '@/lib/utils';
 import { useIsLight, useMyTeam, useSeason } from '../../_shared/context';
 import { NavScope, useFocusOnMove, useNav, useReducedMotion, useShortcuts, type Nav } from '../../_shared/nav';
-import { usePickerCorner, usePickerOptions, type PickerOption } from '../../_shared/picker';
+import { usePickerCorner } from '../../_shared/picker';
 import { parentOf, pathOf, type Place } from '../../_shared/places';
 import { BracketScreen, LanScreen } from '../../_shared/screens/BracketScreens';
 import { CasterScreen } from '../../_shared/screens/OtherScreens';
@@ -22,7 +22,6 @@ import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
 import { StatsAdvancedScreen, StatsScreen } from '../../_shared/screens/StatsScreens';
 import { GroupScreen, SwissScreen, TablesScreen } from '../../_shared/screens/TablesScreens';
 import { neighbours } from '../../_shared/season/resolve';
-import { TRANSITIONS } from '../../_shared/types';
 import { MatchSheet } from './MatchSheet';
 import { isBoxed, isSheet, MY_TEAM, same, scheduleOf, statsOrder, tableItems, wordOf, type Word } from './model';
 import { arrivedInTransition, cascade, useClickMemory, useMotionGo, type MoveInfo } from './motion';
@@ -117,17 +116,7 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
   const version = phoneNo ? phones![phoneNo - 1] : null;
   useClickMemory();
   usePickerCorner('bottom-right', 10, phone ? version?.picker ?? 74 : 10);
-  // "Przejście": how a page change moves (motion.ts, klasyka.css); kept in the address as `fx`.
-  const options = useMemo<PickerOption[]>(() => [{
-    label: t('picker.transition'), value: fx,
-    values: TRANSITIONS.map((k) => ({ value: k, text: t(`picker.${k}`) })),
-    pick: (v) => nav.choose({ fx: TRANSITIONS.find((k) => k === v) ?? TRANSITIONS[0] }),
-  }, ...(phones?.length ? [{
-    label: t('picker.phone'), value: String(phoneNo),
-    values: [{ value: '0', text: t('picker.phoneNone') }, ...phones.map((p, i) => ({ value: String(i + 1), text: p.name }))],
-    pick: (v: string) => nav.choose({ phone: Number(v) || 0 }),
-  }] : [])], [fx, nav, t, phones, phoneNo]);
-  usePickerOptions(options);
+  // How a page change moves (motion.ts, klasyka.css).
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.v9Fx = fx;

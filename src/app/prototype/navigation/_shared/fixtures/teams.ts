@@ -1,21 +1,14 @@
 // FIXTURE: facts about teams and players that the prototype's data lacks. A team's standing in the
-// tournament (out, warned, banned) with its reason, the MMR of PDL S2's players (its database holds
-// only each team's average), and players' smurf accounts. Invented unless a comment says otherwise.
+// tournament (out, banned) with its reason, and players' smurf accounts. Invented unless a comment says otherwise.
 
 import type { Season } from '../season/season';
 import type { Player, Team, World } from '../season/world';
-import type { TournamentSlug } from '../types';
 
-export type TeamStatus = 'verified' | 'pending' | 'rejected' | 'warning' | 'eliminated' | 'banned';
+export type TeamStatus = 'verified' | 'pending' | 'rejected' | 'eliminated' | 'banned';
 export interface Standing { status: TeamStatus; reason: string | null; /** It no longer plays: drawn without its colours. */ out: boolean }
 
 const hash = (s: string): number => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 
-const WARNED: Partial<Record<TournamentSlug, Record<string, string>>> = {
-  'pdl-s2': { 'ks-bystra': 'Drużyna spóźniła się na mecz o ponad 15 minut. Drugie ostrzeżenie oznacza walkower.' },
-  wiosenna: { 'gang-sylwka': 'Stand-in zagrał bez zgłoszenia. Drugie ostrzeżenie oznacza walkower.' },
-  pdl: { bociarnia: 'Drużyna spóźniła się na mecz o ponad 15 minut. Drugie ostrzeżenie oznacza walkower.' },
-};
 const BANNED = 'Dyskwalifikacja za grę z cudzego konta. Pozostałe mecze to walkowery.';
 
 /** In what stage the team stopped playing; null while it still can play. */
@@ -40,21 +33,11 @@ export function standingOf(season: Season, team: Team): Standing | null {
   // Real: Wiosenna's three banned teams. Shown from their first walkover on.
   if (team.status === 'banned' && (season.stageOver || season.matchesOf(team.id).some((m) => m.status === 'done' && m.forfeit))) return { status: 'banned', reason: BANNED, out: true };
   if (eliminated(season, team)) return { status: 'eliminated', reason: null, out: true };
-  const warned = WARNED[season.world.slug]?.[team.slug];
-  return warned && season.matchesOf(team.id).some((m) => m.status === 'done') && season.phase !== 'over' ? { status: 'warning', reason: warned, out: false } : null;
+  return null;
 }
 
-const SPREAD = [0.16, 0.09, -0.01, -0.1, -0.14];
-
-/** A player's MMR; in PDL S2 invented around the team's real average, so the sum agrees with it. */
-export function mmrOf(world: World, player: Player): number | null {
-  if (player.mmr) return player.mmr;
-  const team = world.teamById.get(player.teamId);
-  if (world.slug !== 'pdl-s2' || !team?.seedMmr) return null;
-  const i = team.players.indexOf(player);
-  const turn = hash(team.id) % 5;
-  return Math.round(team.seedMmr * (1 + SPREAD[(i + turn) % 5])) + (i % 2 ? 7 : -7) * (i === 4 ? 0 : 1);
-}
+/** A player's MMR, only where the tournament collects it at sign-up (PDL has the teams' averages, for seeding, and shows none). */
+export const mmrOf = (_world: World, player: Player): number | null => player.mmr || null;
 export const teamMmr = (world: World, team: Team): number => team.players.filter((p) => !p.substitute).reduce((s, p) => s + (mmrOf(world, p) ?? 0), 0);
 
 /**
