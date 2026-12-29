@@ -2,8 +2,10 @@
 // with its points for the chart. Private things stay out: the row's contact details and the proof of
 // their MMR are not even read (queries.ts). Pure; plain JSON.
 
+import { matchPlace, type Words } from '@/features/schedule';
+import type { Place } from '@/features/site';
 import type { Perf } from '@/features/stats';
-import { roundWords, type Words } from './matches';
+import { dayOf, roundOf } from './matches';
 import { playerScore, standingAmong, type MemberRow, type Position, type Season, type Standing } from './season';
 import { takesPart } from './status';
 import { pubHeroes, type HeroUse } from './team-page';
@@ -13,6 +15,7 @@ export interface AccountLinks { name: string; links: { site: 'Steam' | 'Dotabuff
 export interface PlayerGame {
   id: string;
   match: string;
+  place: Place;
   rival: string | null;
   rivalName: string;
   date: string;
@@ -67,14 +70,12 @@ export function accountLinks({ steamId64, profileUrl }: { steamId64?: string | n
 }
 
 function gamesOf(season: Season, words: Words, perfs: readonly Perf[]): PlayerGame[] {
-  const matches = new Map(season.rows.matches.map((m) => [m.id, m]));
-  const roundOf = roundWords(season, words);
   return [...perfs].sort((a, b) => a.game.start - b.game.start || (a.game.id < b.game.id ? -1 : 1)).map((p) => {
     const rival = p.radiant ? p.game.direTeam : p.game.radiantTeam;
-    const match = matches.get(p.game.matchId);
+    const match = season.schedule.season.byId.get(p.game.matchId);
     return {
-      id: p.game.id, match: p.game.matchId, rival: rival?.id ?? null, rivalName: rival?.name ?? '?',
-      date: words.date(new Date(p.game.start * 1000).toISOString()), round: match ? roundOf(match) : '',
+      id: p.game.id, match: p.game.matchId, place: matchPlace(match ?? { id: p.game.matchId, slug: null }), rival: rival?.id ?? null, rivalName: rival?.name ?? '?',
+      date: dayOf(season, match?.at ?? (p.game.start * 1000 || null)), round: match ? roundOf(season, words, match) : '',
       hero: p.heroId, won: p.win, kda: [p.kills, p.deaths, p.assists], gpm: Math.round(p.gpm), points: Number.isFinite(p.score) ? p.score : null,
     };
   });

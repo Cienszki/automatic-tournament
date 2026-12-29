@@ -4,7 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import { teams } from '@/platform/db/schema';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { aMember, aTeam, buildSeed, insertWorld } from '../../../scripts/seed';
-import { teamsSeason } from './domain/season';
+import { aSeason } from './domain/testing';
 import { readTeams, TEAMS_READS } from './queries';
 
 describe('readTeams', () => {
@@ -29,7 +29,6 @@ describe('readTeams', () => {
     for (const [mine, other] of [[league, swiss], [swiss, league]]) {
       const teams = new Set(mine.teams.map((x) => x.id));
       expect(mine.members.every((m) => teams.has(m.teamId))).toBe(true);
-      expect(mine.matches.every((m) => [m.teamAId, m.teamBId].every((id) => id === null || teams.has(id)))).toBe(true);
       expect(mine.groupTeams.every((g) => teams.has(g.teamId))).toBe(true);
       expect(other.teams.some((x) => teams.has(x.id))).toBe(false);
     }
@@ -40,7 +39,7 @@ describe('readTeams', () => {
     const names = rows.members.map((m) => m.nickname);
     expect(names).toContain('Gone');
     expect(names).toContain('Trener');
-    const season = teamsSeason({ rows, model: null, format: 'league', status: 'active', coaches: true });
+    const season = aSeason({ rows, coaches: true });
     const rosters = [...season.rosters.values()];
     expect(rosters.flat().some((m) => m.nickname === 'Gone' || m.nickname === 'Trener')).toBe(false);
     expect(rosters.every((list) => list.slice(0, 5).map((m) => m.position).join() === 'carry,mid,offlane,soft_support,hard_support')).toBe(true);
@@ -79,6 +78,6 @@ describe('readTeams', () => {
   });
 
   it('returns nothing for a tournament that does not exist', async () => {
-    expect(await readTeams(t.db, 'nope')).toEqual({ teams: [], members: [], stages: [], groups: [], groupTeams: [], matches: [] });
+    expect(await readTeams(t.db, 'nope')).toEqual({ teams: [], members: [], stages: [], groups: [], groupTeams: [] });
   });
 });

@@ -44,9 +44,6 @@ export const PlaceLink = forwardRef<HTMLAnchorElement, PlaceLinkProps>(function 
   );
 });
 
-/** A match's address. WP-09c gives matches readable names; until its branch is merged the id is the name. */
-export const matchPlace = (match: { id: string }): Place => ({ kind: 'match', id: match.id });
-
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => [...w][0]).join('').slice(0, 2).toUpperCase();
 
 /** A picture, or what stands in its place when there is none or it does not load. */

@@ -10,9 +10,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildView, type Words } from '@/features/schedule';
+import { listSchedule } from '@/features/schedule/queries';
 import { computeTournament, deriveModel, type Model, type StatsDataset } from '@/features/stats';
 import { loadTournamentInput } from '@/features/stats/queries';
-import { findPlayer, playerPage, teamDirectory, teamPage, teamsSeason, type Season, type Words } from '@/features/teams';
+import { findPlayer, playerPage, teamDirectory, teamPage, teamsSeason, type Season } from '@/features/teams';
 import { readTeams } from '@/features/teams/queries';
 import { tournaments } from '@/platform/db';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
@@ -27,7 +29,7 @@ const FIXTURES = join(ROOT, 'fixtures', 'exports');
 const CAPTURES = [process.env.IMPORT_DATA_EXPORTS, join(ROOT, 'data-exports'), join(ROOT, '..', 'overhaul', 'data-exports')]
   .find((d): d is string => !!d && existsSync(join(d, 'pdl', 'manifest.json')));
 
-const WORDS: Words = { date: String, when: String, matchday: String, round: String, bracket: () => '' };
+const WORDS: Words = { t: () => '', r: () => '' };
 const avg = (a: number[]) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null);
 const near = (n: number | null | undefined) => (n === null || n === undefined ? null : Math.round(n * 1e6) / 1e6);
 
@@ -55,7 +57,10 @@ const JOXXI = '76561198074277210';
 async function seasonOf(t: TestDb, slug: string): Promise<{ season: Season; dataset: StatsDataset }> {
   const [row] = await t.db.select().from(tournaments).where(eq(tournaments.slug, slug));
   const { dataset } = computeTournament((await loadTournamentInput(row.id, t.db))!);
-  return { dataset, season: teamsSeason({ rows: await readTeams(t.db, row.id), model: deriveModel(dataset), format: row.formatPreset, status: row.status, coaches: false }) };
+  const schedule = buildView(await listSchedule(t.db, row.id), {
+    format: row.formatPreset, captainsSchedule: false, locale: row.locale, timeZone: row.timeZone, theme: row.theme, name: row.name, base: `/${slug}`, streamUrl: null,
+  });
+  return { dataset, season: teamsSeason({ rows: await readTeams(t.db, row.id), schedule, model: deriveModel(dataset), status: row.status, coaches: false }) };
 }
 
 /** What the published section showed for a team, from the published dataset. */

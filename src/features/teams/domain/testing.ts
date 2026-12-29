@@ -1,14 +1,20 @@
 // Test helper: a small tournament as the queries read it, and its season's model, so that a test of
 // Drużyny says only what it is about. Three teams of five; every match is written by hand.
 
+import { createTranslator } from 'next-intl';
+import { buildView, type ScheduleRows, type ScheduleView, type Words } from '@/features/schedule';
 import { deriveModel, type Model, type StatsDataset } from '@/features/stats';
-import type { MatchRow, MemberRow, SeasonInput, TeamRow, TeamsRows } from './season';
+import messages from '../../../../messages/pl.json';
+import type { MemberRow, SeasonInput, TeamRow, TeamsRows } from './season';
 import { ROLES, teamsSeason, type Season } from './season';
-import type { Words } from './matches';
 
-export const WORDS: Words = {
-  date: (iso) => iso.slice(5, 10), when: (iso) => iso.slice(5, 16), matchday: (n) => `kolejka ${n}`, round: (n) => `runda ${n}`, bracket: (r) => r.name ?? `${r.kind} ${r.n}`,
-};
+export type MatchRow = ScheduleRows['matches'][number];
+type StageRow = ScheduleRows['stages'][number];
+type Format = ScheduleView['season']['format'];
+
+export const WORDS = {
+  t: createTranslator({ locale: 'pl', messages, namespace: 'schedule' }), r: createTranslator({ locale: 'pl', messages, namespace: 'rounds' }),
+} as unknown as Words;
 
 export const aTeamRow = (o: Partial<TeamRow> & { id: string }): TeamRow => ({
   name: `Drużyna ${o.id.toUpperCase()}`, tag: null, motto: null, logoUrl: null, crest: null, status: 'verified', captainDiscord: null,
@@ -26,14 +32,24 @@ export const aMemberRow = (o: Partial<MemberRow> & { id: string; teamId: string 
 /** The five of a team: `a1` (carry) to `a5` (hard support). */
 export const five = (teamId: string, o: Partial<MemberRow> = {}): MemberRow[] => ROLES.map((position, i) => aMemberRow({ id: `${teamId}${i + 1}`, teamId, position, ...o }));
 
+/** A match as the schedule reads it: a against b, without a time. */
 export const aMatchRow = (o: Partial<MatchRow> & { id: string }): MatchRow => ({
-  stageId: 'main', groupId: null, round: 1, matchday: null, teamAId: 'a', teamBId: 'b', bestOf: 2, status: 'scheduled', scheduledAt: null, completedAt: null,
-  scoreA: null, scoreB: null, forfeitTeamId: null, bracketSide: null, nextWinnerMatchId: null, ...o,
+  slug: null, stageId: 'main', groupId: null, round: 1, matchday: null, kind: 'regular', replacesMatchId: null, teamAId: 'a', teamBId: 'b', bestOf: 2,
+  status: 'scheduled', scheduleState: 'confirmed', scheduledAt: null, deadlineAt: null, completedAt: null, firstGameAt: null, scoreA: null, scoreB: null, winnerTeamId: null,
+  forfeitTeamId: null, bracketSide: null, bracketPosition: null, code: null, nextWinnerMatchId: null, nextWinnerSlot: null, nextLoserMatchId: null, nextLoserSlot: null, ...o,
 });
+
+export const PLAYOFFS: StageRow = { id: 'playoffs', kind: 'bracket', name: 'Playoffy', position: 2, bestOf: 3, plannedRounds: null, roundNames: {} };
+
+/** The schedule of these matches, in Warsaw, as Terminarz has it. */
+const aSchedule = (matches: MatchRow[], format: Format, playoffs: StageRow): ScheduleView => buildView({
+  matches, teams: [], groups: [], casters: [], proposals: [], standins: [],
+  stages: [{ ...PLAYOFFS, id: 'main', kind: format === 'swiss' ? 'swiss' : 'round_robin', name: 'Liga', position: 1 }, playoffs],
+}, { format, captainsSchedule: false, locale: 'pl', timeZone: 'Europe/Warsaw', base: '/liga', name: 'Liga', theme: {} as ScheduleView['theme'], streamUrl: null });
 
 export const someRows = (o: Partial<TeamsRows> = {}): TeamsRows => ({
   teams: ['a', 'b', 'c'].map((id) => aTeamRow({ id })), members: ['a', 'b', 'c'].flatMap((id) => five(id)),
-  stages: [{ id: 'main', position: 1, kind: 'round_robin', status: 'active' }], groups: [], groupTeams: [], matches: [], ...o,
+  stages: [{ id: 'main', position: 1, kind: 'round_robin', status: 'active' }], groups: [], groupTeams: [], ...o,
 });
 
 /** A counted game: the radiant's five and the dire's, with the kills of each player (the rest is even). */
@@ -58,4 +74,6 @@ export function aModel(games: PlayedGame[]): Model {
   });
 }
 
-export const aSeason = (o: Partial<SeasonInput> & { rows?: TeamsRows } = {}): Season => teamsSeason({ rows: someRows(), model: null, format: 'league', status: 'active', coaches: false, ...o });
+/** `format` and `playoffs` are the schedule's; the stages of `rows` say only how far each has come. */
+export const aSeason = ({ matches = [], format = 'league', playoffs = PLAYOFFS, ...o }: Partial<SeasonInput> & { matches?: MatchRow[]; format?: Format; playoffs?: StageRow } = {}): Season =>
+  teamsSeason({ rows: someRows(), schedule: aSchedule(matches, format, playoffs), model: null, status: 'active', coaches: false, ...o });

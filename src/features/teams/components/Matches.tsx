@@ -12,7 +12,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { HeroFaces } from '../domain/heroes';
 import type { GameView, LineupHero, MatchList, MatchView } from '../domain/matches';
-import { Crest, Fit, Hero, Label, matchPlace, PlaceLink } from './parts';
+import { Crest, Fit, Hero, Label, PlaceLink } from './parts';
 import { useTeams, vars } from './teams-context';
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
@@ -51,7 +51,7 @@ function NextRow({ match }: { match: MatchView }) {
   const live = match.status === 'live';
   return (
     <div className="tm-next" data-live={live ? '' : undefined}>
-      <PlaceLink to={matchPlace(match)} className="tm-over-all" aria-label={t('toMatch', { team: name })} />
+      <PlaceLink to={match.place} className="tm-over-all" aria-label={t('toMatch', { team: name })} />
       {rival ? <PlaceLink to={{ kind: 'team', id: rival.slug }} aria-label={t('toTeam', { team: name })} className="tm-next-crest"><Crest team={rival} /></PlaceLink> : <span className="tm-next-crest"><Crest team={undefined} /></span>}
       <span className="tm-next-words">
         <span className="tm-kicker">{live && <i aria-hidden className="site-live-dot" />}{live ? t('live') : t('next')}</span>
@@ -59,7 +59,7 @@ function NextRow({ match }: { match: MatchView }) {
         <span className="tm-when">{[match.when, t('bo', { n: match.bestOf }), match.round].filter(Boolean).join(' · ')}</span>
       </span>
       {live && match.score ? <b className="tm-next-score font-logik-extended-bold">{match.score.join(':')}</b>
-        : now !== null && match.at && now < Date.parse(match.at) + STARTED && <b className="tm-next-until font-logik-extended-bold">{until(Date.parse(match.at) - now)}</b>}
+        : now !== null && match.at !== null && now < match.at + STARTED && <b className="tm-next-until font-logik-extended-bold">{until(match.at - now)}</b>}
       <ChevronRight className="tm-mark" aria-hidden />
     </div>
   );
@@ -105,7 +105,7 @@ function Series({ match, faces, open, all, onOpen }: { match: MatchView; faces: 
     <li className="tm-series" data-open={open ? '' : undefined} style={vars({ '--games': games })}>
       <div className="tm-series-line">
         {opens ? <button type="button" aria-expanded={false} aria-label={name} className="tm-over-all" onClick={() => { clicked.current = true; onOpen(); }} />
-          : <PlaceLink ref={link} to={matchPlace(match)} aria-label={t('toMatch', { team: name })} className="tm-over-all" />}
+          : <PlaceLink ref={link} to={match.place} aria-label={t('toMatch', { team: name })} className="tm-over-all" />}
         {rival ? <PlaceLink to={{ kind: 'team', id: rival.slug }} aria-label={t('toTeam', { team: name })} className="tm-series-crest"><Crest team={rival} /></PlaceLink> : <span className="tm-series-crest"><Crest team={undefined} /></span>}
         <span className="tm-series-words">
           <Fit text={name} em={rival?.fit.text} max="18px" min="12px" />
@@ -114,7 +114,7 @@ function Series({ match, faces, open, all, onOpen }: { match: MatchView; faces: 
         {match.score && <b className="tm-series-score font-logik-extended-bold" data-result={match.result ?? undefined}>{match.score.join(':')}</b>}
         {opens ? <ChevronDown className="tm-mark" aria-hidden /> : <ChevronRight className="tm-mark" aria-hidden />}
       </div>
-      {games > 0 && <PlaceLink to={matchPlace(match)} tabIndex={-1} className="tm-series-games">{match.games.map((g) => <Game key={g.id} game={g} faces={faces} />)}</PlaceLink>}
+      {games > 0 && <PlaceLink to={match.place} tabIndex={-1} className="tm-series-games">{match.games.map((g) => <Game key={g.id} game={g} faces={faces} />)}</PlaceLink>}
     </li>
   );
 }

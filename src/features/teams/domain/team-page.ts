@@ -2,8 +2,9 @@
 // Every number comes from the stats feature's model, so it is the one the stats pages show. Pure;
 // plain JSON.
 
+import type { Words } from '@/features/schedule';
 import type { GameX, TeamX } from '@/features/stats';
-import { teamMatches, type MatchList, type Words } from './matches';
+import { teamMatches, type MatchList } from './matches';
 import { playerScore, type MemberRow, type Position, type PubHero, type Season } from './season';
 
 /** A hero with how many games, and how many of them won. */

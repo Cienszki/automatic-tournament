@@ -37,9 +37,9 @@ const model = aModel(['m1', 'm2'].flatMap((match, i) => [1, 2].map((n) => ({ id:
 const rows = someRows({
   teams: [aTeamRow({ id: 'a', name: 'Alfa', tag: 'ALF', captainDiscord: 'kapitan', motto: 'Jazda' }), aTeamRow({ id: 'b', name: 'Beta', status: 'banned' }), aTeamRow({ id: 'c', name: 'Gamma' })],
   members: [...five('a', { mmr: 5000 }), aMemberRow({ id: 'zapas', teamId: 'a', kind: 'substitute' }), ...five('b'), ...five('c')],
-  matches: [played('m1', 1), played('m2', 8), aMatchRow({ id: 'm3', scheduledAt: at(20) })],
 });
-const SEASON = aSeason({ rows, model });
+const matches = [played('m1', 1), played('m2', 8), aMatchRow({ id: 'm3', scheduledAt: at(20) })];
+const SEASON = aSeason({ rows, matches, model });
 
 interface Shown { season?: Season; team?: string; player?: string; signUps?: Parameters<typeof TeamsSection>[0]['signUps'] }
 
@@ -96,7 +96,7 @@ describe('the band', () => {
   });
 
   it('leaves a rejected team out, but for its own page', () => {
-    const season = aSeason({ rows: { ...rows, teams: rows.teams.map((x) => (x.id === 'b' ? { ...x, status: 'rejected' as const } : x)) }, model });
+    const season = aSeason({ rows: { ...rows, teams: rows.teams.map((x) => (x.id === 'b' ? { ...x, status: 'rejected' as const } : x)) }, matches, model });
     const { unmount } = show({ season });
     expect(within(band()[0]).getAllByRole('link').map((a) => a.getAttribute('aria-label'))).toEqual(['Gamma']);
     expect(within(band()[1]).getAllByRole('link')).toHaveLength(2);
@@ -113,7 +113,7 @@ describe('the band', () => {
     const logo = 'https://x/a.png';
     const drawn = { background: '#101010', x: [0, 1] as [number, number], y: [0, 1] as [number, number] };
     for (const [crest, marks] of [[{ flag: false }, 1], [{ flag: true }, 0], [drawn, 1], [{ ...drawn, background: '#fefefe' }, 0]] as const) {
-      const season = aSeason({ rows: { ...rows, teams: rows.teams.map((x) => (x.id === 'a' ? { ...x, logoUrl: logo, crest: { logo, ratio: 1, ...crest } } : x)) }, model });
+      const season = aSeason({ rows: { ...rows, teams: rows.teams.map((x) => (x.id === 'a' ? { ...x, logoUrl: logo, crest: { logo, ratio: 1, ...crest } } : x)) }, matches, model });
       const { container, unmount } = show({ season });
       expect(container.querySelectorAll('.tm-stripe .tm-backdrop-mark')).toHaveLength(marks);
       unmount();
@@ -179,7 +179,7 @@ describe('the line-up', () => {
   });
 
   it('writes a dash for a player without points, once others have them', () => {
-    show({ season: aSeason({ rows: { ...rows, members: [...five('a').slice(0, 4), aMemberRow({ id: 'nowy', teamId: 'a', position: 'hard_support' }), ...five('b'), ...five('c')] }, model }) });
+    show({ season: aSeason({ rows: { ...rows, members: [...five('a').slice(0, 4), aMemberRow({ id: 'nowy', teamId: 'a', position: 'hard_support' }), ...five('b'), ...five('c')] }, matches, model }) });
     const scores = [...document.querySelectorAll('.tm-score')].map((x) => x.textContent);
     expect(scores).toHaveLength(5);
     expect(scores[4]).toBe('–');
@@ -232,7 +232,7 @@ describe('the matches', () => {
 
 describe('the sign-ups', () => {
   const signUps = { taken: 3, places: 16, open: true, closes: { at: '2026-05-01T18:00:00.000Z', when: 'pt 01.05, 20:00' } };
-  const season = aSeason({ rows: { ...rows, matches: [] }, status: 'registration' });
+  const season = aSeason({ rows, status: 'registration' });
 
   it('invite a visitor without a team until their end', () => {
     vi.useFakeTimers({ now: Date.parse('2026-04-20T18:00:00.000Z') });

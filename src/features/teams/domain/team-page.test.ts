@@ -48,7 +48,7 @@ describe('a team’s page', () => {
   });
 
   it('names every hero it draws', () => {
-    const p = page(five('a', { pubs: pubs(7) }), { model, rows: someRows({ members: five('a', { pubs: pubs(7) }), matches: [aMatchRow({ id: 'm', status: 'completed', scheduledAt: '2026-02-20T18:00:00.000Z' })] }) });
+    const p = page(five('a', { pubs: pubs(7) }), { model, matches: [aMatchRow({ id: 'm', status: 'completed', scheduledAt: '2026-02-20T18:00:00.000Z' })] });
     const heroes = heroesOf(p);
     expect(heroes).toEqual(expect.arrayContaining([7, 90, 91, 10, 15]));
     expect(new Set(heroes).size).toBe(heroes.length);
@@ -56,11 +56,13 @@ describe('a team’s page', () => {
 });
 
 describe('a player’s panel', () => {
-  const season = aSeason({ model, rows: someRows({ matches: [aMatchRow({ id: 'm', matchday: 3 })] }) });
+  const season = aSeason({ model, matches: [aMatchRow({ id: 'm', slug: 'a-vs-b', matchday: 3, status: 'completed', scheduledAt: '2026-02-20T18:00:00.000Z' })] });
 
   it('has the games from the oldest, each with its rival, round and points', () => {
     const p = playerPage(season, WORDS, findPlayer(season, 'a', 'a1')!);
-    expect(p.games.map((g) => [g.id, g.rival, g.round, g.won, g.kda])).toEqual([['g1', 'b', 'kolejka 3', true, [8, 2, 12]], ['g2', 'b', 'kolejka 3', true, [8, 2, 12]]]);
+    expect(p.games.map((g) => [g.id, g.rival, g.round, g.won, g.kda])).toEqual([['g1', 'b', 'Kolejka 3', true, [8, 2, 12]], ['g2', 'b', 'Kolejka 3', true, [8, 2, 12]]]);
+    // Each leads to its match, on the day the match stands on everywhere.
+    expect(p.games.map((g) => [g.date, g.place])).toEqual(Array(2).fill(['20.02', { kind: 'match', id: 'a-vs-b' }]));
     expect(p).toMatchObject({ record: [2, 0], kda: [8, 2, 12], season: [{ hero: 10, games: 2, won: 2 }], score: { place: 1, of: 2 } });
     expect(p.games.every((g) => g.points !== null)).toBe(true);
   });

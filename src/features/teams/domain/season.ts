@@ -1,8 +1,10 @@
 // A tournament's teams with everything Drużyny shows about them, put together once per page from the
 // rows (queries.ts) and the season's statistics (the stats feature's model): who is who, their names in
-// addresses, how far the tournament is. The team list, a team and a player are built from it
+// addresses, how far the tournament is. The matches are the schedule's own, so that a team's page and
+// Terminarz never tell two things of one match. The team list, a team and a player are built from it
 // (directory.ts, team-page.ts, player-page.ts). Pure.
 
+import type { ScheduleView } from '@/features/schedule';
 import { playerSlugs, teamSlugs } from '@/features/site';
 import { avgScore, type Model } from '@/features/stats';
 import type { TeamCrest } from '@/platform/db/schema/json';
@@ -24,26 +26,20 @@ export interface MemberRow {
   joinedAt: string; leftAt: string | null; avatarUrl: string | null; pubs: { overall: PubHero[]; recent: PubHero[] } | null;
 }
 
-export interface MatchRow {
-  id: string; stageId: string; groupId: string | null; round: number; matchday: number | null; teamAId: string | null; teamBId: string | null;
-  bestOf: number; status: 'scheduled' | 'live' | 'completed' | 'bye' | 'void'; scheduledAt: string | null; completedAt: string | null;
-  scoreA: number | null; scoreB: number | null; forfeitTeamId: string | null; bracketSide: string | null; nextWinnerMatchId: string | null;
-}
-
 export interface TeamsRows {
   teams: TeamRow[];
   members: MemberRow[];
   stages: { id: string; position: number; kind: 'round_robin' | 'swiss' | 'bracket'; status: 'planned' | 'active' | 'complete' }[];
   groups: { id: string; stageId: string; name: string }[];
   groupTeams: { groupId: string; teamId: string }[];
-  matches: MatchRow[];
 }
 
 export interface SeasonInput {
   rows: TeamsRows;
+  /** The tournament's matches, and each team's next one. */
+  schedule: Pick<ScheduleView, 'season' | 'nextOf'>;
   /** Null before the first counted game. */
   model: Model | null;
-  format: 'league' | 'mmr-limited' | 'swiss';
   status: 'draft' | 'registration' | 'active' | 'completed' | 'archived';
   /** The tournament's teams may name a coach. */
   coaches: boolean;
@@ -72,7 +68,7 @@ function rostersOf(members: readonly MemberRow[]): Map<string, MemberRow[]> {
 }
 
 export function teamsSeason(input: SeasonInput): Season {
-  const { rows, model, status } = input;
+  const { rows, schedule, model, status } = input;
   return {
     ...input,
     model: model && model.games.length > 0 ? model : null,
@@ -80,7 +76,7 @@ export function teamsSeason(input: SeasonInput): Season {
     slugOf: teamSlugs(rows.teams),
     playerSlugOf: playerSlugs(rows.members.filter((m) => m.kind !== 'coach')),
     rosters: rostersOf(rows.members),
-    drawn: rows.matches.length > 0,
+    drawn: schedule.season.matches.length > 0,
     over: status === 'completed' || status === 'archived' || (rows.stages.length > 0 && rows.stages.every((s) => s.status === 'complete')),
   };
 }

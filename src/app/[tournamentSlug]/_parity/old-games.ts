@@ -27,7 +27,7 @@ export function capturedMatches(capture: OldCapture, teamId: string): PlayedMatc
 }
 
 export function shownMatches(page: TeamPage): PlayedMatch[] {
-  return page.matches.rest.filter((m) => m.status === 'completed').map((m) => ({
+  return page.matches.rest.filter((m) => m.status === 'done').map((m) => ({
     match: m.id, score: (m.score ?? [0, 0]).join(':'), games: m.games.map((g) => line(g.id, g.minutes, g.kills, g.won)).sort(),
   })).sort((a, b) => (a.match < b.match ? -1 : 1));
 }

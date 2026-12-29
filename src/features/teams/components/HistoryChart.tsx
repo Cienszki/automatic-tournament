@@ -9,7 +9,7 @@ import { useTranslations } from 'next-intl';
 import { useState, type CSSProperties } from 'react';
 import type { HeroFaces } from '../domain/heroes';
 import type { PlayerGame } from '../domain/player-page';
-import { Crest, Fit, Hero, matchPlace, Picture, PlaceLink } from './parts';
+import { Crest, Fit, Hero, Picture, PlaceLink } from './parts';
 import { useTeams, vars } from './teams-context';
 
 /** Games one after another of one match: its opponent stands once under them. */
@@ -44,7 +44,7 @@ function Detail({ game, faces, em }: { game: PlayerGame; faces: HeroFaces; em: n
   const t = useTranslations('teamPage');
   const kda = game.kda.join('/');
   return (
-    <PlaceLink to={matchPlace({ id: game.match })} className="tm-detail" data-lost={game.won ? undefined : ''} aria-label={t('toMatch', { team: game.rivalName })}>
+    <PlaceLink to={game.place} className="tm-detail" data-lost={game.won ? undefined : ''} aria-label={t('toMatch', { team: game.rivalName })}>
       <span className="tm-detail-hero"><Hero id={game.hero} faces={faces} /><Letter won={game.won} /></span>
       <span className="tm-detail-words">
         <Fit text={game.rivalName} em={em} max="17px" min="11px" />
@@ -81,7 +81,7 @@ export function HistoryChart({ games, faces }: { games: PlayerGame[]; faces: Her
             const style: CSSProperties = vars({ '--i': i, '--y': y, '--from': Math.min(y, zero), '--span': Math.abs(zero - y) });
             const point = () => setAt(g.id);
             return (
-              <PlaceLink key={g.id} to={matchPlace({ id: g.match })} className="tm-dot" style={style} data-lost={g.won ? undefined : ''} data-on={g === game ? '' : undefined}
+              <PlaceLink key={g.id} to={g.place} className="tm-dot" style={style} data-lost={g.won ? undefined : ''} data-on={g === game ? '' : undefined}
                 aria-label={`${faces[g.hero]?.name ?? ''}, ${shown(g.points)}, ${t('toMatch', { team: g.rivalName })}`} onPointerEnter={point} onFocus={point}>
                 <i aria-hidden className="tm-stem" />
                 <span className="tm-dot-hero"><Picture src={faces[g.hero]?.icon ?? null} alt="" fallback={null} /><Letter won={g.won} /></span>

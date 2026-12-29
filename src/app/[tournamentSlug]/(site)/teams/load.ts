@@ -5,36 +5,30 @@
 
 import { getTranslations } from 'next-intl/server';
 import { cache } from 'react';
+import { momentWords, type Words } from '@/features/schedule';
+import { getScheduleView } from '@/features/schedule/queries';
 import { hrefOf, type Place } from '@/features/site';
 import { deriveModel, heroIcon, heroImg, heroName } from '@/features/stats';
 import { getCachedDataset } from '@/features/stats/queries';
 import {
   bandTeams, findPlayer, findTeam, heroesOf, heroesOfPlayer, nameFits, playerPage, signUps, takesPart, teamPage, teamsSeason,
-  type BandTeam, type HeroFaces, type NameFits, type PlayerPage, type Season, type SignUps, type TeamPage, type Words,
+  type BandTeam, type HeroFaces, type NameFits, type PlayerPage, type Season, type SignUps, type TeamPage,
 } from '@/features/teams';
 import { getTeams } from '@/features/teams/queries';
 import { tournamentHref, type TournamentShellRow } from '@/features/tournaments';
-import { formatDate } from '@/platform/format';
 import { loadShell } from '../../load-shell';
 
-type Shell = Pick<TournamentShellRow, 'locale' | 'timeZone'>;
-
-/** "śr 05.02, 18:00" */
-const whenOf = (shell: Shell) => (iso: string) =>
-  `${formatDate(iso, 'weekdayShort', shell).replace('.', '')} ${formatDate(iso, 'dayNumeric', shell)}, ${formatDate(iso, 'time', shell)}`;
-
-async function wordsOf(shell: Shell): Promise<Words> {
-  const t = await getTranslations({ locale: shell.locale, namespace: 'teamPage.rounds' });
-  const [matchday, round] = (['matchday', 'round'] as const).map((key) => (n: number) => t(key, { n }));
-  return { date: (iso) => formatDate(iso, 'dayNumeric', shell), when: whenOf(shell), matchday, round, bracket: (r) => r.name ?? t(r.kind, { n: r.n }) };
+async function wordsOf({ locale }: { locale: string }): Promise<Words> {
+  const [t, r] = await Promise.all([getTranslations({ locale, namespace: 'schedule' }), getTranslations({ locale, namespace: 'rounds' })]);
+  return { t, r };
 }
 
 export const loadSeason = cache(async (slug: string) => {
   const shell = await loadShell(slug);
   if (!shell) return null;
-  const [rows, dataset] = await Promise.all([getTeams(shell.id), getCachedDataset(shell.id)]);
+  const [rows, schedule, dataset] = await Promise.all([getTeams(shell.id), getScheduleView(shell), getCachedDataset(shell.id)]);
   const season = teamsSeason({
-    rows, model: dataset && deriveModel(dataset), format: shell.formatPreset, status: shell.status, coaches: shell.settings.teams.coachMode !== 'disabled',
+    rows, schedule, model: dataset && deriveModel(dataset), status: shell.status, coaches: shell.settings.teams.coachMode !== 'disabled',
   });
   return { shell, season };
 });
@@ -48,7 +42,7 @@ export async function loadTeamsLayout(slug: string): Promise<TeamsLayoutData | n
   const { shell, season } = loaded;
   return {
     teams: bandTeams(season, shell.locale, shell.theme),
-    signUps: signUps(season, shell.settings.registration, whenOf(shell)),
+    signUps: signUps(season, shell.settings.registration, (iso) => momentWords(Date.parse(iso), shell)),
     registerHref: tournamentHref(shell, '/register'),
     mmrCap: shell.settings.teams.mmrCap ?? null,
   };

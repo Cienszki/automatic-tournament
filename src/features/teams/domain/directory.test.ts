@@ -59,7 +59,7 @@ describe('the teams of the band', () => {
 describe('a team’s status', () => {
   const matches = [aMatchRow({ id: 'm' })];
   const shown = (status: Parameters<typeof aTeamRow>[0]['status'], drawn: boolean, tournament: 'active' | 'completed' = 'active') => {
-    const team = teamDirectory(aSeason({ rows: someRows({ teams: [aTeamRow({ id: 'a', status })], matches: drawn ? matches : [] }), status: tournament }), 'pl')[0];
+    const team = teamDirectory(aSeason({ rows: someRows({ teams: [aTeamRow({ id: 'a', status })] }), matches: drawn ? matches : [], status: tournament }), 'pl')[0];
     return [team.status, team.out];
   };
 
@@ -84,7 +84,7 @@ describe('a rejected team', () => {
 
   it('says so before the draw and after it, grey, and has no place among the others', () => {
     for (const matches of [[], [aMatchRow({ id: 'm', teamBId: 'c' })]]) {
-      const [a, b, c] = teamDirectory(aSeason({ rows: someRows({ teams, members: people, matches }) }), 'pl');
+      const [a, b, c] = teamDirectory(aSeason({ rows: someRows({ teams, members: people }), matches }), 'pl');
       expect([b.status, b.out]).toEqual(['rejected', true]);
       // 1 of 1 is no place: the header names one only among several.
       expect([a, b, c].map((t) => [t.mmr!.place, t.mmr!.of])).toEqual([[1, 2], [1, 1], [2, 2]]);
@@ -105,7 +105,7 @@ describe('the sign-ups', () => {
     const teams = [aTeamRow({ id: 'a' }), aTeamRow({ id: 'b', status: 'pending' }), aTeamRow({ id: 'c', status: 'rejected' })];
     expect(signUps(aSeason({ rows: someRows({ teams }), status: 'registration' }), registration, when))
       .toEqual({ taken: 2, places: 16, open: true, closes: { at: registration.closesAt, when: '2026-05-01' } });
-    expect(signUps(aSeason({ rows: someRows({ teams, matches: [aMatchRow({ id: 'm' })] }) }), registration, when)).toBeNull();
+    expect(signUps(aSeason({ rows: someRows({ teams }), matches: [aMatchRow({ id: 'm' })] }), registration, when)).toBeNull();
   });
 
   it('are closed once the tournament runs, and need no limit and no date', () => {
