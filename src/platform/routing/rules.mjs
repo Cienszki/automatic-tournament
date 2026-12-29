@@ -29,8 +29,9 @@ import { toOrigin } from '../origins/config.mjs';
  * page they move. A moved page keeps its address; it is simply not forwarded. A `[parameter]` stands for one id (ID_PATTERN).
  */
 export const PLATFORM_PAGES = [
-  '/teams', '/teams/[teamId]', '/teams/[teamId]/players/[playerId]', '/schedule', '/schedule/[step]', '/matches/[matchId]',
-  '/tables', '/tables/[group]', '/bracket', '/swiss', '/lan', '/groups', '/divisions', '/divisions/[divisionId]', '/playoffs', '/opengraph-image',
+  '/teams', '/teams/[teamId]', '/teams/[teamId]/players/[playerId]', '/team/[teamId]', '/team/[teamId]/[playerId]', '/schedule', '/schedule/[step]',
+  '/matches/[matchId]', '/match/[matchId]', '/tables', '/tables/[group]', '/bracket', '/swiss', '/lan', '/rules', '/rules/[section]', '/prizes', '/privacy',
+  '/groups', '/divisions', '/divisions/[divisionId]', '/playoffs', '/opengraph-image',
 ];
 
 /**

@@ -83,6 +83,15 @@ describe('tables', () => {
     }))).toMatch(/team_members_one_roster_unique/);
   });
 
+  it('keeps a prize\'s money whole and lets one winner be named', async () => {
+    const prize = { tournamentId: 't-a', category: 'Dla widza', description: '', position: 9 };
+    expect(await fails(t.db.insert(schema.prizes).values({ ...prize, id: 'money', amount: 500, currency: 'PLN', quantity: 1, winnerName: 'widz' }))).toBeNull();
+    expect(await fails(t.db.insert(schema.prizes).values({ ...prize, id: 'no-amount', currency: 'PLN' }))).toMatch(/prizes_money_check/);
+    expect(await fails(t.db.insert(schema.prizes).values({ ...prize, id: 'no-currency', amount: 5 }))).toMatch(/prizes_money_check/);
+    expect(await fails(t.db.insert(schema.prizes).values({ ...prize, id: 'nothing', quantity: 0 }))).toMatch(/prizes_quantity_check/);
+    expect(await fails(t.db.insert(schema.prizes).values({ ...prize, id: 'two', winnerName: 'widz', winnerSteamId64: STEAM_A }))).toMatch(/prizes_one_winner_check/);
+  });
+
   it('checks enumerations', async () => {
     expect(await fails(t.client.query(`update app.matches set status = 'finished' where tournament_id = 't-a'`))).toMatch(/matches_status_check/);
   });

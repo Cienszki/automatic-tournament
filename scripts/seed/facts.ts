@@ -10,7 +10,8 @@
 // phases asked for is reported as not placed, with what it needs. Facts use the tournament's own
 // random source only when they are asked for, so the seed without facts is unchanged.
 
-import { SEED_ADMIN_USER_ID, aPlayer, aUser, fakeSteamId, type MatchRow } from './builders';
+import type { PrizeRule } from '../../src/features/content';
+import { SEED_ADMIN_USER_ID, aPlayer, aUser, fakeSteamId, type MatchRow, type PrizeRow } from './builders';
 import type { TournamentDraft } from './draft';
 import { singleElimination } from './formats';
 import type { Phase } from './tournaments/phase';
@@ -262,13 +263,27 @@ const APPLY: Record<Exclude<Fact, 'previous-edition'>, Apply> = {
     return `${matches.length} matches of the LAN bracket, no teams yet, from ${start.toISOString().slice(0, 10)}`;
   },
 
-  prizes({ draft }) {
+  // One prize for every rule Nagrody knows (PRIZES.md, "The decision"), and one hidden.
+  prizes({ draft, phase }) {
     const w = draft.world;
     const t = w.tournaments[0];
     t.features = { ...t.features!, prizes: { enabled: true } } as typeof t.features;
-    const prize = (id: string, position: number, category: string, description: string) => ({ tournamentId: draft.id, id, category, description, position });
-    w.prizes.push(prize('first', 1, '1. miejsce', '1500 zł i puchar'), prize('second', 2, '2. miejsce', '700 zł'), prize('mvp', 3, 'MVP', 'Mysz gamingowa'));
-    return 'switched on, three prizes';
+    const add = (id: string, category: string, rule: PrizeRule, prize: Partial<PrizeRow>) =>
+      w.prizes.push({ tournamentId: draft.id, id, category, description: '', rule: { ...rule }, position: w.prizes.length + 1, ...prize });
+    const picture = (name: string) => ({ imageUrl: `/logos/wiosenna/prizes/${name}.webp` });
+    const place = (from: number, to: number): PrizeRule => ({ kind: 'place', from, to });
+    add('first-money', '1. miejsce', place(1, 1), { amount: 5000, currency: 'PLN', description: 'Do podziału w drużynie' });
+    add('first-mouse', '1. miejsce', place(1, 1), { details: 'Mysz bezprzewodowa', quantity: 5, ...picture('mouse') });
+    add('second-money', '2. miejsce', place(2, 2), { amount: 2500, currency: 'PLN' });
+    add('second-pad', '2. miejsce', place(2, 2), { details: 'Podkładka XL', quantity: 5, ...picture('mousepad') });
+    add('third-diploma', 'Miejsca 3–4', place(3, 4), { details: 'Dyplom', quantity: 5, ...picture('diploma') });
+    add('mvp', 'MVP finału', { kind: 'final-mvp' }, { details: 'Mysz bezprzewodowa', ...picture('mouse') });
+    add('kills', 'Rzeźnik', { kind: 'statistic', metric: 'kills', by: 'game' }, { details: 'Podkładka XL', ...picture('mousepad') });
+    add('support', 'Najlepszy support', { kind: 'statistic', metric: 'score', by: 'average', role: 'support' }, { details: 'Kufel pamiątkowy', ...picture('mug') });
+    add('viewer', 'Dla widza', { kind: 'hand', how: 'Losowanie na streamie po finale' },
+      { details: 'Puzzle pamiątkowe', ...picture('puzzle'), winnerName: phase === 'finished' ? 'widz_z_czatu' : null });
+    add('hidden', 'Niespodzianka', { kind: 'hand', how: 'Ogłosimy w finale' }, { details: 'Koszulka', visible: false });
+    return `switched on, ${w.prizes.length} prizes, one hidden`;
   },
 
   pickem({ draft }) {

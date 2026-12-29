@@ -17,7 +17,7 @@ vi.mock('@/features/site/frame', () => ({ useFrame: () => ({ visitor, href: () =
 vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
 
 const member = (id: string, teamId: string, nickname: string, over: Partial<DetailRows['members'][number]> = {}): DetailRows['members'][number] =>
-  ({ id, teamId, steamId64: `7656${id}`, nickname, kind: 'player', position: 'carry', mmr: 5000, left: false, avatarUrl: null, ...over });
+  ({ id, teamId, steamId64: `7656${id}`, nickname, kind: 'player', position: 'carry', mmr: 5000, joinedAt: '2026-01-01T00:00:00.000Z', left: false, avatarUrl: null, ...over });
 const MEMBERS = [member('1', 'a', 'Ann'), member('2', 'a', 'Adam', { position: 'mid' }), member('3', 'b', 'Bea'), member('4', 'b', 'Bob', { position: 'mid', kind: 'substitute' })];
 const game = (over: Partial<DetailRows['games'][number]> = {}): DetailRows['games'][number] => ({
   id: 'g1', number: 1, dotaMatchId: 8430102930, radiantTeamId: 'a', direTeamId: 'b', radiantWin: true, isForfeit: false, forfeitTeamId: null, durationSeconds: 2016, picksBans: [], ...over,
@@ -49,7 +49,7 @@ describe('a match to be played', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Team A – Team B');
     expect(text()).toContain('18:00');
     expect(text()).toContain('poniedziałek, 22 czerwca');
-    expect(screen.getByRole('link', { name: /Team A.*1–0/ })).toHaveAttribute('href', '/liga/teams?team=a');
+    expect(screen.getByRole('link', { name: /Team A.*1–0/ })).toHaveAttribute('href', '/liga/teams/team-a');
     const calendar = new URL(href('Dodaj do kalendarza Google')!);
     expect([calendar.searchParams.get('text'), calendar.searchParams.get('location')]).toEqual(['Liga: Team A – Team B', 'https://twitch.tv/liga']);
     expect(href('Przygotuj draft')).toBe('/liga?view=prep');
@@ -66,7 +66,7 @@ describe('a match to be played', () => {
     expect(screen.getByText('Rezerwowi').parentElement).toHaveTextContent('–RezerwowiBBob');
     // Only a player of the team has a page; a stand-in has none.
     expect(screen.queryByRole('link', { name: /Zed/ })).toBeNull();
-    expect(screen.getByRole('link', { name: /Adam/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Adam/ })).toHaveAttribute('href', '/liga/teams/team-a/players/adam');
   });
 
   it('leads to the matches before and after it, and says when they are', () => {

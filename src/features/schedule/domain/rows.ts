@@ -40,6 +40,8 @@ export interface MatchRow {
 
 export interface TeamRow {
   id: string;
+  /** Its name in addresses (`teamSlugs`). */
+  slug: string;
   name: string;
   logoUrl: string | null;
   status: 'pending' | 'verified' | 'rejected' | 'warning' | 'banned' | 'eliminated';

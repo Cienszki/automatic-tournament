@@ -38,7 +38,8 @@ describe('the rewrites with an old site to forward to', () => {
 
   it('render a team and a player of such a tournament, whatever their ids', async () => {
     for (const path of ['/pdl-s2/teams/2f2hIwdITgZW7UjwmGQY', '/pdl-s2/teams/seed-liga_1-x?x=1', '/pdl-s2/teams/players',
-      '/pdl-s2/teams/abc/players/76561198001236924', '/pdl-s2/teams/abc/players/players']) {
+      '/pdl-s2/teams/abc/players/76561198001236924', '/pdl-s2/teams/abc/players/players',
+      '/pdl-s2/team/2f2hIwdITgZW7UjwmGQY', '/pdl-s2/team/2f2hIwdITgZW7UjwmGQY/76561198001236924?noredirect=1']) {
       expect(await routed(path), path).toEqual({ url: null, route: 'platform' });
     }
   });
@@ -47,6 +48,7 @@ describe('the rewrites with an old site to forward to', () => {
     expect(await routed('/pdl-s2/matches/psy-vs-puck-it')).toEqual({ url: null, route: 'platform' });
     expect(await routed('/pdl-s2/matches/2f2hIwdITgZW7UjwmGQY.rsc')).toEqual({ url: here('/pdl-s2/matches/2f2hIwdITgZW7UjwmGQY'), route: 'platform' });
     for (const path of ['/tables', '/tables/elite', '/bracket', '/swiss', '/lan', '/groups', '/divisions', '/divisions/tnvOYrmsPmnWjWmjbm0x', '/playoffs']) expect((await routed(`/pdl-s2${path}`)).route, path).toBe('platform');
+    expect(await routed('/pdl-s2/match/2f2hIwdITgZW7UjwmGQY')).toEqual({ url: null, route: 'platform' });
     expect((await routed('/pdl/matches/abc')).url).toBe(`${OLD}/pdl/matches/abc`);
     expect((await routed('/pdl-s2/matches')).route).toBeNull();
     expect((await routed('/pdl-s2/matches/a/b')).route).toBeNull();
@@ -64,6 +66,14 @@ describe('the rewrites with an old site to forward to', () => {
     expect((await routed('/pdl/teams/abc.rsc')).url).toBe(`${OLD}/pdl/teams/abc.rsc`);
     expect((await routed('/wiosenna/teams/abc/players/def')).url).toBe(`${OLD}/wiosenna/teams/abc/players/def`);
     expect((await routed('/wiosenna/schedule')).url).toBe(`${OLD}/wiosenna/schedule`);
+  });
+
+  it("serves the organizer's pages and the rules' sections here, and the old site's own there", async () => {
+    for (const path of ['/pdl-s2/rules', '/pdl-s2/rules?rule=2.7.2', '/pdl-s2/rules/spoznienia', '/pdl-s2/prizes', '/pdl-s2/privacy']) {
+      expect(await routed(path), path).toEqual({ url: null, route: 'platform' });
+    }
+    expect((await routed('/pdl-s2/rules/spoznienia.rsc')).url).toBe(here('/pdl-s2/rules/spoznienia'));
+    for (const path of ['/pdl/rules', '/wiosenna/prizes', '/pdl/privacy']) expect((await routed(path)).url, path).toBe(`${OLD}${path}`);
   });
 
   it('forward a path that only starts like a team or a player', async () => {
@@ -103,7 +113,7 @@ describe('the rewrites with an old site to forward to', () => {
 
   it('forward the pages not moved yet and keep the slashes of the path', async () => {
     expect((await routed('/pdl-s2')).url).toBe(`${OLD}/pdl-s2`);
-    expect((await routed('/pdl-s2/rules?s=2')).url).toBe(`${OLD}/pdl-s2/rules?s=2`);
+    expect((await routed('/pdl-s2/caster?s=2')).url).toBe(`${OLD}/pdl-s2/caster?s=2`);
     expect((await routed('/pdl-s2/cards/duel/abc')).url).toBe(`${OLD}/pdl-s2/cards/duel/abc`);
   });
 
@@ -152,9 +162,9 @@ describe('the rewrites without an old site (local runs)', () => {
     expect(await routed('/seed-liga/teams', local)).toEqual({ url: null, route: 'platform' });
     expect((await routed('/seed-liga/teams.rsc', local)).url).toBe(here('/seed-liga/teams'));
     expect(await routed('/seed-liga/teams/abc', local)).toEqual({ url: null, route: 'platform' });
-    expect(await routed('/seed-liga/rules', local)).toEqual({ url: null, route: null });
+    expect(await routed('/seed-liga/caster', local)).toEqual({ url: null, route: null });
     expect((await routed('/api/stats/dataset', local)).url).toBeNull();
-    expect((await routed('/seed-liga/rules.rsc', local)).url).toBe('http://localhost/seed-liga/rules');
+    expect((await routed('/seed-liga/caster.rsc', local)).url).toBe('http://localhost/seed-liga/caster');
   });
 
   it('leave an old-site slug to this app, unmarked', async () => {

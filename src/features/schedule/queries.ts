@@ -3,16 +3,17 @@
 
 import 'server-only';
 import { and, asc, eq, inArray, min, ne, or, sql } from 'drizzle-orm';
+import { teamSlugs } from '@/features/site';
 import { tournamentHref, type TournamentShellRow } from '@/features/tournaments';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
 import {
   games, getDb, groups, matchCasters, matches, performances, players, rescheduleRequests, scoped, stages, standinRequests, teamMembers, teams, tournaments, users,
   type Db,
 } from '@/platform/db';
+import { webAddress } from '@/platform/text';
 import { buildMatchDetail, type MatchDetail } from './domain/match-detail';
 import type { ScheduleRows, StageRow } from './domain/rows';
 import { buildView, type ScheduleView } from './domain/view';
-import { webAddress } from './domain/web-address';
 
 /** The states of a stand-in request that let the player in. */
 const ACCEPTED = ['approved', 'appeal_approved'] as const;
@@ -43,7 +44,7 @@ export async function listSchedule(db: Db, tournamentId: string): Promise<Schedu
       bracketSide: matches.bracketSide, bracketPosition: matches.bracketPosition, code: matches.code,
       nextWinnerMatchId: matches.nextWinnerMatchId, nextWinnerSlot: matches.nextWinnerSlot, nextLoserMatchId: matches.nextLoserMatchId, nextLoserSlot: matches.nextLoserSlot,
     }).from(matches).orderBy(asc(matches.id)),
-    t.select({ id: teams.id, name: teams.name, logoUrl: teams.logoUrl, status: teams.status }).from(teams).orderBy(asc(teams.id)),
+    t.select({ id: teams.id, name: teams.name, logoUrl: teams.logoUrl, status: teams.status, registeredAt: teams.registeredAt }).from(teams).orderBy(asc(teams.id)),
     t.select({ id: groups.id, name: groups.name, tier: groups.tier, color: groups.color, position: groups.position, settings: groups.settings }).from(groups).orderBy(asc(groups.position)),
     t.select({ id: stages.id, kind: stages.kind, name: stages.name, position: stages.position, bestOf: stages.defaultBestOf, settings: stages.settings }).from(stages).orderBy(asc(stages.position)),
     t.select({ matchId: matchCasters.matchId, nickname: users.nickname, streamUrl: users.streamUrl, isMain: matchCasters.isMain })
@@ -55,10 +56,11 @@ export async function listSchedule(db: Db, tournamentId: string): Promise<Schedu
     // A forfeited game's time is when somebody entered it, not a time of play.
     t.select({ matchId: games.matchId, at: min(games.startedAt) }).from(games, eq(games.isForfeit, false)).groupBy(games.matchId),
   ]);
+  const slugs = teamSlugs(teamRows);
   const starts = new Map(startRows.map((g) => [g.matchId, iso(g.at)]));
   return {
     matches: matchRows.map((m) => ({ ...m, firstGameAt: starts.get(m.id) ?? null, scheduledAt: iso(m.scheduledAt), deadlineAt: iso(m.deadlineAt), completedAt: iso(m.completedAt) })),
-    teams: teamRows,
+    teams: teamRows.map(({ id, name, logoUrl, status }) => ({ id, slug: slugs.get(id)!, name, logoUrl, status })),
     groups: groupRows.map(({ settings, ...g }) => ({ ...g, medalUrl: settings.medalUrl ?? null })),
     stages: stageRows.map(stageRow),
     casters: casterRows.map((c) => ({ matchId: c.matchId, name: casterName(c), streamUrl: webAddress(c.streamUrl), isMain: c.isMain })),
@@ -125,7 +127,7 @@ export async function readMatchDetail(db: Db, tournamentId: string, matchId: str
       .innerJoin(players, eq(players.steamId64, performances.steamId64)),
     t.select({
       id: teamMembers.id, teamId: teamMembers.teamId, steamId64: teamMembers.steamId64, nickname: teamMembers.nickname, kind: teamMembers.kind,
-      position: teamMembers.position, mmr: teamMembers.mmr, leftAt: teamMembers.leftAt, avatarUrl: STEAM_PICTURE,
+      position: teamMembers.position, mmr: teamMembers.mmr, joinedAt: teamMembers.joinedAt, leftAt: teamMembers.leftAt, avatarUrl: STEAM_PICTURE,
     }).from(teamMembers, inArray(teamMembers.teamId, teamIds)).leftJoin(players, eq(players.steamId64, teamMembers.steamId64))
       .orderBy(asc(teamMembers.joinedAt), asc(teamMembers.id)),
     t.select({

@@ -33,7 +33,7 @@ function usePerson(p: RosterPlayer, role: boolean) {
 export function Person({ w, team, p, left, role = false }: { w: MatchWindow; team: string; p: RosterPlayer; left?: boolean; role?: boolean }) {
   const { who, isStandin, notes, facts } = usePerson(p, role);
   return (
-    <ToPlace view={w.view} to={isStandin ? null : playerPlace(team, who.steamId64)} className={left ? 'mx-person mx-person-left' : 'mx-person'}>
+    <ToPlace view={w.view} to={isStandin ? null : playerPlace(w, team, p.slug)} className={left ? 'mx-person mx-person-left' : 'mx-person'}>
       <Face name={who.nickname} src={who.avatarUrl} />
       <span className="mx-person-text">
         <span className="mx-person-name">{who.nickname}</span>
@@ -58,7 +58,7 @@ const reservesOf = (roster: readonly RosterPlayer[]) => {
 function Reserves({ w, team, list, left }: { w: MatchWindow; team: string; list: readonly RosterPlayer[]; left?: boolean }) {
   return (
     <span className={left ? 'mx-reserves mx-reserves-left' : 'mx-reserves'}>
-      {list.map((p) => <ToPlace key={p.nickname} view={w.view} to={playerPlace(team, p.steamId64)} className="mx-reserve"><Face name={p.nickname} src={p.avatarUrl} className="mx-face-s" />{p.nickname}</ToPlace>)}
+      {list.map((p) => <ToPlace key={p.nickname} view={w.view} to={playerPlace(w, team, p.slug)} className="mx-reserve"><Face name={p.nickname} src={p.avatarUrl} className="mx-face-s" />{p.nickname}</ToPlace>)}
       {!list.length && <span aria-hidden>–</span>}
     </span>
   );

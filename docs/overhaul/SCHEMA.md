@@ -323,6 +323,7 @@ Keys: primary key `(tournament_id, group_id, team_id)`. Index `(tournament_id, t
 | `name` | text | | |
 | `tag` | text | null | |
 | `logo_url` | text | null | |
+| `crest` | jsonb (4.16) | null | the logo's colour and how it is drawn, worked out when the logo arrives; its `logo` says which logo it describes |
 | `motto` | text | null | |
 | `status` | text | | `pending`, `verified`, `rejected`, `warning`, `banned`, `eliminated` |
 | `captain_user_id` | text | null | → `users` |
@@ -604,7 +605,17 @@ Keys: primary key `(tournament_id, id)`. Index `(tournament_id, published, publi
 Keys: primary keys `(tournament_id, id)`; paragraph foreign keys `(tournament_id, section_id)` and `(tournament_id, parent_id)`. Index `(tournament_id, section_id, position)`. One statement reads all paragraphs of a tournament (today the page reads them once per section). Replaces `rules/{s}` and `rules/{s}/paragraphs/{p}`.
 
 #### `prizes`
-`tournament_id`, `id`, `category text`, `description text`, `details text null`, `position smallint`, `visible bool`. Primary key `(tournament_id, id)`. Replaces `prizes/{id}`.
+One prize; prizes with the same rule stand in one line of the page. `tournament_id`, `id`, `category text` (what it is for, in the organizer's words), `description text` (a short note), `details text null` (the prize's name), `position smallint`, `visible bool`. Primary key `(tournament_id, id)`. Replaces `prizes/{id}`.
+
+Added by WP-09g (migration `prize_rules`), all nullable, so a row from the old platform stays valid and is shown from its `category`:
+
+| Column | Type | What |
+|---|---|---|
+| `rule` | jsonb | Who gets it: `{ kind: 'place', from, to }`, `{ kind: 'statistic', metric, by: 'game'\|'average', role? }`, `{ kind: 'final-mvp' }` or `{ kind: 'hand', how }`. Parsed by `src/features/content/domain/prize-rule.ts`. A statistic is a key of the stats feature; nothing computed is stored. |
+| `quantity` | smallint | How many, one for each player; null is one |
+| `amount`, `currency` | integer, text | Money instead of a thing, in whole units, with its ISO code; both or neither |
+| `image_url` | text | The prize's picture |
+| `winner_team_id`, `winner_steam_id64`, `winner_name` | text | The winner the organizer names, for a prize given by hand; at most one of the three |
 
 #### `fantasy_rounds`
 | Column | Type | Null | Meaning |
@@ -939,7 +950,7 @@ Self-contained (ADR-10 point 4), versioned in `contract/`: `{ version: 1, tourna
 The runtime state from today's `LobbySession`: `{ sides: { radiant: 'a'|'b' }, readyState: { radiantReady, direReady, radiantReadyBy?, direReadyBy? }, validationErrors: [], wrongSlotWarnings: { [steamId32]: iso }, readyCooldowns: {}, lastLobbyPlayers: [{ steamId32, teamSide }], lateVote?: { kind, lateSide, openedAt, closesAt, votes }, lateWaitUntil?, completedGames: [{ number, dotaMatchId, winner: 'radiant'|'dire' }], forfeitedGames: [{ number, forfeitedSide, winnerSide }], lobbySeriesType?, lobbyRadiantWins?, lobbyDireWins?, times: { lobbyCreatedAt?, readyCheckStartedAt?, startGameSentAt?, gameStartedAt?, gameEndedAt?, syncTriggeredAt?, timeoutWarningSentAt? } }`.
 
 ### 4.16 Small JSON columns elsewhere
-`users.notify_prefs` `{ discord: { [type]: bool } }`; `organizations.links`, `branding`; `domains.details`; `audit_log.data`; `jobs.payload` (per job type, in its feature); `team_members.smurf_accounts`; `players.top_heroes`; `games.picks_bans`; `matches.draft_penalties`; `card_reports.client/log/context/duel_snapshot`; `card_activity.pending_find`; `platform_settings.value`.
+`users.notify_prefs` `{ discord: { [type]: bool } }`; `organizations.links`, `branding`; `domains.details`; `audit_log.data`; `jobs.payload` (per job type, in its feature); `team_members.smurf_accounts`; `teams.crest` `{ logo, ratio, color?, background?, x?, y? }`; `players.top_heroes`; `games.picks_bans`; `matches.draft_penalties`; `card_reports.client/log/context/duel_snapshot`; `card_activity.pending_find`; `platform_settings.value`.
 
 ---
 

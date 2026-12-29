@@ -7,7 +7,7 @@ import * as s from '@/platform/db/schema';
 import { insertPermissionWorld } from '@/platform/auth/testing';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { aMatch, aMember, aPlayer, aStage, aTeam, aUser } from '../../../scripts/seed';
-import { readSearchRows, readVisitorPlaces, SEARCH_READS, VISITOR_READS } from './queries';
+import { listTeamSlugs, readSearchRows, readVisitorPlaces, SEARCH_READS, VISITOR_READS } from './queries';
 
 const STEAM = '76561198000000001';
 const GONE = '76561198000000002';
@@ -50,10 +50,20 @@ async function statements(call: () => Promise<unknown>): Promise<number> {
   }
 }
 
+describe('the teams of the site map', () => {
+  it('lists the teams of every public tournament by their names in addresses, in one statement', async () => {
+    let slugs = new Map<string, string[]>();
+    expect(await statements(async () => { slugs = await listTeamSlugs(t.db); })).toBe(1);
+    // Without the rejected sign-up.
+    expect(slugs.get('t-one')).toEqual(['druzyna-a', 'druzyna-b']);
+    expect(slugs.get('t-two')).toHaveLength(1);
+  });
+});
+
 describe("the visitor's places in a tournament", () => {
   it.each([
-    ['captain-a', { team: { id: 'team-a', name: 'Drużyna A' }, caster: false, staff: false, steamId: null }],
-    ['member', { team: { id: 'team-b', name: 'Drużyna B' }, caster: false, staff: false, steamId: STEAM }],
+    ['captain-a', { team: { id: 'team-a', name: 'Drużyna A', slug: 'druzyna-a' }, caster: false, staff: false, steamId: null }],
+    ['member', { team: { id: 'team-b', name: 'Drużyna B', slug: 'druzyna-b' }, caster: false, staff: false, steamId: STEAM }],
     ['left', { team: null, caster: false, staff: false, steamId: GONE }],
     ['caster', { team: null, caster: true, staff: false, steamId: null }],
     ['referee', { team: null, caster: false, staff: false, steamId: null }],
@@ -81,8 +91,8 @@ describe("the visitor's places in a tournament", () => {
 describe('the search index rows', () => {
   it("hold the tournament's teams (not the rejected), its players without coaches or leavers, and its rules", async () => {
     const rows = await readSearchRows(t.db, 't-one');
-    expect(rows.teams.map((x) => x.id).sort()).toEqual(['team-a', 'team-b']);
-    expect(rows.players).toEqual([{ teamId: 'team-b', name: 'Członek' }]);
+    expect(rows.teams.map((x) => [x.id, x.slug])).toEqual([['team-a', 'druzyna-a'], ['team-b', 'druzyna-b']]);
+    expect(rows.players).toEqual([{ teamId: 'team-b', slug: 'czlonek', name: 'Członek' }]);
     expect(rows.rules).toEqual([{ id: 'zapisy', title: 'Zapisy' }, { id: 'kary', title: 'Kary' }]);
     expect(JSON.parse(JSON.stringify(rows))).toEqual(rows);
   });

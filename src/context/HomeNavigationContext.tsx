@@ -9,10 +9,6 @@ interface HomeNavigationContextValue {
   goToHomeSection: (index: number) => void;
   /** Returns true if the homepage is currently mounted and registered. */
   isHomeActive: () => boolean;
-  /** The team ID to highlight/expand in the Teams section, or null. */
-  highlightedTeamId: string | null;
-  /** Directly set the highlighted team ID without scrolling. */
-  setHighlightedTeamId: (id: string | null) => void;
   /** A stats-hub view (catalog id) the stats section should open, or null once it has. */
   statsView: string | null;
   /** Ask the stats section to open a view; the hub clears it after switching. */
@@ -23,15 +19,12 @@ const HomeNavigationContext = createContext<HomeNavigationContextValue>({
   registerGoToSection: () => {},
   goToHomeSection: () => {},
   isHomeActive: () => false,
-  highlightedTeamId: null,
-  setHighlightedTeamId: () => {},
   statsView: null,
   setStatsView: () => {},
 });
 
 export function HomeNavigationProvider({ children }: { children: React.ReactNode }) {
   const goToSectionRef = useRef<((index: number) => void) | null>(null);
-  const [highlightedTeamId, setHighlightedTeamId] = useState<string | null>(null);
   const [statsView, setStatsView] = useState<string | null>(null);
 
   const registerGoToSection = useCallback((fn: ((index: number) => void) | null) => {
@@ -45,7 +38,7 @@ export function HomeNavigationProvider({ children }: { children: React.ReactNode
   const isHomeActive = useCallback(() => goToSectionRef.current !== null, []);
 
   return (
-    <HomeNavigationContext.Provider value={{ registerGoToSection, goToHomeSection, isHomeActive, highlightedTeamId, setHighlightedTeamId, statsView, setStatsView }}>
+    <HomeNavigationContext.Provider value={{ registerGoToSection, goToHomeSection, isHomeActive, statsView, setStatsView }}>
       {children}
     </HomeNavigationContext.Provider>
   );
@@ -54,7 +47,7 @@ export function HomeNavigationProvider({ children }: { children: React.ReactNode
 export const useHomeNavigation = () => useContext(HomeNavigationContext);
 
 /** All homepage sections in display order; optional ones are dropped by getHomeSections. */
-const HOME_SECTION_ORDER = ['start', 'teams', 'stats', 'cards', 'pickem', 'my-team'] as const;
+const HOME_SECTION_ORDER = ['start', 'stats', 'cards', 'pickem', 'my-team'] as const;
 export type HomeSectionKey = (typeof HOME_SECTION_ORDER)[number];
 
 export interface HomeSectionOptions {

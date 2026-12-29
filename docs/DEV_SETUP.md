@@ -33,7 +33,7 @@ Phases are `registration`, `draw` (sign-ups closed, nothing drawn), `mid-season`
 
 `dev:local` serves the database folder over the PostgreSQL protocol on `127.0.0.1:54329` and starts `next dev` with every secret blank and `PLATFORM_ROUTING=on` (below). With `--start` it runs `next start` on the last production build instead, for measuring one (`node scripts/tools/build-offline.mjs` builds it). It also blanks every value from `.env` files, so a `.env.local` with real credentials cannot reach a local run. Options: `--port 3200`, `--db-port 54330`. Port 3000 is refused, because the owner's own dev server uses it. Stop it with Ctrl+C. Only one process can open the database folder: stop `dev:local` before running `db:seed` again.
 
-**What works locally.** Only pages moved to the new platform read the local database. So far that is, for every tournament in it, `/<slug>/teams` and `/<slug>/schedule` with the match dialog (WP-09a; the dialog reads `/api/v1/matches/detail`), `/<slug>/teams/<team>` and `/<slug>/teams/<team>/players/<player>` (redirects to the home page's teams section, which is still an old page), the tournament frame of every page (navbar, theme, title, preview image `/<slug>/opengraph-image`; WP-08), `/sitemap.xml` (it lists the tournaments and their pages) and `/robots.txt`. A slug the database does not have, or a draft, answers 404 on every page. The card game prototypes (`/prototype/cards/game`, `/prototype/cards/match`) need no database. The other pages (in `src/app/[tournamentSlug]/(legacy)/`) are still the old site's: they render inside the new frame and show no data, because they read Firestore from the browser and the local run has no Firebase project. Each work package that moves a page makes it work here.
+**What works locally.** Only pages moved to the new platform read the local database. So far that is, for every tournament in it, `/<slug>/teams` with every team and player, `/<slug>/schedule` with its steps, `/<slug>/matches/<match>` (WP-09c, WP-09e), the tournament frame of every page (navbar, theme, title, preview image `/<slug>/opengraph-image`; WP-08), `/sitemap.xml` (it lists the tournaments and their pages) and `/robots.txt`. A slug the database does not have, or a draft, answers 404 on every page. The card game prototypes (`/prototype/cards/game`, `/prototype/cards/match`) need no database. The other pages (in `src/app/[tournamentSlug]/(legacy)/`) are still the old site's: they render inside the new frame and show no data, because they read Firestore from the browser and the local run has no Firebase project. Each work package that moves a page makes it work here.
 
 **The real tournaments locally.** The import tool writes the four captured tournaments into the same folder (stop `dev:local` first): `npx tsx scripts/import/index.ts --from ../overhaul/data-exports --db .local/pglite`.
 
@@ -62,6 +62,8 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run dev:lo
 
 The scripts accept only an address on this machine (`localhost`, `127.0.0.1`, `::1`) or CI's container (`postgres`). They never read `.env` files.
 
+**Team colours.** A team's colour and the way its logo stands in a stripe are stored in `teams.crest`. The import reads them from the logos; for a database imported earlier, stop `dev:local` and run `npm run db:crests` (local databases only). Both fetch logos only from the upload buckets they are told of, so set `NEXT_PUBLIC_UPLOAD_BUCKETS` for them as for a build; run `db:crests` once more after pulling WP-09e's review fixes, which store whether a logo is a flag.
+
 **Season moments: the real tournaments at any moment of their season** (WP-86, `scripts/moments/`). The imported tournaments are the end of each season. `db:moment` copies one, or a seed tournament, to a new slug as it stood at a moment, with every time moved so that the moment is now; the copy is an ordinary public tournament, so every page shows it as if the season were at that point today. Stop `dev:local` first (or give the running site's database with `--database postgres://postgres:postgres@127.0.0.1:54329/postgres`, see below).
 
 ```bash
@@ -73,6 +75,8 @@ npm run db:moment -- --remove --slug wiosenna-matchday
 npm run db:moment -- --remove --tournament wiosenna          # every copy of Wiosenna
 npm run db:moment -- --remove --all
 ```
+
+A local database imported before 2026-12-29 has one prize for Wiosenna instead of the seven its organizer lists. `npx tsx scripts/import/local-prizes.ts` writes them into it and into its copies, with `dev:local` stopped; it refuses any database that is not on this machine.
 
 | Moment | What the copy shows | When, in the source's own data |
 |---|---|---|

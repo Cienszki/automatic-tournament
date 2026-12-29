@@ -1,12 +1,12 @@
 // /sitemap.xml, generated on request from the database and kept for an hour (WP-03). It is never
 // built ahead: a build reads no database. Without DATABASE_URL, or when the database cannot be
 // reached, it lists only the home page and says why in the log.
-
 import type { MetadataRoute } from 'next';
 import { unstable_cache } from 'next/cache';
 import { pathOf } from '@/features/site';
 import { shapeOf, tablesPlaces, type StageSettings } from '@/features/tables';
 import { sitemapEntries } from '@/features/tournaments';
+import { listTeamSlugs } from '@/features/site/queries';
 import { listListedTournaments } from '@/features/tournaments/queries';
 import { log } from '@/platform/log';
 import { siteUrl } from '@/platform/origins';
@@ -20,7 +20,7 @@ const tablesPages = ({ stages, status }: { stages: readonly StageSettings[]; sta
   tablesPlaces(shapeOf(stages)).filter((p) => p.kind !== 'tables' && (p.kind === 'swiss' || status !== 'registration')).map(pathOf);
 
 const cachedEntries = unstable_cache(
-  async (baseUrl: string) => sitemapEntries(baseUrl, (await listListedTournaments()).map((t) => ({ ...t, tables: tablesPages(t) })), new Date()),
+  async (baseUrl: string) => sitemapEntries(baseUrl, (await listListedTournaments()).map((t) => ({ ...t, tables: tablesPages(t) })), new Date(), await listTeamSlugs()),
   ['sitemap-entries'],
   { revalidate: ONE_HOUR, tags: ['sitemap'] },
 );

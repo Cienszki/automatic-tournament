@@ -31,9 +31,14 @@ export const somethingOpen = (): boolean => [...document.querySelectorAll(OPEN)]
 export interface KeyEntry { keys: string; label: string; run: () => boolean | void }
 
 function useEntries(): KeyEntry[] {
-  const { model, here, href, go, tabs, setSearchOpen } = useFrame();
+  const { model, here, href, go, tabs, beside, setSearchOpen } = useFrame();
   const t = useTranslations('site');
   const step = useCallback((dir: -1 | 1): boolean => {
+    if (beside) {
+      const place = dir < 0 ? beside.prev : beside.next;
+      if (place) go(href(place), { replace: beside.replace });
+      return !!place;
+    }
     const row = tabs?.[tabs.length - 1];
     if (!row) return false;
     const i = row.tabs.findIndex((x) => x.key === currentTab(row, here));
@@ -41,15 +46,15 @@ function useEntries(): KeyEntry[] {
     if (!to) return false;
     go(href(to.place));
     return true;
-  }, [tabs, here, go, href]);
+  }, [tabs, beside, here, go, href]);
   return useMemo(() => [
     ...(model.home.key === '0' ? [{ keys: '0', label: t('keys.start'), run: () => go(href(model.home.place)) }] : []),
     ...model.places.map((p) => ({ keys: p.key, label: t(`words.${p.name}`), run: () => go(href(p.place)) })),
     { keys: '/', label: t('keys.search'), run: () => setSearchOpen(true) },
-    { keys: 'ArrowLeft', label: t('keys.prev'), run: () => step(-1) },
-    { keys: 'ArrowRight', label: t('keys.next'), run: () => step(1) },
+    { keys: 'ArrowLeft', label: beside?.labels.prev ?? t('keys.prev'), run: () => step(-1) },
+    { keys: 'ArrowRight', label: beside?.labels.next ?? t('keys.next'), run: () => step(1) },
     { keys: 'Escape', label: t('keys.up'), run: () => { const up = parentOf(here); if (up) go(href(up)); return !!up; } },
-  ], [model, here, href, go, step, setSearchOpen, t]);
+  ], [model, here, href, go, step, beside, setSearchOpen, t]);
 }
 
 const KEY_TEXT: Record<string, string> = { ArrowLeft: '←', ArrowRight: '→', Escape: 'Esc' };

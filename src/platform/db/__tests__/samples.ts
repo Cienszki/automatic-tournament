@@ -94,10 +94,12 @@ export const SAMPLES = {
     { from: { place: 3, best: 2, by: ['points_per_match', 'game_difference_per_match'] }, to: 'eliminated' },
   ],
   'app.groups.settings': { highlights: [{ color: '#FFD700', count: 2, from: 'top' }], medalUrl: null, matchdayLabel: 'Thursday 20:00 CET' },
+  'app.teams.crest': { logo: 'https://example.com/team.png', ratio: 1.25, color: 'hsl(53 94% 55%)', background: '#ffe419', x: [0.265, 1.05], y: [0.075, 0.72] },
   'app.team_members.smurf_accounts': [{ steamId64: '76561198000000009', profileUrl: 'https://steamcommunity.com/id/x' }],
   'app.matches.draft_penalties': [{ id: 'p1', teamId: 'team-1', games: [], level: 2, issuedAt: AT, issuedBy: 'user-1' }],
   'app.games.picks_bans': [{ heroId: 1, isPick: true, order: 0, team: 0 }, { heroId: 2, isPick: false, order: 1, team: 1 }],
   'app.performances.extra': { multiKills: { '2': 1 }, role: 'Carry', ...({ goldAt10: 4200, purchaseLog: [{ time: 10, key: 'tango' }] } as object) },
+  'app.prizes.rule': { kind: 'place', from: 3, to: 4 },
   'app.pickem_picks.predictions': { kind: 'placement-baskets', baskets: { place_1: ['team-1'], place_2: ['team-2'] }, scores: { 'team-1': 3 } },
   'app.card_collections.cards': [{
     id: '76561198000000001:match-1', pid: '76561198000000001', name: 'Gracz', team: { id: 'team-1', name: 'Team One', tag: 'ONE' },

@@ -3,6 +3,7 @@
 // the steps of Terminarz come ready from the schedule. `buildSearchIndex` (domain) makes the index.
 
 import 'server-only';
+import { buildRulebook } from '@/features/content';
 import { STATS_PAGES, statsPageTitle } from '@/features/stats';
 import type { SiteFeatures } from './domain/navigation';
 import type { Place } from './domain/places';
@@ -54,6 +55,10 @@ function sections(rows: SearchRows, ctx: SearchContext, t: Translate): SearchSou
   return list.flatMap(([on, place, title]) => (on ? [{ place, title }] : []));
 }
 
+/** A section by its word in the address (`/rules/spoznienia`), as the rules page names it. */
+const sectionWords = (rules: SearchRows['rules']): SearchSource['rules'] =>
+  buildRulebook(rules.map((r, position) => ({ ...r, position, paragraphs: [] }))).map(({ slug, title }) => ({ id: slug, title }));
+
 export function searchSourceOf(rows: SearchRows, ctx: SearchContext, t: Translate): SearchSource {
   const { played, matches, steps } = ctx.schedule;
   return {
@@ -64,6 +69,6 @@ export function searchSourceOf(rows: SearchRows, ctx: SearchContext, t: Translat
     steps: [...steps, ...groups(rows, ctx, t)],
     // The stats pages only once there is something to count.
     statsPages: played ? STATS_PAGES.map((p) => ({ id: p.id, title: statsPageTitle(p, ctx.format), blurb: p.blurb })) : [],
-    rules: rows.rules,
+    rules: sectionWords(rows.rules),
   };
 }

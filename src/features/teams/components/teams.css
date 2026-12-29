@@ -1,0 +1,299 @@
+/* Drużyny (`/teams`, a team, a player): the page under the band. With room for three columns the page is
+   exactly as tall as the window, and the rows, the matches and the portraits are composed to the height
+   that is left; the sums are the style sheet's own (container units), so the first paint is right.
+   Colours through the theme's variables and the team's own (--team). */
+
+.tm {
+  --ink: var(--site-text); --ink-heading: var(--site-heading); --ink-title: var(--tournament-title, var(--site-text)); --ink-muted: var(--site-muted);
+  --line: var(--site-line); --line-strong: var(--site-line-strong); --wash: var(--site-wash); --accent: var(--site-accent); --surface: var(--site-surface); --live: var(--site-live);
+  /* What won: the theme's heading colour where the organizer chose one (TeamsSection.tsx), else the accent lifted toward the text. */
+  --mark: color-mix(in srgb, var(--accent) 68%, var(--ink));
+  --faint: color-mix(in srgb, var(--ink) 52%, transparent);
+  --gut: var(--site-gut); --tm-z: 1;
+  color: var(--ink);
+}
+@media (min-width: 1320px) { .tm { display: flex; flex-direction: column; height: calc(100dvh / var(--tm-z)); min-height: 780px; } }
+@media (min-width: 1998px) { .tm, .tm-tip { --tm-z: 1.15; } }
+@media (min-width: 2320px) { .tm, .tm-tip { --tm-z: 1.3; } }
+@media (min-width: 2620px) { .tm, .tm-tip { --tm-z: 1.45; } }
+.tm, .tm-tip { zoom: var(--tm-z, 1); }
+:where(.tm) small { font-size: inherit; }
+:where(.tm) b { font-weight: 700; }
+:where(.tm) u { text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.tm button[data-tip] { cursor: help; outline: none; }
+.tm button.tm-captain { cursor: pointer; }
+.tm button[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.tm-caps { text-transform: uppercase; }
+.tm-none { padding: 96px var(--gut); text-align: center; color: var(--ink-muted); }
+.tm-note { padding-block: 16px; font-size: 14px; color: var(--ink-muted); }
+
+/* Text as large as its box allows (`--em`: the narrowest box it fits, in ems). */
+.tm-fit { display: block; flex: 1; min-width: 0; container-type: inline-size; }
+.tm-fit-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; line-height: 1.25; font-size: clamp(var(--min), 100cqw / var(--em), var(--max)); }
+
+/* -- The columns -------------------------------------------------------------------------------------- */
+
+.tm-cols { width: 100%; max-width: 2200px; margin-inline: auto; padding: 20px var(--gut) 28px; display: grid; gap: 32px 44px; align-content: start; transition: opacity 120ms; }
+/* The band shows the next team already; its page is on the way. */
+.tm-cols[data-late] { opacity: .3; transition: opacity 160ms 90ms; }
+.tm-col, .tm-room { min-width: 0; }
+.tm-room { container-type: inline-size; }
+@media (min-width: 764px) {
+  .tm-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tm-cols:not([data-stage]) > .tm-matches { grid-column: 2; grid-row: 1 / 3; }
+  .tm-cols[data-stage] > .tm-roster { grid-column: 1 / -1; }
+}
+@media (min-width: 1320px) {
+  .tm-cols { flex: 1 1 0; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+  .tm-cols:not([data-stage]) > .tm-matches { grid-column: auto; grid-row: auto; }
+  .tm-cols[data-stage="first"] > .tm-roster { grid-column: span 2; }
+  .tm-cols[data-player] > .tm-roster { grid-column: 1; }
+  .tm-cols[data-player] > :is(.tm-matches, .tm-style, .tm-pubs) { display: none; }
+  .tm-col { display: flex; flex-direction: column; min-height: 0; }
+  .tm-room { flex: 1; min-height: 0; container-type: size; }
+}
+
+.tm-label { display: flex; align-items: baseline; gap: 8px; min-height: 25px; padding-bottom: 6px; background: linear-gradient(var(--c), var(--c)) 0 100% / 40px 1px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat; --c: var(--team); }
+/* A team's own colour (a yellow logo) can vanish on a light page: it is darkened towards the text there. */
+.site[data-light] .tm-label { --c: color-mix(in srgb, var(--team) 45%, var(--ink)); }
+.tm-label > h2 { font-size: 12px; line-height: 18px; text-transform: uppercase; letter-spacing: .2em; color: var(--c); }
+.tm-label > :not(h2) { margin-left: auto; font-size: 11px; color: var(--ink-muted); }
+.tm-label-note { position: relative; margin-right: 8px; }
+/* A finger's room, over the heading: the rows below keep their own. */
+.tm-label-note::after { content: ""; position: absolute; inset: -28px -8px -3px; }
+
+/* -- Pictures ----------------------------------------------------------------------------------------- */
+
+.tm-avatar { flex: none; width: var(--size); height: var(--size); border-radius: 999px; object-fit: cover; }
+.tm-avatar-none { display: inline-grid; place-items: center; font-weight: 700; font-size: max(9px, var(--size) * .36); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); }
+.tm-best { box-shadow: 0 0 0 2px var(--team); }
+.tm-crest { flex: none; width: var(--crest); height: var(--crest); object-fit: contain; }
+.tm-crest-none { display: inline-grid; place-items: center; font-weight: 700; font-size: min(max(8px, var(--crest) * .34), var(--crest) * .94 / var(--em)); background: var(--wash); color: var(--ink-muted); }
+.tm-hero { display: block; flex: none; width: var(--hero); aspect-ratio: 16 / 9; object-fit: cover; background: var(--wash); }
+.tm-picture { display: contents; }
+.tm-picture > source { display: none; }
+.tm-role { display: inline-flex; flex: none; width: 16px; color: var(--ink-muted); }
+.tm-role > svg { width: 16px; height: 16px; }
+/* A portrait with a number in its corner. */
+.tm-counted { position: relative; display: block; min-width: 0; }
+.tm-counted > b { position: absolute; right: 0; bottom: 0; padding: 0 4px; font-size: 11px; line-height: 1.45; background: rgba(0, 0, 0, .75); color: #fff; font-variant-numeric: tabular-nums; }
+.tm-counted-big > b, .tm-three b, .tm-pubs b { padding: 2px 8px 2px 14px; font-size: 14px; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%); }
+
+/* -- Skład ---------------------------------------------------------------------------------------------- */
+
+.tm-rows { --row: 62px; --name: 15.5px; --size: clamp(36px, var(--row) * .66, 76px); --hero: 40px; --shown: 2; }
+.tm-rows > li { border-bottom: 1px solid var(--line); }
+.tm-player { display: flex; align-items: center; gap: 14px; min-height: var(--row); padding: 0 8px 0 12px; outline: none; transition: background-color 150ms; }
+.tm-player:hover { background: var(--wash); }
+.tm-player:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.tm-player[aria-current] { background: linear-gradient(90deg, color-mix(in srgb, var(--team) 26%, transparent), color-mix(in srgb, var(--team) 8%, transparent)); box-shadow: inset 3px 0 0 var(--team); }
+.tm-who { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
+.tm-who-words { flex: 1; min-width: 0; }
+.tm-who-words > small { display: block; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.tm-mini { display: flex; gap: 4px; flex: none; width: calc(var(--shown) * (var(--hero) + 4px) - 4px); }
+.tm-mini > :nth-child(3) { display: none; }
+.tm-score { width: 48px; text-align: right; font-size: var(--name); font-variant-numeric: tabular-nums; }
+.tm-score[data-best] { color: var(--mark); }
+.tm-score[data-none] { color: var(--ink-muted); }
+@container (max-width: 399px) { .tm-player, .tm-who { gap: 10px; } }
+@container (max-width: 339px) { .tm-rows { --shown: 1; } .tm-mini > :nth-child(2) { display: none; } }
+@container (min-width: 400px) { .tm-rows { --hero: min(54px, (100cqw - 270px) / 2 - 4px); } }
+@container (min-width: 500px) { .tm-rows { --shown: 3; --hero: min(54px, (100cqw - 270px) / 3 - 4px); } .tm-mini > :nth-child(3) { display: block; } }
+@media (min-width: 1320px) {
+  .tm-rows { --row: clamp(48px, (100cqh - 46px) / var(--rows) - 1px, 126px); }
+  .tm-player { height: var(--row); }
+  @container (max-height: 350px) { .tm-rows { --shown: 2; --hero: min(54px, (100cqw - 270px) / 2 - 4px); } .tm-mini > :nth-child(3) { display: none; } }
+  @container (min-height: 381px) { .tm-rows { --name: 17px; } }
+  @container (min-height: 491px) { .tm-rows { --name: 19px; } .tm-who-words > small { font-size: 13px; } .tm-role > svg { width: 18px; height: 18px; } .tm-role { width: 18px; } }
+  @container (min-height: 491px) and (min-width: 400px) { .tm-rows { --hero: min(66px, (100cqw - 270px) / 2 - 4px); } }
+  @container (min-height: 491px) and (min-width: 500px) { .tm-rows { --hero: min(66px, (100cqw - 270px) / 3 - 4px); } }
+}
+.tm-bench { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 45px; padding-left: 12px; font-size: 13.5px; color: var(--ink-muted); --size: 26px; }
+.tm-bench > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.tm-bench > span > b { margin-left: -10px; color: var(--ink); }
+.tm-bench a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; color: var(--ink); text-underline-offset: 4px; }
+.tm-bench a:hover, .tm-bench a[aria-current] { text-decoration: underline; }
+.tm-bench small { font-size: 12px; font-weight: 400; color: var(--faint); }
+
+/* Before the season: each player's public games beside them (under them on a phone). */
+.tm-strip { display: none; }
+[data-strips] .tm-labels > :not(:first-child) { display: none; }
+[data-strips] .tm-mini { display: none; }
+[data-strips] .tm-player { flex-wrap: wrap; padding-block: 8px; gap: 8px 40px; }
+[data-strips] .tm-who { flex: 1 0 100%; }
+[data-strips] .tm-strip:not([data-empty]):not(.tm-strip-overall) { display: grid; flex: 1 0 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.tm-strip .tm-hero { width: 100%; }
+@media (min-width: 764px) {
+  [data-strips] :is(.tm-labels, .tm-player) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 40px; }
+  [data-strips] .tm-labels > :nth-child(2) { display: flex; }
+  [data-strips] .tm-player { padding-block: 0; }
+}
+@media (min-width: 1320px) {
+  [data-strips] .tm-rows { --row: clamp(52px, (100cqh - 46px) / var(--rows) - 1px, 124px); }
+  [data-strips="both"] :is(.tm-labels, .tm-player) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.1fr); }
+  [data-strips="both"] .tm-labels > :nth-child(3) { display: flex; }
+  [data-strips="both"] .tm-player > .tm-strip-overall { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .tm-strip .tm-hero { max-height: calc(var(--row) - 18px); }
+  /* Beside an open player the line-up is a third of the page: the heroes are the small ones again. */
+  .tm-cols[data-player] [data-strips] :is(.tm-labels, .tm-player) { display: flex; flex-wrap: nowrap; }
+  .tm-cols[data-player] [data-strips] .tm-labels { display: block; }
+  .tm-cols[data-player] [data-strips] :is(.tm-labels > :not(:first-child), .tm-strip) { display: none; }
+  .tm-cols[data-player] [data-strips] .tm-mini { display: flex; }
+  .tm-cols[data-player] [data-strips] .tm-who { flex: 1 1 0; }
+}
+.tm-pub-row { display: flex; align-items: center; gap: 8px; height: calc(var(--row) + 1px); }
+.tm-pubs .tm-rows { --hero: max(70px, min((100cqw - 16px) / 3, (var(--row) - 14px) * 16 / 9)); }
+
+/* -- Mecze ---------------------------------------------------------------------------------------------- */
+
+/* A link, or the button of a closed series, that covers its row, under the links the row holds. */
+.tm-over-all { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; transition: background-color 150ms; }
+.tm-over-all:hover { background: var(--wash); }
+.tm-over-all:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.tm-mark { flex: none; width: 16px; height: 16px; color: var(--ink-muted); opacity: .55; pointer-events: none; }
+:is(.tm-next, .tm-series-line):hover .tm-mark { opacity: 1; color: var(--ink-heading); }
+
+.tm-next { position: relative; display: flex; align-items: center; gap: 18px; flex: none; height: 96px; padding-inline: 14px; border-bottom: 1px solid var(--line); background: linear-gradient(90deg, color-mix(in srgb, var(--team) 24%, transparent), transparent 85%); box-shadow: inset 3px 0 0 var(--team); }
+.tm-next[data-live] { background: linear-gradient(90deg, color-mix(in srgb, var(--live) 24%, transparent), transparent 85%); box-shadow: inset 3px 0 0 var(--live); }
+.tm-next-none { padding-inline: 4px; font-size: 14px; color: var(--ink-muted); background: none; box-shadow: none; }
+.tm-next-crest, .tm-series-crest { position: relative; flex: none; outline: none; transition: transform 150ms var(--site-ease); }
+a:is(.tm-next-crest, .tm-series-crest):hover { transform: scale(1.12); }
+a:is(.tm-next-crest, .tm-series-crest):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tm-next-crest { --crest: 56px; }
+.tm-next-words { flex: 1; min-width: 0; pointer-events: none; }
+.tm-kicker { display: flex; align-items: center; gap: 6px; font-size: 11px; line-height: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; color: var(--mark); }
+.tm-next[data-live] .tm-kicker { color: var(--live); }
+.tm-when { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+.tm-next > b { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+.tm-next-until { font-size: 15px; }
+.tm-next-score { font-size: 30px; line-height: 1; }
+
+/* On a phone: lines of one height, the latest series open (both of two). */
+.tm-matches .tm-room { position: relative; }
+.tm-all-open { position: absolute; width: 1px; height: 0; }
+[data-few] > .tm-all-open { height: 1px; }
+.tm-list { --per: 8; --row: 58px; animation: tm-fade 170ms ease-out both; }
+.tm-series { --line-h: 42px; border-bottom: 1px solid var(--line); }
+.tm-series:nth-child(n + 9) { display: none; }
+.tm-series-line { position: relative; display: flex; align-items: center; gap: 14px; height: var(--row); padding: 0 2px 0 4px; }
+.tm-series-crest { --crest: 44px; }
+.tm-series-words { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; pointer-events: none; }
+.tm-series-words > small { flex: none; font-size: 13.5px; white-space: nowrap; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.tm-series-score { flex: none; width: 54px; text-align: right; font-size: 21px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.tm-series-score[data-result="won"] { color: var(--mark); }
+.tm-series-score[data-result="lost"] { color: var(--ink-muted); }
+.tm-series-games { display: flex; flex-direction: column; justify-content: center; height: 0; overflow: hidden; visibility: hidden; opacity: 0; outline: none; transition: height 240ms cubic-bezier(.4, 0, .2, 1), opacity 180ms, visibility 240ms, background-color 150ms; }
+.tm-series-games:hover { background: var(--wash); }
+.tm-series[data-open] .tm-series-games, [data-few] .tm-series-games { height: calc(var(--games) * var(--line-h) + 12px); visibility: visible; opacity: 1; }
+.tm-game { --hero: min(64px, (var(--line-h) - 6px) * 16 / 9, (100cqw - 72px) / 10 - 3px); display: flex; align-items: center; justify-content: space-between; flex: none; height: var(--line-h); padding-left: 4px; }
+.tm-lineup { display: flex; gap: 3px; min-width: 0; }
+.tm-lineup[data-lost] { opacity: .42; }
+/* A wide heading font may need more for the kills: the portraits give way. */
+.tm-lineup .tm-hero { flex: 0 1 var(--hero); min-width: 0; height: calc(var(--line-h) - 6px); aspect-ratio: auto; }
+.tm-kills { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0 4px; flex: none; min-width: 62px; padding-inline: 4px; font-size: 13px; line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+.tm-kills > b:first-child { text-align: right; }
+.tm-kills > i { font-style: normal; }
+.tm-kills > [data-won] { color: var(--mark); }
+.tm-kills > small { grid-column: 1 / -1; text-align: center; font-family: var(--tournament-body-font, inherit); font-weight: 400; font-size: 11px; line-height: 1.2; }
+.tm-minutes { display: none; }
+@media (max-width: 413px), (min-width: 764px) and (max-width: 871px), (min-width: 1320px) and (max-width: 1417px) { .tm-lineup .tm-hero { height: var(--hero); } }
+@container (max-width: 479px) { .tm-series-words { display: block; } .tm-series-words > small { display: block; font-size: 12.5px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; } }
+@container (min-width: 480px) {
+  .tm-game { --hero: min(64px, (var(--line-h) - 6px) * 16 / 9, (100cqw - 168px) / 10 - 3px); }
+  .tm-kills { min-width: 80px; font-size: 15px; }
+  .tm-kills > small { display: none; }
+  .tm-minutes { display: block; width: 56px; text-align: right; font-size: 12.5px; white-space: nowrap; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+}
+
+/* On a computer the list is as tall as the column. Every series stands open when the longest list of the
+   tournament would fit (`--need`), so that no team's list has another shape; else one of them, and the
+   others share what it leaves. `clamp(0px, (a - b) * 9999, x)` is "x when a is more than b, else nothing". */
+@media (min-width: 1320px) {
+  .tm-matches .tm-room {
+    --height: (100cqh - 4px);
+    --row-all: min(64px, var(--height) * .12);
+    --line-all: min(62px, (var(--height) - var(--series) * (var(--row-all) + 1px) - var(--with-games) * 12px) / var(--all-games));
+    --open-one: min(var(--in-series) * 48px + 12px, var(--height) * .34);
+    --yes: (var(--height) - var(--need) + .5px) * 9999;
+    --no: (var(--need) - .5px - var(--height)) * 9999;
+  }
+  .tm-all-open, [data-few] > .tm-all-open { height: clamp(0px, var(--yes), 1px); }
+  .tm-series-crest { --crest: min(40px, var(--row) - 12px); }
+  .tm-list { --per: 3; --row-one: min(60px, (var(--height) - var(--open-one)) / min(var(--per), var(--series)) - 1px); --row: calc(clamp(0px, var(--yes), var(--row-all)) + clamp(0px, var(--no), var(--row-one))); }
+  .tm-series { --line-h: calc(clamp(0px, var(--yes), var(--line-all)) + clamp(0px, var(--no), min(60px, (var(--open-one) - 12px) / max(1, var(--games))))); --body: calc(var(--games) * var(--line-all) + 12px); }
+  .tm-series:nth-child(n + 4) { display: none; }
+  .tm-series .tm-series-games, [data-few] .tm-series .tm-series-games { height: clamp(0px, var(--yes), var(--body)); visibility: visible; opacity: 1; }
+  .tm-series[data-open] .tm-series-games, [data-few] .tm-series[data-open] .tm-series-games { height: calc(clamp(0px, var(--yes), var(--body)) + clamp(0px, var(--no), var(--open-one))); }
+  @container (min-height: 283px) { .tm-list { --per: 4; } .tm-series:nth-child(4) { display: block; } }
+  @container (min-height: 352px) { .tm-list { --per: 5; } .tm-series:nth-child(5) { display: block; } }
+  @container (min-height: 422px) { .tm-list { --per: 6; } .tm-series:nth-child(6) { display: block; } }
+  @container (min-height: 482px) { .tm-list { --per: 7; } .tm-series:nth-child(7) { display: block; } }
+  @container (min-height: 528px) { .tm-list { --per: 8; } .tm-series:nth-child(8) { display: block; } }
+  @container (min-height: 574px) { .tm-list { --per: 9; } .tm-series:nth-child(9) { display: block; } }
+  @container (min-height: 620px) { .tm-list { --per: 10; } .tm-series:nth-child(10) { display: block; } }
+  @container (min-height: 666px) { .tm-list { --per: 11; } .tm-series:nth-child(11) { display: block; } }
+  @container (min-height: 712px) { .tm-list { --per: 12; } .tm-series:nth-child(12) { display: block; } }
+}
+.tm-turn { display: inline-flex; align-items: center; gap: 4px; margin-block: -8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.tm-turn > button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; color: var(--ink); transition: background-color 150ms; }
+.tm-turn > button > svg { width: 16px; height: 16px; }
+.tm-turn > button:hover:not(:disabled) { background: var(--wash); }
+.tm-turn > button:disabled { opacity: .25; }
+.tm-turn > button:focus-visible { outline: 2px solid var(--accent); }
+@media (pointer: coarse) { .tm-turn > button { width: 44px; height: 44px; } }
+
+/* -- Styl gry ------------------------------------------------------------------------------------------- */
+
+.tm-style .tm-room { display: grid; gap: 16px; align-content: start; padding-top: 12px; }
+.tm-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 40px; align-content: start; min-height: 160px; }
+.tm-stat { display: block; width: 100%; text-align: left; }
+.tm-stat b { font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
+.tm-stat small { font-size: 12px; line-height: 18px; color: var(--ink-muted); }
+.tm-split-names, .tm-scale-names, .tm-ends { display: flex; justify-content: space-between; align-items: baseline; }
+.tm-split-names { margin-bottom: 8px; }
+.tm-split-names > span { color: var(--ink-muted); }
+.tm-split-names > [data-lit] { color: var(--ink); }
+.tm-split-names > span:last-child { text-align: right; }
+.tm-split-names b, .tm-split-names small { display: block; }
+.tm-split-names small { margin-top: 4px; }
+.tm-split { position: relative; display: flex; gap: 3px; height: 12px; overflow: hidden; }
+.tm-split > i { display: block; min-width: 6px; transform: skewX(-16deg); }
+.tm-split > i:first-child { margin-left: -4px; background: var(--team); }
+.tm-split > i:last-child { flex: 1; margin-right: -4px; background: color-mix(in srgb, var(--ink) 20%, transparent); }
+.tm-scale { position: relative; display: block; height: 18px; margin-top: 6px; box-shadow: inset 0 -1px 0 var(--line-strong); }
+.tm-scale > i { position: absolute; bottom: 0; width: 2px; height: 8px; margin-left: -1px; background: color-mix(in srgb, var(--ink) 34%, transparent); transform: skewX(-16deg); transform-origin: 0 100%; }
+.tm-scale > i[data-on] { width: 5px; height: 18px; margin-left: -2.5px; background: var(--team); }
+.tm-ends small { font-size: 11px; }
+.tm-heroes { --hero: calc((100cqw - 32px) / 3); display: flex; justify-content: space-between; }
+.tm-heroes > div { display: flex; flex-direction: column; gap: 8px; width: var(--hero); }
+.tm-heroes p, .tm-panel-heroes p { margin-bottom: -2px; font-size: 12.5px; line-height: 19px; white-space: nowrap; color: var(--ink-muted); }
+.tm-heroes > div > :nth-child(5) { display: none; }
+@media (min-width: 1320px) {
+  .tm-style .tm-room { align-content: space-between; }
+  .tm-heroes { --down: 2; --hero: max(70px, min((100cqw - 32px) / 3, ((100cqh - 220px) - (var(--down) - 1) * 8px) / var(--down) * 16 / 9)); }
+  .tm-heroes > div > :nth-child(n + 4) { display: none; }
+  @container (min-height: 450px) { .tm-heroes { --down: 3; } .tm-heroes > div > :nth-child(4) { display: block; } }
+  @container (min-height: 526px) { .tm-heroes { --down: 4; } .tm-heroes > div > :nth-child(5) { display: block; } }
+}
+
+/* -- The notes ------------------------------------------------------------------------------------------- */
+
+.tm-tip { position: fixed; z-index: 58; left: 0; top: 0; max-width: 300px; padding: 9px 13px; font-size: 13px; line-height: 1.4; pointer-events: none; color: var(--site-text); background: var(--site-surface); border: 1px solid var(--site-line-strong); box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .55); animation: tm-fade 120ms both; }
+.tm-tip > * { display: block; }
+.tm-tip > b { color: var(--site-heading); }
+
+/* -- The sign-ups ------------------------------------------------------------------------------------------ */
+
+.tm-signups { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; width: 100%; max-width: 2200px; margin-inline: auto; padding: 20px var(--gut) 0; font-size: 14px; }
+.tm-signups-count { display: flex; align-items: baseline; gap: 12px; }
+.tm-signups-count > span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .2em; color: var(--ink-muted); }
+.tm-signups-count > b { font-size: 26px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; }
+.tm-signups-bar { flex: 1; min-width: 120px; max-width: 320px; height: 6px; overflow: hidden; border-radius: 999px; background: var(--line); }
+.tm-signups-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.tm-button { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; padding: 0 24px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; color: #fff; background: var(--accent); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); outline: none; transition: filter 150ms; }
+.tm-button:hover, .tm-button:focus-visible { filter: brightness(1.1); }
+@media (max-width: 639px) { .tm-button { width: 100%; justify-content: center; } }
+
+/* The frame shortens a movement to 1 ms, which would still show the stripe's old width for a frame. */
+@media (prefers-reduced-motion: reduce) { .site .tm *, .site .tm *::before, .site .tm *::after, .tm-tip { animation: none !important; transition: none !important; } }
+

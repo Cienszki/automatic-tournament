@@ -36,7 +36,7 @@ const NUMBER_COLUMNS: Record<string, Record<string, string>> = {
   ignored_dota_matches: { dota_match_id: 'id' },
   scrim_slots: { best_of: 'setting' },
   fantasy_rounds: { position: POSITION },
-  prizes: { position: POSITION },
+  prizes: { position: POSITION, quantity: 'setting (how many of one prize)', amount: 'setting (the money of one prize)' },
   rule_sections: { position: POSITION },
   rule_paragraphs: { position: POSITION },
   audit_log: { id: 'row id' },
@@ -61,12 +61,14 @@ const JSON_COLUMNS: Record<string, string> = {
   'matches.draft_penalties': 'decisions on one match',
   'performances.extra': 'the long tail of one player in one game (OpenDota)',
   'pickem_picks.predictions': 'one viewer\'s predictions',
+  'prizes.rule': 'setting (who gets the prize)',
   'stages.settings': 'setting', 'stages.advancement': 'setting', 'stages.ranking': 'setting (ranking rules)',
   // `state.rounds[].standingsSnapshot` records the Swiss table a round's pairing was made from: the
   // input of a decision already taken, kept so the pairing can be explained. It is never served as
   // a table; standings are computed by computeTournament.
   'stages.state': 'decisions taken (Swiss rounds and their pairing inputs, settled ties)',
   'team_members.smurf_accounts': 'given at registration',
+  'teams.crest': 'the colour and shape of one logo',
   'tournaments.theme': 'setting', 'tournaments.presentation': 'setting', 'tournaments.settings': 'setting',
   'tournaments.features': 'setting', 'tournaments.bot_settings': 'setting',
 };

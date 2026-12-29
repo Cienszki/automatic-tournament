@@ -3,20 +3,21 @@
 // places only some visitors get (asked for after the page shows), sign-in, and the keys.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
+import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../messages/pl.json';
 import type { FrameData } from '../frame-data';
 import { AccountProvider } from './Account';
 import { frameLinkOf } from './Frame';
-import { FrameProvider, useFrame } from './frame-context';
+import { FrameProvider, staysInTeams, useFrame, type Beside } from './frame-context';
 import { currentTab } from './FolderTabs';
 import { FrameKeys } from './Keys';
 import { moveScope, startMove } from './motion';
 import SearchDialog from './SearchDialog';
 import { edgeOffset, Rail } from './Rail';
 
-const nav = vi.hoisted(() => ({ path: '/pdl-s2/teams', push: vi.fn() }));
-vi.mock('next/navigation', () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push, prefetch: vi.fn(), replace: vi.fn() }) }));
+const nav = vi.hoisted(() => ({ path: '/pdl-s2/teams', push: vi.fn(), replace: vi.fn() }));
+vi.mock('next/navigation', () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push, prefetch: vi.fn(), replace: nav.replace }) }));
 const auth = vi.hoisted(() => ({ user: null as null | { uid: string; getIdToken: () => Promise<string>; displayName: string }, loading: false, discordLogin: true as boolean | null }));
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ ...auth, signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn(), signOut: vi.fn(), connectSteam: vi.fn() }),
@@ -32,6 +33,7 @@ let answers: Record<string, unknown> = {};
 beforeEach(() => {
   nav.path = '/pdl-s2/teams';
   nav.push.mockReset();
+  nav.replace.mockReset();
   answers = {};
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     const key = Object.keys(answers).find((k) => url.includes(k));
@@ -78,12 +80,12 @@ describe('the rail', () => {
 
   it('gives Moja drużyna to a member of a team and Kącik castera to a caster, after the page shows, and Drużyny opens the own team', async () => {
     auth.user = { uid: 'u1', getIdToken: async () => 'tok', displayName: 'Doge' };
-    answers = { '/api/v1/me/places': { team: { id: 'team-b', name: 'B' }, caster: true, staff: false, steamId: null }, '/api/inbox': { items: [], unread: 0, muted: {}, discord: { linked: false, problem: null, on: {} } } };
+    answers = { '/api/v1/me/places': { team: { id: 'team-b', name: 'B', slug: 'bociarnia' }, caster: true, staff: false, steamId: null }, '/api/inbox': { items: [], unread: 0, muted: {}, discord: { linked: false, problem: null, on: {} } } };
     frame();
     expect(words().map(([w]) => w)).not.toContain('Moja drużyna');
     await waitFor(() => expect(words().map(([w]) => w)).toContain('Kącik castera'));
     expect(words().slice(3)).toEqual([
-      ['Drużyny', '/pdl-s2/teams?team=team-b'], ['Statystyki', '/pdl-s2?view=stats'], ['Moja drużyna', '/pdl-s2/my-team'], ['Kącik castera', '/pdl-s2/caster'],
+      ['Drużyny', '/pdl-s2/teams/bociarnia'], ['Statystyki', '/pdl-s2?view=stats'], ['Moja drużyna', '/pdl-s2/my-team'], ['Kącik castera', '/pdl-s2/caster'],
     ]);
   });
 
@@ -170,6 +172,25 @@ describe('the keys', () => {
     expect(nav.push).not.toHaveBeenCalled();
   });
 
+  it('take ← and → to the neighbours a page names, before any tabs', async () => {
+    nav.path = '/pdl-s2/teams/b';
+    const Neighbours = ({ value }: { value: Beside }) => { const { setBeside } = useFrame(); useEffect(() => setBeside(value), [value, setBeside]); return null; };
+    const teams: Beside = { prev: null, next: { kind: 'team', id: 'c' }, labels: { prev: 'Poprzednia drużyna', next: 'Następna drużyna' } };
+    const { unmount } = frame(DATA, <><FrameKeys /><Neighbours value={teams} /></>);
+    await press('ArrowLeft');
+    expect(nav.push).not.toHaveBeenCalled();
+    await press('ArrowRight');
+    expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2/teams/c', { scroll: false });
+    unmount();
+    const players: Beside = { prev: { kind: 'player', team: 'b', id: 'x' }, next: null, labels: { prev: '', next: '' }, replace: true };
+    nav.path = '/pdl-s2/teams/b/players/y';
+    frame(DATA, <><FrameKeys /><Neighbours value={players} /></>);
+    await press('ArrowLeft');
+    expect(nav.replace).toHaveBeenLastCalledWith('/pdl-s2/teams/b/players/x', { scroll: false });
+    await press('Escape');
+    expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2/teams/b', { scroll: false });
+  });
+
   it('make 1 Start when the organizer has no inline logo', async () => {
     frame({ ...DATA, logos: { organizer: null, inline: null } }, <FrameKeys />);
     await press('1');
@@ -194,11 +215,27 @@ describe('moves', () => {
     expect(frameLinkOf(click('/pdl-s2/schedule'), '/pdl-s2')).toBe('/pdl-s2/schedule');
     expect(frameLinkOf(click('/pdl-s2/teams?team=x'), '/pdl-s2')).toBe('/pdl-s2/teams?team=x');
     expect(frameLinkOf(click('/pdl-s2?view=stats'), '/pdl-s2')).toBeNull();
-    expect(frameLinkOf(click('/pdl-s2/teams/x'), '/pdl-s2')).toBeNull();
+    expect(frameLinkOf(click('/pdl-s2/teams/x'), '/pdl-s2')).toBe('/pdl-s2/teams/x');
+    expect(frameLinkOf(click('/pdl-s2/stats'), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('/wiosenna/teams'), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('https://example.com/pdl-s2/teams'), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('/pdl-s2/schedule', { ctrlKey: true }), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('/pdl-s2/schedule', { button: 1 }), '/pdl-s2')).toBeNull();
+  });
+
+  it('leaves the page its own links: a place in the page that is shown, and a rule’s number', () => {
+    const click = (href: string, own = false) => {
+      const a = document.createElement('a');
+      a.href = href;
+      if (own) a.dataset.siteOwn = '';
+      const event = new MouseEvent('click', { button: 0, bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'target', { value: a });
+      return frameLinkOf(event, '/pdl-s2');
+    };
+    expect(click('#rule-2.4')).toBeNull();
+    expect(click('/pdl-s2/rules?rule=2.4', true)).toBeNull();
+    expect(click('/pdl-s2/rules/kary')).toBe('/pdl-s2/rules/kary');
+    expect(click('/pdl-s2/privacy#prawa')).toBe('/pdl-s2/privacy#prawa');
   });
 
   it('takes a click in the rail, the bars or the tabs on a link to an old page too, for its line', () => {
@@ -214,12 +251,12 @@ describe('moves', () => {
     rail.remove();
   });
 
-  it('shows no 2 px line after a move that keeps the path (a team chosen on Drużyny)', async () => {
+  it('shows no 2 px line after a move that keeps the path', async () => {
     let frameApi: ReturnType<typeof useFrame> | null = null;
     const Probe = () => { frameApi = useFrame(); return frameApi.slow ? <span>linia</span> : null; };
     frame(DATA, <Probe />);
-    await act(async () => { frameApi!.go('/pdl-s2/teams?team=x'); });
-    expect(nav.push).toHaveBeenCalledWith('/pdl-s2/teams?team=x');
+    await act(async () => { frameApi!.go('/pdl-s2/teams?x=1'); });
+    expect(nav.push).toHaveBeenCalledWith('/pdl-s2/teams?x=1', { scroll: false });
     await act(() => new Promise((r) => setTimeout(r, 300)));
     expect(screen.queryByText('linia')).toBeNull();
   });
@@ -245,6 +282,12 @@ describe('moves', () => {
       delete doc.startViewTransition;
       spy.mockRestore();
     }
+  });
+
+  it('keeps Drużyny’s band still while the visitor goes from team to team', () => {
+    expect(staysInTeams({ kind: 'teams' }, { kind: 'team', id: 'a' })).toBe(true);
+    expect(staysInTeams({ kind: 'player', team: 'a', id: 'x' }, { kind: 'team', id: 'a' })).toBe(true);
+    expect(staysInTeams({ kind: 'team', id: 'a' }, { kind: 'schedule' })).toBe(false);
   });
 
   it('is a page move between places and a tab move inside one', () => {

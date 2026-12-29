@@ -26,8 +26,8 @@ export interface SearchIndex {
 /** What the index is built from, already in words (the server translates and formats). */
 export interface SearchSource {
   sections: { place: Place; title: string }[];
-  teams: { id: string; name: string; tag: string | null; logoUrl: string | null }[];
-  players: { teamId: string; name: string }[];
+  teams: { id: string; slug: string; name: string; tag: string | null; logoUrl: string | null }[];
+  players: { teamId: string; slug: string; name: string }[];
   matches: { id: string; teamA: string | null; teamB: string | null; sub: string }[];
   steps: { place: Place; title: string; sub: string }[];
   statsPages: { id: string; title: string; blurb: string }[];
@@ -45,14 +45,15 @@ export function fold(text: string): string {
 /** The index of one tournament: sections, teams, players, matches, steps, stats pages, rules sections. */
 export function buildSearchIndex(source: SearchSource): SearchIndex {
   const teamName = new Map(source.teams.map((t) => [t.id, t.name]));
+  const teamSlug = new Map(source.teams.map((t) => [t.id, t.slug]));
   const teamLogo = new Map(source.teams.map((t) => [t.id, t.logoUrl]));
   const image = (url: string | null | undefined) => (url ? { image: url } : {});
   const items: SearchItem[] = [
     ...source.sections.map(({ place, title }): SearchItem => ({ group: 'sections', title, sub: '', place })),
-    ...source.teams.map((t): SearchItem => ({ group: 'teams', title: t.name, sub: t.tag ?? '', place: { kind: 'team', id: t.id }, ...image(t.logoUrl) })),
+    ...source.teams.map((t): SearchItem => ({ group: 'teams', title: t.name, sub: t.tag ?? '', place: { kind: 'team', id: t.slug }, ...image(t.logoUrl) })),
     ...source.players.flatMap((p): SearchItem[] => {
       const team = teamName.get(p.teamId);
-      return team ? [{ group: 'players', title: p.name, sub: team, place: { kind: 'team', id: p.teamId }, ...image(teamLogo.get(p.teamId)) }] : [];
+      return team ? [{ group: 'players', title: p.name, sub: team, place: { kind: 'player', team: teamSlug.get(p.teamId)!, id: p.slug }, ...image(teamLogo.get(p.teamId)) }] : [];
     }),
     ...source.matches.flatMap((m): SearchItem[] => {
       const a = m.teamA ? teamName.get(m.teamA) : undefined;

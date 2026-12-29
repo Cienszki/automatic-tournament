@@ -23,7 +23,10 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
  */
 export async function listListedTournaments(db: Db = getDb()): Promise<(ListedTournament & { stages: Pick<ShellStage, 'kind' | 'settings'>[] })[]> {
   return db
-    .select({ slug: tournaments.slug, formatPreset: tournaments.formatPreset, status: tournaments.status, updatedAt: tournaments.updatedAt, stages: stagesJson })
+    .select({
+      slug: tournaments.slug, formatPreset: tournaments.formatPreset, status: tournaments.status, updatedAt: tournaments.updatedAt, stages: stagesJson,
+      prizesEnabled: sql<boolean>`coalesce((${tournaments.features}->'prizes'->>'enabled')::boolean, false)`,
+    })
     .from(tournaments)
     .where(ne(tournaments.status, 'draft'))
     .orderBy(asc(tournaments.slug));

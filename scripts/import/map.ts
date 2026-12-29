@@ -3,7 +3,7 @@
 // mapped, merged into another row, dropped by a rule, or listed as not imported.
 
 import { ImportContext } from './context';
-import { applyMatchCorrections, applyMemberCorrections, applyStandinCorrections, finishCorrections } from './mappers/apply-corrections';
+import { applyMatchCorrections, applyMemberCorrections, applyPrizesCorrections, applyStandinCorrections, finishCorrections } from './mappers/apply-corrections';
 import { mapContent } from './mappers/content';
 import { mapFormats } from './mappers/formats';
 import { mapGames } from './mappers/games';
@@ -74,6 +74,7 @@ export function mapCapture(capture: Capture, global: GlobalCapture | null, optio
   applyStandinCorrections(state);
   mapGames(state);
   mapContent(state);
+  applyPrizesCorrections(state);
   mapViewers(state);
   mapIgnoredGames(state);
   for (const [kind, reason] of Object.entries(DROPPED_KINDS)) {

@@ -2,6 +2,7 @@
 
 import React, { Component, type ReactNode } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
+import { unstable_rethrow } from "next/navigation";
 import { reportComponentError } from "@/lib/error-reporting";
 
 interface ErrorBoundaryProps {
@@ -34,6 +35,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    // `notFound()` and `redirect()` travel as errors: they belong to Next's own boundaries above.
+    unstable_rethrow(error);
     return { hasError: true, error };
   }
 
