@@ -3,7 +3,8 @@
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Moved, PlayerPanel } from '@/features/teams/view';
+import { Moved } from '@/features/site/frame';
+import { PlayerPanel } from '@/features/teams/view';
 import { loadShell } from '../../../../../load-shell';
 import { loadPlayer } from '../../../load';
 

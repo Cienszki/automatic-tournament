@@ -68,6 +68,7 @@ export const PAGES = {
   '/[tournamentSlug]/teams/[teamId]': "a team's page (WP-09e): the band, the site map and search link it",
   '/[tournamentSlug]/team/[teamId]': "a team by its id (WP-09e): the middleware sends every old address of a team here, and it answers with the readable one",
   '/[tournamentSlug]/team/[teamId]/[playerId]': "a player by their team's id and their own (WP-09e), as above",
+  '/[tournamentSlug]/match/[matchId]': "a match by its id (WP-09e): the middleware sends every old address of a match here, and it answers with the readable one",
   '/[tournamentSlug]/teams/[teamId]/players/[playerId]': "a player's panel in the team's page (WP-09e): the line-up and search link it",
   '/[tournamentSlug]/groups': 'old address (in the old site map): redirect to the Tabele section (WP-70)',
   '/[tournamentSlug]/divisions': 'old address (in the old site map): redirect to the Tabele section (WP-70)',

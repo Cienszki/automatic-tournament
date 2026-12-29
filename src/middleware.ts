@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { oldHomeRedirect, oldTeamsRedirect } from '@/features/site';
+import { oldHomeRedirect, oldIdRedirect } from '@/features/site';
 import { NOT_SLUGS } from '@/platform/routing';
 
 // dota2inhouse.pl is the community site on Vercel; paths it doesn't own reach
@@ -35,23 +35,23 @@ const LEGACY_SLUGS = new Set((process.env.LEGACY_SLUGS_AT_BUILD ?? '').split(','
 /** A tournament's home page, as an address (with the suffix a client navigation may carry). */
 const HOME = /^\/([a-z0-9][a-z0-9-]{0,62})(?:\.prefetch\.rsc|\.rsc)?$/;
 
-/** Drużyny, whose old addresses name a team or a player by an id (`/teams?team=<id>`, `/teams/<id>`). */
-const TEAMS = /^\/([a-z0-9][a-z0-9-]{0,62})(\/teams(?:\/[^.]*)?)(?:\.prefetch\.rsc|\.rsc)?$/;
+/** Drużyny and the matches, whose old addresses name a team, a player or a match by an id (`/teams?team=<id>`, `/teams/<id>`, `/matches/<id>`). */
+const WITH_IDS = /^\/([a-z0-9][a-z0-9-]{0,62})(\/(?:teams|matches)(?:\/[^.]*)?)(?:\.prefetch\.rsc|\.rsc)?$/;
 
 /**
  * An old address of the one-page home (`/<slug>?view=teams&team=…`, `?view=schedule`): sent to the
  * place that replaces it where that place has a page in the new frame, by the site's one table of old
  * addresses (src/features/site/domain/redirects.ts). Temporary (307), because the place an old
  * address leads to moves as each place's package lands. Any other view stays on the home page.
- * Drużyny's own old addresses, with the id of a team or a player, go to the page that knows their names.
+ * An old address with the id of a team, a player or a match goes to the page that knows their names.
  */
 function oldAddress(request: NextRequest): NextResponse | null {
   const { pathname, searchParams } = request.nextUrl;
   const home = HOME.exec(pathname)?.[1];
-  const [, teamsOf, path = ''] = TEAMS.exec(pathname) ?? [];
-  const slug = home ?? teamsOf;
+  const [, siteOf, path = ''] = WITH_IDS.exec(pathname) ?? [];
+  const slug = home ?? siteOf;
   if (!slug || NOT_SLUGS.includes(slug) || LEGACY_SLUGS.has(slug)) return null;
-  const to = home ? oldHomeRedirect(searchParams) : oldTeamsRedirect(path, searchParams);
+  const to = home ? oldHomeRedirect(searchParams) : oldIdRedirect(path, searchParams);
   if (to === null) return null;
   const [place, query = ''] = to.split('?');
   const url = request.nextUrl.clone();
@@ -79,7 +79,7 @@ export function middleware(request: NextRequest) {
 }
 
 // Only `.rsc` paths, the closed prefix, the internal platform address, a home page's old `?view=`
-// address, and Drużyny's old `?team=` and 20-character ids; everything else skips the middleware
+// address, Drużyny's old `?team=`, and 20-character ids of teams, players and matches; everything else skips the middleware
 // entirely. On the old hosting (Firebase's adapter) a route the middleware matches is served by Cloud
 // Run instead of the CDN, so the matcher stays this narrow: a home page without `?view=` never runs it.
 // A host may match without regard to case, so only the length tells an id from most readable names here.
@@ -89,6 +89,6 @@ export const config = {
     { source: '/:slug', has: [{ type: 'query', key: 'view' }] },
     { source: '/:slug/teams', has: [{ type: 'query', key: 'team' }] },
     '/:slug/teams/:team([A-Za-z0-9]{20})', '/:slug/teams/:team([A-Za-z0-9]{20})/players/:player',
-    '/:slug/teams/:team/players/:player([A-Za-z0-9]{20})',
+    '/:slug/teams/:team/players/:player([A-Za-z0-9]{20})', '/:slug/matches/:match([A-Za-z0-9]{20})',
   ],
 };

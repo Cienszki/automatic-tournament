@@ -13,7 +13,6 @@ import { findPlayer, type Season } from '../domain/season';
 import { teamPage } from '../domain/team-page';
 import { aMatchRow, aMemberRow, aModel, aSeason, aTeamRow, five, someRows, WORDS } from '../domain/testing';
 import { scaleOf, seriesOf } from './HistoryChart';
-import { Moved } from './Moved';
 import { PlayerPanel } from './PlayerPanel';
 import { Style } from './Style';
 import { TeamColumns } from './TeamColumns';
@@ -184,13 +183,6 @@ describe('the line-up', () => {
     expect(scores).toHaveLength(5);
     expect(scores[4]).toBe('–');
     expect(scores[0]).toMatch(/^\d+\.\d$/);
-  });
-});
-
-describe('an address that only looks readable', () => {
-  it('goes on to the readable one, without a step back to it', () => {
-    render(<Moved to="/liga/teams/alfa" />);
-    expect(router.replace).toHaveBeenCalledExactlyOnceWith('/liga/teams/alfa', { scroll: false });
   });
 });
 

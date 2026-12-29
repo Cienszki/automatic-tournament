@@ -91,7 +91,8 @@ const keepingEdition = (path: string, query: URLSearchParams) => (query.get('nor
 
 /**
  * The page that finds a team, and a player in it, by their ids and answers with their readable address
- * (`(site)/team`). It is apart from the readable ones, which are kept between visits.
+ * (`(site)/team`; a match's is `(site)/match`). It is apart from the readable ones, which are kept
+ * between visits.
  */
 const byId = (team: string, player?: string) => `/team/${[team, player].flatMap((id) => (id === undefined ? [] : [encodeURIComponent(id)])).join('/')}`;
 
@@ -99,12 +100,13 @@ const byId = (team: string, player?: string) => `/team/${[team, player].flatMap(
 const OLD_ID = /^(?=.*[A-Z])[A-Za-z0-9]{20}$/;
 
 /**
- * Where an old address of Drużyny goes, `path` being its part after the slug: with a team lit
- * (`/teams?team=<id>`), or a team or a player named by an id (`/teams/<id>`, `/teams/<id>/players/<id>`).
- * Null for a readable address.
+ * Where an old address that names something by its id goes, `path` being its part after the slug:
+ * Drużyny with a team lit (`/teams?team=<id>`), a team, a player or a match (`/teams/<id>`,
+ * `/teams/<id>/players/<id>`, `/matches/<id>`). Null for a readable address.
  */
-export function oldTeamsRedirect(path: string, query: URLSearchParams): string | null {
+export function oldIdRedirect(path: string, query: URLSearchParams): string | null {
   const place = parsePath(path);
+  if (place.kind === 'match') return OLD_ID.test(place.id) ? keepingEdition(`/match/${place.id}`, query) : null;
   const lit = place.kind === 'teams' ? teamPlace(query.get('team')) : place;
   if (lit.kind === 'team' && (place.kind === 'teams' || OLD_ID.test(lit.id))) return keepingEdition(byId(lit.id), query);
   if (lit.kind === 'player' && (OLD_ID.test(lit.team) || OLD_ID.test(lit.id))) return keepingEdition(byId(lit.team, lit.id), query);

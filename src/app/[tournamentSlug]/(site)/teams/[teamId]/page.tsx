@@ -3,7 +3,7 @@
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Moved } from '@/features/teams/view';
+import { Moved } from '@/features/site/frame';
 import { loadShell } from '../../../load-shell';
 import { loadTeamAddress } from '../load';
 

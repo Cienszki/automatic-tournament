@@ -96,6 +96,8 @@ describe('old addresses of the one-page home (WP-09b)', () => {
     ['/pdl-s2/teams/2f2hIwdITgZW7UjwmGQY', '/pdl-s2/team/2f2hIwdITgZW7UjwmGQY'],
     ['/pdl-s2/teams/2f2hIwdITgZW7UjwmGQY.rsc', '/pdl-s2/team/2f2hIwdITgZW7UjwmGQY'],
     ['/pdl-s2/teams/2f2hIwdITgZW7UjwmGQY/players/76561198001236924?noredirect=1', '/pdl-s2/team/2f2hIwdITgZW7UjwmGQY/76561198001236924?noredirect=1'],
+    ['/pdl-s2/matches/2f2hIwdITgZW7UjwmGQY', '/pdl-s2/match/2f2hIwdITgZW7UjwmGQY'],
+    ['/pdl-s2/matches/2f2hIwdITgZW7UjwmGQY.rsc?noredirect=1', '/pdl-s2/match/2f2hIwdITgZW7UjwmGQY?noredirect=1'],
     ['/wiosenna?view=schedule', '/wiosenna/schedule'],
     ['/pdl?view=schedule&noredirect=1', '/pdl/schedule?noredirect=1'],
     ['/pdl-s2.rsc?view=teams', '/pdl-s2/teams'],
@@ -136,7 +138,7 @@ describe('old addresses of the one-page home (WP-09b)', () => {
     expect(match('/pdl-s2/teams?view=teams')).toBe(false);
     expect(match('/pdl-s2/teams')).toBe(false);
     expect(match('/pdl-s2/teams?team=x')).toBe(true);
-    for (const id of ['/teams/2f2hIwdITgZW7UjwmGQY', '/teams/2f2hIwdITgZW7UjwmGQY/players/76561198001236924', '/teams/psy/players/2f2hIwdITgZW7UjwmGQY']) expect(match(`/pdl-s2${id}`), id).toBe(true);
-    for (const page of ['/teams/psy', '/teams/bardzo-dluga-nazwa-xx', '/teams/psy/players/doge', '/team/2f2hIwdITgZW7UjwmGQY']) expect(match(`/pdl-s2${page}`), page).toBe(false);
+    for (const id of ['/teams/2f2hIwdITgZW7UjwmGQY', '/teams/2f2hIwdITgZW7UjwmGQY/players/76561198001236924', '/teams/psy/players/2f2hIwdITgZW7UjwmGQY', '/matches/2f2hIwdITgZW7UjwmGQY']) expect(match(`/pdl-s2${id}`), id).toBe(true);
+    for (const page of ['/teams/psy', '/teams/bardzo-dluga-nazwa-xx', '/teams/psy/players/doge', '/team/2f2hIwdITgZW7UjwmGQY', '/matches/abcdefghi-vs-jklmnop', '/matches/ub-r1-p3', '/match/2f2hIwdITgZW7UjwmGQY']) expect(match(`/pdl-s2${page}`), page).toBe(false);
   });
 });

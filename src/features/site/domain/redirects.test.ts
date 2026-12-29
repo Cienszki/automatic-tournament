@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hrefOf, isBuilt, oldHomePlace, oldHomeRedirect, oldTeamsRedirect, pathNow } from './redirects';
+import { hrefOf, isBuilt, oldHomePlace, oldHomeRedirect, oldIdRedirect, pathNow } from './redirects';
 
 const q = (query: string) => new URLSearchParams(query);
 
@@ -46,16 +46,18 @@ describe("Drużyny's old addresses", () => {
   const ID = '2f2hIwdITgZW7UjwmGQY';
 
   it('with a team lit go to the team, and stay without one', () => {
-    expect(oldTeamsRedirect('/teams', q('team=2f2hIwd&utm=x'))).toBe('/team/2f2hIwd');
-    expect(oldTeamsRedirect('/teams', q('team=t1&noredirect=1'))).toBe('/team/t1?noredirect=1');
-    for (const query of ['', 'team=', 'team=a/b', 'team=../x']) expect(oldTeamsRedirect('/teams', q(query))).toBeNull();
+    expect(oldIdRedirect('/teams', q('team=2f2hIwd&utm=x'))).toBe('/team/2f2hIwd');
+    expect(oldIdRedirect('/teams', q('team=t1&noredirect=1'))).toBe('/team/t1?noredirect=1');
+    for (const query of ['', 'team=', 'team=a/b', 'team=../x']) expect(oldIdRedirect('/teams', q(query))).toBeNull();
   });
 
   it('with an id go to the page that knows its name; a readable name stays, however long', () => {
-    expect(oldTeamsRedirect(`/teams/${ID}`, q('utm=x'))).toBe(`/team/${ID}`);
-    expect(oldTeamsRedirect(`/teams/${ID}/players/76561198001236924`, q('noredirect=1'))).toBe(`/team/${ID}/76561198001236924?noredirect=1`);
-    expect(oldTeamsRedirect(`/teams/psy/players/${ID}`, q(''))).toBe(`/team/psy/${ID}`);
-    for (const path of ['/teams/psy', '/teams/psy/players/doge', '/teams/najlepszadruzynaliga', `/teams/${ID}/standins`, `/teams/${ID}x`]) expect(oldTeamsRedirect(path, q('team=x')), path).toBeNull();
+    expect(oldIdRedirect(`/teams/${ID}`, q('utm=x'))).toBe(`/team/${ID}`);
+    expect(oldIdRedirect(`/teams/${ID}/players/76561198001236924`, q('noredirect=1'))).toBe(`/team/${ID}/76561198001236924?noredirect=1`);
+    expect(oldIdRedirect(`/teams/psy/players/${ID}`, q(''))).toBe(`/team/psy/${ID}`);
+    expect(oldIdRedirect(`/matches/${ID}`, q('utm=x'))).toBe(`/match/${ID}`);
+    expect(oldIdRedirect(`/matches/${ID}`, q('noredirect=1'))).toBe(`/match/${ID}?noredirect=1`);
+    for (const path of ['/teams/psy', '/teams/psy/players/doge', '/teams/najlepszadruzynaliga', `/teams/${ID}/standins`, `/teams/${ID}x`, '/matches/psy-vs-puck-it', '/matches/ub-r1-p3', `/matches/${ID}/x`]) expect(oldIdRedirect(path, q('team=x')), path).toBeNull();
   });
 });
 
