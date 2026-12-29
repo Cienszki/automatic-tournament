@@ -20,6 +20,8 @@
 :where(.tm) small { font-size: inherit; }
 :where(.tm) b { font-weight: 700; }
 :where(.tm) u { text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+/* A sideways swipe is a move to the next team (TeamsSection.tsx), not also the browser's step in its history. */
+@media (max-width: 1023px) { html:has(.tm) { overscroll-behavior-x: none; } }
 .tm button[data-tip] { cursor: help; outline: none; }
 .tm button.tm-captain { cursor: pointer; }
 .tm button[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -240,7 +242,7 @@ a:is(.tm-next-crest, .tm-series-crest):focus-visible { outline: 2px solid var(--
 .tm-turn > button:hover:not(:disabled) { background: var(--wash); }
 .tm-turn > button:disabled { opacity: .25; }
 .tm-turn > button:focus-visible { outline: 2px solid var(--accent); }
-@media (pointer: coarse) { .tm-turn > button { width: 44px; height: 44px; } }
+@media (pointer: coarse) { .tm-turn > button { position: relative; z-index: 1; width: 44px; height: 44px; } }
 
 /* -- Styl gry ------------------------------------------------------------------------------------------- */
 
