@@ -6,7 +6,7 @@ import { Fragment } from 'react';
 import { comesDownFrom, isClosedSlot, lanSeed, type Qualifier } from '@/features/formats';
 import { matchPlace, momentWords, untilWords, type ScheduleView, type SeasonMatch } from '@/features/schedule';
 import { hrefOf } from '@/features/site';
-import { formatDate } from '@/platform/format';
+import { formatDate, formatDay } from '@/platform/format';
 import { TeamLogo } from '@/ui/TeamLogo';
 import { openSlot } from '../domain/bracket';
 import { MatchBox, type BoxSide, type BoxStyle } from './MatchBox';
@@ -85,9 +85,9 @@ export function BracketMatch({ m, final, ...context }: BracketContext & { m: Sea
   if (m.status === 'bye') return <Bye context={context} m={m} />;
   const until = m.at === null && m.deadline ? untilWords(s, m, season) : '';
   // Without a head the date stands at the end of the first row and the hour at the end of the second.
-  const sides = [{ ...a, when: m.at === null ? until || undefined : formatDate(m.at, 'dayNumeric', season) }, { ...b, when: m.at === null ? undefined : formatDate(m.at, 'time', season) }];
+  const sides = [{ ...a, when: m.at === null ? until || undefined : formatDay(m.at, 'short', season) }, { ...b, when: m.at === null ? undefined : formatDate(m.at, 'time', season) }];
   return (
     <MatchBox {...context.box} id={m.id} sides={sides} final={final} live={m.status === 'live' ? m.slug : null} href={m.a && m.b ? hrefOf(base, matchPlace(m)) : null}
-      head={{ when: m.at === null ? until : momentWords(m.at, season), bestOf: s('bestOf', { n: m.bestOf }) }} />
+      head={{ when: m.at === null ? until : momentWords(m.at, season, 'named'), bestOf: s('bestOf', { n: m.bestOf }) }} />
   );
 }

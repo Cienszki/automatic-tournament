@@ -1,20 +1,19 @@
 // Terminarz before the draw: the season's calendar instead of an empty page (domain/calendar.ts).
 
 import { useTranslations } from 'next-intl';
-import { formatDay, type DateContext } from '@/platform/format';
+import type { DateContext } from '@/platform/format';
 import type { CalendarEntry } from '../../domain/calendar';
-import { timeWords, weekday } from '../../domain/words';
+import { dayWords, momentWords } from '../../domain/words';
 
 /** What an entry says: when it is, its name, and a short fact about it. */
 function useEntry(entry: CalendarEntry, dates: DateContext): { when: string | null; title: string; detail: string | null } {
   const t = useTranslations('schedule');
-  const day = (at: number) => `${weekday(at, dates)} ${formatDay(at, 'short', dates)}`;
   if (entry.kind === 'registration') {
-    return { title: t('calendar.registration'), when: entry.closes === null ? null : `${day(entry.closes)}, ${timeWords(entry.closes, dates)}`, detail: t('calendar.signedUp', { n: entry.teams }) };
+    return { title: t('calendar.registration'), when: entry.closes === null ? null : momentWords(entry.closes, dates, 'named'), detail: t('calendar.signedUp', { n: entry.teams }) };
   }
   if (entry.kind === 'draw') return { title: t('calendar.draw'), when: null, detail: entry.swiss ? t('calendar.pairs') : entry.groups > 1 ? t('calendar.split', { n: entry.groups }) : null };
   const facts = [entry.rounds ? t('calendar.rounds', { n: entry.rounds }) : null, entry.groups ? t('calendar.groups', { n: entry.groups }) : null, t('bestOf', { n: entry.bestOf })];
-  const when = [entry.from === null ? null : t('calendar.from', { date: day(entry.from) }), entry.until === null ? null : t('calendar.until', { date: day(entry.until) })];
+  const when = [entry.from === null ? null : t('calendar.from', { date: dayWords(entry.from, dates, 'named') }), entry.until === null ? null : t('calendar.until', { date: dayWords(entry.until, dates, 'named') })];
   return { title: entry.name, when: when.filter(Boolean).join(' ') || null, detail: facts.filter(Boolean).join(' · ') };
 }
 

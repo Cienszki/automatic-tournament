@@ -20,6 +20,7 @@ describe('the words of the schedule', () => {
   it('writes days as the live site does', () => {
     const s = season('league', []);
     expect(momentWords(Date.parse(day(3, 2)), s)).toBe('czw 25.06, 20:00');
+    expect(momentWords(Date.parse(day(3, 2)), s, 'named')).toBe('czw 25 cze, 20:00');
     expect(stepName(t, { kind: 'days', from: Date.parse(day(0)), to: Date.parse(day(4)) }, s)).toBe('22–26 cze');
     expect(stepName(t, { kind: 'days', from: Date.parse(day(0)), to: Date.parse(day(4)) }, s, 'long')).toBe('22–26 czerwca');
   });
