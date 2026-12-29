@@ -8,9 +8,9 @@ describe('old addresses of the one-page home', () => {
   // with what it names and where it goes now. Null: it stays on the home page's section.
   const CASES: [string, unknown, string | null][] = [
     ['view=teams', { kind: 'teams' }, '/teams'],
-    ['view=teams&team=2f2hIwdITgZW7UjwmGQY', { kind: 'team', id: '2f2hIwdITgZW7UjwmGQY' }, '/teams/2f2hIwdITgZW7UjwmGQY'],
+    ['view=teams&team=2f2hIwdITgZW7UjwmGQY', { kind: 'team', id: '2f2hIwdITgZW7UjwmGQY' }, '/team/2f2hIwdITgZW7UjwmGQY'],
     ['view=team', { kind: 'teams' }, '/teams'],
-    ['view=team&team=t1', { kind: 'team', id: 't1' }, '/teams/t1'],
+    ['view=team&team=t1', { kind: 'team', id: 't1' }, '/team/t1'],
     ['view=teams&team=a%2Fb', { kind: 'teams' }, '/teams'],
     ['view=schedule', { kind: 'schedule' }, '/schedule'],
     ['view=start', { kind: 'start' }, null],
@@ -37,16 +37,25 @@ describe('old addresses of the one-page home', () => {
 
   it('keeps noredirect=1 of an old edition and drops the rest of the query', () => {
     expect(oldHomeRedirect(q('view=schedule&noredirect=1&utm=x'))).toBe('/schedule?noredirect=1');
-    expect(oldHomeRedirect(q('view=teams&team=t1&noredirect=1'))).toBe('/teams/t1?noredirect=1');
+    expect(oldHomeRedirect(q('view=teams&team=t1&noredirect=1'))).toBe('/team/t1?noredirect=1');
     expect(oldHomeRedirect(q('view=teams&sv=x&group=g'))).toBe('/teams');
   });
 });
 
-describe("Drużyny's old address with a team lit", () => {
-  it('goes to the team, and stays without one', () => {
-    expect(oldTeamsRedirect(q('team=2f2hIwd&utm=x'))).toBe('/teams/2f2hIwd');
-    expect(oldTeamsRedirect(q('team=t1&noredirect=1'))).toBe('/teams/t1?noredirect=1');
-    for (const query of ['', 'team=', 'team=a/b', 'team=../x']) expect(oldTeamsRedirect(q(query))).toBeNull();
+describe("Drużyny's old addresses", () => {
+  const ID = '2f2hIwdITgZW7UjwmGQY';
+
+  it('with a team lit go to the team, and stay without one', () => {
+    expect(oldTeamsRedirect('/teams', q('team=2f2hIwd&utm=x'))).toBe('/team/2f2hIwd');
+    expect(oldTeamsRedirect('/teams', q('team=t1&noredirect=1'))).toBe('/team/t1?noredirect=1');
+    for (const query of ['', 'team=', 'team=a/b', 'team=../x']) expect(oldTeamsRedirect('/teams', q(query))).toBeNull();
+  });
+
+  it('with an id go to the page that knows its name; a readable name stays, however long', () => {
+    expect(oldTeamsRedirect(`/teams/${ID}`, q('utm=x'))).toBe(`/team/${ID}`);
+    expect(oldTeamsRedirect(`/teams/${ID}/players/76561198001236924`, q('noredirect=1'))).toBe(`/team/${ID}/76561198001236924?noredirect=1`);
+    expect(oldTeamsRedirect(`/teams/psy/players/${ID}`, q(''))).toBe(`/team/psy/${ID}`);
+    for (const path of ['/teams/psy', '/teams/psy/players/doge', '/teams/najlepszadruzynaliga', `/teams/${ID}/standins`, `/teams/${ID}x`]) expect(oldTeamsRedirect(path, q('team=x')), path).toBeNull();
   });
 });
 

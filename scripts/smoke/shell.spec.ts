@@ -257,21 +257,35 @@ test("a team's id leads to its address, an unknown team or player to 404", async
   const team = (await teamsOf(request, FIRST)).at(-1)!;
   const to = async (path: string) => {
     const res = await request.get(`${BASE}/${FIRST}${path}`, { maxRedirects: 0 });
-    // Next names the address twice when it draws a kept redirect for the first time (one value to a browser).
-    const named = new Set(res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value));
-    return [res.status(), ...(named.size ? named : [null])];
+    // Every Location header: two of them would be one wrong address to a program (Node's fetch joins them).
+    return [res.status(), ...res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value)];
   };
   const own = `/${FIRST}/teams/${team.slug}`;
-  expect(await to(`/teams/${team.slug}`)).toEqual([200, null]);
-  // Relative, so it works behind any host that forwards to us.
-  expect(await to(`/teams/${team.id}`)).toEqual([307, own]);
-  expect(await to(`/teams?team=${team.id}`)).toEqual([307, `/${FIRST}/teams/${team.id}`]);
+  expect(await to(`/teams/${team.slug}`)).toEqual([200]);
+  // An id of the old site goes to the page that knows the names; relative, so it works behind any host
+  // that forwards to us.
+  const [oldTeam, oldPlayer] = ['AbCdEfGhIjKlMnOpQr12', 'ZyXwVuTsRqPoNmLkJi34'];
+  expect(await to(`/teams/${oldTeam}`)).toEqual([307, `/${FIRST}/team/${oldTeam}`]);
+  expect(await to(`/teams/${oldTeam}/players/${oldPlayer}`)).toEqual([307, `/${FIRST}/team/${oldTeam}/${oldPlayer}`]);
+  expect(await to(`/teams?team=${team.id}`)).toEqual([307, `/${FIRST}/team/${team.id}`]);
+  // That page answers with the readable address, the same the first time and the next.
+  const player = new RegExp(`${own}/players/([a-z0-9-]+)`).exec(await (await request.get(`${BASE}${own}`)).text())![1];
+  for (let i = 0; i < 2; i++) {
+    expect(await to(`/team/${team.id}`)).toEqual([307, own]);
+    expect(await to(`/team/${team.id}?noredirect=1`)).toEqual([307, `${own}?noredirect=1`]);
+    expect(await to(`/team/${team.id}/${player}`)).toEqual([307, `${own}/players/${player}`]);
+  }
+  for (const nobody of [`/team/${oldTeam}`, `/team/${team.id}/${oldPlayer}`]) expect(await to(nobody), nobody).toEqual([404]);
   for (const path of [`/${FIRST}/teams/no-such-team`, `/${FIRST}/teams/${team.slug}/players/no-such-player`, `/${FIRST}/teams/no-such-team/players/x`, `/no-such-tournament/teams/${team.slug}`]) {
     expect((await request.get(`${BASE}${path}`, { maxRedirects: 0 })).status(), path).toBe(404);
   }
-  // A client-side move lands there too.
-  await page.goto(`${BASE}/${FIRST}/teams`);
-  await page.evaluate((href) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(href), `/${FIRST}/teams/${team.id}`);
+  // A client-side move lands there too, and so does an id that looks like a name (the seed's).
+  for (const path of [`/teams/${team.id}`, `/teams?team=${team.id}`]) {
+    await page.goto(`${BASE}/${FIRST}/schedule`);
+    await page.evaluate((href) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(href), `/${FIRST}${path}`);
+    await page.waitForURL(`${BASE}${own}`);
+  }
+  await page.goto(`${BASE}/${FIRST}/teams/${team.id}`);
   await page.waitForURL(`${BASE}${own}`);
 });
 
@@ -326,7 +340,7 @@ test("an old address of the one-page home goes to the place that replaces it", a
   };
   // Relative, so it works behind any host that forwards to us.
   expect(await to(`/${FIRST}?view=teams`)).toEqual([307, `/${FIRST}/teams`]);
-  expect(await to(`/${FIRST}?view=teams&team=x`)).toEqual([307, `/${FIRST}/teams/x`]);
+  expect(await to(`/${FIRST}?view=teams&team=x`)).toEqual([307, `/${FIRST}/team/x`]);
   expect(await to(`/${FIRST}?view=schedule`)).toEqual([307, `/${FIRST}/schedule`]);
   // The places not built yet stay on the home page's section.
   for (const view of ['groups', 'playoffs', 'stats', 'cards']) expect((await to(`/${FIRST}?view=${view}`))[0], view).toBe(200);

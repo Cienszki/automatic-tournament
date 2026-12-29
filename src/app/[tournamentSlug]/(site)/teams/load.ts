@@ -100,6 +100,12 @@ export async function loadTeamAddress(slug: string, address: string): Promise<Fo
   return address === own ? { data: { name: team.name }, href } : { moved: href };
 }
 
+/** The readable address of a team, or of a player in it, whatever name or id an address gives them; null for nobody. */
+export async function loadReadable(slug: string, team: string, player?: string): Promise<string | null> {
+  const found = player === undefined ? await loadTeamAddress(slug, team) : await loadPlayer(slug, team, player);
+  return found && ('moved' in found ? found.moved : found.href);
+}
+
 /** A player's panel. One who left the team has no panel in it: their old address leads to the team. */
 export async function loadPlayer(slug: string, teamAddress: string, address: string): Promise<Found<PlayerData>> {
   const loaded = await loadSeason(slug);

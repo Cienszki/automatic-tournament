@@ -34,7 +34,7 @@ const { insertPermissionWorld } = await import('@/platform/auth/testing');
 const { getCachedDataset } = await import('@/features/stats/queries');
 const { getMatchDetail } = await import('@/features/schedule/queries');
 const { loadSchedulePage } = await import('../schedule/load');
-const { loadPlayer, loadTeam, loadTeamAddress, loadTeamsLayout } = await import('./load');
+const { loadPlayer, loadReadable, loadTeam, loadTeamAddress, loadTeamsLayout } = await import('./load');
 const { aMatch, aMember, aStage } = await import('../../../../../scripts/seed');
 
 let t: TestDb;
@@ -113,6 +113,13 @@ describe('the address of a team and of a player', () => {
     expect(await loadPlayer('t-one', 'druzyna-a', 'kto-odszedl')).toEqual({ moved: '/t-one/teams/druzyna-a' });
     expect(await loadPlayer('t-one', 'druzyna-b', 'doge')).toBeNull();
     expect(await loadPlayer('t-one', 'druzyna-a', 'nobody')).toBeNull();
+  });
+
+  it('is found for the page of the old ids, whatever the address gives', async () => {
+    for (const team of ['team-a', 'druzyna-a']) expect(await loadReadable('t-one', team)).toBe('/t-one/teams/druzyna-a');
+    for (const player of ['member-doge', '76561198000000001', 'doge']) expect(await loadReadable('t-one', 'team-a', player)).toBe('/t-one/teams/druzyna-a/players/doge');
+    expect(await loadReadable('t-one', 'team-a', 'member-gone')).toBe('/t-one/teams/druzyna-a');
+    expect([await loadReadable('t-one', 'nope'), await loadReadable('t-one', 'team-a', 'nobody'), await loadReadable('no-such', 'team-a')]).toEqual([null, null, null]);
   });
 
   it('leads nowhere once the team is gone', async () => {

@@ -36,7 +36,8 @@ describe('the rewrites with an old site to forward to', () => {
 
   it('render a team and a player of such a tournament, whatever their ids', async () => {
     for (const path of ['/pdl-s2/teams/2f2hIwdITgZW7UjwmGQY', '/pdl-s2/teams/seed-liga_1-x?x=1', '/pdl-s2/teams/players',
-      '/pdl-s2/teams/abc/players/76561198001236924', '/pdl-s2/teams/abc/players/players']) {
+      '/pdl-s2/teams/abc/players/76561198001236924', '/pdl-s2/teams/abc/players/players',
+      '/pdl-s2/team/2f2hIwdITgZW7UjwmGQY', '/pdl-s2/team/2f2hIwdITgZW7UjwmGQY/76561198001236924?noredirect=1']) {
       expect(await routed(path), path).toEqual({ url: null, route: 'platform' });
     }
   });

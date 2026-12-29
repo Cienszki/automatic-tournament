@@ -1,8 +1,9 @@
-// A team's address (`/teams/<team>`): its columns are the layout's; this page gives the title, and sends
-// an old address (the team's id, every link before WP-09e) to the readable one.
+// A team's address (`/teams/<team>`): its columns are the layout's; this page gives the title. An old
+// address (the team's id, every link before WP-09e) is answered before it gets here (../../team).
 
 import type { Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
+import { Moved } from '@/features/teams/view';
 import { loadShell } from '../../../load-shell';
 import { loadTeamAddress } from '../load';
 
@@ -19,13 +20,13 @@ type Props = { params: Promise<{ tournamentSlug: string; teamId: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tournamentSlug, teamId } = await params;
   const [shell, found] = await Promise.all([loadShell(tournamentSlug), loadTeamAddress(tournamentSlug, teamId)]);
-  return shell && found && 'data' in found ? { title: `${found.data.name} – ${shell.name}` } : {};
+  if (!shell || !found) return {};
+  return 'data' in found ? { title: `${found.data.name} – ${shell.name}` } : { robots: { index: false } };
 }
 
 export default async function TeamPage({ params }: Props) {
   const { tournamentSlug, teamId } = await params;
   const found = await loadTeamAddress(tournamentSlug, teamId);
   if (!found) notFound();
-  if ('moved' in found) redirect(found.moved);
-  return null;
+  return 'moved' in found ? <Moved to={found.moved} /> : null;
 }

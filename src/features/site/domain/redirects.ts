@@ -9,7 +9,7 @@
 //     home page's section until that place's package lands).
 // Pure; the middleware calls it.
 
-import { ID, pathOf, type Place, type PlaceKind } from './places';
+import { ID, parsePath, pathOf, type Place, type PlaceKind } from './places';
 
 /**
  * The places with a page of their own in the frame (`src/app/[tournamentSlug]/(site)`): S12's
@@ -66,7 +66,7 @@ export function oldHomePlace(query: URLSearchParams): Place | null {
     case 'groups': return group ? { kind: 'group', id: group } : { kind: 'tables' };
     case 'playoffs': return { kind: 'bracket' };
     case 'schedule': return { kind: 'schedule' };
-    // `team` is the team's id here; its page sends the visitor on to its readable address.
+    // `team` is the team's id here.
     case 'teams': case 'team': return teamPlace(team);
     case 'stats': return sub ? { kind: 'stats-page', id: sub } : { kind: 'stats' };
     case 'rankings': return { kind: 'stats-page', id: 'rankingi' };
@@ -85,15 +85,32 @@ export function oldHomePlace(query: URLSearchParams): Place | null {
  */
 export function oldHomeRedirect(query: URLSearchParams): string | null {
   const place = oldHomePlace(query);
-  return place && isBuilt(place) ? keepingEdition(pathOf(place), query) : null;
+  if (!place || !isBuilt(place)) return null;
+  return keepingEdition(place.kind === 'team' ? byId(place.id) : pathOf(place), query);
 }
 
 const keepingEdition = (path: string, query: URLSearchParams) => (query.get('noredirect') === '1' ? `${path}?noredirect=1` : path);
 
-/** Where Drużyny's old address with a team lit (`/teams?team=<id>`) goes; null when it names none. */
-export function oldTeamsRedirect(query: URLSearchParams): string | null {
-  const place = teamPlace(query.get('team'));
-  return place.kind === 'team' ? keepingEdition(pathOf(place), query) : null;
+/**
+ * The page that finds a team, and a player in it, by their ids and answers with their readable address
+ * (`(site)/team`). It is apart from the readable ones, which are kept between visits.
+ */
+const byId = (team: string, player?: string) => `/team/${[team, player].flatMap((id) => (id === undefined ? [] : [encodeURIComponent(id)])).join('/')}`;
+
+/** An id of the old site: 20 letters and digits, some of them capitals. A readable name has no capitals. */
+const OLD_ID = /^(?=.*[A-Z])[A-Za-z0-9]{20}$/;
+
+/**
+ * Where an old address of Drużyny goes, `path` being its part after the slug: with a team lit
+ * (`/teams?team=<id>`), or a team or a player named by an id (`/teams/<id>`, `/teams/<id>/players/<id>`).
+ * Null for a readable address.
+ */
+export function oldTeamsRedirect(path: string, query: URLSearchParams): string | null {
+  const place = parsePath(path);
+  const lit = place.kind === 'teams' ? teamPlace(query.get('team')) : place;
+  if (lit.kind === 'team' && (place.kind === 'teams' || OLD_ID.test(lit.id))) return keepingEdition(byId(lit.id), query);
+  if (lit.kind === 'player' && (OLD_ID.test(lit.team) || OLD_ID.test(lit.id))) return keepingEdition(byId(lit.team, lit.id), query);
+  return null;
 }
 
 /**
