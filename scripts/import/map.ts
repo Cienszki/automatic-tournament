@@ -8,7 +8,7 @@ import { mapContent } from './mappers/content';
 import { mapFormats } from './mappers/formats';
 import { mapGames } from './mappers/games';
 import { mapIgnoredGames, mapTransfers } from './mappers/history';
-import { mapMatches } from './mappers/matches';
+import { mapMatches, mapMatchSlugs } from './mappers/matches';
 import { mapPlayersTable, mapUsers } from './mappers/people';
 import { newMapState, type MapOptions, type MapState } from './mappers/state';
 import { mapStandinRequests } from './mappers/standins';
@@ -91,6 +91,7 @@ export function mapCapture(capture: Capture, global: GlobalCapture | null, optio
       for (const doc of docs) ctx.outcome(kind, 'unmapped', 'no mapper reads this collection', doc.path);
     }
   }
+  mapMatchSlugs(state);
   mapPlayersTable(state);
   mapUsers(state);
   finishCorrections(state);
