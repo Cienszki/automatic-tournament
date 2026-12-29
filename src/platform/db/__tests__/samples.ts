@@ -99,6 +99,7 @@ export const SAMPLES = {
   'app.matches.draft_penalties': [{ id: 'p1', teamId: 'team-1', games: [], level: 2, issuedAt: AT, issuedBy: 'user-1' }],
   'app.games.picks_bans': [{ heroId: 1, isPick: true, order: 0, team: 0 }, { heroId: 2, isPick: false, order: 1, team: 1 }],
   'app.performances.extra': { multiKills: { '2': 1 }, role: 'Carry', ...({ goldAt10: 4200, purchaseLog: [{ time: 10, key: 'tango' }] } as object) },
+  'app.prizes.rule': { kind: 'place', from: 3, to: 4 },
   'app.pickem_picks.predictions': { kind: 'placement-baskets', baskets: { place_1: ['team-1'], place_2: ['team-2'] }, scores: { 'team-1': 3 } },
   'app.card_collections.cards': [{
     id: '76561198000000001:match-1', pid: '76561198000000001', name: 'Gracz', team: { id: 'team-1', name: 'Team One', tag: 'ONE' },

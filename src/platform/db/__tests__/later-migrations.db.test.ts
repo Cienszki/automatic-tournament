@@ -35,6 +35,9 @@ afterAll(async () => {
 
 describe('a database that stopped at an earlier migration', () => {
   it('runs only the later ones, and ends with the tables of a new one', async () => {
+    await old.exec(`insert into app.organizations (id, slug, name) values ('o', 'o', 'O');
+      insert into app.tournaments (id, organization_id, slug, name, format_preset, theme, presentation, settings, features) values ('t', 'o', 't', 'T', 'league', '{}', '{}', '{}', '{}');
+      insert into app.prizes (tournament_id, id, category, description, position) values ('t', 'p', '1. miejsce', 'Puzle', 1);`);
     const before = (await old.query(COLUMNS)).rows;
     expect(before.length).toBeGreaterThan(100);
     await migrate(drizzle(old), { migrationsFolder: MIGRATIONS_FOLDER });
@@ -43,5 +46,15 @@ describe('a database that stopped at an earlier migration', () => {
     expect(after.length).toBeGreaterThan(before.length);
     const ran = async (db: PGlite) => (await db.query<{ n: number }>('select count(*)::int as n from drizzle.__drizzle_migrations')).rows[0].n;
     expect(await ran(old)).toBe(await ran(fresh.client));
+  });
+
+  it('keeps its prizes as they were: without a rule, an amount or a winner (0004)', async () => {
+    const { rows } = await old.query('select category, description, rule, quantity, amount, currency, image_url, winner_team_id, winner_steam_id64, winner_name from app.prizes');
+    expect(rows).toEqual([{
+      category: '1. miejsce', description: 'Puzle', rule: null, quantity: null, amount: null, currency: null, image_url: null, winner_team_id: null, winner_steam_id64: null, winner_name: null,
+    }]);
+    // The new columns are checked from the first change on.
+    await expect(old.query('update app.prizes set amount = 5000')).rejects.toThrow(/prizes_money_check/);
+    await expect(old.query("update app.prizes set winner_name = 'Ola', winner_team_id = 'x'")).rejects.toThrow(/prizes_one_winner_check/);
   });
 });

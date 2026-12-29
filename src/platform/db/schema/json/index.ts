@@ -40,6 +40,8 @@ export const jsonColumnSchemas = {
   'app.matches.draft_penalties': draftPenaltiesSchema,
   'app.games.picks_bans': picksBansSchema,
   'app.performances.extra': performanceExtraSchema,
+  /** Parsed by src/features/content (who gets a prize, WP-09g). */
+  'app.prizes.rule': jsonObject,
   'app.pickem_picks.predictions': pickemPredictionsSchema,
   'app.card_collections.cards': cardsSchema,
   'app.card_collections.deck_slots': deckSlotsSchema,

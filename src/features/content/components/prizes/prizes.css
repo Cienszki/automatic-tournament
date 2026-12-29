@@ -1,0 +1,87 @@
+/* Nagrody as a race ("Wyścig"), ported from the prototype's prizes.css: a row for each rule, filling
+   the window on a computer and standing one under another in a narrow one. --m: a place's metal. */
+
+.pz { --h: 100dvh; }
+@media (max-width: 1023px) { .pz { --h: calc(100svh - var(--site-bottom)); } }
+.pz [data-metal="gold"] { --m: #e3b23c; }
+.pz [data-metal="silver"] { --m: #b9c2cc; }
+.pz [data-metal="bronze"] { --m: #cd8145; }
+.pz [data-metal="plain"] { --m: var(--ink-heading); }
+.site[data-light] .pz [data-metal="gold"] { --m: #a8740f; }
+.site[data-light] .pz [data-metal="silver"] { --m: #5b6672; }
+.site[data-light] .pz [data-metal="bronze"] { --m: #94491a; }
+.pz small { font-size: 14px; color: var(--ink-muted); }
+.pz-none { min-height: var(--h); display: grid; place-items: center; }
+
+.wy { min-height: var(--h); max-width: 1640px; margin-inline: auto; padding: 18px 48px; display: flex; flex-direction: column; justify-content: center; }
+/* Never lower than its words, however long the organizer's are: a smallest height beats the largest. */
+.wy-row { flex: 1 1 0; min-height: min-content; max-height: 210px; display: grid; grid-template: minmax(88px, auto) / 130px minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 28px; border-bottom: 1px solid var(--line); }
+.wy-row:last-child { border: 0; }
+.wy-row[data-metal] { flex-grow: 1.25; }
+.wy-row[data-metal="gold"] { flex-grow: 1.6; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--m) 16%, transparent) 30%, transparent); }
+
+/* The place: one digit large, a range smaller, so "9–16" still fits its column. */
+.wy-mark { text-align: center; font-size: 62px; line-height: 1; white-space: nowrap; color: var(--m); }
+.wy-mark[data-wide] { font-size: 46px; }
+.wy-mark[data-wide="2"] { font-size: 30px; }
+.wy-row[data-metal="gold"] .wy-mark:not([data-wide]) { font-size: 100px; }
+.wy-mark svg { width: 34px; height: 34px; margin-inline: auto; color: var(--ink-muted); }
+
+.wy-prizes { display: flex; align-items: center; gap: 26px; min-width: 0; }
+.wy-pics { flex: none; width: 250px; display: flex; justify-content: center; align-items: flex-end; }
+.wy-pics img { display: block; width: auto; height: 66px; max-width: 110px; margin-inline: -3px; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .35)); }
+.wy-row[data-metal="gold"] .wy-pics img { height: 88px; }
+.wy-words { display: grid; gap: 3px; min-width: 0; font-size: 19px; line-height: 1.35; overflow-wrap: anywhere; }
+.wy-words b { font-size: 21px; text-transform: uppercase; color: var(--ink-title); }
+.wy-row[data-metal] .wy-words b { font-size: 34px; color: var(--m); }
+
+.wy-now { min-width: 0; }
+.wy-now a:hover > span:last-of-type { text-decoration: underline; text-underline-offset: 4px; }
+.wy-crests { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.wy-crests > * { transition: transform 140ms; }
+.wy-crests a:hover { transform: scale(1.12); }
+.wy-won { display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 22px; }
+.wy-holder { display: inline-flex; align-items: center; gap: 12px; min-width: 0; font-weight: 700; }
+.wy-holder > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.wy-crest { flex: none; display: block; width: var(--size); height: var(--size); font-size: calc(var(--size) * .4); font-weight: 700; color: var(--ink-muted); }
+.wy-crest[aria-hidden], .wy-crest > [aria-hidden] { background: var(--wash); }
+.wy-avatar { flex: none; display: grid; place-items: center; overflow: hidden; width: var(--size); height: var(--size); border-radius: 50%; background: var(--accent-wash); font-size: calc(var(--size) * .4); font-weight: 700; color: var(--ink); }
+.wy-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.wy-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+.wy-leader { display: grid; grid-template-columns: auto minmax(0, auto); align-items: center; gap: 0 10px; min-width: 0; font-size: 14px; color: var(--ink-muted); }
+.wy-leader > .wy-avatar { grid-row: span 2; }
+.wy-leader b { font-size: 15px; }
+.wy-leader > span:last-of-type { overflow: hidden; text-overflow: ellipsis; }
+.wy-leader[data-first] { font-size: 19px; font-weight: 700; color: var(--ink); }
+.wy-leader[data-first] b { font-size: 24px; color: var(--mark); }
+
+/* A tablet, or a small window on a computer. */
+@container content (min-width: 900.02px) and (max-width: 1340px) {
+  .wy { padding-inline: 24px; }
+  .wy-row { grid-template-columns: 96px minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; padding-block: 12px; }
+  .wy-mark[data-wide] { font-size: 34px; }
+  .wy-mark[data-wide="2"] { font-size: 24px; }
+  .wy-prizes { gap: 18px; }
+  .wy-pics { width: 34%; }
+  .wy-pics img { flex: 0 1 auto; min-width: 0; }
+  .wy-row[data-metal] .wy-words b { font-size: 26px; }
+  .wy-top { gap: 8px 18px; }
+}
+
+@container content (max-width: 900px) {
+  .wy { padding: 8px 16px 24px; }
+  .wy-row, .wy-row[data-metal] { flex: none; max-height: none; grid-template: none / 64px minmax(0, 1fr); gap: 10px 14px; padding: 18px 0; }
+  .wy-mark { font-size: 46px; }
+  .wy-mark[data-wide] { font-size: 23px; }
+  .wy-mark[data-wide="2"] { font-size: 16px; }
+  .wy-prizes { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .wy-pics { width: auto; max-width: 100%; justify-content: flex-start; }
+  .wy-pics img { flex: 0 1 auto; min-width: 0; }
+  .wy-now { grid-column: 2; }
+  .wy-top { gap: 12px 18px; }
+}
+
+/* The organizer's own graphic, where they show one instead of a list. */
+.pz-graphic { min-height: var(--h); display: grid; place-items: center; padding: 20px; }
+.pz-graphic img { display: block; max-width: 100%; max-height: calc(var(--h) - 40px); object-fit: contain; }

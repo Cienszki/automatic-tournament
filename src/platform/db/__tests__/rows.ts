@@ -100,7 +100,7 @@ export async function insertTournament(db: Db, id: string) {
     { tournamentId: id, id: 'paragraph-1', sectionId: 'rules-1', position: 1, body: '1.' },
     { tournamentId: id, id: 'paragraph-2', sectionId: 'rules-1', parentId: 'paragraph-1', position: 1, body: '1.1.' },
   ]);
-  await db.insert(s.prizes).values({ tournamentId: id, id: 'prize-1', category: '1. miejsce', description: 'Puchar', position: 1 });
+  await db.insert(s.prizes).values({ tournamentId: id, id: 'prize-1', category: '1. miejsce', description: 'Puchar', position: 1, rule: J['app.prizes.rule'] });
   await db.insert(s.scrimSlots).values({ tournamentId: id, id: 'scrim-1', teamId: 'team-1', groupId: 'B', startsAt: AT, endsAt: AT, bestOf: 2 });
   await db.insert(s.fantasyRounds).values({ tournamentId: id, id: 'round-1', name: 'Runda 1', position: 1, isCurrent: true });
   await db.insert(s.fantasyLineups).values({ tournamentId: id, roundId: 'round-1', userId: 'user-1', position: 'carry', steamId64: STEAM_A, teamId: 'team-1' });

@@ -3,7 +3,7 @@ import { sitemapEntries, type ListedTournament } from './sitemap';
 
 const NOW = new Date('2026-11-20T12:00:00.000Z');
 const UPDATED = new Date('2026-11-01T10:00:00.000Z');
-const t = (o: Partial<ListedTournament>): ListedTournament => ({ slug: 'liga', formatPreset: 'swiss', status: 'active', updatedAt: UPDATED, ...o });
+const t = (o: Partial<ListedTournament>): ListedTournament => ({ slug: 'liga', formatPreset: 'swiss', status: 'active', updatedAt: UPDATED, prizesEnabled: false, ...o });
 
 describe('sitemapEntries', () => {
   it('lists the home page alone when there are no tournaments', () => {
@@ -19,6 +19,11 @@ describe('sitemapEntries', () => {
     ]);
     expect(entries[1]).toEqual({ url: 'https://example.org/liga', lastModified: UPDATED.toISOString(), changeFrequency: 'weekly', priority: 1 });
     expect(entries[2]).toEqual({ url: 'https://example.org/liga/rules', lastModified: UPDATED.toISOString(), changeFrequency: 'monthly', priority: 0.7 });
+  });
+
+  it('lists the prizes only where the organizer shows them', () => {
+    const urls = sitemapEntries('https://x.org', [t({ slug: 'a', prizesEnabled: true }), t({ slug: 'b' })], NOW).map((e) => e.url);
+    expect(urls.filter((u) => u.endsWith('/prizes'))).toEqual(['https://x.org/a/prizes']);
   });
 
   it('lists no address that redirects or shows a retired view, whatever the format', () => {

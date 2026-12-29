@@ -8,7 +8,7 @@ describe('listListedTournaments', () => {
   let t: TestDb;
   beforeAll(async () => {
     t = await createTestDb();
-    const world = buildSeed({ now: new Date('2026-11-20T12:00:00.000Z') });
+    const world = buildSeed({ now: new Date('2026-11-20T12:00:00.000Z'), facts: ['prizes'] });
     world.tournaments.push(aTournament({ id: 'seed-szkic', status: 'draft' }));
     await insertWorld(t.db, world);
   });
@@ -20,6 +20,7 @@ describe('listListedTournaments', () => {
     expect(rows.find((r) => r.slug === 'seed-liga')).toMatchObject({ formatPreset: 'league', status: 'active' });
     expect(rows.find((r) => r.slug === 'seed-swiss')?.status).toBe('completed');
     expect(rows[0].updatedAt).toBeInstanceOf(Date);
+    expect(rows.filter((r) => r.prizesEnabled).map((r) => r.slug)).toEqual(['seed-grupy']);
   });
 });
 

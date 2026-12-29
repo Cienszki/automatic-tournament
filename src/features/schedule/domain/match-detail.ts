@@ -3,7 +3,7 @@
 // other word is the window's.
 
 import { playerSlugs } from '@/features/site';
-import { webAddress } from './web-address';
+import { webAddress } from '@/platform/text';
 
 export type Position = 'carry' | 'mid' | 'offlane' | 'soft_support' | 'hard_support';
 

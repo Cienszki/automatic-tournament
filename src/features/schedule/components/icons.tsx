@@ -1,5 +1,5 @@
 import { Tv } from 'lucide-react';
-import { isTwitch } from '../domain/web-address';
+import { isTwitch } from '../domain/twitch';
 
 /** Twitch's mark, in the colour of the text beside it. */
 const TwitchIcon = ({ size = 13 }: { size?: number }) => (

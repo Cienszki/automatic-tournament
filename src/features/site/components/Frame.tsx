@@ -40,7 +40,8 @@ const FRAME_NAV = '.site-rail, .site-bar, .site-band';
 /**
  * The address of a plain click the frame moves itself: a link to a page of the frame anywhere in it,
  * or any link of the tournament in the frame's own navigation (an old page too, so that its 2 px
- * line shows while that page comes). Null when Next's link should have it.
+ * line shows while that page comes). Null when Next's link should have it, or the page itself: a place
+ * in the page that is shown, and a link marked `data-site-own` (a rule's number).
  */
 export function frameLinkOf(event: MouseEvent, base: string): string | null {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
@@ -49,6 +50,7 @@ export function frameLinkOf(event: MouseEvent, base: string): string | null {
   if (!a || a.closest('dialog') || (a.target && a.target !== '_self') || a.hasAttribute('download')) return null;
   const url = new URL(a.href, window.location.href);
   if (url.origin !== window.location.origin) return null;
+  if (a.hasAttribute('data-site-own') || (url.hash && url.pathname === window.location.pathname)) return null;
   const rest = pathAfter(base, url.pathname);
   if (rest === null) return null;
   return isBuilt(parsePath(rest)) || a.closest(FRAME_NAV) ? `${url.pathname}${url.search}${url.hash}` : null;

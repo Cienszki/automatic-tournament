@@ -3,10 +3,11 @@
 // the reduced Letnia fixture: four lower-bracket matches played as best of three, and a game whose
 // labels name two teams that did not play it.
 
-import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
+import { parsePrizeRule } from '@/features/content';
 import * as s from '@/platform/db/schema';
 import { correctionsFileSchema, OWNER_CORRECTIONS } from '../corrections';
 import { MatchLabels } from '../labels';
@@ -24,7 +25,8 @@ describe('the owner corrections file', () => {
       .toEqual({ wiosennaMatches: 3, wiosennaGames: 2, letnia: 4, pdl: 2 });
     expect({ steam: byKind('roster-steam'), standins: byKind('standin'), members: byKind('member'), players: byKind('player') })
       .toEqual({ steam: 4, standins: 6, members: 1, players: 1 });
-    for (const c of OWNER_CORRECTIONS) expect(c.source).toMatch(/2026-11-2\d/);
+    expect(byKind('prizes', 'wiosenna')).toBe(1);
+    for (const c of OWNER_CORRECTIONS) expect(c.source).toMatch(/2026-1[12]-2\d/);
   });
 
   it('names each tournament as the import\'s findings do', () => {
@@ -46,6 +48,20 @@ describe('the owner corrections file', () => {
     expect(correctionsFileSchema.safeParse({ corrections: [{ ...entry, label: 'b' }] }).success).toBe(false);
     expect(correctionsFileSchema.safeParse({ corrections: [entry, entry] }).success).toBe(false);
     expect(correctionsFileSchema.safeParse({ corrections: [{ ...entry, extra: 1 }] }).success).toBe(false);
+  });
+});
+
+describe('the prizes of Wiosenna Furia', () => {
+  const mapped = mapCapture(readCapture(join(ROOT, 'fixtures', 'exports', 'wiosenna')), null, { anonymize: false }, new Map());
+  it('are the seven of the organizer\'s graphic, each with a picture the site has, and the page is on', () => {
+    const prizes = mapped.rows.get(s.prizes).sort((a, b) => Number(a.position) - Number(b.position));
+    expect(prizes.map((p) => [parsePrizeRule(p.rule), p.quantity, p.details])).toEqual([
+      ...['DM 5 Blink S', 'Kufel pamiątkowy', 'Puzzle pamiątkowe', 'Dyplom'].map((name) => [{ kind: 'place', from: 1, to: 1 }, 5, name]),
+      ...['Podkładka DM XL', 'Kufel pamiątkowy', 'Dyplom'].map((name) => [{ kind: 'place', from: 2, to: 2 }, 5, name]),
+    ]);
+    for (const p of prizes) expect(existsSync(join(ROOT, 'public', String(p.imageUrl)))).toBe(true);
+    expect(mapped.rows.get(s.tournaments)[0].features).toMatchObject({ prizes: { enabled: true } });
+    expect(mapped.state.corrections.finish().find((o) => o.id === 'wiosenna-prizes')).toMatchObject({ status: 'applied', change: '7 prizes' });
   });
 });
 
