@@ -652,6 +652,83 @@ test('on a phone the sheet has every place, on every page of the frame, and Back
   expect(seen.errors).toEqual([]);
 });
 
+test('a finger has 44 px on a phone held upright and on its side, on Nagrody too', async ({ page, request }, info) => {
+  test.skip(info.project.name !== 'phone', 'a finger');
+  test.setTimeout(120_000);
+  const [team] = await teamsOf(request, FIRST);
+  // Any tournament whose organizer switched the prizes on.
+  const prizes = /<loc>[^<]*?(\/[^/<]+\/prizes)<\/loc>/.exec(await (await request.get(`${BASE}/sitemap.xml`)).text())?.[1];
+  if (FIRST.startsWith('seed-')) expect(prizes, 'the seed has prizes').toBeTruthy();
+  const [match] = matchLinks(await (await request.get(`${BASE}/${FIRST}/schedule`)).text(), FIRST);
+  const pages = [...['schedule', 'teams', `teams/${team.slug}`, 'rules', 'privacy'].map((path) => `/${FIRST}/${path}`), match, ...(prizes ? [prizes] : [])];
+  for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(size);
+    for (const path of pages) {
+      const at = `${path} at ${size.width}`;
+      await page.goto(`${BASE}${path}`);
+      await page.waitForLoadState('networkidle');
+      expect(await smallTargets(page), `${at}: small targets`).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${at}: wider than the window`).toBeLessThanOrEqual(0);
+    }
+    await (await places(page)).locator('.site-sheet-account').click();
+    await expect(sheets(page)).toHaveCount(2);
+    expect(await smallTargets(page), `the account at ${size.width}`).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(sheets(page)).toHaveCount(1);
+    expect(await smallTargets(page), `the sheet of places at ${size.width}`).toEqual([]);
+  }
+});
+
+test('on a phone the account over the places is closed alone, by Escape and by a finger, and its list scrolls', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'a phone’s sheets');
+  const home = `${BASE}/${FIRST}/teams`;
+  await page.goto(home);
+  await page.waitForLoadState('networkidle');
+  const account = page.locator('.site-sheet-account');
+  const openAccount = async () => { await account.click(); await expect(sheets(page)).toHaveCount(2); await page.waitForTimeout(400); };
+  await places(page);
+  await openAccount();
+  await page.keyboard.press('Escape');
+  await expect(sheets(page)).toHaveCount(1);
+  await expect(account).toBeFocused();
+  // A list longer than the screen, as many notifications are.
+  await openAccount();
+  const upper = page.locator('dialog[open]', { hasNot: account }).locator('.site-sheet-body');
+  await upper.evaluate((el) => { const long = document.createElement('div'); long.style.height = '2000px'; el.append(long); el.scrollTop = 300; });
+  const { width, height } = page.viewportSize()!;
+  await pull(page, { x: width / 2, y: height / 2 }, 200);
+  await page.waitForTimeout(400);
+  await expect(sheets(page)).toHaveCount(2);
+  expect(await upper.evaluate((el) => el.scrollTop), 'the list scrolled under the finger').toBeLessThan(200);
+  await upper.evaluate((el) => { el.scrollTop = 0; });
+  await pull(page, { x: width / 2, y: height / 2 }, 200);
+  await expect(sheets(page)).toHaveCount(1);
+  await expect(account).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(sheets(page)).toHaveCount(0);
+  await expect(page.locator('.site-bar-open')).toBeFocused();
+  expect(page.url()).toBe(home);
+});
+
+test('on a phone nothing moves when the browser adds how long the sign-ups last', async ({ page }, info) => {
+  const slug = process.env.SHELL_SIGNUPS;
+  test.skip(info.project.name !== 'phone' || !slug, 'needs SHELL_SIGNUPS, a tournament whose sign-ups are open');
+  await page.addInitScript(() => {
+    const w = window as unknown as { shift: number };
+    w.shift = 0;
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) w.shift += (e as unknown as { value: number }).value; }).observe({ type: 'layout-shift', buffered: true });
+  });
+  // The page is painted well before its scripts have run.
+  await page.route(/\.js(\?|$)/, async (route) => { await new Promise((r) => { setTimeout(r, 600); }); await route.continue(); });
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(`${BASE}/${slug}/teams`);
+    await expect(page.locator('.tm-signups-left')).toHaveText(/^· (za \d+ |\d+:)/);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift), `at ${width}`).toBe(0);
+  }
+});
+
 test('on a phone the sheet opens with a swipe up, is dragged down to close, and leaves no step in the history', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'a finger');
   await page.goto(`${BASE}/${FIRST}/schedule`);
