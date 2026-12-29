@@ -13,5 +13,5 @@ export {
 } from './domain/navigation';
 export { BUILT_KINDS, hrefOf, isBuilt, oldHomePlace, oldHomeRedirect, oldIdRedirect, pathNow } from './domain/redirects';
 export { playerSlugs, teamSlugs, type NamedMember, type NamedTeam } from './domain/slugs';
-export { liveKey, type LiveMatch, type LiveState, type LiveTeam } from './domain/live';
+export { liveKey, type Ahead, type ComingMatch, type LiveMatch, type LiveState, type LiveTeam } from './domain/live';
 export { SEARCH_GROUPS, buildSearchIndex, fold, search, type SearchGroup, type SearchIndex, type SearchItem, type SearchResult, type SearchSource } from './domain/search';

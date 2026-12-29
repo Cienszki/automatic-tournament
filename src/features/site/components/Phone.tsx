@@ -17,9 +17,8 @@ import { PhoneAccount, useUnread } from './Account';
 import { currentTab } from './FolderTabs';
 import { useFrame } from './frame-context';
 import { Dot, PlaceIcon } from './icons';
-import { useLive } from './live';
 import { prefersReducedMotion } from './motion';
-import { PhoneLive } from './PhoneLive';
+import { barKey, PhoneLive, useBarState } from './PhoneLive';
 import { PhoneSheet } from './PhoneSheet';
 import { useBrowserLayoutEffect } from './use-page-lock';
 import './phone.css';
@@ -73,8 +72,8 @@ function useSwipeUp(open: () => void) {
   };
 }
 
-/** The arrow glides to its new place when a live match comes or goes beside it. */
-function useGlide(live: number) {
+/** The arrow glides to its new place when what stands beside it comes, goes or changes its kind. */
+function useGlide(beside: string) {
   const arrow = useRef<HTMLSpanElement>(null);
   const was = useRef<number | null>(null);
   useBrowserLayoutEffect(() => {
@@ -82,7 +81,7 @@ function useGlide(live: number) {
     const by = was.current === null ? 0 : was.current - x;
     was.current = x;
     if (by !== 0 && !prefersReducedMotion()) arrow.current?.animate?.([{ transform: `translateX(${by}px)` }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' });
-  }, [live]);
+  }, [beside]);
   return arrow;
 }
 
@@ -98,7 +97,8 @@ export function PhoneBar() {
   const step = tab?.title ?? tab?.label;
   const word = place ? t(`words.${place.id}`) : t('phone.places');
   const waiting = useUnread() > 0 || places.some((p) => p.dot);
-  const arrow = useGlide(useLive().matches.length);
+  const state = useBarState();
+  const arrow = useGlide(barKey(state));
   const swipe = useSwipeUp(() => setOpen(true));
   // A move closes the sheet, also one made with the browser's own buttons.
   useEffect(() => setOpen(false), [here]);
@@ -111,7 +111,7 @@ export function PhoneBar() {
           <span className="site-bar-words"><b>{word}</b><small>{step ?? '\u00a0'}</small></span>
           <span ref={arrow} aria-hidden className="site-bar-up"><ChevronUp />{waiting && <Dot />}</span>
         </button>
-        <PhoneLive />
+        <PhoneLive state={state} />
       </div>
       {open && <PlacesSheet places={places} onClose={() => setOpen(false)} />}
     </>

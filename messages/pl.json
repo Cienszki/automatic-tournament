@@ -1315,7 +1315,12 @@
       "google": "Zaloguj przez Google",
       "live": "Na żywo",
       "manyLive": "{n} na żywo",
-      "liveMatches": "Mecze na żywo"
+      "liveMatches": "Mecze na żywo",
+      "next": "Następny mecz",
+      "myNext": "Twój następny mecz",
+      "signUps": "Zapisy",
+      "days": "{n, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+      "hours": "{n} godz."
     },
     "places": {
       "schedule": "Terminarz",

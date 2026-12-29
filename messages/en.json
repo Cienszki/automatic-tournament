@@ -1214,7 +1214,12 @@
       "google": "Sign in with Google",
       "live": "Live",
       "manyLive": "{n} live",
-      "liveMatches": "Live matches"
+      "liveMatches": "Live matches",
+      "next": "Next match",
+      "myNext": "Your next match",
+      "signUps": "Sign-ups",
+      "days": "{n, plural, one {# day} other {# days}}",
+      "hours": "{n} h"
     },
     "places": {
       "schedule": "Schedule",

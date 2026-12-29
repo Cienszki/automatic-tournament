@@ -30,6 +30,13 @@
 
 .site-live { display: inline-flex; align-items: center; gap: 7px; flex: none; height: 44px; margin: 7px 6px 0 0; padding-inline: 10px; border-radius: 999px; font-size: 13px; white-space: nowrap; outline: none; }
 .site-live[data-late] { animation: site-fade-in 200ms both; }
+/* What is next: its room is as wide as its words, from the first paint on. */
+.site-soon { justify-content: center; }
+.site-soon[data-for="next"] { min-width: 132px; }
+.site-soon[data-for="signups"] { min-width: 132px; }
+.site-soon > * { animation: site-fade-in 200ms both; }
+.site-soon > b { font-weight: 700; color: var(--site-heading); font-variant-numeric: tabular-nums; }
+.site-soon > span:not(.site-crest) { color: var(--site-muted); }
 .site-live-dot-big { width: 8px; height: 8px; }
 .site-live-score { flex: none; font-size: 14px; color: var(--site-heading); font-variant-numeric: tabular-nums; }
 .site-live-many { font-weight: 700; color: var(--site-live); }

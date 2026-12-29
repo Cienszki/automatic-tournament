@@ -11,10 +11,10 @@ import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { preload } from 'react-dom';
-import { liveOf } from '@/features/schedule';
+import { comingOf, liveOf } from '@/features/schedule';
 import { getScheduleView } from '@/features/schedule/queries';
 import { frameDataOf, LiveProvider, SiteFrame } from '@/features/site/frame';
-import { chromeImages, textFonts } from '@/features/tournaments';
+import { chromeImages, signUpsOpen, textFonts } from '@/features/tournaments';
 import { assetOrigin } from '@/platform/origins';
 import { loadShell } from '../load-shell';
 
@@ -35,10 +35,13 @@ export default async function SitePagesLayout({ children, sheet, params }: Props
   const bold = textFonts(shell.theme, [700], assetOrigin());
   // Only the frame's own words: the pages give their client parts their own namespaces.
   const [{ site }, schedule] = await Promise.all([getMessages(), getScheduleView(shell)]);
+  const { registration } = shell.settings;
+  const signUps = schedule.season.matches.length === 0 && signUpsOpen(shell.status, registration) && registration.closesAt;
+  const ahead = { closes: signUps ? Date.parse(signUps) : null, matches: comingOf(schedule) };
   return (
     <NextIntlClientProvider messages={{ site }}>
       {bold.map(({ href, type }) => <link key={href} rel="preload" as="font" href={href} type={type} crossOrigin="anonymous" media="(max-width: 1023px)" />)}
-      <LiveProvider tournamentId={shell.id} state={liveOf(schedule)}>
+      <LiveProvider tournamentId={shell.id} state={liveOf(schedule)} ahead={ahead}>
         <SiteFrame data={frameDataOf(shell, images)} background={images.background} sheet={sheet}>
           {children}
         </SiteFrame>

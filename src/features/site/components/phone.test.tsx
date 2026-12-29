@@ -4,9 +4,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { useEffect } from 'react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../messages/pl.json';
-import type { LiveMatch } from '../domain/live';
+import type { Ahead, ComingMatch, LiveMatch } from '../domain/live';
 import type { FrameData } from '../frame-data';
 import { AccountProvider } from './Account';
 import { FrameProvider, useFrame, type TabRow } from './frame-context';
@@ -59,9 +60,9 @@ afterEach(() => { vi.unstubAllGlobals(); });
 
 /** What the frame does around the bar: listens to Back, and holds the page's tabs. */
 const Page = ({ rows }: { rows: TabRow[] | null }) => { const { setTabs } = useFrame(); useBackCloses(); useEffect(() => setTabs(rows), [rows, setTabs]); return null; };
-const phone = ({ data = DATA, matches = [], rows = null }: { data?: FrameData; matches?: LiveMatch[]; rows?: TabRow[] | null } = {}) => (
+const phone = ({ data = DATA, matches = [], rows = null, ahead }: { data?: FrameData; matches?: LiveMatch[]; rows?: TabRow[] | null; ahead?: Ahead } = {}) => (
   <NextIntlClientProvider locale="pl" messages={{ site: messages.site }}>
-    <LiveProvider tournamentId="t1" state={{ matches, next: null }}>
+    <LiveProvider tournamentId="t1" state={{ matches, next: null }} ahead={ahead}>
       <FrameProvider data={data}><AccountProvider><Page rows={rows} /><PhoneBar /></AccountProvider></FrameProvider>
     </LiveProvider>
   </NextIntlClientProvider>
@@ -79,6 +80,7 @@ describe('the sheet of places', () => {
     ['a guest', () => {}, [...EVERYONE, ...GAMES]],
     ['a signed-in visitor without a team', () => signedIn(), [...EVERYONE, ...GAMES]],
     ['a player', () => signedIn({ team: TEAM }), [...EVERYONE, ...GAMES, 'Moja drużyna']],
+    ['a captain', () => signedIn({ team: { ...TEAM, captain: true } }), [...EVERYONE, ...GAMES, 'Moja drużyna']],
     ['a caster', () => signedIn({ caster: true }), [...EVERYONE, ...GAMES, 'Kącik castera']],
     ['an organizer', () => signedIn({ staff: true }), [...EVERYONE, ...GAMES]],
     ['a caster who plays, with everything on', () => signedIn({ team: TEAM, caster: true, staff: true }), [...EVERYONE, ...GAMES, 'Moja drużyna', 'Kącik castera']],
@@ -178,6 +180,7 @@ describe('the account in the sheet', () => {
   });
 
   it.each<[string, Record<string, unknown>, string[], string[]]>([
+    ['a captain', { team: { ...TEAM, captain: true } }, [], ['Panel organizatora', 'Kącik castera']],
     ['a player', { team: TEAM }, [], ['Panel organizatora', 'Kącik castera']],
     ['a caster', { caster: true }, ['Kącik castera'], ['Panel organizatora']],
     ['an organizer', { staff: true }, ['Panel organizatora', 'Kącik castera'], []],
@@ -231,5 +234,64 @@ describe('the live match in the bar', () => {
     expect(within(list).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/pdl-s2/matches/a-vs-b', '/pdl-s2/matches/c-vs-d']);
     await act(async () => { fireEvent.click(within(list).getByRole('link', { name: /Gamma/ })); });
     expect(nav.replace).toHaveBeenCalledWith('/pdl-s2/matches/c-vs-d', { scroll: false });
+  });
+});
+
+describe('what is next, in the bar while nothing is live', () => {
+  const HOUR = 3_600_000;
+  const coming = (id: string, inHours: number, teams: [string, string | null]): ComingMatch => ({
+    id, at: Date.now() + inHours * HOUR, when: 'śr 20:00', whenLong: 'środa 23 grudnia, 20:00',
+    teams: teams.map((name) => name && { id: `team-${name.toLowerCase()}`, name, logoUrl: null }) as ComingMatch['teams'],
+  });
+  const ahead: Ahead = { closes: null, matches: [coming('a-vs-c', 2, ['A', 'C']), coming('d-vs-b', 30, ['D', 'B'])] };
+  const beside = () => document.querySelector('.site-bar > :last-child')!;
+
+  it('is not in the server’s page, which keeps its room', () => {
+    const html = renderToString(phone({ ahead }));
+    expect(html).toContain('<span aria-hidden="true" class="site-live site-soon" data-for="next"></span>');
+    expect(html).not.toContain('20:00');
+    expect(renderToString(phone({ ahead: { closes: Date.now() + HOUR, matches: [] } }))).toContain('data-for="signups"></span>');
+    expect(renderToString(phone())).not.toContain('site-live');
+  });
+
+  it('is the next match, a link to its window that says who plays and when', () => {
+    render(phone({ ahead }));
+    const link = screen.getByRole('link', { name: 'Następny mecz, A – C, środa 23 grudnia, 20:00' });
+    expect(link).toHaveAttribute('href', '/pdl-s2/matches/a-vs-c');
+    expect(link).toHaveTextContent('śr 20:00');
+  });
+
+  it.each(['a player', 'a captain'])('is the own team’s next match for %s', async (who) => {
+    signedIn({ team: { ...TEAM, captain: who === 'a captain' } });
+    render(phone({ ahead }));
+    expect(await screen.findByRole('link', { name: /^Twój następny mecz, D – B/ })).toHaveAttribute('href', '/pdl-s2/matches/d-vs-b');
+  });
+
+  it('gives way to a live match', () => {
+    const view = render(phone({ ahead }));
+    view.rerender(phone({ ahead, matches: [live('a-vs-c', 'A', 'C')] }));
+    expect(beside()).toHaveAccessibleName('Na żywo: A 1:0 C');
+  });
+
+  it('goes once nobody has started the match for three hours, while the page is open', () => {
+    vi.useFakeTimers();
+    try {
+      render(phone({ ahead: { closes: null, matches: [coming('a-vs-c', 0, ['A', null])] } }));
+      expect(beside()).toHaveAccessibleName(/Następny mecz, A, środa/);
+      act(() => { vi.advanceTimersByTime(3 * HOUR + 60_000); });
+      expect(document.querySelector('.site-live')).toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('is how long the sign-ups last, a link to them', () => {
+    render(phone({ ahead: { closes: Date.now() + 50 * HOUR, matches: [] } }));
+    expect(beside()).toHaveTextContent('Zapisy· 3 dni');
+    expect(beside()).toHaveAttribute('href', '/pdl-s2/register');
+  });
+
+  it('is nothing on Start, which says it itself', () => {
+    nav.path = '/pdl-s2';
+    render(phone({ ahead, matches: [live('a-vs-c', 'A', 'C')] }));
+    expect(document.querySelector('.site-live')).toBeNull();
   });
 });

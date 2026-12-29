@@ -1,6 +1,6 @@
 // When a page asks what is live, and which answers mean that the page is out of date.
 import { describe, expect, it } from 'vitest';
-import { ASK_AFTER, ASK_BEFORE, askIn, liveKey, type LiveMatch } from './live';
+import { ASK_AFTER, ASK_BEFORE, askIn, liveKey, soonOf, timeLeft, type ComingMatch, type LiveMatch } from './live';
 
 const HOUR = 3_600_000;
 const NOW = Date.UTC(2026, 10, 5, 18);
@@ -31,5 +31,37 @@ describe('asking what is live', () => {
     const one = liveKey({ matches: [match([1, 0])], next: null });
     expect(liveKey({ matches: [match([1, 0])], next: null })).toBe(one);
     for (const other of [{ matches: [match([1, 1])], next: null }, { matches: [], next: null }, { matches: [match([1, 0])], next: NOW }]) expect(liveKey(other)).not.toBe(one);
+  });
+});
+
+describe('what is next while nothing is live', () => {
+  const coming = (id: string, at: number, a: string, b: string | null): ComingMatch => ({
+    id, at, when: '', whenLong: '', teams: [{ id: a, name: a, logoUrl: null }, b === null ? null : { id: b, name: b, logoUrl: null }],
+  });
+  const first = coming('first', NOW + HOUR, 'a', 'b');
+  const later = coming('later', NOW + 30 * HOUR, 'c', null);
+  const matches = [first, later];
+
+  it('is the next match, or the own one of a member of a team that has one', () => {
+    expect(soonOf({ closes: null, matches }, null, NOW)).toEqual({ kind: 'next', match: first, mine: false });
+    expect(soonOf({ closes: null, matches }, 'c', NOW)).toEqual({ kind: 'next', match: later, mine: true });
+    expect(soonOf({ closes: null, matches }, 'out', NOW)).toEqual({ kind: 'next', match: first, mine: false });
+    expect(soonOf({ closes: null, matches: [] }, null, NOW)).toBeNull();
+  });
+
+  it('is no longer a match nobody started, once the live endpoint has given up on it', () => {
+    expect(soonOf({ closes: null, matches }, null, first.at + ASK_AFTER)).toMatchObject({ match: first });
+    expect(soonOf({ closes: null, matches }, null, first.at + ASK_AFTER + 1)).toBeNull();
+  });
+
+  it('is the end of the sign-ups until it has passed', () => {
+    expect(soonOf({ closes: NOW + 1, matches: [] }, null, NOW)).toEqual({ kind: 'signups', closes: NOW + 1 });
+    expect(soonOf({ closes: NOW, matches: [] }, null, NOW)).toBeNull();
+  });
+
+  it('counts whole days, and hours on the last day, both rounded up', () => {
+    expect([49, 48, 24.1, 24, 23.5, 0.2].map((h) => timeLeft(NOW + h * HOUR, NOW))).toEqual([
+      { unit: 'days', n: 3 }, { unit: 'days', n: 2 }, { unit: 'days', n: 2 }, { unit: 'days', n: 1 }, { unit: 'hours', n: 24 }, { unit: 'hours', n: 1 },
+    ]);
   });
 });
