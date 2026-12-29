@@ -155,16 +155,3 @@ export function crestOf(logo: string, px: Pixels, size: { width: number; height:
   if (background !== null && drawing) Object.assign(crest, { background, x: drawing.x, y: drawing.y });
   return crest;
 }
-
-const PALETTE = [
-  'hsl(2 60% 54%)', 'hsl(211 80% 56%)', 'hsl(145 55% 42%)', 'hsl(28 82% 58%)',
-  'hsl(280 60% 60%)', 'hsl(180 65% 40%)', 'hsl(44 74% 55%)', 'hsl(330 75% 62%)',
-];
-
-/** A team's colour: its logo's, or, for a grey or missing logo, one that depends on its id alone. */
-export function teamColor(id: string, crest: Pick<TeamCrest, 'color'> | null | undefined): string {
-  if (crest?.color) return crest.color;
-  let hash = 7;
-  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
-  return PALETTE[hash % PALETTE.length];
-}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bandTeams, signUps } from './band';
-import { teamColor } from './crest';
+import { teamColors } from './colors';
 import { teamDirectory } from './directory';
 import { standingAmong } from './season';
 import { aMatchRow, aModel, aSeason, aTeamRow, five, someRows } from './testing';
@@ -43,7 +43,7 @@ describe('the teams of the band', () => {
     expect(only(team)).toMatchObject({ color: '#ff0000', shape: { ratio: 1.2, background: '#101010' } });
     const changed = only({ ...team, logoUrl: 'https://x/new.png' });
     expect(changed.shape).toBeNull();
-    expect(changed.color).toBe(teamColor('a', null));
+    expect(changed.color).toBe(teamColors([{ id: 'a', registeredAt: '', logoColor: null }]).get('a'));
   });
 
   it('name the group only where the first stage with groups has several', () => {

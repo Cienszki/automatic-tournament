@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { teamCrestSchema } from '@/platform/db/schema/json';
-import { crestOf, drawingReach, logoBackground, logoColor, SLANT, teamColor, type Pixels } from './crest';
+import { crestOf, drawingReach, logoBackground, logoColor, SLANT, type Pixels } from './crest';
 
 type Rgba = [number, number, number, number?];
 
@@ -75,13 +75,5 @@ describe('crestOf', () => {
   });
   it('leaves a wholly empty picture without a reach', () => {
     expect(crestOf('empty.png', paint(20, 20, () => [0, 0, 0, 0]))).toEqual({ logo: 'empty.png', ratio: 1 });
-  });
-});
-
-describe('teamColor', () => {
-  it('prefers the logo, else depends on the id alone', () => {
-    expect(teamColor('a', { color: 'hsl(1 60% 50%)' })).toBe('hsl(1 60% 50%)');
-    expect(teamColor('team-a', null)).toBe(teamColor('team-a', { }));
-    expect(new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((id) => teamColor(id, null))).size).toBeGreaterThan(4);
   });
 });

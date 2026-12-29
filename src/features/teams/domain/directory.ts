@@ -1,7 +1,7 @@
 // The teams as Drużyny's band shows them: every team's header, in the order of the stripes. The band
 // has them all from the start, so another team's header is there at once. Pure; plain JSON.
 
-import { teamColor } from './crest';
+import { teamColors } from './colors';
 import { standingAmong, teamMmr, teamScore, type Season, type Standing, type TeamRow, type TeamStatus } from './season';
 
 /** How a logo is drawn (`teams.crest`); null for a photo, a flag, or a logo nobody measured. */
@@ -66,15 +66,15 @@ export function teamDirectory(season: Season, locale: string): TeamHeader[] {
   const allScores = [...scores.values()];
   const allMmr = [...mmrs.values()].map((m) => m.total || null);
   const groups = groupNames(season);
+  const colors = teamColors(list.map((t) => ({ id: t.id, registeredAt: t.registeredAt, logoColor: (t.crest?.logo === t.logoUrl && t.crest?.color) || null })));
   return list.map((t): TeamHeader => {
     const x = season.model?.teamById.get(t.id);
     const status = statusShown(season, t.status);
     const mmr = standingAmong(mmrs.get(t.id)!.total || null, allMmr);
     const motto = text(t.motto);
-    const current = t.crest?.logo === t.logoUrl ? t.crest : null;
     return {
       id: t.id, slug: season.slugOf.get(t.id)!, name: t.name.trim(), tag: text(t.tag), motto: motto && !NO_MOTTO.test(motto) ? motto : null,
-      logo: text(t.logoUrl), color: teamColor(t.id, current), shape: shapeOf(t),
+      logo: text(t.logoUrl), color: colors.get(t.id)!, shape: shapeOf(t),
       status, out: status === 'banned' || status === 'eliminated', group: groups.get(t.id) ?? null, captain: text(t.captainDiscord),
       record: x && x.games.length > 0 ? [x.wins, x.losses] : null,
       score: standingAmong(scores.get(t.id)!, allScores),
