@@ -5,6 +5,7 @@
 
 import type { Qualifier, QualifierMatch, QualifierTie, SeriesRecord } from '@/features/formats';
 import { recordBefore, type Season } from '@/features/schedule';
+import { TIE } from './chart-ids';
 
 export type Band = 'top' | 'bottom';
 export type ChartLabel = 'seeded' | 'final' | 'swiss' | 'places';
@@ -122,8 +123,6 @@ export function rowLimits(chart: Chart): Height[] {
 
 // -- The roads of the teams -----------------------------------------------------------------------
 
-/** The tiebreak box's id among the matches. */
-export const TIE = 'tiebreak';
 export type Tone = 'won' | 'lost' | 'open';
 /** One team going from one match (or the tiebreak box) to its next. `shown`: whether the next match already shows it. */
 export interface Move { team: string; from: string; to: string; tone: Tone; shown: boolean }

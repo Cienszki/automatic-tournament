@@ -6,7 +6,8 @@
 // asked for, so nothing is measured before that and nothing at all on a phone.
 
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { TIE, type Move, type Tone } from '../domain/chart';
+import type { Move, Tone } from '../domain/chart';
+import { TIE } from '../domain/chart-ids';
 import { Lit } from './Lit';
 
 interface Road { key: string; tone: Tone; d: string; from: [number, number]; to: [number, number] }

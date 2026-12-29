@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildQualifier } from '@/features/formats';
 import { matchRow, played, season, stageRow } from '@/features/schedule/testing';
 import { mulberry32, plan, seedSim, type LQConfig, type LQMatch } from '@/lib/lan-qualifier/engine';
-import { CHART, chartOf, movesOf, plainSwiss, rowLimits, TIE } from './chart';
+import { CHART, chartOf, movesOf, plainSwiss, rowLimits } from './chart';
+import { TIE } from './chart-ids';
 
 const field = (n: number) => Array.from({ length: n }, (_, i) => `t${i + 1}`);
 
