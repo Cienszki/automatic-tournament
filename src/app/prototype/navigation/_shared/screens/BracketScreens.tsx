@@ -1,11 +1,10 @@
 'use client';
 
 // The bracket and the LAN, in the look of the live site's LAN bracket (format-preview/LanBracket): match
-// boxes in the shape chosen in the picker (pieces/MatchBox.tsx), columns named over their middle, the
+// boxes with cut corners (pieces/MatchBox.tsx), columns named over their middle, the
 // final lit in the accent. Where the champion will stand, over the final, there is a cup
 // in outline; the champion's crest takes its place. A place whose team is not known yet shows where the
-// team will come from in one of three ways (`&x-path=N`): the crests of who can still come, a line from
-// the upper bracket's match, or that match's short label. A free pass is a dashed slot.
+// team will come from as the crests of who can still come (the owner's choice of three). A free pass is a dashed slot.
 // One tree for 4 to 32 teams: it takes the largest cards that stay readable, is zoomed to the page (up
 // to 1.8×) and stands in its middle; when the page is too narrow, the rounds stand one under another.
 
@@ -16,7 +15,6 @@ import { PlaceLink, useNav } from '../nav';
 import type { Place } from '../places';
 import { Empty, FitText, TeamCrest, useBox } from '../pieces/basics';
 import { BoxShape, CUT, DUEL, edgeOf, MatchBox, rowMiddle, type BoxSide } from '../pieces/MatchBox';
-import { useVariant } from '../picker';
 import { filledBracket } from '../fixtures/brackets';
 import { bracketShape, bracketToCome, lanSeed, type Shape } from '../season/bracket';
 import type { Season, SeasonMatch } from '../season/season';
@@ -62,8 +60,8 @@ const cardHeight = (s: Size) => s.head + 2 * s.row + 3;
 
 // -- Where a team comes from -----------------------------------------------------------------------
 
-const PATHS = ['Herby', 'Linie', 'Oznaczenia'] as const;
-const CRESTS = 1;
+// The owner's choice is the crests (2026-12-30); the two others stay here until the round ends.
+const CRESTS: number = 1;
 const LINES = 2;
 const LABELS = 3;
 
@@ -147,7 +145,7 @@ function useSide(m: SeasonMatch, side: 'a' | 'b', size: Size, hover: string | nu
 function Card({ m, hover, onHover, onAt, size, final, listed }: { listed?: boolean; m: SeasonMatch; hover: string | null; onHover: (id: string | null) => void; onAt?: (id: string | null) => void; size: Size; final: boolean }) {
   const season = useSeason();
   const heading = useContext(HeadingNames) && size.card > 200;
-  const { labels, way, near } = useContext(PathContext);
+  const { labels, way, near, byId } = useContext(PathContext);
   const a = useSide(m, 'a', size, hover, onHover);
   const b = useSide(m, 'b', size, hover, onHover);
   // In the tree a free pass is an empty slot (its team stands one column on); in a list it needs the name.
@@ -156,14 +154,18 @@ function Card({ m, hover, onHover, onAt, size, final, listed }: { listed?: boole
     return <span className={cn('br-bye', team && 'br-bye-team')} style={{ height: size.row + 8 }}>{team && <><TeamCrest team={team} size={28} /><span className="flex-1 min-w-0 font-semibold text-[14px]" style={{ color: 'var(--ink)' }}>{team.name}</span></>}{t('match.bye')}</span>;
   }
   const w = m.at === null ? null : words(m.at, season.zone);
+  // Until the captains agree on a time: the round's deadline.
+  const until = !w && m.deadline ? t('schedule.until', { date: words(m.deadline, season.zone).dateShort }) : '';
+  // Hovering a team: the match it can still come to.
+  const next = !!hover && m.a !== hover && m.b !== hover && (['a', 'b'] as const).some((s) => waits(m, s) && !!byId.get(feederOf(m, s)!.matchId) && candidates(byId, m, s)?.includes(hover) && (byId.get(feederOf(m, s)!.matchId)!.a === hover || byId.get(feederOf(m, s)!.matchId)!.b === hover));
   const known = !!(m.a && m.b);
   const compact = size.head === 0;
   const label = listed && way === LABELS ? labels.get(m.id) : undefined;
   const bo = t('common.bo', { n: m.bestOf });
   return (
-    <MatchBox sides={[{ ...a, when: compact && w ? w.dateShort : undefined }, { ...b, when: compact && w ? w.time : undefined }]} row={size.row} font={size.font} heading={heading}
-      head={compact ? null : { height: size.head, when: w ? `${w.weekday} ${w.dateShort}, ${w.time}` : '', bo: label ? `${label} · ${bo}` : bo }} day={w ? `${w.weekday} ${w.dateShort}` : undefined} time={w?.time}
-      live={m.status === 'live'} final={final} away={hover ? m.a !== hover && m.b !== hover : !!near && !near.has(m.id)}
+    <MatchBox sides={[{ ...a, when: compact ? w?.dateShort ?? (until || undefined) : undefined }, { ...b, when: compact && w ? w.time : undefined }]} row={size.row} font={size.font} heading={heading}
+      head={compact ? null : { height: size.head, when: w ? `${w.weekday} ${w.dateShort}, ${w.time}` : until, bo: label ? `${label} · ${bo}` : bo }} day={w ? `${w.weekday} ${w.dateShort}` : undefined} time={w?.time}
+      live={m.status === 'live'} final={final} away={hover ? m.a !== hover && m.b !== hover && !next : !!near && !near.has(m.id)} near={next || (!hover && !!near?.has(m.id))}
       to={known && season.match(m.id) ? m.place : null} onMouseEnter={() => onAt?.(m.id)} onMouseLeave={() => { onHover(null); onAt?.(null); }} />
   );
 }
@@ -363,14 +365,8 @@ function Rounds({ matches, shape }: { matches: SeasonMatch[]; shape: Shape }) {
   );
 }
 
-/** The ways to show who a place waits for, offered only while a place waits. */
-function WithPath({ children }: { children: (way: number) => React.ReactNode }) {
-  return <>{children(useVariant('path', 'Skąd drużyny', PATHS))}</>;
-}
-
 export function Bracket({ matches }: { matches: SeasonMatch[] }) {
-  const open = matches.some((m) => waits(m, 'a') || waits(m, 'b'));
-  return open ? <WithPath>{(way) => <Drawn matches={matches} way={way} />}</WithPath> : <Drawn matches={matches} way={CRESTS} />;
+  return <Drawn matches={matches} way={CRESTS} />;
 }
 
 function Drawn({ matches, way }: { matches: SeasonMatch[]; way: number }) {

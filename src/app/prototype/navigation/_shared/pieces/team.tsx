@@ -259,6 +259,7 @@ function Bench({ team, players, selected }: { team: Team; players: Player[]; sel
 export function RosterList({ team, selected, room = null, width = 520 }: { team: Team; selected?: string | null; room?: number | null; width?: number }) {
   const season = useSeason();
   const scores = new Map(team.players.map((p) => [p.id, scoreOf(season, p.id)]));
+  const scored = [...scores.values()].some((x) => x !== null);
   const best = Math.max(...[...scores.values()].map((x) => x ?? -99));
   const row = rosterRow(team, room);
   const { main, more } = splitRoster(team, room);
@@ -267,7 +268,7 @@ export function RosterList({ team, selected, room = null, width = 520 }: { team:
   const hero = width < 400 ? 40 : Math.min(row >= 88 ? 66 : 54, Math.floor((width - 270) / shown) - 4);
   return (
     <section className="min-w-0">
-      <Label color="var(--team)" right={[...scores.values()].some((x) => x !== null) ? <Tip tip={<TipText>{t('player.scoreTip')}</TipText>} className="pr-2"><span className="v9-tip-word">{t('player.score')}</span></Tip> : undefined}>{t('team.roster')}</Label>
+      <Label color="var(--team)" right={scored ? <Tip tip={<TipText>{t('player.scoreTip')}</TipText>} className="pr-2"><span className="v9-tip-word">{t('player.score')}</span></Tip> : undefined}>{t('team.roster')}</Label>
       {!team.players.length && <p className="py-4 text-[14px]" style={{ color: 'var(--ink-muted)' }}>{t('team.noRoster')}</p>}
       <ul key={team.id} className="-mt-2 v9-fadein">
         {main.map((p) => {
@@ -280,8 +281,8 @@ export function RosterList({ team, selected, room = null, width = 520 }: { team:
             <li key={p.id} style={{ borderBottom: '1px solid var(--line)', background: on ? 'linear-gradient(90deg, color-mix(in srgb, var(--team) 26%, transparent), color-mix(in srgb, var(--team) 8%, transparent))' : undefined, boxShadow: on ? 'inset 3px 0 0 var(--team)' : undefined }}>
               <PlaceLink to={on ? team.place : p.place} replace={!!selected} aria-current={on ? 'true' : undefined} className="flex items-center gap-3.5 pl-3 pr-2 transition-colors hover:bg-[var(--wash)] outline-none focus-visible:ring-2 ring-inset ring-[var(--accent)]" style={{ height: room === null ? undefined : row, minHeight: row }}>
                 <Who p={p} row={row} best={top} />
-                <span className="flex gap-1 shrink-0">{heroes.slice(0, shown).map((h) => <HeroWide key={h} heroId={h} width={hero} />)}</span>
-                {s !== null && <span className="w-12 text-right font-logik-extended-bold tabular-nums" style={{ fontSize: parts.name, color: top ? 'var(--mark)' : 'var(--ink)' }}>{s.toFixed(1)}</span>}
+                <span className="flex gap-1 shrink-0" style={{ width: shown * hero + (shown - 1) * 4 }}>{heroes.slice(0, shown).map((h) => <HeroWide key={h} heroId={h} width={hero} />)}</span>
+                {scored && <span className="w-12 text-right font-logik-extended-bold tabular-nums" style={{ fontSize: parts.name, color: top ? 'var(--mark)' : s === null ? 'var(--ink-muted)' : 'var(--ink)' }}>{s === null ? '–' : s.toFixed(1)}</span>}
               </PlaceLink>
             </li>
           );

@@ -59,13 +59,13 @@ function Scale({ value, all, text, name, ends, tip }: { value: number; all: numb
 
 const GAP = 8;
 /** Three heroes with a number each, whole portraits in their own 16:9. */
-export function HeroRow({ title, items, width, side }: { title?: string; items: { heroId: number; n: number; note?: string }[]; width: number; /** The title beside the heroes, not over them: a low, wide window. */ side?: boolean }) {
+export function HeroRow({ title, items, width, down }: { title?: string; items: { heroId: number; n: number; note?: string }[]; width: number; /** One under another, this many: a column of its own. */ down?: number }) {
   if (!items.length) return null;
   return (
-    <div className={side ? 'flex items-center' : undefined}>
-      {title && <p className={side ? 'flex-1 pr-4 text-[13.5px] leading-snug' : 'text-[12.5px] mb-1.5'} style={{ color: 'var(--ink-muted)' }}>{title}</p>}
-      <div className="flex" style={{ gap: GAP }}>
-        {[0, 1, 2].map((i) => {
+    <div>
+      {title && <p className="text-[12.5px] mb-1.5 whitespace-nowrap" style={{ color: 'var(--ink-muted)' }}>{title}</p>}
+      <div className={down ? 'flex flex-col items-start' : 'flex'} style={{ gap: GAP }}>
+        {Array.from({ length: down ?? 3 }, (_, i) => {
           const h = items[i];
           if (!h) return <span key={i} style={{ width }} />;
           return (
@@ -94,9 +94,12 @@ export function TeamStyle({ team, room = null, width = 520 }: { team: Team; room
   const teams = season.model.teams.filter((y) => y.games.length);
   const { winDuration, lossDuration } = x.avg;
   const lengths = [winDuration ? t('teamPage.lengthWon', { time: clockText(Math.round(winDuration)) }) : null, lossDuration ? t('teamPage.lengthLost', { time: clockText(Math.round(lossDuration)) }) : null].filter(Boolean).join(', ');
-  const over = heroWidth(width, room === null ? null : room - 176 - 3 * 26 - 3 * 16, 3);
-  const side = over < heroWidth(width, null, 3) - 4;
-  const hero = side ? heroWidth(width - 112, room! - 176 - 3 * 14, 3) : over;
+  // Three columns, each under its own short name, so the names never fight the portraits for width.
+  // As many heroes as the height holds, two to four.
+  const third = heroWidth(width - 2 * GAP, null, 1);
+  const tall = room === null ? null : room - 14 - 176 - 16 - 26;
+  const down = tall === null ? 3 : Math.max(2, Math.min(4, Math.floor((tall + GAP) / (Math.min(third, 120) * (9 / 16) + GAP))));
+  const hero = tall === null ? third : heroWidth(width - 2 * GAP, tall - (down - 1) * GAP, down);
   const rows = [
     { title: t('team.picks'), items: x.heroPicks.filter((h) => h.heroId > 0).map((h) => ({ heroId: h.heroId, n: h.games, note: t('teamPage.heroTip', { n: h.games, wr: pct(h.wins / Math.max(1, h.games)) }) })) },
     { title: t('team.bansAgainst'), items: x.bansAgainst.filter((h) => h.heroId > 0).map((b) => ({ heroId: b.heroId, n: b.count, note: t('teamPage.banTip', { n: b.count, all: games }) })) },
@@ -112,7 +115,7 @@ export function TeamStyle({ team, room = null, width = 520 }: { team: Team; room
           <Scale value={x.avg.duration} all={teams.map((y) => y.avg.duration)} text={clockText(Math.round(x.avg.duration))} name={t('team.length')} ends={[t('teamPage.shorter'), t('teamPage.longer')]} tip={<TipText>{t('teamPage.scaleTip')} {lengths && `${lengths[0].toUpperCase()}${lengths.slice(1)}.`}</TipText>} />
           <Scale value={x.avg.kills} all={teams.map((y) => y.avg.kills)} text={x.avg.kills.toFixed(1)} name={t('team.kills')} ends={[t('teamPage.fewer'), t('teamPage.more')]} tip={<TipText>{t('teamPage.scaleTip')} {t('teamPage.killsAvgTip', { them: x.avg.deaths.toFixed(1) })}</TipText>} />
         </div>
-        {rows.map((r) => <HeroRow key={r.title} {...r} width={hero} side={side} />)}
+        <div className="flex justify-between">{rows.map((r) => <div key={r.title} style={{ width: hero }}><HeroRow {...r} width={hero} down={down} /></div>)}</div>
       </div>
     </section>
   );

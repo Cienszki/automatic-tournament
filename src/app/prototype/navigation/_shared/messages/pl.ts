@@ -93,7 +93,7 @@ export const pl = {
   team: {
     place: '{n}. miejsce', series: 'Serie', games: 'Gry', won: 'Wygrane', mmr: 'Suma MMR', captain: 'Kapitan', next: 'Następny mecz', noNext: 'Brak zaplanowanego meczu', last: 'Ostatnia seria',
     roster: 'Skład', noRoster: 'Skład nie został jeszcze podany.', substitute: 'Rezerwowy', coach: 'Trener', matches: 'Mecze', noMatches: 'Brak zaplanowanych meczów.', before: 'Ulubieni bohaterowie',
-    style: 'Styl gry', length: 'Czas gry', kills: 'Zabójstwa', picks: 'Najczęściej wybierają', bansAgainst: 'Rywale banują im', bansBy: 'Sami banują', none: 'Nie ma jeszcze drużyn.',
+    style: 'Styl gry', length: 'Czas gry', kills: 'Zabójstwa', picks: 'Wybierają', bansAgainst: 'Rywale banują', bansBy: 'Sami banują', none: 'Nie ma jeszcze drużyn.',
   },
   teamPage: {
     record: 'Bilans serii', fantasy: 'Punkty fantasy', winRadiant: 'Wygrane jako Radiant', winDire: 'Wygrane jako Dire', form: 'Forma', copy: 'Kopiuj nick kapitana', copied: 'Skopiowano',

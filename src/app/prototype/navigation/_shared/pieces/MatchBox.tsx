@@ -69,6 +69,8 @@ interface Props extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
   live?: boolean;
   final?: boolean;
   away?: boolean;
+  /** Tied to the match under the pointer: its teams come from here or go here. */
+  near?: boolean;
   to?: Place | null;
 }
 
@@ -89,7 +91,7 @@ function Side({ s, i, row, font, heading, duel, slant }: { s: BoxSide; i: number
   );
 }
 
-export function MatchBox({ sides, row, font, gap = 3, heading = false, head, day, time, live, final, away, to, className, style, ...rest }: Props) {
+export function MatchBox({ sides, row, font, gap = 3, heading = false, head, day, time, live, final, away, near, to, className, style, ...rest }: Props) {
   const shape = useContext(BoxShape);
   const duel = shape === DUEL && sides.length === 2;
   const body = sides.length * row + (sides.length - 1) * gap;
@@ -117,7 +119,7 @@ export function MatchBox({ sides, row, font, gap = 3, heading = false, head, day
   );
   const props = {
     className: cn('mb', className), style: vars, 'data-box': shape, 'data-duel': duel ? '' : undefined, 'data-live': live ? '' : undefined, 'data-final': final ? '' : undefined,
-    'data-away': away ? '' : undefined, 'data-done': sides.some((s) => s.won) ? '' : undefined, 'data-open': sides.every((s) => !s.team) ? '' : undefined, ...rest,
+    'data-away': away ? '' : undefined, 'data-near': near ? '' : undefined, 'data-done': sides.some((s) => s.won) ? '' : undefined, 'data-open': sides.every((s) => !s.team) ? '' : undefined, ...rest,
   };
   return to ? <PlaceLink to={to} {...(props as object)}>{inner}</PlaceLink> : <div {...props}>{inner}</div>;
 }

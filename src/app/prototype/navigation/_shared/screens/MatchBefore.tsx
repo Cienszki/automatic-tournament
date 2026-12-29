@@ -33,16 +33,18 @@ function Person({ p, standins, left, role }: { p: Player; standins: readonly Sta
   const whole = s && !s.games.length ? s : null;
   const shown = whole ? whole.player : p;
   const name = whole ? whole.name : p.name;
-  const note = whole ? t('match.replaces', { name: p.name }) : s ? t('match.inGames', { games: t('match.games', { n: s.games.length, list: s.games.join(', ') }), name: s.name }) : null;
-  const mmr = shown ? mmrOf(season.world, shown) : null;
+  const own = mmrOf(season.world, p);
+  const withMmr = (text: string, n: number | null) => (n ? `${text}, ${t('common.mmr', { n })}` : text);
+  const note = whole ? withMmr(t('match.replaces', { name: p.name }), whole.replacedMmr ?? own) : s ? withMmr(t('match.inGames', { games: t('match.games', { n: s.games.length, list: s.games.join(', ') }), name: s.name }), s.mmr) : null;
+  const mmr = whole ? whole.mmr : own;
   const heroes = (shown && season.hasStats ? season.model.playerById.get(shown.id)?.heroes : null) ?? [];
   const facts = [role ? p.role : null, mmr ? t('common.mmr', { n: mmr }) : null].filter(Boolean).join(' · ');
   const inner = (
     <>
-      <PlayerAvatar player={{ name, avatar: shown?.avatar ?? null }} size={44} className="mx-face" />
+      <PlayerAvatar player={{ name, avatar: whole ? whole.avatar : p.avatar }} size={44} className="mx-face" />
       <span className="mx-person-text">
         <span className="mx-person-name">{name}</span>
-        {(note || facts) && <span className="mx-person-sub">{note && <span className="mx-person-note"><ArrowRightLeft aria-hidden />{note}</span>}{facts}</span>}
+        {(note || facts) && <span className="mx-person-sub">{facts && <span>{facts}</span>}{note && <span className="mx-person-note"><ArrowRightLeft aria-hidden />{note}</span>}</span>}
       </span>
       <span className="mx-person-heroes">{heroes.slice(0, 3).map((h) => <HeroWide key={h.heroId} heroId={h.heroId} width={52} />)}</span>
     </>
@@ -52,8 +54,7 @@ function Person({ p, standins, left, role }: { p: Player; standins: readonly Sta
 }
 
 function Reserves({ team, standins, left }: { team: Team; standins: readonly Standin[]; left?: boolean }) {
-  const season = useSeason();
-  const list = reservesOf(season.world, team).filter((r) => !standins.some((s) => nickKey(s.name) === nickKey(r.name)));
+  const list = reservesOf(team).filter((r) => !standins.some((s) => nickKey(s.name) === nickKey(r.name)));
   return (
     <span className={cn('mx-reserves', left && 'mx-reserves-left')}>
       {list.map(({ name, player }) => {
@@ -67,12 +68,11 @@ function Reserves({ team, standins, left }: { team: Team; standins: readonly Sta
 
 /** Both line-ups, a role a row, its name once between the two. */
 function Lineups({ a, b, standins }: { a: Team; b: Team; standins: readonly Standin[] }) {
-  const season = useSeason();
   const left = five(a);
   const right = five(b);
   const mine = (x: Team) => standins.filter((s) => s.teamId === x.id);
   const rows = Math.max(left.length, right.length);
-  const reserves = [a, b].some((x) => reservesOf(season.world, x).length > 0);
+  const reserves = [a, b].some((x) => reservesOf(x).length > 0);
   return (
     <div className="mx-lineups">
       {Array.from({ length: rows }, (_, i) => {

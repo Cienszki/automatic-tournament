@@ -26,7 +26,7 @@ export function penaltiesOf(m: Pick<SeasonMatch, 'id' | 'a' | 'b' | 'forfeit'>):
   return [{ teamId: (h >>> 5) % 2 ? m.a : m.b, seconds: LEVELS[(h >>> 8) % 3], games: (h >>> 6) % 2 ? [1] : [], reason: (h >>> 7) % 2 ? 'late' : 'standin' }];
 }
 
-export interface Standin { teamId: string; name: string; replaced: string | null; /** The stand-in as a player of the tournament, when they are one. */ player: Player | null; /** Empty: the whole series. */ games: number[] }
+export interface Standin { teamId: string; name: string; replaced: string | null; /** The stand-in as a player of the tournament, when they are one. */ player: Player | null; mmr: number | null; replacedMmr: number | null; avatar: string | null; /** Empty: the whole series. */ games: number[] }
 
 /**
  * Stand-ins announced for a match not over yet: about one in three has one, from another team's
@@ -42,20 +42,16 @@ export function announcedStandins(world: World, m: Pick<SeasonMatch, 'id' | 'a' 
   const from = others[(h >>> 6) % (others.length || 1)];
   const out = five[(h >>> 9) % (five.length || 1)];
   const player = from?.players[from.players.length - 1];
-  return out && player ? [{ teamId, name: player.name, replaced: out.name, player, games: (h >>> 12) % 2 ? [1] : [] }] : [];
+  return out && player ? [{ teamId, name: player.name, replaced: out.name, player, mmr: player.mmr, replacedMmr: out.mmr, avatar: player.avatar, games: (h >>> 12) % 2 ? [1] : [] }] : [];
 }
 
 /** A nickname without its spaces and case, to find the same person written two ways ("Happy Man", "HappyMan"). */
 export const nickKey = (x: string): string => x.replace(/\s+/g, '').toLowerCase();
 const key = nickKey;
 
-/** A team's substitutes: the stored ones, else (no local tournament stores any) for every other team the people who stood in for it before. */
-export function reservesOf(world: World, team: Team): { name: string; player: Player | null }[] {
-  const stored = team.players.filter((p) => p.substitute);
-  if (stored.length) return stored.map((p) => ({ name: p.name, player: p }));
-  if (hashOf(`reserves:${team.id}`) % 2) return [];
-  const names = [...new Set(world.bundle.standins.filter((s) => s.teamId === team.id).map((s) => s.nickname.trim()))].slice(0, 2);
-  return names.map((name) => ({ name, player: world.players.find((p) => key(p.name) === key(name)) ?? null }));
+/** A team's registered substitutes; no local tournament has any. */
+export function reservesOf(team: Team): { name: string; player: Player | null }[] {
+  return team.players.filter((p) => p.substitute).map((p) => ({ name: p.name, player: p }));
 }
 
 /**
@@ -67,7 +63,8 @@ export function standinsOf(world: World, m: Pick<SeasonMatch, 'id' | 'a' | 'b' |
   if (stored.length) {
     return stored.map((s) => {
       const games = played.flatMap((names, i) => (names.some((n) => key(n) === key(s.nickname)) ? [i + 1] : []));
-      return { teamId: s.teamId, name: s.nickname.trim(), replaced: s.replaced?.trim() ?? null, player: world.players.find((p) => key(p.name) === key(s.nickname)) ?? null, games: games.length === played.length ? [] : games };
+      const player = world.players.find((p) => key(p.name) === key(s.nickname)) ?? null;
+      return { teamId: s.teamId, name: s.nickname.trim(), replaced: s.replaced?.trim() ?? null, player, mmr: s.mmr || player?.mmr || null, replacedMmr: s.replacedMmr || null, avatar: s.avatar ?? player?.avatar ?? null, games: games.length === played.length ? [] : games };
     });
   }
   return played.length || m.status === 'done' ? [] : announcedStandins(world, m);

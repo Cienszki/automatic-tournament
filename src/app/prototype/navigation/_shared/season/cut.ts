@@ -63,12 +63,24 @@ function knowledge(world: World, at: number) {
 }
 
 /**
- * FIXTURE: matches whose captains have not agreed on a time yet. Every stored match has its date, so
+ * FIXTURE: matches whose captains have not agreed on a time yet. Where the captains set every time
+ * (an MMR-limited tournament), a match has one only once both its teams are known and they agreed,
+ * two to five days ahead; until then it has the organizer's deadline (real), in the playoffs the
+ * round's. Elsewhere every stored match has its date, so
  * about one in three of a league's or a Swiss's matches more than two days away loses it until then,
  * with the Sunday that ends its round as the deadline.
  */
-function undated(world: World, at: number): (m: WorldMatch) => number | null {
-  if (world.bundle.config.type === 'mmr-limited') return () => null;
+function undated(world: World, at: number, known: (m: WorldMatch) => boolean): (m: WorldMatch) => { deadline: number | null } | null {
+  if (world.bundle.config.type === 'mmr-limited') {
+    const stored = new Map(world.bundle.matches.map((m) => [m.id, m.deadlineAt ?? null]));
+    const ofRound = (m: WorldMatch) => world.matches.filter((x) => x.stageId === m.stageId && x.round === m.round && x.side === m.side).map((x) => stored.get(x.id)).filter((x): x is number => !!x);
+    return (m) => {
+      if (m.at === null) return null;
+      if (known(m) && m.at - at < (2 + hashOf(`agreed:${m.id}`) % 4) * DAY) return null;
+      const all = m.stageKind === 'bracket' ? ofRound(m) : [];
+      return { deadline: all.length ? Math.min(...all) : stored.get(m.id) ?? null };
+    };
+  }
   const roundOf = (m: WorldMatch) => `${m.stageId}:${m.round}:${m.matchday}`;
   const last = new Map<string, number>();
   for (const m of world.matches) if (m.at !== null) last.set(roundOf(m), Math.max(last.get(roundOf(m)) ?? 0, m.at));
@@ -76,14 +88,14 @@ function undated(world: World, at: number): (m: WorldMatch) => number | null {
     if (m.at === null || m.stageKind === 'bracket' || m.at - at < 2 * DAY || hashOf(`date:${m.id}`) % 3 !== 0) return null;
     const end = last.get(roundOf(m)) ?? m.at;
     const day = new Date(end).getUTCDay();
-    return end + ((7 - day) % 7) * DAY;
+    return { deadline: end + ((7 - day) % 7) * DAY };
   };
 }
 
 function cutMatches(world: World, at: number): SeasonMatch[] {
   if (at < world.registration.draw) return [];
   const { swissKnown, slotKnown } = knowledge(world, at);
-  const deadlineOf = undated(world, at);
+  const waiting = undated(world, at, (m) => m.stageKind !== 'bracket' || (slotKnown(m, 'a') && slotKnown(m, 'b')));
   return world.matches.flatMap((m): SeasonMatch[] => {
     if (m.stageKind === 'swiss' && !swissKnown(m)) return [];
     // A replay is announced once the match it replaces is over.
@@ -97,8 +109,8 @@ function cutMatches(world: World, at: number): SeasonMatch[] {
     const games = m.games.filter((g) => g.end <= at);
     const won = (id: string | null) => games.filter((g) => (g.radiantWin ? g.radiant : g.dire) === id).length;
     const live = status === 'live';
-    const deadline = live ? null : deadlineOf(m);
-    return [{ ...m, at: deadline === null ? m.at : null, deadline, a, b, status, scoreA: live ? won(m.a) : null, scoreB: live ? won(m.b) : null, winnerId: null, forfeit: false, games }];
+    const wait = live ? null : waiting(m);
+    return [{ ...m, at: wait ? null : m.at, deadline: wait?.deadline ?? null, a, b, status, scoreA: live ? won(m.a) : null, scoreB: live ? won(m.b) : null, winnerId: null, forfeit: false, games }];
   });
 }
 

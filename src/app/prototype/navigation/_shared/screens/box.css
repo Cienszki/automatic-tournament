@@ -12,6 +12,10 @@ a.mb:hover, a.mb:focus-visible { --lift: 17%; --bl: color-mix(in srgb, var(--ink
 .mb[data-live] { --bg: color-mix(in srgb, var(--live) 30%, var(--surface)); --bl: var(--live); }
 a.mb[data-live]:hover { --bg: color-mix(in srgb, var(--live) 42%, var(--surface)); }
 .mb[data-away] { opacity: .38; }
+/* The matches a place's teams come from, and where they go, while the pointer is on one of them. */
+.mb[data-near] { --lift: 20%; --bl: color-mix(in srgb, var(--ink) 88%, var(--surface)); }
+.mb[data-near] .mb-body { filter: brightness(1.12); }
+.mb[data-near] .mb-head { color: var(--ink); }
 .v9[data-light] .mb { --lift: 7%; }
 .v9[data-light] a.mb:hover { --lift: 14%; }
 

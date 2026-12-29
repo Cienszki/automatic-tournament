@@ -89,6 +89,8 @@ export interface BundleMatch {
   bestOf: number;
   status: 'scheduled' | 'live' | 'completed' | 'bye' | 'void';
   scheduledAt: number | null;
+  /** The organizer's deadline to play it. */
+  deadlineAt?: number | null;
   completedAt: number | null;
   scoreA: number | null;
   scoreB: number | null;
@@ -107,7 +109,7 @@ export interface BundleMatch {
 export interface BundleRuleParagraph { id: string; parentId: string | null; body: string; commentary: string | null }
 export interface BundleRuleSection { id: string; title: string; paragraphs: BundleRuleParagraph[] }
 export interface BundlePrize { id: string; category: string; description: string; details: string | null }
-export interface BundleStandin { matchId: string; teamId: string; nickname: string; replaced: string | null }
+export interface BundleStandin { matchId: string; teamId: string; nickname: string; replaced: string | null; mmr?: number | null; replacedMmr?: number | null; avatar?: string | null }
 export interface Edition { slug: string; name: string; startsAt: number | null; endsAt: number | null; logoUrl: string | null; primary: string; teams: number; champion: string | null }
 
 export interface Bundle {
