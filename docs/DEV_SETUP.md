@@ -62,7 +62,7 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run dev:lo
 
 The scripts accept only an address on this machine (`localhost`, `127.0.0.1`, `::1`) or CI's container (`postgres`). They never read `.env` files.
 
-**Team colours.** A team's colour and the way its logo stands in a stripe are stored in `teams.crest`. The import reads them from the logos; for a database imported earlier, stop `dev:local` and run `npm run db:crests` (local databases only).
+**Team colours.** A team's colour and the way its logo stands in a stripe are stored in `teams.crest`. The import reads them from the logos; for a database imported earlier, stop `dev:local` and run `npm run db:crests` (local databases only). Both fetch logos only from the upload buckets they are told of, so set `NEXT_PUBLIC_UPLOAD_BUCKETS` for them as for a build; run `db:crests` once more after pulling WP-09e's review fixes, which store whether a logo is a flag.
 
 **Season moments: the real tournaments at any moment of their season** (WP-86, `scripts/moments/`). The imported tournaments are the end of each season. `db:moment` copies one, or a seed tournament, to a new slug as it stood at a moment, with every time moved so that the moment is now; the copy is an ordinary public tournament, so every page shows it as if the season were at that point today. Stop `dev:local` first (or give the running site's database with `--database postgres://postgres:postgres@127.0.0.1:54329/postgres`, see below).
 
