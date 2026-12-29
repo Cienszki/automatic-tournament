@@ -22,7 +22,7 @@ bot-worker/src/           the bot
 
 - New code never goes into `src/lib/`, `src/components/` or `src/server/`. Those folders only shrink.
 - A file in `src/app/` is thin. A page loads data through queries and renders a feature's component. A route handler is one `defineCommand` or one query call.
-- A feature imports another feature only from its `index.ts`. If two features need the same thing, it belongs in `platform/` (machinery) or in the feature that owns the data.
+- A feature imports another feature only from its `index.ts`, or its components from the entry kept apart for React (`frame.ts`, `view.ts`). If two features need the same thing, it belongs in `platform/` (machinery) or in the feature that owns the data.
 - `domain/` imports no database client, Firebase, Next or React. This is what makes it testable in milliseconds.
 
 Bad, today: `src/app/[tournamentSlug]/teams/page.tsx` is a client component that calls `getDocs(collection(db, 'tournaments', id, 'teams'))` in an effect.

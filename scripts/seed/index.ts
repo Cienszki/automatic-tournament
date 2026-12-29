@@ -8,6 +8,7 @@
 //
 // Entry points: buildSeed, SEED_TOURNAMENTS, FACTS, insertWorld, removeTournaments, and the row builders.
 
+import { matchSlugs } from '../../src/features/schedule';
 import { createRandom } from './random';
 import { MORE_TEAM_NAMES, TEAM_NAMES } from './names';
 import { TournamentDraft, type DraftContext, type SeedCounters } from './draft';
@@ -95,8 +96,18 @@ export function buildSeed(options: SeedOptions): SeedWorld {
     notes.push({ fact: 'previous-edition', tournamentId: LEAGUE.id, where: `/${PREVIOUS_EDITION.id}, finished, in one series with /${LEAGUE.id}` });
   }
   const world = mergeWorlds(...worlds);
+  giveSlugs(world);
   world.facts = [...notes, ...unplaced(facts, notes)];
   return world;
+}
+
+/** The matches' addresses, once every match and team is there. */
+function giveSlugs(world: SeedWorld): void {
+  for (const t of world.tournaments) {
+    const of = <T extends { tournamentId: string }>(rows: T[]) => rows.filter((r) => r.tournamentId === t.id);
+    const slugs = matchSlugs(of(world.matches), { stages: of(world.stages), teams: of(world.teams) });
+    for (const m of of(world.matches)) m.slug = slugs.get(m.id);
+  }
 }
 
 /** The league of half a year earlier, with the same team names, finished. */

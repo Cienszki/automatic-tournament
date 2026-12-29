@@ -15,7 +15,7 @@ const CREATED = d(day(-30));
 
 export function aMatchRow(o: Partial<MatchRow> & { id: string }): MatchRow {
   return {
-    tournamentId: T, stageId: 'groups', groupId: 'A', round: 1, matchday: null, kind: 'regular', kindNote: null, replacesMatchId: null, tieRef: null,
+    tournamentId: T, slug: null, stageId: 'groups', groupId: 'A', round: 1, matchday: null, kind: 'regular', kindNote: null, replacesMatchId: null, tieRef: null,
     teamAId: null, teamBId: null, bestOf: 3, status: 'completed', scheduleState: 'confirmed', schedulingMethod: null, scheduledAt: d(day(0)),
     deadlineAt: null, rescheduleLatestAt: null, rescheduleMaxHoursLater: null, scoreA: 2, scoreB: 0, winnerTeamId: null, completedAt: null,
     forfeitTeamId: null, forfeitScope: null, forfeitReason: null, bracketSide: null, bracketPosition: null, code: null, nextWinnerMatchId: null,

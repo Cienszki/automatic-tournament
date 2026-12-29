@@ -26,6 +26,12 @@ export const RESCHEDULE_STATUSES = ['pending', 'approved', 'rejected', 'cancelle
 export const matches = app.table('matches', {
   tournamentId: tournamentIdColumn().references(() => tournaments.id, { onDelete: 'cascade' }),
   id: text('id').notNull(),
+  /**
+   * The match's address (`psy-vs-puck-it`, `semifinal-1`), given once when the match is made and
+   * never changed: `matchSlugs` in src/features/schedule. Null only on a row whose writer gave none;
+   * its address is then its id.
+   */
+  slug: text('slug'),
   stageId: text('stage_id').notNull(),
   groupId: text('group_id'),
   round: smallint('round').notNull(),
@@ -75,6 +81,7 @@ export const matches = app.table('matches', {
   foreignKey({ name: 'matches_next_winner_fk', columns: [t.tournamentId, t.nextWinnerMatchId], foreignColumns: [t.tournamentId, t.id] }),
   foreignKey({ name: 'matches_next_loser_fk', columns: [t.tournamentId, t.nextLoserMatchId], foreignColumns: [t.tournamentId, t.id] }),
   uniqueIndex('matches_replaces_unique').on(t.tournamentId, t.replacesMatchId),
+  uniqueIndex('matches_slug_unique').on(t.tournamentId, t.slug),
   index('matches_stage_group_round_idx').on(t.tournamentId, t.stageId, t.groupId, t.round),
   index('matches_scheduled_idx').on(t.tournamentId, t.scheduledAt),
   index('matches_team_a_idx').on(t.tournamentId, t.teamAId),

@@ -10,11 +10,8 @@ export interface OldPlayer {
   name: string | null;
   role: 'registered' | 'standin' | 'unknown';
   replaces: string | null;
-  mmr: number | null;
   hero: string;
   line: string;
-  /** "gpm/xpm", or null when the dialog left it out. */
-  perMinute: string | null;
 }
 
 export interface OldGame { id: string; forfeit: boolean; duration: number; winnerIsA: boolean; a: OldPlayer[]; b: OldPlayer[]; /** K/D/A of every captured performance, sorted. */ captured: string[] }
@@ -105,8 +102,6 @@ function displayPlayers(capture: OldCapture, teamId: string): { id: string; nick
 }
 
 function games(capture: OldCapture, card: OldCard, who: Map<string, Who>): OldGame[] {
-  const mmr = new Map<string, number>();
-  for (const id of card.teams) for (const p of displayPlayers(capture, id)) if (p.nickname && p.mmr) mmr.set(p.nickname.toLowerCase(), p.mmr);
   const performances = capture.docs('matches.games.performances');
   return capture.docs('matches.games').filter((g) => g.parent === card.id)
     .sort((a, b) => (a.data.start_time || 0) - (b.data.start_time || 0))
@@ -120,8 +115,7 @@ function games(capture: OldCapture, card: OldCard, who: Map<string, Who>): OldGa
           const known = who.get(p.playerId);
           return {
             name: known?.nickname ?? null, role: known?.role ?? 'unknown', replaces: known?.role === 'standin' ? known.replaces : null,
-            mmr: known ? mmr.get(known.nickname.toLowerCase()) ?? null : null, hero: getHeroName(p.heroId),
-            line: `${p.kills}/${p.deaths}/${p.assists}`, perMinute: p.gpm > 0 ? `${p.gpm}/${p.xpm}` : null,
+            hero: getHeroName(p.heroId), line: `${p.kills}/${p.deaths}/${p.assists}`,
           };
         });
       const winner = data.radiant_win ? data.radiant_team?.id : data.dire_team?.id;

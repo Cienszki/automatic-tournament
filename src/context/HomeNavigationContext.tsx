@@ -19,7 +19,7 @@ interface HomeNavigationContextValue {
   highlightedTeamId: string | null;
   /** Directly set the highlighted team ID without scrolling. */
   setHighlightedTeamId: (id: string | null) => void;
-  /** Scroll to section 3 (teams) and expand a specific team card. */
+  /** Scroll to section 2 (teams) and expand a specific team card. */
   goToTeam: (id: string) => void;
   /** Which view section 1 shows when playoffs are visible: the bracket or the tables. */
   section1View: 'playoffs' | 'groups';
@@ -72,7 +72,7 @@ export function HomeNavigationProvider({ children }: { children: React.ReactNode
 
   const goToTeam = useCallback((id: string) => {
     setHighlightedTeamId(id);
-    goToSectionRef.current?.(3);
+    goToSectionRef.current?.(2);
   }, []);
 
   return (
@@ -85,7 +85,7 @@ export function HomeNavigationProvider({ children }: { children: React.ReactNode
 export const useHomeNavigation = () => useContext(HomeNavigationContext);
 
 /** All homepage sections in display order; optional ones are dropped by getHomeSections. */
-const HOME_SECTION_ORDER = ['start', 'groups', 'schedule', 'teams', 'stats', 'cards', 'pickem', 'my-team'] as const;
+const HOME_SECTION_ORDER = ['start', 'groups', 'teams', 'stats', 'cards', 'pickem', 'my-team'] as const;
 export type HomeSectionKey = (typeof HOME_SECTION_ORDER)[number];
 
 export interface HomeSectionOptions {

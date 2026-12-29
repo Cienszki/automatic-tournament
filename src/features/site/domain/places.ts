@@ -170,6 +170,13 @@ export function parentOf(place: Place): Place | null {
   }
 }
 
+/**
+ * A thing of one edition: a step of its schedule, a match, a team, a player. The next edition has
+ * no such page, so an old edition that sends its visitors on keeps these addresses to itself.
+ */
+export const isOfOneEdition = (place: Place): boolean =>
+  (place.kind === 'schedule' ? place.step !== undefined : ['match', 'team', 'player'].includes(place.kind));
+
 /** How deep a place is: 0 Start, 1 a section, 2 a thing in it, 3 a player. */
 export function depthOf(place: Place): number {
   const parent = parentOf(place);

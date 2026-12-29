@@ -1,6 +1,8 @@
-// What the match dialog shows beyond the match's card: games with their players, rosters,
+// What the match window shows beyond the match's own row: its games with their players, the line-ups,
 // stand-ins, draft penalties and casters. Built from rows by a pure function. Names are data; every
-// other word is the dialog's.
+// other word is the window's.
+
+import { webAddress } from './web-address';
 
 export type Position = 'carry' | 'mid' | 'offlane' | 'soft_support' | 'hard_support';
 
@@ -13,39 +15,54 @@ export interface PlayerLine {
   role: 'registered' | 'standin' | 'guest';
   /** The player a stand-in plays for, when the request names one. */
   replaces: string | null;
-  mmr: number | null;
-  hero: string | null;
+  /** On the roster; a stand-in's is that of the player they replace. */
+  position: Position | null;
+  heroId: number | null;
   kills: number;
   deaths: number;
   assists: number;
-  gpm: number;
-  xpm: number;
+  lastHits: number;
+  heroDamage: number;
+  towerDamage: number;
+  netWorth: number;
 }
 
+export interface GameSide { radiant: boolean; kills: number; bans: number[]; players: PlayerLine[] }
 export interface GameDetail {
+  id: string;
   number: number;
   dotaMatchId: number | null;
   forfeit: boolean;
   durationSeconds: number | null;
   winnerTeamId: string | null;
-  a: PlayerLine[];
-  b: PlayerLine[];
+  a: GameSide;
+  b: GameSide;
 }
 
-export interface RosterStandin { nickname: string; mmr: number | null; games: number[] }
-export interface RosterPlayer { nickname: string; position: Position | null; mmr: number | null; standins: RosterStandin[] }
+export interface RosterStandin { steamId64: string | null; nickname: string; avatarUrl: string | null; mmr: number | null; /** None: the whole series. */ games: number[] }
+export interface RosterPlayer {
+  steamId64: string | null;
+  nickname: string;
+  avatarUrl: string | null;
+  position: Position | null;
+  mmr: number | null;
+  substitute: boolean;
+  standins: RosterStandin[];
+}
 export interface StandinLine { teamId: string; nickname: string; replaces: string | null; games: number[] }
 export interface PenaltyLine { teamId: string; level: 1 | 2 | 3; games: number[]; reason: string | null }
-export interface CasterLine { name: string; avatarUrl: string | null; streamUrl: string | null; main: boolean }
+/** `name` null: the caster has set no nickname. */
+export interface CasterLine { name: string | null; avatarUrl: string | null; streamUrl: string | null; main: boolean }
 
 export interface MatchDetail {
   id: string;
+  /** The games on record, forfeited ones included; those of a live match that are over. */
   games: GameDetail[];
-  /** The current rosters, only for a match not finished yet. */
-  rosters: { a: RosterPlayer[]; b: RosterPlayer[] } | null;
+  /** The rosters as they are now, by team: the match's teams, and the teams of the matches they come from. */
+  rosters: Record<string, RosterPlayer[]>;
   standins: StandinLine[];
   penalties: PenaltyLine[];
-  /** Main caster first; only for a match not finished yet. */
+  /** Main caster first. */
   casters: CasterLine[];
 }
 
@@ -57,41 +74,45 @@ export interface DetailRows {
   games: readonly {
     id: string; number: number; dotaMatchId: number | null; radiantTeamId: string | null; direTeamId: string | null;
     radiantWin: boolean | null; isForfeit: boolean; forfeitTeamId: string | null; durationSeconds: number | null;
+    picksBans: readonly { heroId: number; isPick: boolean; order: number; team: 0 | 1 }[];
   }[];
   performances: readonly {
-    gameId: string; steamId64: string; teamId: string | null; heroName: string | null; kills: number; deaths: number; assists: number;
-    gpm: number; xpm: number; profileName: string | null;
+    gameId: string; steamId64: string; teamId: string | null; heroId: number | null; kills: number; deaths: number; assists: number;
+    lastHits: number; heroDamage: number; towerDamage: number; netWorth: number; profileName: string | null;
   }[];
-  /** Roster entries of the two teams, those who left included: they may have played. */
+  /** Roster entries of the teams, those who left included: they may have played. */
   members: readonly {
     id: string; teamId: string; steamId64: string | null; nickname: string; kind: 'player' | 'substitute' | 'coach'; position: Position | null;
-    mmr: number | null; left: boolean;
+    mmr: number | null; left: boolean; avatarUrl: string | null;
   }[];
   /** Approved requests, in the order they were made. */
   standins: readonly {
-    teamId: string; steamId64: string | null; nickname: string; mmr: number | null; replacedMemberId: string | null; games: number[];
+    teamId: string; steamId64: string | null; nickname: string; mmr: number | null; replacedMemberId: string | null; games: number[]; avatarUrl: string | null;
   }[];
   /** In the order they took the match. */
   casters: readonly { name: string | null; avatarUrl: string | null; streamUrl: string | null; isMain: boolean }[];
 }
 
 const PLAYERS_PER_SIDE = 5;
-const POSITION_ORDER: Record<Position, number> = { carry: 1, mid: 2, offlane: 3, soft_support: 4, hard_support: 5 };
+export const POSITIONS: readonly Position[] = ['carry', 'mid', 'offlane', 'soft_support', 'hard_support'];
+const order = (p: Position | null) => (p ? POSITIONS.indexOf(p) : 9);
 /** An MMR of 0 stands for "not given" here, as on the old page. */
 const shownMmr = (mmr: number | null) => (mmr && mmr > 0 ? mmr : null);
 
-type Who = Pick<PlayerLine, 'nickname' | 'role' | 'replaces' | 'mmr'>;
+type Who = Pick<PlayerLine, 'nickname' | 'role' | 'replaces' | 'position'>;
 
 /** Who each account is in this match: a stand-in of it, else on one of the rosters (the current entry first). */
 function people(rows: DetailRows): Map<string, Who> {
-  const memberName = new Map(rows.members.map((m) => [m.id, m.nickname]));
+  const members = new Map(rows.members.map((m) => [m.id, m]));
+  const own = new Set([rows.match.teamAId, rows.match.teamBId]);
   const who = new Map<string, Who>();
-  const players = rows.members.filter((m) => m.kind !== 'coach');
+  const players = rows.members.filter((m) => m.kind !== 'coach' && own.has(m.teamId));
   for (const m of [...players].sort((a, b) => Number(b.left) - Number(a.left))) {
-    if (m.steamId64) who.set(m.steamId64, { nickname: m.nickname, role: 'registered', replaces: null, mmr: m.left ? null : shownMmr(m.mmr) });
+    if (m.steamId64) who.set(m.steamId64, { nickname: m.nickname, role: 'registered', replaces: null, position: m.position });
   }
   for (const s of rows.standins) {
-    if (s.steamId64) who.set(s.steamId64, { nickname: s.nickname, role: 'standin', replaces: memberName.get(s.replacedMemberId ?? '') ?? null, mmr: null });
+    const replaced = members.get(s.replacedMemberId ?? '');
+    if (s.steamId64) who.set(s.steamId64, { nickname: s.nickname, role: 'standin', replaces: replaced?.nickname ?? null, position: replaced?.position ?? null });
   }
   return who;
 }
@@ -102,53 +123,51 @@ function winnerOf(game: DetailRows['games'][number], match: DetailRows['match'])
   return game.radiantWin ? game.radiantTeamId : game.direTeamId;
 }
 
+/** Five players in the order of their roles, so a player is read across the games. */
+function gameSide(rows: DetailRows, who: Map<string, Who>, game: DetailRows['games'][number], teamId: string | null): GameSide {
+  const radiant = teamId !== null && game.radiantTeamId === teamId;
+  if (game.isForfeit) return { radiant, kills: 0, bans: [], players: [] };
+  const mine = rows.performances.filter((p) => p.gameId === game.id && p.teamId !== null && p.teamId === teamId)
+    .sort((x, y) => y.kills + y.assists - (x.kills + x.assists) || x.deaths - y.deaths || (x.steamId64 < y.steamId64 ? -1 : 1))
+    .slice(0, PLAYERS_PER_SIDE);
+  const players = mine.map((p): PlayerLine => ({
+    steamId64: p.steamId64,
+    ...(who.get(p.steamId64) ?? { nickname: p.profileName, role: 'guest' as const, replaces: null, position: null }),
+    heroId: p.heroId, kills: p.kills, deaths: p.deaths, assists: p.assists,
+    lastHits: p.lastHits, heroDamage: p.heroDamage, towerDamage: p.towerDamage, netWorth: p.netWorth,
+  })).sort((x, y) => order(x.position) - order(y.position));
+  const picked = new Set(rows.performances.filter((p) => p.gameId === game.id).map((p) => p.heroId));
+  const bans = [...game.picksBans].sort((x, y) => x.order - y.order)
+    .filter((b) => !b.isPick && b.team === (radiant ? 0 : 1) && b.heroId > 0 && !picked.has(b.heroId)).map((b) => b.heroId);
+  return { radiant, kills: players.reduce((n, p) => n + p.kills, 0), bans, players };
+}
+
 function gameDetails(rows: DetailRows): GameDetail[] {
   const who = people(rows);
-  const side = (gameId: string, teamId: string | null): PlayerLine[] => rows.performances
-    .filter((p) => p.gameId === gameId && p.teamId !== null && p.teamId === teamId)
-    .sort((x, y) => y.kills + y.assists - (x.kills + x.assists) || x.deaths - y.deaths || (x.steamId64 < y.steamId64 ? -1 : 1))
-    .slice(0, PLAYERS_PER_SIDE)
-    .map((p) => ({
-      steamId64: p.steamId64,
-      ...(who.get(p.steamId64) ?? { nickname: p.profileName, role: 'guest' as const, replaces: null, mmr: null }),
-      hero: p.heroName, kills: p.kills, deaths: p.deaths, assists: p.assists, gpm: p.gpm, xpm: p.xpm,
-    }));
   return [...rows.games].sort((x, y) => x.number - y.number).map((g) => ({
-    number: g.number, dotaMatchId: g.dotaMatchId, forfeit: g.isForfeit, durationSeconds: g.durationSeconds,
-    winnerTeamId: winnerOf(g, rows.match),
-    a: g.isForfeit ? [] : side(g.id, rows.match.teamAId),
-    b: g.isForfeit ? [] : side(g.id, rows.match.teamBId),
+    id: g.id, number: g.number, dotaMatchId: g.dotaMatchId, forfeit: g.isForfeit, durationSeconds: g.durationSeconds,
+    winnerTeamId: winnerOf(g, rows.match), a: gameSide(rows, who, g, rows.match.teamAId), b: gameSide(rows, who, g, rows.match.teamBId),
   }));
 }
 
-function roster(rows: DetailRows, teamId: string | null): RosterPlayer[] {
+function roster(rows: DetailRows, teamId: string): RosterPlayer[] {
   return rows.members
     .filter((m) => m.teamId === teamId && !m.left && m.kind !== 'coach')
-    .sort((x, y) => Number(x.kind === 'substitute') - Number(y.kind === 'substitute')
-      || (x.position ? POSITION_ORDER[x.position] : 9) - (y.position ? POSITION_ORDER[y.position] : 9))
+    .sort((x, y) => Number(x.kind === 'substitute') - Number(y.kind === 'substitute') || order(x.position) - order(y.position))
     .map((m) => ({
-      nickname: m.nickname, position: m.position, mmr: shownMmr(m.mmr),
+      steamId64: m.steamId64, nickname: m.nickname, avatarUrl: webAddress(m.avatarUrl), position: m.position, mmr: shownMmr(m.mmr), substitute: m.kind === 'substitute',
       standins: rows.standins
         .filter((s) => s.teamId === teamId && s.replacedMemberId === m.id)
-        .map((s) => ({ nickname: s.nickname, mmr: shownMmr(s.mmr), games: [...s.games].sort((x, y) => x - y) }))
+        .map((s) => ({ steamId64: s.steamId64, nickname: s.nickname, avatarUrl: webAddress(s.avatarUrl), mmr: shownMmr(s.mmr), games: [...s.games].sort((x, y) => x - y) }))
         .sort((x, y) => (x.games[0] ?? 0) - (y.games[0] ?? 0)),
     }));
 }
 
-/** A person's own address for a picture or a stream: shown only when it is a web address (never `javascript:`). */
-function webAddress(url: string | null): string | null {
-  try {
-    return url && /^https?:$/.test(new URL(url).protocol) ? url : null;
-  } catch {
-    return null;
-  }
-}
-
-/** The main caster first; with none marked, whoever took the match first. A caster without a public name is left out. */
+/** The main caster first; with none marked, whoever took the match first. */
 function casters(rows: DetailRows): CasterLine[] {
-  const named = rows.casters.flatMap((c) => (c.name ? [{ name: c.name, avatarUrl: webAddress(c.avatarUrl), streamUrl: webAddress(c.streamUrl), main: c.isMain }] : []));
-  const main = named.find((c) => c.main) ?? named[0];
-  return main ? [{ ...main, main: true }, ...named.filter((c) => c !== main).map((c) => ({ ...c, main: false }))] : [];
+  const main = rows.casters.find((c) => c.isMain) ?? rows.casters[0];
+  const line = (c: DetailRows['casters'][number]) => ({ name: c.name, avatarUrl: webAddress(c.avatarUrl), streamUrl: webAddress(c.streamUrl), main: c === main });
+  return main ? [line(main), ...rows.casters.filter((c) => c !== main).map(line)] : [];
 }
 
 /** A stand-in requested twice for the same player is one line: the games of both, or the whole series. */
@@ -166,13 +185,12 @@ function standinLines(rows: DetailRows): StandinLine[] {
 
 export function buildMatchDetail(rows: DetailRows): MatchDetail {
   const { match } = rows;
-  const finished = match.status === 'completed' || match.status === 'bye';
   return {
     id: match.id,
-    games: finished ? gameDetails(rows) : [],
-    rosters: finished ? null : { a: roster(rows, match.teamAId), b: roster(rows, match.teamBId) },
+    games: gameDetails(rows),
+    rosters: Object.fromEntries([...new Set(rows.members.map((m) => m.teamId))].map((id) => [id, roster(rows, id)])),
     standins: standinLines(rows),
     penalties: match.draftPenalties.map((p) => ({ teamId: p.teamId, level: p.level, games: p.games, reason: p.reason?.trim() || null })),
-    casters: finished ? [] : casters(rows),
+    casters: casters(rows),
   };
 }

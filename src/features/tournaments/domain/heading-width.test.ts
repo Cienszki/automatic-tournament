@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { themeSchema } from '@/platform/db/schema/json';
 import { defaultTheme } from '../../../../scripts/seed/defaults';
-import { longestPiece } from './heading-width';
+import { longestPiece, nameWidths } from './heading-width';
 
 const theme = (header: string, custom: { id: string; family: string; type: 'local' | 'google'; category: string; variants: string[]; path?: string }[] = []) =>
   themeSchema.parse({ ...defaultTheme(), fonts: { header, body: 'Inter', custom } });
@@ -39,6 +39,17 @@ describe('longestPiece', () => {
     expect(longestPiece(t, 'name', 'Команда')).toBeCloseTo(7 * 0.75 * 1.005);
     const uploaded = theme('mine', [{ id: 'mine', family: 'My Font', type: 'local', category: 'sans-serif', variants: ['400'], path: 'https://x.test/f.woff2' }]);
     expect(longestPiece(uploaded, 'name', 'Bociarnia')).toBeGreaterThan(longestPiece(theme('Inter'), 'name', 'Bociarnia') * 1.2);
+  });
+
+  it('gives a name one line or its best two, and the same twice when it cannot break', () => {
+    const t = theme('local-oxanium-extrabold');
+    const { one, two } = nameWidths(t, 'name', 'DWA RAZY I DO BAZY');
+    expect(two).toBeGreaterThan(one / 2);
+    expect(two).toBeLessThan(one * 0.6);
+    const single = nameWidths(t, 'name', 'BOCIARNIA');
+    expect(single.two).toBe(single.one);
+    expect(single.one).toBe(longestPiece(t, 'name', 'BOCIARNIA'));
+    expect(nameWidths(t, 'name', '').one).toBeGreaterThan(0);
   });
 
   it('never divides by nothing', () => {

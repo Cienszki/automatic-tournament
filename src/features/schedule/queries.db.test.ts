@@ -2,7 +2,7 @@
 import { and, eq, ne } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
-import { matches, matchCasters, performances, standinRequests, teamMembers, tournaments, users } from '@/platform/db';
+import { matches, matchCasters, performances, rescheduleRequests, standinRequests, teamMembers, tournaments, users } from '@/platform/db';
 import { aUser, buildSeed, insertWorld } from '../../../scripts/seed';
 import { listSchedule, MATCH_DETAIL_READS, readMatchDetail, SCHEDULE_READS } from './queries';
 
@@ -35,13 +35,36 @@ describe('listSchedule', () => {
     const own = await t.db.select({ id: matches.id }).from(matches).where(eq(matches.tournamentId, 'seed-liga'));
     expect(rows.matches.map((m) => m.id).sort()).toEqual(own.map((m) => m.id).sort());
     expect(rows.teams).toHaveLength(18);
-    expect(new Set(rows.matches.map((m) => m.stageKind))).toEqual(new Set(['round_robin']));
+    expect(rows.stages.map((s) => s.kind)).toEqual(['round_robin']);
+    expect(new Set(rows.matches.map((m) => m.slug)).size).toBe(own.length);
     expect(rows.groups.map((g) => g.tier)).toEqual([...rows.groups].map((_, i) => i + 1));
   });
 
   it('names the bracket matches of a tournament with playoffs', async () => {
     const rows = await listSchedule(t.db, 'seed-grupy');
-    expect(new Set(rows.matches.map((m) => m.stageKind))).toEqual(new Set(['round_robin', 'bracket']));
+    expect(rows.stages.map((s) => s.kind)).toEqual(['round_robin', 'bracket']);
+  });
+
+  it('reads who casts a match, a new time nobody answered and the accepted stand-ins', async () => {
+    const m = await aMatchOf('seed-grupy', 'scheduled');
+    const own = { tournamentId: 'seed-grupy', matchId: m.id };
+    await t.db.insert(users).values([aUser({ id: 'list-caster', nickname: ' Dzoszkuna ', streamUrl: 'javascript:alert(1)', email: 'hidden@example.test' })]);
+    await t.db.insert(matchCasters).values({ ...own, userId: 'list-caster', isMain: true });
+    const ask = { ...own, teamId: m.teamAId!, originalAt: m.scheduledAt };
+    await t.db.insert(rescheduleRequests).values([
+      { ...ask, id: 'p1', proposedAt: new Date('2026-11-25T19:00:00Z'), status: 'pending' },
+      { ...ask, id: 'p0', proposedAt: new Date('2026-11-24T19:00:00Z'), status: 'rejected' },
+    ]);
+    const standin = { ...own, teamId: m.teamAId!, standinMmr: 4100 };
+    await t.db.insert(standinRequests).values([
+      { ...standin, id: 'l1', standinNickname: 'Wchodzi', status: 'approved' }, { ...standin, id: 'l2', standinNickname: 'Czeka', status: 'pending' },
+    ]);
+    const rows = await listSchedule(t.db, 'seed-grupy');
+    expect(rows.casters).toEqual([{ matchId: m.id, name: 'Dzoszkuna', streamUrl: null, isMain: true }]);
+    expect(rows.proposals).toEqual([{ matchId: m.id, originalAt: m.scheduledAt?.toISOString() ?? null, proposedAt: '2026-11-25T19:00:00.000Z' }]);
+    expect(rows.standins).toEqual([{ matchId: m.id, teamId: m.teamAId, nickname: 'Wchodzi' }]);
+    expect(JSON.stringify(rows)).not.toMatch(/hidden@|4100/);
+    expect((await listSchedule(t.db, 'seed-liga')).casters).toEqual([]);
   });
 
   it('is plain JSON and runs the same number of statements whatever the size', async () => {
@@ -58,11 +81,11 @@ describe('readMatchDetail', () => {
     const detail = (await readMatchDetail(t.db, 'seed-liga', m.id))!;
     expect(detail.games.length).toBeGreaterThanOrEqual(2);
     for (const g of detail.games) {
-      expect([g.a.length, g.b.length]).toEqual([5, 5]);
+      expect([g.a.players.length, g.b.players.length]).toEqual([5, 5]);
       expect([m.teamAId, m.teamBId]).toContain(g.winnerTeamId);
-      expect([...g.a, ...g.b].every((p) => p.nickname && p.hero && p.role === 'registered')).toBe(true);
+      expect([...g.a.players, ...g.b.players].every((p) => p.nickname && p.heroId && p.role === 'registered')).toBe(true);
     }
-    expect(detail.rosters).toBeNull();
+    expect(Object.keys(detail.rosters).sort()).toEqual([m.teamAId, m.teamBId].sort());
     expect(JSON.parse(JSON.stringify(detail))).toEqual(detail);
   });
 
@@ -75,23 +98,24 @@ describe('readMatchDetail', () => {
       { ...request, id: 'r2', standinNickname: 'Odwołany', status: 'appeal_approved' },
       { ...request, id: 'r3', standinNickname: 'Odrzucony', status: 'rejected' },
     ]);
-    await t.db.insert(users).values([aUser({ id: 'caster-1', nickname: 'Komentator', streamUrl: 'https://twitch.tv/x', email: 'private@example.test' }), aUser({ id: 'caster-2', nickname: null })]);
+    await t.db.insert(users).values([aUser({ id: 'caster-1', nickname: 'Komentator', streamUrl: 'https://twitch.tv/x', email: 'private@example.test' }), aUser({ id: 'caster-2', nickname: null, displayName: 'Jan Kowalski' })]);
     await t.db.insert(matchCasters).values([{ tournamentId: 'seed-liga', matchId: m.id, userId: 'caster-1', isMain: true }, { tournamentId: 'seed-liga', matchId: m.id, userId: 'caster-2' }]);
     const detail = (await readMatchDetail(t.db, 'seed-liga', m.id))!;
-    expect(detail.rosters!.a.slice(0, 5).map((p) => p.position)).toEqual(['carry', 'mid', 'offlane', 'soft_support', 'hard_support']);
-    expect(detail.rosters!.a.find((p) => p.position === 'mid')!.standins.map((s) => [s.nickname, s.games])).toEqual([['Odwołany', []], ['Zastępca', [2]]]);
-    expect(detail.casters).toEqual([{ name: 'Komentator', avatarUrl: null, streamUrl: 'https://twitch.tv/x', main: true }]);
-    expect(JSON.stringify(detail)).not.toContain('private@example.test');
+    expect(detail.rosters[m.teamAId!].slice(0, 5).map((p) => p.position)).toEqual(['carry', 'mid', 'offlane', 'soft_support', 'hard_support']);
+    expect(detail.rosters[m.teamAId!].find((p) => p.position === 'mid')!.standins.map((s) => [s.nickname, s.games])).toEqual([['Odwołany', []], ['Zastępca', [2]]]);
+    expect(detail.casters).toEqual([{ name: 'Komentator', avatarUrl: null, streamUrl: 'https://twitch.tv/x', main: true }, { name: null, avatarUrl: null, streamUrl: null, main: false }]);
+    // A name from the account may be a real one: it never leaves the query.
+    expect(JSON.stringify(detail)).not.toMatch(/private@example|Kowalski/);
     expect(detail.games).toEqual([]);
   });
 
-  it('runs the same number of statements whatever the number of games, one for a match it does not find', async () => {
+  it('runs the same number of statements whatever the number of games, two for a match it does not find', async () => {
     const m = await aMatchOf('seed-liga', 'completed');
     const upcoming = await aMatchOf('seed-liga', 'scheduled');
     expect(await t.db.select().from(performances).where(eq(performances.tournamentId, 'seed-liga'))).not.toHaveLength(0);
     expect(await statements(() => readMatchDetail(t.db, 'seed-liga', m.id))).toBe(MATCH_DETAIL_READS);
     expect(await statements(() => readMatchDetail(t.db, 'seed-liga', upcoming.id))).toBe(MATCH_DETAIL_READS);
-    expect(await statements(() => readMatchDetail(t.db, 'seed-liga', 'nope'))).toBe(1);
+    expect(await statements(() => readMatchDetail(t.db, 'seed-liga', 'nope'))).toBe(2);
   });
 
   it('finds no match of another tournament, no cancelled one, and nothing of a draft', async () => {
