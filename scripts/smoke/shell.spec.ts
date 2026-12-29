@@ -459,6 +459,8 @@ test("a team's id leads to its address, an unknown team or player to 404", async
 
 const isPhone = (page: Page) => page.viewportSize()!.width < 1024;
 const sheets = (page: Page) => page.locator('dialog.site-sheet[open]');
+/** Of two sheets the one over the other: it has the focus. */
+const upperSheet = (page: Page) => page.locator('dialog.site-sheet[open]:focus-within');
 
 /** The places of this window: the rail on a computer; on a phone the sheet its bar opens. */
 async function places(page: Page) {
@@ -592,7 +594,8 @@ test('the rail and the folder tabs stand at the same pixel on every page of the 
 
 /** What a finger can press in the bar, the open sheet and a page's own parts, where it is smaller than 44 px. */
 const smallTargets = (page: Page) => page.evaluate(() => {
-  const sheet = [...document.querySelectorAll('dialog[open]')].at(-1);
+  // The upper one of two sheets has the focus; their order in the page says nothing.
+  const sheet = document.querySelector('dialog[open]:focus-within') ?? document.querySelector('dialog[open]');
   const all = [...(sheet ?? document).querySelectorAll('a, button')].filter((el) => {
     const b = el.getBoundingClientRect();
     return b.width > 1 && b.height > 1 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[inert]');
@@ -693,7 +696,7 @@ test('on a phone the account over the places is closed alone, by Escape and by a
   await expect(account).toBeFocused();
   // A list longer than the screen, as many notifications are.
   await openAccount();
-  const upper = page.locator('dialog[open]', { hasNot: account }).locator('.site-sheet-body');
+  const upper = upperSheet(page).locator('.site-sheet-body');
   await upper.evaluate((el) => { const long = document.createElement('div'); long.style.height = '2000px'; el.append(long); el.scrollTop = 300; });
   const { width, height } = page.viewportSize()!;
   await pull(page, { x: width / 2, y: height / 2 }, 200);
@@ -781,7 +784,7 @@ test('on a phone search opens from the sheet, and what it finds is one Back from
   await expect(sheets(page)).toHaveCount(0);
   // So is a page the account's sheet leads to, over the sheet of places.
   await (await places(page)).locator('.site-sheet-account').click();
-  await sheets(page).last().getByRole('link', { name: 'Prywatność' }).click();
+  await upperSheet(page).getByRole('link', { name: 'Prywatność' }).click();
   await page.waitForURL(`${BASE}/${FIRST}/privacy`);
   await expect(sheets(page)).toHaveCount(0);
   await page.goBack();
