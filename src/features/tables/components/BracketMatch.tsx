@@ -3,7 +3,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Fragment } from 'react';
-import { comesDownFrom, lanSeed, type Qualifier } from '@/features/formats';
+import { comesDownFrom, isClosedSlot, lanSeed, type Qualifier } from '@/features/formats';
 import { matchPlace, momentWords, untilWords, type ScheduleView, type SeasonMatch } from '@/features/schedule';
 import { hrefOf } from '@/features/site';
 import { formatDate } from '@/platform/format';
@@ -28,6 +28,8 @@ function useOpen({ view, byId, qualifier }: BracketContext, m: SeasonMatch, side
   const t = useTranslations('tables');
   const r = useTranslations('rounds');
   const slot = openSlot(byId, m, side);
+  // Nobody comes down from a free pass.
+  if (isClosedSlot(byId, m, side)) return { open: <span className="mb-from">{t('bye')}</span> };
   if (!slot) {
     // The LAN's semifinals wait for places of the qualifier, not for a match of the bracket.
     if (qualifier === undefined || m.feeders[side] || !m.nextWinner) return {};

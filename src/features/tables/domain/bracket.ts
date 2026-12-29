@@ -1,7 +1,7 @@
 // The matches a bracket is drawn from: the tournament's own, or before they are there an empty
 // bracket of the organizer's size, so that its shape is known from the start. Pure.
 
-import { bracketRounds, isOpenSlot, slotCandidates, type BracketAhead } from '@/features/formats';
+import { bracketRounds, isClosedSlot, isOpenSlot, slotCandidates, type BracketAhead } from '@/features/formats';
 import type { Season, SeasonMatch } from '@/features/schedule';
 import type { TablesShape } from './door';
 
@@ -68,6 +68,7 @@ export function openSlot(byId: ReadonlyMap<string, SeasonMatch>, m: SeasonMatch,
   const feeder = m.feeders[side];
   if (!feeder || !byId.has(feeder.matchId) || !isOpenSlot(m, side)) return null;
   const teams = slotCandidates(byId, m, side) ?? [];
+  if (isClosedSlot(byId, m, side)) return null;
   return { down: feeder.result === 'loser', teams: teams.length <= CRESTS ? teams : [], from: feeder.matchId };
 }
 

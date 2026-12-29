@@ -27,7 +27,7 @@ export type { RankingContext } from './domain/ranking/records';
 export { columnName, comesDownFrom, comesFrom, roundName, type RoundTranslator } from './domain/bracket/round-words';
 export { bracketShape, isFinalRound, sectionOf, type BracketBand, type BracketSection, type BracketShape, type ColumnHeading, type PlacedMatch, type ShapeMatch } from './domain/bracket/shape';
 export { bracketPlaces, championOf, eliminated, fieldOf, readBracket, teamsOf, tiersOf, type Bracket, type BracketResult, type PlacedTier } from './domain/bracket/places';
-export { isOpenSlot, slotCandidates, type SlotMatch } from './domain/bracket/slots';
+export { isClosedSlot, isOpenSlot, slotCandidates, type SlotMatch } from './domain/bracket/slots';
 export { advancing, cutLines, placeMarks, type BracketAhead, type CutLine, type Highlight, type LineMeaning, type PlaceMark } from './domain/table/marks';
 export { tieNotes, type TieNote } from './domain/table/ties';
 export {

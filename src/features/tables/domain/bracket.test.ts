@@ -31,6 +31,17 @@ describe('an open place of a bracket', () => {
     expect(openSlot(map, map.get('l1')!, 'a')?.teams).toEqual(['b']);
   });
 
+  it('is closed where the loser of a free pass would come: it waits for nobody and lights nothing, and the next places keep their crests', () => {
+    const list = bracket({ teamBId: null, status: 'bye', winnerTeamId: 'a' });
+    const map = byId(list);
+    expect(openSlot(map, map.get('l1')!, 'a')).toBeNull();
+    expect(openSlot(map, map.get('l1')!, 'b')).toMatchObject({ down: true, teams: ['c', 'd'] });
+    // Its winner is whoever loses in the other opener.
+    expect(openSlot(map, map.get('lf')!, 'a')).toMatchObject({ down: false, teams: ['c', 'd'], from: 'l1' });
+    expect(openSlot(map, map.get('gf')!, 'b')?.teams).toEqual(['c', 'd', 'a']);
+    expect(nearMatches(list).get('l1')).not.toContain('u1');
+  });
+
   it('lights the matches its teams come from and go to, and nothing else', () => {
     const near = nearMatches(bracket());
     expect([...near.get('uf')!].sort()).toEqual(['gf', 'lf', 'u1', 'u2', 'uf']);
