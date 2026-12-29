@@ -625,14 +625,17 @@ test('on a phone the sheet has every place, on every page of the frame, and Back
   const player = new RegExp(`/${FIRST}/teams/${team.slug}/players/[a-z0-9-]+`).exec(html)![0];
   const guest = [...new Set([...html.matchAll(/<a [^>]*data-rail-row="[^"]+"[^>]*>/g)].map(([a]) => /href="([^"]+)"/.exec(a)![1]))];
   expect(guest.length, 'the rail’s places').toBeGreaterThanOrEqual(5);
-  for (const [path, mark] of [['teams', 'teams'], [`teams/${team.slug}`, 'teams'], [player.slice(FIRST.length + 2), 'teams'], ['schedule', 'schedule']]) {
+  const pages: [string, string | null][] = [['teams', 'teams'], [`teams/${team.slug}`, 'teams'], [player.slice(FIRST.length + 2), 'teams'], ['schedule', 'schedule'], ['rules', null], ['privacy', null]];
+  for (const [path, mark] of pages) {
     const at = `${BASE}/${FIRST}/${path}`;
     await page.goto(at);
     await page.waitForLoadState('networkidle');
     expect(await smallTargets(page), `${path}: small targets on the page`).toEqual([]);
     const sheet = await places(page);
     expect([...new Set(await sheet.locator('a').evaluateAll((all) => all.map((a) => a.getAttribute('href')!)))].sort(), path).toEqual([...guest].sort());
-    await expect(sheet.locator('.site-tile[aria-current="page"]')).toHaveAttribute('href', `/${FIRST}/${mark}`);
+    const current = sheet.locator('.site-tile[aria-current="page"]');
+    if (mark) await expect(current).toHaveAttribute('href', `/${FIRST}/${mark}`);
+    else await expect(current).toHaveCount(0);
     expect(await smallTargets(page), `${path}: small targets in the sheet`).toEqual([]);
     // Everything is on the screen: nothing to scroll at this size.
     expect(await sheet.locator('.site-sheet-body').evaluate((el) => el.scrollHeight - el.clientHeight), path).toBeLessThanOrEqual(0);
@@ -699,6 +702,13 @@ test('on a phone search opens from the sheet, and what it finds is one Back from
   await page.goBack();
   await page.waitForURL(`${BASE}/${FIRST}/schedule`);
   await expect(sheets(page)).toHaveCount(0);
+  // So is a page the account's sheet leads to, over the sheet of places.
+  await (await places(page)).locator('.site-sheet-account').click();
+  await sheets(page).last().getByRole('link', { name: 'Prywatność' }).click();
+  await page.waitForURL(`${BASE}/${FIRST}/privacy`);
+  await expect(sheets(page)).toHaveCount(0);
+  await page.goBack();
+  await page.waitForURL(`${BASE}/${FIRST}/schedule`);
 });
 
 test('on a phone the live match stands in the bar, opens its window, and the window is dragged down to close', async ({ page }, info) => {
@@ -724,6 +734,28 @@ test('on a phone the live match stands in the bar, opens its window, and the win
   await pull(page, { x: width / 3, y: 70 }, 260);
   await page.waitForURL(home);
   await expect(window_).toHaveCount(0);
+});
+
+test('on a phone the bar has the next match, in the room the server’s page kept for it', async ({ page, browser }, info) => {
+  test.skip(info.project.name !== 'phone' || !FIRST.startsWith('seed-'), 'a phone, and the seed’s matches to come');
+  const home = `${BASE}/seed-liga/teams`;
+  const stands = (of: Page) => of.evaluate(() => ['.site-bar-up', '.site-soon'].map((q) => { const b = document.querySelector(q)!.getBoundingClientRect(); return [b.x, b.width]; }));
+  // The page as the server sent it: the room, and no word of the clock's.
+  const plain = await browser.newPage({ javaScriptEnabled: false, viewport: page.viewportSize()! });
+  await plain.goto(home);
+  await expect(plain.locator('.site-soon')).toHaveText('');
+  const kept = await stands(plain);
+  await plain.close();
+  await page.goto(home);
+  const next = page.locator('.site-bar a.site-soon');
+  await expect(next).toHaveAccessibleName(/^Następny mecz, .+ – .+, .+ \d{1,2}:\d{2}$/);
+  expect(await stands(page)).toEqual(kept);
+  await next.click();
+  await page.waitForURL(`${BASE}/seed-liga/matches/*`);
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.goBack();
+  await page.waitForURL(home);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('on a phone a sideways swipe goes to the next team, but not over a sheet or a row that scrolls', async ({ page, request }, info) => {

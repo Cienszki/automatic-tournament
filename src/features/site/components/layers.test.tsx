@@ -16,7 +16,7 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); });
 
-const settled = () => act(() => new Promise<void>((r) => { setTimeout(r, 30); }));
+const settled = () => act(() => new Promise<void>((r) => { setTimeout(r, 80); }));
 const at = () => window.history.state as { page?: number; siteLayer?: string };
 const back = async () => { window.history.back(); await settled(); };
 
@@ -76,8 +76,12 @@ describe('a move', () => {
     await show(true, false);
     await show(true, true);
     const move = vi.fn(() => window.history.replaceState({ page: 'next' }, '', '/liga/next'));
+    // Next listens to the history too, after the frame does, and drops a move that began before it heard.
+    const heard = vi.fn(() => expect(move).not.toHaveBeenCalled());
+    window.addEventListener('popstate', heard, { once: true });
     moveFromLayers(move);
     await settled();
+    expect(heard).toHaveBeenCalledOnce();
     expect([a, b].map((f) => f.mock.calls)).toEqual([[[true]], [[true]]]);
     expect(move).toHaveBeenCalledExactlyOnceWith(true);
     await show(false, false);

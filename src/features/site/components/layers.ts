@@ -32,9 +32,8 @@ function back(by: number, then: () => void) {
 
 function onPopState() {
   if (own) {
-    const then = own;
-    own = null;
-    then();
+    // After Next has heard of the step as well: it would drop a move that is already on its way.
+    window.setTimeout(() => { const then = own; own = null; then?.(); }, 0);
     return;
   }
   const at = topId();
