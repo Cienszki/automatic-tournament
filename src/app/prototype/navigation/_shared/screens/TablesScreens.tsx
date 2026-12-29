@@ -8,7 +8,7 @@ import { useMyTeam, useSeason } from '../context';
 import { PlaceLink } from '../nav';
 import type { Place } from '../places';
 import { Crossbox, dash, GroupStandings, groupColor, PlaceMark, StandingsTable, TableHeading, type Column } from '../pieces/GroupTable';
-import { Empty, TeamCrest } from '../pieces/basics';
+import { Empty } from '../pieces/basics';
 import { siblingsOf } from '../season/resolve';
 import { tablesName } from '../season/search';
 import type { Season } from '../season/season';
@@ -42,6 +42,9 @@ export function TableViews({ place }: { place: Place }) {
   );
 }
 
+/** Tables side by side on a computer: up to three, four as two and two. */
+const acrossOf = (n: number) => (n === 4 ? 2 : Math.min(n, 3));
+
 /**
  * Rows tall enough for the tables to fill a computer's window (50 to 76 px; 92 on a tall one), from how many rows the
  * tallest column of the page has: tables side by side (as the grid lays out the page's column, two or
@@ -56,11 +59,14 @@ function useRowHeight(sizes: readonly number[]): number | undefined {
     return () => window.removeEventListener('resize', on);
   }, []);
   if (win.w < 1024 || !sizes.length) return undefined;
-  const across = sizes.length <= 2 ? sizes.length : 3;
+  const across = acrossOf(sizes.length);
+  // The pane is drawn larger on a wide window (shared.css), so it holds fewer pixels of its own.
+  const pane = win.w - 200;
+  const tall = win.h / (pane >= 2500 ? 1.45 : pane >= 2200 ? 1.3 : pane >= 1900 ? 1.15 : 1);
   const lines: number[] = [];
   for (let i = 0; i < sizes.length; i += across) lines.push(Math.max(...sizes.slice(i, i + across)));
   const rows = lines.reduce((a, b) => a + b, 0);
-  return Math.round(Math.max(50, Math.min(win.h >= 1300 ? 92 : 76, (win.h - 190 - lines.length * 100) / rows)));
+  return Math.round(Math.max(50, Math.min(win.h >= 1300 ? 92 : 76, (tall - 170 - lines.length * 100) / rows)));
 }
 
 export function TablesScreen(props: ScreenProps & { views?: React.ReactNode }) {
@@ -72,43 +78,20 @@ export function TablesScreen(props: ScreenProps & { views?: React.ReactNode }) {
   const n = season.tables.length;
   const row = useRowHeight(season.has.lan ? [] : season.tables.map((x) => x.rows.length));
   return (
-    <Screen {...props} heading={heading} under={under} className="pt-3">
+    <Screen {...props} heading={heading} under={under} gutter={false} className="pt-3">
       {!season.drawn ? <FormatPreviewView />
         : season.has.lan ? <QualifierTables />
         : n === 0 ? <Empty>{t('tables.beforeDraw')}</Empty>
-        : <div className="st-grid" data-n={Math.min(n, 3)}>{season.tables.map((x) => <GroupStandings key={x.group.id} table={x} heading={n > 1} mine={mine} row={row} />)}</div>}
+        : <div className="st-grid" data-n={acrossOf(n)}>{season.tables.map((x) => <GroupStandings key={x.group.id} table={x} heading={n > 1} mine={mine} row={row} />)}</div>}
     </Screen>
   );
 }
 
 // -- The LAN qualifier ----------------------------------------------------------------------------
 
-/** A team's series in this table: the opponent's crest and the score from its side; won in the accent, lost greyed. */
-function Series({ row }: { row: QualifierRow }) {
-  const season = useSeason();
-  return (
-    <span className="st-series">
-      {row.matches.map((m) => {
-        const other = season.team(m.a === row.team.id ? m.b : m.a);
-        const own = m.a === row.team.id ? m.scoreA : m.scoreB;
-        const them = m.a === row.team.id ? m.scoreB : m.scoreA;
-        const won = m.winnerId === row.team.id;
-        const live = m.status === 'live';
-        return (
-          <PlaceLink key={m.id} to={m.place} aria-label={other?.name} data-lost={m.status === 'done' && !won ? '' : undefined}
-            style={{ color: live ? 'var(--live)' : won ? 'var(--mark)' : 'var(--ink)' }}>
-            <TeamCrest team={other} size={22} />{dash(own ?? 0, them ?? 0)}
-          </PlaceLink>
-        );
-      })}
-    </span>
-  );
-}
-
 const QUALIFIER: Column<QualifierRow>[] = [
   { key: 'wl', head: t('standings.record'), strong: true, cell: (r) => dash(r.w, r.l) },
-  { key: 'games', head: t('standings.games'), show: 'opt', cell: (r) => <span style={{ color: 'var(--ink-muted)' }}>{dash(r.gw, r.gl)}</span> },
-  { key: 'series', head: t('standings.matches'), show: 'wide', align: 'left', cell: (r) => <Series row={r} /> },
+  { key: 'games', head: t('standings.games'), cell: (r) => <span style={{ color: 'var(--ink-muted)' }}>{dash(r.gw, r.gl)}</span> },
 ];
 
 /** The qualifier's tables at this moment, each with the line that sends teams on (season/tables.ts). */
@@ -119,7 +102,7 @@ function QualifierTables() {
   const row = useRowHeight(sections.map((s) => s.rows.length));
   if (!sections.length) return <Empty>{t('tables.beforeDraw')}</Empty>;
   return (
-    <div className="st-grid" data-n={Math.min(sections.length, 3)}>
+    <div className="st-grid" data-n={acrossOf(sections.length)}>
       {sections.map((s) => (
         <section key={s.id} className="min-w-0">
           <TableHeading name={s.name} />
@@ -154,7 +137,7 @@ export function GroupScreen({ id, views, ...props }: ScreenProps & { id: string;
   const color = groupColor(table.group, season.has.divisions);
   const played = season.matches.some((m) => m.groupId === table.group.id);
   return (
-    <Screen {...props} title={false} heading={table.group.name} under={views !== undefined && views !== null ? views : null} className="pt-3">
+    <Screen {...props} title={false} heading={table.group.name} under={views !== undefined && views !== null ? views : null} gutter={false} className="pt-3">
       <h1 data-screen-title tabIndex={-1} className="sr-only">{table.group.name}</h1>
       <div className="grid gap-x-12 gap-y-10 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
         <section className="min-w-0">
@@ -224,7 +207,7 @@ function FormatPreviewView() {
           </li>
         ))}
       </ol>
-      {preview.tables.length > 0 && <div className="st-grid" data-n={Math.min(preview.tables.length, 3)}>{preview.tables.map((x) => <EmptyTable key={x.key} table={x} />)}</div>}
+      {preview.tables.length > 0 && <div className="st-grid" data-n={acrossOf(preview.tables.length)}>{preview.tables.map((x) => <EmptyTable key={x.key} table={x} />)}</div>}
     </div>
   );
 }

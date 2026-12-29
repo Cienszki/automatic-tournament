@@ -13,9 +13,11 @@ import React, { useMemo, useState } from 'react';
 import type { FPMatch, FormatSim } from '@/components/format-preview/model';
 import { matchState } from '@/components/format-preview/model';
 import { useSeason } from '../context';
-import { PlaceLink } from '../nav';
-import { FitText, TeamCrest, useBox } from '../pieces/basics';
+import { useBox } from '../pieces/basics';
 import { dash } from '../pieces/GroupTable';
+import { BOXES, BoxShape, edgeOf, MatchBox, rowMiddle, type BoxSide } from '../pieces/MatchBox';
+import { useVariant } from '../picker';
+import { words } from '../season/time';
 import { t } from '../text';
 
 type Band = 'top' | 'bottom';
@@ -49,6 +51,7 @@ const BUCKET_GAP = 14;
 const BAND_GAP = 30;
 const HEAD = 26;
 const LABEL = 20;
+const NAME = 14;
 
 const rowsOf = (b: Bucket) => (b.tiebreak ? b.tiebreak.length : b.matches.length * 2);
 const heightOf = (b: Bucket, row: number) => REC + rowsOf(b) * row + (b.tiebreak ? 2 : b.matches.length * 3 + (b.matches.length - 1) * CARD_GAP);
@@ -61,7 +64,7 @@ function layout(buckets: Bucket[], cols: number, width: number, height: number) 
   // The tallest rows that fit, between readable and comfortable.
   let row = 52;
   while (row > 24 && total(row) > height) row -= 1;
-  const gap = Math.round(Math.max(20, Math.min(52, width * 0.026)));
+  const gap = Math.round(Math.max(20, Math.min(76, width * 0.03)));
   const card = Math.floor((width - (cols - 1) * gap) / cols);
   const topH = bandH('top', row);
   const yTop = HEAD + LABEL;
@@ -104,7 +107,7 @@ function movesOf(sim: FormatSim, after: number): Move[] {
 }
 
 /** The lines of the match under the pointer, from the middle of a team's row to its row in the next match. */
-function Roads({ moves, spot, after, gap, height }: { moves: Move[]; spot: (id: string, team: string | null) => { x: number; y: number; w: number } | null; after: number; gap: number; height: number }) {
+function Roads({ moves, spot, after, gap, height }: { moves: Move[]; spot: (id: string, team: string | null) => { x: number; right: number; y: number } | null; after: number; gap: number; height: number }) {
   // Two lines into one hidden match would lie on one another: only the first is drawn.
   const drawn = new Set<string>();
   return (
@@ -117,10 +120,10 @@ function Roads({ moves, spot, after, gap, height }: { moves: Move[]; spot: (id: 
         const key = `${a.x} ${a.y} ${b.x} ${b.y}`;
         if (drawn.has(key)) return null;
         drawn.add(key);
-        const x1 = a.x + a.w;
+        const x1 = a.right;
         // The tiebreak box stands in the column of the matches that lead to it: the line turns back to its right edge.
         const back = b.x < x1;
-        const x2 = back ? b.x + b.w : b.x;
+        const x2 = back ? b.right : b.x;
         const c = back ? gap * 0.8 : b.x - x1 < gap * 2 ? (b.x - x1) / 2 : gap * 1.4;
         return (
           <g key={key} data-tone={mv.tone}>
@@ -133,67 +136,49 @@ function Roads({ moves, spot, after, gap, height }: { moves: Move[]; spot: (id: 
   );
 }
 
-/** One team's row of a card: crest, name, score; where its qualifier ended, after its last match. */
-function TeamRow({ id, sim, shown, played, won, lost, score, end, row }: {
-  id: string | null; sim: FormatSim; shown: boolean; played: boolean; won: boolean; lost: boolean; score?: number; end?: { text: string; lan: boolean } | null; row: number;
-}) {
-  const season = useSeason();
-  const team = id && shown ? season.team(id) ?? null : null;
-  const name = team?.name ?? (id && shown ? sim.teams[id]?.name : null);
-  const color = won ? 'var(--mark)' : 'var(--ink)';
-  return (
-    <span className="flex items-center gap-2 px-2 min-w-0" style={{ height: row, opacity: lost ? 0.45 : 1, background: won ? 'linear-gradient(to right, color-mix(in srgb, var(--accent) 14%, transparent), transparent)' : undefined }}>
-      {name ? <TeamCrest team={team ?? { name, logoUrl: null, tag: null }} size={Math.round(row * 0.62)} /> : <span aria-hidden className="br-open" style={{ width: Math.round(row * 0.62), height: Math.round(row * 0.62) }} />}
-      <span className="flex-1 min-w-0">
-        {name ? <FitText text={name} max={13} min={9.5} lines={2} className="font-semibold leading-tight" style={{ color }} /> : <span className="sr-only">{t('match.teamsUnknown')}</span>}
-      </span>
-      {played && score !== undefined && <span className="font-logik-extended-bold tabular-nums text-[14px]" style={{ color: won ? 'var(--mark)' : 'var(--ink-muted)' }}>{score}</span>}
-      {end && <span className="shrink-0 text-[9.5px] font-bold uppercase tracking-[0.1em]" style={{ color: end.lan ? 'var(--mark)' : 'var(--ink-muted)' }}>{end.text}</span>}
-    </span>
-  );
-}
+type Hovers = { /** The match under the pointer, and the matches its roads touch. */ at?: (id: string | null) => void; near?: ReadonlySet<string> | null };
+const hoversOf = (id: string, { at, near }: Hovers) => (at ? { onMouseEnter: () => at(id), onMouseLeave: () => at(null), onFocus: () => at(id), onBlur: () => at(null), away: !!near && !near.has(id) } : {});
 
-function Card({ m, sim, after, row, ends, at, near }: {
-  /** The match under the pointer, and the matches its roads touch. */ at?: (id: string | null) => void; near?: ReadonlySet<string> | null; m: FPMatch; sim: FormatSim; after: number; row: number; ends: Map<string, { text: string; lan: boolean }> }) {
+function Card({ m, sim, after, row, ends, ...hovers }: Hovers & { m: FPMatch; sim: FormatSim; after: number; row: number; ends: Map<string, { text: string; lan: boolean }> }) {
   const season = useSeason();
   const st = matchState(m, after);
   const played = st === 'played';
   const aWon = m.sa > m.sb;
-  const shown = (side: 0 | 1) => st !== 'future' || !!m.known?.[side];
-  const end = (id: string | null) => (id && played ? ends.get(`${m.id}:${id}`) ?? null : null);
   const real = season.match(m.id);
-  const body = (
-    <>
-      <TeamRow id={m.a} sim={sim} shown={shown(0)} played={played} won={played && (!m.b || aWon)} lost={played && !!m.b && !aWon} score={m.sa} end={end(m.a)} row={row} />
-      <span className="block h-px" style={{ background: 'var(--line)' }} />
-      {m.b ? <TeamRow id={m.b} sim={sim} shown={shown(1)} played={played} won={played && !aWon} lost={played && aWon} score={m.sb} end={end(m.b)} row={row} />
-        : <span className="flex items-center px-2 text-[11px] italic" style={{ height: row, color: 'var(--ink-muted)' }}>{t('standings.bye')}</span>}
-    </>
+  const live = real?.status === 'live';
+  const side = (id: string | null, k: 0 | 1): BoxSide => {
+    const shown = !!id && (st !== 'future' || !!m.known?.[k]);
+    const won = played && (!m.b || (k === 0) === aWon);
+    const team = shown ? season.team(id) ?? null : null;
+    return {
+      id, team, won, lost: played && !!m.b && !won, end: id && played ? ends.get(`${m.id}:${id}`) ?? null : null,
+      score: played ? (k ? m.sb : m.sa) : live ? (real.a === id ? real.scoreA : real.scoreB) : null,
+    };
+  };
+  const w = real && real.at !== null && st !== 'future' ? words(real.at, season.zone) : null;
+  const bye: BoxSide = { id: null, open: <span className="mb-from italic">{t('standings.bye')}</span> };
+  return (
+    <MatchBox sides={[side(m.a, 0), m.b || st === 'future' ? side(m.b, 1) : bye]} row={row} font={NAME} live={live} day={w ? `${w.weekday} ${w.dateShort}` : undefined} time={w?.time}
+      to={real && st !== 'future' ? real.place : null} tabIndex={hovers.at ? 0 : undefined} {...hoversOf(m.id, hovers)} />
   );
-  const style: React.CSSProperties = { border: `1px solid ${real?.status === 'live' ? 'var(--live)' : st === 'next' ? 'var(--line-strong)' : 'var(--line)'}`, background: 'color-mix(in srgb, var(--ink) 4%, transparent)' };
-  const roads = at ? { onMouseEnter: () => at(m.id), onMouseLeave: () => at(null), onFocus: () => at(m.id), onBlur: () => at(null), 'data-away': near && !near.has(m.id) ? '' : undefined } : {};
-  return real && st !== 'future'
-    ? <PlaceLink to={real.place} {...roads} className="sw-card block rounded-lg overflow-hidden hover:bg-[var(--wash)] focus-visible:ring-2 ring-[var(--accent)] outline-none" style={style}>{body}</PlaceLink>
-    : <div {...roads} tabIndex={at ? 0 : undefined} className="sw-card rounded-lg overflow-hidden outline-none focus-visible:ring-2 ring-[var(--accent)]" style={style}>{body}</div>;
 }
 
 /** The teams level on record for the last Swiss places: the organizer decides who goes on. */
-function Tiebreak({ sim, after, row, at, near }: { sim: FormatSim; after: number; row: number; at?: (id: string | null) => void; near?: ReadonlySet<string> | null }) {
+function Tiebreak({ sim, after, row, ...hovers }: Hovers & { sim: FormatSim; after: number; row: number }) {
+  const season = useSeason();
   const tb = sim.tiebreak!;
   const reached = after >= tb.round;
-  return (
-    <div onMouseEnter={() => at?.(TIE)} onMouseLeave={() => at?.(null)} data-away={near && !near.has(TIE) ? '' : undefined} className="sw-card rounded-lg overflow-hidden" style={{ border: '1px solid var(--line-strong)', background: 'color-mix(in srgb, var(--ink) 4%, transparent)' }}>
-      {tb.teams.map((id) => {
-        const on = reached && tb.decided && tb.advanced.includes(id);
-        return <TeamRow key={id} id={id} sim={sim} shown={reached} played={false} won={on} lost={reached && tb.decided && !on} row={row} />;
-      })}
-    </div>
-  );
+  const sides = tb.teams.map((id): BoxSide => {
+    const on = reached && tb.decided && tb.advanced.includes(id);
+    return { id, team: reached ? season.team(id) ?? null : null, won: on, lost: reached && tb.decided && !on };
+  });
+  return <MatchBox sides={sides} row={row} font={NAME} gap={2 / Math.max(1, sides.length - 1)} {...hoversOf(TIE, hovers)} />;
 }
 
 export function SwissChart() {
   const season = useSeason();
   const [ref, box] = useBox<HTMLDivElement>();
+  const shape = useVariant('box', 'Mecz w drabince', BOXES);
   const view = season.lan!;
   const { sim, after } = view;
   const { buckets, cols } = useMemo(() => bucketsOf(sim), [sim]);
@@ -214,7 +199,7 @@ export function SwissChart() {
   const zoom = box.w ? Math.max(1, Math.min(box.w / 1440, box.h / 940, 2)) : 1;
   const w = box.w / zoom;
   const h = box.h / zoom;
-  const L = useMemo(() => layout(buckets, cols, Math.max(w - 12, 700), Math.max(h, 520)), [buckets, cols, w, h]);
+  const L = useMemo(() => layout(buckets, cols, Math.max(w - 2, 700), Math.max(h, 520)), [buckets, cols, w, h]);
   const firstOf = (band: Band, stages: FPMatch['stage'][]) => {
     const rounds = sim.matches.filter((m) => stages.includes(m.stage)).map((m) => m.round);
     return rounds.length ? Math.min(...rounds) : null;
@@ -238,12 +223,13 @@ export function SwissChart() {
   const spot = (id: string, team: string | null) => {
     for (const b of buckets) {
       const p = L.place.get(b.id)!;
-      if (b.tiebreak) { if (id === TIE) { const k = team ? b.tiebreak.indexOf(team) : -1; return { x: p.x, w: L.card, y: p.y + REC + 1 + (k < 0 ? (b.tiebreak.length * L.row) / 2 : (k + 0.5) * L.row) }; } continue; }
+      if (b.tiebreak) { if (id === TIE) { const k = team ? b.tiebreak.indexOf(team) : -1; return { x: p.x, right: p.x + L.card, y: p.y + REC + 1 + (k < 0 ? (b.tiebreak.length * L.row) / 2 : (k + 0.5) * L.row) }; } continue; }
       const i = b.matches.findIndex((m) => m.id === id);
       if (i < 0) continue;
-      const top = p.y + REC + i * (2 * L.row + 3 + CARD_GAP) + 1;
-      const m = b.matches[i];
-      return { x: p.x, w: L.card, y: top + (!team ? L.row : m.a === team ? L.row / 2 : L.row * 1.5 + 1) };
+      const body = 2 * L.row + 3;
+      const y = !team ? body / 2 : rowMiddle(shape, L.row, b.matches[i].a === team ? 0 : 1);
+      const edge = edgeOf(shape, body, y / body);
+      return { x: p.x + edge.left, right: p.x + L.card - edge.right, y: p.y + REC + i * (body + CARD_GAP) + y };
     }
     return null;
   };
@@ -259,7 +245,7 @@ export function SwissChart() {
   // A phone: the rounds one under another, each with its stages' record groups at full width.
   if (box.w > 0 && box.w < 900) {
     return (
-      <div ref={ref} className="h-full w-full overflow-y-auto nav-scroll px-4 pb-6">
+      <BoxShape.Provider value={shape}><div ref={ref} className="h-full w-full overflow-y-auto nav-scroll px-2.5 pb-6">
         {Array.from({ length: cols }, (_, i) => i + 1).map((col) => (
           <section key={col} className="pt-4">
             <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] pb-2 mb-3" style={{ color: col === after + 1 ? 'var(--ink-heading)' : 'var(--ink-muted)', borderBottom: '1px solid var(--line)' }}>{t('standings.round', { n: col })}</h2>
@@ -276,11 +262,11 @@ export function SwissChart() {
             })}
           </section>
         ))}
-      </div>
+      </div></BoxShape.Provider>
     );
   }
   return (
-    <div ref={ref} className="h-full w-full overflow-hidden px-1">
+    <BoxShape.Provider value={shape}><div ref={ref} className="h-full w-full br-clip">
       {box.w > 0 && (
         <div className="relative mx-auto" style={{ zoom, width: cols * L.card + (cols - 1) * L.gap, height: L.height }}>
           {Array.from({ length: cols }, (_, i) => (
@@ -298,6 +284,6 @@ export function SwissChart() {
           {roads && <Roads moves={roads.list} spot={spot} after={after} gap={L.gap} height={L.height} />}
         </div>
       )}
-    </div>
+    </div></BoxShape.Provider>
   );
 }

@@ -31,6 +31,12 @@ export function roundOf(m: Round, season: Season): string {
   return t(`bracket.of.${kindOf(m, season)}`, { n: m.round });
 }
 
+/** The same after a team that comes down from it: "z rundy 1", "z finału górnej". */
+export function fromRound(m: Round, season: Season): string {
+  const kind = kindOf(m, season);
+  return kind === 'upperFinal' ? t('bracket.fromUpperFinal') : kind === 'upper' || kind === 'lower' ? t('bracket.from', { round: t('bracket.of.round', { n: m.round }) }) : t('bracket.from', { round: roundOf(m, season) });
+}
+
 /** Where a match stands: "Grupa A", "Runda 3", "Kolejka 2", "Półfinał", in plain words, never a code. */
 export function matchContext(season: Season, m: SeasonMatch): string {
   if (m.stageKind === 'bracket') return roundName(m, season);

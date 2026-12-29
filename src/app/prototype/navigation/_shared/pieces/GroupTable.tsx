@@ -75,7 +75,7 @@ export function StandingsTable<R extends Row>({ rows, columns, lines = [], marks
   const span = 2 + columns.length;
   const cls = (c: Column<R>) => (c.show === 'opt' ? 'opt' : c.show === 'wide' ? 'wide' : undefined);
   return (
-    <div className={cn('st', className)} style={row ? { ['--st-row' as string]: `${row}px` } : undefined}>
+    <div className={cn('st', className)} data-big={big ? '' : undefined} style={row ? { ['--st-row' as string]: `${row}px` } : undefined}>
       <table aria-label={label}>
         <thead>
           <tr>
@@ -91,8 +91,8 @@ export function StandingsTable<R extends Row>({ rows, columns, lines = [], marks
                 <td className="place" data-marked={marks?.some(Boolean) ? '' : undefined}><PlaceMark mark={marks?.[i]} />{i > 0 && rows[i - 1].place === r.place ? '' : r.place}</td>
                 <td className="w-full max-w-0">
                   <PlaceLink to={r.team.place} className="flex items-center gap-3 min-w-0 py-1">
-                    <TeamCrest team={r.team} size={row && row >= 80 ? 46 : big ? 38 : 30} />
-                    <FitText text={r.team.name} max={row && row >= 80 ? 22 : big ? 19 : 16} min={12} lines={2} className="font-semibold leading-tight overflow-visible" style={{ color: 'var(--ink)' }} />
+                    <TeamCrest team={r.team} size={row && row >= 80 ? 56 : big ? 44 : 30} />
+                    <FitText text={r.team.name} max={row && row >= 80 ? 25 : big ? 21 : 16} min={12} lines={2} className="font-semibold leading-tight overflow-visible" style={{ color: 'var(--ink)' }} />
                   </PlaceLink>
                 </td>
                 {columns.map((c) => <td key={c.key} className={cn(c.align === 'left' ? 'px-1.5' : 'num', cls(c), c.strong && 'strong font-logik-extended-bold')}>{c.cell(r)}</td>)}
