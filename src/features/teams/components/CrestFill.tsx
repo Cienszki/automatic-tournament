@@ -6,11 +6,11 @@
 // the browser places it without looking at a pixel.
 
 import { useState, type CSSProperties } from 'react';
+import { lettersOf } from '@/platform/text';
 import { imageCopies, isResizable, teamLogoSource } from '@/ui/image-copies';
 import { ResizedImage, type ImageSource } from '@/ui/resized-image';
 import { SLANT } from '../domain/crest';
 import type { BandTeam } from '../domain/band';
-import { lettersOf } from '../domain/stripes';
 import type { CrestShape } from '../domain/directory';
 import { vars } from './teams-context';
 

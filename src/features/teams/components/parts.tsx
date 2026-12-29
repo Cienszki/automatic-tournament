@@ -8,13 +8,11 @@ import { useRouter } from 'next/navigation';
 import { forwardRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from 'react';
 import { useFrame } from '@/features/site/frame';
 import type { Place } from '@/features/site';
-import { teamLogoSource } from '@/ui/image-copies';
-import { ResizedImage } from '@/ui/resized-image';
+import { TeamLogo } from '@/ui/TeamLogo';
 import type { HeroFaces } from '../domain/heroes';
 import type { TeamFit } from '../domain/band';
 import type { Position } from '../domain/season';
 import type { TeamHeader } from '../domain/directory';
-import { lettersOf, shortName } from '../domain/stripes';
 import { vars } from './teams-context';
 
 /** A column's heading: its name over a hairline in the team's colour, and what belongs at its end. */
@@ -61,12 +59,7 @@ export function Avatar({ name, src, className = '' }: { name: string; src: strin
 
 /** A team's logo in a square box of `--crest`; without one, its letters as large as they fit. */
 export function Crest({ team, className = '' }: { team: (Pick<TeamHeader, 'name' | 'tag' | 'logo'> & { fit?: TeamFit }) | undefined; className?: string }) {
-  const [failed, setFailed] = useState<string | null>(null);
-  if (!team?.logo || failed === team.logo) {
-    const letters = team ? lettersOf(shortName(team.name, team.tag)) : '?';
-    return <span aria-hidden className={`tm-crest tm-crest-none ${className}`} style={vars({ '--em': team?.fit?.lettersText ?? letters.length })}>{letters}</span>;
-  }
-  return <ResizedImage source={teamLogoSource(team.logo)} alt="" loading="lazy" decoding="async" onError={() => setFailed(team.logo)} className={`tm-crest ${className}`} />;
+  return <span className={`tm-crest ${className}`}><TeamLogo team={team && { name: team.name, tag: team.tag, logoUrl: team.logo }} em={team?.fit?.lettersText} /></span>;
 }
 
 /** A hero's portrait in 16:9 (`--hero` wide), with its name in a note; `icon`: where to use the small picture instead. */

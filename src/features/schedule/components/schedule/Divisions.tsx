@@ -34,7 +34,7 @@ function Fixture({ view, m, stage }: { view: ScheduleView; m: SeasonMatch; stage
         {SIDES.map((s) => (
           <span key={s} className="fx-side" data-lost={lost(m, s) ? '' : undefined} data-tone={toneOf(m, s)}>
             {scored && <span className="fx-digit font-logik-extended-bold">{s === 'a' ? m.scoreA : m.scoreB}</span>}
-            <span className="fx-crest"><TeamLogo name={sides[s].team?.name ?? '?'} src={sides[s].team?.logoUrl ?? null} fallbackClassName="pl-initial" /></span>
+            <span className="fx-crest"><TeamLogo team={sides[s].team} /></span>
             <TeamName theme={theme} locale={season.locale} text={sides[s].text} />
           </span>
         ))}

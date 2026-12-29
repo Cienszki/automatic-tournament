@@ -5,14 +5,11 @@
 // (`plain`) in its text font, as dense lists set it.
 
 import type { CSSProperties } from 'react';
-import { nameWidths } from '@/features/tournaments';
+import { asText, nameWidths } from '@/features/tournaments';
 import type { Theme } from '@/platform/db/schema/json';
 import './team-name.css';
 
 interface TeamNameProps { theme: Theme; locale: string; text: string; plain?: boolean; className?: string; style?: CSSProperties }
-
-/** The theme with its text font as the heading font, to measure text that is not a heading. */
-const asText = (theme: Theme): Theme => ({ ...theme, fonts: { ...theme.fonts, header: theme.fonts.text?.trim() || theme.fonts.body?.trim() || 'geist' } });
 
 export function TeamName({ theme, locale, text, plain = false, className = '', style }: TeamNameProps) {
   const { one, two } = plain ? nameWidths(asText(theme), 'name', text) : nameWidths(theme, 'name', text.toLocaleUpperCase(locale));

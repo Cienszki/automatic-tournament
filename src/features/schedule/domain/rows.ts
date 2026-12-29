@@ -43,6 +43,7 @@ export interface TeamRow {
   /** Its name in addresses (`teamSlugs`). */
   slug: string;
   name: string;
+  tag: string | null;
   logoUrl: string | null;
   status: 'pending' | 'verified' | 'rejected' | 'warning' | 'banned' | 'eliminated';
 }

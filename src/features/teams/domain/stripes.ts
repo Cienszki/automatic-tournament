@@ -60,16 +60,6 @@ export function stripesFrom(n: number): number {
   return Math.max(1024, 2 * PAD + LEAST_CHOSEN + Math.max(0, n - 1) * (LEAST_STRIPE + GAP) + BESIDE_BAND);
 }
 
-/** A short form for a stripe too thin for the name: the tag, else the initials. */
-export function shortName(name: string, tag: string | null): string {
-  if (tag) return tag;
-  const words = name.split(/\s+/).filter(Boolean);
-  return words.length > 1 ? words.map((w) => [...w][0]).join('').slice(0, 4) : [...name].slice(0, 4).join('');
-}
-
-/** The letters that stand for a missing logo, from the short form. */
-export const lettersOf = (short: string): string => [...short].slice(0, 3).join('').toUpperCase();
-
 /** How far each stripe moved when the chosen one changed from `from` to `to` (for the slide). */
 export function shiftOf(widths: { wide: number; narrow: number }, k: number, from: number, to: number): number {
   const d = widths.wide - widths.narrow;

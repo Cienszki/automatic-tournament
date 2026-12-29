@@ -19,7 +19,7 @@ function elsewhere(view: ScheduleView, step: Step): Record<string, NextLine> {
   return Object.fromEntries([...view.nextOf].flatMap(([team, m]) => {
     const other = season.teams.get((m.a === team ? m.b : m.a) ?? '');
     if (!other || m.at === null || step.matches.some((x) => x.id === m.id)) return [];
-    return [[team, { href: hrefOf(view.base, matchPlace(m)), opponent: other.name, logoUrl: other.logoUrl, when: momentWords(m.at, season) }]];
+    return [[team, { href: hrefOf(view.base, matchPlace(m)), opponent: { name: other.name, tag: other.tag, logoUrl: other.logoUrl }, when: momentWords(m.at, season) }]];
   }));
 }
 

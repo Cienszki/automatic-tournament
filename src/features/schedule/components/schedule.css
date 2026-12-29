@@ -46,11 +46,10 @@
 .pl-name[data-side="a"] { grid-area: na; text-align: right; }
 .pl-name[data-side="b"] { grid-area: nb; }
 .pl-record { display: block; margin-top: 4px; font-size: 14px; line-height: 1.25; color: var(--site-muted); font-variant-numeric: tabular-nums; }
-.pl-crest { width: var(--size); height: var(--size); font-size: calc(var(--size) * .34); }
+.pl-crest { width: var(--size); height: var(--size); }
 .pl-crest[data-side="a"] { grid-area: ca; }
 .pl-crest[data-side="b"] { grid-area: cb; }
 .pl-crest[data-tone="lost"] { opacity: .6; }
-.pl-initial { background: var(--site-wash); color: var(--site-muted); font-weight: 700; }
 .pl-middle { grid-area: m; align-self: start; display: grid; place-items: center; height: var(--mid); }
 .pl-score { font-size: var(--mid); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pl-time { font-size: calc(var(--mid) * .8); color: color-mix(in srgb, var(--ink) 88%, transparent); }
@@ -124,7 +123,7 @@
 .fx-in > * { grid-column: 2; }
 .fx-side { display: flex; align-items: center; gap: calc(var(--s) * .3); height: var(--s); min-width: 0; color: color-mix(in srgb, var(--ink) 88%, transparent); }
 .fx-side .tname { --m: calc(var(--s) * .62); flex: 1; }
-.fx-crest { width: calc(var(--s) * .9); height: calc(var(--s) * .9); flex: none; font-size: calc(var(--s) * .3); }
+.fx-crest { width: calc(var(--s) * .9); height: calc(var(--s) * .9); flex: none; }
 .fx-side[data-lost] .fx-crest { opacity: .5; filter: grayscale(.6); }
 .fx-digit { font-size: calc(var(--s) * .82); line-height: 1; width: .82em; text-align: center; flex: none; font-variant-numeric: tabular-nums; }
 .fx-in > .fx-time { grid-column: 1; grid-row: 1 / span 2; min-width: 2.75em; font-size: calc(var(--s) * .62); line-height: 1; color: var(--title); font-variant-numeric: tabular-nums; }
@@ -140,7 +139,7 @@
 .sch-mine a:hover { text-decoration: underline; }
 .sch-mine a:focus-visible { box-shadow: 0 0 0 2px var(--site-accent); }
 .sch-mine-team { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
-.sch-mine-logo { width: 18px; height: 18px; font-size: 10px; }
+.sch-mine-logo { width: 18px; height: 18px; }
 .sch-mine-when { color: var(--site-muted); font-variant-numeric: tabular-nums; }
 .sch-byes { margin-top: 16px; font-size: 14px; text-align: center; color: var(--site-muted); }
 .sch-waiting { flex: 1; display: grid; place-content: center; gap: 8px; padding-inline: 16px; text-align: center; color: var(--site-muted); }

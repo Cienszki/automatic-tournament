@@ -1,29 +1,36 @@
 'use client';
 
-// A team's logo, or the first character of its name when there is no logo or it does not load. The
-// caller gives the box its size; the logo fills it. The logo is a small copy of the upload, asked
-// for only near the window and after everything the first screen needs (fonts, styles, background).
+// A team's logo, or its letters (the tag's, else the initials) when there is no logo or it does not
+// load. The caller gives the box its size; the logo fills it, and the letters take their size from it.
+// The logo is a small copy of the upload, asked for only near the window and after everything the
+// first screen needs (fonts, styles, background).
 
 import { useState } from 'react';
+import { lettersOf, shortName } from '@/platform/text';
 import { teamLogoSource } from './image-copies';
 import { ResizedImage } from './resized-image';
 
+export interface LogoTeam { name: string; tag: string | null; logoUrl: string | null }
+
 interface TeamLogoProps {
-  name: string;
-  src: string | null;
-  /** Classes of the picture, above all how it fits: `object-cover` or `object-contain`. */
-  className?: string;
-  /** Classes of the fallback character's box. */
-  fallbackClassName?: string;
+  /** Nothing: a team nobody knows, "?". */
+  team: LogoTeam | null | undefined;
+  /** The letters' width in the font they stand in, where the caller has measured it; else a capital's usual width. */
+  em?: number;
 }
 
-/** The first character a reader sees, also in scripts whose characters take two code units. */
-const initial = (name: string) => [...name.trim()][0] ?? '?';
+const CAPITAL = 0.8;
 
-export function TeamLogo({ name, src, className = 'object-contain', fallbackClassName = '' }: TeamLogoProps) {
+export function TeamLogo({ team, em }: TeamLogoProps) {
   const [failed, setFailed] = useState<string | null>(null);
+  const src = team?.logoUrl;
   if (!src || failed === src) {
-    return <span aria-hidden data-failed={src ? '' : undefined} className={`flex h-full w-full items-center justify-center ${fallbackClassName}`}>{initial(name)}</span>;
+    const letters = team ? lettersOf(shortName(team.name, team.tag)) : '?';
+    return (
+      <span aria-hidden className="grid h-full w-full place-items-center overflow-hidden bg-[var(--site-wash)] font-bold leading-none text-[var(--site-muted)] [container-type:inline-size]">
+        <span style={{ fontSize: `min(max(8px, 34cqw), ${(94 / (em ?? letters.length * CAPITAL)).toFixed(1)}cqw)` }}>{letters}</span>
+      </span>
+    );
   }
   return (
     // The name stands next to the logo, so the picture has no text.
@@ -36,7 +43,7 @@ export function TeamLogo({ name, src, className = 'object-contain', fallbackClas
       decoding="async"
       fetchPriority="low"
       onError={() => setFailed(src)}
-      className={`h-full w-full ${className}`}
+      className="h-full w-full object-contain"
     />
   );
 }
