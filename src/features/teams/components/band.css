@@ -112,4 +112,5 @@
 .tm-band .tm-under { height: auto; flex-wrap: wrap; row-gap: 2px; margin-top: 8px; font-size: 13px; align-self: start; }
 .tm-band .tm-under .tm-fit { flex: 1 1 120px; white-space: normal; container-type: normal; }
 .tm-band .tm-motto { font-size: 13px; line-height: 1.35; }
+.tm-band .tm-captain { height: 44px; }
 .tm-band .tm-facts { grid-column: 1 / -1; flex-wrap: wrap; row-gap: 12px; height: auto; margin-top: 20px; }
