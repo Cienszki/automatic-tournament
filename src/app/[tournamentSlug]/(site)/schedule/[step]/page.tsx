@@ -1,8 +1,9 @@
 // One step of Terminarz at its own address: `round-2`, `matchday-3`, `playoffs-2`, `lan`, or a page
-// of days by its first day. Any other day of the page, and `playoffs` alone, lead to it.
+// of days by its first day. Any other day of the page, and `playoffs` alone, lead to it for now: a
+// match that moves can change which day a page begins with, so no browser may keep the way.
 
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { hrefOf } from '@/features/site';
 import { stepAt, stepName } from '@/features/schedule';
@@ -35,6 +36,6 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function ScheduleStepPage(props: Props) {
   const { view, step, key } = await load(props);
-  if (step.key !== key) permanentRedirect(hrefOf(view.base, { kind: 'schedule', step: step.key }));
+  if (step.key !== key) redirect(hrefOf(view.base, { kind: 'schedule', step: step.key }));
   return <StepScreen view={view} step={step} />;
 }
