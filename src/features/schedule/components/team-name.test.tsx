@@ -16,7 +16,7 @@ describe('a team’s name', () => {
     }
   });
 
-  it('has no title where every row has room for it', () => {
-    for (const text of ['SEX', 'Puck It!', 'Meld z Zaskoczenia']) expect(name(text, true)).not.toHaveAttribute('title');
+  it('has no title when it is shorter: it shrinks and stays whole', () => {
+    for (const text of ['SEX', 'Nafeedowalem', 'Meld z Zaskoczenia']) expect(name(text, true)).not.toHaveAttribute('title');
   });
 });

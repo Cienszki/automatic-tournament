@@ -1,13 +1,13 @@
 /* A name as large as its room lets it be (TeamName.tsx), wherever a match or a table shows a team. */
 
 /* `--m`: its largest size; `--wrap`: how far one line may shrink before it becomes two; `--least`: the
-   smallest size it is read at, under which a name is cut instead. */
+   smallest size a long name (`data-long`) is read at, under which it is cut instead. */
 .tname { --m: 20px; --wrap: .5; --two: .7; --least: 10px; display: block; width: 100%; min-width: 0; container-type: inline-size; line-height: 1.02; text-transform: uppercase; text-wrap: balance; }
 .tname-in {
   --one: min(var(--m), 100cqw / var(--w1));
   display: inline-block; vertical-align: top;
-  font-size: max(var(--least), var(--one), min(clamp(0px, (var(--m) * var(--wrap) - var(--one)) * 1000, var(--m) * var(--two)), 100cqw / var(--w2)));
+  font-size: max(var(--floor, 0px), var(--one), min(clamp(0px, (var(--m) * var(--wrap) - var(--one)) * 1000, var(--m) * var(--two)), 100cqw / var(--w2)));
 }
 /* Two lines at most, and room for the accents over the first. */
-.tname .tname-in[data-long] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis; line-height: 1.08; padding-top: .14em; margin-top: -.14em; }
+.tname .tname-in[data-long] { --floor: var(--least); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis; line-height: 1.08; padding-top: .14em; margin-top: -.14em; }
 .tname-plain { text-transform: none; font-weight: 600; }

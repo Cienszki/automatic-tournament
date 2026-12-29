@@ -12,15 +12,12 @@ import './team-name.css';
 
 interface TeamNameProps { theme: Theme; locale: string; text: string; plain?: boolean; className?: string; style?: CSSProperties }
 
-/**
- * From this width in ems on, on its best two lines, a name may be cut somewhere: the narrowest rows
- * leave a name about eight letters of the least size (measured on every page that shows one).
- */
-const LONG = 7;
+/** From this many letters on a name may be cut; a shorter one always shrinks to its row and stays whole. */
+const LONG = 20;
 
 export function TeamName({ theme, locale, text, plain = false, className = '', style }: TeamNameProps) {
   const { one, two } = plain ? nameWidths(asText(theme), 'name', text) : nameWidths(theme, 'name', text.toLocaleUpperCase(locale));
-  const long = two > LONG;
+  const long = [...text].length >= LONG;
   return (
     <span className={`tname ${plain ? 'tname-plain' : 'font-logik-extended-bold'} ${className}`} style={style}>
       <span className="tname-in" data-long={long ? '' : undefined} title={long ? text : undefined} style={{ '--w1': one.toFixed(3), '--w2': two.toFixed(3) } as CSSProperties}>{text}</span>
