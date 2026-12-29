@@ -190,7 +190,7 @@ test('a match opens over the page, moves to the next one, and Escape or Back clo
   await opener.click();
   await page.waitForURL(`${BASE}${first}`);
   await expect(window_).toBeVisible();
-  await expect(window_.locator('table').first()).toBeVisible();
+  await expect(window_.locator('.mx-game').filter({ visible: true }).first()).toBeVisible();
   await expect(opener).toBeAttached();
   if (info.project.name === 'desktop' && second) {
     await page.keyboard.press('ArrowRight');
@@ -318,14 +318,15 @@ const framePositions = (page: Page) => page.evaluate(() => {
   for (const el of document.querySelectorAll('.site-rail [data-rail-icon], .site-tabbar .site-tab-item')) {
     if (el.getBoundingClientRect().width > 0) out[el.getAttribute('data-rail-icon') ?? el.textContent ?? ''] = at(el);
   }
-  const tab = document.querySelector('.site-page .site-ftab');
-  return { parts: out, firstTab: tab ? at(tab).split(',').slice(0, 2).join(',') : null };
+  // The current tab stands a little higher than its neighbours: the row's left edge (a long row is scrolled to the current one), the current one's top.
+  const [row, current] = ['.site-page .site-ftabs-strip', '.site-page .site-ftab[aria-current="page"]'].map((s) => document.querySelector(s));
+  return { parts: out, firstTab: row && current ? `${at(row).split(',')[0]},${at(current).split(',')[1]}` : null };
 });
 
 /**
  * The measured places (WP-09b): the first folder tab at 165.9, 16.1 at 1920×1080 is the prototype's
  * own number; the rail's slots are 48 px at 12 px from the left, under the large-window zoom (1.15 at
- * 1920, 1.45 at 3440). The seed tournaments have no inline logo and no optional places.
+ * 1920, 1.45 at 3440, where Terminarz has the wide column of its three columns of days). The seed tournaments have no inline logo and no optional places.
  */
 const PINNED: Record<number, Record<string, string>> = {
   1920: {
@@ -333,7 +334,7 @@ const PINNED: Record<number, Record<string, string>> = {
     search: '13.8,945.5', account: '13.8,1007.6',
   },
   3440: {
-    firstTab: '720.7,20.3', start: '17.4,20.3', schedule: '17.4,120.3', tables: '17.4,198.6', teams: '17.4,276.9', stats: '17.4,355.2',
+    firstTab: '239.3,20.3', start: '17.4,20.3', schedule: '17.4,120.3', tables: '17.4,198.6', teams: '17.4,276.9', stats: '17.4,355.2',
     search: '17.4,1270.4', account: '17.4,1348.7',
   },
   390: { firstTab: '16,62' },

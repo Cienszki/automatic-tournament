@@ -7,12 +7,13 @@ import type { Step } from '@/features/schedule';
 import { SeasonCalendar, StepScreen } from '@/features/schedule/view';
 import { PageColumn } from '@/features/site/frame';
 import type { loadSchedule } from './schedule/load';
-import { scheduleTabs } from './schedule/tabs';
+import { preloadBold, scheduleTabs } from './schedule/tabs';
 
 type Loaded = NonNullable<Awaited<ReturnType<typeof loadSchedule>>>;
 
 export async function StepPage({ data: { shell, view, calendar }, step }: { data: Loaded; step: Step | null }) {
   setRequestLocale(shell.locale);
+  preloadBold(view);
   const { site, schedule } = await getMessages();
   const at = step && step.key !== view.opening?.key ? { kind: 'schedule' as const, step: step.key } : { kind: 'schedule' as const };
   return (

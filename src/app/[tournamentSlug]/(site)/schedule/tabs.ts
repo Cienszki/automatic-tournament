@@ -2,7 +2,15 @@
 
 import type { TabRow } from '@/features/site/frame';
 import { stepTabs, type ScheduleView } from '@/features/schedule';
+import { textFonts } from '@/features/tournaments';
+import { assetOrigin } from '@/platform/origins';
 import { getTranslations } from 'next-intl/server';
+import { preload } from 'react-dom';
+
+/** The tournament layout asks for the fonts of every page; bold text (the tabs, a match's players) is this section's own. */
+export function preloadBold({ theme }: ScheduleView): void {
+  for (const { href, type } of textFonts(theme, [700], assetOrigin())) preload(href, { as: 'font', type, crossOrigin: 'anonymous' });
+}
 
 /** The one row of tabs, or none before the draw and for a schedule of one step. */
 export async function scheduleTabs(view: ScheduleView): Promise<TabRow[] | null> {
