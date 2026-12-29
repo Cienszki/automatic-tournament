@@ -12,7 +12,7 @@ export { buildSteps, isDated, openingStep, stepAt, stepOf, type Step } from './d
 export { stepTabs, type StepTab } from './domain/step-tabs';
 export { seasonCalendar } from './domain/calendar';
 export { buildView, type ScheduleView } from './domain/view';
-export { kindWords, matchContext, matchTitle, momentWords, stepName, type Words } from './domain/words';
+export { kindWords, matchContext, matchTitle, momentWords, stepName, untilWords, type Words } from './domain/words';
 export { matchSlugs, type SluggedMatch, type SlugContext } from './domain/match-slugs';
 export { groupAt } from './domain/group-slugs';
 export { playedAt, type PlayedMatch } from './domain/played-at';

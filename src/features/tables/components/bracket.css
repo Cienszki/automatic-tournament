@@ -10,9 +10,9 @@
 .bk-pane { container: bracket / inline-size; min-width: 0; padding-top: 14px; }
 @media (min-width: 640px) { .bk-pane { container-type: size; height: var(--pane); padding-top: 8px; } }
 
-.bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); overflow-clip-margin: 24px; scrollbar-width: thin; }
-/* The final's glow may reach into the page's margin, no further. */
-@media (min-width: 1280px) { .bk { overflow-clip-margin: 48px; } }
+.bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); --margin: 24px; overflow-clip-margin: var(--margin); scrollbar-width: thin; }
+/* The final's glow may reach into the page's margin and fades out there. */
+@media (min-width: 1280px) { .bk { --margin: 48px; } }
 
 .bk-tree {
   /* The list's measures, until a rule of the tree's says others. */
@@ -75,7 +75,7 @@
   --s: calc(var(--tree, 0) * min(max(0px, var(--above)), max(0px, (var(--above) - 40 * var(--u)) * 1000)) + (1 - var(--tree, 0)) * 84px);
   position: var(--tree-pos, static); display: grid; place-items: center; left: calc(var(--x) * var(--step)); width: var(--tree-card, auto); top: calc(var(--mid) - (var(--ch) / 2 + 14) * var(--u) - var(--s)); margin-bottom: 16px; color: color-mix(in srgb, var(--mark) 60%, transparent); }
 .bk-cup, .bk-crest { width: var(--s); height: var(--s); }
-.bk-glow { left: calc(var(--x) * var(--step) + var(--cw) / 2); top: var(--mid); width: 400px; height: 320px; margin: -160px 0 0 -200px; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--site-accent) 15%, transparent), transparent); }
+.bk-glow { left: calc(var(--x) * var(--step) + var(--cw) / 2); top: var(--mid); width: min(400px, var(--cw) + 2 * var(--margin)); height: 320px; transform: translate(-50%, -50%); pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--site-accent) 15%, transparent), transparent); }
 .bk-glow[data-won] { background: radial-gradient(closest-side, color-mix(in srgb, var(--site-accent) 34%, transparent), transparent); }
 
 .bk-bye { display: flex; align-items: center; justify-content: flex-end; gap: 10px; height: calc(2 * var(--row) + 3 * var(--u)); margin-top: var(--head); padding-inline: calc(10 * var(--u)) calc(8 * var(--u)); font-size: calc(12 * var(--u)); color: var(--site-muted); }
