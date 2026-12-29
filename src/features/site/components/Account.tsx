@@ -68,20 +68,24 @@ export function AccountItem() {
   );
 }
 
-/** The phone's, in the head of the sheet of places: a target that opens a sheet over it. */
-export function PhoneAccount() {
+/** The phone's, in the head of the sheet of places: a target that opens `AccountSheet` over it. */
+export function PhoneAccount({ open, onOpen }: { open: boolean; onOpen: () => void }) {
   const { user, loading } = useAuth();
   const label = useLabel();
   const unread = useUnread();
-  const [open, setOpen] = useState(false);
   if (loading) return <span aria-hidden className="site-sheet-account" />;
   return (
-    <>
-      <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className="site-sheet-account">
-        {user ? <span className="site-ring-avatar"><Avatar /><Count n={unread} /></span> : <LogIn aria-hidden />}
-      </button>
-      {/* Signing in or out, or a page of the account, closes the sheet under it too. */}
-      {open && <PhoneSheet label={label} onClose={() => setOpen(false)}><AccountContent phone close={closeLayers} /></PhoneSheet>}
-    </>
+    <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open} onClick={onOpen} className="site-sheet-account">
+      {user ? <span className="site-ring-avatar"><Avatar /><Count n={unread} /></span> : <LogIn aria-hidden />}
+    </button>
   );
+}
+
+/** The account on a phone, over the sheet of places. */
+export function AccountSheet({ onClose }: { onClose: () => void }) {
+  const { loading } = useAuth();
+  const label = useLabel();
+  if (loading) return null;
+  // Signing in or out, or a page of the account, closes the sheet under it too.
+  return <PhoneSheet label={label} onClose={onClose}><AccountContent phone close={closeLayers} /></PhoneSheet>;
 }

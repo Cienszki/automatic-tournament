@@ -14,6 +14,7 @@ import { FrameProvider, useFrame, type TabRow } from './frame-context';
 import { useBackCloses } from './layers';
 import { LiveProvider } from './live';
 import { PhoneBar } from './Phone';
+import { PhoneSheet } from './PhoneSheet';
 
 const nav = vi.hoisted(() => ({ path: '/pdl-s2/schedule', push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }));
 vi.mock('next/navigation', () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push, replace: nav.replace, prefetch: nav.prefetch, refresh: vi.fn() }) }));
@@ -51,9 +52,11 @@ beforeEach(() => {
     const key = Object.keys(answers).find((k) => url.includes(k));
     return new Response(JSON.stringify(key ? answers[key] : {}), { status: key ? 200 : 404 });
   }));
-  // jsdom has the element and no modal of it.
+  // jsdom has the element and no modal of it: the focus goes back to where it was, as in a browser.
+  const before = new WeakMap<HTMLDialogElement, HTMLElement>();
   Object.assign(HTMLDialogElement.prototype, {
-    showModal(this: HTMLDialogElement) { this.setAttribute('open', ''); }, close(this: HTMLDialogElement) { this.removeAttribute('open'); },
+    showModal(this: HTMLDialogElement) { before.set(this, document.activeElement as HTMLElement); this.setAttribute('open', ''); },
+    close(this: HTMLDialogElement) { this.removeAttribute('open'); before.get(this)?.focus(); },
   });
 });
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -163,6 +166,58 @@ describe('the bar', () => {
     await waitFor(() => expect(bar().querySelector('.site-dot')).toBeTruthy());
     await open();
     expect(within(sheet()).getByRole('button', { name: 'Konto: 3 nowe' })).toHaveTextContent('3');
+  });
+});
+
+/** Escape, as the browser tells the uppermost modal dialog of it. */
+const escape = () => act(async () => { fireEvent(screen.getAllByRole('dialog').at(-1)!, new Event('cancel', { cancelable: true })); });
+
+describe('two sheets', () => {
+  // The history is back at the page before the next test.
+  afterEach(() => new Promise<void>((r) => { setTimeout(r, 80); }));
+
+  /** The account over the places; the dialogs in the order they opened. */
+  const both = async () => {
+    bar().focus();
+    await open();
+    const button = within(sheet()).getByRole('button', { name: 'Zaloguj się' });
+    button.focus();
+    await act(async () => { fireEvent.click(button); });
+    return { button, account: screen.getByRole('dialog', { name: 'Zaloguj się' }) };
+  };
+
+  it('close one by one on Escape, and the focus goes back to what opened each', async () => {
+    render(phone());
+    const { button, account } = await both();
+    await act(async () => { fireEvent(account, new Event('cancel', { cancelable: true })); });
+    expect(screen.getAllByRole('dialog')).toEqual([sheet()]);
+    expect(button).toHaveFocus();
+    await escape();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(bar()).toHaveFocus();
+  });
+
+  it('are drawn beside each other, and closed together they give the focus back to the bar', async () => {
+    render(phone());
+    const { account } = await both();
+    expect(sheet().contains(account)).toBe(false);
+    await act(async () => { fireEvent.click(within(account).getByRole('button', { name: /Google/ })); });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(bar()).toHaveFocus();
+  });
+
+  it('close one by one also when one is drawn in the other', async () => {
+    const [lower, upper] = [vi.fn(), vi.fn()];
+    render(
+      <NextIntlClientProvider locale="pl" messages={{ site: messages.site }}>
+        <FrameProvider data={DATA}><PhoneSheet label="Dolny" onClose={lower} head={<PhoneSheet label="Górny" onClose={upper}>treść</PhoneSheet>}>treść</PhoneSheet></FrameProvider>
+      </NextIntlClientProvider>,
+    );
+    const top = screen.getByRole('dialog', { name: 'Górny' });
+    fireEvent(top, new Event('cancel', { cancelable: true }));
+    expect([lower.mock.calls.length, upper.mock.calls.length]).toEqual([0, 1]);
+    fireEvent(screen.getByRole('dialog', { name: 'Dolny' }), new Event('cancel', { cancelable: true }));
+    expect([lower.mock.calls.length, upper.mock.calls.length]).toEqual([1, 1]);
   });
 });
 

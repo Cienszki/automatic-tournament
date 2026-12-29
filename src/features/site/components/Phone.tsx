@@ -13,7 +13,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ResizedImage } from '@/ui/resized-image';
 import { phonePlaces, type NavEntry } from '../domain/navigation';
 import { isBuilt } from '../domain/redirects';
-import { PhoneAccount, useUnread } from './Account';
+import { AccountSheet, PhoneAccount, useUnread } from './Account';
 import { currentTab } from './FolderTabs';
 import { useFrame } from './frame-context';
 import { Dot, PlaceIcon } from './icons';
@@ -39,21 +39,26 @@ function Logo() {
 function PlacesSheet({ places, onClose }: { places: NavEntry[]; onClose: () => void }) {
   const { href, setSearchOpen } = useFrame();
   const t = useTranslations('site');
+  const [account, setAccount] = useState(false);
   return (
-    <PhoneSheet label={t('phone.places')} onClose={onClose} head={<div className="site-sheet-head"><Logo /><PhoneAccount /></div>}>
-      <nav aria-label={t('rail.label')}>
-        <ul className="site-tiles">
-          {places.map((p) => (
-            <li key={p.id}>
-              <Link href={href(p.place)} prefetch={isBuilt(p.place) ? undefined : false} aria-current={p.current ? 'page' : undefined} className="site-tile">
-                <PlaceIcon word={p.id} dot={p.dot} /><span>{t(`words.${p.id}`)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <button type="button" onClick={() => setSearchOpen(true)} className="site-sheet-search"><Search aria-hidden />{t('search.open')}</button>
-    </PhoneSheet>
+    <>
+      {/* Beside the places, not in them, so that nothing done in it reaches them. First: closed together, it gives the focus back to their sheet before that gives it to the bar. */}
+      {account && <AccountSheet onClose={() => setAccount(false)} />}
+      <PhoneSheet label={t('phone.places')} onClose={onClose} head={<div className="site-sheet-head"><Logo /><PhoneAccount open={account} onOpen={() => setAccount(true)} /></div>}>
+        <nav aria-label={t('rail.label')}>
+          <ul className="site-tiles">
+            {places.map((p) => (
+              <li key={p.id}>
+                <Link href={href(p.place)} prefetch={isBuilt(p.place) ? undefined : false} aria-current={p.current ? 'page' : undefined} className="site-tile">
+                  <PlaceIcon word={p.id} dot={p.dot} /><span>{t(`words.${p.id}`)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <button type="button" onClick={() => setSearchOpen(true)} className="site-sheet-search"><Search aria-hidden />{t('search.open')}</button>
+      </PhoneSheet>
+    </>
   );
 }
 

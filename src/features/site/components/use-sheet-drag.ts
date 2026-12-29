@@ -20,6 +20,9 @@ function atTop(el: Element | null, sheet: Element): boolean {
   return true;
 }
 
+/** What is a sheet or a window of its own: a touch in one that lies over this one, wherever in the page it is drawn, is not this one's. */
+const DIALOG = 'dialog, [role="dialog"]';
+
 interface Pull { x: number; y: number; at: number; by: number; on: boolean }
 
 /** `head`: the part of the sheet that always pulls it (a selector). */
@@ -32,7 +35,8 @@ export function useSheetDrag(sheet: RefObject<HTMLElement | null>, head: string,
     let pull: Pull | null = null;
     const start = (e: TouchEvent) => {
       const target = e.target as Element;
-      const may = e.touches.length === 1 && window.matchMedia(PHONE).matches && (target.closest(head) || atTop(target, el));
+      const mine = target.closest(DIALOG) === el.closest(DIALOG);
+      const may = mine && e.touches.length === 1 && window.matchMedia(PHONE).matches && (el.contains(target.closest(head)) || atTop(target, el));
       if (may) pull = { x: e.touches[0].clientX, y: e.touches[0].clientY, at: performance.now(), by: 0, on: false };
       else end();
     };

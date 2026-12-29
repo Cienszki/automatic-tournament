@@ -65,8 +65,9 @@ export function PhoneSheet({ label, onClose, head, children }: SheetProps) {
     go(href);
   };
   return (
+    // React's cancel and close bubble, unlike the browser's: those of a dialog drawn inside this one are its own.
     <dialog ref={dialog} tabIndex={-1} aria-label={label} data-closing={closing ? '' : undefined} className="site-sheet"
-      onCancel={(e) => { e.preventDefault(); close(); }} onClose={() => { if (!dialog.current?.open) onClose(); }} onClickCapture={onClick}>
+      onCancel={(e) => { if (e.target !== e.currentTarget) return; e.preventDefault(); close(); }} onClose={(e) => { if (e.target === e.currentTarget && !e.currentTarget.open) onClose(); }} onClickCapture={onClick}>
       <button type="button" tabIndex={-1} aria-label={t('phone.close')} onClick={close} className="site-sheet-scrim" />
       <div ref={panel} className="site-sheet-box" onAnimationEnd={(e) => { if (closing && e.target === panel.current) onClose(); }}>
         <div className="site-sheet-grip"><span aria-hidden className="site-sheet-handle" />{head}</div>
