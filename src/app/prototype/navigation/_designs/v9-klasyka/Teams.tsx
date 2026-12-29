@@ -20,8 +20,7 @@ import { Countdown } from '../../_shared/pieces/matches';
 import { PlayerPanel, TeamBand, TeamColor } from '../../_shared/pieces/team';
 import type { Place } from '../../_shared/places';
 import { TeamColumns } from '../../_shared/screens/TeamScreens';
-import { useVariant } from '../../_shared/picker';
-import { setTeamOrder, TEAM_ORDERS, teamsInOrder } from '../../_shared/season/order';
+import { teamsInOrder } from '../../_shared/season/order';
 import { neighbours } from '../../_shared/season/resolve';
 import { words } from '../../_shared/season/time';
 import type { Player, Team } from '../../_shared/season/world';
@@ -104,7 +103,6 @@ export function TeamsPage({ id, player, selectors = true }: { id?: string; playe
   const season = useSeason();
   const nav = useNav();
   const mine = useMyTeam();
-  setTeamOrder(useVariant('order', 'Kolejność drużyn', TEAM_ORDERS));
   const ready = useCrestsReady();
   const team = id ? season.team(id) : mine ?? teamsInOrder(season)[0] ?? null;
   const touch = useRef<{ x: number; y: number } | null>(null);

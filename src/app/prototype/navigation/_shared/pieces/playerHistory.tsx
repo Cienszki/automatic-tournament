@@ -1,9 +1,7 @@
 'use client';
 
-// A player's games of the season, three ways: by series, as a table to sort, and as a chart of the
-// points. A game leads to its match. Won or lost shows three times: the letter, the light, the greyed hero.
+// A player's games of the season as a chart of the points (owner's choice, 2026-12-30). A game leads to its match. Won or lost shows three times: the letter, the light, the greyed hero.
 
-import { ArrowDown } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { heroName } from '@/lib/stats-lab/heroes';
@@ -16,7 +14,6 @@ import type { Team } from '../season/world';
 import { t } from '../text';
 import { FitText, HeroIcon, HeroWide, TeamCrest } from './basics';
 import { roundText } from './teamMatches';
-import { resultColor } from './teamNumbers';
 import { Tip, TipText } from './tip';
 
 interface Game { p: Perf; m: SeasonMatch | null; opp: Team | null; name: string; date: string; round: string }
@@ -39,106 +36,6 @@ const Go = ({ g, className, style, children, onPoint }: { g: Game; className?: s
   const cls = cn('v9-hist', !g.p.win && 'v9-hist-lost', className);
   return g.m ? <PlaceLink to={g.m.place} className={cls} style={style} onPointerEnter={onPoint} onFocus={onPoint} aria-label={`${heroName(g.p.heroId)}, ${t('teamPage.toMatch', { team: g.name })}`}>{children}</PlaceLink> : <span className={cls} style={style} onPointerEnter={onPoint}>{children}</span>;
 };
-
-// -- Serie: the opponent once, then the games side by side --------------------------------------------
-
-export function HistorySeries({ perfs, width, height }: Props) {
-  const season = useSeason();
-  const games = useGames(perfs);
-  const series = useMemo(() => {
-    const by = new Map<string, Game[]>();
-    for (const g of games) by.set(g.p.game.matchId, [...(by.get(g.p.game.matchId) ?? []), g]);
-    return [...by.values()].map((list) => [...list].reverse()); // the games of a series in the order they were played
-  }, [games]);
-  const row = height === null ? null : Math.max(40, Math.min(92, Math.floor(height / series.length) - 1));
-  const most = Math.max(2, ...series.map((s) => s.length));
-  const head = height === null ? width : 258;
-  const tile = Math.floor(((height === null ? width : width - head) - (most - 1) * 8) / most);
-  const hero = height === null ? tile : Math.min(row! >= 60 ? 82 : 66, Math.floor((row! - 10) * (16 / 9)), Math.floor(tile * 0.46));
-  return (
-    <ul className="-mt-2">
-      {series.map((list) => {
-        const { m, opp, name, date, round } = list[0];
-        const own = list[0].p.tid;
-        const score = m && m.scoreA !== null ? (m.a === own ? `${m.scoreA}:${m.scoreB}` : `${m.scoreB}:${m.scoreA}`) : '';
-        return (
-          <li key={list[0].p.game.matchId} className={height === null ? 'py-3' : 'flex items-center'} style={{ height: row === null ? undefined : row + 1, borderBottom: '1px solid var(--line)' }}>
-            <span className={cn('flex items-center gap-3 shrink-0', height === null ? 'mb-2' : 'pr-4')} style={{ width: head }}>
-              <TeamCrest team={opp} size={Math.min(38, (row ?? 50) - 10)} />
-              <span className="flex-1 min-w-0">
-                <FitText text={name} max={16} min={11} className="font-bold" style={{ color: 'var(--ink)' }} />
-                <span className="block text-[12.5px] leading-tight tabular-nums whitespace-nowrap" style={{ color: 'var(--ink-muted)' }}>{[date, round].filter(Boolean).join(' · ')}</span>
-              </span>
-              <span className="font-logik-extended-bold tabular-nums text-[18px]" style={{ color: resultColor(m ? season.resultFor(m, own) : null) ?? 'var(--ink)' }}>{score}</span>
-            </span>
-            <span className="flex gap-2">
-              {list.map((g) => (
-                <Go key={g.p.game.id} g={g} className={height === null ? 'block' : 'flex items-center gap-2.5'} style={{ width: tile, height: row ?? undefined }}>
-                  <span className="relative block shrink-0"><Hero id={g.p.heroId} width={hero} /><Letter won={g.p.win} className="absolute left-0 bottom-0" /></span>
-                  <span className={cn('block tabular-nums whitespace-nowrap leading-tight', height === null && 'pt-1.5')}>
-                    <span className="block font-logik-extended-bold text-[13.5px]" style={{ color: g.p.win ? 'var(--ink)' : 'var(--ink-muted)' }}>{kda(g.p)}</span>
-                    <span className="block text-[12px]" style={{ color: 'var(--ink-muted)' }}><b style={{ color: g.p.win ? 'var(--ink)' : undefined }}>{points(g.p)} pkt</b></span>
-                    {(row ?? 99) >= 54 && <span className="block text-[12px]" style={{ color: 'var(--ink-muted)' }}>{Math.round(g.p.gpm)} GPM</span>}
-                  </span>
-                </Go>
-              ))}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-// -- Tabela: every game in a line, sorted by any column -------------------------------------------------
-
-type Sort = 'date' | 'kda' | 'gpm' | 'score';
-const VALUE: Record<Sort, (p: Perf) => number> = { date: (p) => p.game.start, kda: (p) => (p.kills + p.assists) / Math.max(1, p.deaths), gpm: (p) => p.gpm, score: (p) => (Number.isFinite(p.score) ? p.score : -99) };
-
-export function HistoryTable({ perfs, width, height }: Props) {
-  const games = useGames(perfs);
-  const [by, setBy] = useState<Sort>('date');
-  const list = useMemo(() => [...games].sort((a, b) => VALUE[by](b.p) - VALUE[by](a.p) || b.p.game.start - a.p.game.start), [games, by]);
-  const phone = height === null;
-  const row = phone ? 46 : Math.max(22, Math.min(44, Math.floor((height - 28) / list.length) - 1));
-  const top = Math.max(1, ...perfs.map((p) => (Number.isFinite(p.score) ? p.score : 0)));
-  const best = Math.max(...perfs.map((p) => p.score).filter(Number.isFinite));
-  const cols = phone ? '18px 52px minmax(0,1fr) 62px 40px' : `18px ${width >= 640 ? 'minmax(0,1fr)' : '56px'} minmax(0,1fr) 54px 84px 56px 132px`;
-  const Head = ({ id, children, className }: { id: Sort; children: React.ReactNode; className?: string }) => (
-    <button type="button" onClick={() => setBy(id)} aria-pressed={by === id} className={cn('inline-flex items-center justify-end gap-0.5 hover:underline underline-offset-4', className)} style={{ color: by === id ? 'var(--ink)' : undefined, fontWeight: by === id ? 700 : 400 }}>{by === id && <ArrowDown className="w-3 h-3" aria-hidden />}{children}</button>
-  );
-  const heroW = Math.min(52, Math.floor((row - 4) * (16 / 9)));
-  return (
-    <div className="-mt-1">
-      <div className="grid items-center gap-x-3 h-7 text-[12px]" style={{ gridTemplateColumns: cols, color: 'var(--ink-muted)', borderBottom: '1px solid var(--line)' }}>
-        <span /><span>{t('player.hero')}</span><span>{phone ? '' : t('player.rival')}</span>
-        {!phone && <Head id="date">{t('player.date')}</Head>}<Head id="kda">K/D/A</Head>{!phone && <Head id="gpm">GPM</Head>}
-        <Head id="score" className={phone ? undefined : '!justify-start'}>{phone ? 'Pkt' : t('player.score')}</Head>
-      </div>
-      <ul>
-        {list.map((g) => {
-          const won = g.p.win;
-          return (
-            <li key={g.p.game.id} style={{ borderBottom: '1px solid var(--line)' }}>
-              <Go g={g} className="grid items-center gap-x-3 text-[13.5px] tabular-nums" style={{ gridTemplateColumns: cols, height: row, color: won ? 'var(--ink)' : 'var(--ink-muted)' }}>
-                <Letter won={won} />
-                <span className="flex items-center gap-2.5 min-w-0"><Hero id={g.p.heroId} width={phone ? 52 : heroW} />{!phone && width >= 640 && <span className="truncate" style={{ color: won ? 'var(--ink)' : undefined }}>{heroName(g.p.heroId)}</span>}</span>
-                <span className="flex items-center gap-2.5 min-w-0"><TeamCrest team={g.opp} size={Math.min(26, row - 4)} /><span className="min-w-0 flex-1"><FitText text={g.name} max={13.5} min={10.5} className="font-semibold" />{phone && <span className="block text-[11.5px]" style={{ color: 'var(--ink-muted)' }}>{g.date} · {Math.round(g.p.gpm)} GPM</span>}</span></span>
-                {!phone && <span className="text-right">{g.date}</span>}
-                <span className="text-right font-bold whitespace-nowrap" style={{ color: won ? 'var(--ink)' : undefined }}>{kda(g.p)}</span>
-                {!phone && <span className="text-right">{Math.round(g.p.gpm)}</span>}
-                {phone ? <b className="text-right">{points(g.p)}</b> : (
-                  <span className="flex items-center gap-2"><b className="w-9 text-right" style={{ color: g.p.score === best ? 'var(--mark)' : won ? 'var(--ink)' : undefined }}>{points(g.p)}</b>
-                    <span aria-hidden className="block h-[7px]" style={{ width: Math.max(2, (Math.max(0, g.p.score) / top) * 78), background: won ? 'var(--team)' : 'color-mix(in srgb, var(--ink) 26%, transparent)', transform: 'skewX(-16deg)' }} /></span>
-                )}
-              </Go>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
 
 // -- Wykres: the season from left to right, each game as high as its points ------------------------------
 

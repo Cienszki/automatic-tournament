@@ -17,6 +17,8 @@ export interface Unit {
   /** The heading it stands under in a strip. */
   group: string;
   matches: SeasonMatch[];
+  /** How many matches wait for a time: they are not shown, but the step is not over. */
+  undated: number;
   /** Team ids sitting a Swiss round out. */
   byes: string[];
   /** A Swiss round not paired yet: paired once this round ends. */
@@ -31,9 +33,10 @@ export type Format = 'league' | 'swiss' | 'mmr-limited';
 const rank = (m: SeasonMatch) => (m.status === 'live' ? 0 : m.at === null && m.status !== 'done' ? 2 : 1);
 const sorted = (list: SeasonMatch[]) => [...list].sort((a, b) => rank(a) - rank(b) || (a.at ?? a.end) - (b.at ?? b.end));
 
-function unit(key: string, over: Omit<Unit, 'key' | 'place' | 'byes' | 'start' | 'end'> & { byes?: string[] }, order: 'live first' | 'as given' = 'live first'): Unit {
-  const times = over.matches.map((m) => m.at ?? m.end);
-  return { byes: [], ...over, key, matches: order === 'as given' ? over.matches : sorted(over.matches), start: times.length ? Math.min(...times) : null, end: over.matches.length ? Math.max(...over.matches.map((m) => m.end)) : null, place: { kind: 'schedule', unit: key } };
+function unit(key: string, over: Omit<Unit, 'key' | 'place' | 'byes' | 'undated' | 'start' | 'end'> & { byes?: string[] }, order: 'live first' | 'as given' = 'live first'): Unit {
+  const shown = over.matches.filter(isDated);
+  const times = shown.map((m) => m.at ?? m.end);
+  return { byes: [], ...over, key, matches: order === 'as given' ? shown : sorted(shown), undated: over.matches.length - shown.length, start: times.length ? Math.min(...times) : null, end: shown.length ? Math.max(...shown.map((m) => m.end)) : null, place: { kind: 'schedule', unit: key } };
 }
 
 function by<K>(list: SeasonMatch[], keyOf: (m: SeasonMatch) => K): Map<K, SeasonMatch[]> {
@@ -105,6 +108,9 @@ function weekUnits(list: SeasonMatch[], zone: string): Unit[] {
   });
 }
 
+/** A match to come without a time is shown nowhere: not on Terminarz, not on a team's page (owner, 2026-12-30). */
+export const isDated = (m: SeasonMatch): boolean => m.at !== null || m.status !== 'upcoming';
+
 export function buildUnits(format: Format, matches: SeasonMatch[], zone: string, swissRounds: number, lan: boolean): Unit[] {
   if (format === 'mmr-limited') return weekUnits(matches, zone);
   const bracket = playoffUnits(matches.filter((m) => m.stageKind === 'bracket'), lan);
@@ -119,10 +125,10 @@ export function unitByKey(units: readonly Unit[], key: string): Unit | null {
   return units.find((u) => u.key === at) ?? null;
 }
 
-/** The unit to open on: the first with something live or to play today or later, else the last with matches. */
+/** The unit to open on: the first with something live, to play today or later, or waiting for a time, else the last with matches. */
 export function currentUnit(units: readonly Unit[], now: number, zone: string): number {
   const today = dayKey(now, zone);
-  const i = units.findIndex((u) => u.matches.some((m) => m.status === 'live' || (m.status === 'upcoming' && (m.at === null || dayKey(m.at, zone) >= today))));
+  const i = units.findIndex((u) => u.undated > 0 || u.matches.some((m) => m.status === 'live' || (m.status === 'upcoming' && dayKey(m.at!, zone) >= today)));
   if (i >= 0) return i;
   const last = units.map((u) => u.matches.length > 0).lastIndexOf(true);
   return Math.max(0, last);

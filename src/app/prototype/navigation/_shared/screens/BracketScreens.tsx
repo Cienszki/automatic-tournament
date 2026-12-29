@@ -15,7 +15,7 @@ import { useSeason } from '../context';
 import { PlaceLink, useNav } from '../nav';
 import type { Place } from '../places';
 import { Empty, FitText, TeamCrest, useBox } from '../pieces/basics';
-import { BOXES, BoxShape, DUEL, edgeOf, MatchBox, rowMiddle, type BoxSide } from '../pieces/MatchBox';
+import { BoxShape, CUT, DUEL, edgeOf, MatchBox, rowMiddle, type BoxSide } from '../pieces/MatchBox';
 import { useVariant } from '../picker';
 import { filledBracket } from '../fixtures/brackets';
 import { bracketShape, bracketToCome, lanSeed, type Shape } from '../season/bracket';
@@ -375,7 +375,6 @@ export function Bracket({ matches }: { matches: SeasonMatch[] }) {
 
 function Drawn({ matches, way }: { matches: SeasonMatch[]; way: number }) {
   const season = useSeason();
-  const box7 = useVariant('box', 'Mecz w drabince', BOXES);
   const [ref, box] = useBox<HTMLDivElement>();
   const shape = useMemo(() => bracketShape(matches), [matches]);
   const g = box.w > 0 ? fit(shape, box) : null;
@@ -384,7 +383,7 @@ function Drawn({ matches, way }: { matches: SeasonMatch[]; way: number }) {
   const paths = useMemo<Paths>(() => ({ way, tree, byId: new Map(matches.map((m) => [m.id, m])), labels: labelsOf(matches), near: null }), [way, tree, matches]);
   // Before the draw the frame lets the page flow, so the tree takes the window's height itself.
   return (
-    <HeadingNames.Provider value={heading}><BoxShape.Provider value={box7}><PathContext.Provider value={paths}>
+    <HeadingNames.Provider value={heading}><BoxShape.Provider value={CUT}><PathContext.Provider value={paths}>
     <div ref={ref} className={cn('h-full min-h-[320px]', box.w > 0 && (!g || g.scroll) ? 'overflow-y-auto overflow-x-hidden nav-scroll' : 'br-clip')}
       style={season.drawn ? undefined : { height: 'calc(100dvh - var(--v9-top, 0px) - var(--v9-band, 0px) - var(--v9-bottom, 0px) - 30px)' }}>
       {box.w > 0 && (g ? <Tree matches={matches} shape={shape} g={g} boxH={box.h} /> : <Rounds matches={matches} shape={shape} />)}

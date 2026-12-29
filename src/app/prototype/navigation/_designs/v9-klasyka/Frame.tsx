@@ -31,7 +31,8 @@ import { PhoneTop, TabBar } from './Phone';
 import { useStatsCategories } from './Rows';
 import { SchedulePage } from './Schedule';
 import { SearchDialog } from './Search';
-import { schedSteps, stepAt, useSchedVersion } from './scheduleCut';
+import { useWarmPictures } from './warm';
+import { byPages, schedSteps, stepAt } from './scheduleCut';
 import { PageTabs, usePageTabs, type TabRow } from './Selectors';
 import { Start } from './Start';
 import { StatsPage } from './Stats';
@@ -183,7 +184,6 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
 
   // ← and →: the neighbours of what is open (matches of a round, players, teams, rounds, stats pages, groups).
   const cats = useStatsCategories();
-  const sched = useSchedVersion();
   const step = (dir: -1 | 1) => {
     const tab = nav.query('tab');
     const keep = tab ? { query: { tab } } : undefined;
@@ -200,8 +200,8 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
       if (to) go(to, from.kind === 'match' ? { replace: true } : keep);
       return;
     }
-    if (word === 'schedule' && sched) {
-      const steps = schedSteps(season, sched);
+    if (word === 'schedule' && byPages(season)) {
+      const steps = schedSteps(season);
       const to = steps[stepAt(season, steps, bg.kind === 'schedule' ? bg.unit : undefined) + dir];
       if (to) go(to.place, { replace: true });
       return;
@@ -263,6 +263,18 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
     return () => window.removeEventListener('scroll', on);
   }, []);
 
+  // The server cannot know the window, so its page has the wrong sizes: the scene appears once this
+  // window is measured and the fonts are there (at most 1.2 s), whole and in its final place.
+  const [booting, setBooting] = useState(true);
+  useEffect(() => {
+    let frame = 0;
+    const show = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => requestAnimationFrame(() => setBooting(false))); };
+    void document.fonts?.ready.then(show);
+    const late = window.setTimeout(show, 1200);
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(late); };
+  }, []);
+  useWarmPictures(season, mine, !booting);
+
   const main = useFocusOnMove<HTMLElement>();
   const boxed = isBoxed(bg, season);
   const Side = side.Component;
@@ -284,7 +296,7 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
 
   return (
     <NavScope over={over}>
-      <div className={cn('v9 relative', scrolled && 'v9-scrolled')} data-layout="side" data-light={light ? '' : undefined}
+      <div className={cn('v9 relative', scrolled && 'v9-scrolled')} data-booting={booting ? '' : undefined} data-layout="side" data-light={light ? '' : undefined}
         data-band={tabs ? tabs.length : undefined} data-phone={phoneNo || undefined} data-phone-tabs={tabsOff ? 'off' : undefined}
         style={{ ['--v9-side' as string]: `${side.width}px` }}>
         <aside className="v9-side max-lg:hidden"><Side model={model} /></aside>

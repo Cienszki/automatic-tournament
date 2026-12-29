@@ -8,11 +8,10 @@ import { cn } from '@/lib/utils';
 import type { Perf } from '@/features/stats/domain/derive';
 import { useSeason } from '../context';
 import { accountLinks, mmrOf, smurfsOf } from '../fixtures/teams';
-import { useVariant } from '../picker';
 import type { Player } from '../season/world';
 import { t } from '../text';
 import { FitText, Label, PlayerAvatar, useBox } from './basics';
-import { HistoryChart, HistorySeries, HistoryTable } from './playerHistory';
+import { HistoryChart } from './playerHistory';
 import { RoleIcon } from './teamParts';
 import { pct, playerScorePlace, scoreOf, statsPlayer } from './teamNumbers';
 import { HeroRow, heroWidth } from './teamStyle';
@@ -30,9 +29,6 @@ function Links({ id, name, className, small }: { id: string; name: string; class
   );
 }
 
-/** The histories to choose from (playerHistory.tsx). */
-const HISTORIES = ['Serie', 'Tabela', 'Wykres'] as const;
-
 /**
  * `room`: how tall the panel may be, less its heading; without it the parts stand one under another.
  * `tools`: the panel's own buttons (the neighbours, the ×), beside the name. Every part has its place
@@ -40,7 +36,6 @@ const HISTORIES = ['Serie', 'Tabela', 'Wykres'] as const;
  */
 export function PlayerPanel({ player, heading = true, room = null, width: given, tools }: { player: Player; heading?: boolean; room?: number | null; width?: number; tools?: React.ReactNode }) {
   const season = useSeason();
-  const version = useVariant('history', 'Historia gracza', HISTORIES);
   const x = statsPlayer(season, player.id);
   const perfs: Perf[] = useMemo(() => [...(x?.perfs ?? [])].sort((a, b) => b.game.start - a.game.start), [x]);
   const n = perfs.length;
@@ -82,7 +77,6 @@ export function PlayerPanel({ player, heading = true, room = null, width: given,
       ))}
     </div>
   );
-  const History = version === 2 ? HistoryTable : version === 3 ? HistoryChart : HistorySeries;
   const name = <FitText text={player.name} max={wide ? 34 : 28} min={15} lines={wide ? 1 : 2} className="font-logik-extended-bold uppercase" style={{ color: 'var(--ink-title)' }} />;
   return (
     <div ref={ref} className="min-w-0">
@@ -111,7 +105,7 @@ export function PlayerPanel({ player, heading = true, room = null, width: given,
         </div>
         <div className="min-w-0" style={{ width: right }}>
           <Label color="var(--team)">{t('player.history')}</Label>
-          {n ? <History perfs={perfs} width={right} height={body === null ? null : body - 34} /> : <p className="py-4 text-[14px]" style={{ color: 'var(--ink-muted)' }}>{t('player.noGames')}</p>}
+          {n ? <HistoryChart perfs={perfs} width={right} height={body === null ? null : body - 34} /> : <p className="py-4 text-[14px]" style={{ color: 'var(--ink-muted)' }}>{t('player.noGames')}</p>}
         </div>
       </div>
     </div>

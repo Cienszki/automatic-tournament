@@ -25,12 +25,12 @@ const GREY = 'color-mix(in srgb, var(--ink) 50%, transparent)';
 const roleIndex = (p: Perf) => { const i = ROLES.indexOf(p.player?.role as (typeof ROLES)[number]); return i < 0 ? 9 : i; };
 const k = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(Math.round(n)));
 
-interface Row { pid: string; name: string; heroId: number; kills: number; deaths: number; assists: number; gpm: number; lastHits: number; damage: number; netWorth: number }
+interface Row { pid: string; name: string; heroId: number; kills: number; deaths: number; assists: number; tower: number; lastHits: number; damage: number; netWorth: number }
 interface Side { teamId: string; radiant: boolean; kills: number; rows: Row[]; bans: number[] }
 interface Board { key: string; n: number; a: Side; b: Side; winnerId: string | null; seconds: number; mvp: Perf | null; openDota: string | null; /** The game that is on: whose net worth is ahead, and by how much. */ live: { lead: number } | null }
 
 const rowsOf = (game: GameX, teamId: string): Row[] => game.perfs.filter((p) => p.tid === teamId).sort((x, y) => roleIndex(x) - roleIndex(y))
-  .map((p) => ({ pid: p.pid, name: p.player?.name ?? t('match.unknown'), heroId: p.heroId, kills: p.kills, deaths: p.deaths, assists: p.assists, gpm: p.gpm, lastHits: p.lastHits, damage: p.heroDamage, netWorth: p.netWorth }));
+  .map((p) => ({ pid: p.pid, name: p.player?.name ?? t('match.unknown'), heroId: p.heroId, kills: p.kills, deaths: p.deaths, assists: p.assists, tower: p.towerDamage, lastHits: p.lastHits, damage: p.heroDamage, netWorth: p.netWorth }));
 function bansOf(game: GameX, teamId: string): number[] {
   const picked = new Set(game.perfs.map((p) => p.heroId));
   return game.pb.filter(([hero, pick, side]) => !pick && side === (game.radiant === teamId ? 0 : 1) && !picked.has(hero)).map(([hero]) => hero);
@@ -70,7 +70,7 @@ function useLiveBoard(m: SeasonMatch, live: LiveGame | null): Board | null {
     const ds = share(rows.map((r) => r.deaths), deaths);
     return {
       teamId: id, radiant, kills, bans: final ? bansOf(final, id) : [],
-      rows: rows.map((r, i) => ({ ...r, kills: ks[i], deaths: ds[i], assists: Math.floor(r.assists * done), gpm: Math.round(r.gpm * (0.72 + 0.28 * done)), lastHits: Math.floor(r.lastHits * done), damage: r.damage * done ** 1.3, netWorth: 600 + (r.netWorth - 600) * done })),
+      rows: rows.map((r, i) => ({ ...r, kills: ks[i], deaths: ds[i], assists: Math.floor(r.assists * done), tower: r.tower * done ** 2, lastHits: Math.floor(r.lastHits * done), damage: r.damage * done ** 1.3, netWorth: 600 + (r.netWorth - 600) * done })),
     };
   };
   return { key: 'live', n: number, a: side(m.a), b: side(m.b), winnerId: null, seconds: live.clock, mvp: null, openDota: null, live: { lead: live.radiantId === m.a ? live.goldLead : -live.goldLead } };
@@ -96,7 +96,7 @@ function PlayerRow({ r, side, n, standins }: { r: Row; side: Side; n: number; st
       <span className="mx-kda">{r.kills}/{r.deaths}/{r.assists}</span>
       <span className="mx-num mx-wide">{r.lastHits}</span>
       <span className="mx-num mx-wide">{k(r.damage)}</span>
-      <span className="mx-num mx-gpm">{r.gpm}</span>
+      <span className="mx-num mx-tower">{k(r.tower)}</span>
       <span className="mx-num">{k(r.netWorth)}</span>
     </li>
   );
@@ -110,7 +110,7 @@ function TeamHalf({ g, side, standins }: { g: Board; side: Side; standins: reado
     <div className="mx-half">
       <div className="mx-heads" aria-hidden>
         <span /><span />
-        <span>K/D/A</span><span className="mx-wide">{t('match.lastHits')}</span><span className="mx-wide">{t('match.heroDamage')}</span><span className="mx-gpm">GPM</span><span>{t('match.netWorth')}</span>
+        <span>K/D/A</span><span className="mx-wide">{t('match.lastHits')}</span><span className="mx-wide">{t('match.heroDamage')}</span><span className="mx-tower">{t('match.towerDamage')}</span><span>{t('match.netWorth')}</span>
       </div>
       <div className="mx-band" data-won={won ? '' : undefined}>
         <TeamCrest team={team} size={22} />

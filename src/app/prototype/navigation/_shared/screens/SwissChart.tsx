@@ -15,8 +15,7 @@ import { matchState } from '@/components/format-preview/model';
 import { useSeason } from '../context';
 import { useBox } from '../pieces/basics';
 import { dash } from '../pieces/GroupTable';
-import { BOXES, BoxShape, edgeOf, MatchBox, rowMiddle, type BoxSide } from '../pieces/MatchBox';
-import { useVariant } from '../picker';
+import { BoxShape, CUT, edgeOf, MatchBox, rowMiddle, type BoxSide } from '../pieces/MatchBox';
 import { words } from '../season/time';
 import { t } from '../text';
 
@@ -178,7 +177,7 @@ function Tiebreak({ sim, after, row, ...hovers }: Hovers & { sim: FormatSim; aft
 export function SwissChart() {
   const season = useSeason();
   const [ref, box] = useBox<HTMLDivElement>();
-  const shape = useVariant('box', 'Mecz w drabince', BOXES);
+  const shape = CUT;
   const view = season.lan!;
   const { sim, after } = view;
   const { buckets, cols } = useMemo(() => bucketsOf(sim), [sim]);

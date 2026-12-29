@@ -1,7 +1,7 @@
 // Klasyka (drawn by v10): the design's own Polish text (useTranslations('v9')). Sentence case, ICU plurals.
 
 export const pl = {
-  words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', bracket: 'Bracket', teams: 'Drużyny', stats: 'Statystyki', pickem: 'Pick’em', fantasy: 'Fantasy', cards: 'Gra karciana', myteam: 'Moja drużyna', caster: 'Kącik castera' },
+  words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', bracket: 'Drabinka', teams: 'Drużyny', stats: 'Statystyki', pickem: 'Pick’em', fantasy: 'Fantasy', cards: 'Gra karciana', myteam: 'Moja drużyna', caster: 'Kącik castera' },
   live: {
     registration: 'Zapisy',
     now: 'Na żywo',
@@ -177,7 +177,7 @@ export const pl = {
   keys: { search: 'Szukaj', prev: 'Poprzedni: drużyna, runda, strona', next: 'Następny: drużyna, runda, strona', close: 'Zamknij, poziom wyżej' },
   phone: {
     tabs: 'Sekcje',
-    words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', bracket: 'Bracket', teams: 'Drużyny', stats: 'Statystyki', pickem: 'Pick’em', fantasy: 'Fantasy', cards: 'Gra karciana', myteam: 'Moja drużyna', caster: 'Kącik castera' },
+    words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', bracket: 'Drabinka', teams: 'Drużyny', stats: 'Statystyki', pickem: 'Pick’em', fantasy: 'Fantasy', cards: 'Gra karciana', myteam: 'Moja drużyna', caster: 'Kącik castera' },
   },
   side: { search: 'Szukaj' },
 };

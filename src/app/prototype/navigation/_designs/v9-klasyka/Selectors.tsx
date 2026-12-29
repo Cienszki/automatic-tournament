@@ -21,8 +21,7 @@ import { FolderTabs, type FolderTab } from './FolderTabs';
 import { categoryOf, same, tableItems, wordOf } from './model';
 import { unitIndexOf } from './navigation';
 import { useStatsCategories } from './Rows';
-import { DayStrip } from './ScheduleVersions';
-import { schedSteps, stepAt, useSchedVersion } from './scheduleCut';
+import { byPages, schedSteps, stepAt } from './scheduleCut';
 
 /** The season's teams, or (prototype only, `&fill=N`) the same teams repeated up to N. */
 export function usePickerTeams(): { team: Team; key: string }[] {
@@ -82,15 +81,13 @@ export interface TabRow { label: string; tabs: FolderTab[]; own?: React.ReactNod
 export function usePageTabs(here: Place): TabRow[] | null {
   const season = useSeason();
   const cats = useStatsCategories();
-  const sched = useSchedVersion();
   switch (wordOf(here)) {
     case 'schedule': {
-      if (sched) {
-        // An MMR-limited tournament: the tabs are the steps of the version on screen (scheduleCut.ts).
-        if (sched > 3 || !season.units.length) return null;
+      if (byPages(season)) {
+        // An MMR-limited tournament: the tabs are its pages (scheduleCut.ts).
+        if (!season.units.length) return null;
         const unit = here.kind === 'schedule' ? here.unit : undefined;
-        if (sched === 2) return [{ label: shared('places.schedule'), tabs: [], own: <DayStrip unit={unit} /> }];
-        const steps = schedSteps(season, sched);
+        const steps = schedSteps(season);
         const now = stepAt(season, steps, unit);
         return [{ label: shared('places.schedule'), tabs: steps.map((s, i) => ({ key: s.key, to: s.place, current: i === now, label: s.label, title: s.title, dot: s.matches.some((m) => m.status === 'live') })) }];
       }

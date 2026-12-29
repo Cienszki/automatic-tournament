@@ -15,6 +15,7 @@ import { standingOf } from '../fixtures/teams';
 import { PlaceLink } from '../nav';
 import { matchContext } from '../season/rounds';
 import type { Season, SeasonMatch } from '../season/season';
+import { isDated } from '../season/units';
 import { words } from '../season/time';
 import { ROLES, type Team, type WorldGame } from '../season/world';
 import { t } from '../text';
@@ -25,7 +26,7 @@ import { Tip, TipText } from './tip';
 
 /** Upcoming and live first (soonest first), then played (newest first). */
 export function teamMatchList(season: Season, teamId: string): SeasonMatch[] {
-  const mine = season.matchesOf(teamId).filter((m) => m.status !== 'bye');
+  const mine = season.matchesOf(teamId).filter((m) => m.status !== 'bye' && isDated(m));
   const ahead = mine.filter((m) => m.status !== 'done').sort((a, b) => (a.status === 'live' ? -1 : b.status === 'live' ? 1 : (a.at ?? Infinity) - (b.at ?? Infinity)));
   return [...ahead, ...mine.filter((m) => m.status === 'done').sort((a, b) => b.end - a.end)];
 }
@@ -129,7 +130,7 @@ function longest(season: Season): { n: number; games: number; played: number; mo
   const out = { n: 1, games: 0, played: 0, most: 1 };
   const count = new Map<string, { n: number; games: number; played: number }>();
   for (const m of season.matches) {
-    if (m.status === 'bye') continue;
+    if (m.status === 'bye' || !isDated(m)) continue;
     out.most = Math.max(out.most, m.games.length);
     for (const id of [m.a, m.b]) {
       if (!id) continue;
@@ -197,7 +198,8 @@ function SeriesRow({ m, team, shape, open, width, onOpen }: { m: SeasonMatch; te
 export function TeamMatches({ team, room = null, width = 520 }: { team: Team; room?: number | null; width?: number }) {
   const season = useSeason();
   const all = useMemo(() => teamMatchList(season, team.id), [season, team.id]);
-  const next = season.nextOf(team.id);
+  const coming = season.nextOf(team.id);
+  const next = coming && isDated(coming) ? coming : all.find((m) => m.status !== 'done') ?? null;
   const rest = next ? all.filter((m) => m.id !== next.id) : all;
   // Between rounds the opponent is not known yet, though the team still plays.
   const waiting = !next && season.drawn && season.phase !== 'over' && !standingOf(season, team)?.out && (season.has.swiss || season.phase === 'bracket' || !season.stageOver);
@@ -216,7 +218,7 @@ export function TeamMatches({ team, room = null, width = 520 }: { team: Team; ro
       {!all.length && !waiting && <p className="py-4 text-[14px]" style={{ color: 'var(--ink-muted)' }}>{t('team.noMatches')}</p>}
       <ul key={`${team.id}:${pg}`} className="-mt-2 v9-fadein">
         {next && <NextRow m={next} team={team} />}
-        {waiting && <li className="v9-row" style={{ height: NEXT, color: 'var(--ink-muted)' }}><span className="text-[14px]">{t('teamPage.nextUnknown')}</span></li>}
+        {waiting && <li className="v9-row" style={{ height: NEXT, color: 'var(--ink-muted)' }}><span className="text-[14px]">{t(coming ? 'teamPage.nextUndated' : 'teamPage.nextUnknown')}</span></li>}
         {shown.map((m) => <SeriesRow key={m.id} m={m} team={team} shape={shape} open={m.games.length > 0 && (shape.all || m.id === open)} width={width} onOpen={() => setSeen({ team: team.id, page: pg, open: m.id })} />)}
       </ul>
     </section>

@@ -1,7 +1,7 @@
 'use client';
 
 // A match in the Swiss chart, the LAN and every playoff bracket: one component, seven shapes to choose
-// from (`&x-box=N`, WP-90 round 8). The box takes `head + 2 rows + 3 px` in every shape; `edgeOf` says
+// from (WP-90 round 8). The box takes `head + 2 rows + 3 px` in every shape; `edgeOf` says
 // where its outline stands at a height, so the connecting lines reach it. Styles in screens/box.css.
 
 import React, { createContext, useContext } from 'react';
@@ -15,7 +15,8 @@ import { FitText, LiveDot, TeamCrest } from './basics';
 import { CrestFill } from './crestTile';
 import '../screens/box.css';
 
-export const BOXES = ['Skos', 'Tablica wyników', 'Plakat', 'Na linii', 'Grot', 'Ścięte rogi', 'Bez ramki'] as const;
+/** The owner's choice (2026-12-30), the cut corners. The six others stay here until the round ends. */
+export const CUT: number = 6;
 export const DUEL = 3;
 export const BoxShape = createContext(1);
 

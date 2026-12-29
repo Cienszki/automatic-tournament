@@ -6,8 +6,10 @@
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
+import { useTournament } from '@/context/TournamentContext';
+import { TournamentBackground } from '@/features/tournaments/components/TournamentBackground';
 import { cn } from '@/lib/utils';
-import { useSeason } from '../../_shared/context';
+import { useChromeImages, useSeason } from '../../_shared/context';
 import { PlaceLink, useReducedMotion } from '../../_shared/nav';
 import type { Place } from '../../_shared/places';
 import { useSideName } from '../../_shared/pieces/matches';
@@ -51,6 +53,8 @@ function StepLink({ m, side, foot, arrow }: { m: SeasonMatch; side: 'left' | 'ri
 export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; onClose: () => void; closing: boolean; setClosing: (on: boolean) => void }) {
   const t = useTranslations('v9');
   const season = useSeason();
+  const { theme } = useTournament();
+  const images = useChromeImages();
   const reduced = useReducedMotion();
   const m = season.match(id);
   const sheet = useRef<HTMLDivElement>(null);
@@ -98,7 +102,8 @@ export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; o
       <div ref={sheet} role="dialog" aria-modal="true" aria-label={m ? matchContext(season, m) : undefined}
         className={cn('v9-sheet absolute flex flex-col overflow-hidden', enter.current && 'v9-sheet-in', closing && 'v9-sheet-out', dragging && 'v9-dragging')}
         onAnimationEnd={(e) => { if (closing && e.target === sheet.current) onClose(); }}
-        style={{ background: 'var(--surface)', color: 'var(--ink)' }}>
+        style={{ color: 'var(--ink)' }}>
+        <div aria-hidden className="v9-sheet-face">{theme.themeStyle === 'light' && <><TournamentBackground theme={theme} image={images.background} /><span className="v9-sheet-veil" /></>}</div>
         <div className="v9-sheet-head shrink-0 relative flex items-center gap-3 h-12 pl-5 pr-2 touch-none" style={{ borderBottom: '1px solid var(--line)' }}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <span aria-hidden className="v9-handle lg:hidden absolute left-1/2 top-1.5 -translate-x-1/2 w-10 h-1 rounded-full" style={{ background: 'var(--line-strong)' }} />

@@ -2,7 +2,7 @@
 
 // Small pieces every screen uses: the pane a screen lives in, headings, crests, faces, heroes.
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { heroIcon, heroImg, heroName } from '@/lib/stats-lab/heroes';
 import { fullAvatar } from '@/components/stats-lab/kit';
@@ -24,7 +24,7 @@ export const Pane = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
 export function useBox<T extends HTMLElement>(): [React.RefObject<T>, { w: number; h: number }] {
   const ref = useRef<T>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const set = () => setBox((b) => (b.w === el.clientWidth && b.h === el.clientHeight ? b : { w: el.clientWidth, h: el.clientHeight }));

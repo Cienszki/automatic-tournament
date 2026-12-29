@@ -5,7 +5,7 @@
 // folder tabs the frame draws above the page (Selectors.tsx, PageTabs), so the poster never repeats
 // their name, nor sums up its dates: every match carries its own day. A Swiss round and a playoff round
 // are centred pairs, a league's matchday its divisions side by side (ScheduleDivisions.tsx), an
-// MMR-limited tournament has versions of its own (ScheduleVersions.tsx). A live match is the loudest thing
+// MMR-limited tournament goes by pages (SchedulePages.tsx). A live match is the loudest thing
 // on the page through its band alone: its row is as tall as any other, its score and names at the same level.
 
 import { useTranslations } from 'next-intl';
@@ -151,6 +151,10 @@ export function SchedulePoster({ at }: { at: number }) {
             <h1 data-screen-title tabIndex={-1} className="font-logik-extended-bold uppercase text-2xl outline-none" style={{ color: 'var(--ink-heading)' }}><span className="sr-only">{unit.label}, </span>{shared('schedule.pendingTitle')}</h1>
             <p className="mt-2" style={{ color: 'var(--ink-muted)' }}>{shared('schedule.pending', { n: unit.pending + 1, prev: unit.pending })}</p>
           </div>
+        </div>
+      ) : !unit.matches.length && unit.undated > 0 ? (
+        <div className="flex-1 grid place-items-center text-center px-4">
+          <h1 data-screen-title tabIndex={-1} className="font-logik-extended-bold uppercase text-2xl outline-none" style={{ color: 'var(--ink-heading)' }}><span className="sr-only">{unit.label}, </span>{shared('schedule.noTimes')}</h1>
         </div>
       ) : <div key={unit.key} className="flex-1 min-h-0 flex flex-col">{season.format === 'league' && unit.matches.some((m) => m.groupId) ? <ScheduleDivisions unit={unit} /> : <Poster unit={unit} />}</div>}
       {unit && unit.byes.length > 0 && <p className="mt-4 px-4 text-[14px] shrink-0 text-center" style={{ color: 'var(--ink-muted)' }}>{shared('schedule.byes', { n: unit.byes.length })}: <span style={{ color: 'var(--ink)' }}>{unit.byes.map((id) => season.team(id)?.name).join(', ')}</span></p>}

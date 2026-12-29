@@ -1,11 +1,11 @@
 'use client';
 
-// What the posters of Terminarz share (SchedulePoster.tsx, ScheduleVersions.tsx, ScheduleDivisions.tsx):
+// What the posters of Terminarz share (SchedulePoster.tsx, SchedulePages.tsx, ScheduleDivisions.tsx):
 // a match's colours, its line of quiet facts, and the fixture as two lines of type, one per team.
 
 import { CalendarClock, Mic, UserRoundPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
 import { useMyTeam, useSeason } from '../../_shared/context';
@@ -55,7 +55,7 @@ export function MyNextLine({ shown }: { shown: readonly SeasonMatch[] }) {
   const team = useMyTeam();
   const t = useTranslations('v9');
   const m = useMyNext();
-  if (!m || !team || shown.some((x) => x.id === m.id)) return null;
+  if (!m || m.at === null || !team || shown.some((x) => x.id === m.id)) return null;
   const other = season.opponent(m, team.id);
   const w = m.at === null ? null : words(m.at, season.zone);
   const when = w ? `${w.weekday} ${w.date}, ${w.time}` : m.deadline ? shared('schedule.until', { date: words(m.deadline, season.zone).date }) : shared('schedule.toBeSet');
@@ -109,6 +109,8 @@ export function Facts({ m, day, time, stage = true, className }: { m: SeasonMatc
   const live = m.status === 'live';
   const w = m.at === null ? null : words(m.at, season.zone);
   const kind = kindOf(season, m);
+  // Said only where it differs from the rest of the page.
+  const usual = season.world.stages.find((x) => x.id === m.stageId)?.bestOf;
   // An MMR-limited tournament's poster says "dziś", its next match, and who plays with a stand-in.
   const own = season.format === 'mmr-limited';
   const isToday = own && m.at !== null && dayKey(m.at, season.zone) === dayKey(season.now, season.zone);
@@ -120,7 +122,7 @@ export function Facts({ m, day, time, stage = true, className }: { m: SeasonMatc
   const watch = stream ? streamHref(stream) : tournament?.twitchUrl;
   const plain = [
     day && w && !live ? (isToday ? t('plakat.now') : `${w.weekday} ${w.date}`) : null, time && w && !live ? w.time : null, stage && !(own && live && kind) ? stageOf(season, m) : null,
-    m.status === 'upcoming' && !(next && proposalOf(m) !== null) ? shared('common.bo', { n: m.bestOf }) : null, m.forfeit ? shared('common.walkover').toLowerCase() : null,
+    m.status === 'upcoming' && !(own && m.bestOf === usual) ? shared('common.bo', { n: m.bestOf }) : null, m.forfeit ? shared('common.walkover').toLowerCase() : null,
   ].filter(Boolean).join(' · ');
   return (
     <span className={cn('v9-facts', className)}>
@@ -183,7 +185,7 @@ export function Fixture({ m, size, day, stage }: { m: SeasonMatch; size: number;
  */
 export function useRoom(ref: React.RefObject<HTMLElement>): { h: number; z: number } {
   const [room, setRoom] = useState({ h: 800, z: 1 });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const measure = () => {
       const el = ref.current;
       if (!el) return;

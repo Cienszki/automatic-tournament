@@ -63,11 +63,11 @@ export function titleOf(season: Season, place: Place): string {
 
 /**
  * Every match of the tournament in the order it is played, across days and rounds: by the time people
- * see, then (the same hour) by its place on Terminarz; the undated ones last, in Terminarz's order.
+ * see, then (the same hour) by its place on Terminarz; the undated ones are left out.
  */
 export function matchesInOrder(season: Season): SeasonMatch[] {
   const onPage = new Map([...season.units.flatMap((u) => u.matches), ...season.matches].map((m, i) => [m.id, i] as const).reverse());
-  return season.matches.filter((m) => m.status !== 'bye').sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity) || onPage.get(a.id)! - onPage.get(b.id)!);
+  return season.matches.filter((m) => m.status !== 'bye' && m.at !== null).sort((a, b) => a.at! - b.at! || onPage.get(a.id)! - onPage.get(b.id)!);
 }
 
 /** The places beside this one, in order: teams as their selector has them, players of a team, every match by its time, stats pages of a group, groups, rounds. */

@@ -159,11 +159,11 @@ html.v9-locked { overflow: hidden; }
   view-transition-name: v9-sheet;
   left: 50%; translate: -50% 0;
   /* Clear of the folder tabs, which stay readable above it: never through them, at any zoom. */
-  top: calc(var(--v9-band) + 24px); bottom: 0;
+  top: calc(var(--v9-band) + 24px); bottom: 24px;
   width: min(1440px * var(--v9-z, 1), calc(100vw - 48px));
-  border-radius: 10px 10px 0 0;
-  border: 1px solid var(--line-strong); border-bottom: 0;
-  box-shadow: 0 -20px 80px -20px rgba(0, 0, 0, .6);
+  /* The site's cut corners. A clip cuts a border off, so the outline is the sheet itself, seen 1 px around its face. */
+  --cut: 22px;
+  background: var(--line-strong); clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
 }
 @media (min-width: 2500px) { .v9-sheet { width: min(1760px * var(--v9-z, 1), calc(100vw - 48px)); } }
 /* The two arrows stay in place while the names of the matches they lead to change beside them. */
@@ -177,12 +177,16 @@ html.v9-locked { overflow: hidden; }
 @media (max-width: 1279px) { .v9-next:not(.v9-next-foot) { width: auto; } .v9-next:not(.v9-next-foot) > .v9-next-text { display: none; } }
 @keyframes v9-sheet-in { from { opacity: 0; transform: translateY(28px); } }
 @keyframes v9-sheet-out { from { transform: translateY(var(--v9-from, 0px)); } to { opacity: 0; transform: translateY(48px); } }
-.v9-sheet > * { zoom: var(--v9-z, 1); }
+.v9-sheet-face { position: absolute; inset: 1px; overflow: hidden; background: var(--surface); clip-path: polygon(calc(var(--cut) - .4px) 0, 100% 0, 100% calc(100% - var(--cut) + .4px), calc(100% - var(--cut) + .4px) 100%, 0 100%, 0 calc(var(--cut) - .4px)); }
+/* A light theme's face is its own picture, a shade lighter than the page: never a flat bright sheet. */
+.v9-sheet-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--surface) 30%, transparent); }
+.v9-sheet > :not(.v9-sheet-face) { position: relative; zoom: var(--v9-z, 1); }
 .v9-sheet-in { animation: v9-sheet-in 240ms var(--v9-ease) both; }
 .v9-sheet-out { animation: v9-sheet-out 180ms ease-in both; }
 .v9-sheet:not(.v9-dragging) { transition: transform 200ms var(--v9-ease); }
 @media (max-width: 1023px) {
-  .v9-sheet { left: 0; translate: none; width: 100%; top: 44px; border-radius: 14px 14px 0 0; border-inline: 0; }
+  .v9-sheet { left: 0; translate: none; width: 100%; top: 44px; bottom: 0; --cut: 16px; clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
+  .v9-sheet-face { clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
   .v9-sheet-head { padding-top: 6px; }
   @keyframes v9-sheet-up { from { transform: translateY(40%); opacity: .6; } }
   .v9-sheet-in { animation-name: v9-sheet-up; animation-duration: 260ms; }
@@ -361,3 +365,7 @@ html[data-v9-fx="mgla"][data-v9-scope="sub"]::view-transition-new(v9-main) { ani
 }
 @media (min-width: 2200px) { .v9 { --v9-z: 1.3; } }
 @media (min-width: 2500px) { .v9 { --v9-z: 1.45; } }
+
+/* Before the window is measured (Frame.tsx, booting): nothing shows in a place it will leave. */
+.v9-scene { transition: opacity 140ms; }
+.v9[data-booting] .v9-scene { opacity: 0; }
