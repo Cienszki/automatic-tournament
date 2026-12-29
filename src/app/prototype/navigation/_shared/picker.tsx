@@ -44,13 +44,13 @@ export function usePickerOptions(list: readonly PickerOption[]): void {
  * One row of versions to choose from in the picker, kept in the address as `&x-<key>=N` from page to
  * page. Returns the chosen number, from 1; the first is the default and is not written.
  */
-export function useVariant(key: string, label: string, names: readonly string[]): number {
+export function useVariant(key: string, label: string, names: readonly string[], chosen = 1): number {
   const nav = useNav();
   const n = Number(nav.query(`x-${key}`));
-  const value = Number.isInteger(n) && n >= 1 && n <= names.length ? n : 1;
+  const value = Number.isInteger(n) && n >= 1 && n <= names.length ? n : chosen;
   usePickerOptions([{
     label, value: String(value), values: names.map((text, i) => ({ value: String(i + 1), text: `${i + 1}. ${text}` })),
-    pick: (v) => nav.setQuery({ [`x-${key}`]: v === '1' ? null : v }),
+    pick: (v) => nav.setQuery({ [`x-${key}`]: v === String(chosen) ? null : v }),
   }]);
   return value;
 }

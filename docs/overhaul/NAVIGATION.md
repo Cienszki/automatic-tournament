@@ -128,7 +128,7 @@ The look of every page is the prototype's after Round 7; what each page does is 
 
 ## 7. The phone (under 1024 px)
 
-**The phone gets its own navigation, made for fingers** (owner, 2026-12-21: "on the phone we can use totally different navigation, made bespoke for phones, as using fingers to click requires different solutions"). It does not have to copy the computer's rail or the prototype's bars, and the owner is not sure about floating elements, so **nothing floats over the content** unless the owner picks a version that does. WP-89 built five phone navigations as prototypes. **The owner's choice (2026-12-28): "Obecny", the prototype's own phone bars** (a top bar with the logo, search and the account; a bottom tab bar with every place), **without the floating live pill**: on a match day the live match is shown inside the top bar, so nothing covers the page. The tab bar's avatar must not overlap a label (section 12). "Maybe someday we do something better" (owner): the other four stay in the prototype's picker. WP-09b's phone stand-in is already this layout; WP-09h finishes it. What holds:
+**The phone gets its own navigation, made for fingers** (owner, 2026-12-21: "on the phone we can use totally different navigation, made bespoke for phones, as using fingers to click requires different solutions"). It does not have to copy the computer's rail or the prototype's bars, and the owner is not sure about floating elements, so **nothing floats over the content** unless the owner picks a version that does. WP-89 built five phone navigations as prototypes. **The owner's choice (2026-12-29): "Arkusz"** (`&phone=2`, the prototype's default; `_designs/v10-klasyka-z-boku/phone/`): one bar at the bottom whose button opens a sheet with every place. It replaces "Obecny", the choice of 2026-12-28; the owner confirmed Arkusz the same evening. On a match day the live match has a place that covers nothing. The other versions stay reachable by `&phone=N`. WP-09b's phone stand-in has the older layout; WP-09h replaces it. What holds:
 
 - The places, their order and their addresses are the same as on a computer (sections 2 and 3); only how they are reached differs.
 - Every target is at least 44 px and the places most used sit within the thumb's reach; up to nine places must fit.
@@ -210,7 +210,7 @@ The prototype loads the whole tournament once into the browser and draws every p
 - **Two namings of playoff rounds** (`season/rounds.ts` and `season/bracket.ts`). One in the real build.
 - **Container queries by a script** that rewrites style sheets before the first paint (`cq-script.ts`). The real build uses CSS container queries.
 - **Faked services:** sign-in, the bell's settings, the rules assistant (a keyword match instead of the live AI), picks kept in the browser, caster actions kept locally.
-- **The phone's bars:** the floating live pill covers content and the tab bar's avatar overlaps a label. The owner chose these bars without the pill, with the avatar fixed (section 7).
+- **The phone's bars:** the floating live pill covers content and the tab bar's avatar overlaps a label. The owner chose Arkusz instead (section 7).
 - **A flag crest** (Team Poland) shows a pale rectangle as its watermark in the team header, as on the live site.
 - **Brackets sized for one look.** The LAN bracket before its teams are known, zoomed up to 2.6×, has four heavy empty boxes. Sizes depend on the organizer's settings (fonts, colours, the number of teams), so every bracket must fit its pane with any theme. For PDL S2 the live site's LAN bracket "works great and looks fantastic" (owner, 2026-12-21): it is the reference there.
 - **The version picker** (bottom right) is a prototype tool, not part of the site.
@@ -263,8 +263,8 @@ A page is built for real only after its design is approved here (owner, 2026-12-
 | Drużyny, team and player | `/teams`, `/teams/<slug>`, `/teams/<slug>/players/<slug>` | Slanted stripes, the crest flies into the header (Herb); line-up, matches, "Styl gry"; the player's panel with the chart | `druzyna`, `gracz` |
 | Regulamin | `/rules` | As drawn: contents, numbered rules with links, commentary, questions to the rules | `regulamin` |
 | Prywatność | `/privacy` | The live page's text at a reading size | `prywatnosc` |
+| Nagrody | `/prizes` (`x-prizes=5`, the default); Wiosenna `&x-pool=2` shows a full invented pool | "Wyścig": a line for each prize with its picture, what it is for, and who is in the running now or who won. The data and the rules: [PRIZES.md](prototypes/navigation/PRIZES.md), "The decision" | `nagrody`, `nagrody-pelna-pula` |
 
-**Not approved: Nagrody.** It is being remade from the ground up, with the way organizers fill it: five ideas in [prototypes/navigation/PRIZES.md](prototypes/navigation/PRIZES.md) wait for the owner's choice.
 
 The scroll bar stands only on pages that scroll, thin and in the page's colours (owner, 2026-12-29); no space is reserved for it elsewhere.
 

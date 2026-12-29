@@ -335,3 +335,18 @@ Use this when a Fable session stopped because of the quota, or when any session 
 ```text
 Read docs/overhaul/BRIEF.md and docs/overhaul/STATUS.md. The previous session stopped before it finished. Check `git log` and the files it wrote, then continue from "Next step" in STATUS.md, following that session's prompt in docs/overhaul/PROMPTS.md. Mark any section you write in a document that was assigned to Fable "(drafted by Opus)".
 ```
+
+---
+
+## S14 Design round 8 (WP-90): Terminarz, Drużyny, Tabela, Regulamin and Nagrody
+
+Before pasting: nothing is needed. The session first shows you, page by page, the features the live site has today (from [FEATURES.md](inventory/FEATURES.md), one row per feature) and asks which ones you do not want on the new site; you answer in the chat. If you prefer, you can mark them in that file beforehand: write "drop" (or "later") in a row's last column, "Owner"; an empty cell means keep. The step may take several sittings; if it stops, paste "Continue a stopped step".
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md ("Design first, then build"), docs/overhaul/NAVIGATION.md, docs/overhaul/inventory/FEATURES.md, docs/overhaul/prototypes/navigation/CLASSIC.md ("Round 7") and src/app/prototype/navigation/_shared/README.md. You are running step S14: design round 8 (WP-90) in the navigation prototype, for Terminarz and the match sheet, Drużyny with the team and the player, Tabela, and Regulamin, Nagrody and Prywatność. Nothing real is built in this step. The phone navigation is already chosen (NAVIGATION.md section 7).
+1. First, per page (FEATURES.md "Terminarz and the match window", "Drużyny, a team and a player", "Tabela, groups, brackets, Swiss and LAN", and "Start and the frame" rows 25 to 29), show me in a short plain list the rows I have not marked, each in a few words with what it does for a visitor, and ask which to drop or leave for later; write my answers into the Owner column and commit. Then, per page, list the rows I kept that the prototype lacks or has only in part, and the new pieces: Wiosenna's match-day columns (NAVIGATION.md section 9), PDL S2's LAN bracket as on the live site (its picture in SCREENS.md, src/components/format-preview), every table and bracket fitting any organizer's theme.
+2. Implementer agents on wp/90-* branches from overhaul (one per page group where they share no files) design them into the prototype, on its fixtures (add fixtures where a row needs them: casters on a match, a proposed new time, a deadline, a stand-in, smurfs, draft penalties). They follow the owner's rules and NAVIGATION.md, make no variants unless I ask, and check every page at 1920×1080, 3440×1440 and 390 px, dark and light, using the picker as I would. An Opus reviewer plays each branch before it is merged with --no-ff.
+3. Show me each page before and after, with what each kept row became, and take my corrections in rounds until I write "approved" for a page.
+4. Record each approved page in NAVIGATION.md section 15 "Approved designs": the prototype address and picker state, the date, each kept row and how it is shown, the screenshots' paths. A page not approved keeps this step "stopped".
+End as in PROMPTS.md.
+```

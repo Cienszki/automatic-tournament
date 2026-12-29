@@ -1,6 +1,6 @@
 'use client';
 
-// Nagrody, made anew: five ideas to choose from (`&x-prizes=N`), each with its own way for the organizer
+// Nagrody, made anew: the owner chose the fifth, Wyścig (2026-12-29), from five ideas (`&x-prizes=N`), each with its own way for the organizer
 // to fill it (docs/overhaul/prototypes/navigation/PRIZES.md). Wiosenna shows its real prizes or an
 // invented full pool (`&x-pool=2`); the other tournaments, which have none stored, the invented one.
 
@@ -225,7 +225,7 @@ function WithPool({ children }: { children: (n: number) => React.ReactNode }) { 
 
 export function PrizesScreen(props: ScreenProps) {
   const season = useSeason();
-  const way = useVariant('prizes', 'Nagrody', NAMES);
+  const way = useVariant('prizes', 'Nagrody', NAMES, 5);
   const order = finalOrder(season);
   const draw = (real: boolean) => {
     const pool = real ? REAL : RICH;
