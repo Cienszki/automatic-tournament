@@ -263,4 +263,7 @@ No page is approved yet.
 - A Swiss tournament's bracket page is called "Drabinka".
 - Each format has default names for its bracket's sections, and the organizer can change them.
 - For the real build: sizes come from CSS, so the first paint is already right after a refresh; the other pages and their pictures load in the background; a team's colour and a small logo are stored at upload.
-- Still open: where a bracket's teams come from (`&x-path=1` to `3`).
+- An open place in a bracket shows the crests of the teams that can still come. On hover, the matches they come from and go to are outlined, the rest dimmed.
+- Where captains set the times, a match has a time only once both teams are known and agreed on it. Until then the bracket and the match window show the organizer's deadline ("do 15 lip"); Terminarz does not list it.
+- The match window shows a stand-in's MMR and the replaced player's. "Rezerwowi" shows only for a team with registered substitutes (no local tournament has any).
+- "Styl gry" has three columns of heroes (Wybierają, Rywale banują, Sami banują), two to four in each by the window's height.
