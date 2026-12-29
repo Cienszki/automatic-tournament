@@ -336,9 +336,9 @@ test("a match opens over a team's page and a player's panel: the arrows are its 
   const window_ = page.getByRole('dialog');
   const title = page.locator('main h1');
   const closed = async (at: string) => { await page.waitForURL(at); await expect(window_).toHaveCount(0); };
-  // The chart of a player is on the page only when their panel is open.
-  await page.goto(own);
-  const player = (await page.locator('main a[href*="/players/"]:visible').first().getAttribute('href'))!;
+  // The chart of a player is on the page only when their panel is open. The panel's address is read apart: a second visit
+  // to one page never gets quiet, because Edge asks for its kept prefetches again and leaves those answers open for 28 s.
+  const player = new RegExp(`/${SECOND}/teams/${team.slug}/players/[a-z0-9-]+`).exec(await (await request.get(own)).text())![0];
   for (const [at, link] of [[own, `main .tm-series a.tm-over-all[href*="/matches/"]`], [`${BASE}${player}`, 'main .tm-detail[href*="/matches/"]']]) {
     await page.goto(at);
     await page.waitForLoadState('networkidle');
