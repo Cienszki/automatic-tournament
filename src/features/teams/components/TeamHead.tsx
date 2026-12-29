@@ -20,8 +20,8 @@ const isLight = (color: string) => /^#[c-f].[c-f].[c-f]/i.test(color);
 /**
  * The dark base, the logo blurred into a glow of its own colours, a light of the team's colour, the logo
  * again as a large faded mark, and the gradients that keep the words readable. A logo on white glows
- * grey, so only the team's colour lights it. Only a logo with a measured drawing is a mark: of a photo
- * or a flag it would leave a pale rectangle.
+ * grey, so only the team's colour lights it. A flag is no mark: its even areas would leave a pale
+ * rectangle.
  */
 export function Backdrop({ team }: { team: BandTeam }) {
   const picture = team.logo && !(team.shape && isLight(team.shape.background)) ? teamLogoSource(team.logo) : null;
@@ -29,7 +29,7 @@ export function Backdrop({ team }: { team: BandTeam }) {
     <span aria-hidden className="tm-backdrop" data-out={team.out ? '' : undefined}>
       {picture && <ResizedImage source={picture} alt="" decoding="async" fetchPriority="low" className="tm-backdrop-glow" />}
       <span className="tm-backdrop-light" />
-      {picture && team.shape && <ResizedImage source={picture} alt="" decoding="async" fetchPriority="low" className="tm-backdrop-mark" />}
+      {picture && !team.flag && <ResizedImage source={picture} alt="" decoding="async" fetchPriority="low" className="tm-backdrop-mark" />}
       <span className="tm-backdrop-shade" />
     </span>
   );

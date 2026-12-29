@@ -17,6 +17,8 @@ export interface TeamHeader {
   logo: string | null;
   color: string;
   shape: CrestShape | null;
+  /** The logo is a flag. */
+  flag: boolean;
   /** Set only when it says something at this point of the tournament. */
   status: TeamStatus | null;
   /** It no longer plays: drawn without its colours. */
@@ -43,10 +45,12 @@ export function statusShown(season: Season, status: TeamStatus): TeamStatus | nu
   return status === 'eliminated' && !season.over ? status : null;
 }
 
+/** What is stored about the logo the team has now, not about an earlier one. */
+const crestNow = (team: TeamRow) => (team.crest && team.crest.logo === team.logoUrl ? team.crest : null);
+
 function shapeOf(team: TeamRow): CrestShape | null {
-  const c = team.crest;
-  // Measured for another picture than the one the team has now.
-  if (!c || c.logo !== team.logoUrl || c.background === undefined || !c.x || !c.y) return null;
+  const c = crestNow(team);
+  if (!c || c.background === undefined || !c.x || !c.y) return null;
   return { ratio: c.ratio, background: c.background, x: c.x, y: c.y };
 }
 
@@ -72,7 +76,7 @@ export function teamDirectory(season: Season, locale: string): TeamHeader[] {
   };
   const [scoreOf, mmrOf] = [ranked((t) => teamScore(season, t.id)), ranked((t) => teamMmr(season, t.id).total || null)];
   const groups = groupNames(season);
-  const colors = teamColors([...inside, ...outside].map((t) => ({ id: t.id, registeredAt: t.registeredAt, logoColor: (t.crest?.logo === t.logoUrl && t.crest?.color) || null })));
+  const colors = teamColors([...inside, ...outside].map((t) => ({ id: t.id, registeredAt: t.registeredAt, logoColor: crestNow(t)?.color ?? null })));
   return list.map((t): TeamHeader => {
     const x = season.model?.teamById.get(t.id);
     const status = statusShown(season, t.status);
@@ -80,7 +84,7 @@ export function teamDirectory(season: Season, locale: string): TeamHeader[] {
     const motto = text(t.motto);
     return {
       id: t.id, slug: season.slugOf.get(t.id)!, name: t.name.trim(), tag: text(t.tag), motto: motto && !NO_MOTTO.test(motto) ? motto : null,
-      logo: text(t.logoUrl), color: colors.get(t.id)!, shape: shapeOf(t),
+      logo: text(t.logoUrl), color: colors.get(t.id)!, shape: shapeOf(t), flag: crestNow(t)?.flag === true,
       status, out: status === 'banned' || status === 'eliminated' || status === 'rejected', group: groups.get(t.id) ?? null, captain: text(t.captainDiscord),
       record: x && x.games.length > 0 ? [x.wins, x.losses] : null,
       score: scoreOf(t),

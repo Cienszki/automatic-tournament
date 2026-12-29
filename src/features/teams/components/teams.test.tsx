@@ -108,6 +108,17 @@ describe('the band', () => {
     expect(container.querySelector('.tm-stripe[aria-current]')!.hasAttribute('data-out')).toBe(true);
   });
 
+  it('fades the logo into the header, a photo’s too, but no flag nor one on white', () => {
+    const logo = 'https://x/a.png';
+    const drawn = { background: '#101010', x: [0, 1] as [number, number], y: [0, 1] as [number, number] };
+    for (const [crest, marks] of [[{ flag: false }, 1], [{ flag: true }, 0], [drawn, 1], [{ ...drawn, background: '#fefefe' }, 0]] as const) {
+      const season = aSeason({ rows: { ...rows, teams: rows.teams.map((x) => (x.id === 'a' ? { ...x, logoUrl: logo, crest: { logo, ratio: 1, ...crest } } : x)) }, model });
+      const { container, unmount } = show({ season });
+      expect(container.querySelectorAll('.tm-stripe .tm-backdrop-mark')).toHaveLength(marks);
+      unmount();
+    }
+  });
+
   it('fetches a team’s page when the pointer reaches its stripe, not before', () => {
     show();
     expect(router.prefetch).not.toHaveBeenCalled();
