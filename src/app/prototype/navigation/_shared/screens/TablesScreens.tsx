@@ -7,7 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { useMyTeam, useSeason } from '../context';
 import { PlaceLink } from '../nav';
 import type { Place } from '../places';
-import { Crossbox, dash, GroupStandings, groupColor, PlaceMark, StandingsTable, TableHeading, type Column } from '../pieces/GroupTable';
+import { dash, PlaceMark, StandingsTable, TableHeading, type Column } from '../pieces/GroupTable';
 import { Empty } from '../pieces/basics';
 import { siblingsOf } from '../season/resolve';
 import { tablesName } from '../season/search';
@@ -15,6 +15,7 @@ import type { Season } from '../season/season';
 import { formatPreview, qualifierSections, type Line, type PreviewTable, type QualifierRow } from '../season/tables';
 import { words } from '../season/time';
 import { t } from '../text';
+import { GroupPage, GroupsOverview } from './GroupVersions';
 import { NotFoundScreen } from './NotFoundScreen';
 import { Screen, viewClass, viewStyle, Views, type ScreenProps } from './Screen';
 import { SwissChart } from './SwissChart';
@@ -71,18 +72,16 @@ function useRowHeight(sizes: readonly number[]): number | undefined {
 
 export function TablesScreen(props: ScreenProps & { views?: React.ReactNode }) {
   const season = useSeason();
-  const mine = useMyTeam()?.id;
   const place: Place = { kind: 'tables' };
   const heading = season.has.lan ? t('places.table') : tablesName(season);
   const under = viewsOf(props.views, place);
   const n = season.tables.length;
-  const row = useRowHeight(season.has.lan ? [] : season.tables.map((x) => x.rows.length));
   return (
     <Screen {...props} heading={heading} under={under} gutter={false} className="pt-3">
       {!season.drawn ? <FormatPreviewView />
         : season.has.lan ? <QualifierTables />
         : n === 0 ? <Empty>{t('tables.beforeDraw')}</Empty>
-        : <div className="st-grid" data-n={acrossOf(n)}>{season.tables.map((x) => <GroupStandings key={x.group.id} table={x} heading={n > 1} mine={mine} row={row} />)}</div>}
+        : <GroupsOverview />}
     </Screen>
   );
 }
@@ -115,37 +114,15 @@ function QualifierTables() {
 
 // -- One group --------------------------------------------------------------------------------------
 
-/** How far a group is: a league's current matchday, otherwise its matches played of all. */
-function groupProgress(season: Season, groupId: string): string {
-  const mine = season.matches.filter((m) => m.groupId === groupId && m.status !== 'bye' && m.kind === 'regular');
-  const done = mine.filter((m) => m.status === 'done').length;
-  const days = [...new Set(mine.map((m) => m.matchday))].filter((d): d is number => d !== null).sort((a, b) => a - b);
-  if (season.has.divisions && days.length > 1 && done < mine.length) {
-    const now = days.find((d) => mine.some((m) => m.matchday === d && m.status !== 'done')) ?? days[days.length - 1];
-    return t('standings.matchdayOf', { n: now, of: days[days.length - 1] });
-  }
-  return t('standings.playedOf', { n: done, of: mine.length });
-}
-
 /** `views`: a design's own selector instead of the heading with the other groups. */
 export function GroupScreen({ id, views, ...props }: ScreenProps & { id: string; views?: React.ReactNode }) {
   const season = useSeason();
-  const mine = useMyTeam()?.id;
   const table = season.table(id);
-  const row = useRowHeight(table ? [table.rows.length] : []);
   if (!table) return <NotFoundScreen {...props} />;
-  const color = groupColor(table.group, season.has.divisions);
-  const played = season.matches.some((m) => m.groupId === table.group.id);
   return (
     <Screen {...props} title={false} heading={table.group.name} under={views !== undefined && views !== null ? views : null} gutter={false} className="pt-3">
       <h1 data-screen-title tabIndex={-1} className="sr-only">{table.group.name}</h1>
-      <div className="grid gap-x-12 gap-y-10 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
-        <section className="min-w-0">
-          <TableHeading name={table.group.name} color={color} medal={table.group.medalUrl} right={groupProgress(season, table.group.id)} />
-          <GroupStandings table={table} mine={mine} heading={false} row={row} />
-        </section>
-        {played && <div className="min-w-0"><TableHeading name={t('tables.crossbox')} /><Crossbox table={table} cell={row ? Math.min(66, row - 8) : 44} /></div>}
-      </div>
+      <GroupPage table={table} />
     </Screen>
   );
 }
