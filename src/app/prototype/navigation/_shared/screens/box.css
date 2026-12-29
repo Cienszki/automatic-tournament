@@ -1,0 +1,139 @@
+/* A match in the chart and the brackets, in seven shapes (pieces/MatchBox.tsx): `data-box` 1 to 7.
+   --row a team's row, --gap between the rows, --bg a row's ground (opaque:
+   the connecting lines run on under a slanted or pointed edge). */
+
+.mb { position: relative; display: block; width: 100%; color: var(--ink); outline: none; transition: opacity 160ms;
+  --lift: 8%; --bg: color-mix(in srgb, var(--ink) var(--lift), var(--surface)); --bl: color-mix(in srgb, var(--ink) 26%, var(--surface));
+  --lost: color-mix(in srgb, var(--ink) 46%, var(--surface)); }
+a.mb:hover, a.mb:focus-visible { --lift: 17%; --bl: color-mix(in srgb, var(--ink) 55%, var(--surface)); }
+.mb:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.mb[data-open] { --lift: 6%; --bl: color-mix(in srgb, var(--ink) 15%, var(--surface)); }
+.mb[data-final] { --bg: color-mix(in srgb, var(--accent) 16%, color-mix(in srgb, var(--ink) 5%, var(--surface))); --bl: color-mix(in srgb, var(--accent) 60%, var(--surface)); }
+.mb[data-live] { --bg: color-mix(in srgb, var(--live) 30%, var(--surface)); --bl: var(--live); }
+a.mb[data-live]:hover { --bg: color-mix(in srgb, var(--live) 42%, var(--surface)); }
+.mb[data-away] { opacity: .38; }
+/* The matches a place's teams come from, and where they go, while the pointer is on one of them. */
+.mb[data-near] { --lift: 20%; --bl: color-mix(in srgb, var(--ink) 88%, var(--surface)); }
+.mb[data-near] .mb-body { filter: brightness(1.12); }
+.mb[data-near] .mb-head { color: var(--ink); }
+.v9[data-light] .mb { --lift: 7%; }
+.v9[data-light] a.mb:hover { --lift: 14%; }
+
+.mb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ink-muted); white-space: nowrap; }
+.mb-body { position: relative; display: flex; flex-direction: column; gap: var(--gap); }
+.mb-side { position: relative; display: flex; align-items: center; gap: 10px; height: var(--row); padding: 0 10px; min-width: 0; }
+.mb-crest { position: relative; flex: none; display: grid; place-items: center; }
+.mb-name { position: relative; flex: 1; min-width: 0; }
+/* The fitted text may be a pixel wider than its place. */
+.mb-name > span { overflow: visible !important; }
+.mb-score, .mb-when, .mb-end { position: relative; flex: none; font-variant-numeric: tabular-nums; }
+.mb-score { color: var(--ink-muted); }
+.mb-when { font-size: 10.5px; color: var(--ink-muted); }
+.mb-end { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-muted); }
+.mb-end[data-lan] { color: var(--mark); }
+.mb-side[data-won] :is(.mb-name, .mb-score) { color: var(--mark); }
+.mb-side[data-lost] :is(.mb-name, .mb-score, .mb-end) { color: var(--lost); }
+.mb-side[data-lost] .mb-crest > * { filter: grayscale(1); opacity: .45; }
+.mb[data-live] .mb-score { color: var(--ink-title); }
+.mb-side[data-lit] .mb-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.mb-open { display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink-muted); }
+.mb-ring { display: none; }
+
+/* 1. Skos: Drużyny's slanted stripes, laid along the match: each row opens with the team's logo in the slant. */
+.mb[data-box="1"] .mb-body { margin-inline: calc(var(--sl) * -.35); clip-path: polygon(var(--sl) 0, 100% 0, calc(100% - var(--sl)) 100%, 0 100%); }
+.mb[data-box="1"] .mb-side { background: var(--bg); gap: 9px; }
+.mb[data-box="1"] .mb-tile { position: relative; display: block; overflow: hidden; transform: skewX(-16deg); }
+.mb[data-box="1"] .mb-open { width: calc(var(--row) * .94) !important; height: var(--row) !important; transform: skewX(-16deg); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.mb[data-box="1"] .mb-open > * { transform: skewX(16deg); }
+.mb[data-box="1"] .mb-side[data-won] { background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 46%, var(--surface)), color-mix(in srgb, var(--mark) 18%, var(--surface))); }
+.mb[data-box="1"] .mb-side[data-won] .mb-name { color: var(--ink-title); }
+.mb[data-box="1"] .mb-side[data-lost] { background: color-mix(in srgb, var(--bg) 55%, var(--surface)); }
+.mb[data-box="1"] .mb-side[data-lit] { background: color-mix(in srgb, var(--accent) 60%, var(--surface)); }
+
+/* 2. Tablica wyników: a broadcast's score bar. Crests fill their tiles, the score stands on a plate. */
+.mb[data-box="2"] .mb-body { --gap: 2px; gap: var(--gap); }
+.mb[data-box="2"] .mb-side { background: var(--bg); padding: 0; gap: 0; height: calc(var(--row) + .5px); }
+.mb[data-box="2"] .mb-crest { width: var(--row); height: 100%; background: color-mix(in srgb, var(--ink) 6%, transparent); overflow: hidden; }
+.mb[data-box="2"] .mb-crest > :is(img, span:not(.mb-open)) { width: 100% !important; height: 100% !important; }
+.mb[data-box="2"] .mb-open { background: none; }
+.mb[data-box="2"] .mb-name { padding: 0 8px 0 11px; }
+.mb[data-box="2"] .mb-when { padding-right: 10px; }
+.mb[data-box="2"] .mb-score { width: calc(var(--row) * .5 + 14px); align-self: stretch; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.mb[data-box="2"] .mb-side[data-won] .mb-score { background: var(--mark); color: var(--surface); }
+.mb[data-box="2"] .mb-side[data-won] .mb-name { color: var(--ink-title); }
+.mb[data-box="2"] .mb-end { padding: 0 8px; }
+.mb[data-box="2"][data-live] .mb-score { background: var(--live); color: #fff; }
+.mb[data-box="2"] .mb-side[data-lit] { background: color-mix(in srgb, var(--accent) 46%, var(--bg)); }
+
+/* 3. Plakat: the schedule's poster in small. Two crests face each other, the score between them, on a band that fades at its ends. */
+.mb[data-box="3"][data-duel] .mb-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0;
+  background: linear-gradient(90deg, transparent, var(--line-strong) 25%, var(--line-strong) 75%, transparent) top / 100% 1px no-repeat, linear-gradient(90deg, transparent, var(--line-strong) 25%, var(--line-strong) 75%, transparent) bottom / 100% 1px no-repeat, linear-gradient(90deg, transparent, var(--bg) 22%, var(--bg) 78%, transparent); }
+.mb[data-box="3"][data-duel][data-live] .mb-body { --line-strong: var(--live); }
+.mb[data-box="3"][data-duel] .mb-side { flex-direction: column; justify-content: flex-start; gap: 4px; height: 100%; padding: var(--top) 5px 0; text-align: center; }
+.mb[data-box="3"][data-duel] .mb-name { flex: none; width: 100%; }
+.mb[data-box="3"][data-duel] .mb-side[data-empty] .mb-name { display: flex; justify-content: center; min-height: 13px; }
+.mb[data-box="3"][data-duel] .mb-end { position: absolute; top: 5px; left: 2px; }
+.mb[data-box="3"][data-duel] .mb-side[data-i="1"] .mb-end { left: auto; right: 2px; }
+.mb-mid { position: absolute; left: 0; right: 0; top: var(--top); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; pointer-events: none; }
+.mb-duel { line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+.mb-duel i { font-style: normal; margin: 0 .14em; opacity: .6; }
+.mb-duel b[data-won] { color: var(--mark); }
+.mb[data-live] .mb-duel { color: var(--ink-title); }
+.mb-time { line-height: 1; font-variant-numeric: tabular-nums; }
+.mb-day { font-size: 10px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink-muted); white-space: nowrap; }
+.mb-vs { width: 14px; height: 1px; background: var(--line-strong); }
+
+/* 4. Na linii: the bracket's own line runs through the match, one team above it, the other below. */
+.mb[data-box="4"] .mb-side { padding: 0 4px; }
+.mb[data-box="4"] .mb-side:not(:first-child)::before { content: ""; position: absolute; left: -1px; right: -1px; top: calc(var(--gap) / -2 - 1px); height: 2px; background: color-mix(in srgb, var(--ink) 34%, var(--surface)); }
+.mb[data-box="4"] .mb-side[data-i="0"] { align-items: center; }
+.mb[data-box="4"][data-done] .mb-side:not(:first-child)::before { background: color-mix(in srgb, var(--accent) 75%, transparent); }
+a.mb[data-box="4"]:hover .mb-side:not(:first-child)::before { background: var(--ink); }
+.mb[data-box="4"][data-live] .mb-side:not(:first-child)::before { height: 4px; margin-top: -1px; background: var(--live); animation: nav-live 1.8s ease-in-out infinite; }
+.mb[data-box="4"][data-live] .mb-body { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--live) 26%, transparent) 50%, transparent); }
+.mb[data-box="4"] .mb-open, .mb[data-box="7"] .mb-open { background: none; }
+.mb[data-box="7"] .mb-side[data-empty] .mb-open:empty::before { content: ""; width: 12px; height: 2px; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.mb:is([data-box="4"], [data-box="7"]) .mb-side[data-lit] { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 40%, transparent), transparent); }
+
+/* 5. Grot: a pennant that points to the next match; the match before runs into its notch. */
+.mb[data-box="5"] .mb-body { --nt: calc(var(--pt) * .55); clip-path: polygon(0 0, calc(100% - var(--pt)) 0, 100% 50%, calc(100% - var(--pt)) 100%, 0 100%, var(--nt) 50%); background: var(--bg); }
+.mb[data-box="5"] .mb-ring { display: block; position: absolute; inset: 0; pointer-events: none; background: var(--bl); clip-path: polygon(evenodd, 0 0, calc(100% - var(--pt)) 0, 100% 50%, calc(100% - var(--pt)) 100%, 0 100%, var(--nt) 50%, 0 0,
+  2px 1.5px, calc(100% - var(--pt) - .8px) 1.5px, calc(100% - 1.7px) 50%, calc(100% - var(--pt) - .8px) calc(100% - 1.5px), 2px calc(100% - 1.5px), calc(var(--nt) + 1.6px) 50%, 2px 1.5px); }
+.mb[data-box="5"] .mb-side { padding: 0 calc(var(--pt) * .7 + 8px) 0 calc(var(--nt) + 8px); }
+.mb[data-box="5"] .mb-side[data-won] { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--mark) 34%, transparent)); }
+.mb[data-box="5"] .mb-side[data-lit] { background: color-mix(in srgb, var(--accent) 42%, transparent); }
+.mb[data-box="5"] .mb-open { clip-path: polygon(0 0, 70% 0, 100% 50%, 70% 100%, 0 100%, 25% 50%); }
+
+/* 6. Ścięte rogi: the shape of "Dołącz do Discorda". */
+.mb[data-box="6"] .mb-body { clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); background: var(--bg); }
+.mb[data-box="6"] .mb-ring { --in: calc(var(--cut) + .9px); display: block; position: absolute; inset: 0; pointer-events: none; background: var(--bl); clip-path: polygon(evenodd, var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
+  var(--in) 1.5px, calc(100% - 1.5px) 1.5px, calc(100% - 1.5px) calc(100% - var(--in)), calc(100% - var(--in)) calc(100% - 1.5px), 1.5px calc(100% - 1.5px), 1.5px var(--in), var(--in) 1.5px); }
+.mb[data-box="6"] .mb-side { padding: 0 12px; }
+.mb[data-box="6"] .mb-side[data-won] { background: color-mix(in srgb, var(--mark) 20%, transparent); }
+.mb[data-box="6"] .mb-side[data-lit] { background: color-mix(in srgb, var(--accent) 42%, transparent); }
+.mb[data-box="6"] .mb-open { clip-path: polygon(28% 0, 100% 0, 100% 72%, 72% 100%, 0 100%, 0 28%); }
+
+/* 7. Bez ramki: crests, names and scores on the page. */
+.mb[data-box="7"] .mb-side { padding: 0 4px; }
+a.mb[data-box="7"]:hover .mb-body { background: var(--wash); }
+.mb[data-box="7"][data-live] .mb-body { background: linear-gradient(90deg, color-mix(in srgb, var(--live) 34%, transparent), transparent); box-shadow: inset 3px 0 0 var(--live); }
+.mb[data-box="7"][data-live] .mb-side { padding-left: 11px; }
+
+.mb[data-live] .mb-ring { animation: nav-live 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mb { transition: none; } .mb .mb-ring, .mb .mb-side::before { animation: none !important; } }
+
+/* -- Where a place's team comes from (`&x-path=N`, BracketScreens.tsx) --------------------------------- */
+
+.mb-cands { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.mb-cands > img, .mb-cands > span { opacity: .9; }
+.mb-cands > i { font-style: normal; font-size: 10px; color: var(--ink-muted); }
+.mb-from { display: block; font-size: 11.5px; line-height: 1.15; color: var(--ink-muted); white-space: nowrap; }
+.mb-from > b { font-weight: 700; color: var(--ink); }
+.br-label { position: absolute; z-index: 1; padding: 1px 2px; margin: -1px -2px; background: color-mix(in srgb, var(--surface) 80%, transparent); font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--ink-muted); transition: color 120ms; pointer-events: none; }
+.br-label[data-lit] { color: var(--mark); }
+.br-label[data-away] { opacity: .35; }
+.br-drop { fill: none; stroke: color-mix(in srgb, var(--ink) 42%, transparent); stroke-width: 1.25; stroke-dasharray: 2 4; transition: opacity 160ms; }
+.br-drop-end { fill: color-mix(in srgb, var(--ink) 45%, var(--surface)); }
+.br-drop[data-lit] { stroke: var(--ink); stroke-width: 2; stroke-dasharray: none; }
+.br-drop-end[data-lit] { fill: var(--ink); }
+.br-drop[data-away], .br-drop-end[data-away] { opacity: .25; }

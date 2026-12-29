@@ -5,7 +5,7 @@
 // over the lower's columns, the grand final after both. A wild card round comes first.
 
 import { t } from '../text';
-import type { SeasonMatch } from './season';
+import type { Season, SeasonMatch } from './season';
 
 export type Section = 'upper' | 'lower' | 'wildcard' | 'final' | 'third';
 type M = Pick<SeasonMatch, 'id' | 'side' | 'round' | 'position' | 'nextWinner'>;
@@ -34,7 +34,7 @@ export function sectionOf(m: Pick<M, 'side' | 'nextWinner'>): Section {
 }
 
 /** A single bracket's round by how many matches it has: "Półfinały", "Ćwierćfinały", "1/8 finału". */
-function singleName(count: number, round: number): string {
+export function singleName(count: number, round: number): string {
   if (count === 1) return t('standings.theFinal');
   if (count === 2) return t('standings.semis');
   if (count === 4) return t('standings.quarters');
@@ -114,4 +114,23 @@ export function bracketShape(matches: readonly M[]): Shape {
     upper, lower, headings, bands: double,
     links: matches.flatMap((m) => (m.nextWinner && ids.has(m.nextWinner.matchId) ? [{ from: m.id, to: m.nextWinner.matchId }] : [])),
   };
+}
+
+/** The bracket before the draw: its matches in their places, without teams, dates or results. */
+export function bracketToCome(season: Season): SeasonMatch[] {
+  return season.world.matches.filter((m) => m.stageKind === 'bracket').sort((a, b) => a.round - b.round || a.position - b.position).map((m): SeasonMatch => ({
+    ...m, a: null, b: null, at: null, scoreA: null, scoreB: null, winnerId: null, forfeit: false, games: [], status: m.bye ? 'bye' : 'upcoming',
+  }));
+}
+
+/**
+ * Who a semifinal slot of the LAN waits for: the seeded group's first two and the qualifier final's first
+ * two, crossed (1 with 4, 2 with 3), and the team itself once its place is certain.
+ */
+export function lanSeed(season: Season, m: Pick<SeasonMatch, 'side' | 'round' | 'position' | 'nextWinner'>, side: 'a' | 'b'): { text: string; teamId: string | null } | null {
+  if (!season.has.lan || !m.nextWinner) return null;
+  const place = m.position === 1 ? (side === 'a' ? 1 : 4) : side === 'a' ? 2 : 3;
+  const view = season.lan;
+  const sure = view?.sim.placements.find((p) => p.lan && p.place === place && p.round <= view.after)?.teamId ?? null;
+  return { text: t(place <= 2 ? 'standings.fromSeeded' : 'standings.fromFinal', { n: place <= 2 ? place : place - 2 }), teamId: sure };
 }

@@ -10,12 +10,13 @@
 //   live      the live element (null on Start, where the moment says the same)
 //   account   who is looking, and whether something waits for them
 
-import { BarChart3, CalendarDays, Home, Layers, ListOrdered, Mic, Shield, Users, type LucideIcon } from 'lucide-react';
+import { BarChart3, CalendarDays, Home, Layers, ListOrdered, Mic, Shield, Sparkles, Target, Users, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { useTournament } from '@/context/TournamentContext';
 import { useMyTeam, useNotifications, usePersona, useSeason } from '../../_shared/context';
 import type { Place } from '../../_shared/places';
+import { teamsInOrder } from '../../_shared/season/order';
 import type { Season } from '../../_shared/season/season';
 import type { Team } from '../../_shared/season/world';
 import { shownWords, wordOf, wordPlace, type Word } from './model';
@@ -44,7 +45,7 @@ export interface NavigationModel {
   search: { open: () => void };
 }
 
-export const ICONS: Record<Word, LucideIcon> = { start: Home, schedule: CalendarDays, tables: ListOrdered, teams: Shield, stats: BarChart3, cards: Layers, myteam: Users, caster: Mic };
+export const ICONS: Record<Word, LucideIcon> = { start: Home, schedule: CalendarDays, tables: ListOrdered, teams: Shield, stats: BarChart3, pickem: Target, fantasy: Sparkles, cards: Layers, myteam: Users, caster: Mic };
 
 /** The unit (round, matchday, day) a place shows; the current one when it names none. */
 export function unitIndexOf(season: Season, here: Place): number {
@@ -57,7 +58,7 @@ export function unitIndexOf(season: Season, here: Place): number {
 export function teamShown(season: Season, here: Place, mine: Team | null): Team | null {
   if (here.kind === 'team') return season.team(here.id);
   if (here.kind === 'player') return season.team(here.team);
-  if (here.kind === 'teams') return mine ?? season.teams[0] ?? null;
+  if (here.kind === 'teams') return mine ?? teamsInOrder(season)[0] ?? null;
   return null;
 }
 
@@ -77,7 +78,7 @@ export function useNavigation(here: Place, options: { openSearch: () => void }):
     const current = wordOf(here);
     const words = shownWords(season, { logo, team: !!persona.team && !!mine, caster: persona.isCaster });
     const places = words.map((id, i): NavEntry => ({
-      id, label: t(`words.${id}`), Icon: ICONS[id], place: wordPlace(season, id), current: id === current, key: String(i + 1),
+      id, label: id === 'tables' && season.has.lan ? t('words.bracket') : t(`words.${id}`), Icon: ICONS[id], place: wordPlace(season, id), current: id === current, key: String(i + 1),
       dot: id === 'myteam' && (todos.roster || todos.availability),
     }));
     return {

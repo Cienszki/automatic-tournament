@@ -86,7 +86,8 @@ export function useMotionGo(nav: Nav, season: Season, from: Place, reduced: bool
     const { move } = info;
     onMove(info);
     const start = (document as Document & { startViewTransition?: StartViewTransition }).startViewTransition?.bind(document);
-    if (reduced || !start || move === 'none') { nav.go(to, options); return; }
+    // A player's panel fades itself in (teams.css): a transition would draw the old and the new one over each other.
+    if (reduced || !start || move === 'none' || move === 'panel') { nav.go(to, options); return; }
     const el = move === 'sheet' || move === 'crest' ? clickedLink(to) : null;
     const name = move === 'sheet' ? 'v9-sheet' : 'v9-crest';
     if (el) el.style.setProperty('view-transition-name', name);

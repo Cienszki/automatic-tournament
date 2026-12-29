@@ -14,19 +14,20 @@ import { useMyTeam, useSeason } from '../../_shared/context';
 import { PlaceLink, useNav } from '../../_shared/nav';
 import { TeamCrest } from '../../_shared/pieces/basics';
 import { pathOf, type Place } from '../../_shared/places';
-import type { Season, Unit } from '../../_shared/season/season';
+import { teamsInOrder } from '../../_shared/season/order';
 import type { Team } from '../../_shared/season/world';
 import { t as shared } from '../../_shared/text';
 import { FolderTabs, type FolderTab } from './FolderTabs';
 import { categoryOf, same, tableItems, wordOf } from './model';
 import { unitIndexOf } from './navigation';
 import { useStatsCategories } from './Rows';
+import { byPages, schedSteps, stepAt } from './scheduleCut';
 
 /** The season's teams, or (prototype only, `&fill=N`) the same teams repeated up to N. */
 export function usePickerTeams(): { team: Team; key: string }[] {
   const season = useSeason();
   const fill = Number(useNav().query('fill') ?? 0);
-  const teams = season.teams.map((team) => ({ team, key: team.id }));
+  const teams = teamsInOrder(season).map((team) => ({ team, key: team.id }));
   if (!teams.length || !(fill > teams.length)) return teams;
   return Array.from({ length: Math.min(fill, 64) }, (_, i) => ({ team: teams[i % teams.length].team, key: `${teams[i % teams.length].key}~${i}` }));
 }
@@ -70,13 +71,8 @@ export function TeamPicker({ selected, className }: { selected: string | null; c
 
 // -- The page's folder tabs, drawn by the frame ---------------------------------------------------
 
-/** One row of tabs, with its name for the screen reader. */
-export interface TabRow { label: string; tabs: FolderTab[] }
-
-/** A step of Terminarz as a tab: its name, or for a column of the calendar its dates in short ("22–26 cze"). */
-function unitLabel(season: Season, u: Unit): string {
-  return season.format === 'mmr-limited' ? u.short : u.label;
-}
+/** One row of tabs, with its name for the screen reader; or a selector of its own in the same place. */
+export interface TabRow { label: string; tabs: FolderTab[]; own?: React.ReactNode }
 
 /**
  * The rows of folder tabs of the page under everything: Terminarz its rounds (or days), Tabela its
@@ -87,12 +83,20 @@ export function usePageTabs(here: Place): TabRow[] | null {
   const cats = useStatsCategories();
   switch (wordOf(here)) {
     case 'schedule': {
+      if (byPages(season)) {
+        // An MMR-limited tournament: the tabs are its pages (scheduleCut.ts).
+        if (!season.units.length) return null;
+        const unit = here.kind === 'schedule' ? here.unit : undefined;
+        const steps = schedSteps(season);
+        const now = stepAt(season, steps, unit);
+        return [{ label: shared('places.schedule'), tabs: steps.map((s, i) => ({ key: s.key, to: s.place, current: i === now, label: s.label, title: s.title, dot: s.matches.some((m) => m.status === 'live') })) }];
+      }
       const at = unitIndexOf(season, here);
       if (!season.units.length || at < 0) return null;
       return [{
         label: shared('places.schedule'),
         tabs: season.units.map((u, i) => ({
-          key: u.key, to: u.place, current: i === at, group: u.group, title: u.label, label: unitLabel(season, u),
+          key: u.key, to: u.place, current: i === at, group: u.group, title: u.label, label: u.label,
           dot: u.matches.some((m) => m.status === 'live'),
         })),
       }];
@@ -126,7 +130,7 @@ export function usePageTabs(here: Place): TabRow[] | null {
 export function PageTabs({ rows }: { rows: TabRow[] }) {
   return (
     <>
-      {rows.map((row, i) => <FolderTabs key={i} level={i === 0 ? 1 : 2} tabs={row.tabs} label={row.label} />)}
+      {rows.map((row, i) => row.own ? <nav key={i} aria-label={row.label}>{row.own}</nav> : <FolderTabs key={i} level={i === 0 ? 1 : 2} tabs={row.tabs} label={row.label} />)}
     </>
   );
 }

@@ -2,37 +2,71 @@
 
 // The crest wall, a team (its band, line-up, matches and style) and a player.
 
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useMyTeam, useSeason } from '../context';
 import { PlaceLink } from '../nav';
 import { ScreenTitle, Empty, Pane } from '../pieces/basics';
-import { CrestWall, PlayerPanel, RosterList, TeamBand, TeamColor, TeamMatches, TeamStyle, teamMatchList } from '../pieces/team';
-import type { Team } from '../season/world';
+import { CrestWall, PlayerPanel, RosterHeroes, RosterList, TeamBand, TeamColor, TeamMatches, TeamPubs, TeamStyle, statsTeam } from '../pieces/team';
+import type { Player, Team } from '../season/world';
 import { t } from '../text';
 import { cn } from '@/lib/utils';
 import { NotFoundScreen } from './NotFoundScreen';
 import type { ScreenProps } from './Screen';
 
-/** A team with this many matches or fewer has its matches under its line-up, not in a column of their own. */
-export const FEW_MATCHES = 3;
+/** From this width the columns stand side by side and fill the height they are given (teams.css). */
+export const SIDE_BY_SIDE = 1200;
+const LABEL_H = 34;
+
+/** The size of an element before the first paint shows, so nothing jumps from one layout to the other. */
+function useSize(): [React.RefObject<HTMLDivElement>, { w: number; h: number }] {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const set = () => { const c = getComputedStyle(el); const w = el.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); const h = el.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom); setSize((o) => (Math.abs(o.w - w) < 1 && Math.abs(o.h - h) < 1 ? o : { w, h })); };
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, size];
+}
 
 /**
- * The columns under a band: Skład, Mecze and Styl gry. Before the draw there are no matches: the
- * line-up beside the players' heroes. With few matches, the matches go under the line-up and the
- * style takes the room of two columns, so no column stands nearly empty.
+ * Under a band: Skład, Mecze and Styl gry, side by side in the height the page gives them (few
+ * matches: more of each game; many: pages), one under another on a phone. Before the team's first
+ * game the line-up takes the room with what its players play. An open player (`player`) takes the
+ * place of the last two columns, beside the line-up; `tools` are that panel's buttons.
  */
-export function TeamColumns({ team }: { team: Team }) {
+export function TeamColumns({ team, player, tools, onWide }: { team: Team; player?: Player | null; tools?: React.ReactNode; onWide?: (wide: boolean) => void }) {
   const season = useSeason();
-  const grid = 'site-gutter py-5 grid gap-x-10 gap-y-8 grid-cols-1 md:grid-cols-2';
-  if (!season.drawn) return <div className={grid}><RosterList team={team} /><TeamStyle team={team} /></div>;
-  if (teamMatchList(season, team.id).length <= FEW_MATCHES) {
-    return (
-      <div className={cn(grid, 'xl:grid-cols-3')}>
-        <div className="grid gap-8 content-start min-w-0"><RosterList team={team} /><TeamMatches team={team} /></div>
-        <div className="xl:col-span-2 min-w-0"><TeamStyle team={team} wide /></div>
-      </div>
-    );
+  const [ref, size] = useSize();
+  const wide = size.w >= SIDE_BY_SIDE - 60;
+  useLayoutEffect(() => { if (size.w) onWide?.(wide); }, [wide, size.w, onWide]);
+  const room = wide ? Math.max(380, size.h - LABEL_H) : null;
+  const gap = 44;
+  const col = wide ? (size.w - 2 * gap) / 3 : size.w >= 700 ? (size.w - gap) / 2 : size.w || 360;
+  const plays = !!statsTeam(season, team.id)?.games.length;
+  const open = wide && player ? player : null;
+  const panel = open && (
+    <div className="min-w-0 col-span-2"><PlayerPanel player={open} heading={false} room={room} width={2 * col + gap} tools={tools} /></div>
+  );
+  let columns: React.ReactNode;
+  if (!season.drawn) {
+    columns = open ? <><RosterList team={team} selected={open.id} room={room} width={col} />{panel}</> : <div className="col-span-full min-w-0"><RosterHeroes team={team} room={room} both={wide} /></div>;
+  } else if (!season.hasStats) {
+    columns = open ? <><RosterList team={team} selected={open.id} room={room} width={col} />{panel}</> : <><div className={cn('min-w-0', wide && 'col-span-2')}><RosterHeroes team={team} room={room} /></div><TeamMatches team={team} room={room} width={col} /></>;
+  } else {
+    // A team without a game of its own yet keeps the same three columns: the last one then shows what its players play in public games.
+    columns = <><RosterList team={team} selected={player?.id} room={room} width={col} />{panel || <><TeamMatches team={team} room={room} width={col} />{plays ? <TeamStyle team={team} room={room} width={col} /> : <TeamPubs team={team} room={room} width={col} />}</>}</>;
   }
-  return <div className={cn(grid, 'xl:grid-cols-3')}><RosterList team={team} /><TeamMatches team={team} /><TeamStyle team={team} /></div>;
+  return (
+    <div ref={ref} className="v9-teamgrid site-gutter pt-5 pb-7 grid gap-y-8 content-start" data-wide={wide ? '' : undefined}
+      style={{ columnGap: gap, gridTemplateColumns: `repeat(${wide ? 3 : size.w >= 700 ? 2 : 1}, minmax(0, 1fr))` }}>
+      {columns}
+    </div>
+  );
 }
 
 /** Band and columns of one team, without a pane of its own. */

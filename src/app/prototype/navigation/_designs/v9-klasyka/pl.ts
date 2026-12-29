@@ -1,7 +1,7 @@
 // Klasyka (drawn by v10): the design's own Polish text (useTranslations('v9')). Sentence case, ICU plurals.
 
 export const pl = {
-  words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', teams: 'Drużyny', stats: 'Statystyki', cards: 'Gra karciana', myteam: 'Moja drużyna', caster: 'Kącik castera' },
+  words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', bracket: 'Drabinka', teams: 'Drużyny', stats: 'Statystyki', pickem: 'Pick’em', fantasy: 'Fantasy', cards: 'Gra karciana', myteam: 'Moja drużyna', caster: 'Kącik castera' },
   live: {
     registration: 'Zapisy',
     now: 'Na żywo',
@@ -136,7 +136,7 @@ export const pl = {
     signIn: 'Zaloguj się',
   },
   schedule: { earlier: 'Wcześniej', later: 'Później' },
-  plakat: { liveGame: 'Na żywo · gra {n}', game: 'gra {n}', watch: 'Oglądaj', cast: 'Castuj' },
+  plakat: { liveGame: 'Na żywo · gra {n}', game: 'gra {n}', watch: 'Oglądaj', cast: 'Castuj', today: 'dziś, {day}', now: 'dziś', standin: 'Stand-in', earlier: 'Wcześniejsze', later: 'Późniejsze', results: 'Wyniki', ahead: 'Nadchodzące', mine: 'Twój następny mecz', noMatches: 'Brak meczów' },
   calendar: {
     title: 'Kalendarz sezonu',
     note: 'Pary i godziny meczów pojawią się po losowaniu.',
@@ -173,12 +173,11 @@ export const pl = {
     lineup: 'Skład na mecz', lineupNotYet: 'Kapitan nie wybrał jeszcze składu.', squadTitle: 'Skład drużyny', squadDue: 'Skład można zmieniać do końca zapisów.',
     availabilityTitle: 'Dostępność', results: 'Rozegrane', upcoming: 'Nadchodzące',
   },
-  match: { close: 'Zamknij mecz', prev: 'Poprzedni mecz dnia', next: 'Następny mecz dnia' },
+  match: { close: 'Zamknij mecz', prev: 'Poprzedni mecz: {teams}', next: 'Następny mecz: {teams}' },
   keys: { search: 'Szukaj', prev: 'Poprzedni: drużyna, runda, strona', next: 'Następny: drużyna, runda, strona', close: 'Zamknij, poziom wyżej' },
   phone: {
     tabs: 'Sekcje',
-    words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', teams: 'Drużyny', stats: 'Statystyki', cards: 'Gra karciana', myteam: 'Moja drużyna', caster: 'Kącik castera' },
+    words: { start: 'Start', schedule: 'Terminarz', tables: 'Tabela', bracket: 'Drabinka', teams: 'Drużyny', stats: 'Statystyki', pickem: 'Pick’em', fantasy: 'Fantasy', cards: 'Gra karciana', myteam: 'Moja drużyna', caster: 'Kącik castera' },
   },
-  picker: { transition: 'Przejście', kierunek: 'Kierunek', kurtyna: 'Kurtyna', glebia: 'Głębia', kaskada: 'Kaskada', mgla: 'Mgła', phone: 'Telefon', phoneNone: 'Obecny' },
   side: { search: 'Szukaj' },
 };

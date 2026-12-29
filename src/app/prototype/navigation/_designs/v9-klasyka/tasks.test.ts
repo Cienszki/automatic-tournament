@@ -17,7 +17,7 @@ const ids = (n: number, who = captain, state = none) => tasksOf(at(n), who, stat
 
 describe('a captain’s tasks', () => {
   it('asks for the line-up and the availability before the next match, each with its deadline', () => {
-    const season = at(5);
+    const season = at(6, 1); // Under two days ahead the captains have always agreed on the time.
     const list = tasksOf(season, captain, none);
     const m3 = season.match('m3')!;
     const roster = list.find((x) => x.id === 'roster')!;
@@ -28,7 +28,7 @@ describe('a captain’s tasks', () => {
   it('asks to answer the rival’s time only while it is not confirmed', () => {
     const season = at(5);
     const m3 = season.match('m3')!;
-    expect(ids(5).includes('time')).toBe(!timeConfirmed(m3, season.now));
+    expect(ids(5).includes('time')).toBe(m3.at !== null && !timeConfirmed(m3, season.now));
     // Two days before the match the time is always confirmed.
     expect(ids(7)).not.toContain('time');
   });

@@ -4,6 +4,8 @@
 
 import { standingsPerGroup, deriveModel, type GroupStandings, type Model, type StatsDataset } from '@/features/stats';
 import type { InputMatch } from '@/features/stats';
+import { hashOf } from './casting';
+import { DAY } from './time';
 import type { World, WorldMatch } from './world';
 
 export type MatchStatus = 'upcoming' | 'live' | 'done' | 'bye';
@@ -18,6 +20,8 @@ export interface SeasonMatch extends Omit<WorldMatch, 'a' | 'b' | 'scoreA' | 'sc
   scoreB: number | null;
   winnerId: string | null;
   forfeit: boolean;
+  /** The last day to play it, for a match the captains have not dated yet (a league, a Swiss); null otherwise. */
+  deadline?: number | null;
   /** Games that are over. */
   games: WorldMatch['games'];
 }
@@ -58,21 +62,55 @@ function knowledge(world: World, at: number) {
   return { swissKnown, slotKnown };
 }
 
+/**
+ * FIXTURE: matches whose captains have not agreed on a time yet. Where the captains set every time
+ * (an MMR-limited tournament), a match has one only once both its teams are known and they agreed,
+ * two to five days ahead; until then it has the organizer's deadline (real), in the playoffs the
+ * round's. Elsewhere every stored match has its date, so
+ * about one in three of a league's or a Swiss's matches more than two days away loses it until then,
+ * with the Sunday that ends its round as the deadline.
+ */
+function undated(world: World, at: number, known: (m: WorldMatch) => boolean): (m: WorldMatch) => { deadline: number | null } | null {
+  if (world.bundle.config.type === 'mmr-limited') {
+    const stored = new Map(world.bundle.matches.map((m) => [m.id, m.deadlineAt ?? null]));
+    const ofRound = (m: WorldMatch) => world.matches.filter((x) => x.stageId === m.stageId && x.round === m.round && x.side === m.side).map((x) => stored.get(x.id)).filter((x): x is number => !!x);
+    return (m) => {
+      if (m.at === null) return null;
+      if (known(m) && m.at - at < (2 + hashOf(`agreed:${m.id}`) % 4) * DAY) return null;
+      const all = m.stageKind === 'bracket' ? ofRound(m) : [];
+      return { deadline: all.length ? Math.min(...all) : stored.get(m.id) ?? null };
+    };
+  }
+  const roundOf = (m: WorldMatch) => `${m.stageId}:${m.round}:${m.matchday}`;
+  const last = new Map<string, number>();
+  for (const m of world.matches) if (m.at !== null) last.set(roundOf(m), Math.max(last.get(roundOf(m)) ?? 0, m.at));
+  return (m) => {
+    if (m.at === null || m.stageKind === 'bracket' || m.at - at < 2 * DAY || hashOf(`date:${m.id}`) % 3 !== 0) return null;
+    const end = last.get(roundOf(m)) ?? m.at;
+    const day = new Date(end).getUTCDay();
+    return { deadline: end + ((7 - day) % 7) * DAY };
+  };
+}
+
 function cutMatches(world: World, at: number): SeasonMatch[] {
   if (at < world.registration.draw) return [];
   const { swissKnown, slotKnown } = knowledge(world, at);
+  const waiting = undated(world, at, (m) => m.stageKind !== 'bracket' || (slotKnown(m, 'a') && slotKnown(m, 'b')));
   return world.matches.flatMap((m): SeasonMatch[] => {
     if (m.stageKind === 'swiss' && !swissKnown(m)) return [];
+    // A replay is announced once the match it replaces is over.
+    if (m.replacesMatchId && (world.matchById.get(m.replacesMatchId)?.end ?? 0) > at) return [];
     const bracket = m.stageKind === 'bracket';
     const a = bracket && !slotKnown(m, 'a') ? null : m.a;
     const b = bracket && !slotKnown(m, 'b') ? null : m.b;
-    if (m.bye) return [{ ...m, a, b, status: 'bye', scoreA: null, scoreB: null, winnerId: m.end <= at ? m.winnerId ?? a ?? b : null, forfeit: false, games: [] }];
+    if (m.bye) return [{ ...m, a, b, deadline: null, status: 'bye', scoreA: null, scoreB: null, winnerId: m.end <= at ? m.winnerId ?? a ?? b : null, forfeit: false, games: [] }];
     const status: MatchStatus = m.end <= at ? 'done' : m.start <= at ? 'live' : 'upcoming';
-    if (status === 'done') return [{ ...m, status }];
+    if (status === 'done') return [{ ...m, status, deadline: null }];
     const games = m.games.filter((g) => g.end <= at);
     const won = (id: string | null) => games.filter((g) => (g.radiantWin ? g.radiant : g.dire) === id).length;
     const live = status === 'live';
-    return [{ ...m, a, b, status, scoreA: live ? won(m.a) : null, scoreB: live ? won(m.b) : null, winnerId: null, forfeit: false, games }];
+    const wait = live ? null : waiting(m);
+    return [{ ...m, at: wait ? null : m.at, deadline: wait?.deadline ?? null, a, b, status, scoreA: live ? won(m.a) : null, scoreB: live ? won(m.b) : null, winnerId: null, forfeit: false, games }];
   });
 }
 

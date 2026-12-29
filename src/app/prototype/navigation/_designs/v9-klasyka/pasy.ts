@@ -7,8 +7,10 @@
 export const SKEW_DEG = 16;
 export const BAND_H = 320;
 export const GAP = 3;
-/** The page's widest content (shared.css `--site-max`). */
-const SITE_MAX = 1760;
+/** A crest's slanted space: this many times taller than wide, so that a square photo fills it exactly. */
+export const CREST_SHAPE = 1 / (1 - Math.tan((SKEW_DEG * Math.PI) / 180));
+/** The page's widest content (teams.css `--site-max`): wider than other pages, whose columns are text. */
+const SITE_MAX = 2200;
 
 export interface PasyLayout {
   /** The band's padding at each end: a slanted corner reaches this far past its stripe's box. */
@@ -23,12 +25,16 @@ export interface PasyLayout {
   /** Where the chosen team's words start, from the chosen stripe's left edge (the page's gutter, or a safe margin). */
   inset: number;
   crest: number;
+  /** How tall the crest's space at the stripe's foot is; the chosen stripe's crest has the same shape at the band's full height. */
+  foot: number;
+  /** The width of the chosen team's crest space. */
+  tile: number;
   font: number;
   /** How long a name may run along a stripe, above its crest. */
   nameRoom: number;
 }
 
-/** The page's gutter at this width (shared.css: 1.5rem from 640 px, 3rem from 1280 px; centred past `--site-max`). */
+/** The page's gutter at this width (shared.css: 1.5rem from 640 px, 3rem from 1280 px; centred past `SITE_MAX`). */
 export function gutterLeft(width: number): number {
   const g = width >= 1280 ? 48 : width >= 640 ? 24 : 16;
   return Math.max(g, (width - SITE_MAX) / 2 + g);
@@ -48,8 +54,10 @@ export function pasyLayout(width: number, n: number, chosen: number, height = BA
   const inset = Math.max(40, gutterLeft(width) - x(chosen));
   const crest = Math.round(Math.max(18, Math.min(56, narrow - 8)));
   const font = narrow >= 40 ? 13.5 : narrow >= 26 ? 12 : 11;
-  const nameRoom = Math.max(0, (height - 16 - crest - 28) / Math.cos((SKEW_DEG * Math.PI) / 180));
-  return { pad, lean, wide, narrow, x, inset, crest, font, nameRoom };
+  const tile = Math.round(Math.min(height / CREST_SHAPE, wide * 0.34));
+  const foot = Math.round(Math.min(height * 0.34, narrow * CREST_SHAPE));
+  const nameRoom = Math.max(0, (height - foot - 26) / Math.cos((SKEW_DEG * Math.PI) / 180));
+  return { pad, lean, wide, narrow, x, inset, crest, foot, tile, font, nameRoom };
 }
 
 /** How far each stripe's box moved when the chosen stripe changed (for the stripes' slide). */

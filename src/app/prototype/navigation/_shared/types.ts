@@ -11,8 +11,8 @@ export const USERS = ['guest', 'player', 'captain', 'caster', 'organizer'] as co
 export type UserKey = (typeof USERS)[number];
 export const FEATURES = ['pickem', 'fantasy'] as const;
 export type FeatureKey = (typeof FEATURES)[number];
-/** How a page change moves (the picker's "Przejście"); the first is the default. */
-export const TRANSITIONS = ['kierunek', 'kurtyna', 'glebia', 'kaskada', 'mgla'] as const;
+/** How a page change moves; the first is the owner's choice (2026-12-29), the rest only by `&fx=`. */
+export const TRANSITIONS = ['mgla', 'kierunek', 'kurtyna', 'glebia', 'kaskada'] as const;
 export type TransitionKey = (typeof TRANSITIONS)[number];
 /**
  * The phone's navigations of WP-89 in the picker's order ("Telefon", `&phone=1` is the first). The
@@ -22,13 +22,15 @@ export const PHONE_KEYS = ['pasek', 'arkusz', 'pokretlo', 'zakladki', 'kafelki']
 export type PhoneKey = (typeof PHONE_KEYS)[number];
 /** 0 is the frame's own bars, 1 to PHONES the versions. */
 export const PHONES = PHONE_KEYS.length;
+/** The owner's choice, "Arkusz" (2026-12-29); the others only by `&phone=N`. */
+export const PHONE_DEFAULT = PHONE_KEYS.indexOf('arkusz') + 1;
 
 /** What the picker chooses; carried by every address inside the prototype. */
 export interface Choice {
   t: TournamentSlug;
   s: StateKey;
   u: UserKey;
-  /** Features forced on. */
+  /** Features forced on; both unless the address says otherwise (`&on=none`). */
   on: FeatureKey[];
   /** How a page change moves. */
   fx: TransitionKey;
@@ -87,6 +89,8 @@ export interface BundleMatch {
   bestOf: number;
   status: 'scheduled' | 'live' | 'completed' | 'bye' | 'void';
   scheduledAt: number | null;
+  /** The organizer's deadline to play it. */
+  deadlineAt?: number | null;
   completedAt: number | null;
   scoreA: number | null;
   scoreB: number | null;
@@ -105,7 +109,7 @@ export interface BundleMatch {
 export interface BundleRuleParagraph { id: string; parentId: string | null; body: string; commentary: string | null }
 export interface BundleRuleSection { id: string; title: string; paragraphs: BundleRuleParagraph[] }
 export interface BundlePrize { id: string; category: string; description: string; details: string | null }
-export interface BundleStandin { matchId: string; teamId: string; nickname: string; replaced: string | null }
+export interface BundleStandin { matchId: string; teamId: string; nickname: string; replaced: string | null; mmr?: number | null; replacedMmr?: number | null; avatar?: string | null }
 export interface Edition { slug: string; name: string; startsAt: number | null; endsAt: number | null; logoUrl: string | null; primary: string; teams: number; champion: string | null }
 
 export interface Bundle {

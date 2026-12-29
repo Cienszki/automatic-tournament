@@ -1,0 +1,10 @@
+/* The pages of an MMR-limited tournament's Terminarz (SchedulePages.tsx). */
+
+/* A day's name between two hairlines; today in the theme's colour. */
+.v9-rule { display: flex; align-items: center; gap: 22px; height: 40px; margin-top: 6px; font-size: 16px; line-height: 1; text-transform: uppercase; white-space: nowrap; color: var(--ink-title); }
+.v9-rule::before, .v9-rule::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--line-strong)); }
+.v9-rule::after { rotate: 180deg; }
+.v9-rule[data-today] { color: var(--mark); }
+.v9-rule[data-today]::before, .v9-rule[data-today]::after { background: linear-gradient(90deg, transparent, var(--accent)); }
+
+@media (max-width: 1023px) { .v9-rule { font-size: 13.5px; } }

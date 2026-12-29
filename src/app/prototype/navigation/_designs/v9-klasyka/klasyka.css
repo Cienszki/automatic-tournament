@@ -18,7 +18,11 @@
 @media (max-width: 1023px) {
   .v9 { --v9-head: 52px; --v9-shrink: 0px; --v9-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
 }
-html:has(.v9) { scrollbar-gutter: stable; }
+/* The scroll bar stands only on a page that scrolls, in the page's own colours. While a window locks
+   such a page, its place stays, so nothing behind the window moves. */
+html:has(.v9) { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, #fff 30%, var(--v9-page, #0b0b10)) var(--v9-page, #0b0b10); }
+html:has(.v9[data-light]) { scrollbar-color: color-mix(in srgb, #000 34%, var(--v9-page, #ddd)) var(--v9-page, #ddd); }
+html.v9-held { scrollbar-gutter: stable; background: var(--v9-page); }
 html.v9-locked { overflow: hidden; }
 
 .v9-gutter, .v9-gutter-row { padding-inline: 1rem; }
@@ -33,6 +37,8 @@ html.v9-locked { overflow: hidden; }
    tabs follow the large-window zoom as the rail does. One row of tabs is 14 + 44 px; Statystyki's
    two rows are 14 + 44 + 6 + 36 px (selectors.css). */
 .v9-col { width: min(100% - 2 * var(--v9-gut), var(--v9-colmax) * var(--v9-z, 1)); margin-inline: auto; }
+/* A wide window is used as Drużyny uses it: the same column, tabs included, on every page. */
+@media (min-width: 2000px) { .v9 { --v9-colmax: 2104px; } }
 .v9-tabsband { position: relative; z-index: 1; }
 .v9-tabsband-in { zoom: var(--v9-z, 1); padding-top: 14px; }
 .v9[data-band="1"] { --v9-band: calc(58px * var(--v9-z, 1)); }
@@ -157,20 +163,34 @@ html.v9-locked { overflow: hidden; }
   view-transition-name: v9-sheet;
   left: 50%; translate: -50% 0;
   /* Clear of the folder tabs, which stay readable above it: never through them, at any zoom. */
-  top: calc(var(--v9-band) + 24px); bottom: 0;
-  width: min(1120px * var(--v9-z, 1), calc(100vw - 48px));
-  border-radius: 10px 10px 0 0;
-  border: 1px solid var(--line-strong); border-bottom: 0;
-  box-shadow: 0 -20px 80px -20px rgba(0, 0, 0, .6);
+  top: calc(var(--v9-band) + 24px); bottom: 24px;
+  width: min(1440px * var(--v9-z, 1), calc(100vw - 48px));
+  /* The site's cut corners. A clip cuts a border off, so the outline is the sheet itself, seen 1 px around its face. */
+  --cut: 22px;
+  background: var(--line-strong); clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
 }
+@media (min-width: 2500px) { .v9-sheet { width: min(1760px * var(--v9-z, 1), calc(100vw - 48px)); } }
+/* The two arrows stay in place while the names of the matches they lead to change beside them. */
+.v9-next { display: inline-flex; align-items: center; gap: 2px; min-width: 0; font-size: 13px; line-height: 1.3; color: var(--ink-muted); }
+.v9-next:hover, .v9-next:focus-visible { color: var(--ink); }
+.v9-next[data-side="left"] { flex-direction: row-reverse; text-align: right; }
+.v9-next-text { min-width: 0; }
+.v9-next:not(.v9-next-foot) { width: 290px; }
+.v9-next-foot[data-side="left"] { flex-direction: row; text-align: left; }
+.v9-next-foot[data-side="right"] { flex-direction: row-reverse; text-align: right; }
+@media (max-width: 1279px) { .v9-next:not(.v9-next-foot) { width: auto; } .v9-next:not(.v9-next-foot) > .v9-next-text { display: none; } }
 @keyframes v9-sheet-in { from { opacity: 0; transform: translateY(28px); } }
 @keyframes v9-sheet-out { from { transform: translateY(var(--v9-from, 0px)); } to { opacity: 0; transform: translateY(48px); } }
-.v9-sheet > * { zoom: var(--v9-z, 1); }
+.v9-sheet-face { position: absolute; inset: 1px; overflow: hidden; background: var(--surface); clip-path: polygon(calc(var(--cut) - .4px) 0, 100% 0, 100% calc(100% - var(--cut) + .4px), calc(100% - var(--cut) + .4px) 100%, 0 100%, 0 calc(var(--cut) - .4px)); }
+/* A light theme's face is its own picture, a shade lighter than the page: never a flat bright sheet. */
+.v9-sheet-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--surface) 30%, transparent); }
+.v9-sheet > :not(.v9-sheet-face) { position: relative; zoom: var(--v9-z, 1); }
 .v9-sheet-in { animation: v9-sheet-in 240ms var(--v9-ease) both; }
 .v9-sheet-out { animation: v9-sheet-out 180ms ease-in both; }
 .v9-sheet:not(.v9-dragging) { transition: transform 200ms var(--v9-ease); }
 @media (max-width: 1023px) {
-  .v9-sheet { left: 0; translate: none; width: 100%; top: 44px; border-radius: 14px 14px 0 0; border-inline: 0; }
+  .v9-sheet { left: 0; translate: none; width: 100%; top: 44px; bottom: 0; --cut: 16px; clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
+  .v9-sheet-face { clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
   .v9-sheet-head { padding-top: 6px; }
   @keyframes v9-sheet-up { from { transform: translateY(40%); opacity: .6; } }
   .v9-sheet-in { animation-name: v9-sheet-up; animation-duration: 260ms; }
@@ -335,7 +355,7 @@ html[data-v9-fx="kaskada"][data-v9-scope="sub"]::view-transition-new(v9-main) { 
 html[data-v9-fx="mgla"][data-v9-scope="sub"]::view-transition-new(v9-main) { animation: v9-blur-in-soft 220ms ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .v9 *, .v9 *::before, .v9 *::after, .v9-search-panel { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  .v9 *, .v9 *::before, .v9 *::after, .v9-search-panel { animation-duration: 1ms !important; transition-duration: 0s !important; } /* not 1ms: it would delay every font size FitText measures */
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 
@@ -349,3 +369,7 @@ html[data-v9-fx="mgla"][data-v9-scope="sub"]::view-transition-new(v9-main) { ani
 }
 @media (min-width: 2200px) { .v9 { --v9-z: 1.3; } }
 @media (min-width: 2500px) { .v9 { --v9-z: 1.45; } }
+
+/* Before the window is measured (Frame.tsx, booting): nothing shows in a place it will leave. */
+.v9-scene { transition: opacity 140ms; }
+.v9[data-booting] .v9-scene { opacity: 0; }

@@ -64,14 +64,14 @@ export async function readMatches(tournamentId: string, pairings: { matchId: str
   const rows = await t.select({
     id: matches.id, stageId: matches.stageId, groupId: matches.groupId, round: matches.round, matchday: matches.matchday, kind: matches.kind,
     replacesMatchId: matches.replacesMatchId, a: matches.teamAId, b: matches.teamBId, bestOf: matches.bestOf, status: matches.status,
-    scheduledAt: matches.scheduledAt, completedAt: matches.completedAt, scoreA: matches.scoreA, scoreB: matches.scoreB, winnerId: matches.winnerTeamId,
+    scheduledAt: matches.scheduledAt, deadlineAt: matches.deadlineAt, completedAt: matches.completedAt, scoreA: matches.scoreA, scoreB: matches.scoreB, winnerId: matches.winnerTeamId,
     forfeitTeamId: matches.forfeitTeamId, forfeitScope: matches.forfeitScope, bracketSide: matches.bracketSide, bracketPosition: matches.bracketPosition,
     code: matches.code, nw: matches.nextWinnerMatchId, nws: matches.nextWinnerSlot, nl: matches.nextLoserMatchId, nls: matches.nextLoserSlot,
   }).from(matches, ne(matches.status, 'void')).orderBy(asc(matches.scheduledAt), asc(matches.id));
-  return rows.map(({ nw, nws, nl, nls, scheduledAt, completedAt, ...m }) => {
+  return rows.map(({ nw, nws, nl, nls, scheduledAt, deadlineAt, completedAt, ...m }) => {
     const pairing = byMatch.get(m.id);
     return {
-      ...m, scheduledAt: ms(scheduledAt), completedAt: ms(completedAt),
+      ...m, scheduledAt: ms(scheduledAt), deadlineAt: ms(deadlineAt), completedAt: ms(completedAt),
       nextWinner: nw && nws ? { matchId: nw, slot: nws } : null, nextLoser: nl && nls ? { matchId: nl, slot: nls } : null,
       lqStage: pairing?.stage ?? null, lqSlot: pairing?.slot ?? null,
     };
@@ -85,8 +85,9 @@ export async function readContent(tournamentId: string): Promise<Pick<Bundle, 'r
     .from(ruleParagraphs).orderBy(asc(ruleParagraphs.position));
   const prizeRows = await t.select({ id: prizes.id, category: prizes.category, description: prizes.description, details: prizes.details })
     .from(prizes, eq(prizes.visible, true)).orderBy(asc(prizes.position));
-  const requests = await t.select({ matchId: standinRequests.matchId, teamId: standinRequests.teamId, nickname: standinRequests.standinNickname, replacedId: standinRequests.replacedMemberId })
-    .from(standinRequests, inArray(standinRequests.status, ['approved', 'appeal_approved']));
+  const requests = await t.select({ matchId: standinRequests.matchId, teamId: standinRequests.teamId, nickname: standinRequests.standinNickname, replacedId: standinRequests.replacedMemberId, mmr: standinRequests.standinMmr, replacedMmr: standinRequests.replacedMmr,
+    avatar: sql<string | null>`coalesce(${players.avatarMediumUrl}, ${players.avatarFullUrl}, ${players.avatarUrl})` })
+    .from(standinRequests, inArray(standinRequests.status, ['approved', 'appeal_approved'])).leftJoin(players, eq(players.steamId64, standinRequests.standinSteamId64));
   const names = new Map((await t.select({ id: teamMembers.id, nickname: teamMembers.nickname }).from(teamMembers)).map((m) => [m.id, m.nickname]));
   return {
     rules: sections.map((s): BundleRuleSection => ({ ...s, paragraphs: paragraphs.filter((p) => p.sectionId === s.id).map(({ id, parentId, body, commentary }) => ({ id, parentId, body, commentary })) })),

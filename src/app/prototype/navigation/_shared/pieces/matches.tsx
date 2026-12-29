@@ -2,7 +2,7 @@
 
 // Matches and tables in small: rows, one-liners, the countdown, a short table, a record.
 
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { heroName } from '@/lib/stats-lab/heroes';
 import { useNow, useSeason } from '../context';
@@ -58,6 +58,45 @@ export function useSideName(m: SeasonMatch, side: 'a' | 'b'): { team: Team | nul
   return { team: null, text: t(feeder.result === 'winner' ? 'match.winnerOfRound' : 'match.loserOfRound', { round: roundOf(from, season) }) };
 }
 
+/**
+ * A team's name in the theme's heading font, as large as it fits: on one line, or, when that would make
+ * it too small, on two lines between words. Never cut and never broken inside a word. Its largest size
+ * is `max`, or `share` of the row's line height (`--s`), so a container query can resize a row. The text's own
+ * box is watched too, because the theme's (wider) font may arrive after the first measure.
+ */
+export function Name({ text, max: asked, share = 0.62, wrapAt = 0.5, className, style }: { text: string; max?: number; share?: number; /** How far one line may shrink before it becomes two. */ wrapAt?: number; className?: string; style?: React.CSSProperties }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const ink = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    const inner = ink.current;
+    if (!el || !inner) return;
+    const fit = () => {
+      const room = el.clientWidth;
+      if (!room) return;
+      const max = asked ?? Math.round((parseFloat(getComputedStyle(el).getPropertyValue('--s')) || 30) * share);
+      const set = (px: number, wrap: boolean) => { inner.style.fontSize = `${px}px`; inner.style.whiteSpace = wrap ? 'normal' : 'nowrap'; };
+      set(max, false);
+      const wide = inner.offsetWidth;
+      if (wide <= room) return;
+      const one = Math.floor(((max * room) / wide) * 2) / 2 - 0.5;
+      if (one >= max * wrapAt || !text.includes(' ')) { set(one, false); return; }
+      for (let px = Math.round(max * Math.max(0.7, wrapAt)); px > one; px -= 0.5) {
+        set(px, true);
+        if (inner.scrollWidth <= room && inner.offsetHeight <= px * 2.2) return;
+      }
+      set(one, false);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    ro.observe(inner);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => ro.disconnect();
+  }, [text, asked, share, wrapAt]);
+  return <span ref={box} className={cn('block w-full leading-[1.02]', className)} style={style}><span ref={ink} className="inline-block max-w-none align-top">{text}</span></span>;
+}
+
 function Side({ m, side, right, size, nameSize, record }: { m: SeasonMatch; side: 'a' | 'b'; right?: boolean; size: number; nameSize: number; record?: string }) {
   const { team, text } = useSideName(m, side);
   const id = m[side];
@@ -100,19 +139,18 @@ export interface MatchRowProps {
 /** A match as one hairline row, the way the live Terminarz draws it. On a narrow pane the teams stack, so no name ever breaks by letters. */
 export function MatchRow({ match: m, tag, showDay = true, records, className }: MatchRowProps) {
   const season = useSeason();
-  const now = useNow(30_000);
   const w = m.at === null ? null : words(m.at, season.zone);
   const live = m.status === 'live';
-  const soon = m.status === 'upcoming' && m.at !== null && m.at - now < DAY;
-  const bar = live ? 'var(--live)' : soon ? 'var(--accent)' : m.status === 'done' ? 'var(--line-strong)' : 'var(--line)';
-  const extra = m.kind === 'tiebreak' ? t('schedule.extra') : m.kind === 'rematch' ? t('schedule.rematch') : null;
+  const replayed = m.status === 'done' && season.world.replaced.has(m.id);
+  const bar = live ? 'var(--live)' : m.status === 'done' ? 'var(--line-strong)' : 'var(--line)';
+  const extra = replayed ? t('schedule.replayed') : m.kind === 'showmatch' ? t('schedule.showmatch') : m.kind === 'tiebreak' ? t('schedule.extra') : m.kind === 'rematch' ? t('schedule.rematch') : null;
   return (
-    <PlaceLink to={m.place} className={cn('group flex items-stretch gap-3 min-h-[60px] py-1 transition-colors hover:bg-[var(--wash)] focus-visible:bg-[var(--wash)] outline-none focus-visible:ring-2 ring-inset ring-[var(--accent)]', className)} style={{ borderBottom: '1px solid var(--line)' }}>
+    <PlaceLink to={m.place} className={cn('group flex items-stretch gap-3 min-h-[60px] py-1 transition-colors hover:bg-[var(--wash)] focus-visible:bg-[var(--wash)] outline-none focus-visible:ring-2 ring-inset ring-[var(--accent)]', className)} style={{ borderBottom: '1px solid var(--line)', opacity: replayed ? 0.5 : undefined }}>
       <span className={cn('w-[3px] my-1.5 shrink-0', live && 'nav-live-dot')} style={{ background: bar }} />
       <span className="w-[62px] shrink-0 flex flex-col justify-center leading-tight">
         {live ? <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--live)' }}>{t('common.live')}</span>
-          : w ? <><span className="text-[14px] font-bold tabular-nums" style={{ color: soon ? 'var(--ink-heading)' : m.status === 'done' ? 'var(--ink-muted)' : 'var(--ink)' }}>{w.time}</span>{showDay && <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{w.weekday} {w.date}</span>}</>
-            : <span className="text-[11px] leading-tight" style={{ color: 'var(--ink-muted)' }}>{m.status === 'done' ? '' : t('schedule.toBeSet')}</span>}
+          : w ? <><span className="text-[14px] font-bold tabular-nums" style={{ color: m.status === 'done' ? 'var(--ink-muted)' : 'var(--ink)' }}>{w.time}</span>{showDay && <span className="text-[11px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{w.weekday} {w.date}</span>}</>
+            : <span className="text-[11px] leading-tight" style={{ color: 'var(--ink-muted)' }}>{m.status === 'done' ? '' : m.deadline ? t('schedule.until', { date: words(m.deadline, season.zone).date }) : t('schedule.toBeSet')}</span>}
       </span>
       <span className="flex-1 min-w-0 flex flex-col justify-center pr-1">
         {(tag || m.forfeit || extra) && (

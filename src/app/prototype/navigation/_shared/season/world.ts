@@ -7,6 +7,7 @@ import { PERF_NUM_FIELDS } from '@/features/stats/domain/types';
 import type { Place } from '../places';
 import type { Bundle, BundleGroup, BundleMember, BundleStage, TournamentSlug } from '../types';
 import { continueSeason } from '../fixtures/continue';
+import { extraMatches } from '../fixtures/extras';
 import { registrationWindow, type RegistrationWindow } from '../fixtures/moments';
 import { uniqueSlugs } from './slugs';
 
@@ -132,6 +133,8 @@ export interface World {
   matches: WorldMatch[];
   matchById: ReadonlyMap<string, WorldMatch>;
   matchBySlug: ReadonlyMap<string, WorldMatch>;
+  /** Matches another match replaced (a replay): shown dimmed, counted nowhere. */
+  replaced: ReadonlySet<string>;
   /** Every game that can be shown, invented ones included. */
   dataset: StatsDataset;
   /** Times at which something changes, sorted. */
@@ -300,6 +303,7 @@ export function buildWorld(bundle: Bundle): World {
   const games = worldGames(dataset);
   for (const m of all) if (!m.games.length) m.games = games.get(m.id) ?? [];
   settleByes(all, stages);
+  all.push(...extraMatches(bundle, all));
 
   const matches = finishMatches(all, teamById);
   const registration = registrationWindow(bundle, Math.min(...matches.filter((m) => !m.bye).map((m) => m.start)));
@@ -308,6 +312,7 @@ export function buildWorld(bundle: Bundle): World {
   return {
     slug: bundle.slug, bundle, timeZone: bundle.timeZone, stages, groups, groupById, groupBySlug: new Map(groups.map((g) => [g.slug, g])),
     teams, teamById, teamBySlug: new Map(teams.map((t) => [t.slug, t])), players, playerById: new Map(players.map((p) => [p.id, p])),
-    matches, matchById: new Map(matches.map((m) => [m.id, m])), matchBySlug: new Map(matches.map((m) => [m.slug, m])), dataset, events, registration,
+    matches, matchById: new Map(matches.map((m) => [m.id, m])), matchBySlug: new Map(matches.map((m) => [m.slug, m])),
+    replaced: new Set(matches.flatMap((m) => (m.replacesMatchId ? [m.replacesMatchId] : []))), dataset, events, registration,
   };
 }

@@ -10,7 +10,7 @@
    with an accent edge on top. One row; it scrolls sideways when the tabs do not fit, with a soft edge
    only on a side that has more to see (FolderTabs.tsx). Level 2: Statystyki's pages, a size smaller. */
 .v9-ftabs {
-  --ft-r: 10px; --ft-h: 44px; --ft-drop: 6px; --ft-pad: 16px; --ft-size: 12.5px; --ft-fade: 36px;
+  --ft-r: 10px; --ft-h: 44px; --ft-drop: 6px; --ft-pad: 16px; --ft-size: 12.5px; --ft-fade: 36px; --ft-edge: 3px;
   --ft-line: var(--line-strong);
   --ft-back: color-mix(in srgb, #000 22%, transparent);
   --ft-hover: color-mix(in srgb, #000 12%, transparent);
@@ -20,7 +20,7 @@
   --ft-back: color-mix(in srgb, var(--ink) 3%, transparent);
   --ft-hover: color-mix(in srgb, var(--ink) 6%, transparent);
 }
-.v9-ftabs[data-level="2"] { --ft-r: 8px; --ft-h: 36px; --ft-drop: 5px; --ft-pad: 13px; --ft-size: 11.5px; margin-top: 6px; }
+.v9-ftabs[data-level="2"] { --ft-r: 8px; --ft-h: 36px; --ft-drop: 5px; --ft-pad: 13px; --ft-size: 11.5px; --ft-edge: 2px; margin-top: 6px; }
 @media (max-width: 1023px) {
   .v9-ftabs { --ft-h: 40px; --ft-drop: 5px; --ft-pad: 12px; --ft-size: 11.5px; --ft-fade: 28px; }
   .v9-ftabs[data-level="2"] { --ft-h: 34px; --ft-drop: 4px; --ft-pad: 10px; --ft-size: 11px; }
@@ -31,33 +31,32 @@
 .v9-ftabs-strip[data-more-end] { mask-image: linear-gradient(90deg, #000 calc(100% - var(--ft-fade)), transparent); }
 .v9-ftabs-strip[data-more-start][data-more-end] { mask-image: linear-gradient(90deg, transparent, #000 var(--ft-fade), #000 calc(100% - var(--ft-fade)), transparent); }
 
-/* The line: each tab's own foot (not the current one), the gaps, and the rest of the column. */
-.v9-ftabs-row { display: flex; align-items: flex-end; height: var(--ft-h); width: max-content; min-width: 100%; }
-.v9-ftabs-row::after { content: ""; flex: 1 0 0; align-self: stretch; border-bottom: 1px solid var(--ft-line); }
-/* A new group (the playoffs after the rounds, a new month): a gap with a short hairline. */
-.v9-ftab-gap { position: relative; flex: 0 0 22px; align-self: stretch; border-bottom: 1px solid var(--ft-line); }
+/* The line under the tabs, their outlines and the current one's accent edge are one drawing over the row
+   (FolderTabs.tsx, Lines). Here only their place, their faint fills and their labels: all at one level,
+   the current tab taller at its top by exactly the padding it gets there. */
+.v9-ftabs-row { position: relative; display: flex; align-items: flex-end; height: var(--ft-h); width: max-content; min-width: 100%; }
+.v9-ftabs-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* The first paint, before the page's code has drawn the lines. */
+.v9-ftabs-row:not(:has(> .v9-ftabs-lines)) { box-shadow: inset 0 -1px 0 var(--ft-line); }
+.v9-ftabs-row:not(:has(> .v9-ftabs-lines)) .v9-ftab[aria-current="page"] { box-shadow: inset 0 var(--ft-edge) 0 var(--accent); }
+/* A new group (the playoffs after the rounds): a gap with a short hairline. */
+.v9-ftab-gap { position: relative; flex: 0 0 22px; align-self: stretch; }
 .v9-ftab-gap::before { content: ""; position: absolute; left: 10px; bottom: 9px; width: 1px; height: calc(var(--ft-h) - var(--ft-drop) - 18px); background: var(--ft-line); }
 
 .v9-ftab {
   position: relative; flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px;
-  height: calc(var(--ft-h) - var(--ft-drop)); padding-inline: var(--ft-pad); margin-right: 4px;
-  border: 1px solid var(--line); border-bottom-color: var(--ft-line);
+  height: calc(var(--ft-h) - var(--ft-drop)); padding-inline: calc(var(--ft-pad) + 1px); margin-right: 4px;
   border-radius: var(--ft-r) var(--ft-r) 0 0;
   background: var(--ft-back); color: var(--ink-muted);
-  font-size: var(--ft-size); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; white-space: nowrap;
-  outline: none; transition: background-color 140ms, color 140ms, height 140ms;
+  font-size: var(--ft-size); line-height: 1; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; white-space: nowrap;
+  outline: none; transition: background-color 140ms, color 140ms;
 }
-/* The gap after a tab carries the line too. */
-.v9-ftab::after { content: ""; position: absolute; right: -5px; bottom: -1px; width: 4px; height: 1px; background: var(--ft-line); pointer-events: none; }
-.v9-ftab:hover, .v9-ftab:focus-visible { color: var(--ink); height: calc(var(--ft-h) - 2px); background: var(--ft-hover); }
+.v9-ftab:hover, .v9-ftab:focus-visible { color: var(--ink); background: var(--ft-hover); }
 .v9-ftab:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .v9-ftab[aria-current="page"] {
-  z-index: 1; height: var(--ft-h); color: var(--ink-heading);
-  border-color: var(--ft-line); border-bottom-color: transparent;
+  height: var(--ft-h); padding-top: var(--ft-drop); color: var(--ink-heading);
   background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 6%, transparent), transparent);
-  box-shadow: inset 0 3px 0 var(--accent);
 }
 .v9[data-light] .v9-ftab[aria-current="page"] { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent); }
-.v9-ftabs[data-level="2"] .v9-ftab[aria-current="page"] { box-shadow: inset 0 2px 0 var(--accent); }
 
 @media (prefers-reduced-motion: reduce) { .v9-ftab { transition: none; } }

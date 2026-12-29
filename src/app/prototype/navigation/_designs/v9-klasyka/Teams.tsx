@@ -1,14 +1,15 @@
 'use client';
 
 // Drużyny, laid out as the live site: the team selector ("Pasy", TeamStripes.tsx), whose chosen stripe
-// is the team's header (crest, name, tag, record, games, win %, fantasy points, MMR, form, captain);
+// is the team's header (crest, name, tag and motto, games, fantasy points, MMR, the captain's Discord);
 // then Skład, Mecze (the next match marked in it) and Styl gry side by side, stacked on a phone. /teams
 // opens a team at once: the visitor's own, else the first. During sign-ups, how many places are taken
-// and the way to sign up. A player opens as a panel over the right of the team's page.
+// and the way to sign up. A player opens beside the line-up, in the place of the other two columns; on
+// a phone, over the page. From 1200 px of width the page is exactly as tall as the window (teams.css).
 
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useMyTeam, usePersona, useSeason } from '../../_shared/context';
 import { placesOf } from '../../_shared/fixtures/registration';
@@ -19,44 +20,50 @@ import { Countdown } from '../../_shared/pieces/matches';
 import { PlayerPanel, TeamBand, TeamColor } from '../../_shared/pieces/team';
 import type { Place } from '../../_shared/places';
 import { TeamColumns } from '../../_shared/screens/TeamScreens';
+import { teamsInOrder } from '../../_shared/season/order';
 import { neighbours } from '../../_shared/season/resolve';
 import { words } from '../../_shared/season/time';
-import type { Team } from '../../_shared/season/world';
+import type { Player, Team } from '../../_shared/season/world';
 import { t as shared } from '../../_shared/text';
 import { NotFoundScreen } from '../../_shared/screens/NotFoundScreen';
 import { arrivedInTransition } from './motion';
-import { PhoneStripes, TeamStripes, useSwap } from './TeamStripes';
+import { PhoneStripes, TeamStripes, useCrestsReady, useSwap } from './TeamStripes';
 
-/** A player as a panel over the right of the team's page; the team stays in view. */
-function PlayerDrawer({ team, id }: { team: Team; id: string }) {
+/** The player's own buttons: the previous and the next player of the team, and the ×. */
+function PlayerTools({ team, player }: { team: Team; player: Player }) {
   const season = useSeason();
   const t = useTranslations('v9');
-  const player = season.player(team.id, id);
-  const ref = useRef<HTMLDivElement>(null);
-  const enter = useRef(!arrivedInTransition());
-  useEffect(() => { ref.current?.scrollTo({ top: 0 }); }, [id]);
-  const back: Place = team.place;
-  if (!player) return null;
   const { prev, next } = neighbours(season, player.place);
+  const cls = 'w-9 h-9 max-lg:w-11 max-lg:h-11 inline-flex items-center justify-center rounded-full transition-colors hover:bg-[var(--wash)]';
   const arrow = (to: Place | null, side: 'left' | 'right') => {
     const Icon = side === 'left' ? ChevronLeft : ChevronRight;
-    const cls = 'w-9 h-9 inline-flex items-center justify-center rounded-full transition-colors hover:bg-[var(--wash)]';
     return to ? <PlaceLink to={to} replace aria-label={t(side === 'left' ? 'team.prevPlayer' : 'team.nextPlayer')} className={cls}><Icon className="w-4 h-4" aria-hidden /></PlaceLink> : <span className={cn(cls, 'opacity-25')} aria-hidden><Icon className="w-4 h-4" /></span>;
   };
   return (
+    <span className="flex items-center -my-2" style={{ color: 'var(--ink)' }}>
+      {arrow(prev, 'left')}{arrow(next, 'right')}
+      <PlaceLink to={team.place} aria-label={t('team.close')} className={cls}><X className="w-[18px] h-[18px]" aria-hidden /></PlaceLink>
+    </span>
+  );
+}
+
+/** Where the columns stand one under another (a phone), the player slides over the team's page. */
+function PlayerDrawer({ team, player }: { team: Team; player: Player }) {
+  const t = useTranslations('v9');
+  const ref = useRef<HTMLDivElement>(null);
+  const enter = useRef(!arrivedInTransition());
+  useEffect(() => { ref.current?.scrollTo({ top: 0 }); }, [player.id]);
+  return (
     <>
-      <PlaceLink to={back} aria-label={t('team.close')} tabIndex={-1} className="v9-drawer-scrim fixed inset-0 z-[24]" />
+      <PlaceLink to={team.place} aria-label={t('team.close')} tabIndex={-1} className="v9-drawer-scrim fixed inset-0 z-[24]" />
       <aside className={cn('v9-drawer fixed right-0 z-[25] flex flex-col', enter.current && 'v9-drawer-in')} aria-label={player.name} style={{ background: 'var(--surface)', color: 'var(--ink)' }}>
         <div className="shrink-0 flex items-center gap-2 h-12 pl-4 pr-2" style={{ borderBottom: '1px solid var(--line)' }}>
           <TeamCrest team={team} size={22} />
           <span className="text-[13px] truncate" style={{ color: 'var(--ink-muted)' }}>{team.name}</span>
-          <span className="ml-auto flex items-center">
-            {arrow(prev, 'left')}{arrow(next, 'right')}
-            <PlaceLink to={back} aria-label={t('team.close')} className="w-9 h-9 inline-flex items-center justify-center rounded-full transition-colors hover:bg-[var(--wash)]"><X className="w-4 h-4" aria-hidden /></PlaceLink>
-          </span>
+          <span className="ml-auto"><PlayerTools team={team} player={player} /></span>
         </div>
         <div ref={ref} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden nav-scroll">
-          <Pane className="!h-auto"><div key={player.id} className="site-gutter py-5 nav-in"><PlayerPanel player={player} /></div></Pane>
+          <Pane className="!h-auto"><div key={player.id} className="site-gutter py-5 nav-in"><PlayerPanel player={player} heading={false} /></div></Pane>
         </div>
       </aside>
     </>
@@ -96,9 +103,11 @@ export function TeamsPage({ id, player, selectors = true }: { id?: string; playe
   const season = useSeason();
   const nav = useNav();
   const mine = useMyTeam();
-  const team = id ? season.team(id) : mine ?? season.teams[0] ?? null;
+  const ready = useCrestsReady();
+  const team = id ? season.team(id) : mine ?? teamsInOrder(season)[0] ?? null;
   const touch = useRef<{ x: number; y: number } | null>(null);
   const { swap, keep } = useSwap();
+  const [wide, setWide] = useState<boolean | null>(null);
   // The page stays when the team changes (Frame.tsx): back to the top only from far down it.
   const shownId = team?.id;
   const first = useRef(true);
@@ -107,11 +116,12 @@ export function TeamsPage({ id, player, selectors = true }: { id?: string; playe
     if (window.scrollY > 400) window.scrollTo(0, 0);
   }, [shownId]);
   if (id && !team) return <NotFoundScreen />;
+  const open = team && player ? season.player(team.id, player) : null;
   return (
     <>
       <Pane className="!h-auto">
         {!team ? <div className="py-16"><Empty>{shared('team.none')}</Empty></div> : (
-          <div onTouchStart={(e) => { const p = e.touches[0]; touch.current = { x: p.clientX, y: p.clientY }; }}
+          <div className="v9-teampage" data-ready={ready ? '' : undefined} onTouchStart={(e) => { const p = e.touches[0]; touch.current = { x: p.clientX, y: p.clientY }; }}
             onTouchEnd={(e) => {
               const from = touch.current;
               touch.current = null;
@@ -125,18 +135,18 @@ export function TeamsPage({ id, player, selectors = true }: { id?: string; playe
               if (to) nav.go(to, { query: keep });
             }}>
             {selectors && <div className="max-lg:hidden"><TeamStripes team={team} swap={swap} keep={keep} /></div>}
-            <TeamColor team={team}>
+            <TeamColor team={team} className="v9-teambody">
               <div className={cn(selectors && 'lg:hidden')}>
                 {selectors && <PhoneStripes team={team} keep={keep} />}
                 <div className="v9-band"><TeamBand team={team} swap={swap} /></div>
               </div>
               <SignUps />
-              <div className="v9-teamcols v9-teamcols-in" key={team.id}><TeamColumns team={team} /></div>
+              <div className="v9-teamcols"><TeamColumns team={team} player={open} onWide={setWide} tools={open && <PlayerTools team={team} player={open} />} /></div>
             </TeamColor>
           </div>
         )}
       </Pane>
-      {team && player && <TeamColor team={team}><PlayerDrawer team={team} id={player} /></TeamColor>}
+      {team && open && wide === false && <TeamColor team={team}><PlayerDrawer team={team} player={open} /></TeamColor>}
     </>
   );
 }

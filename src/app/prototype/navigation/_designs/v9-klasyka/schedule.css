@@ -10,6 +10,9 @@
   border-radius: 0;
 }
 
+/* The next match, while nothing is live: the same band in the theme's own colour, quieter. */
+.v9-pl-next { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 13%, transparent) 18%, color-mix(in srgb, var(--accent) 13%, transparent) 82%, transparent); border-radius: 0; }
+
 /* The season's calendar before the draw: dates, a hairline with a mark per step, the steps. The step
    we are in has a mark in the theme's colour; the line stops at the last step. */
 .v9-cal-row { grid-template-columns: 6.5rem 12px minmax(0, 1fr); }
@@ -24,11 +27,56 @@
 
 /* The poster follows its own width: from 640 px a computer's, below a phone's (SchedulePoster.tsx). */
 .v9-poster { container-type: inline-size; justify-content: center; padding-block: 20px; }
-.v9-poster-title { font-size: 34px; margin-bottom: 24px; }
+.v9-poster-wide { display: grid; }
 .v9-poster-narrow { display: none; }
 @container (max-width: 639px) {
   .v9-poster-wide { display: none; }
   .v9-poster-narrow { display: grid; }
-  .v9-poster-title { font-size: 17px; margin-bottom: 12px; padding-inline: 16px; }
 }
 @media (max-width: 639px) { .v9-poster { justify-content: flex-start; padding-block: 16px 0; } }
+
+/* -- A fixture as two lines of type (scheduleParts.tsx, Fixture) ----------------------------------- */
+
+/* The result or the hour, the crests, the names; the facts under the names. `--s` is a line's height. */
+.v9-fx { position: relative; min-width: 0; align-self: start; padding-block: 5px; }
+.v9-fx::before { content: ''; position: absolute; inset: 0 -10px; background: var(--wash); opacity: 0; transition: opacity 140ms; pointer-events: none; }
+.v9-fx:hover::before { opacity: 1; }
+.v9-fx-link { position: absolute; inset: 0 -10px; border-radius: 4px; outline: none; }
+.v9-fx-link:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.v9-fx-in { position: relative; pointer-events: none; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(var(--s) * .36); align-items: center; }
+.v9-fx-side { grid-column: 2; display: flex; align-items: center; gap: calc(var(--s) * .3); height: var(--s); min-width: 0; }
+.v9-fx-crest { width: calc(var(--s) * .9) !important; height: calc(var(--s) * .9) !important; }
+.v9-fx-side[data-lost] img { opacity: .5; filter: grayscale(.6); }
+.v9-fx-digit { font-size: calc(var(--s) * .82); line-height: 1; width: .82em; text-align: center; flex-shrink: 0; }
+.v9-fx-time { grid-column: 1; grid-row: 1 / span 2; font-size: calc(var(--s) * .62); line-height: 1; min-width: 2.75em; color: var(--ink-title); }
+.v9-fx[data-scored] .v9-fx-in { grid-template-columns: minmax(0, 1fr); }
+.v9-fx[data-scored] .v9-fx-in > * { grid-column: 1; }
+.v9-fx-tbd { display: block; font-size: .74em; max-width: 6em; color: var(--ink-muted); }
+.v9-facts { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 1px; min-height: 18px; margin-top: 2px; font-size: 12px; line-height: 1.35; color: color-mix(in srgb, var(--ink) 68%, transparent); }
+.v9-facts-one { flex-wrap: nowrap; justify-content: center; column-gap: 11px; max-width: 100%; height: 18px; margin-top: 0; white-space: nowrap; }
+.v9-facts-one > * { flex-shrink: 0; }
+.v9-facts-one .v9-facts-cast { flex-shrink: 1; min-width: 44px; }
+.v9-facts-one .v9-facts-cast > span { overflow: hidden; text-overflow: ellipsis; }
+/* A mark's tooltip says what its icon means. */
+.v9-facts [title] { pointer-events: auto; }
+.v9-fx .v9-facts { padding-left: 1px; }
+.v9-fx[data-replayed] { opacity: .5; }
+
+.v9-pl[data-replayed] { opacity: .5; }
+
+/* -- A league's divisions side by side (ScheduleDivisions.tsx) --------------------------------------- */
+
+.v9-divs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 44px; row-gap: 28px; }
+.v9-div { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 6px; }
+.v9-div-head { display: flex; align-items: center; gap: 10px; min-height: 40px; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 2px solid var(--tier); color: color-mix(in srgb, var(--tier) 72%, var(--ink)); font-size: 20px; line-height: 1; outline: none; }
+.v9-div-head h2 { color: inherit; }
+.v9-div-head:hover h2, .v9-div-head:focus-visible h2 { text-decoration: underline; text-underline-offset: 4px; }
+.v9-div-rest { display: grid; justify-content: center; grid-template-columns: minmax(0, 380px); margin-top: 20px; }
+.v9-div .v9-fx[data-status="live"]::after { content: ''; position: absolute; inset: 0 -14px; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--live) 20%, transparent), transparent 85%); }
+
+/* From 640 to 1000 px two across; below, a phone: the date over its matches, one under another. */
+@container (max-width: 1000px) { .v9-divs { grid-template-columns: repeat(min(var(--n), 2), minmax(0, 1fr)); } }
+@container (max-width: 639px) {
+  .v9-fx { --s: 29px !important; }
+  .v9-divs { grid-template-columns: minmax(0, 1fr); padding-inline: 16px; }
+}

@@ -2,12 +2,13 @@
 
 // Small pieces every screen uses: the pane a screen lives in, headings, crests, faces, heroes.
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { heroIcon, heroImg, heroName } from '@/lib/stats-lab/heroes';
 import { fullAvatar } from '@/components/stats-lab/kit';
 import { useFitText } from '@/components/teams-section/fit';
 import { useTournament } from '@/context/TournamentContext';
+import { crestSrc } from '../fixtures/crests';
 import { t } from '../text';
 import type { Player, Team } from '../season/world';
 
@@ -23,7 +24,7 @@ export const Pane = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
 export function useBox<T extends HTMLElement>(): [React.RefObject<T>, { w: number; h: number }] {
   const ref = useRef<T>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const set = () => setBox((b) => (b.w === el.clientWidth && b.h === el.clientHeight ? b : { w: el.clientWidth, h: el.clientHeight }));
@@ -80,11 +81,11 @@ export function FitText({ text, max, min = 10, lines = 1, className, style }: { 
 type Pic = { className?: string; style?: React.CSSProperties };
 
 /** An image that shows its stand-in when it has no address or does not load. */
-function Picture({ src, alt, fallback, className, style }: Pic & { src: string | null | undefined; alt: string; fallback: React.ReactNode }) {
+function Picture({ src, alt, fallback, className, style, hero }: Pic & { src: string | null | undefined; alt: string; fallback: React.ReactNode; hero?: boolean }) {
   const [failed, setFailed] = useState<string | null>(null);
   if (!src || failed === src) return <>{fallback}</>;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} draggable={false} loading="lazy" decoding="async" onError={() => setFailed(src)} className={cn('select-none', className)} style={style} />;
+  return <img src={src} alt={alt} data-hero={hero ? '' : undefined} draggable={false} loading="lazy" decoding="async" onError={() => setFailed(src)} className={cn('select-none', className)} style={style} />;
 }
 
 const initials = (name: string) => {
@@ -96,7 +97,7 @@ const initials = (name: string) => {
 export function TeamCrest({ team, size = 28, className, alt = '' }: { team: Pick<Team, 'name' | 'logoUrl' | 'tag'> | null | undefined; size?: number; className?: string; alt?: string }) {
   const style = { width: size, height: size };
   return (
-    <Picture src={team?.logoUrl} alt={alt} className={cn('object-contain shrink-0', className)} style={style}
+    <Picture src={team?.logoUrl && crestSrc(team.logoUrl, size > 128)} alt={alt} className={cn('object-contain shrink-0', className)} style={style}
       fallback={<span aria-hidden className={cn('shrink-0 inline-flex items-center justify-center font-bold', className)} style={{ ...style, background: 'var(--wash)', color: 'var(--ink-muted)', fontSize: Math.max(8, size * 0.34) }}>{team ? (team.tag || initials(team.name)).slice(0, 3) : '?'}</span>} />
   );
 }
@@ -112,12 +113,12 @@ export function PlayerAvatar({ player, size = 32, className, ring }: { player: {
 
 /** A hero's square icon. */
 export function HeroIcon({ heroId, size = 24, className }: { heroId: number; size?: number; className?: string }) {
-  return <Picture src={heroId ? heroIcon(heroId) : null} alt={heroId ? heroName(heroId) : ''} className={cn('shrink-0 object-cover', className)} style={{ width: size, height: size }} fallback={<span aria-hidden className={cn('shrink-0 inline-block', className)} style={{ width: size, height: size, background: 'var(--wash)' }} />} />;
+  return <Picture hero src={heroId ? heroIcon(heroId) : null} alt={heroId ? heroName(heroId) : ''} className={cn('shrink-0 object-cover', className)} style={{ width: size, height: size }} fallback={<span aria-hidden className={cn('shrink-0 inline-block', className)} style={{ width: size, height: size, background: 'var(--wash)' }} />} />;
 }
 /** A hero's wide portrait (16:9). */
 export function HeroWide({ heroId, width = 64, className, style }: { heroId: number; width?: number | string; className?: string; style?: React.CSSProperties }) {
   const box: React.CSSProperties = { width, aspectRatio: '16 / 9', ...style };
-  return <Picture src={heroId ? heroImg(heroId) : null} alt={heroId ? heroName(heroId) : ''} className={cn('shrink-0 object-cover', className)} style={box} fallback={<span aria-hidden className={cn('shrink-0 inline-block', className)} style={{ ...box, background: 'var(--wash)' }} />} />;
+  return <Picture hero src={heroId ? heroImg(heroId) : null} alt={heroId ? heroName(heroId) : ''} className={cn('shrink-0 object-cover', className)} style={box} fallback={<span aria-hidden className={cn('shrink-0 inline-block', className)} style={{ ...box, background: 'var(--wash)' }} />} />;
 }
 
 export const ROLE_SHORT: Record<string, string> = { Carry: 'Carry', Mid: 'Mid', Offlane: 'Offlane', 'Soft Support': 'Soft sup.', 'Hard Support': 'Hard sup.' };

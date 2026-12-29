@@ -11,9 +11,15 @@
   position: absolute; inset: 0; transform-origin: 0 50%;
   background: linear-gradient(180deg, color-mix(in srgb, var(--c) 92%, #000), color-mix(in srgb, var(--c) 46%, #000));
 }
+/* The chosen one is dark from the start: a wide stripe in full colour would flash before the header is in. */
+.v9-pasy-stripe[aria-current="page"] .v9-pasy-bg { background: color-mix(in srgb, var(--c) 26%, #0b0b10); }
 .v9-pasy-bg::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; transition: opacity 150ms; }
-.v9-pasy-stripe:hover .v9-pasy-bg::after { opacity: .12; }
-.v9-pasy-stripe[aria-current="page"] .v9-pasy-bg::after { opacity: 0; }
+.v9-pasy-stripe:hover /* The chosen one is dark from the start: a wide stripe in full colour would flash before the header is in. */
+.v9-pasy-stripe[aria-current="page"] .v9-pasy-bg { background: color-mix(in srgb, var(--c) 26%, #0b0b10); }
+.v9-pasy-bg::after { opacity: .12; }
+.v9-pasy-stripe[aria-current="page"] /* The chosen one is dark from the start: a wide stripe in full colour would flash before the header is in. */
+.v9-pasy-stripe[aria-current="page"] .v9-pasy-bg { background: color-mix(in srgb, var(--c) 26%, #0b0b10); }
+.v9-pasy-bg::after { opacity: 0; }
 .v9-pasy-stripe:focus-visible .v9-pasy-clip { box-shadow: inset 0 0 0 3px #fff; }
 .v9-pasy-clip { position: absolute; inset: 0; overflow: hidden; }
 .v9-pasy-name {
@@ -22,10 +28,9 @@
   font-weight: 700; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0, 0, 0, .7);
 }
 .v9-pasy-measure { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; pointer-events: none; }
-/* Centred across the whole stripe (not from its middle, where only half the width would be left to it). */
-.v9-pasy-crest { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; transform: skewX(16deg); filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); }
-.v9-pasy-crest img { max-width: none; }
-.v9-pasy-stripe[aria-current="page"] .v9-pasy-name, .v9-pasy-stripe[aria-current="page"] .v9-pasy-crest { visibility: hidden; }
+/* The crest's space at the foot of the stripe (or, chosen, at the band's full height). */
+.v9-pasy-crest { position: absolute; left: 0; bottom: 0; transform-origin: 0 100%; box-shadow: 0 0 0 2px rgba(0, 0, 0, .55); }
+.v9-pasy-stripe[aria-current="page"] .v9-pasy-crest { box-shadow: 3px 0 0 rgba(0, 0, 0, .55); }
 /* The chosen stripe's panel: upright, as wide as the stripe plus its lean on both sides. */
 .v9-pasy-panel { position: absolute; top: 0; bottom: 0; transform: skewX(16deg); display: flex; align-items: center; }
 .v9-pasy-panel > .v9-pasy-words { position: relative; display: flex; align-items: center; min-width: 0; width: 100%; }
@@ -40,7 +45,7 @@
 @keyframes v9-sw-drift { from { opacity: 0; transform: translateX(calc(var(--v9-dir, 1) * 4%)); } }
 @keyframes v9-sw-sweep { from { opacity: 1; transform: translateX(-105%) skewX(-16deg); } to { opacity: 1; transform: translateX(105%) skewX(-16deg); } }
 
-/* Rozsunięcie (default): the stripes slide apart (TeamStripes.tsx), the dark header comes up behind the words. */
+/* Rozsunięcie: the stripes slide apart (TeamStripes.tsx), the dark header comes up behind the words. */
 [data-swap="slide"] .v9-pasy-bd { animation: v9-sw-fade 300ms 80ms both; }
 [data-swap="slide"] .v9-swap-in { animation: v9-sw-rise 260ms 140ms var(--v9-ease) both; }
 /* Przenikanie: the live site's header: the backdrop cross-fades, the words rise. */
@@ -53,30 +58,108 @@
 /* Przesunięcie: the team comes in from the side it was chosen on. */
 [data-swap="push"] .v9-pasy-bd { animation: v9-sw-drift 320ms var(--v9-ease) both; }
 [data-swap="push"] .v9-swap-in { animation: v9-sw-side 300ms var(--v9-ease) both; }
-/* Herb: the crest flies from its stripe into the header (TeamStripes.tsx), the rest fades in after it. */
-[data-swap="crest"] .v9-pasy-bd { animation: v9-sw-fade 300ms 60ms both; }
-[data-swap="crest"] .v9-swap-in:not(.v9-swap-crest) { animation: v9-sw-fade 240ms 160ms both; }
+/* Herb (the owner's choice): the crest grows from its stripe's foot into the header (TeamStripes.tsx), the rest fades in after it. */
+[data-swap="crest"] .v9-pasy-bd { animation: v9-sw-fade 260ms both; }
+[data-swap="crest"] .v9-swap-in { animation: v9-sw-fade 200ms 140ms both; }
 /* The phone has no stripes to slide or fly from: the words rise. */
-.v9-teamband[data-swap="slide"] .v9-swap-in, .v9-teamband[data-swap="crest"] .v9-swap-in { animation: v9-sw-rise 260ms var(--v9-ease) both; }
+.v9-teamband[data-swap="slide"] .v9-swap-in, .v9-teamband[data-swap="crest"] .v9-swap-in { animation: v9-sw-fade 200ms both; }
 .v9-teamband[data-swap="wipe"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent, var(--team) 30%, var(--team) 70%, transparent); animation: v9-sw-sweep 420ms var(--v9-ease) both; }
-/* The columns under the band follow quietly. */
-.v9-teamcols-in { animation: v9-sw-rise 220ms 60ms var(--v9-ease) both; }
+/* The columns stand still under the band: only what is in them fades to the new team (or player). The
+   old content is gone at once, so nothing is ever drawn over anything else. */
+.v9-fadein { animation: v9-sw-fade 170ms ease-out both; }
+/* Shown whole, once its fonts and crests are here (useCrestsReady). */
+.v9-teampage { transition: opacity 180ms; }
+.v9-teampage:not([data-ready]) { opacity: 0; transition: none; }
+
+/* The same slanted space for a crest outside the stripes (the phone's header). */
+.v9-tile { position: relative; display: block; overflow: hidden; transform: skewX(-16deg); margin-left: 18px; }
+
+/* -- The page under the band ------------------------------------------------------------------- */
+
+/* With room for three columns the page is as tall as the window (divided by the pane's zoom, shared.css),
+   so Skład, Mecze and Styl gry can be composed to it; a very low window scrolls. */
+.v9-teampage { --site-max: 2200px; }
+.v9-pasy-out { filter: grayscale(1) brightness(.75); }
+@container pane (min-width: 1200px) {
+  .v9-teampage { --v9-tz: 1; display: flex; flex-direction: column; height: calc(100dvh / var(--v9-tz)); min-height: 780px; }
+  .v9-teambody { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .v9-teamcols { flex: 1 1 0; min-height: 0; }
+  .v9-teamgrid { height: 100%; }
+}
+@container pane (min-width: 1900px) { .v9-teampage { --v9-tz: 1.15; } }
+@container pane (min-width: 2200px) { .v9-teampage { --v9-tz: 1.3; } }
+@container pane (min-width: 2500px) { .v9-teampage { --v9-tz: 1.45; } }
+
+/* A row with a link of its own (the match) under the links inside it (the opponent). */
+.v9-row { position: relative; display: flex; align-items: center; gap: 14px; padding-inline: 4px 8px; border-bottom: 1px solid var(--line); }
+.v9-row-link-all { position: absolute; inset: 0; outline: none; transition: background-color 150ms; }
+.v9-row-link-all:hover, .v9-row:hover > .v9-row-link-all { background: var(--wash); }
+.v9-row-link-all:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.v9-row-over { position: relative; z-index: 1; outline: none; }
+.v9-row-over:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.v9-row-crest { transition: transform 150ms var(--v9-ease); }
+.v9-row-crest:hover { transform: scale(1.12); }
+/* The next match: the team's light behind it, louder when it is on. */
+.v9-row-next { gap: 18px; padding-inline: 14px; background: linear-gradient(90deg, color-mix(in srgb, var(--team) 24%, transparent), transparent 85%); box-shadow: inset 3px 0 0 var(--team); }
+.v9-row-next[data-live] { background: linear-gradient(90deg, color-mix(in srgb, var(--live) 24%, transparent), transparent 85%); box-shadow: inset 3px 0 0 var(--live); }
+/* A series: the whole of it is one link; its games open under its line while another's close, at the
+   same pace, so the list keeps its height. */
+.v9-ser { border-bottom: 1px solid var(--line); }
+.v9-ser-link { display: block; padding-inline: 4px 2px; outline: none; transition: background-color 150ms; }
+.v9-ser-link:hover { background: var(--wash); }
+.v9-ser-link:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.v9-ser-body { display: flex; flex-direction: column; justify-content: center; overflow: hidden; opacity: 0; visibility: hidden; transition: height 240ms cubic-bezier(.4, 0, .2, 1), opacity 180ms, visibility 240ms; }
+.v9-ser[data-open] .v9-ser-body { opacity: 1; visibility: visible; }
+.v9-ser-mark { width: 16px; height: 16px; flex-shrink: 0; color: var(--ink-muted); opacity: .55; transition: opacity 150ms, transform 150ms; }
+.v9-ser-link:hover .v9-ser-mark, .v9-row:hover .v9-ser-mark { opacity: 1; color: var(--ink-heading); }
+
+/* How it plays (teamStyle.tsx): a share as a bar cut by the band's slant, a value on the scale of all teams. */
+.v9-split { position: relative; display: flex; gap: 3px; height: 12px; overflow: hidden; }
+.v9-split > i { display: block; transform: skewX(-16deg); min-width: 6px; }
+.v9-split > i:first-child { margin-left: -4px; background: var(--team); }
+.v9-split > i:last-child { flex: 1; margin-right: -4px; background: color-mix(in srgb, var(--ink) 20%, transparent); }
+.v9-scale { position: relative; height: 18px; }
+.v9-scale::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line-strong); }
+.v9-scale > i { position: absolute; bottom: 0; width: 2px; height: 8px; margin-left: -1px; background: color-mix(in srgb, var(--ink) 34%, transparent); transform: skewX(-16deg); transform-origin: 0 100%; }
+.v9-scale > i[data-on] { width: 5px; height: 18px; margin-left: -2.5px; background: var(--team); }
+
+/* A player's games (playerHistory.tsx). A lost game is greyed and says so with a letter too. */
+.v9-hist { outline: none; transition: background-color 150ms; }
+.v9-hist:hover { background: var(--wash); }
+.v9-hist:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.v9-hist-lost img[data-hero] { filter: grayscale(1) brightness(.62); }
+.v9-wl { display: inline-grid; place-items: center; width: 18px; height: 18px; font-size: 11.5px; font-weight: 800; line-height: 1; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); background: color-mix(in srgb, var(--ink) 16%, var(--surface)); color: var(--ink-muted); }
+.v9-wl[data-won] { background: var(--mark); color: var(--surface); }
+
+.v9-turn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--ink); transition: background-color 150ms; }
+.v9-turn:hover:not(:disabled) { background: var(--wash); }
+.v9-turn:disabled { opacity: .25; }
+.v9-turn:focus-visible { outline: 2px solid var(--accent); }
+
+/* A note on a number (pieces/tip.tsx); a dotted line under a word says there is one. */
+.v9-tip { position: fixed; z-index: 58; left: 0; top: 0; zoom: var(--v9-z, 1); max-width: 300px; padding: 9px 13px; font-size: 13px; line-height: 1.4; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .55); animation: v9-fade-in 120ms both; }
+.v9-tip-word { text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.v9-tip-on { cursor: help; outline: none; }
+.v9-tip-on:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+/* As wide as the window without its scrollbar (100vw counts it). */
+.v9-drawer { max-width: 100%; }
 
 /* -- The phone: Pasy as a row to swipe -------------------------------------------------------- */
 
 .v9-pasy-phone { display: flex; gap: 3px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; padding: 10px 22px; mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
 .v9-pasy-phone::-webkit-scrollbar { display: none; }
 .v9-pasy-phone > a {
-  position: relative; flex: 0 0 64px; height: 76px; scroll-snap-align: center; transform: skewX(-12deg); outline: none; color: #fff;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 92%, #000), color-mix(in srgb, var(--c) 46%, #000));
-  opacity: .72; transition: opacity 150ms;
+  position: relative; flex: 0 0 62px; height: 82px; overflow: hidden; scroll-snap-align: center; transform: skewX(-16deg); outline: none; color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #000), color-mix(in srgb, var(--c) 92%, #000));
+  opacity: .66; transition: opacity 150ms;
 }
 .v9-pasy-phone > a[aria-current="page"] { opacity: 1; box-shadow: inset 0 -3px 0 #fff; }
 .v9-pasy-phone > a:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
-.v9-pasy-phone > a > span { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transform: skewX(12deg); }
-.v9-pasy-phone-tag { max-width: 60px; overflow: hidden; white-space: nowrap; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
+.v9-pasy-phone-crest { position: absolute; left: 0; top: 0; width: 62px; height: 60px; }
+.v9-pasy-phone-tag { position: absolute; left: 0; right: 0; bottom: 4px; transform: skewX(16deg); text-align: center; overflow: hidden; white-space: nowrap; font-size: 10.5px; line-height: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
 
 @media (prefers-reduced-motion: reduce) {
-  .v9-pasy-bg::after, .v9-pasy-phone > a { transition: none; }
-  [data-swap] .v9-pasy-bd, [data-swap] .v9-swap-in, [data-swap] .v9-pasy-panel::after, .v9-teamband[data-swap]::after, .v9-teamcols-in { animation: none !important; }
+  .v9-pasy-bg::after, .v9-pasy-phone > a, .v9-teampage, .v9-ser-body { transition: none; }
+  [data-swap] .v9-pasy-bd, [data-swap] .v9-swap-in, [data-swap] .v9-pasy-panel::after, .v9-teamband[data-swap]::after, .v9-fadein, .v9-tip { animation: none !important; }
 }

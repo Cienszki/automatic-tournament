@@ -24,7 +24,8 @@ import { PrivacyScreen, PrizesScreen, RulesScreen } from './TextScreens';
 
 export function PlaceScreen({ place, ...props }: ScreenProps & { place: Place }) {
   const season = useSeason();
-  if (!exists(season, place)) return <NotFoundScreen {...props} />;
+  // The prizes answer for themselves: a tournament without them can still show a demo (`&prizes=demo`).
+  if (place.kind !== 'prizes' && !exists(season, place)) return <NotFoundScreen {...props} />;
   switch (place.kind) {
     case 'start': return <StartScreen {...props} />;
     case 'tables': return <TablesScreen {...props} />;

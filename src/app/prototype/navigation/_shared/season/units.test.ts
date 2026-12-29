@@ -49,33 +49,21 @@ describe('the steps of a league and a Swiss', () => {
 describe('the calendar of an MMR-limited tournament', () => {
   const list = [0, 0.5, 1, 2, 3, 4, 7, 8, 9, 15, 16].map((n, i) => match({ id: `c${String(i).padStart(2, '0')}`, at: day(n), groupId: 'A' }));
   const units = buildUnits('mmr-limited', [...list].reverse(), ZONE, 0, false);
-  it('puts every dated match in date order, five to a column, named by its dates', () => {
-    expect(units.map((u) => u.matches.map((m) => m.id))).toEqual([['c00', 'c01', 'c02', 'c03', 'c04'], ['c05', 'c06', 'c07', 'c08', 'c09'], ['c10']]);
+  it('puts every dated match in its week, Monday to Sunday, in date order', () => {
+    expect(units.map((u) => u.matches.map((m) => m.id))).toEqual([['c00', 'c01', 'c02', 'c03', 'c04', 'c05'], ['c06', 'c07', 'c08'], ['c09', 'c10']]);
     expect(units.map((u) => [u.key, u.short, u.label])).toEqual([
-      ['2026-06-22', '22–25 cze', '22–25 czerwca'], ['2026-06-26', '26 cze – 7 lip', '26 czerwca – 7 lipca'], ['2026-07-08', '8 lip', '8 lipca'],
+      ['2026-06-22', '22–28 cze', '22–28 czerwca'], ['2026-06-29', '29 cze – 5 lip', '29 czerwca – 5 lipca'], ['2026-07-06', '6–12 lip', '6–12 lipca'],
     ]);
-  });
-  it('keeps date order inside a column, a live match included', () => {
-    const live = buildUnits('mmr-limited', [match({ id: 'x', at: day(0) }), match({ id: 'y', at: day(1), status: 'live' })], ZONE, 0, false);
-    expect(live[0].matches.map((m) => m.id)).toEqual(['x', 'y']);
   });
   it('leaves out byes and matches without a date', () => {
     const some = buildUnits('mmr-limited', [match({ id: 'a' }), match({ id: 'b', at: null }), match({ id: 'c', status: 'bye' })], ZONE, 0, false);
     expect(some.flatMap((u) => u.matches.map((m) => m.id))).toEqual(['a']);
   });
-  it('gives two columns that start on one day their own addresses', () => {
-    const busy = buildUnits('mmr-limited', Array.from({ length: 7 }, (_, i) => match({ id: `d${i}`, at: day(0, i * 0.1) })), ZONE, 0, false);
-    expect(busy.map((u) => u.key)).toEqual(['2026-06-22', '2026-06-22-2']);
-  });
-  it('opens on the column with the next match, and an old address of a day on its column', () => {
+  it('opens on the week with the next match, and any address of a day on its week', () => {
     const played = buildUnits('mmr-limited', list.map((m, i) => (i < 6 ? { ...m, status: 'done' as const, scoreA: 2, scoreB: 1, winnerId: 'a' } : m)), ZONE, 0, false);
-    expect(currentUnit(played, day(3, 4), ZONE)).toBe(1);
-    expect(unitByKey(units, '2026-06-30', ZONE)?.key).toBe('2026-06-26');
-    expect(unitByKey(units, '2026-07-05', ZONE)).toBeNull();
-    expect(unitByKey(units, '2026-06-26', ZONE)?.key).toBe('2026-06-26');
-  });
-  it('separates the playoffs from the group stage in the tabs', () => {
-    const cup = buildUnits('mmr-limited', [0, 1, 2, 3, 4, 20].map((n) => match({ at: day(n), stageKind: n > 10 ? 'bracket' : 'round_robin' })), ZONE, 0, false);
-    expect(cup.map((u) => u.group)).toEqual(['Faza grupowa', 'Playoffy']);
+    expect(currentUnit(played, day(5), ZONE)).toBe(1);
+    expect(unitByKey(units, '2026-06-30')?.key).toBe('2026-06-29');
+    expect(unitByKey(units, '2026-06-26-2')?.key).toBe('2026-06-22');
+    expect(unitByKey(units, '2026-07-20')).toBeNull();
   });
 });

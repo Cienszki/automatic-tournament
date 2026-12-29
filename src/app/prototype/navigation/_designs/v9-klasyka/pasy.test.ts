@@ -26,12 +26,16 @@ describe('Pasy', () => {
     expect(many.wide).toBeGreaterThanOrEqual(640);
   });
   it('starts the first team’s words where the page’s columns start', () => {
-    for (const w of [1848, 2323, 2488]) {
+    for (const w of [2323, 2488]) {
       const l = pasyLayout(w, 12, 0);
       expect(l.x(0) + l.inset).toBeCloseTo(gutterLeft(w), 5);
     }
+    // At 1920 the columns start left of where the slanted edge lets words begin: the safe margin wins.
+    const pc = pasyLayout(1848, 12, 0);
+    expect(gutterLeft(1848)).toBeLessThan(pc.x(0) + 40);
+    expect(pc.inset).toBe(40);
     // At 3440 the columns start far in: the words follow them.
-    expect(gutterLeft(2323)).toBeGreaterThan(300);
+    expect(gutterLeft(2323)).toBeGreaterThan(100);
   });
   it('keeps a margin for a team further along the band', () => {
     expect(pasyLayout(1848, 12, 6).inset).toBe(40);

@@ -68,6 +68,9 @@ function ownQuery(search: string): URLSearchParams {
   return q;
 }
 
+/** The picker's version switches (`useVariant`, picker.tsx): `x-…` stays in the address from page to page. */
+const variantsOf = (search: string): URLSearchParams => new URLSearchParams([...ownQuery(search)].filter(([k]) => k.startsWith('x-')));
+
 function directionOf(from: Place, to: Place): Direction {
   if (samePlace(from, to)) return 'across';
   const a = depthOf(from);
@@ -133,7 +136,7 @@ export function NavProvider({ path, search, slug, children }: { path: string; se
   }, []);
 
   const own = useCallback((options?: Pick<GoOptions, 'query' | 'keepQuery'>) => {
-    const q = options?.keepQuery ? ownQuery(here.search) : new URLSearchParams();
+    const q = options?.keepQuery ? ownQuery(here.search) : variantsOf(here.search);
     for (const [k, v] of Object.entries(options?.query ?? {})) if (v === null) q.delete(k); else q.set(k, v);
     return q;
   }, [here.search]);
@@ -147,7 +150,7 @@ export function NavProvider({ path, search, slug, children }: { path: string; se
     };
     const choose: Nav['choose'] = (change, to) => {
       const picked = { ...choice, ...change };
-      const url = urlOf(to ?? place, picked, !to ? ownQuery(here.search) : null);
+      const url = urlOf(to ?? place, picked, !to ? ownQuery(here.search) : variantsOf(here.search));
       if (picked.t !== choice.t) router.push(url);
       else move(url, !to, to ?? null);
     };

@@ -6,5 +6,5 @@ import type { World } from '../season/world';
 
 export function placesOf(world: World): number {
   const limit = world.bundle.config.maxTeams;
-  return typeof limit === 'number' && limit > 0 ? limit : world.teams.length;
+  return typeof limit === 'number' && limit > 0 ? Math.max(limit, world.teams.length) : world.teams.length;
 }
