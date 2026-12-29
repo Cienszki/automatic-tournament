@@ -65,6 +65,12 @@ describe('the rulebook', () => {
     expect(section('kary').hasAttribute('data-open')).toBe(false);
   });
 
+  it('marks the first section in the contents at the top of the page, however short it is', async () => {
+    await show();
+    await act(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
+    expect([...document.querySelectorAll('.rl-contents a')].map((a) => a.hasAttribute('data-on'))).toEqual([true, false]);
+  });
+
   it("lets nothing of an organizer's text become markup or a script", async () => {
     const { container } = await show();
     expect(container.querySelector('img, script, .rl-body b')).toBeNull();
