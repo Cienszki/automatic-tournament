@@ -6,7 +6,7 @@
 // pathNow, oldHomeRedirect (domain/redirects); buildSearchIndex, search (domain/search). The frame's
 // components (SiteFrame, PageColumn) are in frame.ts; the server reads in queries.ts.
 
-export { ID, STEP, STATS_PATHS, STATS_OVERVIEW_IDS, depthOf, parentOf, parsePath, pathOf, placeOfSegments, samePlace, type Place, type PlaceKind } from './domain/places';
+export { ID, STEP, STATS_PATHS, STATS_OVERVIEW_IDS, depthOf, isOfOneEdition, parentOf, parsePath, pathOf, placeOfSegments, samePlace, type Place, type PlaceKind } from './domain/places';
 export {
   CATEGORY_IDS, CATEGORY_PAGES, GUEST, WORDS, categoryOf, categoryPlaces, navigationModel, railPlaces, shownWords, statsOrder, wordOf, wordPlace,
   type CategoryId, type NavEntry, type NavigationInput, type NavigationModel, type SiteFeatures, type TablesDoor, type Visitor, type Word,

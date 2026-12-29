@@ -10,7 +10,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { buildSchedule } from '@/features/schedule';
+import { buildView } from '@/features/schedule';
 import { listSchedule, readMatchDetail } from '@/features/schedule/queries';
 import { standingsPerGroup } from '@/features/stats';
 import { loadTournamentInput } from '@/features/stats/queries';
@@ -20,7 +20,7 @@ import { tournaments } from '@/platform/db';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { runImport } from '../../../../scripts/import/run';
 import { causeOf, CAUSES, type Cause } from './causes';
-import { compareDialog, compareSchedule, compareTeams, newSets, type Difference } from './compare';
+import { compareDialog, compareSchedule, compareTeams, type Difference } from './compare';
 import { readOldCapture } from './old-capture';
 import { oldSchedulePage } from './old-schedule';
 
@@ -31,11 +31,13 @@ const CAPTURES = [process.env.IMPORT_DATA_EXPORTS, join(ROOT, 'data-exports'), j
 
 async function newPages(t: TestDb, slug: string) {
   const [row] = await t.db.select().from(tournaments).where(eq(tournaments.slug, slug));
-  const { id, locale, timeZone, formatPreset: format } = row;
+  const { id, name, theme, locale, timeZone, formatPreset: format, settings } = row;
   return {
     id,
     teams: orderTeams(await listTeams(t.db, id), { league: format === 'league', locale }),
-    schedule: buildSchedule(await listSchedule(t.db, id), { format, locale, timeZone }),
+    schedule: buildView(await listSchedule(t.db, id), {
+      format, locale, timeZone, name, theme, captainsSchedule: settings.scheduling.method === 'captain', base: `/${slug}`, streamUrl: null,
+    }),
   };
 }
 
@@ -43,7 +45,7 @@ async function differences(t: TestDb, root: string, slug: string) {
   const capture = readOldCapture(root, slug);
   const now = await newPages(t, slug);
   const out: Difference[] = [...compareTeams(capture, now.teams), ...compareSchedule(capture, now.schedule)];
-  const cards = new Map(newSets(now.schedule).flatMap((s) => s.cards).map((c) => [c.id, c]));
+  const cards = now.schedule.season.byId;
   const oldCards = oldSchedulePage(capture).flatMap((s) => s.cards);
   for (const card of oldCards) {
     const detail = await readMatchDetail(t.db, now.id, card.id);

@@ -5,7 +5,6 @@
 import { OWNER_CORRECTIONS } from '../../../../scripts/import/corrections';
 import type { Difference } from './compare';
 import { oldTime, type Data, type OldCapture } from './old-capture';
-import { oldSchedulePage } from './old-schedule';
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const list = (x: unknown) => x as unknown[];
@@ -20,9 +19,9 @@ export const CAUSES = {
   noStoredForm: 'the old site never stored recent results for this tournament; the new page computes them from the matches (ADR-11)',
   ownerCorrection: 'owner correction applied by the import',
   renamed: 'the old card kept the team name of the day the match was made; the new page shows the team\'s name',
-  playedTime: 'Letnia\'s old card showed when the result was entered and ordered by a default slot; the new page has the time the match was played (`dateTime`), as every other tournament\'s card',
-  letniaPlayoffs: 'Letnia\'s old match documents lack `isPlayoff`, so its playoff matches had no badge; the new page knows the bracket',
-  byTime: 'the old column kept the document id order (finished Swiss matches have no `completed_at`, league columns were not sorted); the new page orders by time',
+  playedTime: 'Letnia\'s old card showed when the result was entered; the new page has the time the match was played (`dateTime`), as every other tournament\'s card',
+  letniaPlayoffs: 'Letnia\'s old match documents lack `isPlayoff`, so the old page did not tell its playoff matches from the rest; the new page knows the bracket',
+  playedUnscheduled: 'the old page hid a match whose time was never confirmed, also once it was played; the new page lists every played match with a time',
   standinRequest: 'the old dialog read only the copy of approved requests on the match, which lacks this one; the new dialog reads the requests',
   unknownPlayer: 'the old dialog did not know the account ("Nieznany (ID: …)": a former member, a guest or a stand-in without a copy); the new one has the player',
   rosterName: 'the old dialog took the name of the global Steam profile, because roster documents keep no nickname; the new one uses the roster\'s name, as the teams page does',
@@ -73,32 +72,11 @@ function scheduleCause(d: Difference, capture: OldCapture): Cause | null {
     }
     case 'match date':
       return capture.legacy && d.old === oldTime(doc.completed_at) && d.now === (oldTime(doc.dateTime) ?? oldTime(doc.scheduled_for)) ? 'playedTime' : null;
-    case 'match playoff badge':
-      return capture.legacy && doc.playoff_match_id && doc.isPlayoff === undefined && d.old === null && typeof d.now === 'string' ? 'letniaPlayoffs' : null;
-    // The set keys and the matches as a whole are the same (no "schedule sets", "match missing" or "match added").
-    case 'set content': return capture.legacy && same(list(d.now), playedColumns(capture)[Number(d.id)]) ? 'playedTime' : null;
-    case 'set order': return capture.legacy ? null : orderCause(d, capture);
+    case 'match in the playoffs':
+      return capture.legacy && doc.playoff_match_id && doc.isPlayoff === undefined && d.old === false && d.now === true ? 'letniaPlayoffs' : null;
+    case 'match added': return doc.schedulingStatus === 'unscheduled' && doc.status === 'completed' ? 'playedUnscheduled' : null;
     default: return null;
   }
-}
-
-/** Letnia's shown matches by the time they were played, in fives, as "time,id". */
-function playedColumns(capture: OldCapture): string[][] {
-  const shown = oldSchedulePage(capture).flatMap((s) => s.cards).map((c) => {
-    const { data } = capture.docs('matches').find((m) => m.id === c.id)!;
-    return { id: c.id, at: oldTime(data.dateTime) ?? oldTime(data.scheduled_for) ?? 0 };
-  }).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
-  return Array.from({ length: Math.ceil(shown.length / 5) }, (_, i) => shown.slice(i * 5, i * 5 + 5).map((c) => `${c.at},${c.id}`));
-}
-
-/** Both orders are given as "time,id" of each card. */
-function orderCause(d: Difference, capture: OldCapture): Cause | null {
-  const ids = (x: unknown) => (list(x) as string[]).map((s) => s.slice(s.indexOf(',') + 1));
-  const finished = (id: string) => oldTime(capture.docs('matches').find((m) => m.id === id)!.data.completedAt) ?? 0;
-  const at = (x: unknown) => (list(x) as string[]).map((s) => Number(s.split(',')[0]));
-  const documentOrder = same(ids(d.old), [...ids(d.old)].sort());
-  const now = capture.type === 'swiss' ? ids(d.now).map(finished) : at(d.now);
-  return documentOrder && now.every((t, i) => i === 0 || now[i - 1] <= t) ? 'byTime' : null;
 }
 
 function dialogCause(d: Difference, capture: OldCapture): Cause | null {

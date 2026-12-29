@@ -1,4 +1,5 @@
 // The schedule's components, apart from index.ts so that scripts and other features' pure code can
 // import that one without React.
 
-export { ScheduleView } from './components/ScheduleView';
+export { StepScreen } from './components/schedule/StepScreen';
+export { SeasonCalendar } from './components/schedule/SeasonCalendar';

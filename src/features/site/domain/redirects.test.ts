@@ -43,7 +43,9 @@ describe("where a place's address leads today", () => {
   it('opens the built places at their own address', () => {
     expect(pathNow({ kind: 'schedule' })).toBe('/schedule');
     expect(pathNow({ kind: 'teams' })).toBe('/teams');
-    expect(isBuilt({ kind: 'schedule', step: 'round-2' })).toBe(false);
+    expect(pathNow({ kind: 'schedule', step: 'round-2' })).toBe('/schedule/round-2');
+    expect(pathNow({ kind: 'match', id: 'statek-vs-bociarnia' })).toBe('/matches/statek-vs-bociarnia');
+    expect(isBuilt({ kind: 'team', id: 't1' })).toBe(false);
   });
 
   it("opens the rest on today's page for it", () => {
@@ -66,9 +68,7 @@ describe("where a place's address leads today", () => {
     expect(pathNow({ kind: 'account' })).toBe('/account');
   });
 
-  it('opens a step and a match in Terminarz, a team and a player in Drużyny with the team lit', () => {
-    expect(pathNow({ kind: 'schedule', step: 'round-2' })).toBe('/schedule');
-    expect(pathNow({ kind: 'match', id: 'm1' })).toBe('/schedule');
+  it('opens a team and a player in Drużyny with the team lit', () => {
     expect(pathNow({ kind: 'team', id: 't1' })).toBe('/teams?team=t1');
     expect(pathNow({ kind: 'player', team: 't1', id: 'p1' })).toBe('/teams?team=t1');
   });

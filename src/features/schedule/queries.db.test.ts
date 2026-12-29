@@ -2,7 +2,7 @@
 import { and, eq, ne } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
-import { matches, matchCasters, performances, standinRequests, teamMembers, tournaments, users } from '@/platform/db';
+import { matches, matchCasters, performances, rescheduleRequests, standinRequests, teamMembers, tournaments, users } from '@/platform/db';
 import { aUser, buildSeed, insertWorld } from '../../../scripts/seed';
 import { listSchedule, MATCH_DETAIL_READS, readMatchDetail, SCHEDULE_READS } from './queries';
 
@@ -35,13 +35,36 @@ describe('listSchedule', () => {
     const own = await t.db.select({ id: matches.id }).from(matches).where(eq(matches.tournamentId, 'seed-liga'));
     expect(rows.matches.map((m) => m.id).sort()).toEqual(own.map((m) => m.id).sort());
     expect(rows.teams).toHaveLength(18);
-    expect(new Set(rows.matches.map((m) => m.stageKind))).toEqual(new Set(['round_robin']));
+    expect(rows.stages.map((s) => s.kind)).toEqual(['round_robin']);
+    expect(new Set(rows.matches.map((m) => m.slug)).size).toBe(own.length);
     expect(rows.groups.map((g) => g.tier)).toEqual([...rows.groups].map((_, i) => i + 1));
   });
 
   it('names the bracket matches of a tournament with playoffs', async () => {
     const rows = await listSchedule(t.db, 'seed-grupy');
-    expect(new Set(rows.matches.map((m) => m.stageKind))).toEqual(new Set(['round_robin', 'bracket']));
+    expect(rows.stages.map((s) => s.kind)).toEqual(['round_robin', 'bracket']);
+  });
+
+  it('reads who casts a match, a new time nobody answered and the accepted stand-ins', async () => {
+    const m = await aMatchOf('seed-grupy', 'scheduled');
+    const own = { tournamentId: 'seed-grupy', matchId: m.id };
+    await t.db.insert(users).values([aUser({ id: 'list-caster', nickname: ' Dzoszkuna ', streamUrl: 'javascript:alert(1)', email: 'hidden@example.test' })]);
+    await t.db.insert(matchCasters).values({ ...own, userId: 'list-caster', isMain: true });
+    const ask = { ...own, teamId: m.teamAId!, originalAt: m.scheduledAt };
+    await t.db.insert(rescheduleRequests).values([
+      { ...ask, id: 'p1', proposedAt: new Date('2026-11-25T19:00:00Z'), status: 'pending' },
+      { ...ask, id: 'p0', proposedAt: new Date('2026-11-24T19:00:00Z'), status: 'rejected' },
+    ]);
+    const standin = { ...own, teamId: m.teamAId!, standinMmr: 4100 };
+    await t.db.insert(standinRequests).values([
+      { ...standin, id: 'l1', standinNickname: 'Wchodzi', status: 'approved' }, { ...standin, id: 'l2', standinNickname: 'Czeka', status: 'pending' },
+    ]);
+    const rows = await listSchedule(t.db, 'seed-grupy');
+    expect(rows.casters).toEqual([{ matchId: m.id, name: 'Dzoszkuna', streamUrl: null, isMain: true }]);
+    expect(rows.proposals).toEqual([{ matchId: m.id, originalAt: m.scheduledAt?.toISOString() ?? null, proposedAt: '2026-11-25T19:00:00.000Z' }]);
+    expect(rows.standins).toEqual([{ matchId: m.id, teamId: m.teamAId, nickname: 'Wchodzi' }]);
+    expect(JSON.stringify(rows)).not.toMatch(/hidden@|4100/);
+    expect((await listSchedule(t.db, 'seed-liga')).casters).toEqual([]);
   });
 
   it('is plain JSON and runs the same number of statements whatever the size', async () => {

@@ -20,13 +20,14 @@ vi.mock('@/platform/cache', async () => {
   return { ...actual, cachedQuery: cache.cachedQuery, invalidate: cache.invalidate };
 });
 // React's per-request cache exists only inside Next's server; the loader is the same without it.
+vi.mock('react', async () => ({ ...(await vi.importActual<typeof import('react')>('react')), cache: <T>(read: T) => read }));
 vi.mock('../../load-shell', async () => ({ loadShell: (await import('@/features/tournaments/queries')).getPublicTournamentShell }));
 
 const { tagsForChange } = await import('@/platform/cache/changes');
 const { insertPermissionWorld } = await import('@/platform/auth/testing');
 const { getCachedDataset } = await import('@/features/stats/queries');
 const { getMatchDetail } = await import('@/features/schedule/queries');
-const { loadSchedulePage } = await import('../schedule/load');
+const { loadSchedule } = await import('../schedule/load');
 const { loadTeamsPage } = await import('./load');
 const { teamSectionHref } = await import('./team-address');
 const { aMatch, aStage } = await import('../../../../../scripts/seed');
@@ -47,7 +48,7 @@ const setStatus = (status: 'draft' | 'active') => t.db.update(tournaments).set({
 /** What every public read of t-one answers: each page's data, the team's address, and the two API reads. */
 const publicReads = async () => ({
   teams: await loadTeamsPage('t-one'),
-  schedule: await loadSchedulePage('t-one'),
+  schedule: await loadSchedule('t-one'),
   team: await teamSectionHref('t-one', 'team-a'),
   dataset: await getCachedDataset('t-one'),
   match: await getMatchDetail('t-one', 'm1'),
@@ -58,7 +59,7 @@ describe('unpublishing a tournament', () => {
     const before = await publicReads();
     expect(before.teams?.frame.id).toBe('t-one');
     expect(before.teams?.teams.map((team) => team.name)).toEqual(['Drużyna A', 'Drużyna B']);
-    expect(before.schedule?.schedule.matches).toBe(1);
+    expect(before.schedule?.view.season.matches.map((m) => m.id)).toEqual(['m1']);
     expect(before.team).toBe('/t-one/teams?team=team-a');
     expect(before.dataset).not.toBeNull();
     expect(before.match?.id).toBe('m1');
@@ -79,7 +80,7 @@ describe('unpublishing a tournament', () => {
   it('answers not-found for a slug that cannot be a tournament or names none', async () => {
     for (const slug of ['Not A Slug', 'no-such']) {
       expect(await loadTeamsPage(slug)).toBeNull();
-      expect(await loadSchedulePage(slug)).toBeNull();
+      expect(await loadSchedule(slug)).toBeNull();
       expect(await teamSectionHref(slug, 'team-a')).toBeNull();
     }
   });
@@ -108,7 +109,7 @@ describe('a change of one kind of data', () => {
     await t.db.update(matches).set({ status: 'completed', scoreA: 2, scoreB: 0 }).where(eq(matches.id, 'm1'));
     cache().invalidate(tagsForChange('t-one', 'results'));
     expect((await loadTeamsPage('t-one'))!.teams.map((x) => x.form)).toEqual([['W'], ['L']]);
-    expect(JSON.stringify((await loadSchedulePage('t-one'))!.schedule.layout)).toContain('"status":"completed"');
+    expect((await loadSchedule('t-one'))!.view.season.byId.get('m1')).toMatchObject({ status: 'done', scoreA: 2, winnerId: 'team-a' });
     expect((await getMatchDetail('t-one', 'm1'))!.rosters).toBeNull();
   });
 });

@@ -2,13 +2,14 @@
 // differences. Each has a kind; the test says which kinds are allowed and proves their causes.
 
 import { describeMatch } from './describe-match';
-import { calendarLabel, shownDate, shownTime } from './expected-dates';
+import { shownDate, shownTime } from './expected-dates';
 import type { OldCapture } from './old-capture';
 import { oldDialog, type OldDialog, type OldGame, type OldPlayer } from './old-dialog';
 import { oldSchedulePage, type OldCard, type OldSet } from './old-schedule';
 import { oldTeamsPage } from './old-teams';
 import type { MatchDetail, PlayerLine } from '@/features/schedule/domain/match-detail';
-import type { Card, Schedule } from '@/features/schedule';
+import type { ScheduleView, Season, SeasonMatch, Step } from '@/features/schedule';
+import { longDay, timeWords } from '@/features/schedule/domain/words';
 import type { TeamListItem } from '@/features/teams';
 
 export interface Difference {
@@ -53,66 +54,53 @@ export function compareTeams(capture: OldCapture, teams: readonly TeamListItem[]
   return out;
 }
 
-/** The new page's cards in the same sets as the old page's. */
-export function newSets(schedule: Schedule): { key: string; cards: Card[]; byeTeams?: string[] }[] {
-  const { layout } = schedule;
-  if (layout.format === 'league') {
-    return layout.rounds.flatMap((r) => r.matchdays.flatMap((d) => d.columns.map((c) => ({ key: `${r.number ?? 'playoffs'}/${d.number}/${c.id}`, cards: c.cards }))));
-  }
-  if (layout.format === 'swiss') return layout.rounds.map((r) => ({ key: String(r.number ?? 'playoffs'), cards: r.cards, byeTeams: r.byeTeams }));
-  return layout.columns.map((c, i) => ({ key: String(i), cards: c.cards }));
+/** Everything the new Terminarz lists. */
+export const listed = (view: ScheduleView): SeasonMatch[] => view.steps.flatMap((s) => s.matches);
+
+/** The step of the new page that shows what an old set showed; null where the old sets were cuts of five matches. */
+function stepOfSet(view: ScheduleView, set: OldSet): Step | null | undefined {
+  if (view.season.format === 'mmr-limited') return null;
+  const [round, day] = set.key.split('/');
+  if (round === 'playoffs') return view.steps.find((s) => s.key === (day ? `playoffs-${day}` : 'lan'));
+  return view.steps.find((s) => [`round-${round}`, `round-${round}-matchday-${day}`, `matchday-${day}`].includes(s.key));
 }
 
-/** The label above each calendar column, for a visitor in Poland. */
-function compareLabels(schedule: Schedule): Difference[] {
-  if (schedule.layout.format !== 'mmr-limited') return [];
-  return schedule.layout.columns.flatMap((c, i) => {
-    const expected = calendarLabel(c.cards[0].at!, c.cards[c.cards.length - 1].at!);
-    return expected === c.label ? [] : [{ kind: 'column label', what: `column ${i + 1}`, id: String(i), old: expected, now: c.label }];
-  });
-}
-
-const tie = (card: { at: number | null; id: string }) => [card.at, card.id].join();
-
-export function compareSchedule(capture: OldCapture, schedule: Schedule): Difference[] {
-  const out: Difference[] = compareLabels(schedule);
+export function compareSchedule(capture: OldCapture, view: ScheduleView): Difference[] {
+  const out: Difference[] = [];
   const old = oldSchedulePage(capture);
-  const now = newSets(schedule);
-  const cards = new Map(now.flatMap((s) => s.cards).map((c) => [c.id, c]));
+  const shown = new Map(listed(view).map((m) => [m.id, m]));
   const push = (kind: string, card: OldCard, a: unknown, b: unknown) => {
     if (!same(a, b)) out.push({ kind, what: describeMatch(capture, card), id: card.id, old: a, now: b });
   };
-  if (!same(old.map((s) => s.key), now.map((s) => s.key))) out.push({ kind: 'schedule sets', what: capture.slug, id: capture.slug, old: old.map((s) => s.key), now: now.map((s) => s.key) });
   const oldIds = new Set(old.flatMap((s) => s.cards).map((c) => c.id));
-  for (const c of cards.values()) if (!oldIds.has(c.id)) out.push({ kind: 'match added', what: c.id, id: c.id, old: null, now: c });
+  for (const m of shown.values()) if (!oldIds.has(m.id)) out.push({ kind: 'match added', what: m.slug, id: m.id, old: null, now: [m.status, m.at] });
   for (const set of old) {
-    const mine = now.find((s) => s.key === set.key);
-    if (!same(set.byeTeams ?? [], mine?.byeTeams ?? [])) out.push({ kind: 'bye teams', what: set.key, id: set.key, old: set.byeTeams, now: mine?.byeTeams });
-    if (mine && !same(set.cards.map((c) => c.id).sort(), mine.cards.map((c) => c.id).sort())) {
-      out.push({ kind: 'set content', what: `${capture.slug} ${set.key}`, id: set.key, old: set.cards.map(tie), now: mine.cards.map(tie) });
-    } else if (mine && !same(set.cards.map((c) => c.id), mine.cards.map((c) => c.id))) {
-      out.push({ kind: 'set order', what: `${capture.slug} ${set.key}`, id: set.key, old: set.cards.map(tie), now: mine.cards.map(tie) });
+    const step = stepOfSet(view, set);
+    const byes = step?.byes.map((id) => view.season.teams.get(id)?.name) ?? [];
+    if (!same(set.byeTeams ?? [], byes)) out.push({ kind: 'bye teams', what: set.key, id: set.key, old: set.byeTeams, now: byes });
+    for (const card of set.cards) {
+      if (step !== null && shown.has(card.id)) push('match step', card, true, step?.ids.includes(card.id) ?? false);
+      compareCard(card, shown.get(card.id), view.season, push);
     }
-    for (const card of set.cards) compareCard(card, cards.get(card.id), schedule, push);
   }
   return out;
 }
 
-function compareCard(card: OldCard, n: Card | undefined, schedule: Schedule, push: (kind: string, card: OldCard, a: unknown, b: unknown) => void): void {
+function compareCard(card: OldCard, n: SeasonMatch | undefined, season: Season, push: (kind: string, card: OldCard, a: unknown, b: unknown) => void): void {
   push('match missing', card, true, n !== undefined);
   if (!n) return;
-  const team = (id: string | null) => (id ? schedule.teams[id] : undefined);
+  const team = (id: string | null) => season.teams.get(id ?? '');
   push('match teams', card, card.teams, [n.a, n.b]);
   push('match team names', card, card.names, [team(n.a)?.name, team(n.b)?.name]);
   push('match team logos', card, card.logos.map((l) => l.replace(/\?.*/, '')), [n.a, n.b].map((id) => (team(id)?.logoUrl ?? '').replace(/\?.*/, '')));
-  push('match status', card, ['live', 'completed'].includes(card.status) ? card.status : 'scheduled', n.status);
-  push('match score', card, card.score, n.status === 'scheduled' ? null : [n.scoreA, n.scoreB]);
-  push('match length', card, card.bestOf, n.status === 'scheduled' ? n.bestOf : null);
+  push('match status', card, ({ live: 'live', completed: 'done' } as Record<string, string>)[card.status] ?? 'upcoming', n.status);
+  push('match score', card, card.score, n.scoreA === null ? null : [n.scoreA, n.scoreB]);
+  push('match length', card, card.bestOf, n.scoreA === null ? n.bestOf : null);
   push('match date', card, card.at, n.at);
-  // The words on the card are its moment in Polish time, however the date itself compares.
-  push('match shown date', card, n.at === null ? null : shownDate(n.at), n.date);
-  push('match shown time', card, n.at === null ? null : shownTime(n.at), n.time);
-  push('match playoff badge', card, card.playoff, n.playoff ?? null);
+  // The words on the line are its moment in Polish time, however the date itself compares.
+  push('match shown date', card, n.at === null ? null : shownDate(n.at), n.at === null ? null : longDay(n.at, season));
+  push('match shown time', card, n.at === null ? null : shownTime(n.at), n.at === null ? null : timeWords(n.at, season));
+  push('match in the playoffs', card, card.playoff !== null, n.bracket !== null);
 }
 
 const newLine = (p: PlayerLine) => ({
@@ -123,7 +111,7 @@ const newLine = (p: PlayerLine) => ({
 const sortedLines = (list: object[]) => list.map((x) => JSON.stringify(x)).sort();
 const played = (p: OldPlayer | ReturnType<typeof newLine>) => ({ hero: p.hero, line: p.line, perMinute: p.perMinute });
 
-export function compareDialog(capture: OldCapture, card: OldCard, n: Card, detail: MatchDetail, options: { asScoped?: boolean } = {}): Difference[] {
+export function compareDialog(capture: OldCapture, card: OldCard, n: SeasonMatch, detail: MatchDetail, options: { asScoped?: boolean } = {}): Difference[] {
   const old = oldDialog(capture, card, options);
   const out: Difference[] = [];
   const what = describeMatch(capture, card);
