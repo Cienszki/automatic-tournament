@@ -330,7 +330,7 @@ a.mx-reserve:hover { text-decoration: underline; }
   .mx .mx-doors { row-gap: 0; margin-block: 2px -12px; }
   .mx .mx-door { min-height: 44px; }
   .mx :is(.mx-casters a, .mx-gsub, .mx-reserve) { position: relative; }
-  .mx :is(.mx-casters a, .mx-gsub, .mx-reserve)::after { content: ""; position: absolute; inset: -14px -7px; }
+  .mx :is(.mx-casters a, .mx-gsub, .mx-reserve)::after { content: ""; position: absolute; inset: -15px -7px; }
   .mx .mx-res { min-height: 44px; }
 }
 .mx-foot { display: none; }
