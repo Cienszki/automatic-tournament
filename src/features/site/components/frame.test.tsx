@@ -216,11 +216,26 @@ describe('moves', () => {
     expect(frameLinkOf(click('/pdl-s2/teams?team=x'), '/pdl-s2')).toBe('/pdl-s2/teams?team=x');
     expect(frameLinkOf(click('/pdl-s2?view=stats'), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('/pdl-s2/teams/x'), '/pdl-s2')).toBe('/pdl-s2/teams/x');
-    expect(frameLinkOf(click('/pdl-s2/rules'), '/pdl-s2')).toBeNull();
+    expect(frameLinkOf(click('/pdl-s2/stats'), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('/wiosenna/teams'), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('https://example.com/pdl-s2/teams'), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('/pdl-s2/schedule', { ctrlKey: true }), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('/pdl-s2/schedule', { button: 1 }), '/pdl-s2')).toBeNull();
+  });
+
+  it('leaves the page its own links: a place in the page that is shown, and a rule’s number', () => {
+    const click = (href: string, own = false) => {
+      const a = document.createElement('a');
+      a.href = href;
+      if (own) a.dataset.siteOwn = '';
+      const event = new MouseEvent('click', { button: 0, bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'target', { value: a });
+      return frameLinkOf(event, '/pdl-s2');
+    };
+    expect(click('#rule-2.4')).toBeNull();
+    expect(click('/pdl-s2/rules?rule=2.4', true)).toBeNull();
+    expect(click('/pdl-s2/rules/kary')).toBe('/pdl-s2/rules/kary');
+    expect(click('/pdl-s2/privacy#prawa')).toBe('/pdl-s2/privacy#prawa');
   });
 
   it('takes a click in the rail, the bars or the tabs on a link to an old page too, for its line', () => {

@@ -65,6 +65,10 @@ describe("where a place's address leads today", () => {
   it('opens the built places at their own address', () => {
     expect(pathNow({ kind: 'schedule' })).toBe('/schedule');
     expect(pathNow({ kind: 'teams' })).toBe('/teams');
+    expect(pathNow({ kind: 'rules' })).toBe('/rules');
+    expect(pathNow({ kind: 'rules', section: 'kary' })).toBe('/rules/kary');
+    expect(pathNow({ kind: 'prizes' })).toBe('/prizes');
+    expect(pathNow({ kind: 'privacy' })).toBe('/privacy');
     expect(pathNow({ kind: 'team', id: 'psy' })).toBe('/teams/psy');
     expect(pathNow({ kind: 'player', team: 'psy', id: 'doge' })).toBe('/teams/psy/players/doge');
     expect(pathNow({ kind: 'schedule', step: 'round-2' })).toBe('/schedule/round-2');
@@ -86,7 +90,6 @@ describe("where a place's address leads today", () => {
     expect(pathNow({ kind: 'my-team' })).toBe('/my-team');
     expect(pathNow({ kind: 'caster' })).toBe('/caster');
     expect(pathNow({ kind: 'card-duel', id: 'd1' })).toBe('/cards/duel/d1');
-    expect(pathNow({ kind: 'rules', section: 'kary' })).toBe('/rules');
     expect(pathNow({ kind: 'account', tab: 'notifications' })).toBe('/account');
     expect(pathNow({ kind: 'account' })).toBe('/account');
   });

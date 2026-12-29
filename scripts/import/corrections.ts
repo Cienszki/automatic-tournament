@@ -5,6 +5,7 @@
 // matched a row and what it changed; an entry that matches nothing is a finding, never silent.
 
 import { z } from 'zod';
+import { prizeRuleSchema } from '@/features/content';
 import raw from './owner-corrections.json';
 
 const steam64 = z.string().regex(/^7656\d{13}$/);
@@ -91,8 +92,25 @@ const playerCorrection = z.object({
   aliases: z.array(z.string()).default([]),
 }).strict();
 
+/** What an organizer gives away, as the new Nagrody needs it: the old platform stored a graphic and free text. */
+const prizesCorrection = z.object({
+  ...common,
+  kind: z.literal('prizes'),
+  tournament,
+  prizes: z.array(z.object({
+    /** The document the old platform has for this prize, when it has one; the others are added. */
+    prizeId: z.string().optional(),
+    category: z.string().min(1),
+    name: z.string().min(1),
+    note: z.string().default(''),
+    rule: prizeRuleSchema,
+    quantity: z.number().int().positive().optional(),
+    imageUrl: z.string().startsWith('/').optional(),
+  }).strict()).min(1),
+}).strict();
+
 export const correctionSchema = z.discriminatedUnion('kind', [
-  matchCorrection, gameCorrection, standinCorrection, memberCorrection, rosterSteamCorrection, playerCorrection,
+  matchCorrection, gameCorrection, standinCorrection, memberCorrection, rosterSteamCorrection, playerCorrection, prizesCorrection,
 ]);
 export const correctionsFileSchema = z.object({ corrections: z.array(correctionSchema) }).strict()
   .superRefine((file, ctx) => {
@@ -110,6 +128,13 @@ export type StandinCorrection = z.infer<typeof standinCorrection>;
 export type MemberCorrection = z.infer<typeof memberCorrection>;
 export type RosterSteamCorrection = z.infer<typeof rosterSteamCorrection>;
 export type PlayerCorrection = z.infer<typeof playerCorrection>;
+export type PrizesCorrection = z.infer<typeof prizesCorrection>;
+
+/** The rows of `app.prizes` a prizes correction stands for, in its order. */
+export const correctedPrizes = (c: PrizesCorrection) => c.prizes.map((p, position) => ({
+  id: p.prizeId ?? `owner-${c.id}-${position + 1}`, category: p.category, description: p.note, details: p.name,
+  rule: p.rule as Record<string, unknown>, quantity: p.quantity ?? null, imageUrl: p.imageUrl ?? null, position, visible: true,
+}));
 
 /** The corrections of owner-corrections.json, checked. */
 export const OWNER_CORRECTIONS: readonly Correction[] = correctionsFileSchema.parse(raw).corrections;

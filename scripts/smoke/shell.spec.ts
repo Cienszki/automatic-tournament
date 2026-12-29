@@ -117,6 +117,46 @@ function watchPage(page: Page) {
   return { firestore, errors };
 }
 
+/** The status of an address and every `Location` of its answer: two of them would be one wrong address to a program. */
+async function answerOf(request: APIRequestContext, path: string) {
+  const res = await request.get(`${BASE}${path}`, { maxRedirects: 0 });
+  return [res.status(), ...res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value)];
+}
+
+test('Regulamin arrives whole from the server, and each section and rule has its address', async ({ page, request }) => {
+  expect((await request.get(`${BASE}/${FIRST}/rules/no-such-section`)).status()).toBe(404);
+  for (const slug of [FIRST, SECOND]) {
+    const res = await request.get(`${BASE}/${slug}/rules`);
+    expect(res.status(), slug).toBe(200);
+    expect(res.headers()['cache-control'] ?? '', `${slug}: cacheable`).toMatch(/s-maxage=/);
+    const html = await res.text();
+    // The seed tournaments have no rulebook; run it against an imported one to check the rest.
+    const section = [...html.matchAll(new RegExp(`href="/${slug}/rules/([^"]+)"`, 'g'))].at(-1)?.[1];
+    if (!section) continue;
+    // Kept pages: neither the first request nor the next is sent anywhere else.
+    for (let i = 0; i < 2; i++) expect(await answerOf(request, `/${slug}/rules/${section}`)).toEqual([200]);
+    await page.goto(`${BASE}/${slug}/rules/${section}`);
+    await expect(page.locator(`section[id="${section}"] .rl-rules`)).toBeVisible();
+    await expect(page.locator(`section[id="${section}"] h2`)).toBeInViewport();
+    const rule = [...html.matchAll(/id="rule-([\d.]+)"/g)].at(-1)![1];
+    await page.goto(`${BASE}/${slug}/rules?rule=${rule}`);
+    await expect(page.locator(`[id="rule-${rule}"]`)).toHaveAttribute('data-lit', '');
+    await expect(page.locator(`[id="rule-${rule}"]`)).toBeInViewport();
+  }
+});
+
+test('Nagrody is a page only where the organizer switched it on', async ({ request }) => {
+  for (const slug of [FIRST, SECOND]) {
+    const listed = (await (await request.get(`${BASE}/sitemap.xml`)).text()).includes(`/${slug}/prizes<`);
+    const res = await request.get(`${BASE}/${slug}/prizes`);
+    expect(res.status(), slug).toBe(listed ? 200 : 404);
+    // Its teams and players lead to their readable addresses at once, never through an id.
+    const links = [...(listed ? await res.text() : '').matchAll(new RegExp(`<a[^>]* href="(/${slug}/teams/[^"]+)"`, 'g'))].map((m) => m[1]);
+    const people = [...new Set(links)].filter((x) => x.includes('/players/') || links.indexOf(x) < 3);
+    for (const link of people.slice(0, 8)) expect(await answerOf(request, link), link).toEqual([200]);
+  }
+});
+
 /** The addresses of the matches a page lists, in its order. */
 const matchLinks = (html: string, slug: string) => [...html.matchAll(new RegExp(`href="(/${slug}/matches/[^"]+)"`, 'g'))].map((m) => m[1]);
 
@@ -141,7 +181,7 @@ test('the first HTML of a schedule has the matches of its step, shown without a 
   }
 });
 
-for (const path of ['teams', 'schedule']) {
+for (const path of ['teams', 'schedule', 'rules', 'privacy']) {
   test(`the ${path} page loads without Firestore, hydration errors or a loading screen, and fits its width`, async ({ page }) => {
     for (const slug of [FIRST, SECOND]) {
       const seen = watchPage(page);
@@ -306,10 +346,7 @@ test('a day that is not the first of its page shows the page and goes on to its 
 
 test("a match's id leads to its address, once", async ({ page, request }) => {
   const [own] = matchLinks(await (await request.get(`${BASE}/${FIRST}/schedule`)).text(), FIRST);
-  const locations = async (path: string) => {
-    const res = await request.get(`${BASE}/${FIRST}${path}`, { maxRedirects: 0 });
-    return [res.status(), ...res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value)];
-  };
+  const locations = (path: string) => answerOf(request, `/${FIRST}${path}`);
   const old = 'AbCdEfGhIjKlMnOpQr12';
   expect(await locations(`/matches/${old}`)).toEqual([307, `/${FIRST}/match/${old}`]);
   expect(await locations(`/match/${old}`)).toEqual([404]);
@@ -389,11 +426,7 @@ test('the live endpoint answers from a cache, and 404 for an unknown tournament,
 
 test("a team's id leads to its address, an unknown team or player to 404", async ({ request, page }) => {
   const team = (await teamsOf(request, FIRST)).at(-1)!;
-  const to = async (path: string) => {
-    const res = await request.get(`${BASE}/${FIRST}${path}`, { maxRedirects: 0 });
-    // Every Location header: two of them would be one wrong address to a program (Node's fetch joins them).
-    return [res.status(), ...res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value)];
-  };
+  const to = (path: string) => answerOf(request, `/${FIRST}${path}`);
   const own = `/${FIRST}/teams/${team.slug}`;
   expect(await to(`/teams/${team.slug}`)).toEqual([200]);
   // An id of the old site goes to the page that knows the names; relative, so it works behind any host

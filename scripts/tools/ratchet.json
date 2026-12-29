@@ -3,16 +3,16 @@
   "folders": {
     "src/lib": {
       "files": 112,
-      "lines": 28526,
+      "lines": 28521,
       "any": 291,
       "useClient": 3,
       "lintWarnings": 0
     },
     "src/components": {
-      "files": 172,
-      "lines": 36137,
+      "files": 171,
+      "lines": 35809,
       "any": 43,
-      "useClient": 147,
+      "useClient": 146,
       "lintWarnings": 32
     },
     "src/server": {
@@ -37,11 +37,11 @@
       "lintWarnings": 0
     },
     "src/app": {
-      "files": 151,
-      "lines": 31711,
-      "any": 60,
-      "useClient": 56,
-      "lintWarnings": 23
+      "files": 148,
+      "lines": 30359,
+      "any": 55,
+      "useClient": 53,
+      "lintWarnings": 22
     }
   }
 }

@@ -34,6 +34,16 @@ describe('the cut', () => {
     expect(liveMatches(at(0, 0.25))[0]).toMatchObject({ id: 'm1', scoreA: 0, scoreB: 0 });
   });
 
+  it('names the winner of a prize given by hand only once everything is played', () => {
+    const prize: Rows<'prizes'> = {
+      tournamentId: rows.tournament.id, id: 'viewer', category: 'Dla widza', description: '', details: 'Puzzle', rule: { kind: 'hand', how: 'Losowanie' }, quantity: null,
+      amount: null, currency: null, imageUrl: null, winnerTeamId: null, winnerSteamId64: null, winnerName: 'widz', position: 1, visible: true,
+      createdAt: rows.tournament.createdAt, updatedAt: rows.tournament.createdAt,
+    };
+    const source = { ...rows, prizes: [prize] };
+    expect([5, 21].map((n) => cutAt({ rows: source, story, at: day(n) }).prizes[0].winnerName)).toEqual([null, 'widz']);
+  });
+
   it('names a bracket team only when the stage before it is over', () => {
     expect(match(at(5), 'final')).toMatchObject({ teamAId: null, teamBId: null, status: 'scheduled' });
     expect(match(at(10), 'final')).toMatchObject({ teamAId: 'red', teamBId: 'green' });

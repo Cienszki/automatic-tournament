@@ -297,6 +297,101 @@
       "label": "POLISH DOTA2 LEAGUE Season 1, Challenger, matchday 3, 6 March 2026, Kotwica Gaming vs Voodoo Monkey, 0:2: Lukash (on Power Rangers' roster) for Siusiak12",
       "reason": "Lukash played both games of this match for Kotwica Gaming, game 1 (8718370162) and game 2 (8718434807), in place of Siusiak12, who did not play. He stays a Power Rangers member; this approved stand-in is what counts him for Kotwica Gaming in this one match. The capture already holds an approved request for him (6 March 2026, 10:54), with only a vanity profile link; its Steam id comes from the approved copy on the match, and this entry confirms it.",
       "source": "WP-33c, 2026-11-26, owner's answer to STATUS.md question 44c (left to us)"
+    },
+    {
+      "id": "wiosenna-prizes",
+      "kind": "prizes",
+      "tournament": "wiosenna",
+      "label": "Wiosenna Furia, prizes: four for each player of the winning team, three for each player of the second",
+      "reason": "The old site shows the prizes as a graphic and stores one free-text row (\"Customowe puzle\"). The new Nagrody needs each prize; these are the seven of the organizer's graphic, with their pictures cut out of it.",
+      "source": "owner, 2026-12-29, docs/overhaul/prototypes/navigation/PRIZES.md",
+      "prizes": [
+        {
+          "category": "1. miejsce",
+          "name": "DM 5 Blink S",
+          "note": "Mysz bezprzewodowa, po jednej dla gracza",
+          "rule": {
+            "kind": "place",
+            "from": 1,
+            "to": 1
+          },
+          "quantity": 5,
+          "imageUrl": "/logos/wiosenna/prizes/mouse.webp"
+        },
+        {
+          "category": "1. miejsce",
+          "name": "Kufel pamiątkowy",
+          "note": "Grafika powstanie po turnieju",
+          "rule": {
+            "kind": "place",
+            "from": 1,
+            "to": 1
+          },
+          "quantity": 5,
+          "imageUrl": "/logos/wiosenna/prizes/mug.webp"
+        },
+        {
+          "prizeId": "mMksabfdNkRLeT94lqaa",
+          "category": "1. miejsce",
+          "name": "Puzzle pamiątkowe",
+          "note": "1500 elementów, grafika powstanie po turnieju",
+          "rule": {
+            "kind": "place",
+            "from": 1,
+            "to": 1
+          },
+          "quantity": 5,
+          "imageUrl": "/logos/wiosenna/prizes/puzzle.webp"
+        },
+        {
+          "category": "1. miejsce",
+          "name": "Dyplom",
+          "note": "W ramce, z nickiem gracza",
+          "rule": {
+            "kind": "place",
+            "from": 1,
+            "to": 1
+          },
+          "quantity": 5,
+          "imageUrl": "/logos/wiosenna/prizes/diploma.webp"
+        },
+        {
+          "category": "2. miejsce",
+          "name": "Podkładka DM XL",
+          "note": "Na całe biurko",
+          "rule": {
+            "kind": "place",
+            "from": 2,
+            "to": 2
+          },
+          "quantity": 5,
+          "imageUrl": "/logos/wiosenna/prizes/mousepad.webp"
+        },
+        {
+          "category": "2. miejsce",
+          "name": "Kufel pamiątkowy",
+          "note": "Grafika powstanie po turnieju",
+          "rule": {
+            "kind": "place",
+            "from": 2,
+            "to": 2
+          },
+          "quantity": 5,
+          "imageUrl": "/logos/wiosenna/prizes/mug.webp"
+        },
+        {
+          "category": "2. miejsce",
+          "name": "Dyplom",
+          "note": "W ramce, z nickiem gracza",
+          "rule": {
+            "kind": "place",
+            "from": 2,
+            "to": 2
+          },
+          "quantity": 5,
+          "imageUrl": "/logos/wiosenna/prizes/diploma.webp"
+        }
+      ]
     }
   ]
 }

@@ -29,6 +29,13 @@
       "when": 1798531564898,
       "tag": "0003_team_crest",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798547940359,
+      "tag": "0004_prize_rules",
+      "breakpoints": true
     }
   ]
 }

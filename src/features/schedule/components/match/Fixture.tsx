@@ -9,7 +9,7 @@ import type { MatchWindow } from '../../domain/match-window';
 import { recordOf } from '../../domain/past';
 import type { Side } from '../../domain/season';
 import { kindWords, momentWords, sideWords, timeWords, untilWords, weekday } from '../../domain/words';
-import { isTwitch } from '../../domain/web-address';
+import { isTwitch } from '../../domain/twitch';
 import { StreamIcon } from '../icons';
 import { LiveLabel } from '../schedule/Facts';
 import { toneOf } from '../schedule/PosterLine';

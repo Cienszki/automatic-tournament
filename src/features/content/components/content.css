@@ -1,0 +1,20 @@
+/* What the organizer's own pages (Regulamin, Nagrody, Prywatność) share: the theme's colours under
+   short names, the container their layouts measure, and the page's heading. */
+
+.ct {
+  --ink: var(--site-text); --ink-heading: var(--site-heading); --ink-title: var(--tournament-title, var(--site-text)); --ink-muted: var(--site-muted);
+  --line: var(--site-line); --line-strong: var(--site-line-strong); --wash: var(--site-wash); --accent: var(--site-accent); --accent-wash: var(--site-accent-wash);
+  --mark: var(--tournament-mark, var(--site-heading));
+  container: content / inline-size; color: var(--ink);
+}
+.ct-title { padding-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: -.025em; line-height: 1.02; font-size: 30px; color: var(--ink-title); overflow-wrap: anywhere; }
+@container content (min-width: 480px) { .ct-title { font-size: 40px; } }
+@container content (min-width: 760px) { .ct-title { font-size: 58px; } }
+.ct-none { padding: 64px 16px; text-align: center; font-size: 18px; color: var(--ink-muted); }
+.ct a, .ct button { outline: none; }
+.ct :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@keyframes ct-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ct-live { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.ct-in { animation: ct-in 220ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .ct-in { animation: none; } }

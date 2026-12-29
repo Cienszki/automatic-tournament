@@ -6,6 +6,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
+import { parsePrizeRule } from '../../src/features/content';
 import { parseRankingRules } from '../../src/features/formats';
 import * as s from '../../src/platform/db/schema';
 import { jsonColumnSchemas } from '../../src/platform/db/schema/json';
@@ -230,7 +231,9 @@ describe('every tournament with every fact (db:seed by default)', () => {
     expect(bracket.every((m) => !m.teamAId && !m.teamBId && m.status === 'scheduled')).toBe(true);
     const features = (id: string) => world.tournaments.find((x) => x.id === id)!.features!;
     expect([features('seed-grupy').prizes.enabled, features('seed-liga').prizes.enabled]).toEqual([true, false]);
-    expect(await t.db.select().from(s.prizes)).toHaveLength(3);
+    const prizes = await t.db.select().from(s.prizes);
+    expect(new Set(prizes.map((p) => parsePrizeRule(p.rule)?.kind))).toEqual(new Set(['place', 'final-mvp', 'statistic', 'hand']));
+    expect(prizes.filter((p) => !p.visible)).toHaveLength(1);
     expect([features('seed-grupy').pickem.enabled, features('seed-liga').fantasy.enabled, features('seed-lan').cards.enabled]).toEqual([true, true, true]);
     const series = world.tournaments.filter((x) => x.seriesId === SEED_SERIES_ID).map((x) => x.id);
     expect(series).toEqual(['seed-liga', PREVIOUS_EDITION.id]);
