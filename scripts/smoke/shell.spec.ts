@@ -1,6 +1,6 @@
 // Flow 1 of the new platform (ROADMAP WP-08, WP-09a and WP-09b, TEST_STRATEGY.md): the teams page and
 // the schedule of a tournament arrive complete from the server in the frame (the rail, the phone's
-// bars), each place's address opens it, the rail marks it and Back restores it, old home addresses go
+// bar and its sheet of places), each place's address opens it, the rail marks it and Back restores it, old home addresses go
 // to the place that replaces them, the match window opens over the page and closes again, its address
 // draws it over Terminarz, an old address by id leads there, a team and a player open at their own
 // addresses and a team's id leads to its address, the keys move between teams, an unknown slug, team or
@@ -55,7 +55,7 @@ test('the first HTML of a teams page has the tournament, its theme, the frame an
     expect(html.split(name!).length - 1, `${slug}: the name in the HTML`).toBeGreaterThanOrEqual(2);
     expect(html, `${slug}: theme variables`).toMatch(/:root\{--tournament-primary:[^;]+;/);
     expect(html, `${slug}: the rail`).toMatch(/<aside class="site-rail">/);
-    expect(html, `${slug}: the phone's bars`).toMatch(/<header class="site-top">/);
+    expect(html, `${slug}: the phone's bar`).toMatch(/<div class="site-bar">/);
     expect(html, `${slug}: the old navbar is gone`).not.toMatch(/<header class="border-b shadow-sm sticky top-0 z-50"/);
     const teamLinks = html.match(new RegExp(`href="/${slug}/teams/[^"]+"`, 'g')) ?? [];
     expect(teamLinks.length, `${slug}: team names`).toBeGreaterThan(1);
@@ -80,8 +80,9 @@ test('the preview image answers with a PNG', async ({ request }) => {
 test('moving to another page shows no full-screen loading screen', async ({ page }) => {
   await page.goto(`${BASE}/${FIRST}/teams`);
   await watchForLoaders(page);
-  // Start (the rail's logo, or the phone's top bar) is a link to the tournament's home page.
-  await page.locator(`a[href="/${FIRST}"]:visible`).first().click();
+  // Start (the rail's logo, or a place in the phone's sheet) is a link to the tournament's home page.
+  await page.waitForLoadState('networkidle');
+  await (await places(page)).locator(`a[href="/${FIRST}"]`).first().click();
   await page.waitForURL(`${BASE}/${FIRST}`);
   await expectNoShellLoader(page);
 });
@@ -99,7 +100,7 @@ test('moving to another tournament shows no full-screen loading screen', async (
   await page.waitForURL(`${BASE}/${SECOND}/teams`);
   // A client-side move keeps the document: the watcher installed above is still there.
   expect(await page.evaluate(() => 'loaders' in window)).toBe(true);
-  await expect(page.locator('.site-rail-nav:visible, .site-topbar:visible').first()).toBeVisible();
+  await expect(page.locator('.site-rail-nav:visible, .site-bar:visible').first()).toBeVisible();
   await expectNoShellLoader(page);
 });
 
@@ -181,8 +182,8 @@ test('a team is a page of its own: its address opens it, the keys move to the ne
   await page.goto(`${BASE}/${SECOND}/teams/${first.slug}`);
   const title = page.locator('main h1:visible');
   await expect(title).toHaveText(first.name);
-  await expect(places(page).locator('a[aria-current="page"]')).toHaveAttribute('href', `/${SECOND}/teams`);
   await page.waitForLoadState('networkidle');
+  await expectMarked(page, `/${SECOND}/teams`);
   // A closed series opens in its place, and the address stays. A phone shows one open at a time.
   const closed = page.locator('main .tm-series button:visible').first();
   if (info.project.name === 'phone' || (await closed.count())) {
@@ -423,28 +424,47 @@ test("a team's id leads to its address, an unknown team or player to 404", async
   await page.waitForURL(`${BASE}${own}`);
 });
 
-/** The frame's navigation of this window: the rail on a computer, the tab bar on a phone. */
-const places = (page: Page) => page.locator('.site-rail-nav:visible, .site-tabbar-in:visible').first();
+const isPhone = (page: Page) => page.viewportSize()!.width < 1024;
+const sheets = (page: Page) => page.locator('dialog.site-sheet[open]');
+
+/** The places of this window: the rail on a computer; on a phone the sheet its bar opens. */
+async function places(page: Page) {
+  if (!isPhone(page)) return page.locator('.site-rail-nav');
+  if ((await sheets(page).count()) === 0) await page.locator('.site-bar-open').click();
+  await expect(sheets(page)).toHaveCount(1);
+  return sheets(page);
+}
+
+/** The place marked as the current one. On a phone the sheet is closed again with Back. */
+async function expectMarked(page: Page, href: string) {
+  await expect((await places(page)).locator('a[aria-current="page"]')).toHaveAttribute('href', href);
+  if (!isPhone(page)) return;
+  await page.goBack();
+  await expect(sheets(page)).toHaveCount(0);
+}
 
 test('each place of the frame opens from its address and the rail, is marked, and Back restores it', async ({ page }) => {
   const seen = watchPage(page);
   await page.goto(`${BASE}/${FIRST}/teams`);
-  await expect(places(page).locator('a[aria-current="page"]')).toHaveAttribute('href', `/${FIRST}/teams`);
+  await page.waitForLoadState('networkidle');
+  await expectMarked(page, `/${FIRST}/teams`);
   await page.evaluate(() => window.scrollTo(0, 300));
   const before = await page.evaluate(() => window.scrollY);
   const requests: string[] = [];
   page.on('request', (r) => { if (r.resourceType() === 'fetch' || r.resourceType() === 'xhr') requests.push(r.url()); });
+  const nav = await places(page);
   await page.waitForLoadState('networkidle');
   requests.length = 0;
-  await places(page).locator(`a[href="/${FIRST}/schedule"]`).click();
+  await nav.locator(`a[href="/${FIRST}/schedule"]`).click();
   await page.waitForURL(`${BASE}/${FIRST}/schedule`);
-  await expect(places(page).locator('a[aria-current="page"]')).toHaveAttribute('href', `/${FIRST}/schedule`);
   // A warm move adds nothing of the frame's own: the page was prefetched, the frame asks nothing.
   expect(requests.filter((url) => !url.includes(`/${FIRST}/schedule`)), 'requests of the frame during a move').toEqual([]);
+  await expectMarked(page, `/${FIRST}/schedule`);
+  // One step back, also from a phone, where the sheet stood between the two pages.
   await page.goBack();
   await page.waitForURL(`${BASE}/${FIRST}/teams`);
-  await expect(places(page).locator('a[aria-current="page"]')).toHaveAttribute('href', `/${FIRST}/teams`);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+  await expectMarked(page, `/${FIRST}/teams`);
   expect(seen.errors).toEqual([]);
 });
 
@@ -480,12 +500,12 @@ test("an old address of the one-page home goes to the place that replaces it", a
   for (const view of ['groups', 'playoffs', 'stats', 'cards']) expect((await to(`/${FIRST}?view=${view}`))[0], view).toBe(200);
 });
 
-/** Where the frame's fixed parts stand on a page: every rail icon (a computer) or tab bar item (a phone), and the first folder tab where the page has tabs. */
+/** Where the frame's fixed parts stand on a page: every rail icon (a computer) or the bar's parts (a phone), and the first folder tab where the page has tabs. */
 const framePositions = (page: Page) => page.evaluate(() => {
   const at = (el: Element) => { const b = el.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map((n) => Math.round(n * 10) / 10).join(','); };
   const out: Record<string, string> = {};
-  for (const el of document.querySelectorAll('.site-rail [data-rail-icon], .site-tabbar .site-tab-item')) {
-    if (el.getBoundingClientRect().width > 0) out[el.getAttribute('data-rail-icon') ?? el.textContent ?? ''] = at(el);
+  for (const el of document.querySelectorAll('.site-rail [data-rail-icon], .site-bar, .site-bar-open, .site-bar-icon, .site-bar-up')) {
+    if (el.getBoundingClientRect().width > 0) out[el.getAttribute('data-rail-icon') ?? el.classList[0]] = at(el);
   }
   // The current tab stands a little higher than its neighbours: the row's left edge (a long row is scrolled to the current one), the current one's top.
   const [row, current] = ['.site-page .site-ftabs-strip', '.site-page .site-ftab[aria-current="page"]'].map((s) => document.querySelector(s));
@@ -509,7 +529,7 @@ const PINNED: Record<number, Record<string, string>> = {
     firstTab: '246.8,20.3', start: '17.4,20.3', schedule: '17.4,120.3', tables: '17.4,198.6', teams: '17.4,276.9', stats: '17.4,355.2',
     search: '17.4,1270.4', account: '17.4,1348.7',
   },
-  390: { firstTab: '16,62' },
+  390: { firstTab: '16,10', 'site-bar': '0,784', 'site-bar-open': '0,785', 'site-bar-icon': '18,803.5' },
 };
 
 test('the rail and the folder tabs stand at the same pixel on every page of the frame', async ({ page }, info) => {
@@ -533,4 +553,168 @@ test('the rail and the folder tabs stand at the same pixel on every page of the 
     for (const [part, at] of Object.entries(pinned)) expect(seen[0].parts[part]?.split(',').slice(0, 2).join(','), `${size.width}: ${part}`).toBe(at);
     expect(new Set(seen.map((s) => s.firstTab).filter(Boolean)), `${size.width}: the first tab`).toEqual(new Set([firstTab]));
   }
+});
+
+// -- The phone's navigation (WP-09h) ----------------------------------------------------------------
+
+/** What a finger can press in the bar, the open sheet and a page's own parts, where it is smaller than 44 px. */
+const smallTargets = (page: Page) => page.evaluate(() => {
+  const sheet = [...document.querySelectorAll('dialog[open]')].at(-1);
+  const all = [...(sheet ?? document).querySelectorAll('a, button')].filter((el) => {
+    const b = el.getBoundingClientRect();
+    return b.width > 1 && b.height > 1 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[inert]');
+  });
+  return all.filter((el) => {
+    // The box, grown by what the element draws around itself for the finger.
+    const box = el.getBoundingClientRect();
+    const grown = getComputedStyle(el, '::after');
+    const more = (side: string) => (grown.content !== 'none' && grown.position === 'absolute' ? Math.max(0, -parseFloat(grown.getPropertyValue(side)) || 0) : 0);
+    return box.width + more('left') + more('right') < 43.5 || box.height + more('top') + more('bottom') < 43.5;
+  }).map((el) => `${el.className} ${el.textContent?.trim().slice(0, 20)}`);
+});
+
+/** A finger that goes down (or up) the screen from a point, as the browser's own touch events. */
+async function pull(page: Page, from: { x: number; y: number }, by: number) {
+  const touch = await page.context().newCDPSession(page);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+  for (let i = 1; i <= 10; i++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x, y: from.y + (by * i) / 10 }] });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await touch.detach();
+}
+
+test('on a phone the sheet has every place, on every page of the frame, and Back closes it first', async ({ page, request }, info) => {
+  test.skip(info.project.name !== 'phone', 'a computer has the rail');
+  test.setTimeout(120_000);
+  const seen = watchPage(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [team] = await teamsOf(request, FIRST);
+  const html = await (await request.get(`${BASE}/${FIRST}/teams/${team.slug}`)).text();
+  const player = new RegExp(`/${FIRST}/teams/${team.slug}/players/[a-z0-9-]+`).exec(html)![0];
+  const guest = [...new Set([...html.matchAll(/<a [^>]*data-rail-row="[^"]+"[^>]*>/g)].map(([a]) => /href="([^"]+)"/.exec(a)![1]))];
+  expect(guest.length, 'the rail’s places').toBeGreaterThanOrEqual(5);
+  for (const [path, mark] of [['teams', 'teams'], [`teams/${team.slug}`, 'teams'], [player.slice(FIRST.length + 2), 'teams'], ['schedule', 'schedule']]) {
+    const at = `${BASE}/${FIRST}/${path}`;
+    await page.goto(at);
+    await page.waitForLoadState('networkidle');
+    expect(await smallTargets(page), `${path}: small targets on the page`).toEqual([]);
+    const sheet = await places(page);
+    expect([...new Set(await sheet.locator('a').evaluateAll((all) => all.map((a) => a.getAttribute('href')!)))].sort(), path).toEqual([...guest].sort());
+    await expect(sheet.locator('.site-tile[aria-current="page"]')).toHaveAttribute('href', `/${FIRST}/${mark}`);
+    expect(await smallTargets(page), `${path}: small targets in the sheet`).toEqual([]);
+    // Everything is on the screen: nothing to scroll at this size.
+    expect(await sheet.locator('.site-sheet-body').evaluate((el) => el.scrollHeight - el.clientHeight), path).toBeLessThanOrEqual(0);
+    // The account stands over it; Back takes one after the other, and then leaves the page.
+    await sheet.locator('.site-sheet-account').click();
+    await expect(sheets(page)).toHaveCount(2);
+    expect(await smallTargets(page), `${path}: small targets in the account`).toEqual([]);
+    await page.goBack();
+    await expect(sheets(page)).toHaveCount(1);
+    await page.goBack();
+    await expect(sheets(page)).toHaveCount(0);
+    expect(page.url()).toBe(at);
+  }
+  expect(seen.errors).toEqual([]);
+});
+
+test('on a phone the sheet opens with a swipe up, is dragged down to close, and leaves no step in the history', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'a finger');
+  await page.goto(`${BASE}/${FIRST}/schedule`);
+  await page.waitForLoadState('networkidle');
+  await page.goto(`${BASE}/${FIRST}/teams`);
+  await page.waitForLoadState('networkidle');
+  const { width, height } = page.viewportSize()!;
+  const foot = { x: width / 2, y: height - 30 };
+  await pull(page, foot, -120);
+  await expect(sheets(page)).toHaveCount(1);
+  const grip = async () => { const b = (await page.locator('.site-sheet-grip').last().boundingBox())!; return { x: width / 2, y: b.y + 12 }; };
+  // Not far enough: it springs back.
+  await page.waitForTimeout(400);
+  await pull(page, await grip(), 20);
+  await page.waitForTimeout(300);
+  await expect(sheets(page)).toHaveCount(1);
+  await pull(page, await grip(), 220);
+  await expect(sheets(page)).toHaveCount(0);
+  // Closed by the scrim and by Escape as well; then one Back is the page before.
+  for (const close of [() => page.mouse.click(width / 2, 20), () => page.keyboard.press('Escape')]) {
+    await places(page);
+    await page.waitForTimeout(300);
+    await close();
+    await expect(sheets(page)).toHaveCount(0);
+    await expect(page.locator('.site-bar-open')).toBeFocused();
+  }
+  await page.waitForTimeout(100);
+  await page.goBack();
+  await page.waitForURL(`${BASE}/${FIRST}/schedule`);
+});
+
+test('on a phone search opens from the sheet, and what it finds is one Back from the page it was opened on', async ({ page, request }, info) => {
+  test.skip(info.project.name !== 'phone', 'a phone’s sheet');
+  const team = (await teamsOf(request, FIRST)).at(-1)!;
+  await page.goto(`${BASE}/${FIRST}/schedule`);
+  await page.waitForLoadState('networkidle');
+  await (await places(page)).locator('.site-sheet-search').click();
+  const search = page.getByRole('dialog', { name: 'Szukaj w turnieju' });
+  await expect(search).toBeVisible();
+  await page.goBack();
+  await expect(search).toBeHidden();
+  await expect(sheets(page)).toHaveCount(1);
+  await sheets(page).locator('.site-sheet-search').click();
+  await search.getByRole('combobox').fill(team.name);
+  await search.getByRole('option').first().click();
+  await page.waitForURL(`${BASE}/${FIRST}/teams/${team.slug}`);
+  await expect(sheets(page)).toHaveCount(0);
+  await page.goBack();
+  await page.waitForURL(`${BASE}/${FIRST}/schedule`);
+  await expect(sheets(page)).toHaveCount(0);
+});
+
+test('on a phone the live match stands in the bar, opens its window, and the window is dragged down to close', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone' || !FIRST.startsWith('seed-'), 'a phone, and the seed’s match day');
+  const home = `${BASE}/seed-mmr/teams`;
+  await page.goto(home);
+  await page.waitForLoadState('networkidle');
+  const live = page.locator('.site-bar a.site-live');
+  await expect(live).toBeVisible();
+  expect(await smallTargets(page)).toEqual([]);
+  const window_ = page.getByRole('dialog');
+  await live.click();
+  await page.waitForURL(`${BASE}/seed-mmr/matches/*`);
+  await expect(window_).toBeVisible();
+  expect(await smallTargets(page), 'in the match window').toEqual([]);
+  await page.goBack();
+  await page.waitForURL(home);
+  await expect(window_).toHaveCount(0);
+  await live.click();
+  await expect(window_).toBeVisible();
+  await page.waitForTimeout(400);
+  const { width } = page.viewportSize()!;
+  await pull(page, { x: width / 3, y: 70 }, 260);
+  await page.waitForURL(home);
+  await expect(window_).toHaveCount(0);
+});
+
+test('on a phone a sideways swipe goes to the next team, but not over a sheet or a row that scrolls', async ({ page, request }, info) => {
+  test.skip(info.project.name !== 'phone', 'a finger');
+  const [first, second] = await teamsOf(request, SECOND);
+  const swipe = async (y: number) => {
+    const touch = await page.context().newCDPSession(page);
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 300, y }] });
+    for (let x = 270; x >= 120; x -= 30) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await touch.detach();
+    await page.waitForTimeout(500);
+  };
+  const own = `${BASE}/${SECOND}/teams/${first.slug}`;
+  await page.goto(own);
+  await page.waitForLoadState('networkidle');
+  const row = (await page.locator('.tm-row-band').boundingBox())!;
+  await swipe(row.y + row.height / 2);
+  expect(page.url(), 'over the row of teams').toBe(own);
+  await places(page);
+  await swipe(page.viewportSize()!.height - 200);
+  expect(page.url(), 'over the sheet').toBe(own);
+  await page.goBack();
+  await expect(sheets(page)).toHaveCount(0);
+  await swipe(400);
+  await page.waitForURL(`${BASE}/${SECOND}/teams/${second.slug}`);
 });
