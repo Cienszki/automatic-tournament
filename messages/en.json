@@ -1350,7 +1350,6 @@
       "split": "Split into {n, plural, one {# group} other {# groups}}",
       "groups": "{n, plural, one {# group} other {# groups}}",
       "rounds": "{n, plural, one {# round} other {# rounds}}",
-      "bracketTeams": "{n, plural, one {# team} other {# teams}}",
       "from": "from {date}",
       "until": "until {date}"
     }

@@ -1451,7 +1451,6 @@
       "split": "Podział na {n, plural, one {# grupę} few {# grupy} many {# grup} other {# grupy}}",
       "groups": "{n, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}}",
       "rounds": "{n, plural, one {# runda} few {# rundy} many {# rund} other {# rundy}}",
-      "bracketTeams": "{n, plural, one {# drużyna} few {# drużyny} many {# drużyn} other {# drużyny}}",
       "from": "od {date}",
       "until": "do {date}"
     }
