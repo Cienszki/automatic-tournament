@@ -604,7 +604,17 @@ Keys: primary key `(tournament_id, id)`. Index `(tournament_id, published, publi
 Keys: primary keys `(tournament_id, id)`; paragraph foreign keys `(tournament_id, section_id)` and `(tournament_id, parent_id)`. Index `(tournament_id, section_id, position)`. One statement reads all paragraphs of a tournament (today the page reads them once per section). Replaces `rules/{s}` and `rules/{s}/paragraphs/{p}`.
 
 #### `prizes`
-`tournament_id`, `id`, `category text`, `description text`, `details text null`, `position smallint`, `visible bool`. Primary key `(tournament_id, id)`. Replaces `prizes/{id}`.
+One prize; prizes with the same rule stand in one line of the page. `tournament_id`, `id`, `category text` (what it is for, in the organizer's words), `description text` (a short note), `details text null` (the prize's name), `position smallint`, `visible bool`. Primary key `(tournament_id, id)`. Replaces `prizes/{id}`.
+
+Added by WP-09g (migration `prize_rules`), all nullable, so a row from the old platform stays valid and is shown from its `category`:
+
+| Column | Type | What |
+|---|---|---|
+| `rule` | jsonb | Who gets it: `{ kind: 'place', from, to }`, `{ kind: 'statistic', metric, by: 'game'\|'average', role? }`, `{ kind: 'final-mvp' }` or `{ kind: 'hand', how }`. Parsed by `src/features/content/domain/prize-rule.ts`. A statistic is a key of the stats feature; nothing computed is stored. |
+| `quantity` | smallint | How many, one for each player; null is one |
+| `amount`, `currency` | integer, text | Money instead of a thing, in whole units, with its ISO code; both or neither |
+| `image_url` | text | The prize's picture |
+| `winner_team_id`, `winner_steam_id64`, `winner_name` | text | The winner the organizer names, for a prize given by hand; at most one of the three |
 
 #### `fantasy_rounds`
 | Column | Type | Null | Meaning |

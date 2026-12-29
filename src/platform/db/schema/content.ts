@@ -2,7 +2,7 @@
 
 import { sql } from 'drizzle-orm';
 import {
-  boolean, check, foreignKey, index, jsonb, primaryKey, smallint, text, uniqueIndex,
+  boolean, check, foreignKey, index, integer, jsonb, primaryKey, smallint, text, uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { app, createdAt, oneOf, POSITIONS, tournamentIdColumn, tstz, updatedAt } from './_columns';
 import { players, users } from './platform';
@@ -59,17 +59,39 @@ export const ruleParagraphs = app.table('rule_paragraphs', {
   index('rule_paragraphs_section_idx').on(t.tournamentId, t.sectionId, t.position),
 ]).enableRLS();
 
+/** One prize. Several prizes with the same rule stand in one line of the page (src/features/content). */
 export const prizes = app.table('prizes', {
   tournamentId: tournamentIdColumn().references(() => tournaments.id, { onDelete: 'cascade' }),
   id: text('id').notNull(),
+  /** What the prize is for, in the organizer's words ("Rzeźnik"). */
   category: text('category').notNull(),
+  /** A short note about the prize. */
   description: text('description').notNull(),
+  /** The prize's name. A row from the old platform may have only a description. */
   details: text('details'),
+  /** Who gets it, parsed by src/features/content. Null: a row from the old platform. */
+  rule: jsonb('rule').$type<Record<string, unknown>>(),
+  /** How many, one for each player. Null: one for whoever wins it. */
+  quantity: smallint('quantity'),
+  /** Money instead of a thing: whole units of `currency`. */
+  amount: integer('amount'),
+  currency: text('currency'),
+  imageUrl: text('image_url'),
+  // The winner the organizer names, for a prize given by hand: a team, a player or a written name.
+  winnerTeamId: text('winner_team_id'),
+  winnerSteamId64: text('winner_steam_id64').references(() => players.steamId64),
+  winnerName: text('winner_name'),
   position: smallint('position').notNull(),
   visible: boolean('visible').notNull().default(true),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-}, (t) => [primaryKey({ columns: [t.tournamentId, t.id] })]).enableRLS();
+}, (t) => [
+  primaryKey({ columns: [t.tournamentId, t.id] }),
+  foreignKey({ name: 'prizes_winner_team_fk', columns: [t.tournamentId, t.winnerTeamId], foreignColumns: [teams.tournamentId, teams.id] }),
+  check('prizes_quantity_check', sql`"quantity" > 0`),
+  check('prizes_money_check', sql`num_nonnulls("amount", "currency") in (0, 2) and "amount" > 0 and "currency" ~ '^[A-Z]{3}$'`),
+  check('prizes_one_winner_check', sql`num_nonnulls("winner_team_id", "winner_steam_id64", "winner_name") <= 1`),
+]).enableRLS();
 
 export const scrimSlots = app.table('scrim_slots', {
   tournamentId: tournamentIdColumn().references(() => tournaments.id, { onDelete: 'cascade' }),
