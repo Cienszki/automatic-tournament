@@ -19,6 +19,7 @@ describe('listListedTournaments', () => {
     expect(rows.map((r) => r.slug)).toEqual(['seed-grupy', 'seed-lan', 'seed-liga', 'seed-swiss']);
     expect(rows.find((r) => r.slug === 'seed-liga')).toMatchObject({ formatPreset: 'league', status: 'active' });
     expect(rows.find((r) => r.slug === 'seed-swiss')?.status).toBe('completed');
+    expect(rows.find((r) => r.slug === 'seed-swiss')?.stages.map((s) => s.kind)).toContain('swiss');
     expect(rows[0].updatedAt).toBeInstanceOf(Date);
   });
 });

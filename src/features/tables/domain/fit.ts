@@ -22,8 +22,8 @@ export const ROOM = { title: 34, band: 26, between: 26, foot: 8 } as const;
 export const JUMP = ROOM.between + ROOM.band + ROOM.title;
 
 const LIST_UNDER = 640;
-/** A name is comfortable at the first of these (px); the smaller ones are taken only when nothing larger fits. */
-const READABLE = [10, 10.8, 11.6, 12.4] as const;
+/** The sizes of a name, smallest first: a larger one is taken as soon as its cards fit. */
+const READABLE = [9.4, 10, 10.8, 11.6, 12.4] as const;
 /** The cards of a tree that scrolls: with a head when the pane is wide enough for them. */
 const SCROLL = { wide: 2, narrow: 4, wideFrom: 0.86, smallest: 8.6, zoom: 1.1 } as const;
 

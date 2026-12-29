@@ -4,7 +4,7 @@
 @property --u { syntax: '<length>'; inherits: true; initial-value: 1px; }
 @property --row { syntax: '<length>'; inherits: true; initial-value: 40px; }
 
-.sw-pane { min-width: 0; }
+.sw-pane { min-width: 0; padding-top: 14px; }
 .sw-chart { --row: 40px; --head: 0px; --font: calc(14 * var(--u)); position: relative; }
 .sw-round + .sw-round { margin-top: 20px; }
 .sw-name { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--site-line); font-size: 12px; line-height: 1; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: var(--site-muted); }
@@ -22,7 +22,7 @@
 .sw-roads { display: none; }
 
 @media (min-width: 1024px) {
-  .sw-pane { container: chart / size; height: var(--pane); overflow-x: clip; overflow-y: auto; scrollbar-width: thin; }
+  .sw-pane { container: chart / size; height: var(--pane); padding-block: 8px 12px; overflow-x: clip; overflow-y: auto; scrollbar-width: thin; }
   .sw-chart {
     --u: max(1px, min(100cqw / 1440, 100cqh / 940, 2px));
     --row: clamp(var(--row-min) * var(--u), var(--limit), var(--row-max) * var(--u));

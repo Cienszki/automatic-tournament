@@ -17,6 +17,9 @@ import { Lit } from './Lit';
 import { Summit } from './Summit';
 import './bracket.css';
 
+/** With more columns the boxes are narrow, and their names stand in the text font. */
+const HEADING_COLS = 6;
+
 interface Section { title: string; final: boolean; list: PlacedMatch[] }
 
 /** The rounds as they follow one another on a phone: by column, the upper bracket's before the lower's. */
@@ -52,7 +55,7 @@ export function Bracket({ view, matches, qualifier, name = 'bk-main' }: { view: 
   const shape = bracketShape(matches);
   const byId = new Map(matches.map((m) => [m.id, m]));
   const placed = new Map(shape.placed.map((p) => [p.id, p]));
-  const context: BracketContext = { view, byId, qualifier, box: { theme: view.theme, locale: view.season.locale, heading: headingIsNarrow(view.theme) } };
+  const context: BracketContext = { view, byId, qualifier, box: { theme: view.theme, locale: view.season.locale, heading: shape.cols <= HEADING_COLS && headingIsNarrow(view.theme) } };
   const final = shape.placed.find((p) => p.section === 'final');
   const champion = view.season.teams.get(byId.get(final?.id ?? '')?.winnerId ?? '') ?? null;
   const third = shape.placed.some((p) => p.section === 'third');
@@ -72,11 +75,11 @@ export function Bracket({ view, matches, qualifier, name = 'bk-main' }: { view: 
           {shape.bands && (['upper', 'lower'] as const).map((band) => <div key={band} aria-hidden className="bk-band font-logik-extended-bold" data-band={band}>{t(`bracket.${band}`)}</div>)}
           {shape.headings.map((h) => {
             const round = byId.get(h.matchId)?.bracket;
-            return round && <div key={`${h.band} ${h.col}`} aria-hidden className="bk-head" data-band={h.band} data-final={isFinalRound(round) ? '' : undefined} style={{ '--x': h.col } as CSSProperties}><span>{columnName(r, round)}</span></div>;
+            return round && <div key={`${h.band} ${h.col}`} aria-hidden className="bk-head" data-band={h.band} data-final={isFinalRound(round) ? '' : undefined} style={{ '--x': h.col } as CSSProperties}><span className="font-logik">{columnName(r, round)}</span></div>;
           })}
           {sections(shape, byId, r, t).map((s) => (
             <section key={`${s.title} ${s.list[0].id}`} className="bk-round">
-              <h2 className="bk-name" data-final={s.final ? '' : undefined}>{s.title}</h2>
+              <h2 className="bk-name font-logik" data-final={s.final ? '' : undefined}>{s.title}</h2>
               {s.final && final && <div className="bk-summit" style={at(final)}><Summit team={champion} /></div>}
               <div className="bk-list">
                 {s.list.map((p) => (

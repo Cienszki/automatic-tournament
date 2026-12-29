@@ -7,8 +7,8 @@
 @property --p { syntax: '<length>'; inherits: true; initial-value: 100px; }
 @property --g { syntax: '<length>'; inherits: true; initial-value: 40px; }
 
-.bk-pane { container: bracket / inline-size; min-width: 0; }
-@media (min-width: 640px) { .bk-pane { container-type: size; height: var(--pane); } }
+.bk-pane { container: bracket / inline-size; min-width: 0; padding-top: 14px; }
+@media (min-width: 640px) { .bk-pane { container-type: size; height: var(--pane); padding-top: 8px; } }
 
 .bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); overflow-clip-margin: 80px; scrollbar-width: thin; }
 
@@ -48,11 +48,11 @@
 .bk-head { left: calc(var(--x) * var(--step)); width: var(--cw); top: calc((var(--first) - 34) * var(--u) + var(--top)); height: calc(30 * var(--u)); }
 .bk-head > span { display: grid; place-items: center; height: 100%; text-align: center; font-size: calc(12.5 * var(--u)); line-height: 1.1; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--site-muted); }
 .bk-head[data-final] > span { color: inherit; }
-.bk-band { left: 0; top: calc((var(--first) - 60) * var(--u) + var(--top)); font-size: calc(13 * var(--u)); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: var(--title); }
+.bk-band { left: 0; top: calc((var(--first) - 60) * var(--u) + var(--top)); font-size: calc(13 * var(--u)); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: var(--site-heading); }
 
 /* The winner's road: out of the box, up or down between the columns, into the next box. */
 .bk-line {
-  --line: var(--site-line-strong); --thick: 1.5px; --style: solid;
+  --line: var(--site-line-strong); --thick: max(1.5px, 1.25 * var(--u)); --style: solid;
   --down: calc(var(--chead) / 2 * var(--u));
   left: calc(var(--x) * var(--step) + var(--cw)); width: calc((var(--x2) - var(--x)) * var(--step) - var(--cw) - var(--turn));
   top: calc(var(--mid) + var(--down) - var(--thick) / 2);
@@ -65,7 +65,7 @@
 .bk-line[data-way="down"]::after { top: auto; bottom: 0; }
 .bk-line[data-way="up"]::after { top: 0; }
 .site[data-light] .bk-line { --line: color-mix(in srgb, var(--ink) 42%, transparent); }
-.bk-line[data-state="done"], .site[data-light] .bk-line[data-state="done"] { --line: color-mix(in srgb, var(--site-accent) 75%, transparent); --thick: 2px; }
+.bk-line[data-state="done"], .site[data-light] .bk-line[data-state="done"] { --line: color-mix(in srgb, var(--site-accent) 75%, transparent); --thick: max(2px, 1.5 * var(--u)); }
 .bk-line[data-state="bye"] { --style: dashed; }
 
 /* Over the final: a cup in outline, then the champion's crest in the accent's light. Too low a room leaves it out. */

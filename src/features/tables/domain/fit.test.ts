@@ -45,7 +45,7 @@ describe('the size of a bracket', () => {
       if (!d) continue;
       expect(d.wide, `${pane.w}x${pane.h}`).toBeLessThanOrEqual(pane.w + 0.5);
       if (!d.scroll) expect(d.tall, `${pane.w}x${pane.h}`).toBeLessThanOrEqual(pane.h + 0.5);
-      expect(d.text).toBeGreaterThanOrEqual(d.scroll ? 8.5 : 9.95);
+      expect(d.text).toBeGreaterThanOrEqual(d.scroll ? 8.5 : 9.35);
     }
   });
 

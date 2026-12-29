@@ -1461,7 +1461,7 @@
   "tables": {
     "live": "Na żywo",
     "unknown": "Drużyna nie jest jeszcze znana",
-    "bye": "wolny los",
+    "bye": "Wolny los",
     "champion": "Zwycięzca: {team}",
     "place": "Miejsce",
     "team": "Drużyna",

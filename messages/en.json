@@ -1360,7 +1360,7 @@
   "tables": {
     "live": "Live",
     "unknown": "This team is not known yet",
-    "bye": "bye",
+    "bye": "Bye",
     "champion": "Winner: {team}",
     "place": "Place",
     "team": "Team",

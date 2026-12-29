@@ -43,6 +43,8 @@
 .mb-crest[data-open] { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--site-muted); clip-path: polygon(28% 0, 100% 0, 100% 72%, 72% 100%, 0 100%, 0 28%); }
 .mb-initial { border-radius: 4px; background: var(--site-wash); color: var(--site-muted); font-weight: 700; }
 .mb-name { flex: 1; min-width: 0; }
+/* A small name stands in the middle of its row: no line of the page's own size around it. */
+.mb-name .tname-in { display: block; }
 .mb-name .tname { --m: var(--font); --wrap: .8; --two: .82; }
 .mb-score, .mb-when, .mb-end { flex: none; font-variant-numeric: tabular-nums; }
 .mb-score { font-size: calc(var(--font) + 3 * var(--u)); line-height: 1; color: var(--site-muted); }

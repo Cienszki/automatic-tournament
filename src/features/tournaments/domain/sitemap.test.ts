@@ -12,11 +12,16 @@ describe('sitemapEntries', () => {
     ]);
   });
 
-  it("lists a tournament's home page, rules and schedule, dated by its last change", () => {
+  it("lists a tournament's home page, rules, schedule and tables, dated by its last change", () => {
     const entries = sitemapEntries('https://example.org', [t({})], NOW);
-    expect(entries.map((e) => e.url)).toEqual(['https://example.org', 'https://example.org/liga', 'https://example.org/liga/rules', 'https://example.org/liga/schedule']);
+    expect(entries.map((e) => e.url)).toEqual(['https://example.org', 'https://example.org/liga', 'https://example.org/liga/rules', 'https://example.org/liga/schedule', 'https://example.org/liga/tables']);
     expect(entries[1]).toEqual({ url: 'https://example.org/liga', lastModified: UPDATED.toISOString(), changeFrequency: 'weekly', priority: 1 });
     expect(entries[2]).toEqual({ url: 'https://example.org/liga/rules', lastModified: UPDATED.toISOString(), changeFrequency: 'monthly', priority: 0.7 });
+  });
+
+  it('lists the pages Tabela has in the format of the tournament', () => {
+    const entries = sitemapEntries('https://x.org', [t({ tables: ['/swiss', '/lan'] }), t({ slug: 'inna' })], NOW);
+    expect(entries.map((e) => e.url).filter((u) => /swiss|lan/.test(u))).toEqual(['https://x.org/liga/swiss', 'https://x.org/liga/lan']);
   });
 
   it('lists no address that redirects or shows a retired view, whatever the format', () => {
@@ -25,7 +30,7 @@ describe('sitemapEntries', () => {
     for (const gone of ['/teams', '/stats', '/groups', '/divisions', '/playoffs', '/about', '/faq', '/news', '/format-lan']) {
       expect(urls.filter((u) => u.endsWith(gone))).toEqual([]);
     }
-    expect(urls).toHaveLength(1 + 3 * formats.length);
+    expect(urls).toHaveLength(1 + 4 * formats.length);
   });
 
   it('weights finished tournaments lower and leaves drafts out', () => {
