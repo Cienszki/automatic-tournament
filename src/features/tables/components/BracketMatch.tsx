@@ -46,7 +46,8 @@ function useOpen({ view, byId, qualifier }: BracketContext, m: SeasonMatch, side
           {teams.map((team, i) => (
             <Fragment key={team.id}>
               {i > 0 && <span aria-hidden className="mb-slash">/</span>}
-              <span className="mb-cand" title={team.name}><TeamLogo team={team} /><span className="sr-only">{team.name}</span></span>
+              {/* A button, so that a finger and the keyboard can ask for the name too: it stands over the row then (box.css). */}
+              <button type="button" className="mb-cand" title={team.name} aria-label={team.name} data-name={team.name}><TeamLogo team={team} /></button>
             </Fragment>
           ))}
         </span>

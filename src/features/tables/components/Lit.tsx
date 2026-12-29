@@ -1,8 +1,8 @@
 'use client';
 
-// The light over a road: with the pointer (or the keyboard) on a team, its matches and the one it
-// can still come to stand out and the rest steps back; on a match, the matches its teams come from
-// and go to. The boxes themselves are drawn by the server and never again: this writes one short
+// The light over a road: with the pointer on a team, its matches and the one it can still come to
+// stand out and the rest steps back; on a match, the matches its teams come from and go to. The
+// keyboard stops at matches, and lights the roads of both their teams. The boxes themselves are drawn by the server and never again: this writes one short
 // style sheet for what is lit now.
 
 import { useCallback, useState, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode } from 'react';
@@ -20,10 +20,11 @@ interface Props {
   children: ReactNode;
 }
 
-type At = { team: string } | { match: string } | null;
+type At = { teams: readonly string[] } | { match: string } | null;
 
 const quote = (value: string) => `"${CSS.escape(value)}"`;
-const matches = (ids: readonly string[]) => ids.map((id) => `[data-m=${quote(id)}]`).join(',');
+const all = (attribute: string, ids: readonly string[]) => ids.map((id) => `[data-${attribute}=${quote(id)}]`).join(',');
+const matches = (ids: readonly string[]) => all('m', ids);
 
 const AWAY = '{opacity:.38}';
 const LINE_AWAY = '{opacity:.3}';
@@ -45,26 +46,37 @@ function litCss(scope: string, at: At, near: Props['near'], next: Props['next'])
       `${s} .bk-line:not(${own})${LINE_AWAY}`, `${s} .bk-line:is(${own})${LINE_OWN}`,
     ].join('');
   }
-  const team = `[data-team=${quote(at.team)}]`;
-  const won = `[data-won=${quote(at.team)}]`;
-  const open = next?.[at.team] ?? [];
+  const team = all('team', at.teams);
+  const won = `:is(${all('won', at.teams)})`;
+  const open = at.teams.flatMap((id) => next?.[id] ?? []);
   return [
-    `${s} .mb:not(:has(${team})${open.length ? `,${matches(open)}` : ''})${AWAY}`, `${s} .bk-bye${AWAY}`, `${s} .mb-side${team}${TEAM}`, `${s} .mb-side${team} :is(.mb-name,.mb-score)${NAME}`,
+    `${s} .mb:not(:has(${team})${open.length ? `,${matches(open)}` : ''})${AWAY}`, `${s} .bk-bye${AWAY}`, `${s} .mb-side:is(${team})${TEAM}`, `${s} .mb-side:is(${team}) :is(.mb-name,.mb-score)${NAME}`,
     open.length ? `${s} .mb:is(${matches(open)})${NEAR}` : '',
     `${s} .bk-line:not(${won})${LINE_AWAY}`, `${s} .bk-line${won}${LINE_OWN}`,
   ].join('');
+}
+
+const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+/** The teams whose roads an element lights: its row's own, or with the keyboard on a match both of them. */
+function teamsAt(el: Element, keyboard: boolean): string[] {
+  const row = el.closest('.mb-side');
+  const rows = row ? [row] : keyboard ? [...el.closest('[data-m]')?.querySelectorAll('.mb-side') ?? []] : [];
+  return rows.flatMap((x) => (x as HTMLElement).dataset.team ?? []);
 }
 
 export function Lit({ scope, near, next, className = '', style, onMatch, children }: Props) {
   const [at, setAt] = useState<At>(null);
   const look = useCallback((e: PointerEvent | FocusEvent) => {
     const el = e.target as Element;
+    // A click also moves the focus; what the pointer lights stays.
+    if (e.type === 'focus' && !el.matches(':focus-visible')) return;
     const match = el.closest<HTMLElement>('[data-m]')?.dataset.m ?? null;
     // Only a drawing with roads of its own (the chart) keeps to matches; a bracket lights teams too.
-    const team = next && e.type !== 'focus' ? el.closest<HTMLElement>('[data-team]')?.dataset.team ?? null : null;
+    const teams = next ? teamsAt(el, e.type === 'focus') : [];
     onMatch?.(match);
     setAt((old) => {
-      if (team) return old && 'team' in old && old.team === team ? old : { team };
+      if (teams.length) return old && 'teams' in old && same(old.teams, teams) ? old : { teams };
       if (match) return old && 'match' in old && old.match === match ? old : { match };
       return null;
     });

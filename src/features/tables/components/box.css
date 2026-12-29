@@ -26,7 +26,7 @@
 }
 /* The outline, drawn inside the cut shape. */
 .mb-ring {
-  --in: calc(var(--cut) + .9px); position: absolute; inset: 0; pointer-events: none; background: var(--bl);
+  --in: calc(var(--cut) + .9px); position: absolute; z-index: 2; inset: 0; pointer-events: none; background: var(--bl);
   clip-path: polygon(evenodd, var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
     var(--in) 1.5px, calc(100% - 1.5px) 1.5px, calc(100% - 1.5px) calc(100% - var(--in)), calc(100% - var(--in)) calc(100% - 1.5px), 1.5px calc(100% - 1.5px), 1.5px var(--in), var(--in) 1.5px);
 }
@@ -44,7 +44,7 @@
 .mb-name { flex: 1; min-width: 0; }
 /* A small name stands in the middle of its row: no line of the page's own size around it. */
 .mb-name .tname-in { display: block; }
-.mb-name .tname { --m: var(--font); --wrap: .8; --two: .82; }
+.mb-name .tname { --m: var(--font); --wrap: .8; --two: .82; --least: min(9px, var(--font)); }
 .mb-score, .mb-when, .mb-end { flex: none; font-variant-numeric: tabular-nums; }
 .mb-score { font-size: calc(var(--font) + 3 * var(--u)); line-height: 1; color: var(--site-muted); }
 .mb[data-live] .mb-score { color: var(--title); }
@@ -52,9 +52,18 @@
 .mb-end { font-size: calc(9.5 * var(--u)); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--site-muted); }
 .mb-side .mb-end[data-lan] { color: var(--mark); }
 
-/* An open place: the crests of the teams that can still come, or where the team will come from. */
+/* An open place: the crests of the teams that can still come, or where the team will come from. Where
+   the date shares the row (a card without a head) three and four of them stand closer, to fit beside it. */
 .mb-cands { display: flex; align-items: center; gap: calc(5 * var(--u)); min-width: 0; color: var(--site-muted); }
-.mb-cand { flex: none; width: min(var(--row) * .72, 30 * var(--u)); height: min(var(--row) * .72, 30 * var(--u)); font-size: calc(var(--row) * .3); opacity: .9; }
+.mb-cand { flex: none; width: min(var(--row) * .72, 30 * var(--u)); height: min(var(--row) * .72, 30 * var(--u)); font-size: calc(var(--row) * .3); outline: none; }
+.mb-cand > * { opacity: .9; }
+.mb-cand:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 1px; }
+/* The name a finger or the keyboard asks for stands over the rest of the row; a mouse gets it as a title. */
+.mb-cand::after { content: attr(data-name); display: none; position: absolute; z-index: 1; inset: 0 0 0 calc(12 * var(--u) + var(--row) * .68); padding-inline: calc(10 * var(--u)); line-height: var(--row); font-size: var(--font); font-weight: 600; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; color: var(--ink); background: var(--bg); }
+.mb-cand:focus-visible::after { display: block; }
+@media (hover: none) { .mb-cand:is(:hover, :focus)::after { display: block; } }
+.mb-cands:has(.mb-cand:nth-of-type(3)) { gap: calc(var(--cand-gap, 5) * var(--u)); }
+.mb-cands:has(.mb-cand:nth-of-type(3)) .mb-slash { display: var(--slash-d, inline); }
 .mb-slash { font-size: calc(10 * var(--u)); }
 .mb-from { display: block; font-size: calc(11.5 * var(--u)); line-height: 1.15; color: var(--site-muted); }
 .mb-down { width: 62%; height: 62%; }

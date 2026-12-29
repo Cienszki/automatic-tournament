@@ -30,6 +30,7 @@ const SCROLL = { wide: 2, narrow: 4, wideFrom: 0.86, smallest: 8.6, zoom: 1.1 } 
 export const cardHeight = (c: Cards) => c.head + 2 * c.row + 3;
 /** Where the first slot starts: under the names. */
 export const firstRow = (shape: Pick<BracketShape, 'bands'>) => ROOM.title + (shape.bands ? ROOM.band : 0);
+/** Under the final: the third match's name and a foot (`--under` in bracket.css). */
 const THIRD = 60;
 export const slotsOf = (shape: Pick<BracketShape, 'upper' | 'lower'>) => Math.max(1, shape.upper + shape.lower);
 /** What the drawing's height takes beside its slots. */
@@ -78,7 +79,7 @@ function declarations(shape: BracketShape, { cards, scroll }: FitRule): string {
   return [
     ...Object.entries(measures).map(([k, v]) => `--c-${k}:${v}`),
     ...(scroll ? [`--z-max:${SCROLL.zoom}px`, '--z-tall:100px', '--fill:0', '--tree-over:auto'] : ['--z-max:var(--z-top)', `--z-tall:calc(100cqh/${height(shape, c)})`, '--fill:1', '--tree-over:clip']),
-    `--head-d:${c.head ? 'flex' : 'none'}`, `--when-d:${c.head ? 'none' : 'block'}`,
+    `--when-d:${c.head ? 'none' : 'block'}`, `--slash-d:${c.head ? 'inline' : 'none'}`, `--cand-gap:${c.head ? 5 : 3}`,
   ].join(';');
 }
 
