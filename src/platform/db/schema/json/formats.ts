@@ -32,6 +32,8 @@ export const bracketSettingsSchema = z.object({
     default: bestOf, semifinal: bestOf.optional(), final: bestOf.optional(), grandFinal: bestOf.optional(), thirdPlace: bestOf.optional(),
   }).strict(),
   visible: z.boolean(),
+  /** The organizer's own names of its rounds, by the round's key (`semifinal`, `upper-round-2`); see features/formats. */
+  roundNames: z.record(z.string()).optional(),
 }).strict();
 
 export const stageSettingsByKind = {
