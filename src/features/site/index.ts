@@ -8,10 +8,10 @@
 
 export { ID, STEP, STATS_PATHS, STATS_OVERVIEW_IDS, depthOf, isOfOneEdition, parentOf, parsePath, pathOf, placeOfSegments, samePlace, type Place, type PlaceKind } from './domain/places';
 export {
-  CATEGORY_IDS, CATEGORY_PAGES, GUEST, WORDS, categoryOf, categoryPlaces, navigationModel, railPlaces, shownWords, statsOrder, wordOf, wordPlace,
+  CATEGORY_IDS, CATEGORY_PAGES, GUEST, WORDS, categoryOf, categoryPlaces, navigationModel, phonePlaces, railPlaces, shownWords, statsOrder, wordOf, wordPlace,
   type CategoryId, type NavEntry, type NavigationInput, type NavigationModel, type SiteFeatures, type TablesDoor, type Visitor, type Word,
 } from './domain/navigation';
 export { BUILT_KINDS, hrefOf, isBuilt, oldHomePlace, oldHomeRedirect, oldIdRedirect, pathNow } from './domain/redirects';
 export { playerSlugs, teamSlugs, type NamedMember, type NamedTeam } from './domain/slugs';
-export { liveKey, type LiveMatch, type LiveState, type LiveTeam } from './domain/live';
+export { liveKey, type Ahead, type ComingMatch, type LiveMatch, type LiveState, type LiveTeam } from './domain/live';
 export { SEARCH_GROUPS, buildSearchIndex, fold, search, type SearchGroup, type SearchIndex, type SearchItem, type SearchResult, type SearchSource } from './domain/search';

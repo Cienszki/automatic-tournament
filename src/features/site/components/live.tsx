@@ -8,14 +8,19 @@
 
 import { useRouter } from 'next/navigation';
 import { createContext, startTransition, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { askIn, liveKey, type LiveState } from '../domain/live';
+import { askIn, liveKey, type Ahead, type LiveState } from '../domain/live';
 
 const EVERY = 15_000;
 const NOTHING: LiveState = { matches: [], next: null };
 const LiveContext = createContext<LiveState>(NOTHING);
+const NOTHING_AHEAD: Ahead = { closes: null, matches: [] };
+const AheadContext = createContext<Ahead>(NOTHING_AHEAD);
 
 /** What is live now: from the page, then from the last answer. */
 export const useLive = (): LiveState => useContext(LiveContext);
+
+/** What is ahead, from the page: it changes with the page, which is drawn again when the next start changes. */
+export const useAhead = (): Ahead => useContext(AheadContext);
 
 async function ask(tournamentId: string): Promise<LiveState | null> {
   try {
@@ -27,7 +32,7 @@ async function ask(tournamentId: string): Promise<LiveState | null> {
 }
 
 /** `state`: what the page was drawn with (the server's). */
-export function LiveProvider({ tournamentId, state, children }: { tournamentId: string; state: LiveState; children: ReactNode }) {
+export function LiveProvider({ tournamentId, state, ahead = NOTHING_AHEAD, children }: { tournamentId: string; state: LiveState; ahead?: Ahead; children: ReactNode }) {
   const router = useRouter();
   const drawn = liveKey(state);
   // An answer counts only over the page it was asked for: a page drawn since then knows better.
@@ -65,5 +70,5 @@ export function LiveProvider({ tournamentId, state, children }: { tournamentId: 
     return () => { stop = true; window.clearTimeout(timer); document.removeEventListener('visibilitychange', onShow); };
   }, [tournamentId, drawn, router]);
 
-  return <LiveContext.Provider value={now}>{children}</LiveContext.Provider>;
+  return <LiveContext.Provider value={now}><AheadContext.Provider value={ahead}>{children}</AheadContext.Provider></LiveContext.Provider>;
 }

@@ -1207,6 +1207,21 @@
       "label": "Sections",
       "start": "Home: {name}"
     },
+    "phone": {
+      "places": "Places",
+      "open": "{here}. Open navigation",
+      "close": "Close",
+      "discord": "Sign in with Discord",
+      "google": "Sign in with Google",
+      "live": "Live",
+      "manyLive": "{n} live",
+      "liveMatches": "Live matches",
+      "next": "Next match",
+      "myNext": "Your next match",
+      "signUps": "Sign-ups",
+      "days": "{n, plural, one {# day} other {# days}}",
+      "hours": "{n} h"
+    },
     "places": {
       "schedule": "Schedule",
       "table": "Standings",

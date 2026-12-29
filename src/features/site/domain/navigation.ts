@@ -1,5 +1,5 @@
 // The navigation model, as data (NAVIGATION.md sections 2, 3 and 5): which words a visitor sees in
-// the rail and in the phone's bar, in which order, where each opens now and under which word every
+// the rail and in the phone's sheet, in which order, where each opens now and under which word every
 // place lives. Pure; the frame's components only draw it. Ported from the prototype's
 // `v9-klasyka/model.ts` and `navigation.tsx`, with Pick'em and Fantasy as places of their own
 // (owner, 2026-12-21) and the caster's corner after Moja drużyna.
@@ -48,7 +48,7 @@ export interface NavigationInput {
 
 /**
  * The words a visitor sees, in order. Start is a word only when the organizer has no inline logo
- * (the rail draws Start as the logo either way; the phone's bar lists the word).
+ * (the rail draws Start as the logo either way; the phone lists it always: `phonePlaces`).
  */
 export function shownWords({ features, inlineLogo, visitor }: Omit<NavigationInput, 'tables' | 'swiss'>): Word[] {
   return WORDS.filter((w) => {
@@ -129,6 +129,9 @@ export function navigationModel(here: Place, input: NavigationInput): Navigation
 
 /** The rail's places: the logo is always Start, so never the word "Start" as well. */
 export const railPlaces = (model: NavigationModel): NavEntry[] => model.places.filter((p) => p.id !== 'start');
+
+/** The phone's places: the rail's, in its order, after Start, which is always one (the logo stands only in the sheet). */
+export const phonePlaces = (model: NavigationModel): NavEntry[] => [{ ...model.home, id: 'start', name: 'start', dot: false }, ...railPlaces(model)];
 
 // -- Statystyki ---------------------------------------------------------------------------------
 

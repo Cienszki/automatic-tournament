@@ -1,0 +1,121 @@
+/* The phone's navigation "Arkusz" (Phone.tsx, PhoneSheet.tsx, PhoneLive.tsx; NAVIGATION.md section 7),
+   ported from the prototype's phone.css. Only under 1024 px. Colours only through the theme's
+   variables; every target at least 44 px. Of the text font only what every page starts with (400) and
+   what the frame asks for (700), so no font file comes late. */
+
+/* -- The bar: where the visitor is, and the live match ----------------------------------------------- */
+
+.site-bar {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 30; box-sizing: border-box; height: var(--site-bottom);
+  display: flex; align-items: flex-start; touch-action: none; -webkit-tap-highlight-color: transparent;
+  background: var(--site-surface); color: var(--site-text); border-top: 1px solid var(--site-line);
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+@media (min-width: 1024px) { .site-bar { display: none; } }
+.site-bar-open { display: flex; align-items: center; gap: 14px; flex: 1 1 0; min-width: 0; height: 59px; padding-inline: 18px 12px; text-align: left; outline: none; }
+.site-bar-open:focus-visible, .site-live:focus-visible { box-shadow: inset 0 0 0 2px var(--site-accent); }
+.site-bar-icon { flex: none; width: 22px; height: 22px; color: var(--site-accent); }
+.site-bar-icon svg { fill: color-mix(in srgb, var(--site-accent) 30%, transparent); }
+.site-bar-words { min-width: 0; line-height: 1.25; }
+.site-bar-words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-bar-words > b { font-size: 15px; font-weight: 700; color: var(--site-heading); }
+/* The tab's line is there from the first paint on a page with tabs, and its word comes with the script. */
+.site-bar-words > small { display: none; font-size: 12px; color: var(--site-muted); }
+.site:has(.site-band) .site-bar-words > small { display: block; }
+.site-bar-up { position: relative; flex: none; margin-left: auto; }
+.site-bar-up > svg { width: 20px; height: 20px; opacity: .6; }
+.site-bar-up > .site-dot { top: -2px; right: -4px; }
+
+/* -- The live match ---------------------------------------------------------------------------------- */
+
+.site-live { display: inline-flex; align-items: center; gap: 7px; flex: none; height: 44px; margin: 7px 6px 0 0; padding-inline: 10px; border-radius: 999px; font-size: 13px; white-space: nowrap; outline: none; }
+.site-live[data-late] { animation: site-fade-in 200ms both; }
+/* What is next: its room is as wide as the widest words ("niedz 20:00"), from the first paint on. */
+.site-soon { justify-content: center; }
+.site-soon[data-for="next"] { min-width: 146px; }
+.site-soon[data-for="signups"] { min-width: 128px; }
+/* The narrowest phones: the place's name whole, and of the next match its time. */
+@media (max-width: 349px) { .site-soon[data-for="next"] { min-width: 96px; } .site-soon .site-crest { display: none; } }
+.site-soon > * { animation: site-fade-in 200ms both; }
+.site-soon > b { font-weight: 700; color: var(--site-heading); font-variant-numeric: tabular-nums; }
+.site-soon > span:not(.site-crest) { color: var(--site-muted); }
+.site-live-dot-big { width: 8px; height: 8px; }
+.site-live-score { flex: none; font-size: 14px; color: var(--site-heading); font-variant-numeric: tabular-nums; }
+.site-live-many { font-weight: 700; color: var(--site-live); }
+.site-live-crests { display: flex; }
+.site-live-crests > * + * { margin-left: -4px; }
+.site-crest { flex: none; display: block; }
+.site-live-list { padding-block: 0 10px; }
+.site-live-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-live-name[data-side="b"] { text-align: right; }
+
+/* -- A sheet ----------------------------------------------------------------------------------------- */
+
+.site-sheet { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: var(--site-text); outline: none; -webkit-tap-highlight-color: transparent; }
+.site-sheet::backdrop { background: none; }
+.site-sheet-scrim { position: absolute; inset: 0; width: 100%; cursor: default; background: color-mix(in srgb, #050508 52%, transparent); animation: site-fade-in 200ms both; }
+.site-sheet[data-closing] .site-sheet-scrim { animation: site-fade-out 180ms both; }
+.site-sheet-box {
+  position: absolute; inset-inline: 0; bottom: 0; max-height: calc(100dvh - 40px); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--site-surface); border-top: 1px solid var(--site-line-strong); border-radius: 16px 16px 0 0; box-shadow: 0 -20px 80px -20px rgba(0, 0, 0, .6);
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  translate: 0 var(--pulled, 0px); transition: translate 200ms var(--site-ease); animation: site-sheet-up 260ms var(--site-ease) both;
+}
+.site-sheet-box[data-dragged] { transition: none; }
+.site-sheet[data-closing] .site-sheet-box { animation: site-sheet-down 200ms ease-in both; }
+@keyframes site-sheet-up { from { transform: translateY(100%); } }
+@keyframes site-sheet-down { to { transform: translateY(100%); } }
+.site-sheet-grip { position: relative; flex: none; min-height: 44px; touch-action: none; }
+.site-sheet-handle { position: absolute; left: 50%; top: 8px; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--site-line-strong); }
+.site-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@media (prefers-reduced-motion: reduce) { .site-sheet-box, .site-sheet-scrim { animation: none !important; } }
+
+/* -- The places -------------------------------------------------------------------------------------- */
+
+.site-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 18px 10px 6px 14px; }
+.site-sheet-logo { display: flex; align-items: center; gap: 10px; min-width: 44px; height: 44px; padding-inline: 4px; overflow: hidden; border-radius: 6px; outline: none; color: var(--site-heading); }
+.site-sheet-logo img { width: auto; max-width: 100%; max-height: 32px; object-fit: contain; border-radius: 6px; }
+.site-sheet-logo > img:only-child { height: 22px; border-radius: 0; }
+.site-sheet-logo b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+.site-sheet-account { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; outline: none; color: var(--site-muted); }
+.site-sheet-account > svg { width: 21px; height: 21px; }
+.site-sheet-account .site-ring-avatar { display: grid; place-items: center; }
+.site-sheet-account[aria-expanded="true"] { background: var(--site-wash); }
+.site-sheet :is(.site-sheet-logo, .site-sheet-account, .site-tile, .site-sheet-search, .site-menu-row):focus-visible { box-shadow: inset 0 0 0 2px var(--site-accent); }
+
+/* A hairline over and beside each place; the edge of the last column is outside the sheet. */
+.site-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 6px -1px 14px 0; border-bottom: 1px solid var(--site-line); }
+.site-tiles > li { border-top: 1px solid var(--site-line); border-right: 1px solid var(--site-line); }
+.site-tiles > li:last-child:nth-child(odd) { grid-column: span 2; }
+.site-tile { display: flex; align-items: center; gap: 14px; min-height: 64px; padding-inline: 18px; font-size: 15px; line-height: 1.2; font-weight: 700; outline: none; transition: background-color 120ms; }
+.site-tile:active, .site-tile:focus-visible { background: var(--site-wash); }
+.site-tile .site-icon { color: var(--site-muted); }
+.site-tile[aria-current="page"] { color: var(--site-heading); box-shadow: inset 0 3px 0 var(--site-accent); }
+.site-tile[aria-current="page"] .site-icon { color: var(--site-accent); }
+.site-tile[aria-current="page"] svg { fill: color-mix(in srgb, var(--site-accent) 30%, transparent); }
+.site-sheet-search { display: flex; align-items: center; gap: 10px; width: calc(100% - 32px); height: 52px; margin: 4px 16px 16px; padding-inline: 18px; border: 1px solid var(--site-line-strong); border-radius: 999px; font-size: 15px; color: var(--site-muted); outline: none; }
+.site-sheet-search > svg { width: 21px; height: 21px; }
+
+/* A phone on its side, a tablet: as many columns as fit. */
+@media (min-width: 600px) {
+  .site-tiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .site-tiles > li:last-child:nth-child(odd) { grid-column: auto; }
+}
+@media (max-height: 480px) {
+  .site-sheet-head { padding-top: 14px; padding-bottom: 0; }
+  .site-tiles { margin-block: 2px 10px; }
+  .site-tile { min-height: 54px; }
+  .site-sheet-search { height: 46px; margin-block: 0 10px; }
+}
+
+/* -- The account in a sheet: the rail's menu with a finger's targets ------------------------------------ */
+
+.site-sheet .site-menu-list { padding-top: 0; }
+.site-sheet .site-menu-row { min-height: 48px; font-size: 15px; }
+.site-sheet .site-menu-pad { gap: 8px; padding: 4px 16px 12px; }
+.site-sheet .site-brand { border-radius: 0; }
+.site-sheet .site-menu-quiet { display: flex; align-items: center; width: 100%; min-height: 56px; font-size: 16px; font-weight: 700; color: var(--site-text); }
+.site-sheet .site-menu-back { min-height: 44px; padding: 0 16px; }
+/* The notifications scroll with the sheet, not in a box of their own; their small buttons grow. */
+.site-sheet .site-menu-back ~ * { max-height: none; }
+.site-sheet .site-menu-back ~ * button:not([role="switch"]) { min-width: 44px; min-height: 44px; }

@@ -17,7 +17,7 @@ export { matchSlugs, type SluggedMatch, type SlugContext } from './domain/match-
 export { groupAt } from './domain/group-slugs';
 export { playedAt, type PlayedMatch } from './domain/played-at';
 export { matchPlace } from './domain/match-place';
-export { liveOf } from './domain/live';
+export { comingOf, liveOf } from './domain/live';
 export { scheduleToFind } from './domain/find';
 export { buildMatchDetail, type MatchDetail } from './domain/match-detail';
 export { buildMatchWindow, comesFromTables, type MatchWindow } from './domain/match-window';

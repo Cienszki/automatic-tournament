@@ -11,7 +11,7 @@ const router = vi.hoisted(() => ({ refresh }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 const live = (a: number, b: number): LiveState => ({
-  matches: [{ id: 'a-vs-b', teams: [{ name: 'A', logoUrl: null, score: a }, { name: 'B', logoUrl: null, score: b }], game: a + b + 1, bestOf: 3, stream: null }], next: null,
+  matches: [{ id: 'a-vs-b', teams: [{ name: 'A', tag: null, logoUrl: null, score: a }, { name: 'B', tag: null, logoUrl: null, score: b }], game: a + b + 1, bestOf: 3, stream: null }], next: null,
 });
 const Score = () => <p>{useLive().matches.map((m) => m.teams.map((t) => t.score).join(':')).join()}</p>;
 const page = (state: LiveState) => <LiveProvider tournamentId="t" state={state}><Score /></LiveProvider>;

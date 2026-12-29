@@ -11,13 +11,14 @@ import { navigationModel, type NavigationModel } from '../domain/navigation';
 import { parsePath, type Place, type PlaceKind } from '../domain/places';
 import { hrefOf, isBuilt } from '../domain/redirects';
 import type { FrameData } from '../frame-data';
+import { closeLayers, moveFromLayers } from './layers';
 import { moveScope, startMove, type MoveScope } from './motion';
 import { useVisitorPlaces, type VisitorView } from './use-visitor';
 
 /** One row of folder tabs: its name for a screen reader, and its tabs. */
 export interface TabRow {
   label: string;
-  tabs: { key: string; place: Place; label: string; group?: string; dot?: boolean }[];
+  tabs: { key: string; place: Place; label: string; /** Written out, for the phone's bar ("23–26 lipca"). */ title?: string; group?: string; dot?: boolean }[];
 }
 
 /** Where ← and → lead on a page whose neighbours are not tabs (Drużyny: the next team, or the next player). */
@@ -97,19 +98,19 @@ function useMoves(data: FrameData, here: Place, match: string | null, pathname: 
     shown.current = null;
   }, [pathname]);
   const opened = useRef(new Set<string>());
-  const goToMatch = useCallback((id: string, address: string) => {
+  const goToMatch = useCallback((id: string, address: string, replace: boolean) => {
     // From match to match the history keeps one entry, so Back always closes the window.
     if (match === null || opened.current.has(match)) opened.current.add(id);
-    startTransition(() => { if (match === null) router.push(address, { scroll: false }); else router.replace(address, { scroll: false }); });
+    startTransition(() => { if (match === null && !replace) router.push(address, { scroll: false }); else router.replace(address, { scroll: false }); });
   }, [match, router]);
-  const go = useCallback((target: string, { replace = false }: { replace?: boolean } = {}) => {
+  const move = useCallback((target: string, replace: boolean) => {
     const url = new URL(target, window.location.href);
     const rest = pathAfter(data.base, url.pathname);
     const to = rest === null ? null : parsePath(rest);
     // Only a page of the frame is drawn in it, and the same page with another query is not a move.
     const scope: MoveScope | null = to && isBuilt(to) && url.pathname !== window.location.pathname ? moveScope(here, to) : null;
     const address = `${url.pathname}${url.search}${url.hash}`;
-    if (to?.kind === 'match') { goToMatch(to.id, address); return; }
+    if (to?.kind === 'match') { goToMatch(to.id, address, replace); return; }
     if (scope !== null && to !== null && staysInTeams(here, to)) {
       setGoing(to);
       startTransition(() => { if (replace) router.replace(address, { scroll: false }); else router.push(address, { scroll: false }); });
@@ -122,6 +123,11 @@ function useMoves(data: FrameData, here: Place, match: string | null, pathname: 
       push();
     }));
   }, [data.base, here, router, goToMatch]);
+  const go = useCallback((target: string, { replace = false }: { replace?: boolean } = {}) => {
+    // The place the visitor is at: what is open over it closes, and nothing else happens.
+    if (new URL(target, window.location.href).href === window.location.href && closeLayers()) return;
+    moveFromLayers((instead) => move(target, replace || instead));
+  }, [move]);
   const openedHere = useCallback((id: string) => opened.current.has(id), []);
   const closeMatch = useCallback((home: string) => {
     if (match !== null && opened.current.has(match)) router.back();
