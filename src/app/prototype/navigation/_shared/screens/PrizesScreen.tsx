@@ -1,141 +1,241 @@
 'use client';
 
-// The prizes as a podium: gold on its own stage with the most room, silver and bronze under it, the
-// special ones last. A wreath holds the place, and after the tournament the crest of the team that took it.
-// Prizes come by category (fixtures/prizes.ts); hidden ones are left out. The organizer's own graphic
-// can stand instead (`&prizes=grafika`), as on the live site.
+// Nagrody, made anew: five ideas to choose from (`&x-prizes=N`), each with its own way for the organizer
+// to fill it (docs/overhaul/prototypes/navigation/PRIZES.md). Wiosenna shows its real prizes or an
+// invented full pool (`&x-pool=2`); the other tournaments, which have none stored, the invented one.
 
-import React, { useMemo } from 'react';
-import { cn } from '@/lib/utils';
+import { ChevronLeft, ChevronRight, Ticket, Trophy } from 'lucide-react';
+import React, { useState } from 'react';
 import { useTournament } from '@/context/TournamentContext';
+import { cn } from '@/lib/utils';
 import { useSeason } from '../context';
-import { DEMO, PRIZES, type Prize } from '../fixtures/prizes';
-import { PlaceLink, useNav } from '../nav';
-import { Empty, TeamCrest } from '../pieces/basics';
-import { usePickerOptions } from '../picker';
-import type { Season } from '../season/season';
+import { REAL, RICH, type Pic, type PlacePrizes, type PrizeItem, type PrizePool, type SpecialPrize } from '../fixtures/prizes';
+import { teamColor } from '../fixtures/crests';
+import { PlaceLink } from '../nav';
+import { FitText, PlayerAvatar, TeamCrest } from '../pieces/basics';
+import { useVariant } from '../picker';
+import { finalOrder, runners, stillIn } from '../season/prizeRace';
 import type { Team } from '../season/world';
 import { t } from '../text';
-import { NotFoundScreen } from './NotFoundScreen';
 import { Screen, type ScreenProps } from './Screen';
 import './prizes.css';
 
-type Tier = 'gold' | 'silver' | 'bronze' | 'special';
-const PLACE: Record<Tier, string | null> = { gold: '1', silver: '2', bronze: '3', special: null };
+const METAL = ['gold', 'silver', 'bronze'] as const;
+const metalOf = (p: PlacePrizes) => METAL[p.from - 1] ?? 'plain';
+const rank = (p: PlacePrizes) => (p.from === p.to ? `${p.from}` : `${p.from}–${p.to}`);
+const placeName = (p: PlacePrizes) => (p.from === p.to ? `${p.from}. miejsce` : `Miejsca ${rank(p)}`);
+const holders = (order: Team[], p: PlacePrizes) => order.slice(p.from - 1, p.to);
 
-/** Which medal a category is for, from its name, as on the live page. */
-function tierOf(category: string): Tier {
-  const c = category.toLowerCase();
-  if (/^1\b|pierwsze|mistrz|zwyci|winner/.test(c)) return 'gold';
-  if (/^2\b|drugie|wicemistrz|runner/.test(c)) return 'silver';
-  if (/^3\b|trzecie/.test(c)) return 'bronze';
-  return 'special';
+// eslint-disable-next-line @next/next/no-img-element
+const Picture = ({ pic, className }: { pic: Pic; className?: string }) => <img src={`/prototype-prizes/${pic}.webp`} alt="" draggable={false} className={cn('pz-img', className)} />;
+const Count = ({ item }: { item: PrizeItem }) => <>{item.n && <b>{item.n}× </b>}{item.name}</>;
+
+function Holder({ team, size, name = true }: { team: Team; size: number; name?: boolean }) {
+  return <PlaceLink to={team.place} className="pz-holder" aria-label={team.name}><TeamCrest team={team} size={size} />{name && <span>{team.name}</span>}</PlaceLink>;
 }
 
-/** The teams on the podium, as far as the bracket has decided them. */
-function podium(season: Season): Partial<Record<Tier, Team | null>> {
-  const played = [...season.bracket].filter((m) => m.status === 'done' && m.winnerId).sort((a, b) => b.end - a.end);
-  const loser = (m: (typeof played)[number] | undefined) => (m ? season.team(m.winnerId === m.a ? m.b : m.a) : null);
-  const final = season.champion ? played.find((m) => !m.nextWinner && m.side !== 'third_place') : undefined;
-  if (!final) return {};
-  const third = played.find((m) => m.side === 'third_place');
-  return { gold: season.champion, silver: loser(final), bronze: third ? season.team(third.winnerId) : loser(played.find((m) => m.side === 'lower')) };
-}
+// -- 1. Podium ---------------------------------------------------------------------------------------
 
-/** Two laurel branches in the medal's metal, open at the top. */
-function Wreath({ tier }: { tier: Tier }) {
-  const id = `pz-metal-${tier}`;
-  const leaves = Array.from({ length: 9 }, (_, i) => {
-    const a = ((172 - i * 16.5) * Math.PI) / 180;
-    const x = 100 + 80 * Math.sin(a), y = 100 - 80 * Math.cos(a);
-    const turn = (Math.atan2(-Math.sin(a), -Math.cos(a)) * 180) / Math.PI;
-    const size = 0.86 + 0.3 * Math.sin((i / 8) * Math.PI);
-    return { x, y, turn, size, i };
-  });
-  const leaf = 'M0 0C6 -7.500 17 -8 27 0C17 5.500 6 5 0 0Z';
-  const branch = (
-    <g>
-      <path d="M103 180A80 80 0 0 0 144 33" fill="none" stroke={`url(#${id})`} strokeWidth="1.6" />
-      {leaves.map((l) => (
-        <g key={l.i} transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)})`}>
-          <path d={leaf} transform={`rotate(${(l.turn + 34).toFixed(1)}) scale(${l.size.toFixed(2)})`} />
-          <path d={leaf} transform={`rotate(${(l.turn - 30).toFixed(1)}) scale(${(l.size * 0.84).toFixed(2)} ${(-l.size * 0.84).toFixed(2)})`} opacity=".82" />
-        </g>
-      ))}
-    </g>
-  );
+function Podium({ pool, order }: { pool: PrizePool; order: Team[] }) {
+  const steps = pool.places.slice(0, 3);
   return (
-    <svg aria-hidden viewBox="-6 0 212 200" className="pz-laurel">
-      <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="20" y1="10" x2="180" y2="190"><stop offset="0" stopColor="var(--m1)" /><stop offset=".5" stopColor="var(--m2)" /><stop offset="1" stopColor="var(--m3)" /></linearGradient></defs>
-      <g fill={`url(#${id})`}>{branch}<g transform="translate(200 0) scale(-1 1)">{branch}</g></g>
-    </svg>
+    <div className="pd" data-tall={pool.specials.length ? undefined : ''}>
+      <ol className="pd-stage" data-n={steps.length}>
+        {steps.map((p) => {
+          const won = holders(order, p);
+          return (
+            <li key={p.from} className="pd-step" data-metal={metalOf(p)} data-place={p.from}>
+              <div className="pd-top">
+                {p.items.filter((x) => x.money).map((x) => <span key={x.name} className="pd-money font-logik-extended-bold">{x.name}</span>)}
+                <span className="pd-things">{p.items.flatMap((x) => (x.pic ? [<Picture key={x.name} pic={x.pic} />] : []))}</span>
+              </div>
+              <div className="pd-block">
+                <span className="pd-digit font-logik-extended-bold">{rank(p)}</span>
+                {won.length > 0 && <span className="pd-won">{won.map((x) => <Holder key={x.id} team={x} size={p.from === 1 ? 52 : 40} />)}</span>}
+                <ul>{p.items.filter((x) => !x.money).map((x) => <li key={x.name}><Count item={x} /></li>)}</ul>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      {pool.specials.length > 0 && <Specials list={pool.specials} />}
+    </div>
   );
 }
-
-function Item({ prize, tier, lead, image }: { prize: Prize; tier: Tier; lead: boolean; image?: string }) {
-  const cut = image ? prize.cut : undefined;
-  const count = /^(\d+×)\s+(.*)$/.exec(prize.details);
-  return (
-    <li className={cn('pz-item', cut && 'pz-item-pic')} data-lead={lead && !cut ? '' : undefined}>
-      {cut && <span aria-hidden className="pz-pic" style={{ '--x': cut[0], '--y': cut[1], '--w': cut[2], '--h': cut[3], backgroundImage: `url("${image}")` } as React.CSSProperties} />}
-      {lead && !cut && tier !== 'special'
-        ? <span className="pz-big font-logik-extended-bold" style={{ '--len': Math.max(7, Math.min(16, prize.details.length)) } as React.CSSProperties}>{prize.details}</span>
-        : <span className="pz-name">{count ? <><b>{count[1]}</b> {count[2]}</> : prize.details}</span>}
-      {prize.description && <span className="pz-why">{prize.description}</span>}
-    </li>
-  );
+function Specials({ list }: { list: SpecialPrize[] }) {
+  return <ul className="pd-specials">{list.map((s) => <li key={s.name}>{s.item.pic && <Picture pic={s.item.pic} />}<span><b className="font-logik-extended-bold">{s.name}</b><span>{s.item.name}</span><small>{s.how}</small></span></li>)}</ul>;
 }
 
-function Category({ name, tier, prizes, team, decided, image }: { name: string; tier: Tier; prizes: Prize[]; team?: Team | null; /** A team beside it has its name here, so the line stays free. */ decided?: boolean; image?: string }) {
-  const pictures = Boolean(image && prizes.some((p) => p.cut));
+// -- 2. Gablota --------------------------------------------------------------------------------------
+
+function Showcase({ pool, order }: { pool: PrizePool; order: Team[] }) {
+  const groups = [
+    ...pool.places.map((p) => ({ key: rank(p), title: placeName(p), metal: metalOf(p) as string, how: null as string | null, items: p.items, won: holders(order, p) })),
+    ...pool.specials.map((s) => ({ key: s.name, title: s.name, metal: 'plain', how: s.how, items: [s.item], won: [] as Team[] })),
+  ];
+  const all = groups.flatMap((g) => g.items.map((item) => ({ g, item })));
+  const [at, setAt] = useState(0);
+  const { g, item } = all[Math.min(at, all.length - 1)];
+  const step = (d: number) => setAt((i) => (i + d + all.length) % all.length);
   return (
-    <section className="pz-tier" data-tier={tier} data-pictures={pictures ? '' : undefined}>
-      {PLACE[tier] && (
-        <div className="pz-wreath" data-won={team ? '' : undefined}>
-          <Wreath tier={tier} />
-          {team ? <PlaceLink to={team.place} aria-label={team.name} className="pz-in"><TeamCrest team={team} size={112} /></PlaceLink> : <span aria-hidden className="pz-in pz-digit font-logik-extended-bold">{PLACE[tier]}</span>}
+    <div className="gb" data-metal={g.metal}>
+      <div className="gb-stage">
+        <button type="button" onClick={() => step(-1)} aria-label="Poprzednia nagroda" className="gb-turn"><ChevronLeft /></button>
+        <div key={at} className="gb-thing">{item.pic ? <Picture pic={item.pic} /> : <span className="gb-cash font-logik-extended-bold">{item.name}</span>}</div>
+        <div key={`t${at}`} className="gb-text">
+          <p className="gb-for font-logik-extended-bold">{g.title}</p>
+          <h2 className="font-logik-extended-bold"><FitText text={item.money ? 'Nagroda pieniężna' : item.name} max={60} min={24} lines={2} /></h2>
+          <p className="gb-note">{[item.n ? `${item.n} sztuk` : null, item.note, g.how].filter(Boolean).join(' · ')}</p>
+          {g.won.length > 0 && <div className="gb-won">{g.won.map((x) => <Holder key={x.id} team={x} size={44} />)}</div>}
         </div>
-      )}
-      <h2 className={cn('pz-title', tier !== 'special' && 'font-logik-extended-bold')}>{name}</h2>
-      {team ? <PlaceLink to={team.place} className="pz-team">{team.name}</PlaceLink> : decided && <span className="pz-team">&nbsp;</span>}
-      <ul className="pz-list">{prizes.map((p, i) => <Item key={i} prize={p} tier={tier} lead={i === 0} image={image} />)}</ul>
-    </section>
+        <button type="button" onClick={() => step(1)} aria-label="Następna nagroda" className="gb-turn"><ChevronRight /></button>
+      </div>
+      <div className="gb-strip nav-noscroll">
+        {groups.map((x) => (
+          <div key={x.key} className="gb-group" data-metal={x.metal}>
+            <span className="gb-name">{x.title}</span>
+            <span className="gb-thumbs">
+              {x.items.map((i) => { const n = all.findIndex((y) => y.g === x && y.item === i); return <button key={i.name} type="button" aria-label={i.name} aria-pressed={n === at} onClick={() => setAt(n)}>{i.pic ? <Picture pic={i.pic} /> : <b className="font-logik-extended-bold">{i.name}</b>}</button>; })}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
+
+// -- 3. Pasy -----------------------------------------------------------------------------------------
+
+function Stripes({ pool, order }: { pool: PrizePool; order: Team[] }) {
+  const [open, setOpen] = useState('1');
+  const rows = [
+    ...pool.places.map((p) => ({ key: rank(p), big: rank(p), title: placeName(p), how: null as string | null, metal: metalOf(p) as string, items: p.items, won: holders(order, p) })),
+    ...pool.specials.map((s) => ({ key: s.name, big: null as string | null, title: s.name, how: s.how, metal: 'plain', items: [s.item], won: [] as Team[] })),
+  ];
+  return (
+    <div className="ps">
+      <div className="ps-row">
+        {rows.map((r) => {
+          const on = r.key === open;
+          return (
+            <section key={r.key} className="ps-stripe" data-metal={r.metal} data-on={on ? '' : undefined} onMouseEnter={() => setOpen(r.key)}>
+              <button type="button" className="ps-hit" aria-expanded={on} aria-label={r.title} onClick={() => setOpen(r.key)} onFocus={() => setOpen(r.key)} />
+              {r.big ? <span className="ps-big font-logik-extended-bold">{r.big}</span> : <span className="ps-side font-logik-extended-bold">{r.title}</span>}
+              <div className="ps-body">
+                {!r.big && <h2 className="font-logik-extended-bold">{r.title}</h2>}
+                {r.how && <p>{r.how}</p>}
+                {r.won.length > 0 && <div className="ps-won">{r.won.map((x) => <Holder key={x.id} team={x} size={56} />)}</div>}
+                {r.items.filter((x) => x.money).map((x) => <span key={x.name} className="ps-money font-logik-extended-bold">{x.name}</span>)}
+                <ul>{r.items.filter((x) => !x.money).map((x) => <li key={x.name}>{x.pic && <Picture pic={x.pic} />}<span><Count item={x} /></span></li>)}</ul>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// -- 4. Plakat ---------------------------------------------------------------------------------------
+
+/** The points an organizer has put on the picture: where, and what they say. */
+interface Point { x: number; y: number; item: PrizeItem }
+const at = (pool: PrizePool, place: number, spots: [number, number][]): Point[] => (pool.places[place]?.items ?? []).slice(0, spots.length).map((item, i) => ({ x: spots[i][0], y: spots[i][1], item }));
+
+function Poster({ pool, order, real }: { pool: PrizePool; order: Team[]; real: boolean }) {
+  const { tournament } = useTournament();
+  const points = real ? [...at(pool, 0, [[20.5, 37], [42, 37], [63, 36], [82, 36]]), ...at(pool, 1, [[26, 83], [51, 83], [73, 82]])]
+    : [...at(pool, 0, [[88, 27], [25, 74], [42, 80], [58, 80]]), { x: 79, y: 80, item: PAD_POINT }];
+  const pins = real ? [[81, 7], [83, 54]] : [[50, 5]];
+  return (
+    <div className="pk">
+      <div className="pk-art" data-real={real ? '' : undefined}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {real ? <img src={tournament?.prizesImageUrl} alt="Nagrody" className="pk-pic" /> : (
+          <div className="pk-made">
+            <span className="pk-pool font-logik-extended-bold">8500 zł</span>
+            <span className="pk-word font-logik-extended-bold">w puli nagród</span>
+            <Picture pic="mysz" className="pk-a" /><Picture pic="puzzle" className="pk-b" /><Picture pic="dyplom" className="pk-c" /><Picture pic="podkladka" className="pk-d" />
+          </div>
+        )}
+        {points.map((p) => (
+          <button key={`${p.x} ${p.y}`} type="button" className="pk-point" style={{ left: `${p.x}%`, top: `${p.y}%` }} aria-label={p.item.name}>
+            <span className="pk-tip" data-low={p.y > 60 ? '' : undefined}><b><Count item={p.item} /></b>{p.item.note}</span>
+          </button>
+        ))}
+        {order.length > 0 && pins.map(([x, y], i) => order[i] && <span key={i} className="pk-pin" style={{ left: `${x}%`, top: `${y}%` }}><Holder team={order[i]} size={34} /></span>)}
+      </div>
+    </div>
+  );
+}
+const PAD_POINT = RICH.places[1].items[1];
+
+// -- 5. Wyścig ---------------------------------------------------------------------------------------
+
+function Race({ pool, order }: { pool: PrizePool; order: Team[] }) {
+  const season = useSeason();
+  const alive = season.drawn ? stillIn(season) : [];
+  return (
+    <ol className="wy">
+      {pool.places.map((p) => {
+        const won = holders(order, p);
+        return (
+          <li key={p.from} className="wy-row" data-metal={metalOf(p)}>
+            <span className="wy-mark font-logik-extended-bold">{rank(p)}</span>
+            <Prizes items={p.items} />
+            <div className="wy-now">
+              {won.length ? <div className="wy-won">{won.map((x) => <Holder key={x.id} team={x} size={54} />)}</div>
+                : p.from === 1 && alive.length > 0 ? <><span className="wy-crests">{alive.slice(0, 16).map((x) => <PlaceLink key={x.id} to={x.place} title={x.name} style={{ '--c': teamColor(x) } as React.CSSProperties}><TeamCrest team={x} size={alive.length > 8 ? 34 : 46} /></PlaceLink>)}</span><small>{alive.length === 1 ? 'w grze została 1 drużyna' : `w grze: ${alive.length} z ${season.teams.length} drużyn`}</small></>
+                  : <small>po finale</small>}
+            </div>
+          </li>
+        );
+      })}
+      {pool.specials.map((s) => {
+        const top = runners(season, s.rule);
+        const Icon = s.rule === 'draw' ? Ticket : Trophy;
+        return (
+          <li key={s.name} className="wy-row">
+            <span className="wy-mark"><Icon aria-hidden /></span>
+            <Prizes items={[s.item]} title={s.name} how={s.how} />
+            <div className="wy-now">
+              {top.length ? <div className="wy-top">{top.map(({ player, value }, i) => <PlaceLink key={player.id} to={player.place} data-first={i ? undefined : ''}><PlayerAvatar player={player} size={i ? 30 : 48} /><span>{player.name}</span><b className="font-logik-extended-bold">{value}</b></PlaceLink>)}</div>
+                : <small>po finale</small>}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+function Prizes({ items, title, how }: { items: PrizeItem[]; title?: string; how?: string }) {
+  const cash = items.find((x) => x.money);
+  return (
+    <div className="wy-prizes">
+      <span className="wy-pics">{items.flatMap((x) => (x.pic ? [<Picture key={x.name} pic={x.pic} />] : []))}</span>
+      <span className="wy-words">{(title || cash) && <b className="font-logik-extended-bold">{title ?? cash!.name}</b>}<span>{items.filter((x) => !x.money).map((x) => `${x.n ? `${x.n}× ` : ''}${x.name}`).join(', ')}</span>{how && <small>{how}</small>}</span>
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------------------------------------------
+
+const NAMES = ['Podium', 'Gablota', 'Pasy', 'Plakat', 'Wyścig'] as const;
+function WithPool({ children }: { children: (n: number) => React.ReactNode }) { return <>{children(useVariant('pool', 'Pula nagród', ['Prawdziwa', 'Pełna, wymyślona']))}</>; }
 
 export function PrizesScreen(props: ScreenProps) {
   const season = useSeason();
-  const nav = useNav();
-  const { tournament } = useTournament();
-  const asked = nav.query('prizes');
-  const { bundle, slug } = season.world;
-  const graphic = tournament?.prizesDisplayMode === 'image' ? tournament.prizesImageUrl : undefined;
-  const list = PRIZES[slug] ?? (season.has.prizes ? { prizes: bundle.prizes.map((p): Prize => ({ category: p.category, details: p.details || p.description, description: p.details ? p.description : undefined })) } : DEMO);
-  const mode = graphic && asked === 'grafika' ? 'grafika' : 'kategorie';
-  usePickerOptions(useMemo(() => (graphic ? [{ label: 'Nagrody', value: mode, values: [{ value: 'kategorie', text: 'Kategorie' }, { value: 'grafika', text: 'Grafika organizatora' }], pick: (v: string) => nav.setQuery({ prizes: v === 'kategorie' ? null : v }) }] : []), [graphic, mode, nav]));
-  if (!season.has.prizes && asked !== 'demo') return <NotFoundScreen {...props} />;
-
-  const shown = list.prizes.filter((p) => p.visible !== false);
-  const groups = [...new Set(shown.map((p) => p.category))].map((name) => ({ name, tier: tierOf(name), prizes: shown.filter((p) => p.category === name) }));
-  const won = podium(season);
-  const of = (...tiers: Tier[]) => groups.filter((g) => tiers.includes(g.tier)).sort((a, b) => tiers.indexOf(a.tier) - tiers.indexOf(b.tier));
-  const row = (key: string, items: typeof groups) => (items.length ? (
-    <div className={key} data-n={items.length}>{items.map((g) => <Category key={g.name} {...g} team={won[g.tier]} decided={items.some((x) => won[x.tier])} image={graphic} />)}</div>
-  ) : null);
+  const way = useVariant('prizes', 'Nagrody', NAMES);
+  const order = finalOrder(season);
+  const draw = (real: boolean) => {
+    const pool = real ? REAL : RICH;
+    return way === 1 ? <Podium pool={pool} order={order} /> : way === 2 ? <Showcase pool={pool} order={order} /> : way === 3 ? <Stripes pool={pool} order={order} />
+      : way === 4 ? <Poster pool={pool} order={order} real={real} /> : <Race pool={pool} order={order} />;
+  };
   return (
-    <Screen {...props} heading={t('places.prizes')} scroll={false} fit={false}>
-      {mode === 'grafika' ? (
-        // The graphic keeps its size on a narrow pane and is swiped sideways.
-        // eslint-disable-next-line @next/next/no-img-element
-        <div className="overflow-x-auto nav-scroll -mx-[var(--site-gutter)] px-[var(--site-gutter)] sm:mx-0 sm:px-0"><img src={graphic} alt={shown.map((p) => `${p.category}: ${p.details}`).join(', ')} className="mx-auto w-[760px] max-w-none sm:w-full sm:max-w-[1200px] object-contain" /></div>
-      ) : shown.length === 0 ? <Empty>{t('prizes.none')}</Empty> : (
-        <div className="pz">
-          {row('pz-first', of('gold'))}
-          {row('pz-next', of('silver', 'bronze'))}
-          {row('pz-special', of('special'))}
-          {list.footnote && <p className="pz-foot">{list.footnote}</p>}
-        </div>
-      )}
+    <Screen {...props} heading={null} scroll={false} fit gutter={false} className="!pb-0">
+      <h1 data-screen-title tabIndex={-1} className="sr-only">{t('places.prizes')}</h1>
+      <div className="pz" data-way={way}>{season.world.slug === 'wiosenna' ? <WithPool>{(n) => draw(n === 1)}</WithPool> : draw(false)}</div>
     </Screen>
   );
 }

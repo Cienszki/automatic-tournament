@@ -64,8 +64,10 @@ export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; o
 
   useEffect(() => {
     const root = document.documentElement;
+    const held = root.scrollHeight > root.clientHeight;
+    root.classList.toggle('v9-held', held || root.classList.contains('v9-held'));
     root.classList.add('v9-locked');
-    return () => root.classList.remove('v9-locked');
+    return () => root.classList.remove('v9-locked', 'v9-held');
   }, []);
   useEffect(() => {
     const frame = requestAnimationFrame(() => sheet.current?.querySelector<HTMLElement>('[data-screen-title]')?.focus({ preventScroll: true }));

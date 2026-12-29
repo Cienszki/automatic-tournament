@@ -18,7 +18,11 @@
 @media (max-width: 1023px) {
   .v9 { --v9-head: 52px; --v9-shrink: 0px; --v9-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
 }
-html:has(.v9) { scrollbar-gutter: stable; }
+/* The scroll bar stands only on a page that scrolls, in the page's own colours. While a window locks
+   such a page, its place stays, so nothing behind the window moves. */
+html:has(.v9) { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, #fff 30%, var(--v9-page, #0b0b10)) var(--v9-page, #0b0b10); }
+html:has(.v9[data-light]) { scrollbar-color: color-mix(in srgb, #000 34%, var(--v9-page, #ddd)) var(--v9-page, #ddd); }
+html.v9-held { scrollbar-gutter: stable; background: var(--v9-page); }
 html.v9-locked { overflow: hidden; }
 
 .v9-gutter, .v9-gutter-row { padding-inline: 1rem; }

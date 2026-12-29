@@ -1,38 +1,36 @@
-// FIXTURE: the prizes by category. Wiosenna Furia's are copied from the organizer's own graphic, and
-// their pictures are cut out of it (`cut`: left, top, width, height in its 1400 × 700). DEMO is
-// invented, for a tournament whose prizes page is off (`&prizes=demo`): money, a bronze, special
-// prizes, and one the organizer has hidden.
+// FIXTURE: the prizes as the new Nagrody needs them: prizes by place, and special prizes with the
+// rule that finds their winner. REAL is Wiosenna Furia's own list, its pictures cut out of the
+// organizer's graphic (public/prototype-prizes). RICH is invented: money, a bronze, four special prizes.
 
-import type { TournamentSlug } from '../types';
+export type Pic = 'mysz' | 'kufel' | 'puzzle' | 'dyplom' | 'podkladka';
+export interface PrizeItem { name: string; /** One for each player. */ n?: number; money?: boolean; pic?: Pic; note?: string }
+export interface PlacePrizes { from: number; to: number; items: PrizeItem[] }
+export type SpecialRule = 'kills' | 'support' | 'mvp' | 'draw';
+export interface SpecialPrize { rule: SpecialRule; name: string; how: string; item: PrizeItem }
+export interface PrizePool { places: PlacePrizes[]; specials: SpecialPrize[]; footnote?: string }
 
-export interface Prize { category: string; details: string; description?: string; visible?: boolean; cut?: readonly [number, number, number, number] }
-export interface PrizeList { prizes: Prize[]; footnote?: string }
+const MOUSE: PrizeItem = { name: 'DM 5 Blink S', n: 5, pic: 'mysz', note: 'Mysz bezprzewodowa, po jednej dla gracza' };
+const MUG: PrizeItem = { name: 'Kufel pamiątkowy', n: 5, pic: 'kufel', note: 'Grafika powstanie po turnieju' };
+const PUZZLE: PrizeItem = { name: 'Puzzle pamiątkowe', n: 5, pic: 'puzzle', note: '1500 elementów, grafika powstanie po turnieju' };
+const DIPLOMA: PrizeItem = { name: 'Dyplom', n: 5, pic: 'dyplom', note: 'W ramce, z nickiem gracza' };
+const PAD: PrizeItem = { name: 'Podkładka DM XL', n: 5, pic: 'podkladka', note: 'Na całe biurko' };
+const money = (zl: string): PrizeItem => ({ name: `${zl} zł`, money: true, note: 'Do podziału w drużynie' });
 
-export const PRIZES: Partial<Record<TournamentSlug, PrizeList>> = {
-  wiosenna: {
-    prizes: [
-      { category: 'Zwycięzcy', details: '5× DM 5 Blink S', cut: [226, 194, 116, 130] },
-      { category: 'Zwycięzcy', details: '5× kufel pamiątkowy*', cut: [538, 196, 100, 120] },
-      { category: 'Zwycięzcy', details: '5× puzzle pamiątkowe*', cut: [808, 192, 142, 118] },
-      { category: 'Zwycięzcy', details: '5× dyplom', cut: [1096, 188, 92, 126] },
-      { category: 'Drugie miejsce', details: '5× podkładka DM XL', cut: [262, 520, 206, 122] },
-      { category: 'Drugie miejsce', details: '5× kufel pamiątkowy*', cut: [656, 518, 110, 126] },
-      { category: 'Drugie miejsce', details: '5× dyplom', cut: [972, 508, 98, 134] },
-    ],
-    footnote: '* Grafiki kufli i puzzli zostaną wykonane po turnieju',
-  },
+export const REAL: PrizePool = {
+  places: [{ from: 1, to: 1, items: [MOUSE, MUG, PUZZLE, DIPLOMA] }, { from: 2, to: 2, items: [PAD, MUG, DIPLOMA] }],
+  specials: [],
 };
 
-export const DEMO: PrizeList = {
-  prizes: [
-    { category: 'Mistrz', details: '5000 zł' },
-    { category: 'Mistrz', details: 'Puchar i złote medale' },
-    { category: '2. miejsce', details: '2500 zł' },
-    { category: '2. miejsce', details: 'Srebrne medale' },
-    { category: '3. miejsce', details: '1000 zł' },
-    { category: '3. miejsce', details: 'Brązowe medale' },
-    { category: 'MVP finałów', details: 'Klawiatura mechaniczna', description: 'Wybierają komentatorzy' },
-    { category: 'Najlepszy support', details: 'Słuchawki', description: 'Najwyższa średnia punktów fantasy na pozycjach 4 i 5' },
-    { category: 'Nagroda niespodzianka', details: 'Jeszcze nieogłoszona', visible: false },
+export const RICH: PrizePool = {
+  places: [
+    { from: 1, to: 1, items: [money('5000'), MOUSE, PUZZLE, DIPLOMA] },
+    { from: 2, to: 2, items: [money('2500'), PAD, DIPLOMA] },
+    { from: 3, to: 4, items: [money('500'), DIPLOMA] },
+  ],
+  specials: [
+    { rule: 'mvp', name: 'MVP finału', how: 'Najwięcej punktów fantasy w finale', item: { name: 'DM 5 Blink S', pic: 'mysz', note: 'Mysz bezprzewodowa' } },
+    { rule: 'kills', name: 'Rzeźnik', how: 'Najwięcej zabójstw w jednej grze', item: { name: 'Podkładka DM XL', pic: 'podkladka', note: 'Na całe biurko' } },
+    { rule: 'support', name: 'Najlepszy support', how: 'Najwyższa średnia punktów fantasy', item: { name: 'Kufel pamiątkowy', pic: 'kufel', note: 'Pół litra' } },
+    { rule: 'draw', name: 'Dla widza', how: 'Losowanie na streamie po finale', item: { name: 'Puzzle pamiątkowe', pic: 'puzzle', note: '1500 elementów' } },
   ],
 };

@@ -274,6 +274,11 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
     return () => { cancelAnimationFrame(frame); window.clearTimeout(late); };
   }, []);
   useWarmPictures(season, mine, !booting);
+  // The page's colour for the scroll bar, which belongs to the document, outside the theme.
+  useEffect(() => {
+    const el = document.querySelector('.v9');
+    if (el) document.documentElement.style.setProperty('--v9-page', getComputedStyle(el).getPropertyValue('--surface'));
+  }, [season.world.slug]);
 
   const main = useFocusOnMove<HTMLElement>();
   const boxed = isBoxed(bg, season);

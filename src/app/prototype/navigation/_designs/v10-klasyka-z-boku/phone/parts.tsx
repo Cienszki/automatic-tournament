@@ -137,6 +137,8 @@ export function Sheet({ label, onClose, children, className, head, full = false 
     const before = document.activeElement as HTMLElement | null;
     const me = Symbol('sheet');
     openSheets.push(me);
+    const held = root.scrollHeight > root.clientHeight;
+    root.classList.toggle('v9-held', held || root.classList.contains('v9-held'));
     root.classList.add('v9-locked');
     panel.current?.focus({ preventScroll: true });
     // Escape closes the sheet on top, before the frame's own Escape (which goes up a level) hears it.
@@ -149,7 +151,7 @@ export function Sheet({ label, onClose, children, className, head, full = false 
     window.addEventListener('keydown', onKey, true);
     return () => {
       openSheets.splice(openSheets.indexOf(me), 1);
-      if (!openSheets.length) root.classList.remove('v9-locked');
+      if (!openSheets.length) root.classList.remove('v9-locked', 'v9-held');
       window.removeEventListener('keydown', onKey, true);
       before?.focus?.({ preventScroll: true });
     };
