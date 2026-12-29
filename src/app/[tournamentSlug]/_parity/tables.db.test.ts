@@ -98,7 +98,9 @@ const MISTAKES: Mistake[] = [
   ['a Swiss match drawn in another round', ['pdl-s2'], ['chart match'], (p) => edit(p, ({ qualifier }) => { qualifier!.view!.matches.find((m) => m.stage === 'B' && m.round === 2)!.round = 3; })],
   ['a Swiss match under another record', ['pdl-s2'], ['chart match'], (p) => edit(p, ({ qualifier }) => { qualifier!.view!.matches.find((m) => m.stage === 'B' && m.round === 2)!.recA = [0, 1]; })],
   ['a paired Swiss match not drawn', ['pdl-s2'], ['chart matches', 'chart match'], (p) => edit(p, ({ qualifier }) => { qualifier!.view!.matches.shift(); })],
-  ['the seeded four of another tournament', ['pdl-s2'], ['qualifier'], (p) => p.view(({ tables }) => { tables.stages = tables.stages.map((s) => ({ ...s, qualifier: s.qualifier && { ...s.qualifier, pairings: [] } })); })],
+  ['the qualifier not drawn', ['pdl-s2'], ['qualifier'], (p) => edit(p, ({ qualifier }) => { qualifier!.view = null; })],
+  ['a match of the seeded four without its slot', ['pdl-s2'], ['qualifier row', 'chart match'], (p) => p.view(({ schedule }) => { schedule.matches.find((m) => m.code === 'o1')!.code = null; })],
+  ['other seeded teams', ['pdl-s2'], ['qualifier row'], (p) => p.view(({ tables }) => { tables.stages = tables.stages.map((s) => ({ ...s, qualifier: s.qualifier && { ...s.qualifier, groupA: tables.groupTeams.map((x) => x.teamId).filter((id) => !s.qualifier!.groupA.includes(id)).slice(0, 4) } })); })],
 ];
 
 function parity(slugs: string[], root: string, source: () => string[], published: string[]) {

@@ -38,7 +38,7 @@ describe('listTables', () => {
     expect(await statements(() => listTables(t.db, 'nope'))).toBe(TABLES_READS);
   });
 
-  it("reads a LAN qualifier's seeded four and its pairings, without the rounds' stored tables", async () => {
+  it("reads a LAN qualifier's seeded four, without the rounds it stores", async () => {
     const [stage] = (await t.db.select().from(stages)).filter((s) => s.kind === 'swiss');
     const state = {
       rounds: [{ round: 1, pairings: [{ matchId: 'm1', stage: 'A', slot: 'o1', teamAId: 'secret' }], standingsSnapshot: ['large'] }, { round: 2, pairings: [{ matchId: 'm2', stage: 'B' }] }],
@@ -47,7 +47,7 @@ describe('listTables', () => {
     await t.db.update(stages).set({ settings: { ...stage.settings, format: 'lan-qualifier' } as typeof stage.settings, state }).where(eq(stages.id, stage.id));
     const rows = await listTables(t.db, stage.tournamentId);
     expect(rows.stages.find((s) => s.id === stage.id)?.qualifier).toEqual({
-      groupA: ['a', 'b', 'c', 'd'], advanced: null, pairings: [{ matchId: 'm1', stage: 'A', slot: 'o1' }, { matchId: 'm2', stage: 'B', slot: null }],
+      groupA: ['a', 'b', 'c', 'd'], advanced: null,
     });
     expect(JSON.stringify(rows)).not.toMatch(/large|secret/);
     expect((await listTables(t.db, 'seed-liga')).stages.every((s) => s.qualifier === null)).toBe(true);

@@ -49,7 +49,7 @@ function Line({ from, to, m }: { from: PlacedMatch; to: PlacedMatch; m: SeasonMa
   );
 }
 
-export function Bracket({ view, matches, qualifier, name = 'bk-main' }: { view: ScheduleView; matches: readonly SeasonMatch[]; qualifier?: Qualifier | null; name?: string }) {
+export function Bracket({ view, matches, champion: winner, qualifier, name = 'bk-main' }: { view: ScheduleView; matches: readonly SeasonMatch[]; champion: string | null; qualifier?: Qualifier | null; name?: string }) {
   const t = useTranslations('tables');
   const r = useTranslations('rounds');
   const shape = bracketShape(matches);
@@ -57,7 +57,7 @@ export function Bracket({ view, matches, qualifier, name = 'bk-main' }: { view: 
   const placed = new Map(shape.placed.map((p) => [p.id, p]));
   const context: BracketContext = { view, byId, qualifier, box: { theme: view.theme, locale: view.season.locale, heading: shape.cols <= HEADING_COLS && headingIsNarrow(view.theme) } };
   const final = shape.placed.find((p) => p.section === 'final');
-  const champion = view.season.teams.get(byId.get(final?.id ?? '')?.winnerId ?? '') ?? null;
+  const champion = view.season.teams.get(winner ?? '') ?? null;
   const third = shape.placed.some((p) => p.section === 'third');
   const at = (p: Pick<PlacedMatch, 'col' | 'y' | 'drop'>) => ({ '--x': p.col, '--y': p.y, '--d': p.drop }) as CSSProperties;
   const drawing = {

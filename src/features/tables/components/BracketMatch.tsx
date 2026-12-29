@@ -45,7 +45,7 @@ function useOpen({ view, byId, qualifier }: BracketContext, m: SeasonMatch, side
           {teams.map((team, i) => (
             <Fragment key={team.id}>
               {i > 0 && <span aria-hidden className="mb-slash">/</span>}
-              <span className="mb-cand" title={team.name}><TeamLogo name={team.name} src={team.logoUrl} fallbackClassName="mb-initial" /><span className="sr-only">{team.name}</span></span>
+              <span className="mb-cand" title={team.name}><TeamLogo team={team} /><span className="sr-only">{team.name}</span></span>
             </Fragment>
           ))}
         </span>
@@ -71,7 +71,7 @@ function Bye({ context, m }: { context: BracketContext; m: SeasonMatch }) {
   const team = context.view.season.teams.get(m.a ?? m.b ?? '');
   return (
     <span className="bk-bye">
-      {team && <span className="bk-bye-team"><span className="bk-bye-crest"><TeamLogo name={team.name} src={team.logoUrl} fallbackClassName="mb-initial" /></span>{team.name}</span>}
+      {team && <span className="bk-bye-team"><span className="bk-bye-crest"><TeamLogo team={team} /></span>{team.name}</span>}
       {t('bye')}
     </span>
   );

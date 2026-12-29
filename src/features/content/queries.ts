@@ -73,7 +73,7 @@ export async function loadContest(db: Db, tournamentId: string): Promise<Contest
     t.select({ id: stages.id, position: stages.position, kind: stages.kind, status: stages.status, ranking: stages.ranking, state: stages.state }).from(stages),
     t.select({ id: groups.id, stageId: groups.stageId, name: groups.name, position: groups.position, tier: groups.tier }).from(groups),
     t.select({ groupId: groupTeams.groupId, teamId: groupTeams.teamId, seed: groupTeams.seed }).from(groupTeams),
-    t.select({ id: teams.id, name: teams.name, logoUrl: teams.logoUrl, status: teams.status, registeredAt: teams.registeredAt }).from(teams).orderBy(asc(teams.name), asc(teams.id)),
+    t.select({ id: teams.id, name: teams.name, tag: teams.tag, logoUrl: teams.logoUrl, status: teams.status, registeredAt: teams.registeredAt }).from(teams).orderBy(asc(teams.name), asc(teams.id)),
     // Those who left too: their names in addresses stay theirs.
     t.select({
       id: teamMembers.id, teamId: teamMembers.teamId, kind: teamMembers.kind, steamId64: teamMembers.steamId64, nickname: teamMembers.nickname,
@@ -99,7 +99,7 @@ export async function loadContest(db: Db, tournamentId: string): Promise<Contest
       matches: matchRows,
       tables,
     },
-    teams: teamRows.map(({ id, name, logoUrl }) => ({ id, slug: slugs.get(id)!, name, logoUrl })),
+    teams: teamRows.map(({ id, name, tag, logoUrl }) => ({ id, slug: slugs.get(id)!, name, tag, logoUrl })),
     players: Object.fromEntries(memberRows.flatMap((m) => (m.kind === 'coach' || m.leftAt || !m.steamId64 ? [] : [[personKey(m.teamId, m.steamId64), people.get(m.id)!]]))),
     outOfPlay: teamRows.filter((x) => OUT_OF_PLAY.includes(x.status)).map((x) => x.id),
     thrownOut: teamRows.filter((x) => THROWN_OUT.includes(x.status)).map((x) => x.id),

@@ -20,7 +20,7 @@ function useTies(view: TablesView, group: GroupView): { list: Tie[]; of: Map<str
     rules: note.rules.map((rule) => t(`ties.${rule}`)),
     rows: note.rows.map((r) => {
       const team = season.teams.get(r.teamId);
-      return { id: r.teamId, name: team?.name ?? '?', logoUrl: team?.logoUrl ?? null, by: r.by, values: r.values.map((v, k) => (v === null ? '' : number.format(note.rules[k] === 'lower_mmr' ? Math.round(v) : v))) };
+      return { id: r.teamId, name: team?.name ?? '?', tag: team?.tag ?? null, logoUrl: team?.logoUrl ?? null, by: r.by, values: r.values.map((v, k) => (v === null ? '' : number.format(note.rules[k] === 'lower_mmr' ? Math.round(v) : v))) };
     }),
   }));
   return { list, of: new Map([...group.ties].map(([team, note]) => [team, notes.indexOf(note)])) };

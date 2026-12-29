@@ -8,7 +8,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { createPortal } from 'react-dom';
 import { TeamLogo } from '@/ui/TeamLogo';
 
-export interface TieRow { id: string; name: string; logoUrl: string | null; values: string[]; /** The column that put the team above the next one. */ by: number | null }
+export interface TieRow { id: string; name: string; tag: string | null; logoUrl: string | null; values: string[]; /** The column that put the team above the next one. */ by: number | null }
 export interface Tie { rules: string[]; rows: TieRow[] }
 
 /** The points of a team level with others: `tie` is the note's place in the list, `team` whose row it is. */
@@ -54,7 +54,7 @@ function Note({ tie, own }: { tie: Tie; own: string | undefined }) {
       <tbody>
         {tie.rows.map((r) => (
           <tr key={r.id} data-own={r.id === own ? '' : undefined}>
-            <td><span className="st-note-crest"><TeamLogo name={r.name} src={r.logoUrl} fallbackClassName="st-initial" /></span></td>
+            <td><span className="st-note-crest"><TeamLogo team={r} /></span></td>
             <th scope="row"><span>{r.name}</span></th>
             {r.values.map((v, k) => <td key={k} data-by={r.by === k ? '' : undefined}>{v}</td>)}
           </tr>

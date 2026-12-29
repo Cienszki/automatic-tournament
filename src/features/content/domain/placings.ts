@@ -2,8 +2,8 @@
 // a bracket at the end, one table, or a league's divisions one under another. Where the data does
 // not decide a place, no place is given.
 
-import { derive, PLACEMENT_ROUNDS, scheduleOf, type LQConfig, type LQMatch } from '@/lib/lan-qualifier/engine';
-import { bracketPlaces, eliminated, fieldOf, readBracket, teamsOf, tiersOf, type PlacedTier } from './bracket';
+import { derive, PLACEMENT_ROUNDS } from '@/lib/lan-qualifier/engine';
+import { bracketPlaces, eliminated, fieldOf, qualifierResults, readBracket, sentOn, teamsOf, tiersOf, type PlacedTier } from '@/features/formats';
 import { lastStage, type Contest, type ContestMatch, type ContestStage } from './contest';
 
 const inStage = (c: Contest, stage: ContestStage) => c.matches.filter((m) => m.stageId === stage.id);
@@ -52,24 +52,14 @@ export function finalMatch(c: Contest): ContestMatch | null {
   return final && again ? { ...final, id: again.id } : final;
 }
 
-function lanMatch(m: ContestMatch, cfg: LQConfig): LQMatch | null {
-  const [a, b = null] = teamsOf(m);
-  if (!a || m.status === 'void' || m.kind !== 'regular') return null;
-  const slot = (m.code ?? undefined) as LQMatch['slot'];
-  const { r, finalStart } = scheduleOf(cfg);
-  // A slot belongs to the group of four, then to the Final; the open group's matches have none.
-  const stage = slot && slot !== 'tb' ? (m.round < finalStart ? 'A' : 'F') : (m.round <= r ? 'B' : 'P');
-  const done = m.status === 'completed' || m.status === 'bye';
-  return { id: m.id, stage, slot, round: m.round, a, b, sa: m.scoreA ?? 0, sb: m.scoreB ?? 0, done, winner: m.status === 'bye' ? a : m.winnerTeamId };
-}
-
 /** The LAN qualifier: once the open group's cut is known the teams below it play for places 7 and on; then two more go out in its Final. */
 function outOfLan(c: Contest, stage: ContestStage, teamIds: string[]): Set<string> {
   const groupA = (stage.lan?.groupA ?? []).filter((id) => teamIds.includes(id));
   const groupB = teamIds.filter((id) => !groupA.includes(id));
   if (groupA.length !== 4 || groupB.length < 2) return new Set();
   const cfg = { groupA, groupB, seed: Object.fromEntries([...groupA, ...groupB].map((id, i) => [id, i + 1])), placementRounds: PLACEMENT_ROUNDS };
-  const state = derive(cfg, inStage(c, stage).flatMap((m) => lanMatch(m, cfg) ?? []), { advanced: stage.lan?.advanced });
+  const results = qualifierResults(inStage(c, stage), groupB.length);
+  const state = derive(cfg, results, { advanced: sentOn(stage.lan?.advanced ?? null, results, groupA) });
   return new Set([...(state.rest ?? []), ...state.fPlaces.slice(2)].filter((id): id is string => id !== null));
 }
 

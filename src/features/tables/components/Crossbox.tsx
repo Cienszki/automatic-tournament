@@ -28,7 +28,7 @@ export function Crossbox({ view, group }: { view: TablesView; group: GroupView }
   const { season, base } = view.schedule;
   const teams = group.rows.flatMap((r) => season.teams.get(r.teamId) ?? []);
   const crest = (team: (typeof teams)[number]) => (
-    <Link href={hrefOf(base, { kind: 'team', id: team.slug })} prefetch={false} title={team.name} className="xb-crest"><TeamLogo name={team.name} src={team.logoUrl} fallbackClassName="st-initial" /><span className="sr-only">{team.name}</span></Link>
+    <Link href={hrefOf(base, { kind: 'team', id: team.slug })} prefetch={false} title={team.name} className="xb-crest"><TeamLogo team={team} /><span className="sr-only">{team.name}</span></Link>
   );
   // A column's crest is lit from a cell of that column.
   const columns = teams.map((_, i) => `.xb:has(td:nth-child(${i + 2}):hover) thead th:nth-child(${i + 2})`).join(',');

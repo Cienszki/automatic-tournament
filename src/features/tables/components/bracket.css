@@ -75,12 +75,11 @@
   --s: calc(var(--tree, 0) * min(max(0px, var(--above)), max(0px, (var(--above) - 40 * var(--u)) * 1000)) + (1 - var(--tree, 0)) * 84px);
   position: var(--tree-pos, static); display: grid; place-items: center; left: calc(var(--x) * var(--step)); width: var(--tree-card, auto); top: calc(var(--mid) - (var(--ch) / 2 + 14) * var(--u) - var(--s)); margin-bottom: 16px; color: color-mix(in srgb, var(--mark) 60%, transparent); }
 .bk-cup, .bk-crest { width: var(--s); height: var(--s); }
-.bk-crest { font-size: calc(var(--s) * .4); }
 .bk-glow { left: calc(var(--x) * var(--step) + var(--cw) / 2); top: var(--mid); width: 400px; height: 320px; margin: -160px 0 0 -200px; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--site-accent) 15%, transparent), transparent); }
 .bk-glow[data-won] { background: radial-gradient(closest-side, color-mix(in srgb, var(--site-accent) 34%, transparent), transparent); }
 
 .bk-bye { display: flex; align-items: center; justify-content: flex-end; gap: 10px; height: calc(2 * var(--row) + 3 * var(--u)); margin-top: var(--head); padding-inline: calc(10 * var(--u)) calc(8 * var(--u)); font-size: calc(12 * var(--u)); color: var(--site-muted); }
 .bk-bye-team { display: var(--list-only, flex); flex: 1; align-items: center; gap: 10px; min-width: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
-.bk-bye-crest { flex: none; width: 28px; height: 28px; font-size: 11px; }
+.bk-bye-crest { flex: none; width: 28px; height: 28px; }
 @media (max-width: 639px) { .bk-bye { height: 50px; margin-top: 0; } }
 @media (prefers-reduced-motion: reduce) { .bk-line { transition: none; } }

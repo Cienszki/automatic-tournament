@@ -2,8 +2,6 @@
 
 import type { Highlight } from '@/features/formats';
 
-export type QualifierSlot = 'A' | 'B' | 'F' | 'P';
-
 export interface TableStageRow {
   id: string;
   kind: 'round_robin' | 'swiss' | 'bracket';
@@ -16,8 +14,6 @@ export interface TableStageRow {
     groupA: string[];
     /** Who the organizer sent on from a tie at the Swiss cut; null: nothing decided by hand. */
     advanced: string[] | null;
-    /** Which part of the qualifier each match belongs to. */
-    pairings: { matchId: string; stage?: QualifierSlot; slot?: string | null }[];
   } | null;
 }
 

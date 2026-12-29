@@ -31,6 +31,7 @@ export interface TablesView {
   groups: GroupView[];
   qualifier: TablesData['qualifier'];
   bracket: SeasonMatch[];
+  champion: TablesData['champion'];
 }
 
 export function buildTablesView(schedule: ScheduleView, data: TablesData, stages: readonly StageSettings[]): TablesView {
@@ -51,7 +52,7 @@ export function buildTablesView(schedule: ScheduleView, data: TablesData, stages
     }];
   });
   return {
-    schedule, shape, groups, qualifier: data.qualifier, bracket: bracketMatches(season, shape),
+    schedule, shape, groups, qualifier: data.qualifier, bracket: bracketMatches(season, shape), champion: data.champion,
     kind: groups.length < 2 ? 'table' : league ? 'divisions' : 'groups',
     drawn: shape.swiss ? season.matches.some((m) => m.stageKind === 'swiss') : groups.some((g) => g.rows.length > 0),
   };

@@ -1,11 +1,11 @@
 // The place over a bracket's final: a cup in outline until there is a champion, then its crest.
 
 import { useTranslations } from 'next-intl';
-import { TeamLogo } from '@/ui/TeamLogo';
+import { TeamLogo, type LogoTeam } from '@/ui/TeamLogo';
 
-export function Summit({ team }: { team: { name: string; logoUrl: string | null } | null }) {
+export function Summit({ team }: { team: LogoTeam | null }) {
   const t = useTranslations('tables');
-  if (team) return <span className="bk-crest" role="img" aria-label={t('champion', { team: team.name })}><TeamLogo name={team.name} src={team.logoUrl} fallbackClassName="mb-initial" /></span>;
+  if (team) return <span className="bk-crest" role="img" aria-label={t('champion', { team: team.name })}><TeamLogo team={team} /></span>;
   return (
     <svg aria-hidden viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" className="bk-cup">
       <path d="M15 7h18v11c0 6.5-3.6 11-9 11s-9-4.5-9-11V7Z" />

@@ -66,7 +66,7 @@ export function StandingsTable<R extends Row>({ view, label, rows, columns, line
                   <td className="st-place" data-marked={marked}><Mark mark={marks?.[i]} />{i > 0 && rows[i - 1].place === row.place ? <span className="sr-only">{row.place}</span> : row.place}</td>
                   <td className="st-name">
                     <Link href={hrefOf(base, { kind: 'team', id: team?.slug ?? row.teamId })} prefetch={false} className="st-link">
-                      <span className="st-crest"><TeamLogo name={team?.name ?? '?'} src={team?.logoUrl ?? null} fallbackClassName="st-initial" /></span>
+                      <span className="st-crest"><TeamLogo team={team} /></span>
                       <TeamName theme={theme} locale={season.locale} text={team?.name ?? '?'} plain />
                     </Link>
                   </td>

@@ -12,14 +12,10 @@ import { tablesData } from './domain/standings';
 /** Statements `listTables` runs, whatever the number of teams and matches. */
 export const TABLES_READS = 5;
 
-/** The LAN qualifier's state: its seeded four, who went on, and which part each match is of. The rounds' snapshots are large and stay in the database. */
+/** The LAN qualifier's state: its seeded four and who went on. The rounds' snapshots are large and stay in the database. */
 const QUALIFIER = sql<TableStageRow['qualifier']>`case when ${stages.settings}->>'format' = 'lan-qualifier' then jsonb_build_object(
   'groupA', coalesce(${stages.state}->'lanQualifier'->'groupA', '[]'::jsonb),
-  'advanced', ${stages.state}->'lanQualifier'->'advanced',
-  'pairings', coalesce((
-    select jsonb_agg(jsonb_build_object('matchId', p->'matchId', 'stage', p->'stage', 'slot', p->'slot'))
-    from jsonb_path_query(${stages.state}, '$.rounds[*].pairings[*]') p
-  ), '[]'::jsonb)) end`;
+  'advanced', ${stages.state}->'lanQualifier'->'advanced') end`;
 
 export async function listTables(db: Db, tournamentId: string): Promise<TablesRows> {
   const t = scoped(db, tournamentId);

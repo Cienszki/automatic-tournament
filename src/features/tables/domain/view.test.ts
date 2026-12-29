@@ -17,7 +17,7 @@ interface World { format?: 'league' | 'mmr-limited' | 'swiss'; matches?: Schedul
 /** Two groups of four, the first two of each into a bracket of four. */
 function world({ format = 'mmr-limited', matches = [], groupTeams = [['g1', TEAMS.slice(0, 4)], ['g2', TEAMS.slice(4)]], stages = [{ kind: 'round_robin', settings: {} }, BRACKET], open = false, highlights = TOP2 }: World = {}) {
   const groups = [group('g1', 'Grupa Żółta', 1), group('g2', 'Grupa B', 2)];
-  const teams = TEAMS.map((id) => ({ id, name: `Team ${id.toUpperCase()}`, logoUrl: null, slug: `team-${id}`, status: 'verified' as const }));
+  const teams = TEAMS.map((id) => ({ id, name: `Team ${id.toUpperCase()}`, tag: null, logoUrl: null, slug: `team-${id}`, status: 'verified' as const }));
   const schedule = testView(format, [...matches], { groups, teams, stages: [stageRow(), PLAYOFFS] });
   const rows: TablesRows = {
     stages: [{ id: 'main', kind: 'round_robin', position: 1, ranking: null, qualifier: null }, { id: 'playoffs', kind: 'bracket', position: 2, ranking: null, qualifier: null }],

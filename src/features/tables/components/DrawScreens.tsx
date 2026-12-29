@@ -21,5 +21,5 @@ export function BracketScreen({ view }: { view: TablesView }) {
   const t = useTranslations('tables');
   const title = <PageTitle>{t(view.shape.lan ? 'lines.lan' : 'playoffs')}</PageTitle>;
   if (!view.bracket.length) return <div className="tb">{title}<p className="tb-none">{t('noBracket')}</p></div>;
-  return <div className="tb-draw">{title}<Bracket view={view.schedule} matches={view.bracket} {...(view.shape.lan ? { qualifier: view.qualifier?.view ?? null } : {})} /></div>;
+  return <div className="tb-draw">{title}<Bracket view={view.schedule} matches={view.bracket} champion={view.champion} {...(view.shape.lan ? { qualifier: view.qualifier?.view ?? null } : {})} /></div>;
 }

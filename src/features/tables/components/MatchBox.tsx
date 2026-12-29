@@ -12,7 +12,7 @@ import { TeamLogo } from '@/ui/TeamLogo';
 import { LiveScore } from './LiveScore';
 import './box.css';
 
-export interface BoxTeam { id: string; name: string; logoUrl: string | null }
+export interface BoxTeam { id: string; name: string; tag: string | null; logoUrl: string | null }
 
 export interface BoxSide {
   team: BoxTeam | null;
@@ -48,7 +48,7 @@ function Side({ side, i, live, theme, locale, heading }: BoxStyle & { side: BoxS
   const { team, score = null } = side;
   return (
     <span className="mb-side" data-team={team?.id} data-won={side.won ? '' : undefined} data-lost={side.lost ? '' : undefined}>
-      <span className="mb-crest" data-open={team ? undefined : ''}>{team ? <TeamLogo name={team.name} src={team.logoUrl} fallbackClassName="mb-initial" /> : side.mark}</span>
+      <span className="mb-crest" data-open={team ? undefined : ''}>{team ? <TeamLogo team={team} /> : side.mark}</span>
       <span className="mb-name">{team ? <TeamName theme={theme} locale={locale} text={team.name} plain={!heading} /> : side.open ?? <span className="sr-only">{t('unknown')}</span>}</span>
       {score !== null ? <span className="mb-score font-logik-extended-bold">{live ? <LiveScore match={live} side={i} score={score} /> : score}</span> : side.when && <span className="mb-when">{side.when}</span>}
       {side.end && <span className="mb-end" data-lan={side.end.lan ? '' : undefined}>{side.end.text}</span>}
