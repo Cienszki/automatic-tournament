@@ -150,13 +150,14 @@ The look of every page is the prototype's after Round 7; what each page does is 
 
 **How these tournaments are scheduled (owner):** the admin sets only a deadline; the captains agree on the time of each match, and only then does it appear in Terminarz. So the calendar is very irregular: some days have many matches, then there may be none for three days. Tournaments mostly take 1 to 1.5 months, so grouping by months is pointless. The live site's three columns, with the next match day in the middle one, make sense but are not polished. In the data, Wiosenna has 1 to 5 matches on a match day and gaps of up to four days, over 60 days.
 
-**The design being tried in the prototype (WP-90; the owner judges it by eye, nothing is approved):**
+**The design in the prototype, "Strony" (the owner's pick of five, 2026-12-30: "closest to what i like"; still being polished, not approved):**
 
-- **A tab is a week** ("29 cze – 5 lip"), so the tabs stay few and regular however irregular the days are. A week without matches has no tab. It opens on the week of the live or next match.
-- **Inside a week, each day with matches is a row:** its date on the left, its matches beside it, as many across as fit. A busy day grows, a day with one match is slim, a day without matches is not drawn.
-- **Today, or else the next match day, is the loudest;** days already played are quieter.
-- Matches the captains have not dated yet are not shown.
+- **A tab is a page of whole days** ("22–24 cze"). A page is a week, Monday to Sunday; a week with more than 11 matches is split into the fewest pages, as even as possible. So a new time changes only its own week's pages. A week without matches has no tab. It opens on the page of the live or next match.
+- **Inside a page, the days stand one under another**, each under its date, with its matches as the poster's rows.
+- The format (Bo) stands by a match only when it differs from the stage's usual one.
 - **Phone:** the same days one under another.
+
+**In every tournament (owner, 2026-12-30):** a match without a time is shown neither in Terminarz nor on a team's page. A round whose matches all wait for a time keeps its tab, with one line: "Terminy nie są jeszcze ustalone".
 
 ## 10. States
 
@@ -253,3 +254,13 @@ What they lack:
 A page is built for real only after its design is approved here (owner, 2026-12-21; `PROMPTS.md`, "Design first, then build"). The design rounds S14 (WP-90) and S17 (WP-91) add an entry per page when the owner writes "approved": the prototype address and picker state, the date, each kept row of `inventory/FEATURES.md` and how it is shown, and the screenshots' paths. Already settled without a new round: the frame on a computer (rounds 1 to 7, sections 2 to 5 and 8).
 
 No page is approved yet.
+
+**Settled while the pages are still being corrected (owner, 2026-12-30):**
+
+- Every match box and the match window have cut corners (top left and bottom right). The window ends above the bottom edge on a computer; on a light theme its face is the tournament's own picture under a thin veil.
+- A game's table in the match window shows tower damage instead of GPM.
+- Teams stand in alphabetical order. A player's history is the chart ("Wykres").
+- A Swiss tournament's bracket page is called "Drabinka".
+- Each format has default names for its bracket's sections, and the organizer can change them.
+- For the real build: sizes come from CSS, so the first paint is already right after a refresh; the other pages and their pictures load in the background; a team's colour and a small logo are stored at upload.
+- Still open: where a bracket's teams come from (`&x-path=1` to `3`).
