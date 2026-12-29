@@ -1,4 +1,4 @@
-// The head of a match's window: both teams with their records, and between them the score, the hour,
+// The head of a match's window: both teams, and between them the score, the hour,
 // or the day by which it must be played; under them who casts it and what a visitor can do now.
 
 import { CalendarPlus, ClipboardList, Mic } from 'lucide-react';
@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { formatDay } from '@/platform/format';
 import { googleCalendarUrl } from '../../domain/calendar-link';
 import type { MatchWindow } from '../../domain/match-window';
-import { recordOf } from '../../domain/past';
 import type { Side } from '../../domain/season';
 import { kindWords, momentWords, sideWords, timeWords, untilWords, weekday } from '../../domain/words';
 import { isTwitch } from '../../domain/twitch';
@@ -24,13 +23,10 @@ function TeamSide({ w: { view, m }, side }: { w: MatchWindow; side: Side }) {
   const r = useTranslations('rounds');
   const { season } = view;
   const { team, text } = sideWords({ t, r }, season, m, side);
-  const record = team && recordOf(season, team.id);
-  const played = record && record.won + record.drawn + record.lost > 0;
   return (
     <ToPlace view={view} to={team && { kind: 'team', id: team.slug }} className={side === 'a' ? 'mx-side' : 'mx-side mx-side-b'}>
       <span className="mx-side-text" data-side={side} data-tone={team ? toneOf(m, side) : undefined} data-open={team ? undefined : ''}>
         <TeamName theme={view.theme} locale={season.locale} text={text} />
-        {played && <span className="mx-side-record">{[record.won, ...(record.drawn ? [record.drawn] : []), record.lost].join('–')}</span>}
       </span>
       <span className="contents" data-lost={toneOf(m, side) === 'lost' ? '' : undefined}><Crest team={team} className="mx-crest" /></span>
     </ToPlace>

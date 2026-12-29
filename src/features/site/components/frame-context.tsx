@@ -45,6 +45,8 @@ interface FrameContextValue {
   openedHere: (match: string) => boolean;
   /** Closes the window: back to the page it was opened from, or to `home` when a link opened it. */
   closeMatch: (home: string) => void;
+  /** A move is on its way: what stays on the page may step back for what comes. */
+  moving: boolean;
   /** A move asked for more than 150 ms ago and not shown yet: the 2 px line. */
   slow: boolean;
   tabs: TabRow[] | null;
@@ -133,7 +135,7 @@ function useMoves(data: FrameData, here: Place, match: string | null, pathname: 
     if (match !== null && opened.current.has(match)) router.back();
     else startTransition(() => router.replace(home, { scroll: false }));
   }, [match, router]);
-  return { go, slow, going, openedHere, closeMatch };
+  return { go, moving: pending, slow, going, openedHere, closeMatch };
 }
 
 /**
@@ -162,12 +164,12 @@ export function FrameProvider({ data, children }: { data: FrameData; children: R
     features: data.features, inlineLogo: !!data.logos.inline, tables: data.tables, swiss: data.swiss, visitor: visitor.places,
   }), [here, data, visitor.places]);
   const href = useCallback((place: Place) => hrefOf(data.base, place), [data.base]);
-  const { go, slow, going, openedHere, closeMatch } = useMoves(data, here, match, pathname);
+  const { go, moving, slow, going, openedHere, closeMatch } = useMoves(data, here, match, pathname);
   const [tabs, setTabs] = useState<TabRow[] | null>(null);
   const [beside, setBeside] = useState<Beside | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const value = useMemo<FrameContextValue>(() => ({
-    data, here, visitor, model, href, go, going, match, openedHere, closeMatch, slow, tabs, setTabs, beside, setBeside, searchOpen, setSearchOpen,
-  }), [data, here, visitor, model, href, go, going, match, openedHere, closeMatch, slow, tabs, beside, searchOpen]);
+    data, here, visitor, model, href, go, going, match, openedHere, closeMatch, moving, slow, tabs, setTabs, beside, setBeside, searchOpen, setSearchOpen,
+  }), [data, here, visitor, model, href, go, going, match, openedHere, closeMatch, moving, slow, tabs, beside, searchOpen]);
   return <FrameContext.Provider value={value}>{children}</FrameContext.Provider>;
 }

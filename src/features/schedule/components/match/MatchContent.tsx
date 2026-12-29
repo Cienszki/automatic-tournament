@@ -36,10 +36,13 @@ export function MatchContent({ w }: { w: MatchWindow }) {
     <>
       <div className="msheet-head">
         <span aria-hidden className="msheet-handle" />
+        <Ways w={w} way="prev" />
         <span className="msheet-where">{[matchContext({ t, r }, season, m, steps), t('bestOf', { n: m.bestOf })].filter(Boolean).join(' · ')}</span>
-        <span className="msheet-ways"><Ways w={w} /><CloseMatch home={hrefOf(base, { kind: 'schedule', ...(step ? { step: step.key } : {}) })} title={`${title} – ${view.name}`} /></span>
+        <Ways w={w} way="next" />
+        <CloseMatch home={hrefOf(base, { kind: 'schedule', ...(step ? { step: step.key } : {}) })} title={`${title} – ${view.name}`} />
       </div>
-      <div className="msheet-body">
+      {/* Its own element for every match: the next one comes out of the mist (sheet.css). */}
+      <div key={m.id} className="msheet-body">
         <Scroller>
           <div className="mx-in">
             <h1 id="match-title" data-sheet-title tabIndex={-1} className="sr-only">{title}</h1>
@@ -47,7 +50,7 @@ export function MatchContent({ w }: { w: MatchWindow }) {
             {games.length ? <Games w={w} games={games} /> : <Before w={w} />}
             {games.length === 1 && <History w={w} />}
             <Onward w={w} />
-            <nav className="mx-foot"><Ways w={w} foot /></nav>
+            <nav className="mx-foot"><Ways w={w} way="prev" foot /><Ways w={w} way="next" foot /></nav>
           </div>
         </Scroller>
       </div>

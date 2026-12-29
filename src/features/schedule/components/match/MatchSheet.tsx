@@ -47,8 +47,8 @@ export function NoMatch() {
 
 /** The page under the sheet: nothing in it can be reached while a match is open. */
 const UNDER = '.site-scene, .site-rail, .site-bar';
-/** How long the sheet goes down (sheet.css). */
-const LEAVE_MS = 190;
+/** How long the sheet takes to go (sheet.css). */
+const LEAVE_MS = 200;
 
 /** Takes the keyboard to the match and back to the link it was opened from. */
 function useFocusIn(sheet: RefObject<HTMLElement>, match: string) {
@@ -82,7 +82,7 @@ function useSheetKeys(sheet: RefObject<HTMLElement>, close: () => void) {
 interface OpenProps { match: string; missing: () => void; background: ChromeImages['background']; children: ReactNode }
 
 function OpenSheet({ match, missing, background, children }: OpenProps) {
-  const { openedHere, closeMatch, href } = useFrame();
+  const { openedHere, closeMatch, href, moving } = useFrame();
   const { theme } = useTournament();
   const t = useTranslations('match');
   const sheet = useRef<HTMLDivElement>(null);
@@ -105,7 +105,7 @@ function OpenSheet({ match, missing, background, children }: OpenProps) {
   const context = useMemo(() => ({ close, home, missing }), [close, missing]);
   return (
     <SheetContext.Provider value={context}>
-      <div className="msheet" data-enters={enters ? '' : undefined} data-closing={closing ? '' : undefined}>
+      <div className="msheet" data-enters={enters ? '' : undefined} data-closing={closing ? '' : undefined} data-moving={moving && !closing ? '' : undefined}>
         <button type="button" tabIndex={-1} aria-label={t('close')} onClick={close} className="msheet-scrim" />
         <div ref={sheet} role="dialog" aria-modal="true" aria-labelledby="match-title" data-state="open" className="msheet-box">
           <div aria-hidden className="msheet-face">

@@ -1626,12 +1626,13 @@
     "mvp": "MVP",
     "radiant": "Radiant",
     "dire": "Dire",
+    "firstPick": "pierwszy pick",
     "openDota": "OpenDota",
     "unknown": "Nieznany gracz",
     "kda": "K/D/A",
     "lastHits": "Last hits",
     "heroDamage": "Hero damage",
-    "towerDamage": "Tower damage",
+    "towerDamage": "Building damage",
     "netWorth": "Net worth"
   },
   "tables": {
@@ -1643,7 +1644,6 @@
     "team": "Drużyna",
     "played": "M",
     "record": "Bilans",
-    "difference": "+/−",
     "games": "Gry",
     "points": "Pkt",
     "tiedPoints": "{n} pkt, zobacz, co rozstrzygnęło kolejność",
@@ -1670,7 +1670,8 @@
       "relegation": "Spadek",
       "out": "Odpadają",
       "lan": "LAN",
-      "qualifierFinal": "Finał kwalifikacji"
+      "qualifierFinal": "Finał kwalifikacji",
+      "places": "Mecze o miejsca"
     },
     "progress": {
       "matchday": "Kolejka {n} z {of}",

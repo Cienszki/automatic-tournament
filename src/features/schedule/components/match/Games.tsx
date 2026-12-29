@@ -36,9 +36,9 @@ function PlayerRow({ w, team, p }: { w: MatchWindow; team: string; p: PlayerLine
         <span className="mx-sub" data-instead={instead ? '' : undefined}>{instead ?? (p.heroId ? heroName(p.heroId) : '')}</span>
       </span>
       <span className="mx-kda">{p.kills}/{p.deaths}/{p.assists}</span>
-      <span className="mx-num mx-wide">{p.lastHits}</span>
-      <span className="mx-num mx-wide">{short(p.heroDamage)}</span>
-      <span className="mx-num mx-tower">{short(p.towerDamage)}</span>
+      <span className="mx-num mx-more-of">{p.lastHits}</span>
+      <span className="mx-num mx-more-of">{short(p.heroDamage)}</span>
+      <span className="mx-num">{short(p.towerDamage)}</span>
       <span className="mx-num">{short(p.netWorth)}</span>
     </li>
   );
@@ -48,29 +48,32 @@ function Bans({ side }: { side: GameSide }) {
   const t = useTranslations('match');
   if (!side.bans.length) return null;
   return (
-    <span className="mx-bans">
-      <span className="mx-bans-word">{t('bans')}</span>
-      {side.bans.map((h, i) => <span key={`${h}-${i}`} className="mx-ban" title={heroName(h)}><Hero src={heroImg(h) ?? null} alt={heroName(h)} /></span>)}
-    </span>
+    <ul className="mx-bans" aria-label={t('bans')}>
+      {/* The name over a banned hero is the style sheet's: there at once, unlike a title. */}
+      {side.bans.map((h, i) => <li key={`${h}-${i}`} className="mx-ban" data-name={heroName(h)}><Hero src={heroImg(h) ?? null} alt={heroName(h)} /></li>)}
+    </ul>
   );
 }
 
+/** One team of a game: its name with its side and who picked first, its bans, then its five under the names of the numbers. */
 function TeamHalf({ w, g, side }: { w: MatchWindow; g: GameDetail; side: Side }) {
   const t = useTranslations('match');
   const id = w.m[side] ?? '';
   const team = w.view.season.teams.get(id);
   const played = g[side];
   return (
-    <div className="mx-half">
+    <div className="mx-half" data-won={g.winnerTeamId === id ? '' : undefined}>
+      <div className="mx-band">
+        <Crest team={team} className="mx-tiny" />
+        <span className="mx-band-words">
+          <span className="mx-team">{team?.name}</span>
+          <span className="mx-faction">{t(played.radiant ? 'radiant' : 'dire')}{played.firstPick && <>, {t('firstPick')}</>}</span>
+        </span>
+        <Bans side={played} />
+      </div>
       <div className="mx-heads" aria-hidden>
         <span /><span />
-        <span>{t('kda')}</span><span className="mx-wide">{t('lastHits')}</span><span className="mx-wide">{t('heroDamage')}</span><span className="mx-tower">{t('towerDamage')}</span><span>{t('netWorth')}</span>
-      </div>
-      <div className="mx-band" data-won={g.winnerTeamId === id ? '' : undefined}>
-        <Crest team={team} className="mx-tiny" />
-        <span className="mx-team">{team?.name}</span>
-        <span className="mx-faction">{t(played.radiant ? 'radiant' : 'dire')}</span>
-        <Bans side={played} />
+        <span>{t('kda')}</span><span className="mx-more-of">{t('lastHits')}</span><span className="mx-more-of">{t('heroDamage')}</span><span>{t('towerDamage')}</span><span>{t('netWorth')}</span>
       </div>
       <ul className="mx-five">{played.players.map((p) => <PlayerRow key={p.steamId64} w={w} team={id} p={p} />)}</ul>
     </div>
@@ -83,14 +86,14 @@ function Column({ w, g }: { w: MatchWindow; g: GameDetail }) {
   return (
     <>
       <header className="mx-ghead">
-        <span className="min-w-0">
+        <span className="mx-gleft">
           <span className="mx-gname">{t('game', { n: g.number })}</span>
-          <span className="mx-gsub">
-            {g.durationSeconds !== null && <span className="tabular-nums">{clock(g.durationSeconds)}</span>}
-            {g.dotaMatchId !== null && <a href={`https://www.opendota.com/matches/${g.dotaMatchId}`} target="_blank" rel="noopener noreferrer">{t('openDota')}<ExternalLink aria-hidden /></a>}
-          </span>
+          {g.dotaMatchId !== null && <a className="mx-gsub" href={`https://www.opendota.com/matches/${g.dotaMatchId}`} target="_blank" rel="noopener noreferrer">{t('openDota')}<ExternalLink aria-hidden /></a>}
         </span>
-        <span className="mx-kills"><Kills w={w} g={g} /><span className="mx-kills-word">{t('kills')}</span></span>
+        <span className="mx-gmid">
+          <span className="mx-kills" title={t('kills')}><span className="sr-only">{t('kills')}: </span><Kills w={w} g={g} /></span>
+          {g.durationSeconds !== null && <span className="mx-gtime">{clock(g.durationSeconds)}</span>}
+        </span>
         {mvp ? <span className="mx-mvp"><span><span className="mx-mvp-name">{mvp.name}</span><span className="mx-mvp-word">{t('mvp')}</span></span><Face name={mvp.name} src={mvp.avatarUrl} /></span> : <span />}
       </header>
       <div className="mx-halves">{SIDES.map((s) => <TeamHalf key={s} w={w} g={g} side={s} />)}</div>
