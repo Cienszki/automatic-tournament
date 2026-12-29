@@ -67,7 +67,7 @@ describe('the rulebook', () => {
 
   it('marks the first section in the contents at the top of the page, however short it is', async () => {
     await show();
-    await act(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
+    await act(() => new Promise<void>((done) => { requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
     expect([...document.querySelectorAll('.rl-contents a')].map((a) => a.hasAttribute('data-on'))).toEqual([true, false]);
   });
 
