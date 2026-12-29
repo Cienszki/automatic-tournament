@@ -24,7 +24,7 @@ vi.mock('@/context/AuthContext', () => ({
 vi.mock('@/lib/auth', () => ({ checkIfAdmin: async () => false }));
 
 const DATA: FrameData = {
-  tournamentId: 't1', base: '/pdl-s2', name: 'PDL S2', features: { pickem: false, fantasy: false, cards: false }, tables: 'swiss', prizes: false,
+  tournamentId: 't1', base: '/pdl-s2', name: 'PDL S2', features: { pickem: false, fantasy: false, cards: false }, tables: 'swiss', swiss: true, prizes: false,
   logos: { organizer: null, inline: { src: 'https://x/inline.png' } }, light: false, rail: { font: null, ink: null },
 };
 
@@ -54,14 +54,14 @@ describe('the rail', () => {
   it("shows a guest the places everyone sees, each opening today's page for it", () => {
     frame();
     expect(words()).toEqual([
-      ['Start: PDL S2', '/pdl-s2'], ['Terminarz', '/pdl-s2/schedule'], ['Tabela', '/pdl-s2?view=groups'], ['Drużyny', '/pdl-s2/teams'], ['Statystyki', '/pdl-s2?view=stats'],
+      ['Start: PDL S2', '/pdl-s2'], ['Terminarz', '/pdl-s2/schedule'], ['Drabinka', '/pdl-s2/swiss'], ['Drużyny', '/pdl-s2/teams'], ['Statystyki', '/pdl-s2?view=stats'],
     ]);
   });
 
   it("adds Pick'em, Fantasy and Gra karciana after Statystyki only when the organizer switched them on", () => {
     frame({ ...DATA, features: { pickem: true, fantasy: true, cards: true }, tables: 'bracket' });
     expect(words().slice(2)).toEqual([
-      ['Tabela', '/pdl-s2?view=playoffs'], ['Drużyny', '/pdl-s2/teams'], ['Statystyki', '/pdl-s2?view=stats'],
+      ['Drabinka', '/pdl-s2/bracket'], ['Drużyny', '/pdl-s2/teams'], ['Statystyki', '/pdl-s2?view=stats'],
       ['Pick’em', '/pdl-s2?view=pickem'], ['Fantasy', '/pdl-s2/fantasy'], ['Gra karciana', '/pdl-s2?view=cards'],
     ]);
   });

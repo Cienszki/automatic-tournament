@@ -25,10 +25,13 @@ import { toOrigin } from '../origins/config.mjs';
 /**
  * Tournament pages the new platform renders, as the path after the slug, written like their folder:
  * the moved pages in src/app/[tournamentSlug] (outside its `(legacy)` group) and the tournament's
- * preview image. WP-09 and WP-10 add each page they move. A moved page keeps its address; it is
- * simply not forwarded. A `[parameter]` stands for one id (ID_PATTERN).
+ * preview image, and the old addresses this app answers itself (`/groups`). WP-09 and WP-10 add each
+ * page they move. A moved page keeps its address; it is simply not forwarded. A `[parameter]` stands for one id (ID_PATTERN).
  */
-export const PLATFORM_PAGES = ['/teams', '/teams/[teamId]', '/teams/[teamId]/players/[playerId]', '/schedule', '/schedule/[step]', '/matches/[matchId]', '/opengraph-image'];
+export const PLATFORM_PAGES = [
+  '/teams', '/teams/[teamId]', '/teams/[teamId]/players/[playerId]', '/schedule', '/schedule/[step]', '/matches/[matchId]',
+  '/tables', '/tables/[group]', '/bracket', '/swiss', '/lan', '/groups', '/divisions', '/divisions/[divisionId]', '/playoffs', '/opengraph-image',
+];
 
 /**
  * The value of a `[parameter]` of a moved page: an id of this platform or of an imported tournament.

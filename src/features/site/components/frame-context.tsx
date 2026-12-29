@@ -136,7 +136,7 @@ export function FrameProvider({ data, children }: { data: FrameData; children: R
   const { here, match } = useHere(data.base, pathname);
   const visitor = useVisitorPlaces(data.tournamentId);
   const model = useMemo(() => navigationModel(here, {
-    features: data.features, inlineLogo: !!data.logos.inline, tables: data.tables, visitor: visitor.places,
+    features: data.features, inlineLogo: !!data.logos.inline, tables: data.tables, swiss: data.swiss, visitor: visitor.places,
   }), [here, data, visitor.places]);
   const href = useCallback((place: Place) => hrefOf(data.base, place), [data.base]);
   const { go, slow, openedHere, closeMatch } = useMoves(data, here, match, pathname);

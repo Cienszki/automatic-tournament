@@ -13,18 +13,18 @@ import { pathOf, type Place, type PlaceKind } from './places';
 
 /**
  * The places with a page of their own in the frame (`src/app/[tournamentSlug]/(site)`): Terminarz
- * with its steps, a match (its window over the page it was opened from), and Drużyny (without a team
- * page until WP-09e).
+ * with its steps, a match (its window over the page it was opened from), Tabela with its groups, chart,
+ * LAN and bracket, and Drużyny (without a team page until WP-09e).
  */
 export function isBuilt(place: Place): boolean {
   switch (place.kind) {
-    case 'schedule': case 'match': case 'teams': return true;
+    case 'schedule': case 'match': case 'teams': case 'tables': case 'group': case 'bracket': case 'swiss': case 'lan': return true;
     default: return false;
   }
 }
 
 /** The kinds of place that have a page in the frame in some form. */
-export const BUILT_KINDS: readonly PlaceKind[] = ['schedule', 'match', 'teams'];
+export const BUILT_KINDS: readonly PlaceKind[] = ['schedule', 'match', 'teams', 'tables', 'group', 'bracket', 'swiss', 'lan'];
 
 const view = (key: string, extra: Record<string, string> = {}) => `?${new URLSearchParams({ view: key, ...extra }).toString()}`;
 
@@ -32,9 +32,6 @@ const view = (key: string, extra: Record<string, string> = {}) => `?${new URLSea
 function standIn(place: Place): string {
   switch (place.kind) {
     case 'start': return '';
-    case 'tables': case 'swiss': case 'lan': return view('groups');
-    case 'group': return view('groups', { group: place.id });
-    case 'bracket': return view('playoffs');
     // A team and a player open in Drużyny, the team lit.
     case 'teams': return view('teams');
     case 'team': case 'player': {
@@ -87,6 +84,19 @@ function replacement(place: Place): Place | null {
 }
 
 /**
+ * The old home named a group by its id, and its playoffs whatever the tournament's format: these go
+ * through the old addresses that look the tournament up (`/divisions/<id>`, `/playoffs`),
+ * and on to the group's name and to the bracket, the LAN or the tables.
+ */
+function oldPath(place: Place): string {
+  switch (place.kind) {
+    case 'group': return `/divisions/${encodeURIComponent(place.id)}`;
+    case 'bracket': return '/playoffs';
+    default: return pathNow(place);
+  }
+}
+
+/**
  * Where an old address of the one-page home goes, after the slug, or null when it stays where it is
  * (the home page draws that section until its place is built). `noredirect=1` (an old edition's
  * page asked for itself) is kept.
@@ -95,7 +105,7 @@ export function oldHomeRedirect(query: URLSearchParams): string | null {
   const place = oldHomePlace(query);
   const to = place ? replacement(place) : null;
   if (!to) return null;
-  const path = pathNow(to);
+  const path = oldPath(to);
   if (query.get('noredirect') !== '1') return path;
   return `${path}${path.includes('?') ? '&' : '?'}noredirect=1`;
 }

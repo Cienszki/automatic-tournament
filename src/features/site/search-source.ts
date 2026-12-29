@@ -15,16 +15,23 @@ export interface SearchContext {
   format: 'league' | 'mmr-limited' | 'swiss';
   features: SiteFeatures;
   prizes: boolean;
+  /** Tabela's pages this tournament has, in the order of their tabs. */
+  tables: Place[];
+  /** A group's address by its id. */
+  groupSlug: (id: string) => string;
   /** The schedule's part of the index (`scheduleToFind`). */
   schedule: Pick<SearchSource, 'matches' | 'steps'> & { played: boolean };
 }
+
+/** A Swiss chart is what the rail calls Drabinka. */
+const TABLES_WORDS: Partial<Record<Place['kind'], string>> = { swiss: 'words.bracket', bracket: 'places.playoffs', lan: 'places.lan' };
 
 function groups(rows: SearchRows, ctx: SearchContext, t: Translate): SearchSource['steps'] {
   const out: SearchSource['steps'] = [];
   const perStage = new Map<string, number>();
   for (const g of rows.groups) perStage.set(g.stageId, (perStage.get(g.stageId) ?? 0) + 1);
   const groupWord = t(ctx.format === 'league' ? 'places.divisions' : 'places.groups');
-  for (const g of rows.groups) if ((perStage.get(g.stageId) ?? 0) > 1) out.push({ place: { kind: 'group', id: g.id }, title: g.name, sub: groupWord });
+  for (const g of rows.groups) if ((perStage.get(g.stageId) ?? 0) > 1) out.push({ place: { kind: 'group', id: ctx.groupSlug(g.id) }, title: g.name, sub: groupWord });
   return out;
 }
 
@@ -33,7 +40,7 @@ function sections(rows: SearchRows, ctx: SearchContext, t: Translate): SearchSou
   const tables = t(ctx.format === 'league' && many ? 'places.divisions' : many ? 'places.groups' : 'places.table');
   const list: [boolean, Place, string][] = [
     [true, { kind: 'schedule' }, t('places.schedule')],
-    [true, { kind: 'tables' }, tables],
+    ...ctx.tables.map((place): [boolean, Place, string] => [true, place, place.kind === 'tables' ? tables : t(TABLES_WORDS[place.kind] ?? 'places.table')]),
     [true, { kind: 'teams' }, t('places.teams')],
     [true, { kind: 'stats' }, t('places.stats')],
     [true, { kind: 'prep' }, t('places.prep')],

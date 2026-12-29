@@ -11,6 +11,7 @@ import { getScheduleView } from '@/features/schedule/queries';
 import { buildSearchIndex, ID } from '@/features/site';
 import { getSearchRows } from '@/features/site/queries';
 import { searchSourceOf, type Translate } from '@/features/site/search-source';
+import { shapeOf, tablesPlaces } from '@/features/tables';
 import { getTournamentShell } from '@/features/tournaments/queries';
 import { NotFound } from '@/platform/errors/app-errors';
 import { defineQueryRoute } from '@/platform/http';
@@ -28,9 +29,11 @@ const searchIndex = defineQueryRoute({
     const words = (namespace: 'site' | 'schedule' | 'rounds') => getTranslations({ locale: shell.locale, namespace });
     const [rows, view, t, schedule, rounds] = await Promise.all([getSearchRows(shell.id), getScheduleView(shell), words('site'), words('schedule'), words('rounds')]);
     const { features } = shell;
+    const slugs = new Map(view.season.groups.map((g) => [g.id, g.slug]));
     return buildSearchIndex(searchSourceOf(rows, {
       format: shell.formatPreset, schedule: scheduleToFind(view, { t: schedule as Translate, r: rounds as Translate }),
       features: { pickem: features.pickem.enabled, fantasy: features.fantasy.enabled, cards: features.cards.enabled }, prizes: features.prizes.enabled,
+      tables: tablesPlaces(shapeOf(shell.stages)), groupSlug: (id) => slugs.get(id) ?? id,
     }, t as Translate));
   },
 });

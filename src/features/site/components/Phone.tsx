@@ -42,7 +42,7 @@ export function TabBar() {
       {model.places.map((p) => (
         <Link key={p.id} href={href(p.place)} prefetch={isBuilt(p.place) ? undefined : false} aria-current={p.current ? 'page' : undefined} className="site-tab-item">
           <PlaceIcon word={p.id} dot={p.dot} size={21} />
-          <span className="site-tab-word">{t(`words.${p.id}`)}</span>
+          <span className="site-tab-word">{t(`words.${p.name}`)}</span>
         </Link>
       ))}
     </nav>

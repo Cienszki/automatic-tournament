@@ -93,6 +93,9 @@ describe('old addresses of the one-page home (WP-09b)', () => {
     ['/wiosenna?view=schedule', '/wiosenna/schedule'],
     ['/pdl?view=schedule&noredirect=1', '/pdl/schedule?noredirect=1'],
     ['/pdl-s2.rsc?view=teams', '/pdl-s2/teams'],
+    ['/pdl-s2?view=groups', '/pdl-s2/tables'],
+    ['/pdl-s2?view=groups&group=g1', '/pdl-s2/divisions/g1'],
+    ['/pdl?view=playoffs&noredirect=1', '/pdl/playoffs?noredirect=1'],
   ])('sends %s to the page that replaces it', async (path, to) => {
     for (const routing of ['on', 'off'] as const) {
       expect(await redirected(path, routing), `${path} (${routing})`).toEqual({ status: 307, to: `${BASE}${to}` });
@@ -100,7 +103,7 @@ describe('old addresses of the one-page home (WP-09b)', () => {
   });
 
   it.each([
-    '/pdl-s2?view=groups', '/pdl-s2?view=groups&group=g1', '/pdl-s2?view=playoffs', '/pdl-s2?view=stats', '/pdl-s2?view=stats&sv=rekordy',
+    '/pdl-s2?view=stats', '/pdl-s2?view=stats&sv=rekordy',
     '/pdl-s2?view=rankings', '/pdl-s2?view=prep', '/pdl-s2?view=cards', '/pdl-s2?view=pickem', '/pdl-s2?view=my-team', '/pdl-s2?view=start',
     '/pdl-s2?view=nope', '/pdl-s2?team=x',
   ])('leaves %s on the home page, whose section draws it until its place is built', async (path) => {
