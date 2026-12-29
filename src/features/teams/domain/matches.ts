@@ -4,7 +4,7 @@
 // the result and the next match are the schedule's. Pure; plain JSON.
 
 import { roundName } from '@/features/formats';
-import { isDated, matchPlace, momentWords, stepName, type SeasonMatch, type Words } from '@/features/schedule';
+import { isDated, kindWords, matchPlace, momentWords, stepName, type SeasonMatch, type Words } from '@/features/schedule';
 import type { Place } from '@/features/site';
 import type { GameX } from '@/features/stats';
 import { formatDate } from '@/platform/format';
@@ -64,8 +64,10 @@ export function gamesByMatch(season: Season): Map<string, GameX[]> {
   return out;
 }
 
-/** The round of a match in words: a bracket's by its name, a Swiss round, a league's matchday; nothing for a group's match, whose group is the team's own. */
+/** The round of a match in words: a bracket's by its name, a Swiss round, a league's matchday; nothing for a group's match, whose group is the team's own. A showmatch, an extra match and a replay say what they are, as on Terminarz. */
 export function roundOf({ schedule: { season } }: Season, { t, r }: Words, m: SeasonMatch): string {
+  const unusual = kindWords(t, m);
+  if (unusual) return unusual;
   if (m.bracket) return roundName(r, m.bracket);
   if (m.stageKind === 'swiss') return stepName(t, { kind: 'round', n: m.round }, season);
   return m.matchday !== null && season.format === 'league' ? stepName(t, { kind: 'matchday', n: m.matchday }, season) : '';

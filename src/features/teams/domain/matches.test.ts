@@ -81,6 +81,11 @@ describe('a team’s matches', () => {
     expect(listOf(matches, 'a', { playoffs: { ...PLAYOFFS, roundNames: { final: 'Finał LAN' } } }).rest[0].round).toBe('Finał LAN');
   });
 
+  it('say what an unusual match is instead of its round', () => {
+    const list = listOf([done('show', 9, { kind: 'showmatch' }), done('again', 5, { kind: 'rematch', replacesMatchId: 'first' }), done('first', 1)], 'a', { format: 'swiss' });
+    expect(list.rest.map((m) => m.round)).toEqual(['Showmatch', 'Powtórka', 'Powtórzony']);
+  });
+
   it('carry the longest list of any team, so that nothing moves when the team changes', () => {
     const matches = [done('m1', 1), done('m2', 2, { teamAId: 'b', teamBId: 'c' }), aMatchRow({ id: 'm3', teamAId: 'b', teamBId: 'c', scheduledAt: at(9) })];
     const model = aModel([{ id: 'g1', match: 'm1', radiant: 'a', dire: 'b', radiantWin: true }, { id: 'g2', match: 'm1', radiant: 'a', dire: 'b', radiantWin: true }]);
