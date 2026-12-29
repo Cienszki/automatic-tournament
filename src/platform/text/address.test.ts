@@ -1,19 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { isTwitch, webAddress } from './web-address';
+import { httpsAddress, pictureAddress, webAddress } from './address';
 
-describe('webAddress', () => {
-  it('keeps a web address, and completes one typed without its scheme', () => {
+const BAD = [
+  'javascript:alert(1)', 'data:image/svg+xml,<svg/>', 'data:text/html,x', '//evil.test/a.png', '/\\evil.test/a.png', 'ftp://x.test', 'nick', '', '  ', null, undefined,
+];
+
+describe('an address somebody typed', () => {
+  it('is kept when it is on the web, and gets https when it has no scheme', () => {
     expect(webAddress('https://twitch.tv/nick')).toBe('https://twitch.tv/nick');
+    expect(webAddress('http://twitch.tv/nick')).toBe('http://twitch.tv/nick');
     expect(webAddress(' twitch.tv/nick ')).toBe('https://twitch.tv/nick');
+    for (const bad of [...BAD, '/pdl-s2']) expect(webAddress(bad), String(bad)).toBeNull();
   });
-  it('refuses everything else', () => {
-    for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'nick', '', '  ', null]) expect(webAddress(bad)).toBeNull();
-  });
-});
 
-describe('isTwitch', () => {
-  it('knows a channel on Twitch from any other address', () => {
-    for (const yes of ['https://twitch.tv/nick', 'https://www.twitch.tv/nick', 'https://m.twitch.tv/nick']) expect(isTwitch(yes)).toBe(true);
-    for (const no of ['https://youtube.com/@nick', 'https://twitch.tv.example.test/nick', 'https://nottwitch.tv/nick', 'https://example.test/twitch.tv']) expect(isTwitch(no)).toBe(false);
+  it('is a link of the organizer over https only', () => {
+    expect(httpsAddress('https://discord.gg/x')).toBe('https://discord.gg/x');
+    expect(httpsAddress('discord.gg/x')).toBe('https://discord.gg/x');
+    for (const bad of [...BAD, '/pdl-s2', 'http://discord.gg/x']) expect(httpsAddress(bad), String(bad)).toBeNull();
+  });
+
+  it('is a picture over https or a file of this site, and nothing else', () => {
+    expect(pictureAddress('https://img.test/a.png?x=1')).toBe('https://img.test/a.png?x=1');
+    expect(pictureAddress(' /logos/wiosenna/prizes/mug.webp ')).toBe('/logos/wiosenna/prizes/mug.webp');
+    for (const bad of [...BAD, 'http://img.test/a.png']) expect(pictureAddress(bad), String(bad)).toBeNull();
   });
 });

@@ -1,17 +1,29 @@
-/** Whether a stream is on Twitch: only then do the pages say so. */
-export const isTwitch = (address: string): boolean => /^(.+\.)?twitch\.tv$/.test(new URL(address).hostname);
+// The addresses people type for a picture, a stream or a link, checked when they are read: only what
+// is safe to show or to follow, never `javascript:`. One typed without its scheme (`twitch.tv/nick`)
+// gets https. Pure.
 
-/**
- * A person's own address for a picture or a stream: shown only when it is a web address, never
- * `javascript:`. A stream typed without its scheme (`twitch.tv/nick`) gets https. Pure.
- */
-export function webAddress(address: string | null): string | null {
-  const text = address?.trim();
-  if (!text) return null;
+type Typed = string | null | undefined;
+
+/** An address on the web, http or https; null for anything else. */
+export function webAddress(address: Typed): string | null {
+  const text = address?.trim() ?? '';
+  const full = /^[a-z][a-z0-9+.-]*:/i.test(text) ? text : /^[\p{L}\d]/u.test(text) ? `https://${text}` : '';
   try {
-    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`);
+    const url = new URL(full);
     return /^https?:$/.test(url.protocol) && url.hostname.includes('.') ? url.href : null;
   } catch {
     return null;
   }
+}
+
+/** The same, https only. */
+export function httpsAddress(address: Typed): string | null {
+  const full = webAddress(address);
+  return full?.startsWith('https:') ? full : null;
+}
+
+/** A picture the organizer gives: an https address, or a file of this site (`/logos/a.png`). */
+export function pictureAddress(address: Typed): string | null {
+  const text = address?.trim() ?? '';
+  return /^\/(?![/\\])/.test(text) ? text : httpsAddress(text);
 }

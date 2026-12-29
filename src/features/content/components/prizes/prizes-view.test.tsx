@@ -12,7 +12,7 @@ vi.mock('@/features/site', () => ({ hrefOf: (base: string, p: { kind: string; id
 
 const item = (over: Partial<PrizeItem> = {}): PrizeItem => ({ id: 'i', name: 'Kufel', note: null, written: false, quantity: null, money: null, imageUrl: null, ...over });
 const line = (over: Partial<RaceLine>): RaceLine => ({ key: JSON.stringify(over.rule ?? over.title), rule: null, title: '', items: [item()], now: { kind: 'open' }, ...over });
-const team = (id: string) => ({ id, name: `Drużyna ${id}`, logoUrl: null });
+const team = (id: string) => ({ id: `id-${id}`, slug: id, name: `Drużyna ${id}`, logoUrl: null });
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
 
 const show = (lines: RaceLine[], graphic: string | null = null, locale: 'pl' | 'en' = 'pl') => render(
@@ -46,7 +46,7 @@ describe('Nagrody', () => {
     show([
       line({ title: 'Najlepszy support', rule: { kind: 'statistic', metric: 'score', by: 'average', role: 'support' }, items: [item({ note: 'Pół litra' })],
         now: { kind: 'leaders', leaders: [
-          { playerId: 'p', name: 'Ann', teamId: 't', avatarUrl: null, value: '61.2', first: true }, { playerId: 'q', name: 'Bob', teamId: null, avatarUrl: null, value: '60.0', first: false },
+          { playerId: 'p', name: 'Ann', teamId: 't', avatarUrl: null, value: '61.2', first: true, to: { kind: 'player', team: 'druzyna', id: 'ann' } }, { playerId: 'q', name: 'Bob', teamId: null, avatarUrl: null, value: '60.0', first: false, to: null },
         ] } }),
       line({ title: 'Dla widza', rule: { kind: 'hand', how: 'Losowanie na streamie' }, now: { kind: 'name', name: 'widz' } }),
       line({ title: 'MVP finału', rule: { kind: 'final-mvp' }, items: [item({ name: null, money: { amount: 300, currency: 'PLN' } })] }),
@@ -56,6 +56,7 @@ describe('Nagrody', () => {
     // What the organizer adds about the thing is a hint, not a line of its own.
     expect(support.textContent).not.toContain('Pół litra');
     expect([...support.querySelectorAll('.wy-leader')].map((x) => [x.tagName, x.hasAttribute('data-first')])).toEqual([['A', true], ['SPAN', false]]);
+    expect(support.querySelector('a.wy-leader')).toHaveAttribute('href', '/liga/player/druzyna/ann');
     expect(viewer).toHaveTextContent('Losowanie na streamie');
     expect(viewer).toHaveTextContent('widz');
     // The name heads the line, so its money stands among the things.
@@ -63,7 +64,7 @@ describe('Nagrody', () => {
   });
 
   it('names a winner nobody knows the name of by their account', () => {
-    show([line({ title: 'Rzeźnik', now: { kind: 'player', player: { id: '765', name: null, teamId: null, avatarUrl: null } } })]);
+    show([line({ title: 'Rzeźnik', now: { kind: 'player', player: { id: '765', name: null, teamId: null, avatarUrl: null, to: null } } })]);
     expect(rows()[0].querySelector('.wy-now')).toHaveTextContent('Nieznany (ID: 765)');
   });
 

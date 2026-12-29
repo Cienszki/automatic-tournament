@@ -3,13 +3,14 @@
 
 import 'server-only';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { playerSlugs, teamSlugs } from '@/features/site';
 import { deriveModel, standingsPerGroup, type StatsDataset } from '@/features/stats';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
 import {
   getDb, groups, groupTeams, matches, players, prizes, ruleParagraphs, ruleSections, scoped, stages, teamMembers, teams, tournaments, type Db,
 } from '@/platform/db';
 import type { Contest } from './domain/contest';
-import { buildRace, needsStatistics, type PrizeRow, type PrizeTeam, type RaceLine } from './domain/race';
+import { buildRace, needsStatistics, personKey, type PrizeRow, type PrizeTeam, type RaceLine } from './domain/race';
 import { buildRulebook, type RulebookSection } from './domain/rulebook';
 
 /** Statements of each read, whatever the size of the tournament. */
@@ -59,7 +60,7 @@ const getPrizes = cachedQuery(
   { name: 'content.prizes', tags: (tournamentId) => tournamentTags(tournamentId, 'content', 'teams') },
 );
 
-export interface ContestView { contest: Contest; teams: PrizeTeam[]; outOfPlay: string[]; thrownOut: string[] }
+export interface ContestView { contest: Contest; teams: PrizeTeam[]; players: Record<string, string>; outOfPlay: string[]; thrownOut: string[] }
 
 const THROWN_OUT: readonly string[] = ['rejected', 'banned'];
 const OUT_OF_PLAY: readonly string[] = [...THROWN_OUT, 'eliminated'];
@@ -72,8 +73,12 @@ export async function loadContest(db: Db, tournamentId: string): Promise<Contest
     t.select({ id: stages.id, position: stages.position, kind: stages.kind, status: stages.status, ranking: stages.ranking, state: stages.state }).from(stages),
     t.select({ id: groups.id, stageId: groups.stageId, name: groups.name, position: groups.position, tier: groups.tier }).from(groups),
     t.select({ groupId: groupTeams.groupId, teamId: groupTeams.teamId, seed: groupTeams.seed }).from(groupTeams),
-    t.select({ id: teams.id, name: teams.name, logoUrl: teams.logoUrl, status: teams.status }).from(teams).orderBy(asc(teams.name), asc(teams.id)),
-    t.select({ teamId: teamMembers.teamId, kind: teamMembers.kind, leftAt: teamMembers.leftAt, mmr: teamMembers.mmr }).from(teamMembers, isNull(teamMembers.leftAt)),
+    t.select({ id: teams.id, name: teams.name, logoUrl: teams.logoUrl, status: teams.status, registeredAt: teams.registeredAt }).from(teams).orderBy(asc(teams.name), asc(teams.id)),
+    // Those who left too: their names in addresses stay theirs.
+    t.select({
+      id: teamMembers.id, teamId: teamMembers.teamId, kind: teamMembers.kind, steamId64: teamMembers.steamId64, nickname: teamMembers.nickname,
+      joinedAt: teamMembers.joinedAt, leftAt: teamMembers.leftAt, mmr: teamMembers.mmr,
+    }).from(teamMembers),
     t.select({
       id: matches.id, stageId: matches.stageId, groupId: matches.groupId, round: matches.round, kind: matches.kind, replacesMatchId: matches.replacesMatchId,
       teamAId: matches.teamAId, teamBId: matches.teamBId, status: matches.status, scoreA: matches.scoreA, scoreB: matches.scoreB,
@@ -82,6 +87,7 @@ export async function loadContest(db: Db, tournamentId: string): Promise<Contest
     }).from(matches).orderBy(asc(matches.round), asc(matches.bracketPosition), asc(matches.id)),
   ]);
   const tables = standingsPerGroup({ stages: stageRows, groups: groupRows, groupTeams: groupTeamRows, teams: teamRows, members: memberRows, matches: matchRows });
+  const [slugs, people] = [teamSlugs(teamRows), playerSlugs(memberRows.filter((m) => m.kind !== 'coach'))];
   return {
     contest: {
       finished: tournament?.status === 'completed' || tournament?.status === 'archived',
@@ -93,7 +99,8 @@ export async function loadContest(db: Db, tournamentId: string): Promise<Contest
       matches: matchRows,
       tables,
     },
-    teams: teamRows.map(({ id, name, logoUrl }) => ({ id, name, logoUrl })),
+    teams: teamRows.map(({ id, name, logoUrl }) => ({ id, slug: slugs.get(id)!, name, logoUrl })),
+    players: Object.fromEntries(memberRows.flatMap((m) => (m.kind === 'coach' || m.leftAt || !m.steamId64 ? [] : [[personKey(m.teamId, m.steamId64), people.get(m.id)!]]))),
     outOfPlay: teamRows.filter((x) => OUT_OF_PLAY.includes(x.status)).map((x) => x.id),
     thrownOut: teamRows.filter((x) => THROWN_OUT.includes(x.status)).map((x) => x.id),
   };
@@ -108,7 +115,8 @@ const getContest = cachedQuery(
 /** Everything the race is built from, the season's dataset included when a prize is decided by it. */
 export function raceOf(rows: PrizeRow[], view: ContestView, dataset: StatsDataset | null): RaceLine[] {
   return buildRace(rows, {
-    contest: view.contest, teams: new Map(view.teams.map((t) => [t.id, t])), outOfPlay: new Set(view.outOfPlay), thrownOut: new Set(view.thrownOut),
+    contest: view.contest, teams: new Map(view.teams.map((t) => [t.id, t])), players: view.players,
+    outOfPlay: new Set(view.outOfPlay), thrownOut: new Set(view.thrownOut),
     model: dataset?.perfs.length ? deriveModel(dataset) : null,
   });
 }

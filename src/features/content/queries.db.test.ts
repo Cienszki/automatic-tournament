@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { and, eq } from 'drizzle-orm';
-import { players, prizes, teams } from '@/platform/db';
+import { players, prizes, teamMembers, teams } from '@/platform/db';
+import { slugify } from '@/platform/text';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { buildSeed, insertWorld, type SeedWorld } from '../../../scripts/seed';
 import { CONTEST_READS, listPrizes, listRules, loadContest, PRIZE_READS, RULEBOOK_READS } from './queries';
@@ -51,6 +52,19 @@ describe('the reads of the content feature', () => {
     expect(after.thrownOut).toEqual([banned]);
     expect(new Set(after.outOfPlay)).toEqual(new Set([...before.outOfPlay, banned]));
     await status('verified');
+  });
+
+  it('name the teams and the players who are in one now as the addresses of Drużyny do', async () => {
+    const id = 'seed-grupy';
+    const [one] = await t.db.select().from(teamMembers).where(and(eq(teamMembers.tournamentId, id), eq(teamMembers.kind, 'player'))).limit(1);
+    const key = `${one.teamId}:${one.steamId64}`;
+    const before = await loadContest(t.db, id);
+    expect(before.teams.every((x) => x.slug === slugify(x.name))).toBe(true);
+    expect(before.players[key]).toBe(slugify(one.nickname));
+    const left = (at: Date | null) => t.db.update(teamMembers).set({ leftAt: at, leftReason: at ? 'removed' : null }).where(and(eq(teamMembers.tournamentId, id), eq(teamMembers.id, one.id)));
+    await left(new Date('2026-11-01T00:00:00Z'));
+    expect((await loadContest(t.db, id)).players).toEqual(Object.fromEntries(Object.entries(before.players).filter(([k]) => k !== key)));
+    await left(null);
   });
 
   it('read nothing of another tournament', async () => {

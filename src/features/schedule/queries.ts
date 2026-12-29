@@ -10,10 +10,10 @@ import {
   games, getDb, groups, matchCasters, matches, performances, players, rescheduleRequests, scoped, stages, standinRequests, teamMembers, teams, tournaments, users,
   type Db,
 } from '@/platform/db';
+import { webAddress } from '@/platform/text';
 import { buildMatchDetail, type MatchDetail } from './domain/match-detail';
 import type { ScheduleRows, StageRow } from './domain/rows';
 import { buildView, type ScheduleView } from './domain/view';
-import { webAddress } from './domain/web-address';
 
 /** The states of a stand-in request that let the player in. */
 const ACCEPTED = ['approved', 'appeal_approved'] as const;

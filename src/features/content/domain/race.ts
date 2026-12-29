@@ -1,9 +1,10 @@
 // Nagrody as a race: one line for each rule, with its prizes and whoever stands closest to them now
 // or has won them (docs/overhaul/prototypes/navigation/PRIZES.md). Pure: the loader gives the rows.
 
+import type { Place } from '@/features/site';
 import type { Model } from '@/features/stats';
+import { pictureAddress } from '@/platform/text';
 import type { Contest } from './contest';
-import { pictureAddress } from './address';
 import { finalLeaders, statisticLeaders, type Leader } from './leaders';
 import { finalMatch, finalPlaces, stillIn, teamsOnPlaces } from './placings';
 import { parsePrizeRule, placeOfCategory, type PlaceRule, type PrizeRule } from './prize-rule';
@@ -27,7 +28,10 @@ export interface PrizeRow {
   winnerName: string | null;
 }
 
-export interface PrizeTeam { id: string; name: string; logoUrl: string | null }
+export interface PrizeTeam { id: string; /** Its name in addresses. */ slug: string; name: string; logoUrl: string | null }
+
+/** Somebody with the page that tells more of them; null when there is none (nobody knows their team). */
+export type Linked<T> = T & { to: Place | null };
 
 export interface PrizeItem {
   id: string;
@@ -46,8 +50,8 @@ export interface PrizeItem {
 export type Standing =
   | { kind: 'won'; teams: PrizeTeam[] }
   | { kind: 'running'; teams: PrizeTeam[]; of: number }
-  | { kind: 'leaders'; leaders: Leader[] }
-  | { kind: 'player'; player: NamedPlayer }
+  | { kind: 'leaders'; leaders: Linked<Leader>[] }
+  | { kind: 'player'; player: Linked<NamedPlayer> }
   | { kind: 'name'; name: string }
   | { kind: 'open' };
 
@@ -64,12 +68,24 @@ export interface RaceLine {
 export interface RaceFacts {
   contest: Contest;
   teams: ReadonlyMap<string, PrizeTeam>;
+  /** The names in addresses of everyone in a team now, by `personKey`. */
+  players: Readonly<Record<string, string>>;
   /** Teams that play no more, for any reason: they are not in the running. */
   outOfPlay: ReadonlySet<string>;
   /** Those of them the organizer rejected or banned: they win nothing. A team that was knocked out may still have a place. */
   thrownOut: ReadonlySet<string>;
   /** The season's statistics; null when no prize needs them or nothing has been played. */
   model: Model | null;
+}
+
+export const personKey = (teamId: string, steamId: string) => `${teamId}:${steamId}`;
+
+/** A player's panel on their team's page; one who left the team has only the team's page. */
+function pageOf(teamId: string | null, playerId: string, facts: RaceFacts): Place | null {
+  const team = teamId ? facts.teams.get(teamId) : undefined;
+  if (!team) return null;
+  const player = facts.players[personKey(team.id, playerId)];
+  return player ? { kind: 'player', team: team.slug, id: player } : { kind: 'team', id: team.slug };
 }
 
 const ruleOf = (row: PrizeRow): PrizeRule | null => parsePrizeRule(row.rule) ?? placeOfCategory(row.category);
@@ -103,7 +119,7 @@ const teamsOf = (facts: RaceFacts, ids: readonly string[]): PrizeTeam[] => ids.f
 function named(row: PrizeRow, facts: RaceFacts): Standing | null {
   const teams = row.winnerTeamId ? teamsOf(facts, [row.winnerTeamId]) : [];
   if (teams.length) return { kind: 'won', teams };
-  if (row.winnerPlayer) return { kind: 'player', player: row.winnerPlayer };
+  if (row.winnerPlayer) return { kind: 'player', player: { ...row.winnerPlayer, to: pageOf(row.winnerPlayer.teamId, row.winnerPlayer.id, facts) } };
   return row.winnerName ? { kind: 'name', name: row.winnerName } : null;
 }
 
@@ -120,11 +136,12 @@ function placeNow(rule: PlaceRule, facts: RaceFacts): Standing {
 
 function leadersNow(rule: PrizeRule, facts: RaceFacts): Standing {
   if (!facts.model) return { kind: 'open' };
-  if (rule.kind === 'statistic') return leading(statisticLeaders(facts.model, rule));
+  if (rule.kind === 'statistic') return leading(statisticLeaders(facts.model, rule), facts);
   const final = finalMatch(facts.contest);
-  return final?.status === 'completed' ? leading(finalLeaders(facts.model, final.id)) : { kind: 'open' };
+  return final?.status === 'completed' ? leading(finalLeaders(facts.model, final.id), facts) : { kind: 'open' };
 }
-const leading = (leaders: Leader[]): Standing => (leaders.length ? { kind: 'leaders', leaders } : { kind: 'open' });
+const leading = (leaders: Leader[], facts: RaceFacts): Standing =>
+  (leaders.length ? { kind: 'leaders', leaders: leaders.map((x) => ({ ...x, to: pageOf(x.teamId, x.playerId, facts) })) } : { kind: 'open' });
 
 function standingOf(rule: PrizeRule | null, rows: readonly PrizeRow[], facts: RaceFacts): Standing {
   const winner = named(rows[0], facts);

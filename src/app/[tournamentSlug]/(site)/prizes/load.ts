@@ -1,12 +1,12 @@
 // What the prizes page reads, kept out of page.tsx so a test can run it. Null means "no such public
 // tournament", or one whose organizer has not switched prizes on: the page answers not-found.
 
-import { pictureAddress } from '@/features/content';
 import { getPrizeRace } from '@/features/content/queries';
 import { getCachedDataset } from '@/features/stats/queries';
 import { textFonts, tournamentHref } from '@/features/tournaments';
 import { frameOf } from '@/features/tournaments/queries';
 import { assetOrigin } from '@/platform/origins';
+import { pictureAddress } from '@/platform/text';
 import { loadShell } from '../../load-shell';
 
 export async function loadPrizesPage(slug: string) {

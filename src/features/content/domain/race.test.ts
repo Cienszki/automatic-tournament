@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { contest, cup, model, prize, stage } from '../testing/contest';
 import { buildRace, needsStatistics, type PrizeTeam, type RaceFacts } from './race';
 
-const teams = new Map<string, PrizeTeam>(['p', 'q', 'r', 's'].map((id) => [id, { id, name: id.toUpperCase(), logoUrl: null }]));
+const teams = new Map<string, PrizeTeam>(['p', 'q', 'r', 's'].map((id) => [id, { id, slug: `druzyna-${id}`, name: id.toUpperCase(), logoUrl: null }]));
 const bracket = (final: boolean) => contest({ stages: [stage({ id: 'cup', kind: 'bracket' })], matches: cup(final) });
 const season = model([
   { id: 'anna', role: 'Mid', kills: [35, 1, 1, 1], score: [10, 10, 10, 10], matchId: 'f' },
   { id: 'ola', role: 'Hard Support', kills: [2, 2, 2, 2], score: [13, 13, 13, 14], matchId: 's1' },
 ]);
-const facts = (final: boolean, over: Partial<RaceFacts> = {}): RaceFacts => ({ contest: bracket(final), teams, outOfPlay: new Set(), thrownOut: new Set(), model: season, ...over });
+const facts = (final: boolean, over: Partial<RaceFacts> = {}): RaceFacts => ({ contest: bracket(final), teams, players: { 'q:7': 'ola' }, outOfPlay: new Set(), thrownOut: new Set(), model: season, ...over });
 
 // The full pool of the prototype: money and things for places, four special prizes.
 const place = (from: number, to: number) => ({ kind: 'place', from, to });
@@ -63,13 +63,15 @@ describe('a prize given by hand', () => {
     expect(hand({ winnerName: 'widz_z_czatu' })).toEqual({ kind: 'name', name: 'widz_z_czatu' });
     expect(hand({ winnerTeamId: 'q' })).toEqual({ kind: 'won', teams: [teams.get('q')] });
     const player = { id: '7', name: 'Ola', teamId: 'q', avatarUrl: null };
-    expect(hand({ winnerPlayer: player })).toEqual({ kind: 'player', player });
+    expect(hand({ winnerPlayer: player })).toEqual({ kind: 'player', player: { ...player, to: { kind: 'player', team: 'druzyna-q', id: 'ola' } } });
+    // One who has left the team since then has no panel there: the team's page is the nearest.
+    expect(hand({ winnerPlayer: { ...player, id: '8' } })).toMatchObject({ player: { to: { kind: 'team', id: 'druzyna-q' } } });
   });
 
   it('keeps a winner without a known name, instead of the one the statistics point at', () => {
     const player = { id: '7', name: null, teamId: null, avatarUrl: null };
     const [line] = buildRace([prize({ id: 'k', category: 'Rzeźnik', rule: { kind: 'statistic', metric: 'kills', by: 'game' }, winnerPlayer: player })], facts(true));
-    expect(line.now).toEqual({ kind: 'player', player });
+    expect(line.now).toEqual({ kind: 'player', player: { ...player, to: null } });
   });
 
   it('shows each winner beside the prize they won, and prizes of one winner together', () => {
