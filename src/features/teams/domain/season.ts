@@ -4,7 +4,7 @@
 // (directory.ts, team-page.ts, player-page.ts). Pure.
 
 import { playerSlugs, teamSlugs } from '@/features/site';
-import type { Model } from '@/features/stats';
+import { avgScore, type Model } from '@/features/stats';
 import type { TeamCrest } from '@/platform/db/schema/json';
 
 export type TeamStatus = 'pending' | 'verified' | 'rejected' | 'warning' | 'banned' | 'eliminated';
@@ -102,19 +102,13 @@ export function findPlayer(season: Season, teamId: string, address: string): Mem
 
 export interface Standing { value: number; place: number; of: number }
 
-const mean = (list: number[]): number | null => (list.length ? list.reduce((s, x) => s + x, 0) / list.length : null);
-
-/** A player's average performance score, the formula of the rankings; null before a scored game. */
-export function playerScore(season: Season, steamId64: string | null): number | null {
-  const perfs = steamId64 ? season.model?.playerById.get(steamId64)?.perfs ?? [] : [];
-  return mean(perfs.map((p) => p.score).filter(Number.isFinite));
-}
+/** A player's average performance score, the stats hub's own; null before a scored game. */
+export const playerScore = (season: Season, steamId64: string | null): number | null =>
+  (steamId64 ? season.model?.playerById.get(steamId64)?.agg.score.avg : null) ?? null;
 
 /** The average score of everyone who played for the team, per game ("Punkty fantasy" of the live header). */
-export function teamScore(season: Season, teamId: string): number | null {
-  const games = season.model?.teamById.get(teamId)?.games ?? [];
-  return mean(games.flatMap((g) => g.perfs.filter((p) => p.tid === teamId).map((p) => p.score)).filter(Number.isFinite));
-}
+export const teamScore = (season: Season, teamId: string): number | null =>
+  avgScore((season.model?.teamById.get(teamId)?.games ?? []).flatMap((g) => g.perfs.filter((p) => p.tid === teamId)));
 
 /** The roster's MMR as it was given at sign-up, added up; 0 where the tournament does not ask for it. */
 export function teamMmr(season: Season, teamId: string): { total: number; average: number } {
