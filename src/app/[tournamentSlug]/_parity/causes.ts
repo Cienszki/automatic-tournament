@@ -4,6 +4,7 @@
 
 import { OWNER_CORRECTIONS } from '../../../../scripts/import/corrections';
 import type { Difference } from './compare';
+import { shownDate } from './expected-dates';
 import { oldTime, type Data, type OldCapture } from './old-capture';
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -20,6 +21,7 @@ export const CAUSES = {
   ownerCorrection: 'owner correction applied by the import',
   renamed: 'the old card kept the team name of the day the match was made; the new page shows the team\'s name',
   playedTime: 'Letnia\'s old card showed when the result was entered; the new page has the time the match was played (`dateTime`), as every other tournament\'s card',
+  playedDay: 'the teams played on another day than the match was set for and nobody moved it; the new page has it on the day its first game started (the game\'s own document), as the team\'s page does',
   letniaPlayoffs: 'Letnia\'s old match documents lack `isPlayoff`, so the old page did not tell its playoff matches from the rest; the new page knows the bracket',
   playedUnscheduled: 'the old page hid a match whose time was never confirmed, also once it was played; the new page lists every played match with a time',
   standinRequest: 'the old dialog read only the copy of approved requests on the match, which lacks this one; the new dialog reads the requests',
@@ -59,6 +61,13 @@ function teamCause(d: Difference, capture: OldCapture): Cause | null {
   }
 }
 
+/** The new time is the first game's start in the captured documents, on another Polish day than the match's own time. */
+function playedOnAnotherDay(d: Difference, doc: Data, capture: OldCapture): boolean {
+  const starts = capture.docs('matches.games').filter((g) => g.parent === d.id && !g.data.is_forfeit && g.data.start_time).map((g) => g.data.start_time * 1000);
+  const planned = oldTime(doc.dateTime) ?? oldTime(doc.scheduledFor) ?? oldTime(doc.scheduled_for);
+  return starts.length > 0 && d.now === Math.min(...starts) && planned !== null && shownDate(Number(d.now)) !== shownDate(planned);
+}
+
 function scheduleCause(d: Difference, capture: OldCapture): Cause | null {
   const doc = capture.docs('matches').find((m) => m.id === d.id)?.data ?? {};
   switch (d.kind) {
@@ -69,6 +78,7 @@ function scheduleCause(d: Difference, capture: OldCapture): Cause | null {
       return same(d.now, current) ? 'renamed' : null;
     }
     case 'match date':
+      if (playedOnAnotherDay(d, doc, capture)) return 'playedDay';
       return capture.legacy && d.old === oldTime(doc.completed_at) && d.now === (oldTime(doc.dateTime) ?? oldTime(doc.scheduled_for)) ? 'playedTime' : null;
     case 'match in the playoffs':
       return capture.legacy && doc.playoff_match_id && doc.isPlayoff === undefined && d.old === false && d.now === true ? 'letniaPlayoffs' : null;

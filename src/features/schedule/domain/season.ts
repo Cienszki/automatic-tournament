@@ -5,6 +5,7 @@
 
 import { bracketRounds, type BracketRound } from '@/features/formats';
 import type { DateContext } from '@/platform/format';
+import { playedAt } from './played-at';
 import type { CasterRow, GroupRow, MatchKind, MatchRow, ScheduleFormat, ScheduleRows, StageKind, StageRow, TeamRow } from './rows';
 
 export type Side = 'a' | 'b';
@@ -31,7 +32,7 @@ export interface SeasonMatch {
   b: string | null;
   bestOf: number;
   status: MatchState;
-  /** When it is played, in epoch milliseconds; null while nobody agreed on a time. */
+  /** When it is played, or was (`playedAt`), in epoch milliseconds; null while nobody agreed on a time. */
   at: number | null;
   /** The organizer's last day for it, said while it has no time. */
   deadline: number | null;
@@ -79,12 +80,13 @@ export interface SeasonOptions extends DateContext {
 const ms = (iso: string | null) => (iso ? Date.parse(iso) : null);
 
 /**
- * When a match is played. A match to come has a time only when it is more than a placeholder; where
+ * When a match is played. A finished one stands on the day of its games. A match to come has a time only when it is more than a placeholder; where
  * the captains set the times, only once both teams are known and have agreed. A new time waiting for
  * an answer leaves an agreed one standing.
  */
-function timeOf(m: MatchRow, captains: boolean, proposal: { originalAt: string | null } | undefined): number | null {
+function timeOf(m: MatchRow, captains: boolean, timeZone: string, proposal: { originalAt: string | null } | undefined): number | null {
   if (m.status === 'bye') return null;
+  if (m.status === 'completed') return ms(playedAt(m, timeZone));
   if (m.status !== 'scheduled') return ms(m.scheduledAt);
   if (m.scheduleState === 'unscheduled') return null;
   if (captains) {
@@ -134,7 +136,7 @@ export function buildSeason(rows: ScheduleRows, { format, captainsSchedule, loca
   const matches = real.map((m): SeasonMatch => {
     const status = STATES[m.status];
     const proposal = proposals.get(m.id)?.[0];
-    const at = timeOf(m, captainsSchedule, proposal);
+    const at = timeOf(m, captainsSchedule, timeZone, proposal);
     const scored = status === 'live' || status === 'done';
     const proposedAt = proposal && status === 'upcoming' && at !== null ? ms(proposal.proposedAt) : null;
     return {

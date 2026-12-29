@@ -23,6 +23,8 @@ export interface MatchRow {
   scheduledAt: string | null;
   deadlineAt: string | null;
   completedAt: string | null;
+  /** When its first game started; null without games. */
+  firstGameAt: string | null;
   scoreA: number | null;
   scoreB: number | null;
   winnerTeamId: string | null;
@@ -54,9 +56,9 @@ export interface StageRow {
   /** The names the organizer gave to a bracket's rounds, by the round's key (`semifinal`). */
   roundNames: Record<string, string>;
 }
+/** `name` null: the caster has set no nickname. */
 export interface CasterRow { matchId: string; name: string | null; streamUrl: string | null; isMain: boolean }
 /** A new time a captain proposed and nobody has answered; `originalAt` null: the first time proposed. */
-/** `name` null: the caster has set no nickname. */
 export interface ProposalRow { matchId: string; originalAt: string | null; proposedAt: string }
 export interface StandinRow { matchId: string; teamId: string; nickname: string }
 

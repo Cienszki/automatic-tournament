@@ -13,7 +13,7 @@ export const day = (n: number, hours = 0): string => new Date(MONDAY + (n * 24 +
 export function matchRow(over: Partial<MatchRow> & { id: string }): MatchRow {
   return {
     slug: null, stageId: 'main', groupId: null, round: 1, matchday: null, kind: 'regular', replacesMatchId: null, teamAId: 'a', teamBId: 'b', bestOf: 3,
-    status: 'scheduled', scheduleState: 'confirmed', scheduledAt: day(0), deadlineAt: null, completedAt: null, scoreA: null, scoreB: null, winnerTeamId: null,
+    status: 'scheduled', scheduleState: 'confirmed', scheduledAt: day(0), deadlineAt: null, completedAt: null, firstGameAt: null, scoreA: null, scoreB: null, winnerTeamId: null,
     forfeitTeamId: null, bracketSide: null, bracketPosition: null, code: null, nextWinnerMatchId: null, nextWinnerSlot: null, nextLoserMatchId: null, nextLoserSlot: null,
     ...over,
   };

@@ -2,7 +2,7 @@
 // window. The functions that take the database handle run on PGlite in tests.
 
 import 'server-only';
-import { and, asc, eq, inArray, ne, or, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, min, ne, or, sql } from 'drizzle-orm';
 import { tournamentHref, type TournamentShellRow } from '@/features/tournaments';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
 import {
@@ -20,7 +20,7 @@ const ACCEPTED = ['approved', 'appeal_approved'] as const;
 const casterName = (c: { nickname: string | null }) => c.nickname?.trim() || null;
 
 /** Statements `listSchedule` runs, whatever the number of matches. */
-export const SCHEDULE_READS = 7;
+export const SCHEDULE_READS = 8;
 
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 
@@ -34,7 +34,7 @@ const stageRow = ({ settings, ...stage }: Pick<typeof stages.$inferSelect, 'id' 
 /** Everything Terminarz shows and what the match window needs of the other matches. */
 export async function listSchedule(db: Db, tournamentId: string): Promise<ScheduleRows> {
   const t = scoped(db, tournamentId);
-  const [matchRows, teamRows, groupRows, stageRows, casterRows, proposalRows, standinRows] = await Promise.all([
+  const [matchRows, teamRows, groupRows, stageRows, casterRows, proposalRows, standinRows, startRows] = await Promise.all([
     t.select({
       id: matches.id, slug: matches.slug, stageId: matches.stageId, groupId: matches.groupId, round: matches.round, matchday: matches.matchday,
       kind: matches.kind, replacesMatchId: matches.replacesMatchId, teamAId: matches.teamAId, teamBId: matches.teamBId, bestOf: matches.bestOf,
@@ -52,9 +52,12 @@ export async function listSchedule(db: Db, tournamentId: string): Promise<Schedu
       .from(rescheduleRequests, eq(rescheduleRequests.status, 'pending')),
     t.select({ matchId: standinRequests.matchId, teamId: standinRequests.teamId, nickname: standinRequests.standinNickname })
       .from(standinRequests, inArray(standinRequests.status, [...ACCEPTED])).orderBy(asc(standinRequests.createdAt), asc(standinRequests.id)),
+    // A forfeited game's time is when somebody entered it, not a time of play.
+    t.select({ matchId: games.matchId, at: min(games.startedAt) }).from(games, eq(games.isForfeit, false)).groupBy(games.matchId),
   ]);
+  const starts = new Map(startRows.map((g) => [g.matchId, iso(g.at)]));
   return {
-    matches: matchRows.map((m) => ({ ...m, scheduledAt: iso(m.scheduledAt), deadlineAt: iso(m.deadlineAt), completedAt: iso(m.completedAt) })),
+    matches: matchRows.map((m) => ({ ...m, firstGameAt: starts.get(m.id) ?? null, scheduledAt: iso(m.scheduledAt), deadlineAt: iso(m.deadlineAt), completedAt: iso(m.completedAt) })),
     teams: teamRows,
     groups: groupRows.map(({ settings, ...g }) => ({ ...g, medalUrl: settings.medalUrl ?? null })),
     stages: stageRows.map(stageRow),
