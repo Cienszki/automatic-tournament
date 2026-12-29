@@ -31,6 +31,7 @@ function largeSource(src: string): ImageSource | null {
   return copy ? { src, srcSet: copy } : null;
 }
 
+/** The other teams' logos, twenty and more, load after the page's background and the shown team's own. */
 export function CrestFill({ team, big = false }: { team: Pick<BandTeam, 'short' | 'logo' | 'shape'>; big?: boolean }) {
   const [failed, setFailed] = useState<string | null>(null);
   const { logo, shape } = team;
@@ -40,7 +41,7 @@ export function CrestFill({ team, big = false }: { team: Pick<BandTeam, 'short' 
   return (
     <span aria-hidden className="tm-fill" style={shown && shape?.background ? { background: shape.background } : undefined}>
       <span className="tm-fill-in">
-        {shown && <ResizedImage source={teamLogoSource(logo)} alt="" draggable={false} decoding="async" onError={() => setFailed(logo)} className="tm-fill-img" style={style} />}
+        {shown && <ResizedImage source={teamLogoSource(logo)} alt="" draggable={false} decoding="async" fetchPriority={big ? undefined : 'low'} onError={() => setFailed(logo)} className="tm-fill-img" style={style} />}
         {shown && large && <ResizedImage source={large} alt="" draggable={false} decoding="async" className="tm-fill-img" style={style} />}
         {!shown && <span className="tm-fill-none font-logik-extended-bold">{team.short.slice(0, 3)}</span>}
       </span>

@@ -1,15 +1,15 @@
 // Flow 1 of the new platform (ROADMAP WP-08, WP-09a and WP-09b, TEST_STRATEGY.md): the teams page and
 // the schedule of a tournament arrive complete from the server in the frame (the rail, the phone's
 // bars), each place's address opens it, the rail marks it and Back restores it, old home addresses go
-// to the place that replaces them, the match dialog opens and shows its games, a team's address leads
-// to Drużyny with the team lit, an unknown slug, team or match is a 404, moving
-// between pages and tournaments shows no full-screen loading screen, no page asks Firestore or
+// to the place that replaces them, the match dialog opens and shows its games, a team and a player
+// open at their own addresses and a team's id leads to its address, the keys move between teams, an
+// unknown slug, team or match is a 404, moving between pages and tournaments shows no full-screen loading screen, no page asks Firestore or
 // reports a hydration error, and the preview image answers. Read-only. Settings and how to run it:
 // shell.config.ts.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 const BASE = (process.env.SHELL_BASE_URL ?? '').replace(/\/$/, '');
 const [FIRST, SECOND] = (process.env.SHELL_TOURNAMENTS ?? 'seed-liga,seed-swiss').split(',').map((s) => s.trim());
@@ -166,15 +166,35 @@ for (const path of ['teams', 'schedule']) {
   });
 }
 
-test('a team named in the address keeps its glow, and the HTML is the same for every address', async ({ page, request }) => {
-  const plain = await (await request.get(`${BASE}/${FIRST}/teams`)).text();
-  const id = [...plain.matchAll(/id="team-card-([^"]+)"/g)].at(-1)?.[1];
-  expect(id).toBeTruthy();
-  const named = await request.get(`${BASE}/${FIRST}/teams?team=${id}`);
-  expect((await named.text()).match(/id="team-card-/g)?.length).toBe(plain.match(/id="team-card-/g)?.length);
-  await page.goto(`${BASE}/${FIRST}/teams?team=${id}`);
-  await expect(page.locator(`#team-card-${id}`)).toHaveAttribute('data-highlighted', '');
-  await expect(page.locator(`#team-card-${id}`)).toBeInViewport();
+/** The teams of a tournament in the order Drużyny has them, as the page itself carries them. */
+async function teamsOf(request: APIRequestContext, slug: string) {
+  const html = (await (await request.get(`${BASE}/${slug}/teams`)).text()).replaceAll('\\"', '"');
+  const teams = [...html.matchAll(/"id":"([^"]+)","slug":"([^"]+)","name":"([^"]+)"/g)].map(([, id, own, name]) => ({ id, slug: own, name }))
+    .filter((t) => t.slug !== slug);
+  expect(teams.length, `${slug}: teams`).toBeGreaterThan(3);
+  return teams;
+}
+
+test('a team is a page of its own: its address opens it, the keys move to the next one, Escape goes up', async ({ page, request }, info) => {
+  const seen = watchPage(page);
+  const [first, second] = await teamsOf(request, SECOND);
+  await page.goto(`${BASE}/${SECOND}/teams/${first.slug}`);
+  const title = page.locator('main h1:visible');
+  await expect(title).toHaveText(first.name);
+  await expect(places(page).locator('a[aria-current="page"]')).toHaveAttribute('href', `/${SECOND}/teams`);
+  await page.waitForLoadState('networkidle');
+  await page.locator('main a[href*="/players/"]:visible').first().click();
+  await page.waitForURL(`${BASE}/${SECOND}/teams/${first.slug}/players/*`);
+  await expect(title).toHaveText(first.name);
+  if (info.project.name !== 'phone') {
+    await page.keyboard.press('Escape');
+    await page.waitForURL(`${BASE}/${SECOND}/teams/${first.slug}`);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForURL(`${BASE}/${SECOND}/teams/${second.slug}`);
+    await expect(title).toHaveText(second.name);
+  }
+  expect(seen.firestore).toEqual([]);
+  expect(seen.errors).toEqual([]);
 });
 
 test('the match dialog opens with the games of the match and closes again', async ({ page }) => {
@@ -223,23 +243,26 @@ test('the match endpoint answers 404 for a match of another tournament, and no c
   expect((await request.get(`${BASE}/api/v1/matches/detail?tournamentId=no-such&matchId=${matchIdOf(first)}`)).status()).toBe(404);
 });
 
-test("a team's and a player's address lead to Drużyny with the team lit, unknown ones to 404", async ({ request, page }) => {
-  const html = await (await request.get(`${BASE}/${FIRST}/teams`)).text();
-  const team = new RegExp(`href="/${FIRST}/teams/([^"]+)"`).exec(html)![1];
-  for (const path of [`/teams/${team}`, `/teams/${team}/players/whoever`]) {
+test("a team's id leads to its address, an unknown team or player to 404", async ({ request, page }) => {
+  const team = (await teamsOf(request, FIRST)).at(-1)!;
+  const to = async (path: string) => {
     const res = await request.get(`${BASE}/${FIRST}${path}`, { maxRedirects: 0 });
-    expect(res.status(), path).toBe(307);
-    // Relative, so it works behind any host that forwards to us.
-    expect(res.headers()['location'], path).toBe(`/${FIRST}/teams?team=${team}`);
-    expect(res.headers()['cache-control'], path).toMatch(/no-store|no-cache/);
-  }
-  for (const path of [`/${FIRST}/teams/no-such-team`, `/${SECOND}/teams/${team}`, `/no-such-tournament/teams/${team}`, `/${FIRST}/teams/no-such-team/players/x`]) {
+    // Next names the address twice when it draws a kept redirect for the first time (one value to a browser).
+    const named = new Set(res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value));
+    return [res.status(), ...(named.size ? named : [null])];
+  };
+  const own = `/${FIRST}/teams/${team.slug}`;
+  expect(await to(`/teams/${team.slug}`)).toEqual([200, null]);
+  // Relative, so it works behind any host that forwards to us.
+  expect(await to(`/teams/${team.id}`)).toEqual([307, own]);
+  expect(await to(`/teams?team=${team.id}`)).toEqual([307, `/${FIRST}/teams/${team.id}`]);
+  for (const path of [`/${FIRST}/teams/no-such-team`, `/${FIRST}/teams/${team.slug}/players/no-such-player`, `/${FIRST}/teams/no-such-team/players/x`, `/no-such-tournament/teams/${team.slug}`]) {
     expect((await request.get(`${BASE}${path}`, { maxRedirects: 0 })).status(), path).toBe(404);
   }
   // A client-side move lands there too.
   await page.goto(`${BASE}/${FIRST}/teams`);
-  await page.evaluate((href) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(href), `/${FIRST}/teams/${team}`);
-  await page.waitForURL(`${BASE}/${FIRST}/teams?team=${team}`);
+  await page.evaluate((href) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(href), `/${FIRST}/teams/${team.id}`);
+  await page.waitForURL(`${BASE}${own}`);
 });
 
 /** The frame's navigation of this window: the rail on a computer, the tab bar on a phone. */
@@ -276,7 +299,7 @@ test('the keys move between the places and open search, which finds a team', asy
   await page.waitForURL(`${BASE}/${FIRST}/schedule`);
   await page.goBack();
   await page.waitForURL(`${BASE}/${FIRST}/teams`);
-  const name = (await page.locator('main h3').first().textContent())?.trim() ?? '';
+  const name = (await page.locator('main h1:visible').first().textContent())?.trim() ?? '';
   await page.keyboard.press('/');
   const search = page.getByRole('dialog', { name: 'Szukaj w turnieju' });
   await expect(search).toBeVisible();
@@ -293,7 +316,7 @@ test("an old address of the one-page home goes to the place that replaces it", a
   };
   // Relative, so it works behind any host that forwards to us.
   expect(await to(`/${FIRST}?view=teams`)).toEqual([307, `/${FIRST}/teams`]);
-  expect(await to(`/${FIRST}?view=teams&team=x`)).toEqual([307, `/${FIRST}/teams?team=x`]);
+  expect(await to(`/${FIRST}?view=teams&team=x`)).toEqual([307, `/${FIRST}/teams/x`]);
   expect(await to(`/${FIRST}?view=schedule`)).toEqual([307, `/${FIRST}/schedule`]);
   // The places not built yet stay on the home page's section.
   for (const view of ['groups', 'playoffs', 'stats', 'cards']) expect((await to(`/${FIRST}?view=${view}`))[0], view).toBe(200);

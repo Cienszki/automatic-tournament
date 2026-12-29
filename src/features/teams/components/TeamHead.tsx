@@ -27,9 +27,9 @@ export function Backdrop({ team }: { team: BandTeam }) {
   const picture = team.logo && !(team.shape && isLight(team.shape.background)) ? teamLogoSource(team.logo) : null;
   return (
     <span aria-hidden className="tm-backdrop" data-out={team.out ? '' : undefined}>
-      {picture && <ResizedImage source={picture} alt="" decoding="async" className="tm-backdrop-glow" />}
+      {picture && <ResizedImage source={picture} alt="" decoding="async" fetchPriority="low" className="tm-backdrop-glow" />}
       <span className="tm-backdrop-light" />
-      {picture && team.shape && <ResizedImage source={picture} alt="" decoding="async" className="tm-backdrop-mark" />}
+      {picture && team.shape && <ResizedImage source={picture} alt="" decoding="async" fetchPriority="low" className="tm-backdrop-mark" />}
       <span className="tm-backdrop-shade" />
     </span>
   );

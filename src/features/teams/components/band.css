@@ -53,7 +53,7 @@
 .tm-name { flex: none; font-size: clamp(16px, 100cqw / var(--em), var(--title)); line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
 .tm-under { display: flex; align-items: baseline; gap: 12px; height: 24px; margin-top: 10px; font-size: 16px; color: color-mix(in srgb, var(--team) 65%, #fff); }
 .tm-under > b { flex: none; letter-spacing: .12em; }
-.tm-group { flex: none; font-size: 14px; font-weight: 600; color: #fff; }
+.tm-group { flex: none; font-size: 14px; font-weight: 700; color: #fff; }
 .tm-motto { font-size: clamp(11px, 100cqw / var(--em), 16px); }
 .tm-under .tm-fit { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tm-facts { display: flex; align-items: flex-end; gap: 0 calc(var(--big) * .55); height: 58px; margin-top: 20px; margin-left: calc(var(--big) * -.55 - 1px); clip-path: inset(-8px -8px -8px 2px); }

@@ -9,6 +9,7 @@ type Props = { children: React.ReactNode; params: Promise<{ tournamentSlug: stri
 export default async function TeamLayout({ children, params }: Props) {
   const { tournamentSlug, teamId } = await params;
   const data = await loadTeam(tournamentSlug, teamId);
-  // The page answers for an address nobody has.
-  return data ? <TeamColumns {...data}>{children}</TeamColumns> : children;
+  // The page answers for an address nobody has and for an old one: with the columns around it its
+  // redirect would not reach the response's status, only the browser.
+  return data?.page.slug === teamId ? <TeamColumns {...data}>{children}</TeamColumns> : children;
 }
