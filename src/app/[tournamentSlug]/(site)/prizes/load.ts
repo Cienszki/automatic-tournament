@@ -3,16 +3,20 @@
 
 import { getPrizeRace } from '@/features/content/queries';
 import { getCachedDataset } from '@/features/stats/queries';
-import { tournamentHref } from '@/features/tournaments';
+import { textFonts, tournamentHref } from '@/features/tournaments';
 import { frameOf } from '@/features/tournaments/queries';
+import { assetOrigin } from '@/platform/origins';
 import { loadShell } from '../../load-shell';
 
 export async function loadPrizesPage(slug: string) {
   const shell = await loadShell(slug);
   if (!shell?.features.prizes.enabled) return null;
   const { displayMode, imageUrl } = shell.presentation.prizesPage;
+  const lines = await getPrizeRace(shell.id, getCachedDataset);
   return {
-    frame: frameOf(shell), base: tournamentHref(shell), lines: await getPrizeRace(shell.id, getCachedDataset),
+    frame: frameOf(shell), base: tournamentHref(shell), lines,
+    // The names of the winners and the leaders are the page's only bold text.
+    fonts: lines.some((x) => x.now.kind !== 'open' && x.now.kind !== 'running') ? textFonts(shell.theme, [700], assetOrigin()) : [],
     graphic: displayMode === 'image' && imageUrl ? imageUrl : null,
   };
 }

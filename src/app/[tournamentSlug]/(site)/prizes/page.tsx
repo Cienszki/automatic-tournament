@@ -4,6 +4,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { preload } from 'react-dom';
 import { PrizesView } from '@/features/content/view';
 import { loadPrizesPage as load } from './load';
 
@@ -30,5 +31,6 @@ export default async function PrizesPage({ params }: Props) {
   const data = await load((await params).tournamentSlug);
   if (!data) notFound();
   setRequestLocale(data.frame.locale);
+  for (const { href, type } of data.fonts) preload(href, { as: 'font', type, crossOrigin: 'anonymous' });
   return <PrizesView lines={data.lines} graphic={data.graphic} base={data.base} />;
 }
