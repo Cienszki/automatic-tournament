@@ -3,12 +3,19 @@
 
 import 'server-only';
 import { cache } from 'react';
-import { ID } from '@/features/site';
-import { buildMatchWindow, comesFromTables, matchAt } from '@/features/schedule';
+import { hrefOf, ID } from '@/features/site';
+import { buildMatchWindow, comesFromTables, matchAt, matchPlace } from '@/features/schedule';
 import { getMatchDetail } from '@/features/schedule/queries';
 import { deriveModel } from '@/features/stats';
 import { getCachedDataset, getCachedStandings } from '@/features/stats/queries';
 import { loadSchedule } from '../schedule/load';
+
+/** The readable address of a match, whatever slug or id an address gives it; null for none. */
+export async function loadMatchAddress(slug: string, address: string): Promise<string | null> {
+  const data = ID.test(address) ? await loadSchedule(slug) : null;
+  const m = data && matchAt(data.view.season, address);
+  return data && m && m.status !== 'bye' ? hrefOf(data.view.base, matchPlace(m)) : null;
+}
 
 /** `address`: the match's slug, or its id (an address from before the slugs). */
 export const loadMatch = cache(async (slug: string, address: string) => {

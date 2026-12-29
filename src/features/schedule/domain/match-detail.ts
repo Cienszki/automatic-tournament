@@ -2,6 +2,7 @@
 // stand-ins, draft penalties and casters. Built from rows by a pure function. Names are data; every
 // other word is the window's.
 
+import { playerSlugs } from '@/features/site';
 import { webAddress } from './web-address';
 
 export type Position = 'carry' | 'mid' | 'offlane' | 'soft_support' | 'hard_support';
@@ -9,6 +10,8 @@ export type Position = 'carry' | 'mid' | 'offlane' | 'soft_support' | 'hard_supp
 /** One player in one game. */
 export interface PlayerLine {
   steamId64: string;
+  /** The player's name in addresses; null for one without a page: a stand-in, a guest, one who left the team. */
+  slug: string | null;
   /** Null when no roster, stand-in request or player profile names this account. */
   nickname: string | null;
   /** `guest`: neither on the roster nor a stand-in of this match. */
@@ -42,6 +45,8 @@ export interface GameDetail {
 export interface RosterStandin { steamId64: string | null; nickname: string; avatarUrl: string | null; mmr: number | null; /** None: the whole series. */ games: number[] }
 export interface RosterPlayer {
   steamId64: string | null;
+  /** The player's name in addresses. */
+  slug: string;
   nickname: string;
   avatarUrl: string | null;
   position: Position | null;
@@ -83,7 +88,7 @@ export interface DetailRows {
   /** Roster entries of the teams, those who left included: they may have played. */
   members: readonly {
     id: string; teamId: string; steamId64: string | null; nickname: string; kind: 'player' | 'substitute' | 'coach'; position: Position | null;
-    mmr: number | null; left: boolean; avatarUrl: string | null;
+    mmr: number | null; joinedAt: Date | string; left: boolean; avatarUrl: string | null;
   }[];
   /** Approved requests, in the order they were made. */
   standins: readonly {
@@ -99,20 +104,24 @@ const order = (p: Position | null) => (p ? POSITIONS.indexOf(p) : 9);
 /** An MMR of 0 stands for "not given" here, as on the old page. */
 const shownMmr = (mmr: number | null) => (mmr && mmr > 0 ? mmr : null);
 
-type Who = Pick<PlayerLine, 'nickname' | 'role' | 'replaces' | 'position'>;
+type Who = Pick<PlayerLine, 'slug' | 'nickname' | 'role' | 'replaces' | 'position'>;
+
+/** Every member's name in addresses, by the same rule and from the same entries as the team's page. */
+const slugsOf = (rows: DetailRows) => playerSlugs(rows.members.filter((m) => m.kind !== 'coach'));
 
 /** Who each account is in this match: a stand-in of it, else on one of the rosters (the current entry first). */
 function people(rows: DetailRows): Map<string, Who> {
   const members = new Map(rows.members.map((m) => [m.id, m]));
+  const slugs = slugsOf(rows);
   const own = new Set([rows.match.teamAId, rows.match.teamBId]);
   const who = new Map<string, Who>();
   const players = rows.members.filter((m) => m.kind !== 'coach' && own.has(m.teamId));
   for (const m of [...players].sort((a, b) => Number(b.left) - Number(a.left))) {
-    if (m.steamId64) who.set(m.steamId64, { nickname: m.nickname, role: 'registered', replaces: null, position: m.position });
+    if (m.steamId64) who.set(m.steamId64, { slug: m.left ? null : slugs.get(m.id)!, nickname: m.nickname, role: 'registered', replaces: null, position: m.position });
   }
   for (const s of rows.standins) {
     const replaced = members.get(s.replacedMemberId ?? '');
-    if (s.steamId64) who.set(s.steamId64, { nickname: s.nickname, role: 'standin', replaces: replaced?.nickname ?? null, position: replaced?.position ?? null });
+    if (s.steamId64) who.set(s.steamId64, { slug: null, nickname: s.nickname, role: 'standin', replaces: replaced?.nickname ?? null, position: replaced?.position ?? null });
   }
   return who;
 }
@@ -132,7 +141,7 @@ function gameSide(rows: DetailRows, who: Map<string, Who>, game: DetailRows['gam
     .slice(0, PLAYERS_PER_SIDE);
   const players = mine.map((p): PlayerLine => ({
     steamId64: p.steamId64,
-    ...(who.get(p.steamId64) ?? { nickname: p.profileName, role: 'guest' as const, replaces: null, position: null }),
+    ...(who.get(p.steamId64) ?? { slug: null, nickname: p.profileName, role: 'guest' as const, replaces: null, position: null }),
     heroId: p.heroId, kills: p.kills, deaths: p.deaths, assists: p.assists,
     lastHits: p.lastHits, heroDamage: p.heroDamage, towerDamage: p.towerDamage, netWorth: p.netWorth,
   })).sort((x, y) => order(x.position) - order(y.position));
@@ -151,11 +160,12 @@ function gameDetails(rows: DetailRows): GameDetail[] {
 }
 
 function roster(rows: DetailRows, teamId: string): RosterPlayer[] {
+  const slugs = slugsOf(rows);
   return rows.members
     .filter((m) => m.teamId === teamId && !m.left && m.kind !== 'coach')
     .sort((x, y) => Number(x.kind === 'substitute') - Number(y.kind === 'substitute') || order(x.position) - order(y.position))
     .map((m) => ({
-      steamId64: m.steamId64, nickname: m.nickname, avatarUrl: webAddress(m.avatarUrl), position: m.position, mmr: shownMmr(m.mmr), substitute: m.kind === 'substitute',
+      steamId64: m.steamId64, slug: slugs.get(m.id)!, nickname: m.nickname, avatarUrl: webAddress(m.avatarUrl), position: m.position, mmr: shownMmr(m.mmr), substitute: m.kind === 'substitute',
       standins: rows.standins
         .filter((s) => s.teamId === teamId && s.replacedMemberId === m.id)
         .map((s) => ({ steamId64: s.steamId64, nickname: s.nickname, avatarUrl: webAddress(s.avatarUrl), mmr: shownMmr(s.mmr), games: [...s.games].sort((x, y) => x - y) }))

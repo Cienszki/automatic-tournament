@@ -4,11 +4,11 @@ import { buildSearchIndex, fold, search, type SearchSource } from './search';
 const SOURCE: SearchSource = {
   sections: [{ place: { kind: 'schedule' }, title: 'Terminarz' }, { place: { kind: 'rules' }, title: 'Regulamin' }],
   teams: [
-    { id: 'st', name: 'Statek', tag: 'STK', logoUrl: 'https://x/st.png' },
-    { id: 'bo', name: 'Bociarnia', tag: null, logoUrl: null },
-    { id: 'zo', name: 'Żółwie Ninja', tag: 'ŻN', logoUrl: null },
+    { id: 'st', slug: 'statek', name: 'Statek', tag: 'STK', logoUrl: 'https://x/st.png' },
+    { id: 'bo', slug: 'bociarnia', name: 'Bociarnia', tag: null, logoUrl: null },
+    { id: 'zo', slug: 'zolwie-ninja', name: 'Żółwie Ninja', tag: 'ŻN', logoUrl: null },
   ],
-  players: [{ teamId: 'st', name: 'Doge' }, { teamId: 'zo', name: 'Łukasz' }, { teamId: 'gone', name: 'Nikt' }],
+  players: [{ teamId: 'st', slug: 'doge', name: 'Doge' }, { teamId: 'zo', slug: 'lukasz', name: 'Łukasz' }, { teamId: 'gone', slug: 'nikt', name: 'Nikt' }],
   matches: [
     { id: 'm1', teamA: 'st', teamB: 'bo', sub: '2:1, 14 czerwca' },
     { id: 'm2', teamA: 'st', teamB: null, sub: '' },
@@ -27,7 +27,8 @@ describe('the search index', () => {
     // A player of an unknown team and a match without both teams are left out.
     expect(index.items.find((i) => i.title === 'Nikt')).toBeUndefined();
     expect(index.items.filter((i) => i.group === 'matches')).toHaveLength(1);
-    expect(index.items.find((i) => i.group === 'players' && i.title === 'Doge')).toMatchObject({ sub: 'Statek', place: { kind: 'team', id: 'st' }, image: 'https://x/st.png' });
+    expect(index.items.find((i) => i.group === 'players' && i.title === 'Doge')).toMatchObject({ sub: 'Statek', place: { kind: 'player', team: 'statek', id: 'doge' }, image: 'https://x/st.png' });
+    expect(index.items.find((i) => i.group === 'teams' && i.title === 'Statek')).toMatchObject({ place: { kind: 'team', id: 'statek' } });
   });
 
   it('finds a match by both teams, in any order of words', () => {
@@ -57,7 +58,7 @@ describe('the search index', () => {
   });
 
   it('caps each group', () => {
-    const many = buildSearchIndex({ ...SOURCE, teams: Array.from({ length: 20 }, (_, i) => ({ id: `t${i}`, name: `Team ${i}`, tag: null, logoUrl: null })) });
+    const many = buildSearchIndex({ ...SOURCE, teams: Array.from({ length: 20 }, (_, i) => ({ id: `t${i}`, slug: `team-${i}`, name: `Team ${i}`, tag: null, logoUrl: null })) });
     expect(search(many, 'team', 5)[0].items).toHaveLength(5);
   });
 });

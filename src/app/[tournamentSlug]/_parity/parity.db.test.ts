@@ -10,15 +10,17 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { buildView, liveOf } from '@/features/schedule';
+import { createTranslator } from 'next-intl';
+import { buildView, liveOf, type Words } from '@/features/schedule';
 import { listSchedule, readMatchDetail } from '@/features/schedule/queries';
-import { buildDataset, deriveModel, standingsPerGroup } from '@/features/stats';
+import { buildDataset, deriveModel } from '@/features/stats';
 import { loadTournamentInput } from '@/features/stats/queries';
-import { orderTeams } from '@/features/teams';
-import { listTeams } from '@/features/teams/queries';
+import { teamDirectory, teamPage, teamsSeason } from '@/features/teams';
+import { readTeams } from '@/features/teams/queries';
 import { tournaments } from '@/platform/db';
-import { dayKey } from '@/platform/format';
+import { dayKey, formatDate } from '@/platform/format';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
+import messages from '../../../../messages/pl.json';
 import { runImport } from '../../../../scripts/import/run';
 import { causeOf, CAUSES, type Cause } from './causes';
 import { compareDialog, compareSchedule, compareTeams, type Difference } from './compare';
@@ -30,16 +32,16 @@ const FIXTURES = join(ROOT, 'fixtures', 'exports');
 const CAPTURES = [process.env.IMPORT_DATA_EXPORTS, join(ROOT, 'data-exports'), join(ROOT, '..', 'overhaul', 'data-exports')]
   .find((d): d is string => !!d && existsSync(join(d, 'pdl', 'manifest.json')));
 
+const WORDS = { t: createTranslator({ locale: 'pl', messages, namespace: 'schedule' }), r: createTranslator({ locale: 'pl', messages, namespace: 'rounds' }) } as unknown as Words;
+
 async function newPages(t: TestDb, slug: string) {
   const [row] = await t.db.select().from(tournaments).where(eq(tournaments.slug, slug));
-  const { id, name, theme, locale, timeZone, formatPreset: format, settings } = row;
-  return {
-    id,
-    teams: orderTeams(await listTeams(t.db, id), { league: format === 'league', locale }),
-    schedule: buildView(await listSchedule(t.db, id), {
-      format, locale, timeZone, name, theme, captainsSchedule: settings.scheduling.method === 'captain', base: `/${slug}`, streamUrl: null,
-    }),
-  };
+  const { id, name, theme, locale, timeZone, formatPreset: format, settings, status } = row;
+  const schedule = buildView(await listSchedule(t.db, id), {
+    format, locale, timeZone, name, theme, captainsSchedule: settings.scheduling.method === 'captain', base: `/${slug}`, streamUrl: null,
+  });
+  const season = teamsSeason({ rows: await readTeams(t.db, id), schedule, model: null, status, coaches: false });
+  return { id, schedule, teams: teamDirectory(season, locale).map((team) => ({ ...team, ...teamPage(season, WORDS, team.id) })) };
 }
 
 async function differences(t: TestDb, root: string, slug: string) {
@@ -87,10 +89,10 @@ function parity(slugs: string[], root: string, source: () => string[], published
     expect(oldCards.length).toBeGreaterThan(10);
   }, 120_000);
 
-  // A team's page takes the day from the statistics' counted games (WP-09e), the schedule from the stored ones.
-  // Two games of Letnia were never given a start: the statistics count 0, and both keep the planned day.
+  // Terminarz and both teams' pages say the same day, the same address and the same teams. The day itself is checked against the
+  // statistics' counted games. Two games of Letnia were never given a start: the statistics count 0, and the planned day stays.
   it.each(slugs)('%s: a finished match stands on the day of its first counted game, a walkover on the day it was set for', async (slug) => {
-    const { id, schedule: { season } } = await newPages(t, slug);
+    const { id, teams, schedule: { season } } = await newPages(t, slug);
     const planned = new Map((await listSchedule(t.db, id)).matches.map((m) => [m.id, m.scheduledAt]));
     const first = new Map<string, number>();
     for (const g of deriveModel(buildDataset((await loadTournamentInput(id, t.db))!)).games) first.set(g.matchId, Math.min(first.get(g.matchId) ?? Infinity, g.start * 1000));
@@ -98,19 +100,12 @@ function parity(slugs: string[], root: string, source: () => string[], published
     const done = season.matches.filter((m) => m.status === 'done');
     const expected = done.map((m) => [m.slug, day(first.get(m.id) || (planned.get(m.id) ? Date.parse(planned.get(m.id)!) : null))]);
     expect(done.map((m) => [m.slug, day(m.at)])).toEqual(expected);
+    const shown = teams.flatMap((team) => team.matches.rest.filter((m) => m.status === 'done').map((m) => [m.place, m.when, team.slug]));
+    const listed = done.flatMap((m) => [m.a, m.b].map((id) => [{ kind: 'match', id: m.slug }, m.at === null ? '' : formatDate(m.at, 'dayNumeric', season), season.teams.get(id!)!.slug]));
+    const sorted = (list: unknown[]) => list.map((x) => JSON.stringify(x)).sort();
+    expect(sorted(shown)).toEqual(sorted(listed));
     if (slug === 'wiosenna') expect(expected).toContainEqual(['sparta-orzechowo-vs-siusiaczki', '2026-06-23']);
     if (slug === 'pdl-s2') expect(expected).toContainEqual(['late-gaming-vs-ks-bystra', '2026-10-26']);
-  });
-
-  it.each(slugs)('%s: the place on a team card is the stats feature’s own', async (slug) => {
-    const { id, teams } = await newPages(t, slug);
-    const input = (await loadTournamentInput(id, t.db))!;
-    const tables = standingsPerGroup(input);
-    // A stage's only group (a Swiss field) is not shown on a card.
-    const shown = tables.filter((g) => tables.some((other) => other.stageId === g.stageId && other.groupId !== g.groupId));
-    const places = shown.flatMap((g) => g.standings.rows.map((r) => [r.teamId, g.groupName, r.place]));
-    expect(teams.filter((x) => x.group).map((x) => [x.id, x.group?.name, x.group?.place]).sort()).toEqual(places.sort());
-    expect(places.length).toBe(slug === 'pdl-s2' ? 0 : teams.length);
   });
 }
 

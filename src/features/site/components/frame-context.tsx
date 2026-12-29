@@ -8,7 +8,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { navigationModel, type NavigationModel } from '../domain/navigation';
-import { parsePath, type Place } from '../domain/places';
+import { parsePath, type Place, type PlaceKind } from '../domain/places';
 import { hrefOf, isBuilt } from '../domain/redirects';
 import type { FrameData } from '../frame-data';
 import { moveScope, startMove, type MoveScope } from './motion';
@@ -19,6 +19,9 @@ export interface TabRow {
   label: string;
   tabs: { key: string; place: Place; label: string; group?: string; dot?: boolean }[];
 }
+
+/** Where ← and → lead on a page whose neighbours are not tabs (Drużyny: the next team, or the next player). */
+export interface Beside { prev: Place | null; next: Place | null; /** Their words in the list of keys. */ labels: { prev: string; next: string }; /** The move takes the place of this one in the history. */ replace?: boolean }
 
 interface FrameContextValue {
   data: FrameData;
@@ -33,6 +36,8 @@ interface FrameContextValue {
    * over the page that is shown, which stays as it is; from one match to another its window stays open.
    */
   go: (href: string, options?: { replace?: boolean }) => void;
+  /** The place a move inside Drużyny is on its way to: its band shows it before its page is here. */
+  going: Place | null;
   /** The match whose window is open over the page (its address), or null. */
   match: string | null;
   /** Whether that window was opened from the page under it: then closing it goes back there. */
@@ -43,6 +48,8 @@ interface FrameContextValue {
   slow: boolean;
   tabs: TabRow[] | null;
   setTabs: (rows: TabRow[] | null) => void;
+  beside: Beside | null;
+  setBeside: (beside: Beside | null) => void;
   searchOpen: boolean;
   setSearchOpen: (open: boolean | ((open: boolean) => boolean)) => void;
 }
@@ -64,6 +71,10 @@ export function pathAfter(base: string, pathname: string): string | null {
 
 const SLOW_MS = 150;
 
+const TEAM_KINDS: readonly PlaceKind[] = ['teams', 'team', 'player'];
+/** A move inside Drużyny: its band stays and moves by itself ("Herb"), so the page is neither blurred nor scrolled. */
+export const staysInTeams = (from: Place, to: Place): boolean => TEAM_KINDS.includes(from.kind) && TEAM_KINDS.includes(to.kind);
+
 /**
  * Moves, and the 2 px line: Next's navigation runs inside a React transition, so the line shows only
  * while the new page really is on its way (`isPending`) and longer than 150 ms, and goes the moment it
@@ -73,9 +84,10 @@ function useMoves(data: FrameData, here: Place, match: string | null, pathname: 
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [slow, setSlow] = useState(false);
+  const [going, setGoing] = useState<Place | null>(null);
   const shown = useRef<(() => void) | null>(null);
   useEffect(() => {
-    if (!pending) { setSlow(false); return; }
+    if (!pending) { setSlow(false); setGoing(null); return; }
     const timer = window.setTimeout(() => setSlow(true), SLOW_MS);
     return () => window.clearTimeout(timer);
   }, [pending]);
@@ -98,6 +110,11 @@ function useMoves(data: FrameData, here: Place, match: string | null, pathname: 
     const scope: MoveScope | null = to && isBuilt(to) && url.pathname !== window.location.pathname ? moveScope(here, to) : null;
     const address = `${url.pathname}${url.search}${url.hash}`;
     if (to?.kind === 'match') { goToMatch(to.id, address); return; }
+    if (scope !== null && to !== null && staysInTeams(here, to)) {
+      setGoing(to);
+      startTransition(() => { if (replace) router.replace(address, { scroll: false }); else router.push(address, { scroll: false }); });
+      return;
+    }
     const push = () => startTransition(() => { if (replace) router.replace(address); else router.push(address); });
     if (!scope) { push(); return; }
     startMove(scope, () => new Promise<void>((resolve) => {
@@ -110,7 +127,7 @@ function useMoves(data: FrameData, here: Place, match: string | null, pathname: 
     if (match !== null && opened.current.has(match)) router.back();
     else startTransition(() => router.replace(home, { scroll: false }));
   }, [match, router]);
-  return { go, slow, openedHere, closeMatch };
+  return { go, slow, going, openedHere, closeMatch };
 }
 
 /**
@@ -139,11 +156,12 @@ export function FrameProvider({ data, children }: { data: FrameData; children: R
     features: data.features, inlineLogo: !!data.logos.inline, tables: data.tables, visitor: visitor.places,
   }), [here, data, visitor.places]);
   const href = useCallback((place: Place) => hrefOf(data.base, place), [data.base]);
-  const { go, slow, openedHere, closeMatch } = useMoves(data, here, match, pathname);
+  const { go, slow, going, openedHere, closeMatch } = useMoves(data, here, match, pathname);
   const [tabs, setTabs] = useState<TabRow[] | null>(null);
+  const [beside, setBeside] = useState<Beside | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const value = useMemo<FrameContextValue>(() => ({
-    data, here, visitor, model, href, go, match, openedHere, closeMatch, slow, tabs, setTabs, searchOpen, setSearchOpen,
-  }), [data, here, visitor, model, href, go, match, openedHere, closeMatch, slow, tabs, searchOpen]);
+    data, here, visitor, model, href, go, going, match, openedHere, closeMatch, slow, tabs, setTabs, beside, setBeside, searchOpen, setSearchOpen,
+  }), [data, here, visitor, model, href, go, going, match, openedHere, closeMatch, slow, tabs, beside, searchOpen]);
   return <FrameContext.Provider value={value}>{children}</FrameContext.Provider>;
 }

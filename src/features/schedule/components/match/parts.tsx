@@ -5,6 +5,7 @@ import { hrefOf, type Place } from '@/features/site';
 import { TeamLogo } from '@/ui/TeamLogo';
 import type { TeamRow } from '../../domain/rows';
 import type { ScheduleView } from '../../domain/view';
+import type { MatchWindow } from '../../domain/match-window';
 
 /** A heading over a list: the theme's heading font over a hairline that starts in the accent colour. */
 export function Heading({ children }: { children: React.ReactNode }) {
@@ -21,4 +22,8 @@ export function ToPlace({ view, to, className, children }: { view: ScheduleView;
   return to ? <Link href={hrefOf(view.base, to)} prefetch={false} className={className}>{children}</Link> : <span className={className}>{children}</span>;
 }
 
-export const playerPlace = (team: string, steamId64: string | null): Place | null => (steamId64 ? { kind: 'player', team, id: steamId64 } : null);
+/** A player's panel on their team's page; null for one without a page. */
+export function playerPlace(w: MatchWindow, teamId: string, slug: string | null): Place | null {
+  const team = w.view.season.teams.get(teamId);
+  return team && slug ? { kind: 'player', team: team.slug, id: slug } : null;
+}

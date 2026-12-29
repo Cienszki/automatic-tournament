@@ -3,7 +3,7 @@ import { googleCalendarUrl } from './calendar-link';
 import { buildMatchDetail, type DetailRows } from './match-detail';
 
 const member = (o: Partial<DetailRows['members'][number]>): DetailRows['members'][number] => ({
-  id: 'm1', teamId: 'a', steamId64: '1', nickname: 'Ann', kind: 'player', position: 'carry', mmr: 5000, left: false, avatarUrl: null, ...o,
+  id: 'm1', teamId: 'a', steamId64: '1', nickname: 'Ann', kind: 'player', position: 'carry', mmr: 5000, joinedAt: '2026-01-01T00:00:00.000Z', left: false, avatarUrl: null, ...o,
 });
 const game = (o: Partial<DetailRows['games'][number]>): DetailRows['games'][number] => ({
   id: 'g1', number: 1, dotaMatchId: 8000, radiantTeamId: 'a', direTeamId: 'b', radiantWin: true, isForfeit: false, forfeitTeamId: null, durationSeconds: 1800, picksBans: [], ...o,
@@ -56,6 +56,8 @@ describe('the games of a match', () => {
     expect(g.a.players.map((p) => [p.nickname, p.role, p.replaces, p.position])).toEqual([
       ['Ann', 'registered', null, 'carry'], ['Sub', 'standin', 'Ann', 'carry'], ['Old', 'registered', null, 'carry'], ['Guest', 'guest', null, null], [null, 'guest', null, null],
     ]);
+    // Only a player of the team has a page to lead to.
+    expect(g.a.players.map((p) => p.slug)).toEqual(['ann', null, null, null, null]);
   });
 
   it('of a live match are those that are over', () => {
@@ -68,14 +70,15 @@ describe('the rosters', () => {
     const { rosters } = build({
       match: { status: 'scheduled' },
       members: [
-        member({ id: 'm5', nickname: 'Five', position: 'hard_support', mmr: 0 }), member({}), member({ id: 'c', kind: 'coach', nickname: 'Coach' }),
-        member({ id: 'gone', nickname: 'Gone', left: true }), member({ id: 'b1', teamId: 'b', nickname: 'Bea', position: null }),
+        member({ id: 'm5', steamId64: '5', nickname: 'Five', position: 'hard_support', mmr: 0 }), member({}), member({ id: 'c', kind: 'coach', nickname: 'Coach' }),
+        member({ id: 'gone', steamId64: '6', nickname: 'Gone', left: true }), member({ id: 'b1', teamId: 'b', nickname: 'Bea', position: null }),
       ],
       standins: [standin({ nickname: 'Late', games: [3, 2] }), standin({ nickname: 'Early', games: [1], mmr: 0 })],
     });
     expect(rosters.a.map((p) => [p.nickname, p.mmr])).toEqual([['Ann', 5000], ['Five', null]]);
     expect(rosters.a[0].standins).toEqual([{ steamId64: '9', nickname: 'Early', avatarUrl: null, mmr: null, games: [1] }, { steamId64: '9', nickname: 'Late', avatarUrl: null, mmr: 4000, games: [2, 3] }]);
     expect(rosters.b.map((p) => p.nickname)).toEqual(['Bea']);
+    expect([...rosters.a, ...rosters.b].map((p) => p.slug)).toEqual(['ann', 'five', 'bea']);
   });
 
   it('hold the teams of the matches an open slot waits for', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { themeSchema } from '@/platform/db/schema/json';
 import { defaultTheme } from '../../../../scripts/seed/defaults';
-import { longestPiece, nameWidths } from './heading-width';
+import { asText, longestPiece, nameWidths } from './heading-width';
 
 const theme = (header: string, custom: { id: string; family: string; type: 'local' | 'google'; category: string; variants: string[]; path?: string }[] = []) =>
   themeSchema.parse({ ...defaultTheme(), fonts: { header, body: 'Inter', custom } });
@@ -54,5 +54,17 @@ describe('longestPiece', () => {
 
   it('never divides by nothing', () => {
     expect(longestPiece(theme('Inter'), 'name', '  ')).toBeGreaterThan(0);
+  });
+
+  it('breaks two lines where the longer of them is shortest, only between words', () => {
+    const t = theme('local-oxanium-extrabold');
+    const one = (text: string) => nameWidths(t, 'name', text).one;
+    expect(one('Randomowe Jasie')).toBeGreaterThan(one('Randomowe') + one('Jasie'));
+    expect(nameWidths(t, 'name', 'Klub Smakoszy Dota').two).toBe(one('Klub Smakoszy'));
+    expect(nameWidths(t, 'name', 'LATE-GAMING').two).toBe(one('LATE-GAMING'));
+  });
+
+  it("measures the theme's text font when asked for text", () => {
+    expect(nameWidths(asText(theme('local-oxanium-extrabold')), 'name', 'Doge')).toEqual(nameWidths(theme('Inter'), 'name', 'Doge'));
   });
 });

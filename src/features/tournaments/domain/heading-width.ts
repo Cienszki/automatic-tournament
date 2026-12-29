@@ -5,7 +5,7 @@
 import type { Theme } from '@/platform/db/schema/json';
 import { faceFor } from './font-files';
 import { FONT_WIDTHS, MEASURED } from './font-widths';
-import { fontFamily, primaryFamily } from './fonts';
+import { DEFAULT_FONT, fontFamily, primaryFamily } from './fonts';
 import { GEIST_WIDTHS } from './geist-widths';
 
 /** The two heading styles: a page's title (its font class and weight 900) and a name (bold). */
@@ -87,3 +87,6 @@ export function nameWidths(theme: Theme, style: HeadingStyle, text: string, spac
 export function longestPiece(theme: Theme, style: HeadingStyle, text: string, spacing = 0): number {
   return Math.max(0.5, ...pieces(text).map(runWidth(theme, style, spacing))) * MARGIN;
 }
+
+/** The theme with its text font as the heading font, to measure text that is not a heading. */
+export const asText = (theme: Theme): Theme => ({ ...theme, fonts: { ...theme.fonts, header: theme.fonts.text?.trim() || theme.fonts.body?.trim() || DEFAULT_FONT } });

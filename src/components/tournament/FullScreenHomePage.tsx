@@ -15,7 +15,7 @@ import { usePDLData } from '@/hooks/usePDLData';
 import { useSnapScroll } from '@/hooks/useSnapScroll';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useHomeNavigation, getHomeSections, getHomeSectionIndex, STATS_VIEW_KEYS, type HomeSectionKey } from '@/context/HomeNavigationContext';
-import type { Match, Team, Player, PlayoffMatch } from '@/lib/definitions';
+import type { Match, Team, PlayoffMatch } from '@/lib/definitions';
 import { organizationConfig } from '@/config/organization';
 
 // Components
@@ -43,8 +43,6 @@ import { PageAtmosphere } from '@/components/ui/PageAtmosphere';
 import { ScaledStage } from '@/components/ui/ScaledStage';
 import { CHAMFER_CLIP } from '@/components/ui/chamfer';
 
-// The teams section ("Herby": crest wall + team banner), loaded on demand
-const TeamsSection = dynamic(() => import('@/components/teams-section/TeamsSection'), { ssr: false });
 
 // Stats hub: every stats view (rankings, records, games, match prep…) inside one section
 const StatsHub = dynamic(() => import('@/components/stats-hub/StatsHub'), { ssr: false });
@@ -125,7 +123,6 @@ function MaybeStage({ on, children }: { on: boolean; children: React.ReactNode }
 const SECTION_LABELS: Record<HomeSectionKey, string> = {
   start: 'Start',
   groups: 'Tabele',
-  teams: 'Drużyny',
   stats: 'Statystyki',
   cards: 'Gra karciana',
   pickem: 'Pick\'em',
@@ -269,9 +266,6 @@ export function TournamentHomePage() {
   // ── Divisions data (both tournament types via usePDLData) ───
   const { divisions, loading: pdlLoading } = usePDLData();
 
-  // ── Teams data ───
-  const [teams, setTeams] = useState<Team[]>([]);
-
   // ── Playoffs data ───
   const [playoffMatches, setPlayoffMatches] = useState<PlayoffMatch[]>([]);
   const [playoffTeams, setPlayoffTeams] = useState<Team[]>([]);
@@ -303,15 +297,7 @@ export function TournamentHomePage() {
   } = useSnapScroll({ totalSections: TOTAL_SECTIONS, cooldown: 150, transitionDuration: 300 });
 
   // ── Register with HomeNavigationContext so navbar can scroll here ───
-  const { registerGoToSection, selectedGroupId, setSelectedGroupId, highlightedTeamId, setHighlightedTeamId, section1View, setSection1View, setStatsView } = useHomeNavigation();
-  const consumeTeamHighlight = useCallback(() => setHighlightedTeamId(null), [setHighlightedTeamId]);
-  // A team asked for from elsewhere (standings → ?view=teams&team=…) opens selected in the teams section
-  const [teamFocus, setTeamFocus] = useState<string | null>(null);
-  useEffect(() => {
-    if (!highlightedTeamId) return;
-    setTeamFocus(highlightedTeamId);
-    consumeTeamHighlight();
-  }, [highlightedTeamId, consumeTeamHighlight]);
+  const { registerGoToSection, selectedGroupId, setSelectedGroupId, section1View, setSection1View, setStatsView } = useHomeNavigation();
   const searchParams = useSearchParams();
 
   // Use a ref so the stable wrapper always calls the latest goToSection
@@ -337,11 +323,10 @@ export function TournamentHomePage() {
     return () => { registerGoToSection(null); };
   }, [stableGoToSection, registerGoToSection]);
 
-  // Handle ?view=<key>, optional ?group=<id>, and optional ?team=<id> search params
+  // Handle ?view=<key> and optional ?group=<id> search params
   useEffect(() => {
     const view = searchParams.get('view');
     const group = searchParams.get('group');
-    const team = searchParams.get('team');
     // The user may still be loading here — "my-team" is always last, so its index is known anyway
     const viewIndex = view ? getHomeSectionIndex(view, { pickemEnabled }) : undefined;
     if (view && viewIndex !== undefined) {
@@ -352,7 +337,6 @@ export function TournamentHomePage() {
       const timer = setTimeout(() => {
         stableGoToSection(viewIndex);
         if (group) setSelectedGroupId(group);
-        if (view === 'teams' && team) setHighlightedTeamId(team);
       }, 120);
       return () => clearTimeout(timer);
     }
@@ -383,58 +367,6 @@ export function TournamentHomePage() {
     };
     checkCaptain();
   }, [user, tournament?.id, isLegacyTournament]);
-
-  // Fetch teams
-  useEffect(() => {
-    const load = async () => {
-      if (!tournament?.id) return;
-      try {
-        const teamsRef = isLegacyTournament
-          ? collection(db, 'teams')
-          : collection(db, 'tournaments', tournament.id, 'teams');
-        const snap = await getDocs(teamsRef);
-        const teamsData: Team[] = await Promise.all(
-          snap.docs.map(async (teamDoc) => {
-            const teamData = teamDoc.data();
-            const rosterMap = teamData.roster as Record<string, { nickname: string; role: string; steamId32: string; avatar?: string; avatarmedium?: string; avatarfull?: string; mmr?: number; mostPlayedHeroes?: Player['mostPlayedHeroes'] }> | undefined;
-            let players: Player[];
-            if (rosterMap && Object.keys(rosterMap).length > 0) {
-              players = Object.entries(rosterMap).map(([steamId64, info]) => ({
-                id: steamId64,
-                steamId: steamId64,
-                steamId32: info.steamId32,
-                nickname: info.nickname,
-                role: info.role,
-                avatar: info.avatar || '',
-                avatarmedium: info.avatarmedium || '',
-                avatarfull: info.avatarfull || '',
-                mmr: info.mmr ?? 0,
-                mostPlayedHeroes: info.mostPlayedHeroes,
-              } as unknown as Player));
-            } else if (!isLegacyTournament && tournament?.id) {
-              const playersRef = collection(db, 'tournaments', tournament.id, 'teams', teamDoc.id, 'players');
-              const playersSnap = await getDocs(playersRef);
-              players = playersSnap.docs.map(pd => ({ id: pd.id, ...pd.data() })) as unknown as Player[];
-            } else {
-              players = teamData.players || [];
-            }
-            return { id: teamDoc.id, ...teamData, players } as Team;
-          }),
-        );
-        const divisionOrder: Record<string, number> = { elite: 1, challenger: 2, adept: 3 };
-        teamsData.sort((a, b) => {
-          const ao = divisionOrder[a.divisionId?.toLowerCase() || ''] || 999;
-          const bo = divisionOrder[b.divisionId?.toLowerCase() || ''] || 999;
-          if (ao !== bo) return ao - bo;
-          return (a.name || '').localeCompare(b.name || '');
-        });
-        setTeams(teamsData);
-      } catch (err) {
-        console.error('Failed to load teams:', err);
-      }
-    };
-    load();
-  }, [tournament?.id, isLegacyTournament]);
 
   // Fetch playoffs
   useEffect(() => {
@@ -1002,28 +934,21 @@ export function TournamentHomePage() {
         </FullScreenSection>
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 3: Teams
-           ═══════════════════════════════════════════════════════════ */}
-        <FullScreenSection isActive={currentSection === 2} isMobile={isMobile} id="home-section-2">
-          <TeamsSection key={teamFocus ?? ''} teams={teams} initialTeamId={teamFocus} />
-        </FullScreenSection>
-
-        {/* ═══════════════════════════════════════════════════════════
-            VIEW 4: Stats (rankings, match prep and the rest are views inside the hub)
+            VIEW 3: Stats (rankings, match prep and the rest are views inside the hub)
            ═══════════════════════════════════════════════════════════ */}
         <FullScreenSection isActive={currentSection === sectionIndex('stats')} isMobile={isMobile} id={`home-section-${sectionIndex('stats')}`}>
           <StatsHub active={currentSection === sectionIndex('stats')} />
         </FullScreenSection>
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 6: The card game (desktop; phones get a notice)
+            VIEW 4: The card game (desktop; phones get a notice)
            ═══════════════════════════════════════════════════════════ */}
         <FullScreenSection isActive={currentSection === sectionIndex('cards')} isMobile={isMobile} id={`home-section-${sectionIndex('cards')}`}>
           <CardsSection active={currentSection === sectionIndex('cards')} />
         </FullScreenSection>
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 7: Pick'em (only when enabled — no "unavailable" placeholder view)
+            VIEW 5: Pick'em (only when enabled — no "unavailable" placeholder view)
            ═══════════════════════════════════════════════════════════ */}
         {pickemEnabled && (
           <FullScreenSection isActive={currentSection === sectionIndex('pickem')} isMobile={isMobile} id={`home-section-${sectionIndex('pickem')}`} allowOverflow>
@@ -1037,7 +962,7 @@ export function TournamentHomePage() {
         )}
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 8: The account page (everyone signed in; captains' team views) — always the last section
+            VIEW 6: The account page (everyone signed in; captains' team views) — always the last section
            ═══════════════════════════════════════════════════════════ */}
         {signedIn && (
           <FullScreenSection isActive={currentSection === sectionIndex('my-team')} isMobile={isMobile} id={`home-section-${sectionIndex('my-team')}`}>

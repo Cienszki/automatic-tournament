@@ -27,7 +27,7 @@ function TeamSide({ w: { view, m }, side }: { w: MatchWindow; side: Side }) {
   const record = team && recordOf(season, team.id);
   const played = record && record.won + record.drawn + record.lost > 0;
   return (
-    <ToPlace view={view} to={team && { kind: 'team', id: team.id }} className={side === 'a' ? 'mx-side' : 'mx-side mx-side-b'}>
+    <ToPlace view={view} to={team && { kind: 'team', id: team.slug }} className={side === 'a' ? 'mx-side' : 'mx-side mx-side-b'}>
       <span className="mx-side-text" data-side={side} data-tone={team ? toneOf(m, side) : undefined} data-open={team ? undefined : ''}>
         <TeamName theme={view.theme} locale={season.locale} text={text} />
         {played && <span className="mx-side-record">{[record.won, ...(record.drawn ? [record.drawn] : []), record.lost].join('–')}</span>}

@@ -30,7 +30,7 @@ function PlayerRow({ w, team, p }: { w: MatchWindow; team: string; p: PlayerLine
       <Hero src={p.heroId ? heroImg(p.heroId) ?? null : null} />
       <span className="mx-who">
         <span className="mx-nick">
-          <ToPlace view={w.view} to={p.role === 'registered' ? playerPlace(team, p.steamId64) : null}>{p.nickname ?? t('unknown')}</ToPlace>
+          <ToPlace view={w.view} to={playerPlace(w, team, p.slug)}>{p.nickname ?? t('unknown')}</ToPlace>
           {instead && <ArrowRightLeft className="mx-swap" aria-hidden />}
         </span>
         <span className="mx-sub" data-instead={instead ? '' : undefined}>{instead ?? (p.heroId ? heroName(p.heroId) : '')}</span>

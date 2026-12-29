@@ -346,7 +346,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
                 {/* Teams */}
                 <Button
                   variant="ghost"
-                  onClick={() => { handleViewNavigation('teams'); setIsMobileMenuOpen(false); }}
+                  onClick={() => { router.push(getTournamentPath('/teams')); setIsMobileMenuOpen(false); }}
                   className="w-full justify-start text-base py-3 px-3"
                   style={{ color: navTextColor }}
                 >
@@ -595,8 +595,8 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
               return (
                 <button
                   key="teams"
-                  onClick={() => handleViewNavigation('teams')}
-                  onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); window.open(`${getTournamentPath('')}?view=teams`, '_blank'); } }}
+                  onClick={() => router.push(getTournamentPath('/teams'))}
+                  onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); window.open(getTournamentPath('/teams'), '_blank'); } }}
                   className={cn(
                     "relative text-sm font-medium shrink-0 px-3 py-2 transition-all duration-200 group flex items-center gap-2",
                     "hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-text)]",

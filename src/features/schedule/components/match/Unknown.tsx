@@ -66,10 +66,10 @@ function Table({ w: { view }, table, only }: { w: MatchWindow; table: GroupStand
     <div>
       <Heading>{only ? t('tableNow') : table.groupName}</Heading>
       <ol style={{ '--rows': Math.ceil(rows.length / 2) } as CSSProperties}>
-        {rows.map((row) => (
+        {rows.map((row) => ({ row, team: view.season.teams.get(row.teamId) })).map(({ row, team }) => (
           <li key={row.teamId}>
-            <ToPlace view={view} to={{ kind: 'team', id: row.teamId }} className="mx-table-row">
-              <span className="mx-table-place">{row.place}</span><Crest team={view.season.teams.get(row.teamId)} className="mx-table-crest" />
+            <ToPlace view={view} to={team ? { kind: 'team', id: team.slug } : null} className="mx-table-row">
+              <span className="mx-table-place">{row.place}</span><Crest team={team} className="mx-table-crest" />
               <span className="mx-res-name">{row.teamName}</span>
               <span className="mx-res-score">{[row.record.wins, ...(row.record.draws ? [row.record.draws] : []), row.record.losses].join('–')}</span>
             </ToPlace>

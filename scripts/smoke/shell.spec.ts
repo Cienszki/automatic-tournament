@@ -2,13 +2,13 @@
 // the schedule of a tournament arrive complete from the server in the frame (the rail, the phone's
 // bars), each place's address opens it, the rail marks it and Back restores it, old home addresses go
 // to the place that replaces them, the match window opens over the page and closes again, its address
-// draws it over Terminarz, an old address by id leads there, a team's address leads
-// to Drużyny with the team lit, an unknown slug, team or match is a 404, moving
-// between pages and tournaments shows no full-screen loading screen, no page asks Firestore or
-// reports a hydration error, and the preview image answers. Read-only. Settings and how to run it:
-// shell.config.ts.
+// draws it over Terminarz, an old address by id leads there, a team and a player open at their own
+// addresses and a team's id leads to its address, the keys move between teams, an unknown slug, team or
+// match is a 404, moving between pages and tournaments shows no full-screen loading screen, no page asks
+// Firestore or reports a hydration error, and the preview image answers. Read-only. Settings and how to
+// run it: shell.config.ts.
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 const BASE = (process.env.SHELL_BASE_URL ?? '').replace(/\/$/, '');
 const [FIRST, SECOND] = (process.env.SHELL_TOURNAMENTS ?? 'seed-liga,seed-swiss').split(',').map((s) => s.trim());
@@ -166,15 +166,45 @@ for (const path of ['teams', 'schedule']) {
   });
 }
 
-test('a team named in the address keeps its glow, and the HTML is the same for every address', async ({ page, request }) => {
-  const plain = await (await request.get(`${BASE}/${FIRST}/teams`)).text();
-  const id = [...plain.matchAll(/id="team-card-([^"]+)"/g)].at(-1)?.[1];
-  expect(id).toBeTruthy();
-  const named = await request.get(`${BASE}/${FIRST}/teams?team=${id}`);
-  expect((await named.text()).match(/id="team-card-/g)?.length).toBe(plain.match(/id="team-card-/g)?.length);
-  await page.goto(`${BASE}/${FIRST}/teams?team=${id}`);
-  await expect(page.locator(`#team-card-${id}`)).toHaveAttribute('data-highlighted', '');
-  await expect(page.locator(`#team-card-${id}`)).toBeInViewport();
+/** The teams of a tournament in the order Drużyny has them, as the page itself carries them. */
+async function teamsOf(request: APIRequestContext, slug: string) {
+  const html = (await (await request.get(`${BASE}/${slug}/teams`)).text()).replaceAll('\\"', '"');
+  const teams = [...html.matchAll(/"id":"([^"]+)","slug":"([^"]+)","name":"([^"]+)"/g)].map(([, id, own, name]) => ({ id, slug: own, name }))
+    .filter((t) => t.slug !== slug);
+  expect(teams.length, `${slug}: teams`).toBeGreaterThan(3);
+  return teams;
+}
+
+test('a team is a page of its own: its address opens it, the keys move to the next one, Escape goes up', async ({ page, request }, info) => {
+  const seen = watchPage(page);
+  const [first, second] = await teamsOf(request, SECOND);
+  await page.goto(`${BASE}/${SECOND}/teams/${first.slug}`);
+  const title = page.locator('main h1:visible');
+  await expect(title).toHaveText(first.name);
+  await expect(places(page).locator('a[aria-current="page"]')).toHaveAttribute('href', `/${SECOND}/teams`);
+  await page.waitForLoadState('networkidle');
+  // A closed series opens in its place, and the address stays. A phone shows one open at a time.
+  const closed = page.locator('main .tm-series button:visible').first();
+  if (info.project.name === 'phone' || (await closed.count())) {
+    const series = page.locator('main .tm-series').filter({ has: page.locator('button.tm-over-all:visible') }).first();
+    const at = await series.evaluate((el) => [...el.parentElement!.children].indexOf(el));
+    await closed.click();
+    await expect(page.locator('main .tm-series').nth(at).locator('.tm-series-games')).toBeVisible();
+    await expect(page.locator('main .tm-series[data-open]')).toHaveCount(1);
+    expect(page.url()).toBe(`${BASE}/${SECOND}/teams/${first.slug}`);
+  }
+  await page.locator('main a[href*="/players/"]:visible').first().click();
+  await page.waitForURL(`${BASE}/${SECOND}/teams/${first.slug}/players/*`);
+  await expect(title).toHaveText(first.name);
+  if (info.project.name !== 'phone') {
+    await page.keyboard.press('Escape');
+    await page.waitForURL(`${BASE}/${SECOND}/teams/${first.slug}`);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForURL(`${BASE}/${SECOND}/teams/${second.slug}`);
+    await expect(title).toHaveText(second.name);
+  }
+  expect(seen.firestore).toEqual([]);
+  expect(seen.errors).toEqual([]);
 });
 
 test('a match opens over the page, moves to the next one, and Escape or Back closes it', async ({ page }, info) => {
@@ -259,21 +289,91 @@ test("a match's address draws its window over its step, and an unknown match is 
   await page.waitForURL(`${BASE}/${FIRST}/schedule`);
 });
 
-test('a day that is not the first of its page leads there for now, and only a whole day is one', async ({ page, request }) => {
-  const to = async (path: string) => {
-    const res = await request.get(`${BASE}${path}`, { maxRedirects: 0 });
-    // Next names the address twice in the answer that fills its cache; a browser takes two alike as one.
-    return [res.status(), [...new Set((res.headers()['location'] ?? '').split(', '))].join(', ')];
-  };
-  expect((await to(`/${FIRST}/schedule/2026-06-22zzz`))[0]).toBe(404);
+test('a day that is not the first of its page shows the page and goes on to its address, and only a whole day is one', async ({ page, request }) => {
+  expect((await request.get(`${BASE}/${FIRST}/schedule/2026-06-22zzz`)).status()).toBe(404);
   // In the seed, seed-mmr is the tournament whose captains set the times: its pages are days.
   test.skip(!FIRST.startsWith('seed-'), 'needs a tournament with pages of days');
   const html = await (await request.get(`${BASE}/seed-mmr/schedule`)).text();
   const first = [...html.matchAll(/href="\/seed-mmr\/schedule\/(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]).sort()[0];
   const before = new Date(Date.parse(first) - 86_400_000).toISOString().slice(0, 10);
+  // No redirect a browser could keep, and none with two addresses in it: the page itself, out of the search engines.
+  const res = await request.get(`${BASE}/seed-mmr/schedule/${before}`, { maxRedirects: 0 });
+  expect([res.status(), res.headers()['location']]).toEqual([200, undefined]);
+  expect(await res.text()).toContain('<meta name="robots" content="noindex"/>');
   await page.goto(`${BASE}/seed-mmr/schedule/${before}`);
-  expect(new URL(page.url()).pathname).toBe(`/seed-mmr/schedule/${first}`);
-  expect(await to(`/seed-mmr/schedule/${before}`)).toEqual([307, `/seed-mmr/schedule/${first}`]);
+  await page.waitForURL(`${BASE}/seed-mmr/schedule/${first}`);
+});
+
+test("a match's id leads to its address, once", async ({ page, request }) => {
+  const [own] = matchLinks(await (await request.get(`${BASE}/${FIRST}/schedule`)).text(), FIRST);
+  const locations = async (path: string) => {
+    const res = await request.get(`${BASE}/${FIRST}${path}`, { maxRedirects: 0 });
+    return [res.status(), ...res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value)];
+  };
+  const old = 'AbCdEfGhIjKlMnOpQr12';
+  expect(await locations(`/matches/${old}`)).toEqual([307, `/${FIRST}/match/${old}`]);
+  expect(await locations(`/match/${old}`)).toEqual([404]);
+  // The page of the ids answers with the readable address, the same the first time and the next.
+  for (let i = 0; i < 2; i++) expect(await locations(`/match/${own.split('/').at(-1)}`)).toEqual([308, own]);
+  // An id that looks like a slug (the seed's) opens the match, and the browser goes on to its address.
+  test.skip(FIRST !== 'seed-liga', 'needs an id that is not its slug');
+  const id = 'seed-liga-elite-r1-m1';
+  const [status, address] = await locations(`/match/${id}`);
+  expect([status, await locations(`/matches/${id}`)]).toEqual([308, [200]]);
+  await page.goto(`${BASE}/${FIRST}/matches/${id}`);
+  await page.waitForURL(`${BASE}${address}`);
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  // Closed, it leaves the visitor in the tournament, on the match's step.
+  await page.waitForLoadState('networkidle');
+  await page.keyboard.press('Escape');
+  await page.waitForURL((url) => url.pathname.startsWith(`/${FIRST}/schedule`));
+});
+
+test("a match opens over a team's page and a player's panel: the arrows are its own, and Back, Escape and the scroll are the page's", async ({ page, request }, info) => {
+  const seen = watchPage(page);
+  const [, team] = await teamsOf(request, SECOND);
+  const own = `${BASE}/${SECOND}/teams/${team.slug}`;
+  const window_ = page.getByRole('dialog');
+  const title = page.locator('main h1');
+  const closed = async (at: string) => { await page.waitForURL(at); await expect(window_).toHaveCount(0); };
+  // The chart of a player is on the page only when their panel is open. The panel's address is read apart: a second visit
+  // to one page never gets quiet, because Edge asks for its kept prefetches again and leaves those answers open for 28 s.
+  const player = new RegExp(`/${SECOND}/teams/${team.slug}/players/[a-z0-9-]+`).exec(await (await request.get(own)).text())![0];
+  for (const [at, link] of [[own, `main .tm-series a.tm-over-all[href*="/matches/"]`], [`${BASE}${player}`, 'main .tm-detail[href*="/matches/"]']]) {
+    await page.goto(at);
+    await page.waitForLoadState('networkidle');
+    const opener = page.locator(link).filter({ visible: true }).first();
+    await opener.scrollIntoViewIfNeeded();
+    const scroll = await page.evaluate(() => window.scrollY);
+    await opener.click();
+    await page.waitForURL((url) => url.pathname.includes('/matches/'));
+    await expect(window_).toBeVisible();
+    await expect(title.first()).toHaveText(team.name);
+    const first = page.url();
+    if (info.project.name === 'desktop') {
+      // Terminarz's order leads both ways from somewhere in the season; one of the two is there.
+      const way = (await window_.locator('a[data-way="prev"]').count()) ? 'ArrowLeft' : 'ArrowRight';
+      await page.keyboard.press(way);
+      await page.waitForURL((url) => url.href !== first && url.pathname.includes('/matches/'));
+      await expect(title.first()).toHaveText(team.name);
+    }
+    await page.goBack();
+    await closed(at);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    await opener.click();
+    await expect(window_).toBeVisible();
+    await page.keyboard.press('Escape');
+    await closed(at);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    await expect(opener).toBeFocused();
+    // The page has its keys again.
+    if (info.project.name === 'desktop' && at === own) {
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForURL((url) => url.pathname.includes('/teams/') && url.href !== own);
+    }
+  }
+  expect(seen.firestore).toEqual([]);
+  expect(seen.errors).toEqual([]);
 });
 
 test('the live endpoint answers from a cache, and 404 for an unknown tournament, which no cache keeps', async ({ request }) => {
@@ -287,23 +387,40 @@ test('the live endpoint answers from a cache, and 404 for an unknown tournament,
   expect(await live.json()).toHaveProperty('matches');
 });
 
-test("a team's and a player's address lead to Drużyny with the team lit, unknown ones to 404", async ({ request, page }) => {
-  const html = await (await request.get(`${BASE}/${FIRST}/teams`)).text();
-  const team = new RegExp(`href="/${FIRST}/teams/([^"]+)"`).exec(html)![1];
-  for (const path of [`/teams/${team}`, `/teams/${team}/players/whoever`]) {
+test("a team's id leads to its address, an unknown team or player to 404", async ({ request, page }) => {
+  const team = (await teamsOf(request, FIRST)).at(-1)!;
+  const to = async (path: string) => {
     const res = await request.get(`${BASE}/${FIRST}${path}`, { maxRedirects: 0 });
-    expect(res.status(), path).toBe(307);
-    // Relative, so it works behind any host that forwards to us.
-    expect(res.headers()['location'], path).toBe(`/${FIRST}/teams?team=${team}`);
-    expect(res.headers()['cache-control'], path).toMatch(/no-store|no-cache/);
+    // Every Location header: two of them would be one wrong address to a program (Node's fetch joins them).
+    return [res.status(), ...res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value)];
+  };
+  const own = `/${FIRST}/teams/${team.slug}`;
+  expect(await to(`/teams/${team.slug}`)).toEqual([200]);
+  // An id of the old site goes to the page that knows the names; relative, so it works behind any host
+  // that forwards to us.
+  const [oldTeam, oldPlayer] = ['AbCdEfGhIjKlMnOpQr12', 'ZyXwVuTsRqPoNmLkJi34'];
+  expect(await to(`/teams/${oldTeam}`)).toEqual([307, `/${FIRST}/team/${oldTeam}`]);
+  expect(await to(`/teams/${oldTeam}/players/${oldPlayer}`)).toEqual([307, `/${FIRST}/team/${oldTeam}/${oldPlayer}`]);
+  expect(await to(`/teams?team=${team.id}`)).toEqual([307, `/${FIRST}/team/${team.id}`]);
+  // That page answers with the readable address, the same the first time and the next.
+  const player = new RegExp(`${own}/players/([a-z0-9-]+)`).exec(await (await request.get(`${BASE}${own}`)).text())![1];
+  for (let i = 0; i < 2; i++) {
+    expect(await to(`/team/${team.id}`)).toEqual([307, own]);
+    expect(await to(`/team/${team.id}?noredirect=1`)).toEqual([307, `${own}?noredirect=1`]);
+    expect(await to(`/team/${team.id}/${player}`)).toEqual([307, `${own}/players/${player}`]);
   }
-  for (const path of [`/${FIRST}/teams/no-such-team`, `/${SECOND}/teams/${team}`, `/no-such-tournament/teams/${team}`, `/${FIRST}/teams/no-such-team/players/x`]) {
+  for (const nobody of [`/team/${oldTeam}`, `/team/${team.id}/${oldPlayer}`]) expect(await to(nobody), nobody).toEqual([404]);
+  for (const path of [`/${FIRST}/teams/no-such-team`, `/${FIRST}/teams/${team.slug}/players/no-such-player`, `/${FIRST}/teams/no-such-team/players/x`, `/no-such-tournament/teams/${team.slug}`]) {
     expect((await request.get(`${BASE}${path}`, { maxRedirects: 0 })).status(), path).toBe(404);
   }
-  // A client-side move lands there too.
-  await page.goto(`${BASE}/${FIRST}/teams`);
-  await page.evaluate((href) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(href), `/${FIRST}/teams/${team}`);
-  await page.waitForURL(`${BASE}/${FIRST}/teams?team=${team}`);
+  // A client-side move lands there too, and so does an id that looks like a name (the seed's).
+  for (const path of [`/teams/${team.id}`, `/teams?team=${team.id}`]) {
+    await page.goto(`${BASE}/${FIRST}/schedule`);
+    await page.evaluate((href) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(href), `/${FIRST}${path}`);
+    await page.waitForURL(`${BASE}${own}`);
+  }
+  await page.goto(`${BASE}/${FIRST}/teams/${team.id}`);
+  await page.waitForURL(`${BASE}${own}`);
 });
 
 /** The frame's navigation of this window: the rail on a computer, the tab bar on a phone. */
@@ -340,7 +457,7 @@ test('the keys move between the places and open search, which finds a team', asy
   await page.waitForURL(`${BASE}/${FIRST}/schedule`);
   await page.goBack();
   await page.waitForURL(`${BASE}/${FIRST}/teams`);
-  const name = (await page.locator('main h3').first().textContent())?.trim() ?? '';
+  const name = (await page.locator('main h1:visible').first().textContent())?.trim() ?? '';
   await page.keyboard.press('/');
   const search = page.getByRole('dialog', { name: 'Szukaj w turnieju' });
   await expect(search).toBeVisible();
@@ -357,7 +474,7 @@ test("an old address of the one-page home goes to the place that replaces it", a
   };
   // Relative, so it works behind any host that forwards to us.
   expect(await to(`/${FIRST}?view=teams`)).toEqual([307, `/${FIRST}/teams`]);
-  expect(await to(`/${FIRST}?view=teams&team=x`)).toEqual([307, `/${FIRST}/teams?team=x`]);
+  expect(await to(`/${FIRST}?view=teams&team=x`)).toEqual([307, `/${FIRST}/team/x`]);
   expect(await to(`/${FIRST}?view=schedule`)).toEqual([307, `/${FIRST}/schedule`]);
   // The places not built yet stay on the home page's section.
   for (const view of ['groups', 'playoffs', 'stats', 'cards']) expect((await to(`/${FIRST}?view=${view}`))[0], view).toBe(200);
