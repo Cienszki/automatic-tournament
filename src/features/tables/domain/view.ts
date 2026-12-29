@@ -58,19 +58,6 @@ export function buildTablesView(schedule: ScheduleView, data: TablesData, stages
   };
 }
 
-/** How far a group is: a league with matches to play its matchday, otherwise its matches played of all. */
-export type GroupProgress = { kind: 'matchday' | 'played'; n: number; of: number };
-
-export function groupProgress({ schedule: { season } }: TablesView, groupId: string): GroupProgress | null {
-  const mine = season.matches.filter((m) => m.groupId === groupId && m.status !== 'bye' && m.kind === 'regular');
-  if (!mine.length) return null;
-  const done = mine.filter((m) => m.status === 'done').length;
-  const days = [...new Set(mine.flatMap((m) => (m.matchday === null ? [] : [m.matchday])))].sort((a, b) => a - b);
-  const last = days[days.length - 1];
-  if (season.format !== 'league' || days.length < 2 || done === mine.length) return { kind: 'played', n: done, of: mine.length };
-  return { kind: 'matchday', n: days.find((d) => mine.some((m) => m.matchday === d && m.status !== 'done')) ?? last, of: last };
-}
-
 /** The match two teams of a group play, a replay over the one it replaced; null when they have none. */
 export function meeting({ schedule: { season } }: TablesView, groupId: string, a: string, b: string): SeasonMatch | null {
   const mine = season.matches.filter((m) => m.groupId === groupId && m.kind !== 'tiebreak' && m.kind !== 'showmatch' && ((m.a === a && m.b === b) || (m.a === b && m.b === a)));

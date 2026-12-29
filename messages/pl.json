@@ -1673,10 +1673,6 @@
       "qualifierFinal": "Finał kwalifikacji",
       "places": "Mecze o miejsca"
     },
-    "progress": {
-      "matchday": "Kolejka {n} z {of}",
-      "played": "{n} z {of} meczów"
-    },
     "bracket": {
       "upper": "Górna drabinka",
       "lower": "Dolna drabinka"
