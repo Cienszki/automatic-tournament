@@ -319,6 +319,15 @@ a.mx-reserve:hover { text-decoration: underline; }
   .mx-cand-team { flex: none; max-height: none; padding-block: 16px; gap: 14px; }
   .mx-cand-five { font-size: 12px; gap: 6px; }
 }
+/* A finger's target of 44 px around each link, which looks as it did; the last results stand a little apart. */
+@media (max-width: 1023px) {
+  .mx .mx-nick a { position: relative; padding: 14px 7px; margin: -14px -7px; }
+  .mx .mx-doors { row-gap: 0; margin-block: 2px -12px; }
+  .mx .mx-door { min-height: 44px; }
+  .mx :is(.mx-casters a, .mx-gsub a, .mx-reserve) { position: relative; }
+  .mx :is(.mx-casters a, .mx-gsub a, .mx-reserve)::after { content: ""; position: absolute; inset: -14px -7px; }
+  .mx .mx-res { min-height: 44px; }
+}
 .mx-foot { display: none; }
 @container mx (max-width: 760px) { .mx-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--site-line); font-size: 13px; } }
 @container mx (min-width: 900px) { .mx-series[data-n="1"] .mx-row { max-height: 112px; } }

@@ -5,7 +5,7 @@
 .msheet { position: fixed; inset: 0; z-index: 50; color: var(--ink); }
 /* Before the scripts: no empty sheet over the page that says there is no such match (`NoMatch`). */
 .msheet:not(:has(.msheet-head)) { display: none; }
-/* The place kept for the page's scrollbar (use-page-lock.ts) darkens with the page. */
+/* The place kept for the page's scrollbar (the frame's use-page-lock.ts) darkens with the page. */
 html.site-locked.site-held { background: color-mix(in srgb, #050508 52%, var(--tournament-background, #0b0b10)); }
 
 .msheet-scrim { position: absolute; inset: 0; width: 100%; cursor: default; background: color-mix(in srgb, #050508 52%, transparent); }
@@ -69,6 +69,7 @@ html.site-locked.site-held { background: color-mix(in srgb, #050508 52%, var(--t
   .msheet-box { --cut: 16px; left: 0; translate: 0 var(--pulled, 0px); width: 100%; top: 44px; bottom: 0; clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); transition: translate 200ms var(--site-ease); }
   .msheet-box[data-dragged] { transition: none; }
   .msheet-face { clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
+  .msheet-box { padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
   .msheet-head { padding-top: 6px; height: 54px; }
   .msheet-handle { display: block; position: absolute; left: 50%; top: 6px; width: 40px; height: 4px; margin-left: -20px; border-radius: 999px; background: var(--site-line-strong); }
   .msheet-close, .mway-arrow { width: 44px; height: 44px; }

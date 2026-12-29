@@ -1,12 +1,12 @@
 'use client';
 
 // The frame's root on the page: the tournament's background, the rail (a computer), the phone's
-// bars, the page, the 2 px line, and the moves. Both layouts are in the server's HTML and CSS shows
+// bar, the page, the 2 px line, and the moves. Both layouts are in the server's HTML and CSS shows
 // the one that fits (1024 px, as the old navbar), so the first paint is right on both.
 //
 // Moves: a plain click on a link to a page of the frame, anywhere inside it (the rail, the tabs, a
 // page's own links), is taken before Next's link sees it and made through `go`, which wraps Next's
-// client navigation in "Mgła" (motion.ts); a click in the rail, the bars or the tabs on a link to an
+// client navigation in "Mgła" (motion.ts); a click in the rail, the bar or the tabs on a link to an
 // old page goes through `go` too, for its 2 px line. A page's own links to old pages stay Next's.
 
 import dynamic from 'next/dynamic';
@@ -20,7 +20,8 @@ import { parsePath } from '../domain/places';
 import { isBuilt } from '../domain/redirects';
 import { pathAfter, useFrame } from './frame-context';
 import { FrameKeys } from './Keys';
-import { PhoneTop, TabBar } from './Phone';
+import { useBackCloses } from './layers';
+import { PhoneBar } from './Phone';
 import { Rail } from './Rail';
 
 const SearchDialog = dynamic(() => import('./SearchDialog'), { ssr: false });
@@ -33,8 +34,8 @@ function SearchHost() {
   return opened.current ? <SearchDialog /> : null;
 }
 
-/** The frame's own navigation: the rail, the phone's bars and the folder tabs. */
-const FRAME_NAV = '.site-rail, .site-top, .site-tabbar, .site-band';
+/** The frame's own navigation: the rail, the phone's bar and the folder tabs. */
+const FRAME_NAV = '.site-rail, .site-bar, .site-band';
 
 /**
  * The address of a plain click the frame moves itself: a link to a page of the frame anywhere in it,
@@ -62,6 +63,7 @@ export function FrameRoot({ background, sheet, children }: { background: ChromeI
   const { data, go } = useFrame();
   const { tournament, theme } = useTournament();
   const root = useRef<HTMLDivElement>(null);
+  useBackCloses();
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -86,14 +88,13 @@ export function FrameRoot({ background, sheet, children }: { background: ChromeI
       <TournamentBackground theme={theme} image={background} />
       <ProgressLine />
       <aside className="site-rail"><div className="site-rail-in"><Rail /></div></aside>
-      <header className="site-top"><PhoneTop /></header>
       <div className="site-scene">
         <main className="site-page">
           {/* Keyed by tournament, so a page's state never carries over to the next tournament. */}
           <ErrorBoundary key={tournament?.id} section="tournament">{children}</ErrorBoundary>
         </main>
       </div>
-      <div className="site-tabbar"><TabBar /></div>
+      <PhoneBar />
       <ErrorBoundary key={tournament?.slug} section="match">{sheet}</ErrorBoundary>
       <FrameKeys />
       <SearchHost />

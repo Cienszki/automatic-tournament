@@ -57,6 +57,12 @@ describe('the folder tabs', () => {
       { key: 'round-3', place: { kind: 'schedule', step: 'round-3' }, label: 'Runda 3', group: 'rounds', dot: false },
     ]);
   });
+
+  it('names a tab of days in full where there is room for it, as the phone’s bar has', () => {
+    const view = testView('swiss', [matchRow({ id: 'x' })], { stages: [stageRow({ kind: 'swiss' })] });
+    const days = { ...view, steps: [{ ...view.steps[0], name: { kind: 'days' as const, from: Date.parse(day(0)), to: Date.parse(day(4)) } }] };
+    expect(stepTabs(days, t)[0]).toMatchObject({ label: '22–26 cze', title: '22–26 czerwca' });
+  });
 });
 
 describe('the season’s calendar', () => {

@@ -35,6 +35,7 @@ beforeEach(() => {
   nav.push.mockReset();
   nav.replace.mockReset();
   answers = {};
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     const key = Object.keys(answers).find((k) => url.includes(k));
     return new Response(JSON.stringify(key ? answers[key] : {}), { status: key ? 200 : 404 });

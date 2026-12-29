@@ -3,17 +3,15 @@
 // The sheet a match is shown in, over the page it was opened from (the frame draws that page under
 // it and cannot be used meanwhile). It stays while the visitor moves from match to match; its
 // content is the server's (MatchContent.tsx). Closed by the cross, a click beside it, Escape, Back,
-// and on a phone by dragging its head down; ← and → follow the links to the neighbouring matches.
+// and on a phone by pulling it down (the frame's `useSheetDrag`); ← and → follow the links to the neighbouring matches.
 // Opened from a link it stands there from the first paint; only one opened from a page comes up.
 
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from 'react';
 import { useTournament } from '@/context/TournamentContext';
-import { useFrame } from '@/features/site/frame';
+import { useBrowserLayoutEffect, useFrame, usePageLock, useSheetDrag } from '@/features/site/frame';
 import { TournamentBackground, type ChromeImages } from '@/features/tournaments';
-import { useBrowserLayoutEffect, usePageLock } from './use-page-lock';
-import { useSheetDrag } from './use-sheet-drag';
 import './sheet.css';
 
 /** Closing, and where to when no page was under the match: the content tells the sheet its step. */
@@ -48,7 +46,7 @@ export function NoMatch() {
 }
 
 /** The page under the sheet: nothing in it can be reached while a match is open. */
-const UNDER = '.site-scene, .site-rail, .site-top, .site-tabbar';
+const UNDER = '.site-scene, .site-rail, .site-bar';
 /** How long the sheet goes down (sheet.css). */
 const LEAVE_MS = 190;
 
@@ -100,16 +98,16 @@ function OpenSheet({ match, missing, background, children }: OpenProps) {
     const timer = window.setTimeout(() => closeMatch(home.current), LEAVE_MS);
     return () => window.clearTimeout(timer);
   }, [closing, closeMatch]);
-  usePageLock(sheet);
+  usePageLock(() => !!sheet.current?.querySelector('.msheet-head'));
   useFocusIn(sheet, match);
   useSheetKeys(sheet, close);
-  const drag = useSheetDrag(sheet, close);
+  useSheetDrag(sheet, '.msheet-head', close);
   const context = useMemo(() => ({ close, home, missing }), [close, missing]);
   return (
     <SheetContext.Provider value={context}>
       <div className="msheet" data-enters={enters ? '' : undefined} data-closing={closing ? '' : undefined}>
         <button type="button" tabIndex={-1} aria-label={t('close')} onClick={close} className="msheet-scrim" />
-        <div ref={sheet} role="dialog" aria-modal="true" aria-labelledby="match-title" data-state="open" className="msheet-box" {...drag}>
+        <div ref={sheet} role="dialog" aria-modal="true" aria-labelledby="match-title" data-state="open" className="msheet-box">
           <div aria-hidden className="msheet-face">
             {theme.themeStyle === 'light' && <><TournamentBackground theme={theme} image={background} /><span className="msheet-veil" /></>}
           </div>

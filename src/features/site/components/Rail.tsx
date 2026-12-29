@@ -98,7 +98,7 @@ export function Rail() {
       <div className="site-places">{places.map((p) => <RailPlace key={p.id} entry={p} />)}</div>
       <div className="site-rail-bottom">
         <RailSearch />
-        <AccountItem placement="rail" />
+        <AccountItem />
       </div>
     </nav>
   );

@@ -127,12 +127,14 @@ export function useInbox(user: User | null): InboxState {
 interface ViewProps {
   inbox: InboxState;
   onClose: () => void;
+  /** Opens an address; else the router does. */
+  go?: (href: string) => void;
   /** The kinds offered (the caster's only to those who get it); turned-off kinds are listed apart. */
   offered: NotifyType[];
   run: (p: Promise<void>) => void;
 }
 
-function InboxList({ inbox, fresh, onClose, offered, run, offNow, setOffNow, toDiscord }: ViewProps & {
+function InboxList({ inbox, fresh, onClose, go, offered, run, offNow, setOffNow, toDiscord }: ViewProps & {
   fresh: ReadonlySet<string>; offNow: NotifyType | null; setOffNow: (t: NotifyType | null) => void; toDiscord: () => void;
 }) {
   const { box } = inbox;
@@ -174,7 +176,7 @@ function InboxList({ inbox, fresh, onClose, offered, run, offNow, setOffNow, toD
           return (
             <div key={i.id} className="group relative border-b last:border-b-0" style={{ borderColor: ink(8) }}>
               {i.href
-                ? <button type="button" className="block w-full text-left hover:brightness-125" onClick={() => { onClose(); router.push(i.href!); }}>{row}</button>
+                ? <button type="button" className="block w-full text-left hover:brightness-125" onClick={() => { onClose(); (go ?? router.push)(i.href!); }}>{row}</button>
                 : row}
               {label && !box.muted?.[i.type] && (
                 <button type="button" aria-label={`Wyłącz powiadomienia: ${label}`} title={`Wyłącz powiadomienia: ${label}`}
@@ -259,7 +261,7 @@ function InboxDiscord({ inbox, onClose, offered, run, error, setError, back }: V
 }
 
 /** What opens from the bell (or the frame's avatar): the list, or the Discord settings. */
-export function InboxPanel({ inbox, fresh, onClose }: { inbox: InboxState; fresh: ReadonlySet<string>; onClose: () => void }) {
+export function InboxPanel({ inbox, fresh, onClose, go }: Pick<ViewProps, 'inbox' | 'onClose' | 'go'> & { fresh: ReadonlySet<string> }) {
   const { box } = inbox;
   const [view, setView] = useState<'list' | 'discord'>('list');
   const [error, setError] = useState<string | null>(null);
@@ -267,7 +269,7 @@ export function InboxPanel({ inbox, fresh, onClose }: { inbox: InboxState; fresh
   const [offNow, setOffNow] = useState<NotifyType | null>(null);
   const run = (p: Promise<void>) => { setError(null); p.catch((e) => setError((e as Error).message)); };
   const offered = box ? NOTIFY_ORDER.filter(t => !box.muted?.[t] && (t !== 'cast_schedule' || box.items.some(i => i.type === t))) : [];
-  const shared = { inbox, onClose, offered, run };
+  const shared = { inbox, onClose, go, offered, run };
   return view === 'list'
     ? <InboxList {...shared} fresh={fresh} offNow={offNow} setOffNow={setOffNow} toDiscord={() => setView('discord')} />
     : <InboxDiscord {...shared} error={error} setError={setError} back={() => { setView('list'); setError(null); }} />;

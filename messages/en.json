@@ -1206,6 +1206,16 @@
       "label": "Sections",
       "start": "Home: {name}"
     },
+    "phone": {
+      "places": "Places",
+      "open": "{here}. Open navigation",
+      "close": "Close",
+      "discord": "Sign in with Discord",
+      "google": "Sign in with Google",
+      "live": "Live",
+      "manyLive": "{n} live",
+      "liveMatches": "Live matches"
+    },
     "places": {
       "schedule": "Schedule",
       "table": "Standings",
