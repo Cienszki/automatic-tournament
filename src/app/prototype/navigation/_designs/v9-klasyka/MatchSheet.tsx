@@ -9,27 +9,43 @@ import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useSeason } from '../../_shared/context';
 import { PlaceLink, useReducedMotion } from '../../_shared/nav';
-import { LiveDot } from '../../_shared/pieces/basics';
 import type { Place } from '../../_shared/places';
-import { useLiveGame } from '../../_shared/pieces/matches';
+import { useSideName } from '../../_shared/pieces/matches';
+import { Tip } from '../../_shared/pieces/tip';
 import { matchContext, MatchScreen } from '../../_shared/screens/MatchScreen';
 import type { SeasonMatch } from '../../_shared/season/season';
+import { words } from '../../_shared/season/time';
 import { t as shared } from '../../_shared/text';
 import { neighbours } from '../../_shared/season/resolve';
 import { arrivedInTransition } from './motion';
 
-/** The sheet's head: where the match stands, its format, and whether it is on now ("Runda 2 · Bo3 · Na żywo, gra 2"). */
-function SheetContext({ m }: { m: SeasonMatch }) {
+/**
+ * The way to the match played before or after this one: the arrow, which never moves from its place,
+ * and beside it (on a phone, under the match) who plays. The day and the hour are in its note.
+ */
+function Step({ m, side, foot }: { m: SeasonMatch | null; side: 'left' | 'right'; foot?: boolean }) {
+  const Icon = side === 'left' ? ChevronLeft : ChevronRight;
+  const arrow = 'w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-full transition-colors';
+  if (!m) return foot ? <span /> : <><span className="v9-next max-lg:!w-auto" data-side={side} aria-hidden><span className={cn(arrow, 'opacity-25')}><Icon className="w-4 h-4" /></span></span></>;
+  return <StepLink m={m} side={side} foot={foot} arrow={<span className={cn(arrow, 'group-hover:bg-[var(--wash)]')}><Icon className="w-4 h-4" aria-hidden /></span>} />;
+}
+
+function StepLink({ m, side, foot, arrow }: { m: SeasonMatch; side: 'left' | 'right'; foot?: boolean; arrow: React.ReactNode }) {
   const t = useTranslations('v9');
   const season = useSeason();
-  const game = useLiveGame(m);
-  const where = [matchContext(season, m), shared('common.bo', { n: m.bestOf })].filter(Boolean).join(' · ');
-  return (
-    <span className="min-w-0 flex items-center gap-x-4 text-[13px]">
-      <span className="min-w-0 truncate" style={{ color: 'var(--ink-muted)' }}>{where}</span>
-      {m.status === 'live' && <span className="shrink-0 inline-flex items-center gap-2 font-bold uppercase tracking-[0.14em] text-[12px]" style={{ color: 'var(--live)' }}><LiveDot />{shared('common.live')}{game && <span className="max-sm:hidden">{' · '}{t('plakat.game', { n: game.number })}</span>}</span>}
-    </span>
+  const a = useSideName(m, 'a').text;
+  const b = useSideName(m, 'b').text;
+  // Neither team known: the round says more than "Do ustalenia" twice.
+  const teams = m.a || m.b ? `${a} – ${b}` : matchContext(season, m);
+  const w = m.at === null ? null : words(m.at, season.zone);
+  const when = w ? `${w.weekday} ${w.date}, ${w.time}` : shared('schedule.toBeSet');
+  const link = (
+    <PlaceLink to={m.place} replace aria-label={t(side === 'left' ? 'match.prev' : 'match.next', { teams })} className={cn('v9-next group outline-none focus-visible:ring-2 ring-inset ring-[var(--accent)] rounded', foot && 'v9-next-foot')} data-side={side}>
+      {arrow}
+      <span className="v9-next-text"><span className="block truncate">{foot && (m.a || m.b) ? <>{a}<br />{b}</> : teams}</span>{foot && <span className="block" style={{ color: 'var(--ink-muted)' }}>{when}</span>}</span>
+    </PlaceLink>
   );
+  return foot ? link : <Tip passive className="inline-flex" tip={<><span className="block font-bold">{teams}</span><span className="block" style={{ color: 'var(--ink-muted)' }}>{[m.a || m.b ? matchContext(season, m) : null, when].filter(Boolean).join(' · ')}</span></>}>{link}</Tip>;
 }
 
 export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; onClose: () => void; closing: boolean; setClosing: (on: boolean) => void }) {
@@ -54,11 +70,7 @@ export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; o
 
   const close = () => { if (reduced) onClose(); else setClosing(true); };
   const { prev, next } = m ? neighbours(season, m.place) : { prev: null, next: null };
-  const arrow = (to: Place | null, side: 'left' | 'right') => {
-    const Icon = side === 'left' ? ChevronLeft : ChevronRight;
-    const cls = 'w-9 h-9 inline-flex items-center justify-center rounded-full transition-colors hover:bg-[var(--wash)]';
-    return to ? <PlaceLink to={to} replace aria-label={t(side === 'left' ? 'match.prev' : 'match.next')} className={cls}><Icon className="w-4 h-4" aria-hidden /></PlaceLink> : <span className={cn(cls, 'opacity-25')} aria-hidden><Icon className="w-4 h-4" /></span>;
-  };
+  const at = (to: Place | null) => (to?.kind === 'match' ? season.match(to.id) : null);
 
   const onDown = (e: React.PointerEvent) => {
     if (e.pointerType === 'mouse' || window.innerWidth >= 1024) return;
@@ -90,13 +102,13 @@ export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; o
         <div className="v9-sheet-head shrink-0 relative flex items-center gap-3 h-12 pl-5 pr-2 touch-none" style={{ borderBottom: '1px solid var(--line)' }}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
           <span aria-hidden className="v9-handle lg:hidden absolute left-1/2 top-1.5 -translate-x-1/2 w-10 h-1 rounded-full" style={{ background: 'var(--line-strong)' }} />
-          {m && <SheetContext m={m} />}
+          {m && <span className="min-w-0 truncate text-[14px]" style={{ color: 'var(--ink-muted)' }}>{[matchContext(season, m), shared('common.bo', { n: m.bestOf })].filter(Boolean).join(' · ')}</span>}
           <span className="ml-auto flex items-center shrink-0">
-            {arrow(prev, 'left')}{arrow(next, 'right')}
+            <Step m={at(prev)} side="left" /><Step m={at(next)} side="right" />
             <button type="button" onClick={close} aria-label={t('match.close')} className="w-9 h-9 inline-flex items-center justify-center rounded-full transition-colors hover:bg-[var(--wash)]"><X className="w-[18px] h-[18px]" aria-hidden /></button>
           </span>
         </div>
-        <div className="flex-1 min-h-0"><MatchScreen key={id} id={id} title={false} context={false} /></div>
+        <div className="flex-1 min-h-0"><MatchScreen key={id} id={id} foot={<div className="mx-foot"><Step m={at(prev)} side="left" foot /><Step m={at(next)} side="right" foot /></div>} /></div>
       </div>
     </div>
   );
