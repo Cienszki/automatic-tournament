@@ -8,8 +8,8 @@ Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group wi
 - **`src/features/tables`**: `domain` (pure): `standings.ts` (every table through WP-13a's `computeStandings`, stored by one cached query), `view.ts` (what the pages draw), `sections.ts` (the LAN qualifier's tables by phase), `chart.ts` (the Swiss chart), `bracket.ts` (open slots, what lights up), `fit.ts` (a bracket's size), `preview.ts` (before the draw), `door.ts` (which pages a format has, where the rail's word opens). `components`: `TablesScreen`, `Crossbox`, `Ties`, `SwissChart`, `Bracket`, `MatchBox`, `Lit`.
 - **`src/features/formats/domain`**: `bracket/` (the shape of any bracket), `table/marks.ts` (the organizer's marks, the lines of who goes on), `lan-qualifier/` (the qualifier's view model, from the old `format-preview/model.ts`; the prototype reads it now).
 - **A bracket's size without a script.** The server writes container queries for each bracket (`fitCss`): which of six box sizes is used at which room. Nothing is measured in the browser and nothing moves after the first paint; where no size stays readable, the rounds stand one under another.
-- **Old addresses**: `/groups`, `/divisions`, `/divisions/<id>`, `/playoffs` are route handlers (a redirect decided in a stored page sends `Location` twice); `?view=groups`, `?view=playoffs` and `&group=` go there from the middleware. 307, relative, one header.
-- **Search** finds the groups, the chart, the LAN and the playoffs; `/tables` and the format's other pages are in the site map.
+- **Old addresses**: `/groups`, `/divisions`, `/divisions/<id>`, `/playoffs` are route handlers (a redirect decided in a stored page sends `Location` twice); `?view=groups`, `?view=playoffs` and `&group=` go there from the middleware. 307, relative, one header. The one group of a LAN qualifier leads to `/tables`: it has no page of its own with another ranking.
+- **Search** finds the groups, the chart, the LAN and the playoffs, by the rail's word and by the tab's ("tabela" finds Grupy, "swiss" the chart); `/tables` and the format's other pages are in the site map.
 - **Lint**: a test may import another feature's `testing.ts` (proved in `boundaries.test.ts`).
 - **Removed**: the home's section; `components/{divisions/{DivisionStandingsTable,FixtureCrossbox,InlineDivisionView,TeamLogo},pdl/DivisionTable,playoffs/*,format-preview/*}`; `hooks/{useDivisionData,usePDLData}`. After the merge with WP-09e only the captains' `MatchPanel` opened `MatchDetailModal`; it opens the match's page now, and the dialog and `lib/match-players-action.ts` are gone.
 
@@ -18,7 +18,7 @@ Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group wi
 - **Crest.** `src/ui/TeamLogo.tsx` draws a team's logo everywhere; without one, the letters of its tag (`platform/text/letters.ts`) sized to the box. Drużyny's `Crest` and `CrestFill` (the stripes) use the same letters.
 - **Places of a bracket and the champion.** `features/formats/domain/bracket/places.ts`, moved from `content`; the bracket's cup and Nagrody read it.
 - **Who is sent on in the LAN qualifier.** `features/formats/domain/lan-qualifier/results.ts`, read by the tables and by Nagrody. A match's part of the qualifier comes from its slot and round, so the seed's LAN tournament draws its chart too.
-- **Dates** in the bracket are the schedule's words ("niedz 12.07, 21:00"), team links carry the team's slug.
+- **Dates** come from one helper (`momentWords`): "niedz 12 lip, 21:00" in a bracket and the season's calendar, "niedz 12.07, 21:00" in Terminarz and the match window. Team links carry the team's slug.
 - `_parity/places.db.test.ts` holds them together: places in the tables, the champion and the final, and who is out of the LAN race, on the four tournaments and the seed in five phases.
 
 ## FEATURES "Tabela, groups, brackets, Swiss and LAN"
@@ -32,8 +32,8 @@ Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group wi
 | 5 | Built, with games won and lost and their difference where there is room |
 | 6, 8, 13 | Dropped, as the table says |
 | 7 | Built: every mark in its colour as a bar at the row's edge, several at one end; the line says where the teams go |
-| 12, 21 | Built; hovering a team lights its road, a match with an open place the matches around it |
-| 14 | Built: "Wolny los" at the end of a dashed line |
+| 12, 21 | Built; hovering a team lights its road, a match with an open place the matches around it; the keyboard on a match lights the roads of both its teams. A crest of a team that can still come is a button that shows its name |
+| 14 | Built: "Wolny los" at the end of a dashed line, and in the place its loser would have come down to |
 | 15 | Nothing to build: a match has one time |
 | 16 | Later, as the table says: PDL's season points across divisions; the pages of the divisions have the same numbers |
 | 17, 19 | Built; the LAN's four places are shown from the start, a team in its slot as soon as its place is certain |
@@ -42,13 +42,13 @@ Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group wi
 
 ## Parity
 
-`_parity/tables.db.test.ts` holds every table, meeting, Swiss round and bracket of the four imported tournaments against copies of the old site's code fed with the export. They are equal once the scores the owner corrected in the import are put into the old documents; what those corrections change is written out line by line (PDL three rows; Wiosenna the order and rows of Grupa B, two meetings, one bracket score; Letnia and PDL S2 nothing). 17 deliberate mistakes, one per rule, are each caught. The LAN qualifier is compared with `old-lan-qualifier.json`, written once by the old view model at `b6d94e9a`.
+`_parity/tables.db.test.ts` holds every table, meeting, Swiss round and bracket of the four imported tournaments against copies of the old site's code fed with the export. They are equal once the scores the owner corrected in the import are put into the old documents; what those corrections change is written out line by line (PDL three rows; Wiosenna the order and rows of Grupa B, two meetings, one bracket score; Letnia and PDL S2 nothing). 23 deliberate mistakes are each caught, the order and the line of the qualifier's tables among them. A team that is out (Wiosenna's three banned, PDL's one and Letnia's 23 eliminated) keeps its row and results, as published. The LAN qualifier is compared with `old-lan-qualifier.json`, written once by the old view model at `b6d94e9a`.
 
 ## Changes of behaviour
 
 - The old navbar's Grupy/Tabela/Dywizje, its list of groups and Playoffs open the new pages; the one-page home has no tables section (the sections after it move up by one).
 - `/bracket` answers 404 where the format has no bracket or the organizer hides it (PDL).
-- The LAN qualifier's Tabela shows each stage's table while it is played (as the approved prototype does), and the final order alone once every place is certain; the old site had only the final order, "TBD" in every open place. Teams level on series and games share a place there.
+- The LAN qualifier's Tabela shows each stage's table while it is played (as the approved prototype does), and the final order alone once every place is certain; the old site had only the final order, "TBD" in every open place. Teams level on series and games share a place there. After the last Swiss round the teams level at the cut share a place whatever their games say, and no line runs through them until the organizer (or a tiebreak match) has decided; then the chosen stand first and the line comes after them. The chart follows the same rule.
 - The final order says who goes to the LAN with the line under the last of them, not with a "LAN" badge on each row.
 - PDL S2's empty LAN says from which place each team comes ("Rozstawione, 1. miejsce").
 
@@ -56,6 +56,8 @@ Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group wi
 
 - **No date of the draw** in the line of stages, and no times on the empty LAN: neither is stored.
 - A bracket's sizes are picked from a list and not measured, so at a few windows the names are up to 8 % smaller than the prototype's.
+- A name of 20 letters or more never goes below 9 px in a box, 10 in Terminarz and 12 in a table; there it is cut with an ellipsis and carries the whole name as its title.
+- In a card without a head three or four crests of teams that can still come stand without the strokes between them, so that they fit beside the date.
 - With more than six columns the boxes use the text font for names; the prototype measured each box.
 - The number of teams each group sends on and the bracket's size give the rounds in the lines ("Ćwierćfinały", "1/8 finału") before the bracket is drawn; a bracket of unknown shape says "Awans do playoffów".
 - A double bracket with a second grand final has the right champion, but the drawing puts both finals in one place; no format makes one today.
@@ -63,7 +65,7 @@ Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group wi
 
 ## Checked
 
-1920×1080, 2560×1440, 3440×1440 and 390 px beside the prototype on PDL S2 and Wiosenna, 1920 on PDL and Letnia; the registration, match day and finished copies; brackets of 8, 16 and 32 teams, single and double, and tables of 4 to 32 teams in the four imported themes, the seed's own pages in its themes; 768, 1024, 1366 and 1536 px for width. Nothing is wider than its page.
+1920×1080, 2560×1440, 3440×1440 and 390 px beside the prototype on PDL S2 and Wiosenna, 1920 on PDL and Letnia; the registration, match day and finished copies; brackets of 8, 16 and 32 teams, single and double, and tables of 4 to 32 teams in the four imported themes, the seed's own pages in its themes; 768, 1024, 1366 and 1536 px for width. Nothing is wider than its page. After the review: brackets of 8, 16 and 32 teams, single and double, and of 4 and 8 with a match for third place, at 1071 sizes from 1024×620 to 3440×1440 each: no crest over a date (17.8 px to spare at the least), nothing cut off at the bottom, nothing wider than the window.
 
 ## Measured (production build, Edge)
 
