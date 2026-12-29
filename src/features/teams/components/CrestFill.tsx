@@ -5,9 +5,10 @@
 // is `--w` by `--h`; how the drawing sits in its picture is stored with the logo (`teams.crest`), so
 // the browser places it without looking at a pixel.
 
-import { useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { lettersOf } from '@/platform/text';
 import { imageCopies, isResizable, teamLogoSource } from '@/ui/image-copies';
+import { markLogo, useLogoState } from '@/ui/logo-state';
 import { ResizedImage, type ImageSource } from '@/ui/resized-image';
 import { SLANT } from '../domain/crest';
 import type { BandTeam } from '../domain/band';
@@ -35,15 +36,15 @@ function largeSource(src: string): ImageSource | null {
 
 /** The other teams' logos, twenty and more, load after the page's background and the shown team's own. */
 export function CrestFill({ team, big = false }: { team: Pick<BandTeam, 'short' | 'logo' | 'shape' | 'fit'>; big?: boolean }) {
-  const [failed, setFailed] = useState<string | null>(null);
   const { logo, shape } = team;
-  const shown = logo !== null && failed !== logo;
+  const state = useLogoState(logo);
+  const shown = logo !== null && state !== 'missing';
   const style = shape ? placed(shape, big) : undefined;
   const large = big && logo ? largeSource(logo) : null;
   return (
     <span aria-hidden className="tm-fill" style={shown && shape?.background ? { background: shape.background } : undefined}>
       <span className="tm-fill-in">
-        {shown && <ResizedImage source={teamLogoSource(logo)} alt="" draggable={false} decoding="async" fetchPriority={big ? undefined : 'low'} onError={() => setFailed(logo)} className="tm-fill-img" style={style} />}
+        {shown && <ResizedImage source={teamLogoSource(logo)} alt="" draggable={false} decoding={state === 'loaded' ? 'sync' : 'async'} fetchPriority={big ? undefined : 'low'} onLoad={() => markLogo(logo, 'loaded')} onError={() => markLogo(logo, 'missing')} className="tm-fill-img" style={style} />}
         {shown && large && <ResizedImage source={large} alt="" draggable={false} decoding="async" className="tm-fill-img" style={style} />}
         {!shown && <span className="tm-fill-none font-logik-extended-bold" style={vars({ '--em': team.fit.letters })}>{lettersOf(team.short)}</span>}
       </span>

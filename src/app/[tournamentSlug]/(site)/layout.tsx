@@ -17,6 +17,7 @@ import { frameDataOf, LiveProvider, SiteFrame } from '@/features/site/frame';
 import { shapeOf, tablesDoor } from '@/features/tables';
 import { chromeImages, signUpsOpen, textFonts } from '@/features/tournaments';
 import { assetOrigin } from '@/platform/origins';
+import { WarmLogos } from '@/ui/WarmLogos';
 import { loadShell } from '../load-shell';
 
 type Props = { children: React.ReactNode; sheet: React.ReactNode; params: Promise<{ tournamentSlug: string }> };
@@ -39,9 +40,11 @@ export default async function SitePagesLayout({ children, sheet, params }: Props
   const { registration } = shell.settings;
   const signUps = schedule.season.matches.length === 0 && signUpsOpen(shell.status, registration) && registration.closesAt;
   const ahead = { closes: signUps ? Date.parse(signUps) : null, matches: comingOf(schedule) };
+  const logos = [...schedule.season.teams.values()].flatMap((team) => team.logoUrl ?? []);
   return (
     <NextIntlClientProvider messages={{ site }}>
       {bold.map(({ href, type }) => <link key={href} rel="preload" as="font" href={href} type={type} crossOrigin="anonymous" media="(max-width: 1023px)" />)}
+      <WarmLogos logos={logos} />
       <LiveProvider tournamentId={shell.id} state={liveOf(schedule)} ahead={ahead}>
         <SiteFrame data={frameDataOf(shell, images, tablesDoor(shapeOf(shell.stages), schedule.season.matches))} background={images.background} sheet={sheet}>
           {children}

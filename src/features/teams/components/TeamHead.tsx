@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { DiscordMark } from '@/components/auth/BrandMarks';
 import { teamLogoSource } from '@/ui/image-copies';
+import { useLogoState } from '@/ui/logo-state';
 import { ResizedImage } from '@/ui/resized-image';
 import type { BandTeam } from '../domain/band';
 import type { Standing } from '../domain/season';
@@ -24,7 +25,8 @@ const isLight = (color: string) => /^#[c-f].[c-f].[c-f]/i.test(color);
  * rectangle.
  */
 export function Backdrop({ team }: { team: BandTeam }) {
-  const picture = team.logo && !(team.shape && isLight(team.shape.background)) ? teamLogoSource(team.logo) : null;
+  const missing = useLogoState(team.logo) === 'missing';
+  const picture = team.logo && !missing && !(team.shape && isLight(team.shape.background)) ? teamLogoSource(team.logo) : null;
   return (
     <span aria-hidden className="tm-backdrop" data-out={team.out ? '' : undefined}>
       {picture && <ResizedImage source={picture} alt="" decoding="async" fetchPriority="low" className="tm-backdrop-glow" />}
