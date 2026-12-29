@@ -1,5 +1,5 @@
 // Text as a part of an address: lower case, a-z and digits, words joined with "-". Polish letters
-// lose their marks. The SQL of drizzle/0002 says the same for the rows that were there before it.
+// lose their marks. Nothing stores the result: it is worked out from the names whenever it is needed.
 
 const LETTERS: Readonly<Record<string, string>> = { ł: 'l', Ł: 'l', ø: 'o', Ø: 'o', đ: 'd', Đ: 'd', ß: 'ss', æ: 'ae', Æ: 'ae', œ: 'oe', Œ: 'oe' };
 
