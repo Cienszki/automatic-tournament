@@ -7,8 +7,9 @@ Written on 2026-12-29 by Opus, on branch `wp/09e-teams`. The approved prototype 
 - **Routes** `src/app/[tournamentSlug]/(site)/teams`: `layout.tsx` (the band and the sign-ups; it stays mounted from team to team), `page.tsx` (the first team), `[teamId]/layout.tsx` (the team's three columns), `[teamId]/players/[playerId]/page.tsx` (the panel over Mecze and Styl gry). All static, kept until the teams, matches or statistics change. `load.ts` puts the season together once per render.
 - **`src/features/teams/domain`** (pure, tested): `season` (line-ups, slugs, finding a team or a player), `directory` (each team's header), `band`, `stripes` (widths), `matches`, `team-page`, `player-page`, `colors`, `crest`. Every number comes from the stats feature's model; nothing is counted twice.
 - **`src/features/teams/components`**: `TeamsSection`, `Stripes` ("Herb"), `TeamHead`, `TeamColumns`, `Roster`, `Matches`, `Style`, `PlayerPanel`, `HistoryChart`, `SignUpsStrip`, `Tips`, and three style sheets. The page is composed by CSS container queries alone; JavaScript reads only how many match lines fit.
-- **Addresses** (`src/features/site/domain/slugs.ts`): `/teams/<team>/players/<player>`, slugs from the names, Polish letters turned into plain ones, a number added where two names give one slug (the earlier sign-up keeps the plain one). A team's or a player's old id, `/teams?team=<id>`, `?view=teams` and `?view=team` lead to the new address (307): the middleware sends them to `/team/<id>` and `/team/<id>/<player id>`, dynamic pages that know the names. The static pages cannot answer with a redirect, because Next writes `Location` twice when it renders one of theirs for the first time, and a program joins the two into a wrong address. The address of a player who left leads to the team, and an id without a capital letter (only the seed's) to its name, in the browser.
-- **Logos** (`teams.crest`, migration `0002_team_crest.sql`, additive): the logo's colour, and for a drawn logo its background and how far the drawing reaches, so a slanted space never cuts it. `crestOf` works it out from pixels; a logo without a background is stored as a flag or a photo. The import stores it, `npm run db:crests` fills what is missing in a local database; both read logos over https from the upload buckets only (`NEXT_PUBLIC_UPLOAD_BUCKETS`), up to 10 MB. The value is checked against its schema on write and on read. A team without a usable colour gets one of ten, picked by its id, never like its neighbours'; a later sign-up never changes it.
+- **Addresses** (`src/features/site/domain/slugs.ts`): `/teams/<team>/players/<player>`, slugs from the names, Polish letters turned into plain ones, a number added where two names give one slug (the earlier sign-up keeps the plain one). A team's or a player's old id, `/teams?team=<id>`, `?view=teams` and `?view=team` lead to the new address (307): the middleware sends them to `/team/<id>` and `/team/<id>/<player id>`, dynamic pages that know the names. The static pages cannot answer with a redirect, because Next writes `Location` twice when it renders one of theirs for the first time, and a program joins the two into a wrong address. The address of a player who left leads to the team, and an id without a capital letter (only the seed's) to its name, in the browser (`Moved`, in the site feature). Matches work the same way: `/matches/<id>` goes to `/match/<id>`, which answers once (308), and Terminarz's steps go on in the browser from a day or `playoffs` that is not their own address (200, not indexed).
+- **Logos** (`teams.crest`, migration `0003_team_crest.sql`, additive): the logo's colour, and for a drawn logo its background and how far the drawing reaches, so a slanted space never cuts it. `crestOf` works it out from pixels; a logo without a background is stored as a flag or a photo. The import stores it, `npm run db:crests` fills what is missing in a local database; both read logos over https from the upload buckets only (`NEXT_PUBLIC_UPLOAD_BUCKETS`), up to 10 MB and 100 million pixels. The value is checked against its schema on write and on read. A team without a usable colour gets one of ten, picked by its id, never like its neighbours'; a later sign-up never changes it.
+- **Matches** are the schedule's (`schedule.season` in `domain/season.ts`): the day, state, result, next match, round names, address and words are the ones Terminarz and the match window use, so the pages cannot disagree. A match opens its window over the team's page or the panel; the arrow keys are the window's while it is open, and Back or Escape returns to the same place on the page.
 - **Frame:** ← and → can lead to neighbours that are not tabs (`setBeside`), a move inside Drużyny keeps the page (no "Mgła"), search leads to teams and to players' panels.
 - **Site map:** `/teams` and every team that was not rejected.
 - **Removed:** S12's `/teams` view, the one-page home's teams section (`src/components/teams-section/TeamsSection.tsx`, `data.ts`; `fit.ts` stays, other pages use it). The old home, its navbar and its standings link to the new pages.
@@ -46,24 +47,24 @@ Parity (`_parity/team-numbers.db.test.ts`, `parity.db.test.ts`): record, points,
 
 ## Measured (production build, `build-offline`, Edge)
 
-- **Statements** on a cold cache: 6 for the teams (`TEAMS_READS`, tested whatever the number of teams) and the stats feature's own dataset reads; none once kept. The site map reads every tournament's teams in one.
+- **Statements** on a cold cache: 5 for the teams (`TEAMS_READS`, tested whatever the number of teams), 8 for the schedule, and the stats feature's own dataset reads; none once kept. The site map reads every tournament's teams in one.
 - **HTML:** 176 kB (27 kB gzip) for a team of PDL S2, 278 kB (40 kB gzip) for one of Wiosenna's 22 teams.
 - **JavaScript:** Drużyny's own chunk is 13 kB gzip. The page loads 304 kB with the frame, whose layout alone is 291 kB (Firebase sign-in among it). Next's table says 310 kB for `/teams` because it now counts the frame's files; for `/schedule` it leaves them out (139 kB).
 - **A move to the next team** by key: 49 ms, one request for the page, the rest pictures. A player's panel after a hover: 52 ms.
 - **First view on a slow phone** (`filmstrip.ts`): first paint at 1.2 s with text and the team's logo, layout shift 0, no preload warning. The other teams' logos load after the page's background. One font file still comes late, Oxanium SemiBold: only the phone's old tab bar uses it (WP-09h replaces it).
-- **Flow 1:** 31 passed, 1 skipped (keys on a phone). It opens a team, a closed series and a player, moves with the keys, and checks the old ids with exactly one `Location` header, `?team=` and the 404s.
+- **Flow 1** (after the merge with WP-09c): 41 passed, 1 skipped (keys on a phone). It opens a team, a closed series and a player, moves with the keys, opens a match over a team and over a panel, and checks the old ids with exactly one `Location` header, `?team=` and the 404s.
 
 ## Changes of behaviour
 
 - `/teams` opens the first team instead of a wall of cards; `/teams/<id>` leads to a readable address instead of `/teams?team=<id>`.
 - The one-page home has no teams section; its navbar and tables lead to the new pages, and it no longer reads the teams from Firestore.
-- A played match stands on the day of its games, not on the day it was set for (29 matches of the four tournaments have games of another day).
+- A played match stands on the day of its games, not on the day it was set for (29 matches of the four tournaments have games of another day). A walkover that never had a time shows none.
 - Search finds players at their panel. `ErrorBoundary` lets Next's not-found and redirect pass.
 
 ## Deviations
 
 - No elimination worked out by the page: only the stored status, and not once the tournament is over (then most teams are out).
-- A match set by an admin as a showmatch is not among a team's matches.
+- A showmatch, an extra match, a replay and the match it replaced say so in place of their round, as on Terminarz.
 - Links use weight 700 where the prototype has 600, so the page needs no fourth font file.
 - A flag has its glow but no large faded mark behind the header: that was the pale rectangle of Team Poland. A flag is at most three even colours over nine tenths of the picture; every photo has its mark.
 - The narrowest phones (under 372 px) show one hero per player instead of two, so that a long name stands whole.
@@ -71,10 +72,7 @@ Parity (`_parity/team-numbers.db.test.ts`, `parity.db.test.ts`): record, points,
 ## Left for other packages
 
 - Working out `teams.crest` when a logo is uploaded: the package that builds the upload (WP-17, WP-18). Until then a changed logo falls back to the picked colour and fills its space as a photo.
-- A match's address is made in one place (`matchPlace` in `components/parts.tsx`); at the merge with WP-09c it becomes that package's own, with the match's slug.
 - The site map reads every tournament's teams itself: keep it whole in one cached value (WP-43).
-- WP-09c's `/matches/<id>` answers an old id with a redirect from a static page, so its first answer has two `Location` headers as well: the way of `/team/<id>` fits it too.
-- The not-found page of an unknown team is the site's; WP-09c brings the one inside the frame.
 
 ## Questions, with recommendations
 
