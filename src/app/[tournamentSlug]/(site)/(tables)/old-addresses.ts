@@ -14,9 +14,12 @@ import { loadShell } from '../../load-shell';
 
 type Shell = NonNullable<Awaited<ReturnType<typeof loadShell>>>;
 
-/** A group by its old id (or its name); a group nobody has goes to the tables. */
+/**
+ * A group by its old id (or its name); a group nobody has goes to the tables. So does the one group of
+ * a LAN qualifier: its tables are the qualifier's, by stage, and it has no table of points.
+ */
 export async function groupPlace(shell: Shell, id: string | null): Promise<Place> {
-  if (!id || !ID.test(id)) return { kind: 'tables' };
+  if (!id || !ID.test(id) || shapeOf(shell.stages).lan) return { kind: 'tables' };
   const group = groupAt((await getScheduleView(shell)).season.groups, id);
   return group ? { kind: 'group', id: group.slug } : { kind: 'tables' };
 }

@@ -5,7 +5,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { groupAt } from '@/features/schedule';
-import { ID } from '@/features/site';
+import { hrefOf, ID } from '@/features/site';
+import { Moved } from '@/features/site/frame';
 import { GroupScreen, TablesScreen } from '@/features/tables/view';
 import { loadTables } from '../../load';
 
@@ -30,12 +31,15 @@ async function load({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { shell, group } = await load(props);
-  return { title: `${group.name} – ${shell.name}` };
+  const { shell, group, view } = await load(props);
+  return view.shape.lan ? { title: shell.name, robots: { index: false } } : { title: `${group.name} – ${shell.name}` };
 }
 
 export default async function GroupPage(props: Props) {
   const { view, preview, group } = await load(props);
+  // A LAN qualifier is one group to the database, and its tables are the qualifier's: the same page as
+  // `/tables`, whose address the browser takes (a stored page cannot redirect with one header).
+  if (view.shape.lan) return <><Moved to={hrefOf(view.schedule.base, { kind: 'tables' })} /><TablesScreen view={view} preview={preview} /></>;
   // Before the draw a group has no teams yet: the format is shown, as on the page of every group.
   return view.drawn ? <GroupScreen view={view} group={group} /> : <TablesScreen view={view} preview={preview} />;
 }
