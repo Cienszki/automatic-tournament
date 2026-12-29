@@ -13,9 +13,9 @@ function sizes(tables: readonly number[]): CSSProperties {
   return { '--rows': lines.reduce((sum, l) => sum + Math.max(...l), 0), '--heads': lines.length } as CSSProperties;
 }
 
-/** `tables`: how many rows each has. `group`: one group's table with its crossbox beside it, as high as the table alone. */
-export function TableGrid({ tables, group = false, children }: { tables: readonly number[]; group?: boolean; children: ReactNode }) {
-  return <div className="st-grid" data-n={group ? 'group' : acrossOf(tables.length)} style={sizes(tables)}>{children}</div>;
+/** `tables`: how many rows each has. `group`: one group's table with its crossbox beside it, as high as the table alone. `empty`: before the draw, under the line of stages. */
+export function TableGrid({ tables, group = false, empty = false, children }: { tables: readonly number[]; group?: boolean; empty?: boolean; children: ReactNode }) {
+  return <div className="st-grid" data-n={group ? 'group' : acrossOf(tables.length)} data-empty={empty ? '' : undefined} style={sizes(tables)}>{children}</div>;
 }
 
 /** A table's name over it, a link when the table has a page of its own; `right`: how far the group is. */

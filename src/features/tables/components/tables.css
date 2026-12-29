@@ -24,9 +24,11 @@
 .st-one { min-width: 0; }
 /* The rows share the window's height; from 60 px the crests and the numbers grow a size, from 80 px another. */
 @media (min-width: 1024px) {
-  .st-grid { --st-most: 76px; --st-row: clamp(50px, (100dvh / var(--site-z) - 170px - var(--heads) * 100px) / var(--rows), var(--st-most)); --big: clamp(0px, (var(--st-row) - 59.5px) * 1000, 1px); --huge: clamp(0px, (var(--st-row) - 79.5px) * 1000, 1px); }
+  .st-grid { --st-most: 76px; --st-row: clamp(var(--st-least, 40px), (100dvh / var(--site-z) - 170px - var(--st-over, 0px) - var(--heads) * 100px) / var(--rows), var(--st-most)); --big: clamp(0px, (var(--st-row) - 59.5px) * 1000, 1px); --huge: clamp(0px, (var(--st-row) - 79.5px) * 1000, 1px); }
 }
 @media (min-width: 1024px) and (min-height: 1300px) { .st-grid { --st-most: 92px; } }
+/* Rows without crests and names may be low. */
+.st-grid[data-empty] { --st-least: 32px; --st-over: 80px; }
 
 .st-head { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; padding-bottom: 10px; margin-bottom: 4px; outline: none; }
 .st-head::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--site-line); }
@@ -123,6 +125,7 @@ a.st-head:is(:hover, :focus-visible) h2 { text-decoration: underline; text-under
 .st-stages > li + li::before { content: ""; position: absolute; right: calc(100% + 14px); top: 50%; width: 36px; height: 1px; background: var(--site-line-strong); }
 .st-stage-name { display: block; font-size: 15px; letter-spacing: .025em; text-transform: uppercase; color: var(--site-heading); }
 .st-stage-name[data-now] { color: var(--mark); }
+.st-stage-name[data-now]::before { content: ""; display: inline-block; vertical-align: middle; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: currentColor; }
 .st-stage-detail { display: block; margin-top: 2px; font-size: 13px; color: var(--site-muted); }
 .st-empty { display: block; max-width: 160px; height: 8px; border-radius: 4px; background: var(--site-wash); }
 @media (max-width: 1023px) {

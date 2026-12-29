@@ -5,7 +5,7 @@ import { cutLines, placeMarks, tieNotes, type CutLine, type PlaceMark, type Qual
 import type { ScheduleView, SeasonMatch } from '@/features/schedule';
 import { bracketAhead, bracketMatches } from './bracket';
 import { shapeOf, type StageSettings, type TablesShape } from './door';
-import type { TablesData } from './standings';
+import { sentByMarks, type TablesData } from './standings';
 
 export interface GroupView {
   id: string;
@@ -39,7 +39,7 @@ export function buildTablesView(schedule: ScheduleView, data: TablesData, stages
   const league = season.format === 'league';
   const order = new Map(season.groups.map((g, i) => [g.id, i]));
   const tables = [...data.tables].sort((a, b) => (order.get(a.groupId) ?? 0) - (order.get(b.groupId) ?? 0));
-  const ahead = bracketAhead(season, shape);
+  const ahead = bracketAhead(season, shape, sentByMarks(tables));
   const groups = tables.flatMap((x): GroupView[] => {
     const group = season.groups[order.get(x.groupId) ?? -1];
     if (!group) return [];

@@ -3,7 +3,7 @@
 
 import { advancing, cutLines, placeMarks, type CutLine, type Highlight, type PlaceMark } from '@/features/formats';
 import { bracketAhead, LAN_TEAMS } from './bracket';
-import type { TablesData } from './standings';
+import { sentByMarks, type TablesData } from './standings';
 import type { TablesView } from './view';
 
 /** What the tournament's settings say of its registration. */
@@ -36,6 +36,9 @@ export interface PreviewTable {
 
 export interface FormatPreview { stages: PreviewStage[]; tables: PreviewTable[] }
 
+/** The field the LAN qualifier is made for: a seeded four and a Swiss of eight. */
+const LAN_FIELD = 12;
+
 /** How many teams each group is expected to have. */
 const share = (places: number, groups: number) => Math.max(2, Math.round(places / Math.max(1, groups)));
 
@@ -43,7 +46,7 @@ export function formatPreview(view: TablesView, data: TablesData, { open, signed
   const { schedule: { season }, shape } = view;
   const league = season.format === 'league';
   const places = Math.max(limit ?? 0, signedUp);
-  const ahead = bracketAhead(season, shape);
+  const ahead = bracketAhead(season, shape, sentByMarks(data.tables));
   const highlightsOf = (stageId: string): { id: string; highlights: Highlight[] }[] => data.tables.filter((t) => t.stageId === stageId).map((t) => ({ id: t.groupId, highlights: t.highlights }));
   const eachOf = (groups: { highlights: Highlight[] }[]) => (league || !groups.length ? 0 : advancing({ highlights: groups[0].highlights, groups: groups.length, bracket: ahead }));
   const stages: PreviewStage[] = [
@@ -59,7 +62,7 @@ export function formatPreview(view: TablesView, data: TablesData, { open, signed
       // A bracket with free passes holds fewer teams than places: as many as the groups send on.
       if (shape.bracket) stages.push({ ...base, kind: 'bracket', teams: sent || shape.bracket.teams, double: shape.bracket.type === 'double' });
     } else if (s.kind === 'swiss' && shape.lan) {
-      const rest = Math.max(2, places - LAN_TEAMS);
+      const rest = limit || signedUp >= LAN_FIELD ? places - LAN_TEAMS : LAN_FIELD - LAN_TEAMS;
       stages.push({ ...base, kind: 'qualifier', seeded: LAN_TEAMS, rest }, { id: 'lan', now: false, kind: 'lan', teams: LAN_TEAMS });
       tables.push(
         { id: 'seeded', name: null, rows: LAN_TEAMS, marks: [], lines: [{ after: 2, kind: 'lan', tone: 'in' }] },

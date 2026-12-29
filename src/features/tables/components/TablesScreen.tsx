@@ -147,7 +147,7 @@ export function Preview({ preview }: { preview: FormatPreview }) {
   return (
     <>
       <ol className="st-stages">{preview.stages.map((s) => <Stage key={s.id} stage={s} />)}</ol>
-      {preview.tables.length > 0 && <TableGrid tables={preview.tables.map((x) => x.rows)}>{preview.tables.map((x) => <EmptyTable key={x.id} table={x} />)}</TableGrid>}
+      {preview.tables.length > 0 && <TableGrid tables={preview.tables.map((x) => x.rows)} empty>{preview.tables.map((x) => <EmptyTable key={x.id} table={x} />)}</TableGrid>}
     </>
   );
 }

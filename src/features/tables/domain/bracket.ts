@@ -38,10 +38,18 @@ export function bracketMatches(season: Season, { lan, bracket }: TablesShape): S
   return bracket.type === 'single' && bracket.teams > 1 ? emptyBracket(bracket.teams, { early: bestOf, final: bestOf }) : [];
 }
 
-/** What a group's lines say of the bracket after it: its size, and how many of its first matches are free passes. */
-export function bracketAhead(season: Season, { bracket }: TablesShape): BracketAhead | null {
+/** A single bracket not drawn up yet: the places that the `sent` teams leave free are its free passes. */
+function expected(teams: number, sent: number): BracketAhead['first'] {
+  const matches = emptyBracket(Math.max(teams, sent), { early: 1, final: 1 });
+  const [first, next] = [matches.filter((m) => m.round === 1), matches.find((m) => m.round === 2)];
+  return next?.bracket && first[0].bracket ? { byes: 2 * first.length - sent, round: first[0].bracket, next: next.bracket } : null;
+}
+
+/** What a group's lines say of the bracket after it: its size, and how many of its first matches are free passes. `sent`: how many teams the marks send there. */
+export function bracketAhead(season: Season, { bracket }: TablesShape, sent: number): BracketAhead | null {
   if (!bracket) return null;
   const upper = season.matches.filter((m) => m.stageKind === 'bracket' && m.side === 'upper');
+  if (!upper.length) return { teams: bracket.teams, first: bracket.type === 'single' && sent > 0 ? expected(bracket.teams, sent) : null };
   const first = upper.filter((m) => m.round === 1);
   const next = upper.find((m) => m.round === 2);
   return {

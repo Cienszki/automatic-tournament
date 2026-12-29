@@ -27,6 +27,10 @@ export interface TablesData {
   } | null;
 }
 
+/** How many teams the organizer's marks send to the bracket, from all the groups of the stage together. */
+export const sentByMarks = (tables: readonly GroupTable[]): number =>
+  tables.filter((t) => t.stageId === tables[0].stageId).flatMap((t) => t.highlights).reduce((n, h) => n + (h.from === 'top' ? h.count : 0), 0);
+
 type MatchRow = ScheduleRows['matches'][number];
 type Known = Pick<ScheduleRows, 'matches' | 'teams'>;
 

@@ -12,16 +12,16 @@ const group = (id: string, name: string, position: number) => ({ id, name, tier:
 const BRACKET: StageSettings = { kind: 'bracket', settings: { type: 'single', teams: 4, visible: true } };
 const TOP2 = [{ color: '#ffff00', count: 1, from: 'top' as const }, { color: '#ffffff', count: 1, from: 'top' as const }, { color: '#880000', count: 1, from: 'bottom' as const }];
 
-interface World { format?: 'league' | 'mmr-limited' | 'swiss'; matches?: ScheduleRows['matches']; groupTeams?: [string, string[]][]; stages?: StageSettings[]; open?: boolean }
+interface World { format?: 'league' | 'mmr-limited' | 'swiss'; matches?: ScheduleRows['matches']; groupTeams?: [string, string[]][]; stages?: StageSettings[]; open?: boolean; highlights?: typeof TOP2 }
 
 /** Two groups of four, the first two of each into a bracket of four. */
-function world({ format = 'mmr-limited', matches = [], groupTeams = [['g1', TEAMS.slice(0, 4)], ['g2', TEAMS.slice(4)]], stages = [{ kind: 'round_robin', settings: {} }, BRACKET], open = false }: World = {}) {
+function world({ format = 'mmr-limited', matches = [], groupTeams = [['g1', TEAMS.slice(0, 4)], ['g2', TEAMS.slice(4)]], stages = [{ kind: 'round_robin', settings: {} }, BRACKET], open = false, highlights = TOP2 }: World = {}) {
   const groups = [group('g1', 'Grupa Żółta', 1), group('g2', 'Grupa B', 2)];
   const teams = TEAMS.map((id) => ({ id, name: `Team ${id.toUpperCase()}`, logoUrl: null, status: 'verified' as const }));
   const schedule = testView(format, [...matches], { groups, teams, stages: [stageRow(), PLAYOFFS] });
   const rows: TablesRows = {
     stages: [{ id: 'main', kind: 'round_robin', position: 1, ranking: null, qualifier: null }, { id: 'playoffs', kind: 'bracket', position: 2, ranking: null, qualifier: null }],
-    groups: groups.map((g) => ({ id: g.id, stageId: 'main', name: g.name, position: g.position, highlights: TOP2 })),
+    groups: groups.map((g) => ({ id: g.id, stageId: 'main', name: g.name, position: g.position, highlights })),
     groupTeams: groupTeams.flatMap(([groupId, ids]) => ids.map((teamId) => ({ groupId, teamId, seed: null }))), members: [], seeds: [],
   };
   const data = tablesData(rows, { matches, teams });
@@ -98,6 +98,13 @@ describe('before the draw', () => {
       { id: 'main', kind: 'groups', now: false, name: 'Liga', groups: 2, each: 2 }, { id: 'playoffs', kind: 'bracket', now: false, name: 'Playoffy', teams: 4, double: false },
     ]);
     expect(preview.tables.map((t) => [t.name, t.rows, t.marks.map((x) => x?.color ?? null)])).toEqual([['Grupa Żółta', 4, ['#ffff00', '#ffffff', null, '#880000']], ['Grupa B', 4, ['#ffff00', '#ffffff', null, '#880000']]]);
+  });
+
+  it('says from the marks alone how far the first of a group go: past the round in which they are free', () => {
+    const [first, second, last] = TOP2;
+    const lines = (count: number) => world({ groupTeams: [], highlights: [first, { ...second, count }, last] }).preview.tables[0].lines.map((l) => [l.after, l.kind, l.kind === 'round' ? l.round.kind : null]);
+    expect(lines(2)).toEqual([[1, 'round', 'semifinal'], [3, 'round', 'quarterfinal']]);
+    expect(lines(1)).toEqual([[2, 'playoffs', null], [3, 'out', null]]);
   });
 
   it('is waiting for the draw once registration has closed', () => {

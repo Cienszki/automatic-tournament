@@ -6,7 +6,7 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
-import { roundName, type CutLine, type PlaceMark } from '@/features/formats';
+import { columnName, type CutLine, type PlaceMark } from '@/features/formats';
 import type { ScheduleView } from '@/features/schedule';
 import { TeamName } from '@/features/schedule/view';
 import { hrefOf } from '@/features/site';
@@ -24,7 +24,7 @@ const Mark = ({ mark }: { mark: PlaceMark | null | undefined }) =>
 export function LineRow({ line, span }: { line: CutLine; span: number }) {
   const t = useTranslations('tables');
   const r = useTranslations('rounds');
-  return <tr className="st-line" data-tone={line.tone}><td colSpan={span}><div><span>{line.kind === 'round' ? roundName(r, line.round) : t(`lines.${line.kind}`)}</span></div></td></tr>;
+  return <tr className="st-line" data-tone={line.tone}><td colSpan={span}><div><span>{line.kind === 'round' ? columnName(r, line.round) : t(`lines.${line.kind}`)}</span></div></td></tr>;
 }
 
 export function TableHead<R>({ columns }: { columns: readonly Pick<Column<R>, 'key' | 'head' | 'show'>[] }) {
