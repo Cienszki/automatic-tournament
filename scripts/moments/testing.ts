@@ -24,7 +24,7 @@ export function aMatchRow(o: Partial<MatchRow> & { id: string }): MatchRow {
 }
 
 const team = (id: string, name: string, registeredAt: number): Rows<'teams'> => ({
-  tournamentId: T, id, name, tag: null, logoUrl: null, motto: null, status: 'verified', captainUserId: null, captainDiscord: null, seedMmr: null,
+  tournamentId: T, id, name, tag: null, logoUrl: null, crest: null, motto: null, status: 'verified', captainUserId: null, captainDiscord: null, seedMmr: null,
   mmrCapAtRegistration: null, bannedAt: null, bannedBy: null, banReason: null, registeredAt: d(registeredAt), updatedAt: CREATED,
 });
 

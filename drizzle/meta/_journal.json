@@ -15,6 +15,13 @@
       "when": 1794619780408,
       "tag": "0001_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798511392315,
+      "tag": "0002_team_crest",
+      "breakpoints": true
     }
   ]
 }

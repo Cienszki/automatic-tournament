@@ -1,0 +1,1 @@
+ALTER TABLE "app"."teams" ADD COLUMN "crest" jsonb;

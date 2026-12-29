@@ -7,6 +7,7 @@ import { app, createdAt, oneOf, POSITIONS, tournamentIdColumn, tstz, updatedAt }
 import { players, users } from './platform';
 import { groups, tournaments } from './tournaments';
 import type { smurfAccountsSchema } from './json/people';
+import type { TeamCrest } from './json/teams';
 
 export const TEAM_STATUSES = ['pending', 'verified', 'rejected', 'warning', 'banned', 'eliminated'] as const;
 export const MEMBER_KINDS = ['player', 'substitute', 'coach'] as const;
@@ -19,6 +20,8 @@ export const teams = app.table('teams', {
   name: text('name').notNull(),
   tag: text('tag'),
   logoUrl: text('logo_url'),
+  /** The logo's colour and how it is drawn, worked out when the logo arrives. */
+  crest: jsonb('crest').$type<TeamCrest>(),
   motto: text('motto'),
   status: text('status', { enum: TEAM_STATUSES }).notNull().default('pending'),
   captainUserId: text('captain_user_id').references(() => users.id, { onDelete: 'set null' }),

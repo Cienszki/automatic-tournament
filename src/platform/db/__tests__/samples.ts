@@ -94,6 +94,7 @@ export const SAMPLES = {
     { from: { place: 3, best: 2, by: ['points_per_match', 'game_difference_per_match'] }, to: 'eliminated' },
   ],
   'app.groups.settings': { highlights: [{ color: '#FFD700', count: 2, from: 'top' }], medalUrl: null, matchdayLabel: 'Thursday 20:00 CET' },
+  'app.teams.crest': { logo: 'https://example.com/team.png', ratio: 1.25, color: 'hsl(53 94% 55%)', background: '#ffe419', x: [0.265, 1.05], y: [0.075, 0.72] },
   'app.team_members.smurf_accounts': [{ steamId64: '76561198000000009', profileUrl: 'https://steamcommunity.com/id/x' }],
   'app.matches.draft_penalties': [{ id: 'p1', teamId: 'team-1', games: [], level: 2, issuedAt: AT, issuedBy: 'user-1' }],
   'app.games.picks_bans': [{ heroId: 1, isPick: true, order: 0, team: 0 }, { heroId: 2, isPick: false, order: 1, team: 1 }],
