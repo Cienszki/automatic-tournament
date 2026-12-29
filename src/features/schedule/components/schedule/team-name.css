@@ -1,0 +1,10 @@
+/* A name as large as its room lets it be (TeamName.tsx), wherever a match or a table shows a team. */
+
+/* `--m`: its largest size; `--wrap`: how far one line may shrink before it becomes two. */
+.tname { --m: 20px; --wrap: .5; --two: .7; display: block; width: 100%; min-width: 0; container-type: inline-size; line-height: 1.02; text-transform: uppercase; text-wrap: balance; }
+.tname-in {
+  --one: min(var(--m), 100cqw / var(--w1));
+  display: inline-block; vertical-align: top;
+  font-size: max(var(--one), min(clamp(0px, (var(--m) * var(--wrap) - var(--one)) * 1000, var(--m) * var(--two)), 100cqw / var(--w2)));
+}
+.tname-plain { text-transform: none; font-weight: 600; }

@@ -7,13 +7,14 @@
 // reads are in queries.ts. The components (React) are in view.ts, so that scripts can use this file.
 
 export type { ScheduleRows } from './domain/rows';
-export { buildSeason, matchAt, neighbours, type Season, type SeasonMatch } from './domain/season';
+export { buildSeason, matchAt, neighbours, recordBefore, type Season, type SeasonMatch } from './domain/season';
 export { buildSteps, isDated, openingStep, stepAt, stepOf, type Step } from './domain/steps';
 export { stepTabs, type StepTab } from './domain/step-tabs';
 export { seasonCalendar } from './domain/calendar';
 export { buildView, type ScheduleView } from './domain/view';
 export { matchContext, matchTitle, stepName } from './domain/words';
 export { matchSlugs, type SluggedMatch, type SlugContext } from './domain/match-slugs';
+export { groupAt } from './domain/group-slugs';
 export { playedAt, type PlayedMatch } from './domain/played-at';
 export { matchPlace } from './domain/match-place';
 export { liveOf } from './domain/live';

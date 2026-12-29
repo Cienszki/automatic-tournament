@@ -56,7 +56,7 @@ export function Divisions({ view, step }: { view: ScheduleView; step: Step }) {
         <div className="divs" style={{ '--columns': columns.length } as CSSProperties}>
           {columns.map(({ group, matches }) => (
             <section key={group.id} className="div-col" style={{ '--tier': group.color ?? 'var(--site-heading)' } as CSSProperties}>
-              <Link href={hrefOf(view.base, { kind: 'group', id: group.id })} prefetch={false} className="div-head">
+              <Link href={hrefOf(view.base, { kind: 'group', id: group.slug })} prefetch={false} className="div-head">
                 {/* A small mark of the organizer's own. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {group.medalUrl && <img src={group.medalUrl} alt="" width={32} height={32} loading="lazy" />}
