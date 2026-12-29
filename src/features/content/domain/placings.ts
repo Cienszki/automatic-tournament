@@ -44,10 +44,12 @@ export function teamsOnPlaces(places: readonly PlacedTier[], from: number, to: n
   return inside.length && inside[0].from === from && inside[inside.length - 1].to <= to ? inside.flatMap((t) => t.teamIds) : [];
 }
 
-/** The tournament's final: the last match of its bracket. */
+/** The tournament's final: the last match of its bracket, with the id its counted games carry (its rematch's, when it was played again). */
 export function finalMatch(c: Contest): ContestMatch | null {
   const stage = lastStage(c);
-  return stage?.kind === 'bracket' ? readBracket(inStage(c, stage)).final : null;
+  const final = stage?.kind === 'bracket' ? readBracket(inStage(c, stage)).final : null;
+  const again = final && c.matches.find((m) => m.kind === 'rematch' && m.status !== 'void' && m.replacesMatchId === final.id);
+  return final && again ? { ...final, id: again.id } : final;
 }
 
 function lanMatch(m: ContestMatch, cfg: LQConfig): LQMatch | null {

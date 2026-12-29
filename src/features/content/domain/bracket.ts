@@ -10,19 +10,39 @@ export interface PlacedTier { from: number; to: number; teamIds: string[] }
 export interface Bracket {
   matches: ContestMatch[];
   byId: Map<string, ContestMatch>;
-  /** The one match nothing follows; null when there is no such match, or more than one. */
+  /** The one match nothing follows, or the one before it that made it needless; null when there is no such match, or more than one. */
   final: ContestMatch | null;
 }
 
 const isThirdPlace = (m: ContestMatch) => m.bracketSide === 'third_place';
 export const teamsOf = (m: ContestMatch): string[] => [m.teamAId, m.teamBId].filter((id): id is string => id !== null);
 
-/** A stage's bracket, from its matches. Voided matches and showmatches are no part of it. */
+/** The matches the bracket consists of: the regular ones, each played again standing as its rematch. What the organizer adds beside them counts nowhere (src/lib/match-flags.ts). */
+function bracketMatches(stageMatches: readonly ContestMatch[]): ContestMatch[] {
+  const valid = stageMatches.filter((m) => m.status !== 'void');
+  const rematches = new Map(valid.flatMap((m) => (m.kind === 'rematch' && m.replacesMatchId ? [[m.replacesMatchId, m] as const] : [])));
+  return valid.filter((m) => m.kind === 'regular').map((m) => {
+    const played = rematches.get(m.id);
+    return played ? { ...m, teamAId: played.teamAId, teamBId: played.teamBId, status: played.status, winnerTeamId: played.winnerTeamId } : m;
+  });
+}
+
+/** The match that decided the title when the last one is a grand-final reset nobody needs: its winner had not lost before. */
+function beforeReset(matches: readonly ContestMatch[], last: ContestMatch): ContestMatch | null {
+  const before = matches.find((m) => m.nextWinnerMatchId === last.id && m.bracketSide === 'final');
+  if (last.bracketSide !== 'final' || last.status === 'completed' || before?.status !== 'completed') return null;
+  return matches.some((m) => before.winnerTeamId !== null && lostIn(m).includes(before.winnerTeamId)) ? null : before;
+}
+
+/** A stage's bracket, from its matches. */
 export function readBracket(stageMatches: readonly ContestMatch[]): Bracket {
-  const matches = stageMatches.filter((m) => m.status !== 'void' && m.kind !== 'showmatch');
-  const byId = new Map(matches.map((m) => [m.id, m]));
-  const ends = matches.filter((m) => !(m.nextWinnerMatchId && byId.has(m.nextWinnerMatchId)) && !isThirdPlace(m));
-  return { matches, byId, final: ends.length === 1 ? ends[0] : null };
+  const all = bracketMatches(stageMatches);
+  const ids = new Set(all.map((m) => m.id));
+  const ends = all.filter((m) => !(m.nextWinnerMatchId && ids.has(m.nextWinnerMatchId)) && !isThirdPlace(m));
+  const last = ends.length === 1 ? ends[0] : null;
+  const decided = last && beforeReset(all, last);
+  const matches = decided ? all.filter((m) => m !== last) : all;
+  return { matches, byId: new Map(matches.map((m) => [m.id, m])), final: decided ?? last };
 }
 
 const next = (b: Bracket, id: string | null) => (id ? b.byId.get(id) ?? null : null);

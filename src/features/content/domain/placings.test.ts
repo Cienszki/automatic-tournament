@@ -51,6 +51,36 @@ describe('the final places of a bracket', () => {
     expect(finalPlaces(bracket([...cup(), ...extra])).map((x) => x.teamIds)).toEqual([['p'], ['r'], ['q', 's']]);
   });
 
+  it('stand although a grand-final reset was never needed, or matches were added beside the bracket', () => {
+    const reset = match({ id: 'reset', round: 3, bracketSide: 'final', teamAId: 'p', teamBId: 'r' });
+    const linked = cup(true, [{}, {}, { nextWinnerMatchId: 'reset', nextLoserMatchId: 'reset' }]);
+    const places = [['p'], ['r'], ['q', 's']];
+    for (const matches of [[...linked, reset], [...linked, { ...reset, kind: 'other' as const }], [...cup(), { ...reset, kind: 'tiebreak' as const }], [...cup(), won('extra', 's', 'q', { kind: 'other' })]]) {
+      expect(finalPlaces(bracket(matches)).map((x) => x.teamIds)).toEqual(places);
+      expect(finalMatch(bracket(matches))?.id).toBe('f');
+      expect(stillIn(bracket(matches), NOBODY)?.teamIds).toEqual(['p']);
+    }
+  });
+
+  it('wait for a reset that is needed, and follow it once it is played', () => {
+    // a wins the upper bracket, b comes back through the lower one and wins the first final.
+    const start = [
+      won('uf', 'a', 'b', { nextWinnerMatchId: 'gf', nextLoserMatchId: 'lf' }), won('lf', 'b', 'c', { bracketSide: 'lower', nextWinnerMatchId: 'gf' }),
+      won('gf', 'b', 'a', { bracketSide: 'final', nextWinnerMatchId: 'reset', nextLoserMatchId: 'reset' }),
+    ];
+    const pending = match({ id: 'reset', bracketSide: 'final', teamAId: 'b', teamBId: 'a' });
+    expect(finalPlaces(bracket([...start, pending]))).toEqual([]);
+    expect(stillIn(bracket([...start, pending]), NOBODY)?.teamIds).toEqual(['a', 'b']);
+    expect(finalPlaces(bracket([...start, won('reset', 'a', 'b', { bracketSide: 'final' })])).map((x) => x.teamIds)).toEqual([['a'], ['b'], ['c']]);
+  });
+
+  it('come from the rematch where a match was played again', () => {
+    const again = won('again', 'r', 'p', { kind: 'rematch', replacesMatchId: 'f', bracketSide: null });
+    expect(finalPlaces(bracket([...cup(), again])).map((x) => x.teamIds)).toEqual([['r'], ['p'], ['q', 's']]);
+    expect(finalMatch(bracket([...cup(), again]))?.id).toBe('again');
+    expect(finalPlaces(bracket([...cup(), { ...again, status: 'scheduled', winnerTeamId: null }]))).toEqual([]);
+  });
+
   it('know the final itself', () => {
     expect(finalMatch(bracket(cup()))?.id).toBe('f');
     expect(finalMatch(contest({ stages: [stage({ id: 'league' })] }))).toBeNull();
