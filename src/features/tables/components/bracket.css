@@ -10,7 +10,7 @@
 .bk-pane { container: bracket / inline-size; min-width: 0; padding-top: 14px; }
 @media (min-width: 640px) { .bk-pane { container-type: size; height: var(--pane); padding-top: 8px; } }
 
-.bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); overflow-clip-margin: 80px; scrollbar-width: thin; }
+.bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); overflow-clip-margin: 48px; scrollbar-width: thin; }
 
 .bk-tree {
   /* The list's measures, until a rule of the tree's says others. */
@@ -74,7 +74,7 @@
   position: var(--tree-pos, static); display: grid; place-items: center; left: calc(var(--x) * var(--step)); width: var(--tree-card, auto); top: calc(var(--mid) - (var(--ch) / 2 + 14) * var(--u) - var(--s)); margin-bottom: 16px; color: color-mix(in srgb, var(--mark) 60%, transparent); }
 .bk-cup, .bk-crest { width: var(--s); height: var(--s); }
 .bk-crest { font-size: calc(var(--s) * .4); }
-.bk-glow { left: calc(var(--x) * var(--step) + var(--cw) / 2); top: var(--mid); width: 460px; height: 340px; margin: -170px 0 0 -230px; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--site-accent) 15%, transparent), transparent); }
+.bk-glow { left: calc(var(--x) * var(--step) + var(--cw) / 2); top: var(--mid); width: 400px; height: 320px; margin: -160px 0 0 -200px; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--site-accent) 15%, transparent), transparent); }
 .bk-glow[data-won] { background: radial-gradient(closest-side, color-mix(in srgb, var(--site-accent) 34%, transparent), transparent); }
 
 .bk-bye { display: flex; align-items: center; justify-content: flex-end; gap: 10px; height: calc(2 * var(--row) + 3 * var(--u)); margin-top: var(--head); padding-inline: calc(10 * var(--u)) calc(8 * var(--u)); font-size: calc(12 * var(--u)); color: var(--site-muted); }

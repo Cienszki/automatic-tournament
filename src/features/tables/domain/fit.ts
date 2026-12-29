@@ -87,5 +87,7 @@ export function fitCss(shape: BracketShape, name: string): string {
   const rules = fitRules(shape);
   // On the tree as well, where the measures it names (`--cw`) are known.
   const at = (width: number, tall: number, css: string) => `@container bracket (min-width:${width}px) and (min-height:${tall}px){.${name},.${name}>.bk-tree{${css}}}`;
-  return [at(rules[0].minWidth, 0, TREE), ...pruned(rules).map((r) => at(r.minWidth, r.minHeight, declarations(shape, r)))].join('\n');
+  const first = rules[0].minWidth;
+  // Where cards fit a pane narrower than one that scrolls, their rule turns the list into the tree itself.
+  return [at(first, 0, TREE), ...pruned(rules).map((r) => at(r.minWidth, r.minHeight, `${r.minWidth < first ? `${TREE};` : ''}${declarations(shape, r)}`))].join('\n');
 }

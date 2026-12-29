@@ -62,6 +62,14 @@ describe('the size of a bracket', () => {
     for (const [, shape] of SHAPES) expect(drawn(shape, { w: 639, h: 2000 })).toBeNull();
   });
 
+  it.each(SHAPES)('%s: whenever cards are chosen the boxes stand as a tree', (_, shape) => {
+    const rules = fitCss(shape, 'bk-x').split('\n').map((css) => ({ css, from: /min-width:(\d+)px\) and \(min-height:(\d+)px/.exec(css)!.slice(1).map(Number) }));
+    for (let w = 640; w <= 1660; w += 5) for (const h of [480, 700, 860, 1200]) {
+      const used = rules.filter((r) => r.from[0] <= w && r.from[1] <= h).map((r) => r.css).join();
+      expect([used.includes('--c-card'), used.includes('--tree:1')], `${w}x${h}`).toEqual(Array(2).fill(drawn(shape, { w, h }) !== null));
+    }
+  });
+
   it('writes one style rule for each choice and leaves out those nobody sees', () => {
     const css = fitCss(SHAPES[3][1], 'bk-x');
     const rules = css.split('\n');
