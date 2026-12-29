@@ -162,6 +162,25 @@ describe('← and →, and a swipe', () => {
     swipe(-100, 10);
     expect(frame.go).toHaveBeenCalledWith('/liga/teams/beta');
   });
+
+  it('is left to what scrolls sideways under the finger, and a touch the browser took is none', () => {
+    const { container } = show();
+    const root = container.querySelector<HTMLElement>('.tm-cols')!;
+    const swipe = (cancelled = false) => {
+      fireEvent.touchStart(root, { touches: [{ clientX: 300, clientY: 300 }] });
+      if (cancelled) fireEvent.touchCancel(root);
+      fireEvent.touchEnd(root, { changedTouches: [{ clientX: 200, clientY: 300 }] });
+    };
+    swipe(true);
+    root.style.overflowX = 'auto';
+    vi.spyOn(root, 'scrollWidth', 'get').mockReturnValue(900);
+    vi.spyOn(root, 'clientWidth', 'get').mockReturnValue(300);
+    swipe();
+    expect(frame.go).not.toHaveBeenCalled();
+    root.style.overflowX = '';
+    swipe();
+    expect(frame.go).toHaveBeenCalledOnce();
+  });
 });
 
 describe('the line-up', () => {

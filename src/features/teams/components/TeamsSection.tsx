@@ -31,19 +31,32 @@ function useBeside(): Beside | null {
 }
 
 const SWIPE = { along: 70, across: 50 };
-/** Rows that scroll sideways on their own, and a player's panel over the page: a swipe there is theirs. */
+/** The band and a player's panel over the page: a swipe there is theirs. */
 const OWN_SWIPE = '.tm-row-band, .tm-side, .tm-scrim';
+
+/** Whether a swipe that starts at `el` belongs to something in the page: the above, or whatever scrolls sideways. */
+function hasOwnSwipe(el: Element, root: Element): boolean {
+  if (el.closest(OWN_SWIPE)) return true;
+  for (let x: Element | null = el; x && x !== root; x = x.parentElement) {
+    if (x.scrollWidth > x.clientWidth && /auto|scroll/.test(getComputedStyle(x).overflowX)) return true;
+  }
+  return false;
+}
 
 /** A swipe on a phone goes to the team beside. */
 function useSwipe(beside: Beside | null) {
   const { go, href } = useFrame();
   const from = useRef<{ x: number; y: number } | null>(null);
   return {
-    onTouchStart: (e: TouchEvent) => { from.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; },
+    onTouchStart: (e: TouchEvent) => {
+      const one = e.touches.length === 1 && !hasOwnSwipe(e.target as Element, e.currentTarget);
+      from.current = one ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    },
+    onTouchCancel: () => { from.current = null; },
     onTouchEnd: (e: TouchEvent) => {
       const start = from.current;
       from.current = null;
-      if (!start || (e.target as Element).closest(OWN_SWIPE)) return;
+      if (!start) return;
       const [dx, dy] = [e.changedTouches[0].clientX - start.x, e.changedTouches[0].clientY - start.y];
       if (Math.abs(dx) < SWIPE.along || Math.abs(dy) > SWIPE.across) return;
       const to = dx < 0 ? beside?.next : beside?.prev;
