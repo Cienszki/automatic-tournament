@@ -116,7 +116,9 @@ function matchView({ season, words, games, roundOf }: Context, m: MatchRow, team
   const status = m.status === 'live' ? 'live' : m.status === 'completed' ? 'completed' : 'scheduled';
   const score: [number, number] | null = status === 'scheduled' ? null : home ? [m.scoreA ?? 0, m.scoreB ?? 0] : [m.scoreB ?? 0, m.scoreA ?? 0];
   const own = games.get(m.id) ?? [];
-  const at = status === 'completed' ? m.scheduledAt ?? m.completedAt : m.scheduledAt;
+  // Teams agree on another day without anyone moving the match, so a played one stands on the day of its games.
+  const played = own[0]?.start ? new Date(own[0].start * 1000).toISOString() : null;
+  const at = status === 'completed' ? played ?? m.scheduledAt ?? m.completedAt : m.scheduledAt;
   return {
     id: m.id, rival: home ? m.teamBId : m.teamAId, status, at, bestOf: m.bestOf, round: roundOf(m), score,
     when: at ? (status === 'completed' ? words.date(at) : words.when(at)) : '',

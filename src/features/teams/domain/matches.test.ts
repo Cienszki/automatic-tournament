@@ -28,6 +28,11 @@ describe('a team’s matches', () => {
     expect(list.rest.map((m) => m.id)).toEqual(['newer', 'late-entry']);
   });
 
+  it('stand on the day of their games, else on the day they were set for', () => {
+    const model = aModel([{ id: 'g1', match: 'moved', radiant: 'a', dire: 'b', radiantWin: true, start: Date.parse(at(4)) / 1000 }]);
+    expect(listOf([done('moved', 9), done('given', 2, { forfeitTeamId: 'b' })], 'a', { model }).rest.map((m) => [m.id, m.when])).toEqual([['moved', '03-04'], ['given', '03-02']]);
+  });
+
   it('leave out one without a time, and say that the team still waits', () => {
     expect(listOf([aMatchRow({ id: 'm' })])).toMatchObject({ next: null, waiting: 'undated', rest: [] });
     // A knocked out or banned team waits for nothing.
