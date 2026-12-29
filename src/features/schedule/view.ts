@@ -4,4 +4,4 @@
 export { StepScreen } from './components/schedule/StepScreen';
 export { SeasonCalendar } from './components/schedule/SeasonCalendar';
 export { MatchContent } from './components/match/MatchContent';
-export { MatchSheet } from './components/match/MatchSheet';
+export { MatchSheet, NoMatch } from './components/match/MatchSheet';

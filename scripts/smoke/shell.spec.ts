@@ -209,6 +209,34 @@ test('a match opens over the page, moves to the next one, and Escape or Back clo
   expect(seen.errors).toEqual([]);
 });
 
+test('nothing under a match moves when it opens or closes, and no page keeps room for a scrollbar it does not have', async ({ page }, info) => {
+  const still = () => page.evaluate(() => {
+    const at = (s: string) => { const b = document.querySelector(s)?.getBoundingClientRect(); return b ? [b.x, b.y, b.width].map((n) => Math.round(n * 10) / 10) : null; };
+    return [at('.site-page'), at('.site-ftabs-strip'), at('main a[href*="/matches/"]'), window.scrollY];
+  });
+  const room = () => page.evaluate(() => {
+    const root = document.documentElement;
+    return { scrolls: root.scrollHeight > root.clientHeight, room: window.innerWidth - root.clientWidth };
+  });
+  for (const height of [300, 6000]) {
+    await page.setViewportSize({ width: page.viewportSize()!.width, height });
+    await page.goto(`${BASE}/${SECOND}/schedule`);
+    await page.waitForLoadState('networkidle');
+    const before = await room();
+    expect(before.scrolls, `${height}: the page scrolls`).toBe(height === 300);
+    // A computer's bar takes its room from a page that scrolls; a page that does not has none.
+    expect(before.room > 0, `${height}: room for the bar (${before.room} px)`).toBe(info.project.name === 'desktop' && before.scrolls);
+    const places = await still();
+    await page.locator(`main a[href^="/${SECOND}/matches/"]`).first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    expect(await still(), `${height}: with the match open`).toEqual(places);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(await still(), `${height}: after it`).toEqual(places);
+    expect(await room()).toEqual(before);
+  }
+});
+
 test("a match's address draws its window over its step, and an unknown match is a 404", async ({ page, request, browser }) => {
   const [first] = matchLinks(await (await request.get(`${BASE}/${FIRST}/schedule`)).text(), FIRST);
   const noScript = await browser.newContext({ javaScriptEnabled: false });
@@ -222,6 +250,30 @@ test("a match's address draws its window over its step, and an unknown match is 
   await page.waitForURL((url) => url.pathname.startsWith(`/${FIRST}/schedule`));
   await expect(page.getByRole('dialog')).toHaveCount(0);
   for (const path of [`/${FIRST}/matches/no-such-match`, `/no-such-tournament/matches/${first.split('/').at(-1)}`]) expect((await request.get(`${BASE}${path}`)).status(), path).toBe(404);
+  // On the 404 page no window stands in the way: the keys are the frame's, and Escape stays in the tournament.
+  await page.goto(`${BASE}/${FIRST}/matches/no-such-match`);
+  await expect(page.locator('.site-nothing')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(await page.locator('[role="dialog"][data-state="open"], [inert]').count()).toBe(0);
+  await page.keyboard.press('Escape');
+  await page.waitForURL(`${BASE}/${FIRST}/schedule`);
+});
+
+test('a day that is not the first of its page leads there for now, and only a whole day is one', async ({ page, request }) => {
+  const to = async (path: string) => {
+    const res = await request.get(`${BASE}${path}`, { maxRedirects: 0 });
+    // Next names the address twice in the answer that fills its cache; a browser takes two alike as one.
+    return [res.status(), [...new Set((res.headers()['location'] ?? '').split(', '))].join(', ')];
+  };
+  expect((await to(`/${FIRST}/schedule/2026-06-22zzz`))[0]).toBe(404);
+  // In the seed, seed-mmr is the tournament whose captains set the times: its pages are days.
+  test.skip(!FIRST.startsWith('seed-'), 'needs a tournament with pages of days');
+  const html = await (await request.get(`${BASE}/seed-mmr/schedule`)).text();
+  const first = [...html.matchAll(/href="\/seed-mmr\/schedule\/(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]).sort()[0];
+  const before = new Date(Date.parse(first) - 86_400_000).toISOString().slice(0, 10);
+  await page.goto(`${BASE}/seed-mmr/schedule/${before}`);
+  expect(new URL(page.url()).pathname).toBe(`/seed-mmr/schedule/${first}`);
+  expect(await to(`/seed-mmr/schedule/${before}`)).toEqual([307, `/seed-mmr/schedule/${first}`]);
 });
 
 test('the live endpoint answers from a cache, and 404 for an unknown tournament, which no cache keeps', async ({ request }) => {
@@ -320,21 +372,24 @@ const framePositions = (page: Page) => page.evaluate(() => {
   }
   // The current tab stands a little higher than its neighbours: the row's left edge (a long row is scrolled to the current one), the current one's top.
   const [row, current] = ['.site-page .site-ftabs-strip', '.site-page .site-ftab[aria-current="page"]'].map((s) => document.querySelector(s));
-  return { parts: out, firstTab: row && current ? `${at(row).split(',')[0]},${at(current).split(',')[1]}` : null };
+  // The column is centred in what the scrollbar leaves, and only a page that scrolls has one: measured as if no page had.
+  const bar = window.innerWidth - document.documentElement.clientWidth;
+  const x = (el: Element) => Math.round((el.getBoundingClientRect().x + (window.innerWidth >= 1024 ? bar / 2 : 0)) * 10) / 10;
+  return { parts: out, firstTab: row && current ? `${x(row)},${at(current).split(',')[1]}` : null };
 });
 
 /**
- * The measured places (WP-09b): the first folder tab at 165.9, 16.1 at 1920×1080 is the prototype's
- * own number; the rail's slots are 48 px at 12 px from the left, under the large-window zoom (1.15 at
+ * The measured places (WP-09b): the first folder tab at 173.4, 16.1 at 1920×1080 is the prototype's
+ * place on a page without a scrollbar (it kept 15 px for one until 2026-12-29); the rail's slots are 48 px at 12 px from the left, under the large-window zoom (1.15 at
  * 1920, 1.45 at 3440, where Terminarz has the wide column of its three columns of days). The seed tournaments have no inline logo and no optional places.
  */
 const PINNED: Record<number, Record<string, string>> = {
   1920: {
-    firstTab: '165.9,16.1', start: '13.8,16.1', schedule: '13.8,95.4', tables: '13.8,157.5', teams: '13.8,219.6', stats: '13.8,281.7',
+    firstTab: '173.4,16.1', start: '13.8,16.1', schedule: '13.8,95.4', tables: '13.8,157.5', teams: '13.8,219.6', stats: '13.8,281.7',
     search: '13.8,945.5', account: '13.8,1007.6',
   },
   3440: {
-    firstTab: '239.3,20.3', start: '17.4,20.3', schedule: '17.4,120.3', tables: '17.4,198.6', teams: '17.4,276.9', stats: '17.4,355.2',
+    firstTab: '246.8,20.3', start: '17.4,20.3', schedule: '17.4,120.3', tables: '17.4,198.6', teams: '17.4,276.9', stats: '17.4,355.2',
     search: '17.4,1270.4', account: '17.4,1348.7',
   },
   390: { firstTab: '16,62' },

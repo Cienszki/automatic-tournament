@@ -8,18 +8,18 @@
 
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefObject } from 'react';
 import { useTournament } from '@/context/TournamentContext';
 import { useFrame } from '@/features/site/frame';
 import { TournamentBackground, type ChromeImages } from '@/features/tournaments';
+import { useBrowserLayoutEffect, usePageLock } from './use-page-lock';
 import { useSheetDrag } from './use-sheet-drag';
 import './sheet.css';
 
 /** Closing, and where to when no page was under the match: the content tells the sheet its step. */
-const SheetContext = createContext<{ close: () => void; home: MutableRefObject<string> } | null>(null);
+const SheetContext = createContext<{ close: () => void; home: MutableRefObject<string>; missing: () => void } | null>(null);
 /** The site's own ending of every tab's title (" | dota2inhouse.pl"). */
 const SITE = / \| [^|]*$/;
-const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /** The browser tab names the open match, and the page under it again once it is closed. */
 function useTitle(title: string) {
@@ -38,6 +38,13 @@ export function CloseMatch({ home, title }: { home: string; title: string }) {
   const t = useTranslations('match');
   useBrowserLayoutEffect(() => { if (sheet) sheet.home.current = home; }, [sheet, home]);
   return <button type="button" onClick={sheet?.close} aria-label={t('close')} className="msheet-close"><X aria-hidden /></button>;
+}
+
+/** In place of the content, for a match the tournament does not have: the sheet goes, and the page says so. */
+export function NoMatch() {
+  const sheet = useContext(SheetContext);
+  useBrowserLayoutEffect(() => sheet?.missing(), [sheet]);
+  return null;
 }
 
 /** The page under the sheet: nothing in it can be reached while a match is open. */
@@ -74,12 +81,14 @@ function useSheetKeys(sheet: RefObject<HTMLElement>, close: () => void) {
   }, [sheet, close]);
 }
 
-function OpenSheet({ match, background, children }: { match: string; background: ChromeImages['background']; children: ReactNode }) {
-  const { openedHere, closeMatch } = useFrame();
+interface OpenProps { match: string; missing: () => void; background: ChromeImages['background']; children: ReactNode }
+
+function OpenSheet({ match, missing, background, children }: OpenProps) {
+  const { openedHere, closeMatch, href } = useFrame();
   const { theme } = useTournament();
   const t = useTranslations('match');
   const sheet = useRef<HTMLDivElement>(null);
-  const home = useRef('/');
+  const home = useRef(href({ kind: 'start' }));
   const [enters] = useState(() => openedHere(match));
   const [closing, setClosing] = useState(false);
   const close = useCallback(() => {
@@ -91,10 +100,11 @@ function OpenSheet({ match, background, children }: { match: string; background:
     const timer = window.setTimeout(() => closeMatch(home.current), LEAVE_MS);
     return () => window.clearTimeout(timer);
   }, [closing, closeMatch]);
+  usePageLock(sheet);
   useFocusIn(sheet, match);
   useSheetKeys(sheet, close);
   const drag = useSheetDrag(sheet, close);
-  const context = useMemo(() => ({ close, home }), [close]);
+  const context = useMemo(() => ({ close, home, missing }), [close, missing]);
   return (
     <SheetContext.Provider value={context}>
       <div className="msheet" data-enters={enters ? '' : undefined} data-closing={closing ? '' : undefined}>
@@ -110,8 +120,13 @@ function OpenSheet({ match, background, children }: { match: string; background:
   );
 }
 
-/** The slot holds the last match also after the visitor left it: the sheet stands only while the address names one. */
+/**
+ * The slot holds the last match also after the visitor left it: the sheet stands only while the
+ * address names one, and one the tournament has (else its content is `NoMatch`).
+ */
 export function MatchSheet({ background, children }: { background: ChromeImages['background']; children: ReactNode }) {
   const { match } = useFrame();
-  return match === null ? null : <OpenSheet match={match} background={background}>{children}</OpenSheet>;
+  const [unknown, setUnknown] = useState<string | null>(null);
+  const missing = useCallback(() => setUnknown(match), [match]);
+  return match === null || match === unknown ? null : <OpenSheet match={match} missing={missing} background={background}>{children}</OpenSheet>;
 }

@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../messages/pl.json';
 import { FrameProvider, useFrame, type FrameData } from '@/features/site/frame';
-import { CloseMatch, MatchSheet } from './match/MatchSheet';
+import { CloseMatch, MatchSheet, NoMatch } from './match/MatchSheet';
 
 const nav = vi.hoisted(() => ({ path: '/liga/schedule/round-1', push: vi.fn(), replace: vi.fn(), back: vi.fn() }));
 vi.mock('next/navigation', () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push, replace: nav.replace, back: nav.back, prefetch: vi.fn() }) }));
@@ -25,13 +25,13 @@ const App = ({ content = true }: { content?: boolean }) => (
       <Probe />
       <div className="site-scene"><a href={FIRST}>otwórz</a></div>
       <MatchSheet background={null}>
-        {content && (
+        {content ? (
           <>
             <div className="msheet-head"><CloseMatch home="/liga/schedule/round-2" title="A – B – Liga" /></div>
             <h1 data-sheet-title tabIndex={-1}>A – B</h1>
             <a href={SECOND} data-way="next">następny</a>
           </>
-        )}
+        ) : <NoMatch />}
       </MatchSheet>
     </FrameProvider>
   </NextIntlClientProvider>
@@ -120,9 +120,34 @@ describe('the sheet of a match', () => {
     expect(nav.back).toHaveBeenCalledOnce();
   });
 
-  it('leaves a page alone whose match the tournament does not have', () => {
+  it('is gone for a match the tournament does not have: the page and its keys are free', () => {
     nav.path = '/liga/matches/nope';
-    render(<App content={false} />);
+    const view = render(<App content={false} />);
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.querySelector('.site-scene')).not.toHaveAttribute('inert');
+    expect(document.documentElement.className).toBe('');
+    close();
+    expect([nav.back.mock.calls, nav.replace.mock.calls]).toEqual([[], []]);
+    // A match that is there opens all the same.
+    nav.path = '/liga/matches/a-vs-b';
+    view.rerender(<App />);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('keeps the page under it still, and the scrollbar’s place only where the page had one', () => {
+    const root = document.documentElement;
+    const width = vi.spyOn(root, 'clientWidth', 'get').mockReturnValue(window.innerWidth);
+    const { unmount } = openFromPage();
+    expect([...root.classList]).toEqual(['site-locked']);
+    unmount();
+    expect([...root.classList]).toEqual([]);
+    width.mockReturnValue(window.innerWidth - 11);
+    nav.path = '/liga/schedule/round-1';
+    const again = openFromPage();
+    expect([...root.classList].sort()).toEqual(['site-held', 'site-locked']);
+    nav.path = '/liga/schedule/round-1';
+    again.rerender(<App />);
+    expect([...root.classList]).toEqual([]);
+    width.mockRestore();
   });
 });

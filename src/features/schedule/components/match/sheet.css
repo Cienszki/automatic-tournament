@@ -3,10 +3,10 @@
    around its face, because the clip that cuts its corners would cut a border off. */
 
 .msheet { position: fixed; inset: 0; z-index: 50; color: var(--ink); }
-/* A match the address names and the tournament does not have: the page says so, no empty sheet over it. */
+/* Before the scripts: no empty sheet over the page that says there is no such match (`NoMatch`). */
 .msheet:not(:has(.msheet-head)) { display: none; }
-/* The page under it does not scroll; the scrollbar's kept room darkens with the page. */
-html:has(.msheet-head) { overflow: hidden; background: color-mix(in srgb, #050508 52%, var(--tournament-background, #0b0b10)); }
+/* The place kept for the page's scrollbar (use-page-lock.ts) darkens with the page. */
+html.site-locked.site-held { background: color-mix(in srgb, #050508 52%, var(--tournament-background, #0b0b10)); }
 
 .msheet-scrim { position: absolute; inset: 0; width: 100%; cursor: default; background: color-mix(in srgb, #050508 52%, transparent); }
 .msheet-box {

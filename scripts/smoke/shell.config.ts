@@ -28,6 +28,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'phone', use: { viewport: devices['iPhone 13'].viewport, hasTouch: true } },
-    { name: 'desktop', use: { viewport: { width: 1280, height: 900 } } },
+    // With the scrollbars a computer has: Playwright hides them, and then a page never gives up room for one.
+    { name: 'desktop', use: { viewport: { width: 1280, height: 900 }, launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } } },
   ],
 });
