@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../../../messages/en.json';
 import pl from '../../../../../messages/pl.json';
 import { EXAMPLE_QUESTIONS } from '../../domain/examples';
@@ -20,6 +20,9 @@ const BOOK = buildRulebook([
   { id: 's2', title: 'Kary', position: 5, paragraphs: [{ id: 'c', parentId: null, position: 1, body: 'Walkower.', commentary: null }] },
 ]);
 const DISCORD = 'https://discord.gg/x';
+
+// The components are transformed once before the first test, which on a busy machine takes longer than a test may.
+beforeAll(async () => { await import('./RulesView'); }, 120_000);
 
 /** Fresh modules, so no conversation or answer of the test before is remembered. */
 async function show({ section, discord = DISCORD, book = BOOK }: { section?: string; discord?: string | null; book?: typeof BOOK } = {}) {
