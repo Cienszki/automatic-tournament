@@ -12,4 +12,5 @@ export {
   type CategoryId, type NavEntry, type NavigationInput, type NavigationModel, type SiteFeatures, type TablesDoor, type Visitor, type Word,
 } from './domain/navigation';
 export { BUILT_KINDS, hrefOf, isBuilt, oldHomePlace, oldHomeRedirect, pathNow } from './domain/redirects';
+export { liveKey, type LiveMatch, type LiveState, type LiveTeam } from './domain/live';
 export { SEARCH_GROUPS, buildSearchIndex, fold, search, type SearchGroup, type SearchIndex, type SearchItem, type SearchResult, type SearchSource } from './domain/search';

@@ -112,7 +112,7 @@ export const API = {
   // ── The main site ──
   '/api/stats/dataset': { callers: ['src/components/stats-lab/kit.tsx'], reason: "the stats section's dataset (Firestore; WP-09f moves the hub to /api/v1/stats/dataset)" },
   '/api/stats/img': { callers: ['src/components/stats-lab/kit.tsx', 'src/components/teams-section/fit.ts'], reason: 'same-origin copies of images the stats pages draw onto a canvas' },
-  '/api/v1/matches/detail': { callers: ['src/features/schedule/components/use-match-detail.ts'], reason: "the match dialog's details (S12)" },
+  '/api/v1/live': { callers: ['src/features/site/components/live.tsx'], reason: 'the matches being played, asked for only while one is played or about to start (ADR-16, WP-09c)' },
   '/api/v1/search': { callers: ['src/features/site/components/SearchDialog.tsx'], reason: "the frame's search index, loaded the first time search opens (WP-09b)" },
   '/api/v1/me/places': { callers: ['src/features/site/components/use-visitor.ts'], reason: "the frame's per-person places: the visitor's team, caster and staff roles (WP-09b)" },
   '/api/v1/stats/dataset': { planned: 'WP-09f points the stats hub at it', reason: "the stats hub's dataset computed from PostgreSQL, built ahead of the move" },

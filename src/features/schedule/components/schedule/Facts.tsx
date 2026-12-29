@@ -6,6 +6,7 @@
 import { CalendarClock, Mic, UserRoundPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { TwitchIcon } from '../icons';
+import { liveGame } from '../../domain/live';
 import { isReplayed, type SeasonMatch } from '../../domain/season';
 import type { ScheduleView } from '../../domain/view';
 import { dayWords, kindWords, stageWords, timeWords } from '../../domain/words';
@@ -39,10 +40,10 @@ function usePlain({ view, m, day, time, stage = true }: FactsProps, kind: string
   ].filter(Boolean).join(' · ');
 }
 
-/** "Na żywo · gra 2": the game after the finished ones. */
+/** "Na żywo · gra 2". */
 export function LiveLabel({ m }: { m: SeasonMatch }) {
   const t = useTranslations('schedule');
-  return <span className="facts-live"><span aria-hidden className="site-live-dot" />{t('liveGame', { n: Math.min(m.bestOf, (m.scoreA ?? 0) + (m.scoreB ?? 0) + 1) })}</span>;
+  return <span className="facts-live"><span aria-hidden className="site-live-dot" />{t('liveGame', { n: liveGame(m) })}</span>;
 }
 
 function Marks({ view, m, crowded }: { view: ScheduleView; m: SeasonMatch; crowded: boolean }) {

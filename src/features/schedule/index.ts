@@ -15,5 +15,7 @@ export { buildView, type ScheduleView } from './domain/view';
 export { matchContext, matchTitle, stepName } from './domain/words';
 export { matchSlugs, type SluggedMatch, type SlugContext } from './domain/match-slugs';
 export { matchPlace } from './domain/match-place';
+export { liveOf } from './domain/live';
+export { scheduleToFind } from './domain/find';
 export { buildMatchDetail, type MatchDetail } from './domain/match-detail';
 export { buildMatchWindow, comesFromTables, type MatchWindow } from './domain/match-window';

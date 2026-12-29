@@ -1293,12 +1293,6 @@
       "prizes": "Nagrody",
       "privacy": "Prywatność"
     },
-    "steps": {
-      "round": "Runda {n}",
-      "matchday": "Kolejka {n}",
-      "roundMatchday": "Runda {round}, kolejka {n}",
-      "playoffs": "Playoffy"
-    },
     "search": {
       "open": "Szukaj",
       "label": "Szukaj w turnieju",

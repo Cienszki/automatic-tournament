@@ -1192,12 +1192,6 @@
       "prizes": "Prizes",
       "privacy": "Privacy"
     },
-    "steps": {
-      "round": "Round {n}",
-      "matchday": "Matchday {n}",
-      "roundMatchday": "Round {round}, matchday {n}",
-      "playoffs": "Playoffs"
-    },
     "search": {
       "open": "Search",
       "label": "Search the tournament",

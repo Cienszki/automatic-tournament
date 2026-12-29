@@ -3,6 +3,7 @@
 
 import 'server-only';
 import { and, asc, eq, inArray, ne, or, sql } from 'drizzle-orm';
+import { tournamentHref, type TournamentShellRow } from '@/features/tournaments';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
 import {
   games, getDb, groups, matchCasters, matches, performances, players, rescheduleRequests, scoped, stages, standinRequests, teamMembers, teams, tournaments, users,
@@ -10,6 +11,7 @@ import {
 } from '@/platform/db';
 import { buildMatchDetail, type MatchDetail } from './domain/match-detail';
 import type { ScheduleRows, StageRow } from './domain/rows';
+import { buildView, type ScheduleView } from './domain/view';
 import { webAddress } from './domain/web-address';
 
 /** The states of a stand-in request that let the player in. */
@@ -71,6 +73,15 @@ export const getSchedule = cachedQuery(
     revalidate: 24 * 60 * 60,
   },
 );
+
+/** The schedule cut and named by the tournament's own settings: what every page of it, the live endpoint and the search start from. */
+export async function getScheduleView(shell: TournamentShellRow): Promise<ScheduleView> {
+  const { locale, timeZone, theme, name, formatPreset: format, settings, presentation } = shell;
+  return buildView(await getSchedule(shell.id), {
+    format, captainsSchedule: settings.scheduling.method === 'captain', locale, timeZone, theme, name,
+    base: tournamentHref(shell), streamUrl: presentation.links.twitch ?? null,
+  });
+}
 
 /** A player's picture on Steam: the medium one, as the statistics take it. */
 const STEAM_PICTURE = sql<string | null>`coalesce(${players.avatarMediumUrl}, ${players.avatarFullUrl}, ${players.avatarUrl})`;

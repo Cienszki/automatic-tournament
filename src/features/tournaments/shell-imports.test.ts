@@ -22,7 +22,7 @@ const ENTRIES = [
   'src/app/[tournamentSlug]/(site)/teams/[teamId]/page.tsx',
   'src/app/[tournamentSlug]/(site)/teams/[teamId]/players/[playerId]/page.tsx',
   'src/app/[tournamentSlug]/(site)/schedule/page.tsx',
-  'src/app/api/v1/matches/detail/route.ts',
+  'src/app/api/v1/live/route.ts',
   'src/app/api/v1/search/route.ts',
   'src/app/api/v1/me/places/route.ts',
 ];
