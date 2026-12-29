@@ -555,7 +555,12 @@ test("Tabela's pages are whole without a script, mark its place, and a match ope
       await page.goto(`${BASE}${path}`);
       await page.waitForLoadState('networkidle');
       await expect(places(page).locator('a[aria-current="page"]'), path).toHaveAttribute('href', new RegExp(`^/${slug}/(tables|bracket|swiss|lan)$`));
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path}: wider than the window`).toBeLessThanOrEqual(0);
+      const window = page.viewportSize()!;
+      // Also in a large window, which zooms the page: whatever reaches into its margin must not be zoomed with it.
+      for (const size of [window, { width: 2300, height: 1300 }, { width: 2560, height: 1440 }, window]) {
+        await page.setViewportSize(size);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path}: wider than a window of ${size.width}`).toBeLessThanOrEqual(0);
+      }
       await plain.goto(`${BASE}${path}`);
       // The same boxes and rows, at the same places, as the server wrote them.
       const drawn = (p: Page) => p.evaluate(() => [...document.querySelectorAll('.mb, .st-row')].map((el) => { const b = el.getBoundingClientRect(); return [b.x, b.y, b.width].map(Math.round).join(); }));
