@@ -163,7 +163,7 @@ a.mx-reserve:hover { text-decoration: underline; }
 .mx-res-met .mx-res-when { text-align: right; }
 .mx-past-col li + li { border-top: 1px solid var(--site-line); }
 .mx-res-score { font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mx-res-name { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-res-name { min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mx-res-when { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mx-none { color: var(--soft); }
 
@@ -178,7 +178,7 @@ a.mx-reserve:hover { text-decoration: underline; }
 .mx-cand-name { flex: 1; min-width: 0; font-size: 26px; line-height: 1.1; text-transform: uppercase; }
 .mx-cand-five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; font-size: 14px; }
 .mx-cand-five > span { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
-.mx-cand-nick { max-width: 100%; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-cand-nick { max-width: 100%; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mx-cand-score { font-size: 32px; }
 .mx-cand-crest { width: 52px; height: 52px; }
 .mx-cand-five .mx-hero { width: 60px; }
