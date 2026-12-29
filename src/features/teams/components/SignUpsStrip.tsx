@@ -11,12 +11,12 @@ import { useNow, useUntil } from './Matches';
 
 const two = (n: number) => String(n).padStart(2, '0');
 
-/** The time left: in days, then ticking. */
+/** The time left: in days, then ticking. It stands in a room of its own that is there from the first paint, for the words are the browser's (`.tm-signups-left`). */
 function TimeLeft({ left }: { left: number }) {
   const until = useUntil();
   const s = Math.floor(left / 1000);
-  if (left >= 48 * 3_600_000) return <> · {until(left)}</>;
-  return <span className="tabular-nums"> · {s >= 3600 && `${Math.floor(s / 3600)}:`}{two(Math.floor((s % 3600) / 60))}:{two(s % 60)}</span>;
+  if (left >= 48 * 3_600_000) return <>· {until(left)}</>;
+  return <>· {s >= 3600 && `${Math.floor(s / 3600)}:`}{two(Math.floor((s % 3600) / 60))}:{two(s % 60)}</>;
 }
 
 export function SignUpsStrip({ signUps, registerHref }: { signUps: SignUps; registerHref: string }) {
@@ -31,7 +31,7 @@ export function SignUpsStrip({ signUps, registerHref }: { signUps: SignUps; regi
     <div className="tm-signups">
       <span className="tm-signups-count"><span>{t('places')}</span><b className="font-logik-extended-bold">{places === null ? taken : t('of', { n: taken, all: places })}</b></span>
       {places !== null && <span aria-hidden className="tm-signups-bar"><i style={{ width: `${Math.min(100, (taken / places) * 100)}%` }} /></span>}
-      {closes && open && <span className="tm-signups-until">{t('closes', { when: closes.when })}{left !== null && <TimeLeft left={left} />}</span>}
+      {closes && open && <span className="tm-signups-until">{t('closes', { when: closes.when })} <span className="tm-signups-left">{left === null ? '\u00a0' : <TimeLeft left={left} />}</span></span>}
       {open && !visitor.places.team && <Link href={registerHref} className="tm-button font-logik-extended-bold">{t('register')}</Link>}
     </div>
   );

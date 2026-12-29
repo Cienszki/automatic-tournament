@@ -292,6 +292,8 @@ a:is(.tm-next-crest, .tm-series-crest):focus-visible { outline: 2px solid var(--
 .tm-signups-count > b { font-size: 26px; line-height: 1; color: var(--ink-heading); font-variant-numeric: tabular-nums; }
 .tm-signups-bar { flex: 1; min-width: 120px; max-width: 320px; height: 6px; overflow: hidden; border-radius: 999px; background: var(--line); }
 .tm-signups-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+/* Wide enough for "· za 100 dni" and "· 47:59:59", so that its line breaks the same with the words as without. */
+.tm-signups-left { display: inline-block; min-width: 6em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tm-button { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; padding: 0 24px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; color: #fff; background: var(--accent); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); outline: none; transition: filter 150ms; }
 .tm-button:hover, .tm-button:focus-visible { filter: brightness(1.1); }
 @media (max-width: 639px) { .tm-button { width: 100%; justify-content: center; } }
