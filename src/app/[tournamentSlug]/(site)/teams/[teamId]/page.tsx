@@ -1,17 +1,31 @@
-// A team's address. Until WP-09e gives the team a page, it opens Drużyny with the team lit; this page only sends the
-// visitor there, with a temporary redirect that nothing stores.
+// A team's address (`/teams/<team>`): its columns are the layout's; this page gives the title, and sends
+// an old address (the team's id, every link before WP-09e) to the readable one.
 
+import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-import { teamSectionHref } from '../team-address';
+import { loadShell } from '../../../load-shell';
+import { loadTeamAddress } from '../load';
 
-// Answered per request, so that no cache keeps the redirect or the 404 of a made-up team.
-export const dynamic = 'force-dynamic';
+// Kept as a page is (see ../page.tsx): a made-up team's 404 too, until the teams change.
+export const dynamic = 'force-static';
+export const revalidate = false;
+export const dynamicParams = true;
+export function generateStaticParams(): { tournamentSlug: string; teamId: string }[] {
+  return [];
+}
 
 type Props = { params: Promise<{ tournamentSlug: string; teamId: string }> };
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { tournamentSlug, teamId } = await params;
+  const [shell, found] = await Promise.all([loadShell(tournamentSlug), loadTeamAddress(tournamentSlug, teamId)]);
+  return shell && found && 'data' in found ? { title: `${found.data.name} – ${shell.name}` } : {};
+}
+
 export default async function TeamPage({ params }: Props) {
   const { tournamentSlug, teamId } = await params;
-  const href = await teamSectionHref(tournamentSlug, teamId);
-  if (!href) notFound();
-  redirect(href);
+  const found = await loadTeamAddress(tournamentSlug, teamId);
+  if (!found) notFound();
+  if ('moved' in found) redirect(found.moved);
+  return null;
 }

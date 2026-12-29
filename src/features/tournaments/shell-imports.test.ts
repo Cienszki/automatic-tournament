@@ -72,7 +72,7 @@ describe('the shell of every tournament page', () => {
     // The old navbar is the old pages' only (their layout, which is not part of the shell).
     expect(rel).not.toContain('src/components/layout/TournamentNavbar.tsx');
     // And the parts of a moved page that load on demand: the match dialog.
-    expect(rel).toEqual(expect.arrayContaining(['src/features/schedule/components/MatchDialog.tsx', 'src/features/teams/components/TeamCard.tsx']));
+    expect(rel).toEqual(expect.arrayContaining(['src/features/schedule/components/MatchDialog.tsx', 'src/features/teams/components/TeamsSection.tsx']));
     expect(rel).not.toContain('src/lib/firebase.ts');
     expect(rel).not.toContain('src/lib/api/tournaments.ts');
   });

@@ -70,7 +70,8 @@ export function FrameRoot({ background, children }: { background: ChromeImages['
       if (!href) return;
       event.preventDefault();
       event.stopPropagation();
-      go(href);
+      // A link says when its move takes the place of the page in the history (from player to player).
+      go(href, { replace: !!(event.target as Element).closest('a')?.hasAttribute('data-site-replace') });
     };
     el.addEventListener('click', onClick, true);
     return () => el.removeEventListener('click', onClick, true);

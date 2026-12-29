@@ -1,0 +1,52 @@
+'use client';
+
+// What the layout of Drużyny knows and every part of its pages uses: the band's teams, and which of
+// them is shown. A move inside Drużyny shows the new team at once in the band (it has every team
+// already), while its page is still on the way.
+
+import { useLocale } from 'next-intl';
+import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from 'react';
+import { useFrame } from '@/features/site/frame';
+import type { BandTeam } from '../domain/band';
+
+interface TeamsValue {
+  teams: BandTeam[];
+  byId: ReadonlyMap<string, BandTeam>;
+  /** The team the address names or is on its way to: the first one on Drużyny itself; null for a name nobody has. */
+  shown: BandTeam | null;
+  /** The open player's name in the address. */
+  player: string | null;
+  mmrCap: number | null;
+  /** A number in the tournament's language. */
+  number: (n: number) => string;
+}
+
+const TeamsContext = createContext<TeamsValue | null>(null);
+
+export function useTeams(): TeamsValue {
+  const value = useContext(TeamsContext);
+  if (!value) throw new Error('useTeams: outside Drużyny');
+  return value;
+}
+
+export function TeamsProvider({ teams, mmrCap, children }: { teams: BandTeam[]; mmrCap: number | null; children: ReactNode }) {
+  const { here, going } = useFrame();
+  const locale = useLocale();
+  const at = going ?? here;
+  const address = at.kind === 'team' ? at.id : at.kind === 'player' ? at.team : null;
+  const player = at.kind === 'player' ? at.id : null;
+  const value = useMemo<TeamsValue>(() => {
+    const format = new Intl.NumberFormat(locale);
+    return {
+      teams, byId: new Map(teams.map((t) => [t.id, t])), player, mmrCap, number: (n) => format.format(n),
+      shown: (address === null ? teams[0] : teams.find((t) => t.slug === address) ?? teams.find((t) => t.id === address)) ?? null,
+    };
+  }, [teams, address, player, mmrCap, locale]);
+  return <TeamsContext.Provider value={value}>{children}</TeamsContext.Provider>;
+}
+
+/** CSS variables of an element's style. */
+export const vars = (values: Record<`--${string}`, string | number>): CSSProperties => values as CSSProperties;
+
+/** The team's one colour for everything inside. A team that no longer plays keeps it, drawn grey (teams.css). */
+export const teamVars = (team: BandTeam | undefined | null): CSSProperties => vars({ '--team': team?.color ?? 'var(--accent)' });

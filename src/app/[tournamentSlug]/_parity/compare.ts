@@ -9,7 +9,7 @@ import { oldSchedulePage, type OldCard, type OldSet } from './old-schedule';
 import { oldTeamsPage } from './old-teams';
 import type { MatchDetail, PlayerLine } from '@/features/schedule/domain/match-detail';
 import type { Card, Schedule } from '@/features/schedule';
-import type { TeamListItem } from '@/features/teams';
+import type { TeamHeader, TeamPage } from '@/features/teams';
 
 export interface Difference {
   kind: string;
@@ -29,10 +29,13 @@ const ROLES: Record<string, string | null> = {
   Carry: 'carry', Mid: 'mid', Offlane: 'offlane', 'Soft Support': 'soft_support', 'Hard Support': 'hard_support',
 };
 
-export function compareTeams(capture: OldCapture, teams: readonly TeamListItem[]): Difference[] {
+/** A team of the new pages: its header in the band and its line-up. */
+export interface NewTeam extends TeamHeader { players: TeamPage['players'] }
+
+export function compareTeams(capture: OldCapture, teams: readonly NewTeam[]): Difference[] {
   const old = oldTeamsPage(capture);
   const out: Difference[] = [];
-  if (!same(old.map((x) => x.id), teams.map((x) => x.id))) out.push({ kind: 'team order', what: capture.slug, id: capture.slug, old: old.map((x) => x.name), now: teams.map((x) => x.name) });
+  if (!same(old.map((x) => x.id), teams.map((x) => x.id))) out.push({ kind: 'team order', what: capture.slug, id: capture.slug, old: old.map((x) => x.name.trim()), now: teams.map((x) => x.name) });
   for (const o of old) {
     const n = teams.find((x) => x.id === o.id);
     const check = (kind: string, a: unknown, b: unknown) => {
@@ -40,14 +43,12 @@ export function compareTeams(capture: OldCapture, teams: readonly TeamListItem[]
     };
     check('team missing', true, n !== undefined);
     if (!n) continue;
-    check('team name', o.name, n.name);
-    check('team logo', o.logoUrl, n.logoUrl ?? '');
-    check('team status badge', o.status, ['pending', 'rejected', 'warning', 'banned'].includes(n.status) ? n.status : null);
-    check('team Discord name', o.discord, n.captainDiscord);
-    check('team players', o.players.map(([name, role]) => [name, ROLES[role] ?? null]), n.players.map((p) => [p.nickname, p.position]));
-    check('team badge', o.badge, n.group ? `#${n.group.place} ${n.group.name}` : null);
-    check('team form', o.form, n.form);
-    check('team rank', o.ranking, n.group?.place ?? null);
+    check('team name', o.name.trim(), n.name);
+    check('team logo', o.logoUrl.trim(), n.logo ?? '');
+    check('team status badge', o.status, n.status === 'eliminated' ? null : n.status);
+    check('team Discord name', o.discord, n.captain);
+    check('team players', o.players.map(([name, role]) => [name.trim(), ROLES[role] ?? null]), n.players.map((p) => [p.name, p.role]));
+    check('team badge', o.badge, n.group);
   }
   for (const n of teams) if (!old.some((o) => o.id === n.id)) out.push({ kind: 'team added', what: n.name, id: n.id, old: null, now: n.name });
   return out;

@@ -4,5 +4,5 @@
 
 export { SiteFrame } from './components/SiteFrame';
 export { PageColumn } from './components/PageColumn';
-export type { TabRow } from './components/frame-context';
+export { useFrame, type Beside, type TabRow } from './components/frame-context';
 export { frameDataOf, type FrameData } from './frame-data';

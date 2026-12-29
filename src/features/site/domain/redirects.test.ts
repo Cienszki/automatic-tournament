@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hrefOf, isBuilt, oldHomePlace, oldHomeRedirect, pathNow } from './redirects';
+import { hrefOf, isBuilt, oldHomePlace, oldHomeRedirect, oldTeamsRedirect, pathNow } from './redirects';
 
 const q = (query: string) => new URLSearchParams(query);
 
@@ -8,7 +8,10 @@ describe('old addresses of the one-page home', () => {
   // with what it names and where it goes now. Null: it stays on the home page's section.
   const CASES: [string, unknown, string | null][] = [
     ['view=teams', { kind: 'teams' }, '/teams'],
-    ['view=teams&team=2f2hIwdITgZW7UjwmGQY', { kind: 'team', id: '2f2hIwdITgZW7UjwmGQY' }, '/teams?team=2f2hIwdITgZW7UjwmGQY'],
+    ['view=teams&team=2f2hIwdITgZW7UjwmGQY', { kind: 'team', id: '2f2hIwdITgZW7UjwmGQY' }, '/teams/2f2hIwdITgZW7UjwmGQY'],
+    ['view=team', { kind: 'teams' }, '/teams'],
+    ['view=team&team=t1', { kind: 'team', id: 't1' }, '/teams/t1'],
+    ['view=teams&team=a%2Fb', { kind: 'teams' }, '/teams'],
     ['view=schedule', { kind: 'schedule' }, '/schedule'],
     ['view=start', { kind: 'start' }, null],
     ['view=groups', { kind: 'tables' }, null],
@@ -34,8 +37,16 @@ describe('old addresses of the one-page home', () => {
 
   it('keeps noredirect=1 of an old edition and drops the rest of the query', () => {
     expect(oldHomeRedirect(q('view=schedule&noredirect=1&utm=x'))).toBe('/schedule?noredirect=1');
-    expect(oldHomeRedirect(q('view=teams&team=t1&noredirect=1'))).toBe('/teams?team=t1&noredirect=1');
+    expect(oldHomeRedirect(q('view=teams&team=t1&noredirect=1'))).toBe('/teams/t1?noredirect=1');
     expect(oldHomeRedirect(q('view=teams&sv=x&group=g'))).toBe('/teams');
+  });
+});
+
+describe("Drużyny's old address with a team lit", () => {
+  it('goes to the team, and stays without one', () => {
+    expect(oldTeamsRedirect(q('team=2f2hIwd&utm=x'))).toBe('/teams/2f2hIwd');
+    expect(oldTeamsRedirect(q('team=t1&noredirect=1'))).toBe('/teams/t1?noredirect=1');
+    for (const query of ['', 'team=', 'team=a/b', 'team=../x']) expect(oldTeamsRedirect(q(query))).toBeNull();
   });
 });
 
@@ -43,6 +54,8 @@ describe("where a place's address leads today", () => {
   it('opens the built places at their own address', () => {
     expect(pathNow({ kind: 'schedule' })).toBe('/schedule');
     expect(pathNow({ kind: 'teams' })).toBe('/teams');
+    expect(pathNow({ kind: 'team', id: 'psy' })).toBe('/teams/psy');
+    expect(pathNow({ kind: 'player', team: 'psy', id: 'doge' })).toBe('/teams/psy/players/doge');
     expect(isBuilt({ kind: 'schedule', step: 'round-2' })).toBe(false);
   });
 
@@ -66,11 +79,9 @@ describe("where a place's address leads today", () => {
     expect(pathNow({ kind: 'account' })).toBe('/account');
   });
 
-  it('opens a step and a match in Terminarz, a team and a player in Drużyny with the team lit', () => {
+  it('opens a step and a match in Terminarz', () => {
     expect(pathNow({ kind: 'schedule', step: 'round-2' })).toBe('/schedule');
     expect(pathNow({ kind: 'match', id: 'm1' })).toBe('/schedule');
-    expect(pathNow({ kind: 'team', id: 't1' })).toBe('/teams?team=t1');
-    expect(pathNow({ kind: 'player', team: 't1', id: 'p1' })).toBe('/teams?team=t1');
   });
 });
 
@@ -79,7 +90,7 @@ describe('a place as a link', () => {
     expect(hrefOf('/pdl-s2', { kind: 'start' })).toBe('/pdl-s2');
     expect(hrefOf('/pdl-s2', { kind: 'teams' })).toBe('/pdl-s2/teams');
     expect(hrefOf('/pdl-s2', { kind: 'stats' })).toBe('/pdl-s2?view=stats');
-    expect(hrefOf('/pdl-s2', { kind: 'team', id: 't1' })).toBe('/pdl-s2/teams?team=t1');
+    expect(hrefOf('/pdl-s2', { kind: 'team', id: 't1' })).toBe('/pdl-s2/teams/t1');
     // On the organizer's own domain (WP-26) the tournament's address is the root.
     expect(hrefOf('', { kind: 'start' })).toBe('/');
     expect(hrefOf('', { kind: 'stats' })).toBe('/?view=stats');

@@ -89,7 +89,10 @@ describe('old addresses of the one-page home (WP-09b)', () => {
 
   it.each([
     ['/pdl-s2?view=teams', '/pdl-s2/teams'],
-    ['/pdl-s2?view=teams&team=2f2hIwdITgZW7UjwmGQY', '/pdl-s2/teams?team=2f2hIwdITgZW7UjwmGQY'],
+    ['/pdl-s2?view=teams&team=2f2hIwdITgZW7UjwmGQY', '/pdl-s2/teams/2f2hIwdITgZW7UjwmGQY'],
+    ['/pdl-s2?view=team&team=t1', '/pdl-s2/teams/t1'],
+    ['/pdl-s2/teams?team=2f2hIwdITgZW7UjwmGQY', '/pdl-s2/teams/2f2hIwdITgZW7UjwmGQY'],
+    ['/pdl-s2/teams.rsc?team=t1', '/pdl-s2/teams/t1'],
     ['/wiosenna?view=schedule', '/wiosenna/schedule'],
     ['/pdl?view=schedule&noredirect=1', '/pdl/schedule?noredirect=1'],
     ['/pdl-s2.rsc?view=teams', '/pdl-s2/teams'],
@@ -102,7 +105,7 @@ describe('old addresses of the one-page home (WP-09b)', () => {
   it.each([
     '/pdl-s2?view=groups', '/pdl-s2?view=groups&group=g1', '/pdl-s2?view=playoffs', '/pdl-s2?view=stats', '/pdl-s2?view=stats&sv=rekordy',
     '/pdl-s2?view=rankings', '/pdl-s2?view=prep', '/pdl-s2?view=cards', '/pdl-s2?view=pickem', '/pdl-s2?view=my-team', '/pdl-s2?view=start',
-    '/pdl-s2?view=nope', '/pdl-s2?team=x',
+    '/pdl-s2?view=nope', '/pdl-s2?team=x', '/pdl-s2/teams?team=', '/pdl-s2/teams/x?team=y',
   ])('leaves %s on the home page, whose section draws it until its place is built', async (path) => {
     expect((await redirected(path)).status).not.toBe(307);
   });
@@ -126,5 +129,7 @@ describe('old addresses of the one-page home (WP-09b)', () => {
     expect(match('/pdl-s2')).toBe(false);
     expect(match('/pdl-s2?team=x')).toBe(false);
     expect(match('/pdl-s2/teams?view=teams')).toBe(false);
+    expect(match('/pdl-s2/teams')).toBe(false);
+    expect(match('/pdl-s2/teams?team=x')).toBe(true);
   });
 });

@@ -13,11 +13,8 @@ const approved = (r: Data) => ['approved', 'appeal_approved'].includes(r.status)
 
 /** The allowed differences, in the words of the report. */
 export const CAUSES = {
-  tierOrder: 'the old page compared division ids with "elite", "challenger" and "adept", but the ids are generated, so its order by division never applied; the new page applies it',
   unsorted: 'the old page showed Letnia\'s collection in document id order; the new page orders every tournament by name',
-  badge: 'the old card shows the badge only when the team document has a `division` name, which no team of the four tournaments has; the new page knows the group',
-  rank: 'the old number was never shown (no badge); it ignored tie-breakers and shared places, the new one is the table\'s place (WP-13a)',
-  noStoredForm: 'the old site never stored recent results for this tournament; the new page computes them from the matches (ADR-11)',
+  badge: 'the old card shows the badge only when the team document has a `division` name, which no team of the four tournaments has; the new page knows the division or group',
   ownerCorrection: 'owner correction applied by the import',
   renamed: 'the old card kept the team name of the day the match was made; the new page shows the team\'s name',
   playedTime: 'Letnia\'s old card showed when the result was entered and ordered by a default slot; the new page has the time the match was played (`dateTime`), as every other tournament\'s card',
@@ -40,18 +37,10 @@ function teamCause(d: Difference, capture: OldCapture): Cause | null {
   const docs = capture.docs('teams');
   switch (d.kind) {
     case 'team order': {
-      const names = new Map(docs.map((t) => [t.data.name as string, t]));
-      if (capture.legacy) {
-        const byName = docs.map((t) => t.data.name as string).sort(new Intl.Collator('pl').compare);
-        return same(d.old, docs.map((t) => t.data.name)) && same(d.now, byName) ? 'unsorted' : null;
-      }
-      const tier = new Map(capture.docs('divisions').map((x) => [x.id, x.data.tier as number]));
-      const tierOf = (name: unknown) => tier.get(names.get(name as string)!.data.divisionId) ?? 999;
-      return capture.type === 'league' && same(d.now, [...list(d.old)].sort((a, b) => tierOf(a) - tierOf(b))) ? 'tierOrder' : null;
+      const names = docs.map((t) => (t.data.name as string).trim());
+      return capture.legacy && same(d.old, names) && same(d.now, [...names].sort(new Intl.Collator('pl').compare)) ? 'unsorted' : null;
     }
     case 'team badge': return d.old === null && !docs.find((t) => t.id === d.id)!.data.division ? 'badge' : null;
-    case 'team rank': return !docs.find((t) => t.id === d.id)!.data.division ? 'rank' : null;
-    case 'team form': return list(d.old).length === 0 && !docs.find((t) => t.id === d.id)!.data.recentForm?.length ? 'noStoredForm' : null;
     case 'team players': {
       const gone = (list(d.old) as [string][]).filter(([name]) => !(list(d.now) as [string][]).some(([n]) => n === name));
       const kept = (list(d.old) as [string][]).filter((p) => !gone.includes(p));

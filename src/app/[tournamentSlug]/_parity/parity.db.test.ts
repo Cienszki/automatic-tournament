@@ -12,10 +12,8 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildSchedule } from '@/features/schedule';
 import { listSchedule, readMatchDetail } from '@/features/schedule/queries';
-import { standingsPerGroup } from '@/features/stats';
-import { loadTournamentInput } from '@/features/stats/queries';
-import { orderTeams } from '@/features/teams';
-import { listTeams } from '@/features/teams/queries';
+import { teamDirectory, teamPage, teamsSeason, type Words } from '@/features/teams';
+import { readTeams } from '@/features/teams/queries';
 import { tournaments } from '@/platform/db';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { runImport } from '../../../../scripts/import/run';
@@ -29,12 +27,15 @@ const FIXTURES = join(ROOT, 'fixtures', 'exports');
 const CAPTURES = [process.env.IMPORT_DATA_EXPORTS, join(ROOT, 'data-exports'), join(ROOT, '..', 'overhaul', 'data-exports')]
   .find((d): d is string => !!d && existsSync(join(d, 'pdl', 'manifest.json')));
 
+const NO_WORDS: Words = { date: String, when: String, matchday: String, round: String, bracket: () => '' };
+
 async function newPages(t: TestDb, slug: string) {
   const [row] = await t.db.select().from(tournaments).where(eq(tournaments.slug, slug));
-  const { id, locale, timeZone, formatPreset: format } = row;
+  const { id, locale, timeZone, formatPreset: format, status } = row;
+  const season = teamsSeason({ rows: await readTeams(t.db, id), model: null, format, status, coaches: false });
   return {
     id,
-    teams: orderTeams(await listTeams(t.db, id), { league: format === 'league', locale }),
+    teams: teamDirectory(season, locale).map((team) => ({ ...team, players: teamPage(season, NO_WORDS, team.id).players })),
     schedule: buildSchedule(await listSchedule(t.db, id), { format, locale, timeZone }),
   };
 }
@@ -83,17 +84,6 @@ function parity(slugs: string[], root: string, source: () => string[], published
     expect(now.teams.length).toBeGreaterThan(10);
     expect(oldCards.length).toBeGreaterThan(10);
   }, 120_000);
-
-  it.each(slugs)('%s: the place on a team card is the stats feature’s own', async (slug) => {
-    const { id, teams } = await newPages(t, slug);
-    const input = (await loadTournamentInput(id, t.db))!;
-    const tables = standingsPerGroup(input);
-    // A stage's only group (a Swiss field) is not shown on a card.
-    const shown = tables.filter((g) => tables.some((other) => other.stageId === g.stageId && other.groupId !== g.groupId));
-    const places = shown.flatMap((g) => g.standings.rows.map((r) => [r.teamId, g.groupName, r.place]));
-    expect(teams.filter((x) => x.group).map((x) => [x.id, x.group?.name, x.group?.place]).sort()).toEqual(places.sort());
-    expect(places.length).toBe(slug === 'pdl-s2' ? 0 : teams.length);
-  });
 }
 
 describe('the published fixtures', () => {
