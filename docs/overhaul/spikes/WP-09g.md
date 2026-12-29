@@ -7,11 +7,11 @@ Written on 2026-12-29 by Opus, on branch `wp/09g-content`. The three pages left 
 - **`src/features/content/domain`** (pure, tested): `rulebook.ts` (sections with an address, rules numbered by the function the assistant's route uses, "pkt. 2.4" as a link), `examples.ts` (which example questions the rulebook can answer), `prize-rule.ts` (the four rules, their zod schema, the place read off an old row's category), `contest.ts`, `bracket.ts` and `placings.ts` (teams in the running, final places from the brackets and tables), `leaders.ts` (the best of a statistic, from the stats feature's metrics), `race.ts` (the lines).
 - **`queries.ts`**: `getRulebook`, `getPrizeRace`. The statistics come in from the page's `load.ts` (the cached dataset), because only `src/app` may read another feature's queries; they are asked for only when a rule needs them.
 - **`components/`**: `rules/` (contents, folding, commentary, the assistant's panel), `prizes/`, `privacy/` (the policy's text; the prototype's screen now shows the same component). Entries: `index.ts` (pure), and one for each page's components (`view-rules.ts`, `view-prizes.ts`, `view-privacy.ts`), so no page loads another's.
-- **Pages** in `src/app/[tournamentSlug]/(site)/`: `rules`, `rules/[section]`, `prizes`, `privacy`, all `force-static` and refreshed by tags. Old `?rule=` and home addresses of the three places lead here.
-- **Database, migration `0002`** (additive): `prizes` got `rule`, `quantity`, `amount`, `currency`, `image_url`, `winner_team_id`, `winner_steam_id64`, `winner_name`, with checks (money has a currency, one winner at most). SCHEMA.md updated. **WP-09c and WP-09e also have a migration 0002: whoever merges later renumbers.**
+- **Pages** in `src/app/[tournamentSlug]/(site)/`: `rules`, `rules/[section]`, `prizes`, `privacy`, all `force-static` and refreshed by tags. The three places had these addresses before, `?rule=` too, so nothing redirects: a section's address answers with its page, an unknown one with 404.
+- **Database, migration `0004_prize_rules`** (additive): `prizes` got `rule`, `quantity`, `amount`, `currency`, `image_url`, `winner_team_id`, `winner_steam_id64`, `winner_name`, with checks (money has a currency, one winner at most). SCHEMA.md updated.
 - **Wiosenna's seven prizes** are an owner correction of the import (`owner-corrections.json`, kind `prizes`), pictures in `public/logos/wiosenna/prizes/`. A database imported earlier gets them with `npx tsx scripts/import/local-prizes.ts` (local databases only; it refuses a remote one). Staging gets them with its next import.
 - **Seed:** the fact `prizes` puts one prize for each rule, and a hidden one, in `seed-grupy`.
-- **For every page of the frame:** `useFrame` is exported from `src/features/site/frame.ts`; a link marked `data-site-own`, or to an anchor of the page shown, keeps its own click; `rulesFonts` in `src/features/tournaments`; `formatMoney` in `src/platform/format`; `src/platform/text` (slugs).
+- **For every page of the frame:** `useFrame` is exported from `src/features/site/frame.ts`; a link marked `data-site-own`, or to an anchor of the page shown, keeps its own click; `rulesFonts` in `src/features/tournaments`; `formatMoney` in `src/platform/format`; `src/platform/text` (slugs, and `webAddress`, `httpsAddress`, `pictureAddress` for what people type).
 - **Gone:** the old three pages, `RulesAssistant.tsx`, `ruleAnchorId`. The assistant's route `/api/rules-assistant` is unchanged.
 
 ## FEATURES "Start and the frame", rows 25 to 29
@@ -26,6 +26,7 @@ Written on 2026-12-29 by Opus, on branch `wp/09g-content`. The three pages left 
 
 ## Choices and deviations
 
+- **Teams and players** lead to their readable addresses (`site/domain/slugs.ts`, the rule Drużyny uses). A player who has left the team leads to the team's page.
 - **Ties.** Players with the same value share the place and stand in order of name, then account. Three are shown; more only when they all share the first place. All first ones are marked.
 - **When a place has no holder.** A place shows its team only when the format decides it. Two teams that share 3–4 fill a prize for "3–4"; a prize for "3" alone stays "po finale". In a league only the highest division counts. Group tables are not projected mathematically: a team is out when it is eliminated, rejected or banned, or lost its last bracket match.
 - **A rejected or banned team wins no place.** Its place stays "po finale" until the organizer names a winner, and nobody moves up (question 4). A team that was only knocked out keeps its place.
