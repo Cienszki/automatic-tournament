@@ -285,10 +285,11 @@ The scroll bar stands only on pages that scroll, thin and in the page's colours 
 
 - The match window takes nearly the whole screen. Previous match, round and next match stand in one line at the top, with full team names. Each game shows both teams' side, first pick and bans (a ban says its hero's name on hover), and K/D/A, last hits, hero damage, building damage and net worth. No team records.
 - The match window, a team and a player come and go with the "mgła" animation, also from one match or team to the next.
-- A line in a table speaks of the teams above it, and the last line stands under the whole table ("Odpadają"). No coloured bars beside a table that has lines. No +/−; Neustadtl only where it decides a tie.
+- No coloured bars beside a table that has lines. No +/−; Neustadtl only where it decides a tie.
 - On hover, a bracket's or Swiss box shows where its teams come from and where they go, empty boxes and the last round included.
 - On a team's page the group has its own line under the tag and the motto.
 - Every public page draws the drifting lights of the tournament's two colours. The real frame had lost them; Wiosenna's picture hid it.
-- Open: five versions of the groups' tables in the prototype (`/prototype/navigation/tables?v=10&t=wiosenna&s=finished`, picker "Tabele grup"). The owner chooses one, then it is built for real.
+- **The tables are "Strefy" (owner, 2026-12-30, version 4 of five; WP-94).** A table is cut into parts named after what waits for their teams ("Ćwierćfinały", "1/8 finału", "Odpadają"), the name over the part; this replaces the line under it. "Grupy" shows the place, logo, name, matches and points. Each group has a tab of its own with the record, games, Neustadtl where it decided, and every result as columns of the same table, split into the same parts; on a phone the results are a table under it. A tournament with one group shows that full table at once.
+- **Team logos (WP-94).** All logos of a tournament load in the background after the first page, a loaded one is drawn in the same frame, and a missing file is asked for once in a visit (`src/ui/logo-state.ts`).
 
 **Check every page in Firefox as well as in Edge.** The owner uses Firefox. It counts CSS `zoom` twice for a registered `@property` length made of container units, which made the brackets too large there and right in Edge. So `.tb-draw` is not zoomed.
