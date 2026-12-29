@@ -9,7 +9,7 @@ export const stage = (over: Partial<ContestStage> & { id: string }): ContestStag
   ({ position: 1, kind: 'round_robin', status: 'active', lan: null, ...over });
 
 export const match = (over: Partial<ContestMatch> & { id: string }): ContestMatch => ({
-  stageId: 'cup', groupId: null, round: 1, kind: 'regular', teamAId: null, teamBId: null, status: 'scheduled', scoreA: null, scoreB: null,
+  stageId: 'cup', groupId: null, round: 1, kind: 'regular', replacesMatchId: null, teamAId: null, teamBId: null, status: 'scheduled', scoreA: null, scoreB: null,
   winnerTeamId: null, bracketSide: 'upper', code: null, nextWinnerMatchId: null, nextLoserMatchId: null, ...over,
 });
 

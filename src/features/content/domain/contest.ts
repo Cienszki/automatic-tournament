@@ -19,6 +19,8 @@ export interface ContestMatch {
   groupId: string | null;
   round: number;
   kind: 'regular' | 'tiebreak' | 'rematch' | 'showmatch' | 'other';
+  /** The match a rematch was played instead of. */
+  replacesMatchId: string | null;
   teamAId: string | null;
   teamBId: string | null;
   status: 'scheduled' | 'live' | 'completed' | 'bye' | 'void';

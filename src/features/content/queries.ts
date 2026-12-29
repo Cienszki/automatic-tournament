@@ -50,7 +50,7 @@ export async function listPrizes(db: Db, tournamentId: string): Promise<PrizeRow
     .orderBy(asc(prizes.position), asc(prizes.id));
   return rows.map(({ winnerSteamId, playerName, playerTeamId, playerAvatar, ...row }) => ({
     ...row,
-    winnerPlayer: winnerSteamId && playerName ? { id: winnerSteamId, name: playerName, teamId: playerTeamId, avatarUrl: playerAvatar } : null,
+    winnerPlayer: winnerSteamId ? { id: winnerSteamId, name: playerName, teamId: playerTeamId, avatarUrl: playerAvatar } : null,
   }));
 }
 
@@ -59,9 +59,10 @@ const getPrizes = cachedQuery(
   { name: 'content.prizes', tags: (tournamentId) => tournamentTags(tournamentId, 'content', 'teams') },
 );
 
-export interface ContestView { contest: Contest; teams: PrizeTeam[]; outOfPlay: string[] }
+export interface ContestView { contest: Contest; teams: PrizeTeam[]; outOfPlay: string[]; thrownOut: string[] }
 
-const OUT_OF_PLAY: readonly string[] = ['rejected', 'banned', 'eliminated'];
+const THROWN_OUT: readonly string[] = ['rejected', 'banned'];
+const OUT_OF_PLAY: readonly string[] = [...THROWN_OUT, 'eliminated'];
 
 /** The competition as the prizes read it: what is played, by whom, and the tables of the formats feature. */
 export async function loadContest(db: Db, tournamentId: string): Promise<ContestView> {
@@ -89,11 +90,12 @@ export async function loadContest(db: Db, tournamentId: string): Promise<Contest
         return { id, position, kind, status, lan: lan ? { groupA: lan.groupA, advanced: lan.advanced ?? null } : null };
       }),
       groups: groupRows.map(({ id, stageId, position, tier }) => ({ id, stageId, position, tier, teamIds: groupTeamRows.filter((g) => g.groupId === id).map((g) => g.teamId) })),
-      matches: matchRows.map(({ replacesMatchId: _replaces, ...m }) => m),
+      matches: matchRows,
       tables,
     },
     teams: teamRows.map(({ id, name, logoUrl }) => ({ id, name, logoUrl })),
     outOfPlay: teamRows.filter((x) => OUT_OF_PLAY.includes(x.status)).map((x) => x.id),
+    thrownOut: teamRows.filter((x) => THROWN_OUT.includes(x.status)).map((x) => x.id),
   };
 }
 
@@ -106,7 +108,7 @@ const getContest = cachedQuery(
 /** Everything the race is built from, the season's dataset included when a prize is decided by it. */
 export function raceOf(rows: PrizeRow[], view: ContestView, dataset: StatsDataset | null): RaceLine[] {
   return buildRace(rows, {
-    contest: view.contest, teams: new Map(view.teams.map((t) => [t.id, t])), outOfPlay: new Set(view.outOfPlay),
+    contest: view.contest, teams: new Map(view.teams.map((t) => [t.id, t])), outOfPlay: new Set(view.outOfPlay), thrownOut: new Set(view.thrownOut),
     model: dataset?.perfs.length ? deriveModel(dataset) : null,
   });
 }

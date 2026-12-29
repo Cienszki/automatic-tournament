@@ -1381,6 +1381,7 @@
   "prizesPage": {
     "title": "Nagrody",
     "none": "Nagrody ogłosimy wkrótce.",
+    "unknownPlayer": "Nieznany (ID: {id})",
     "place": "Miejsce {from}",
     "places": "Miejsca {from}–{to}",
     "item": "{n}× {name}",

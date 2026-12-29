@@ -7,7 +7,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { hrefOf, type Place } from '@/features/site';
 import { TeamLogo } from '@/ui/TeamLogo';
 import type { Leader } from '../../domain/leaders';
-import type { PrizeTeam, Standing } from '../../domain/race';
+import type { NamedPlayer, PrizeTeam, Standing } from '../../domain/race';
 import { Avatar } from './Avatar';
 
 const CRESTS = 16;
@@ -19,7 +19,7 @@ function ToPlace({ base, place, label, first, ...rest }: To) {
   return place ? <Link href={hrefOf(base, place)} prefetch={false} aria-label={label} {...own} /> : <span {...own} />;
 }
 const teamPlace = (id: string): Place => ({ kind: 'team', id });
-const playerPlace = ({ teamId, playerId }: Pick<Leader, 'teamId' | 'playerId'>): Place | null => (teamId ? { kind: 'player', team: teamId, id: playerId } : null);
+const playerPlace = (teamId: string | null, id: string): Place | null => (teamId ? { kind: 'player', team: teamId, id } : null);
 
 const Crest = ({ team, size }: { team: PrizeTeam; size: number }) => (
   <span className="wy-crest" style={{ '--size': `${size}px` } as CSSProperties}><TeamLogo name={team.name} src={team.logoUrl} /></span>
@@ -29,7 +29,7 @@ function Leaders({ leaders, base }: { leaders: Leader[]; base: string }) {
   return (
     <div className="wy-top">
       {leaders.map((x) => (
-        <ToPlace key={x.playerId} base={base} place={playerPlace(x)} className="wy-leader" first={x.first}>
+        <ToPlace key={x.playerId} base={base} place={playerPlace(x.teamId, x.playerId)} className="wy-leader" first={x.first}>
           <Avatar name={x.name} src={x.avatarUrl} size={x.first ? 48 : 30} /><span>{x.name}</span><b className="font-logik-extended-bold">{x.value}</b>
         </ToPlace>
       ))}
@@ -49,6 +49,16 @@ function Running({ teams, of, base }: { teams: PrizeTeam[]; of: number; base: st
   );
 }
 
+function Player({ player: { id, name, teamId, avatarUrl }, base }: { player: NamedPlayer; base: string }) {
+  const t = useTranslations('prizesPage');
+  const shown = name ?? t('unknownPlayer', { id });
+  return (
+    <div className="wy-won">
+      <ToPlace base={base} place={playerPlace(teamId, id)} className="wy-holder"><Avatar name={shown} src={avatarUrl} size={54} /><span>{shown}</span></ToPlace>
+    </div>
+  );
+}
+
 export function Now({ now, base }: { now: Standing; base: string }) {
   const t = useTranslations('prizesPage');
   switch (now.kind) {
@@ -59,11 +69,7 @@ export function Now({ now, base }: { now: Standing; base: string }) {
     );
     case 'running': return <Running teams={now.teams} of={now.of} base={base} />;
     case 'leaders': return <Leaders leaders={now.leaders} base={base} />;
-    case 'player': return (
-      <div className="wy-won">
-        <ToPlace base={base} place={playerPlace(now.leader)} className="wy-holder"><Avatar name={now.leader.name} src={now.leader.avatarUrl} size={54} /><span>{now.leader.name}</span></ToPlace>
-      </div>
-    );
+    case 'player': return <Player player={now.player} base={base} />;
     case 'name': return <div className="wy-won"><span className="wy-holder"><span>{now.name}</span></span></div>;
     case 'open': return <small>{t('afterFinal')}</small>;
   }

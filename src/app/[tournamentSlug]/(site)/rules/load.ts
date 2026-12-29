@@ -1,7 +1,7 @@
 // What the rules pages read, kept out of the page files so a test can run it. Null means "no such
 // public tournament", or no such section: the page answers not-found.
 
-import { sectionOf } from '@/features/content';
+import { linkAddress, sectionOf } from '@/features/content';
 import { getRulebook } from '@/features/content/queries';
 import { rulesFonts } from '@/features/tournaments';
 import { frameOf } from '@/features/tournaments/queries';
@@ -19,7 +19,7 @@ export async function loadRulesPage(slug: string, word?: string) {
   if (word !== undefined && !section) return null;
   return {
     frame: frameOf(shell), book, section,
-    discord: shell.presentation.links.discord ?? null,
+    discord: linkAddress(shell.presentation.links.discord),
     fonts: book.length ? rulesFonts(shell.theme, WEIGHTS, assetOrigin()) : [],
   };
 }

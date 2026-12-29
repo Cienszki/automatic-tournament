@@ -1280,6 +1280,7 @@
   "prizesPage": {
     "title": "Prizes",
     "none": "The prizes will be announced soon.",
+    "unknownPlayer": "Unknown (ID: {id})",
     "place": "Place {from}",
     "places": "Places {from}–{to}",
     "item": "{n}× {name}",

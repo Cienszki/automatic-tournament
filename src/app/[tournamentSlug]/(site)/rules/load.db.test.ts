@@ -4,14 +4,22 @@ import { listRules } from '@/features/content/queries';
 import { importedDb, TOURNAMENT_ID } from '@/features/stats/testing/imported';
 import type { TestDb } from '@/platform/db/testing';
 
-const state = vi.hoisted(() => ({ db: null as unknown }));
+const state = vi.hoisted(() => ({ db: null as unknown, discord: null as string | null }));
 vi.mock('@/platform/db/client', () => ({ getDb: () => state.db }));
 vi.mock('@/platform/cache', async () => {
   const actual = await vi.importActual<typeof import('@/platform/cache')>('@/platform/cache');
   const { fakeDataCache } = await vi.importActual<typeof import('@/platform/cache/testing')>('@/platform/cache/testing');
   return { ...actual, cachedQuery: fakeDataCache().cachedQuery };
 });
-vi.mock('../../load-shell', async () => ({ loadShell: (await import('@/features/tournaments/queries')).getPublicTournamentShell }));
+vi.mock('../../load-shell', async () => {
+  const { getPublicTournamentShell } = await import('@/features/tournaments/queries');
+  return {
+    loadShell: async (slug: string) => {
+      const shell = await getPublicTournamentShell(slug);
+      return shell && state.discord ? { ...shell, presentation: { ...shell.presentation, links: { ...shell.presentation.links, discord: state.discord } } } : shell;
+    },
+  };
+});
 
 const { loadRulesPage } = await import('./load');
 
@@ -37,6 +45,16 @@ describe('the rules page', () => {
     expect((await loadRulesPage('pdl-s2', second.id))!.section?.slug).toBe(second.slug);
     expect(await loadRulesPage('pdl-s2', 'nie-ma-takiej')).toBeNull();
     expect(await loadRulesPage('no-such')).toBeNull();
+  });
+
+  it("leads to the organizer's Discord only over https", async () => {
+    const own = (await loadRulesPage('pdl-s2'))!.discord;
+    expect(own).toMatch(/^https:\/\/discord/);
+    for (const [given, shown] of [['javascript:alert(1)', null], ['discord.gg/x', 'https://discord.gg/x']]) {
+      state.discord = given;
+      expect((await loadRulesPage('pdl-s2'))!.discord).toBe(shown);
+    }
+    state.discord = null;
   });
 
   it("asks for the files of the rules' own font", async () => {

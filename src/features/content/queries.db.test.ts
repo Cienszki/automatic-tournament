@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { and, eq } from 'drizzle-orm';
+import { players, prizes, teams } from '@/platform/db';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { buildSeed, insertWorld, type SeedWorld } from '../../../scripts/seed';
 import { CONTEST_READS, listPrizes, listRules, loadContest, PRIZE_READS, RULEBOOK_READS } from './queries';
@@ -32,10 +34,29 @@ describe('the reads of the content feature', () => {
     expect(shown.map((x) => x.category)).not.toContain('Niespodzianka');
   });
 
+  it('keep a named winner without a name, and tell a team thrown out from one knocked out', async () => {
+    const id = 'seed-grupy';
+    const steam = '76561202999999999';
+    const before = await loadContest(t.db, id);
+    // The finished seed has teams that lost their way out: they may still have won a prize.
+    expect(before.outOfPlay.length).toBeGreaterThan(0);
+    expect(before.thrownOut).toEqual([]);
+    const banned = before.teams.find((x) => !before.outOfPlay.includes(x.id))!.id;
+    const status = (value: 'banned' | 'verified') => t.db.update(teams).set({ status: value }).where(and(eq(teams.tournamentId, id), eq(teams.id, banned)));
+    await t.db.insert(players).values({ steamId64: steam, nickname: null });
+    await t.db.update(prizes).set({ winnerSteamId64: steam }).where(and(eq(prizes.tournamentId, id), eq(prizes.id, 'kills')));
+    await status('banned');
+    expect((await listPrizes(t.db, id)).find((x) => x.id === 'kills')?.winnerPlayer).toEqual({ id: steam, name: null, teamId: null, avatarUrl: null });
+    const after = await loadContest(t.db, id);
+    expect(after.thrownOut).toEqual([banned]);
+    expect(new Set(after.outOfPlay)).toEqual(new Set([...before.outOfPlay, banned]));
+    await status('verified');
+  });
+
   it('read nothing of another tournament', async () => {
     expect(await listPrizes(t.db, 'seed-liga')).toEqual([]);
-    const { teams, contest } = await loadContest(t.db, 'seed-liga');
-    expect(teams.some((x) => world.teams.find((w) => w.id === x.id)?.tournamentId !== 'seed-liga')).toBe(false);
+    const { teams: own, contest } = await loadContest(t.db, 'seed-liga');
+    expect(own.some((x) => world.teams.find((w) => w.id === x.id)?.tournamentId !== 'seed-liga')).toBe(false);
     expect(contest.finished).toBe(false);
   });
 });

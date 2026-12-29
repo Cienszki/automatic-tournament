@@ -8,7 +8,7 @@ const season = model([
   { id: 'anna', role: 'Mid', kills: [35, 1, 1, 1], score: [10, 10, 10, 10], matchId: 'f' },
   { id: 'ola', role: 'Hard Support', kills: [2, 2, 2, 2], score: [13, 13, 13, 14], matchId: 's1' },
 ]);
-const facts = (final: boolean, over: Partial<RaceFacts> = {}): RaceFacts => ({ contest: bracket(final), teams, outOfPlay: new Set(), model: season, ...over });
+const facts = (final: boolean, over: Partial<RaceFacts> = {}): RaceFacts => ({ contest: bracket(final), teams, outOfPlay: new Set(), thrownOut: new Set(), model: season, ...over });
 
 // The full pool of the prototype: money and things for places, four special prizes.
 const place = (from: number, to: number) => ({ kind: 'place', from, to });
@@ -62,8 +62,45 @@ describe('a prize given by hand', () => {
   it('goes to a written name, a player or a team', () => {
     expect(hand({ winnerName: 'widz_z_czatu' })).toEqual({ kind: 'name', name: 'widz_z_czatu' });
     expect(hand({ winnerTeamId: 'q' })).toEqual({ kind: 'won', teams: [teams.get('q')] });
-    expect(hand({ winnerPlayer: { id: '7', name: 'Ola', teamId: 'q', avatarUrl: null } })).toEqual({ kind: 'player', leader: { playerId: '7', name: 'Ola', teamId: 'q', avatarUrl: null } });
+    const player = { id: '7', name: 'Ola', teamId: 'q', avatarUrl: null };
+    expect(hand({ winnerPlayer: player })).toEqual({ kind: 'player', player });
   });
+
+  it('keeps a winner without a known name, instead of the one the statistics point at', () => {
+    const player = { id: '7', name: null, teamId: null, avatarUrl: null };
+    const [line] = buildRace([prize({ id: 'k', category: 'Rzeźnik', rule: { kind: 'statistic', metric: 'kills', by: 'game' }, winnerPlayer: player })], facts(true));
+    expect(line.now).toEqual({ kind: 'player', player });
+  });
+
+  it('shows each winner beside the prize they won, and prizes of one winner together', () => {
+    const viewer = (id: string, winnerName: string | null) => prize({ id, category: 'Dla widza', rule: { kind: 'hand', how: 'Losowanie' }, winnerName });
+    const lines = buildRace([viewer('a', 'ala'), viewer('b', 'olo'), viewer('c', 'ala'), viewer('d', null)], facts(true));
+    expect(lines.map((l) => [l.items.map((i) => i.id), l.now])).toEqual([
+      [['a', 'c'], { kind: 'name', name: 'ala' }], [['b'], { kind: 'name', name: 'olo' }], [['d'], { kind: 'open' }],
+    ]);
+    expect(new Set(lines.map((l) => l.key)).size).toBe(3);
+    const shared = buildRace([prize({ id: 'q', rule: place(3, 4), winnerTeamId: 'q' }), prize({ id: 's', rule: place(3, 4), winnerTeamId: 's' })], facts(true));
+    expect(shared.map((l) => [l.items[0].id, l.now])).toEqual([['q', { kind: 'won', teams: [teams.get('q')] }], ['s', { kind: 'won', teams: [teams.get('s')] }]]);
+  });
+});
+
+describe('a team that was thrown out', () => {
+  const winners = (over: Partial<RaceFacts>) => buildRace([1, 2].map((n) => prize({ id: `${n}`, rule: place(n, n) })).concat(prize({ id: '3', rule: place(3, 4) })), facts(true, over))
+    .map((l) => (l.now.kind === 'won' ? l.now.teams.map((t) => t.id) : l.now.kind));
+
+  it('wins no place, and nobody moves up', () => {
+    expect(winners({ thrownOut: new Set(['p']), outOfPlay: new Set(['p']) })).toEqual(['open', ['r'], ['q', 's']]);
+    expect(winners({ thrownOut: new Set(['q']), outOfPlay: new Set(['q']) })).toEqual([['p'], ['r'], ['s']]);
+  });
+
+  it('is not one that was only knocked out', () => {
+    expect(winners({ outOfPlay: new Set(['r', 'q', 's']) })).toEqual([['p'], ['r'], ['q', 's']]);
+  });
+});
+
+it("a prize's picture is a safe address or none", () => {
+  const picture = (imageUrl: string) => buildRace([prize({ id: 'x', imageUrl })], facts(true))[0].items[0].imageUrl;
+  expect([picture('javascript:alert(1)'), picture('http://img.test/a.png'), picture('https://img.test/a.png')]).toEqual([null, null, 'https://img.test/a.png']);
 });
 
 describe('rows from the old platform', () => {

@@ -62,6 +62,11 @@ describe('Nagrody', () => {
     expect(plain(mvp.querySelector('.wy-words')?.textContent)).toBe('MVP finału300 złNajwięcej punktów fantasy w finale');
   });
 
+  it('names a winner nobody knows the name of by their account', () => {
+    show([line({ title: 'Rzeźnik', now: { kind: 'player', player: { id: '765', name: null, teamId: null, avatarUrl: null } } })]);
+    expect(rows()[0].querySelector('.wy-now')).toHaveTextContent('Nieznany (ID: 765)');
+  });
+
   it('shows a free-text row of the old platform with everything it says', () => {
     show([line({ title: 'Zwycięzca Fantasy', items: [item({ name: 'Karta Steam', note: 'Do wykorzystania w rok', written: true })] })]);
     expect(rows()[0]).toHaveTextContent('Zwycięzca FantasyKarta SteamDo wykorzystania w rokpo finale');
