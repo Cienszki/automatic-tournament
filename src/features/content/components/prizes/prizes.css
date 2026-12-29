@@ -57,12 +57,13 @@
 
 @container content (max-width: 900px) {
   .wy { padding: 8px 16px 24px; }
-  .wy-row { flex: none; max-height: none; grid-template-columns: 64px minmax(0, 1fr); gap: 10px 14px; padding: 18px 0; }
-  .wy-mark, .wy-row[data-metal="gold"] .wy-mark:not([data-wide]) { font-size: 46px; }
+  .wy-row, .wy-row[data-metal] { flex: none; max-height: none; grid-template-columns: 64px minmax(0, 1fr); gap: 10px 14px; padding: 18px 0; }
+  .wy-mark { font-size: 46px; }
   .wy-mark[data-wide] { font-size: 23px; }
   .wy-mark[data-wide="2"] { font-size: 16px; }
   .wy-prizes { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .wy-pics { width: auto; justify-content: flex-start; }
+  .wy-pics { width: auto; max-width: 100%; justify-content: flex-start; }
+  .wy-pics img { flex: 0 1 auto; min-width: 0; }
   .wy-now { grid-column: 2; }
   .wy-top { flex-wrap: wrap; gap: 12px 18px; }
 }
