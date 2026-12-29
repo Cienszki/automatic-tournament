@@ -3,7 +3,7 @@ import { bracketShape, type BracketShape } from '@/features/formats';
 import { CARDS, cardHeight, firstRow, fitCss, fitRules, fixedHeight, JUMP, slotsOf } from './fit';
 import { doubleBracket, singleBracket } from './testing';
 
-/** Wild cards before a double bracket: Letnia's shape, 22 teams. */
+/** Wild cards before a double bracket: an imported tournament of 22 teams has this shape. */
 const wild = (): BracketShape => bracketShape([...doubleBracket(8), ...[1, 2].map((n) => ({ id: `w${n}`, side: 'wildcard', round: 1, position: n, nextWinner: `l-1-${n}` }))]);
 const SHAPES: [string, BracketShape][] = [
   ['4 teams', bracketShape(singleBracket(4))], ['4 teams and a third place', bracketShape(singleBracket(4, true))], ['8 teams', bracketShape(singleBracket(8))],
