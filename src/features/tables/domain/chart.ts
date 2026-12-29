@@ -75,7 +75,7 @@ export function chartOf(q: ChartInput): Chart {
     const col = i + 1;
     const list = buckets(q.matches.filter((m) => m.round === col && bandOf(m.stage) === band));
     if (band === 'top' && q.tiebreak?.round === col) list.push({ id: TIE, record: text(q.tiebreak.record), matches: [], tie: q.tiebreak });
-    return { band, col, label: starts.get(`${band}-${col}`) ?? null, buckets: list };
+    return { band, col, label: bands.length > 1 ? starts.get(`${band}-${col}`) ?? null : null, buckets: list };
   }));
   return { cols: q.totalRounds, after: q.after, cells, bands, ends: endsOf(q) };
 }
@@ -94,6 +94,8 @@ function endsOf({ matches, placements, after }: ChartInput): Chart['ends'] {
 
 /** The chart's sizes in its own units: a record's heading, the gaps, a round's and a band's name. */
 export const CHART = { record: 20, cardGap: 6, bucketGap: 14, bandGap: 30, head: 26, label: 20, between: 3, width: 1440, height: 940, minRow: 24, maxRow: 52 } as const;
+/** A chart of one part needs no name over it: the page says it already. */
+export const labelRoom = ({ bands }: Pick<Chart, 'bands'>) => (bands.length > 1 ? CHART.label : 0);
 
 /** A column's height is `fixed + rows × row`. */
 interface Height { fixed: number; rows: number }
@@ -116,7 +118,7 @@ const tallest = (list: readonly Height[]): Height[] =>
  */
 export function rowLimits(chart: Chart): Height[] {
   const per = chart.bands.map((band) => tallest(chart.cells.filter((c) => c.band === band).map(heightOf)));
-  const base = CHART.head + chart.bands.length * CHART.label + (chart.bands.length - 1) * CHART.bandGap;
+  const base = CHART.head + labelRoom(chart) * chart.bands.length + (chart.bands.length - 1) * CHART.bandGap;
   const pairs = per.reduce<Height[]>((all, list) => all.flatMap((a) => list.map((b) => ({ rows: a.rows + b.rows, fixed: a.fixed + b.fixed }))), [{ rows: 0, fixed: base }]);
   return tallest(pairs).filter((h) => h.rows > 0);
 }

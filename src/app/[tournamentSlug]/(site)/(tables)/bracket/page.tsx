@@ -18,17 +18,21 @@ export function generateStaticParams(): { tournamentSlug: string }[] {
 
 type Props = { params: Promise<{ tournamentSlug: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+/** A format without playoffs, or whose organizer hides them, has no such page. */
+async function load(params: Props['params']) {
   const data = await loadTables((await params).tournamentSlug);
-  if (!data) notFound();
+  if (!data || !(data.view.shape.bracket || data.view.shape.lan)) notFound();
   setRequestLocale(data.shell.locale);
+  return data;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const data = await load(params);
   const t = await getTranslations('tables');
   return { title: `${t(data.view.shape.lan ? 'lines.lan' : 'playoffs')} – ${data.shell.name}` };
 }
 
 export default async function BracketPage({ params }: Props) {
-  const data = await loadTables((await params).tournamentSlug);
-  if (!data) notFound();
-  setRequestLocale(data.shell.locale);
+  const data = await load(params);
   return <BracketScreen view={data.view} />;
 }

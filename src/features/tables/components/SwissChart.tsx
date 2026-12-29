@@ -10,7 +10,7 @@ import type { CSSProperties } from 'react';
 import type { QualifierMatch } from '@/features/formats';
 import { matchPlace, type ScheduleView } from '@/features/schedule';
 import { hrefOf } from '@/features/site';
-import { CHART, chartOf, movesOf, rowLimits, showsTeam, type Bucket, type Chart, type ChartInput } from '../domain/chart';
+import { CHART, chartOf, labelRoom, movesOf, rowLimits, showsTeam, type Bucket, type Chart, type ChartInput } from '../domain/chart';
 import { TIE } from '../domain/chart-ids';
 import { MatchBox, type BoxSide, type BoxStyle } from './MatchBox';
 import { Roads } from './Roads';
@@ -53,7 +53,7 @@ export function SwissChart({ view, input }: { view: ScheduleView; input: ChartIn
   const chart = chartOf(input);
   const context: Context = { view, chart, box: { theme: view.theme, locale: view.season.locale, heading: false } };
   const limits = rowLimits(chart).map((h) => `(100cqh - ${h.fixed} * var(--u)) / ${h.rows}`);
-  const style = { '--cols': chart.cols, '--limit': limits.length ? `min(${limits.join(', ')})` : '100cqh', '--row-min': CHART.minRow, '--row-max': CHART.maxRow } as CSSProperties;
+  const style = { '--cols': chart.cols, '--label': labelRoom(chart), '--limit': limits.length ? `min(${limits.join(', ')})` : '100cqh', '--row-min': CHART.minRow, '--row-max': CHART.maxRow } as CSSProperties;
   return (
     <div className="sw-pane">
       <Roads style={style} moves={movesOf(input)}>

@@ -102,7 +102,7 @@ describe('a Swiss without a LAN', () => {
   it('is the lower half alone, with room for the planned rounds and a free pass as a win', () => {
     const q = plainSwiss(swiss());
     const chart = chartOf(q);
-    expect([chart.bands, chart.cols, chart.after, chart.cells.map((c) => c.label)]).toEqual([['bottom'], 4, 1, ['swiss', null, null, null]]);
+    expect([chart.bands, chart.cols, chart.after, chart.cells.map((c) => c.label)]).toEqual([['bottom'], 4, 1, [null, null, null, null]]);
     expect(chart.cells[1].buckets.map((b) => b.record)).toEqual(['1–0']);
     expect(chart.ends.size).toBe(0);
   });

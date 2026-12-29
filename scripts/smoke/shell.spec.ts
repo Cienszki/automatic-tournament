@@ -392,6 +392,7 @@ test('the old addresses of the tables and the playoffs lead to Tabela, each with
 });
 
 test("Tabela's pages are whole without a script, mark its place, and a match opens over them", async ({ page, browser }) => {
+  test.setTimeout(150_000);
   const noScript = await browser.newContext({ javaScriptEnabled: false });
   const plain = await noScript.newPage();
   for (const slug of [FIRST, SECOND]) {

@@ -31,7 +31,7 @@
   }
   .sw-round { display: contents; }
   .sw-name { grid-column: var(--col); grid-row: 1; align-self: start; padding: 0; margin: 0; border: 0; font-size: calc(12 * var(--u)); }
-  .sw-cell { grid-column: var(--col); position: relative; margin: 0; align-self: stretch; display: flex; flex-direction: column; min-width: 0; padding-top: calc(20 * var(--u)); }
+  .sw-cell { grid-column: var(--col); position: relative; margin: 0; align-self: stretch; display: flex; flex-direction: column; min-width: 0; padding-top: calc(var(--label) * var(--u)); }
   .sw-cell[data-band="top"] { grid-row: 2; }
   .sw-cell[data-band="bottom"] { grid-row: 4; }
   .sw-label { position: absolute; top: 0; left: 0; margin: 0; }
