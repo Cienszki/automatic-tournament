@@ -12,10 +12,10 @@ describe('sitemapEntries', () => {
     ]);
   });
 
-  it("lists a tournament's home page, rules and teams, dated by its last change", () => {
+  it("lists a tournament's home page, rules, schedule and teams, dated by its last change", () => {
     const entries = sitemapEntries('https://example.org', [t({})], NOW, new Map([['liga', ['ogc', 'psy']]]));
     expect(entries.map((e) => e.url)).toEqual([
-      'https://example.org', ...['', '/rules', '/teams', '/teams/ogc', '/teams/psy'].map((path) => `https://example.org/liga${path}`),
+      'https://example.org', ...['', '/rules', '/schedule', '/teams', '/teams/ogc', '/teams/psy'].map((path) => `https://example.org/liga${path}`),
     ]);
     expect(entries[1]).toEqual({ url: 'https://example.org/liga', lastModified: UPDATED.toISOString(), changeFrequency: 'weekly', priority: 1 });
     expect(entries[2]).toEqual({ url: 'https://example.org/liga/rules', lastModified: UPDATED.toISOString(), changeFrequency: 'monthly', priority: 0.7 });
@@ -24,10 +24,10 @@ describe('sitemapEntries', () => {
   it('lists no address that redirects or shows a retired view, whatever the format', () => {
     const formats: ListedTournament['formatPreset'][] = ['league', 'mmr-limited', 'swiss'];
     const urls = sitemapEntries('https://x.org', formats.map((formatPreset) => t({ slug: formatPreset, formatPreset })), NOW).map((e) => e.url);
-    for (const gone of ['/schedule', '/stats', '/groups', '/divisions', '/playoffs', '/about', '/faq', '/news', '/format-lan']) {
+    for (const gone of ['/stats', '/groups', '/divisions', '/playoffs', '/about', '/faq', '/news', '/format-lan']) {
       expect(urls.filter((u) => u.endsWith(gone))).toEqual([]);
     }
-    expect(urls).toHaveLength(1 + 3 * formats.length);
+    expect(urls).toHaveLength(1 + 4 * formats.length);
   });
 
   it('weights finished tournaments lower and leaves drafts out', () => {

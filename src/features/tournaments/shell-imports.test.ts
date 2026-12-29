@@ -22,7 +22,7 @@ const ENTRIES = [
   'src/app/[tournamentSlug]/(site)/teams/[teamId]/page.tsx',
   'src/app/[tournamentSlug]/(site)/teams/[teamId]/players/[playerId]/page.tsx',
   'src/app/[tournamentSlug]/(site)/schedule/page.tsx',
-  'src/app/api/v1/matches/detail/route.ts',
+  'src/app/api/v1/live/route.ts',
   'src/app/api/v1/search/route.ts',
   'src/app/api/v1/me/places/route.ts',
 ];
@@ -71,8 +71,8 @@ describe('the shell of every tournament page', () => {
     ]));
     // The old navbar is the old pages' only (their layout, which is not part of the shell).
     expect(rel).not.toContain('src/components/layout/TournamentNavbar.tsx');
-    // And the parts of a moved page that load on demand: the match dialog.
-    expect(rel).toEqual(expect.arrayContaining(['src/features/schedule/components/MatchDialog.tsx', 'src/features/teams/components/TeamsSection.tsx']));
+    // And the parts of a moved page: the schedule's, the match window's and the teams'.
+    expect(rel).toEqual(expect.arrayContaining(['src/features/schedule/components/schedule/visitor.tsx', 'src/features/teams/components/TeamsSection.tsx']));
     expect(rel).not.toContain('src/lib/firebase.ts');
     expect(rel).not.toContain('src/lib/api/tournaments.ts');
   });

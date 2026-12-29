@@ -58,31 +58,34 @@ const pieces = (text: string): string[] => text.trim().split(/\s+|(?<=[-–—/]
   return out.filter(Boolean);
 });
 
+/** The width of a run of text, in ems. */
+function runWidth(theme: Theme, style: HeadingStyle, spacing: number): (text: string) => number {
+  const { widths, factor } = headingLetters(theme, style);
+  return (text) => [...text].reduce((sum, c) => sum + characterWidth(c, widths) * factor + spacing, 0);
+}
+
+/**
+ * How wide a name is on one line and on the best two lines, in ems, so that the style sheet can
+ * choose its size from the room it has (`100cqw / width`). The same twice for a name that cannot
+ * break.
+ */
+export function nameWidths(theme: Theme, style: HeadingStyle, text: string, spacing = 0): { one: number; two: number } {
+  const width = runWidth(theme, style, spacing);
+  const words = text.trim().split(/\s+/);
+  const one = Math.max(0.5, width(words.join(' '))) * MARGIN;
+  const two = words.slice(1).reduce((best, _, i) => {
+    const lines = [words.slice(0, i + 1), words.slice(i + 1)].map((w) => width(w.join(' ')));
+    return Math.min(best, Math.max(...lines) * MARGIN);
+  }, one);
+  return { one, two };
+}
+
 /**
  * The width of the widest piece of `text` that cannot break, in ems (a multiple of the font size).
  * `spacing`: letter spacing in ems.
  */
 export function longestPiece(theme: Theme, style: HeadingStyle, text: string, spacing = 0): number {
-  const width = measure(theme, style, spacing);
-  return Math.max(0.5, ...pieces(text).map(width)) * MARGIN;
-}
-
-const measure = (theme: Theme, style: HeadingStyle, spacing: number) => {
-  const { widths, factor } = headingLetters(theme, style);
-  return (piece: string) => [...piece].reduce((sum, c) => sum + characterWidth(c, widths) * factor + spacing, 0);
-};
-
-/**
- * The narrowest box, in ems, that `text` fits in on at most `lines` lines (1 or 2), broken only
- * between words: a page sets `font-size: min(largest, 100cqw / this)` and the text always fits,
- * from the first paint.
- */
-export function textWidth(theme: Theme, style: HeadingStyle, text: string, { lines = 1, spacing = 0 }: { lines?: 1 | 2; spacing?: number } = {}): number {
-  const width = measure(theme, style, spacing);
-  const words = text.trim().split(/\s+/);
-  const whole = width(words.join(' '));
-  const broken = lines === 1 ? [] : words.slice(1).map((_, i) => Math.max(width(words.slice(0, i + 1).join(' ')), width(words.slice(i + 1).join(' '))));
-  return Math.max(0.5, Math.min(whole, ...broken)) * MARGIN;
+  return Math.max(0.5, ...pieces(text).map(runWidth(theme, style, spacing))) * MARGIN;
 }
 
 /** The theme with its text font as the heading font, to measure text that is not a heading. */

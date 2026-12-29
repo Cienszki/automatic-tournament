@@ -6,6 +6,8 @@
 
 import { getTranslations } from 'next-intl/server';
 import { z } from 'zod';
+import { scheduleToFind } from '@/features/schedule';
+import { getScheduleView } from '@/features/schedule/queries';
 import { buildSearchIndex, ID } from '@/features/site';
 import { getSearchRows } from '@/features/site/queries';
 import { searchSourceOf, type Translate } from '@/features/site/search-source';
@@ -23,10 +25,11 @@ const searchIndex = defineQueryRoute({
   async query({ input }) {
     const shell = await getTournamentShell(input.tournamentId);
     if (!shell || shell.status === 'draft') throw new NotFound('tournament', { id: input.tournamentId });
-    const [rows, t] = await Promise.all([getSearchRows(shell.id), getTranslations({ locale: shell.locale, namespace: 'site' })]);
+    const words = (namespace: 'site' | 'schedule' | 'rounds') => getTranslations({ locale: shell.locale, namespace });
+    const [rows, view, t, schedule, rounds] = await Promise.all([getSearchRows(shell.id), getScheduleView(shell), words('site'), words('schedule'), words('rounds')]);
     const { features } = shell;
     return buildSearchIndex(searchSourceOf(rows, {
-      locale: shell.locale, timeZone: shell.timeZone, format: shell.formatPreset,
+      format: shell.formatPreset, schedule: scheduleToFind(view, { t: schedule as Translate, r: rounds as Translate }),
       features: { pickem: features.pickem.enabled, fantasy: features.fantasy.enabled, cards: features.cards.enabled }, prizes: features.prizes.enabled,
     }, t as Translate));
   },

@@ -70,7 +70,7 @@ export function HomeNavigationProvider({ children }: { children: React.ReactNode
 export const useHomeNavigation = () => useContext(HomeNavigationContext);
 
 /** All homepage sections in display order; optional ones are dropped by getHomeSections. */
-const HOME_SECTION_ORDER = ['start', 'groups', 'schedule', 'stats', 'cards', 'pickem', 'my-team'] as const;
+const HOME_SECTION_ORDER = ['start', 'groups', 'stats', 'cards', 'pickem', 'my-team'] as const;
 export type HomeSectionKey = (typeof HOME_SECTION_ORDER)[number];
 
 export interface HomeSectionOptions {

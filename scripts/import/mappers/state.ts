@@ -36,6 +36,8 @@ export interface MapState {
   options: MapOptions;
   /** Slug → tournament id, from the global `tournaments` collection and the captures being imported. */
   slugToId: Map<string, string>;
+  /** Match id → the address its row in the database has already: it keeps it, and no new match gets it. */
+  storedSlugs: ReadonlyMap<string, string>;
   stageKinds: Map<string, 'round_robin' | 'swiss' | 'bracket'>;
   /** Group id → its stage id. */
   groupStage: Map<string, string>;
@@ -56,8 +58,9 @@ export interface MapState {
   matchesBefore: Map<string, Record<string, unknown>>;
 }
 
-export function newMapState(base: Pick<MapState, 'capture' | 'global' | 'ctx' | 'rows' | 'options' | 'slugToId'>): MapState {
+export function newMapState(base: Pick<MapState, 'capture' | 'global' | 'ctx' | 'rows' | 'options' | 'slugToId'> & Partial<Pick<MapState, 'storedSlugs'>>): MapState {
   return {
+    storedSlugs: new Map(),
     ...base,
     tournamentId: base.capture.tournamentId,
     stageKinds: new Map(),

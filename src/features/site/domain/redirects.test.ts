@@ -65,7 +65,8 @@ describe("where a place's address leads today", () => {
     expect(pathNow({ kind: 'teams' })).toBe('/teams');
     expect(pathNow({ kind: 'team', id: 'psy' })).toBe('/teams/psy');
     expect(pathNow({ kind: 'player', team: 'psy', id: 'doge' })).toBe('/teams/psy/players/doge');
-    expect(isBuilt({ kind: 'schedule', step: 'round-2' })).toBe(false);
+    expect(pathNow({ kind: 'schedule', step: 'round-2' })).toBe('/schedule/round-2');
+    expect(pathNow({ kind: 'match', id: 'statek-vs-bociarnia' })).toBe('/matches/statek-vs-bociarnia');
   });
 
   it("opens the rest on today's page for it", () => {
@@ -86,11 +87,6 @@ describe("where a place's address leads today", () => {
     expect(pathNow({ kind: 'rules', section: 'kary' })).toBe('/rules');
     expect(pathNow({ kind: 'account', tab: 'notifications' })).toBe('/account');
     expect(pathNow({ kind: 'account' })).toBe('/account');
-  });
-
-  it('opens a step and a match in Terminarz', () => {
-    expect(pathNow({ kind: 'schedule', step: 'round-2' })).toBe('/schedule');
-    expect(pathNow({ kind: 'match', id: 'm1' })).toBe('/schedule');
   });
 });
 

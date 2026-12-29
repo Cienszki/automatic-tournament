@@ -1,5 +1,5 @@
 {
-  "id": "8793491f-d381-430a-985e-22a608f7f6e1",
+  "id": "d9af4e39-9d5a-4860-a8a0-ec09fe655dcf",
   "prevId": "5e7f0e03-37b6-454c-981d-3439ce2fc037",
   "version": "7",
   "dialect": "postgresql",
@@ -2731,12 +2731,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "crest": {
-          "name": "crest",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
         "motto": {
           "name": "motto",
           "type": "text",
@@ -3588,6 +3582,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "stage_id": {
           "name": "stage_id",
           "type": "text",
@@ -3817,6 +3817,27 @@
             },
             {
               "expression": "replaces_match_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "matches_slug_unique": {
+          "name": "matches_slug_unique",
+          "columns": [
+            {
+              "expression": "tournament_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "slug",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

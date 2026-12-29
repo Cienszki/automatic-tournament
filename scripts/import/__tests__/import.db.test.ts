@@ -98,4 +98,33 @@ describe('running again', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('gives a match added later an address of its own, though its id sorts before the one that has it', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'import-slugs-'));
+    try {
+      const copy = join(dir, 'wiosenna');
+      cpSync(FIXTURES[1], copy, { recursive: true });
+      const file = join(copy, 'matches.jsonl');
+      const text = readFileSync(file, 'utf8').trimEnd();
+      const old = JSON.parse(text.split('\n')[0]) as { path: string; data: Record<string, unknown> };
+      const id = old.path.split('/').pop()!;
+      const { completedAt: _at, winnerId: _winner, game_ids: _games, ...data } = old.data;
+      const again = { ...old, path: old.path.replace(id, '000-second-meeting'), data: { ...data, status: 'scheduled' }, types: {} };
+      writeFileSync(file, `${text}\n${JSON.stringify(again)}\n`);
+      const manifestFile = join(copy, 'manifest.json');
+      const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
+      manifest.collections.matches.documents += 1;
+      writeFileSync(manifestFile, JSON.stringify(manifest));
+
+      const slugs = async () => new Map((await t.db.select({ id: s.matches.id, slug: s.matches.slug }).from(s.matches).where(eq(s.matches.tournamentId, old.path.split('/')[1]))).map((m) => [m.id, m.slug]));
+      const before = await slugs();
+      await runImport(t.db, [copy], OPTIONS);
+      const after = await slugs();
+      expect(after.get('000-second-meeting')).toBe(`${before.get(id)}-2`);
+      after.delete('000-second-meeting');
+      expect(after).toEqual(before);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

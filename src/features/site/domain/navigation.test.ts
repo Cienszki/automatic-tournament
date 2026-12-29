@@ -25,15 +25,15 @@ describe('the words a visitor sees', () => {
 
   it('shows Moja drużyna to a member of a team and Kącik castera to a caster, and to nobody else', () => {
     expect(shownWords(input({ features: ON }))).toEqual(['schedule', 'tables', 'teams', 'stats', 'pickem', 'fantasy', 'cards']);
-    expect(shownWords(input({ visitor: { team: { slug: 't1' }, caster: false, task: false } }))).toContain('myteam');
+    expect(shownWords(input({ visitor: { team: { id: 't1', slug: 't1' }, caster: false, task: false } }))).toContain('myteam');
     expect(shownWords(input({ visitor: { team: null, caster: true, task: false } }))).toEqual(['schedule', 'tables', 'teams', 'stats', 'caster']);
-    expect(shownWords(input({ features: ON, visitor: { team: { slug: 't' }, caster: true, task: false } })))
+    expect(shownWords(input({ features: ON, visitor: { team: { id: 't', slug: 't' }, caster: true, task: false } })))
       .toEqual(['schedule', 'tables', 'teams', 'stats', 'pickem', 'fantasy', 'cards', 'myteam', 'caster']);
   });
 
   it('never moves a word that every visitor sees', () => {
     const everyone = shownWords(input());
-    const most = shownWords(input({ features: ON, visitor: { team: { slug: 't' }, caster: true, task: true } }));
+    const most = shownWords(input({ features: ON, visitor: { team: { id: 't', slug: 't' }, caster: true, task: true } }));
     expect(most.slice(0, everyone.length)).toEqual(everyone);
   });
 });
@@ -45,7 +45,7 @@ describe('where each word opens', () => {
 
   it("opens a member's own team from Drużyny", () => {
     expect(wordPlace('teams', input())).toEqual({ kind: 'teams' });
-    expect(wordPlace('teams', input({ visitor: { team: { slug: 'psy' }, caster: false, task: false } }))).toEqual({ kind: 'team', id: 'psy' });
+    expect(wordPlace('teams', input({ visitor: { team: { id: 'psy', slug: 'psy' }, caster: false, task: false } }))).toEqual({ kind: 'team', id: 'psy' });
   });
 
   it('marks the word a place lives under, a match under Terminarz and a player under Drużyny', () => {
@@ -76,7 +76,7 @@ describe('the model', () => {
   });
 
   it("puts the dot on Moja drużyna while a captain's task is open", () => {
-    const visitor = { team: { slug: 't' }, caster: false, task: true };
+    const visitor = { team: { id: 't', slug: 't' }, caster: false, task: true };
     expect(navigationModel({ kind: 'teams' }, input({ visitor })).places.find((p) => p.id === 'myteam')?.dot).toBe(true);
     expect(navigationModel({ kind: 'teams' }, input({ visitor: { ...visitor, task: false } })).places.some((p) => p.dot)).toBe(false);
   });

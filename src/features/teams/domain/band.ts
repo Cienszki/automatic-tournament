@@ -2,7 +2,7 @@
 // names are in the tournament's fonts (so that each is drawn as large as its box allows from the first
 // paint, before any font has loaded), and the sign-ups' numbers. Pure; plain JSON.
 
-import { asText, textWidth } from '@/features/tournaments';
+import { asText, nameWidths } from '@/features/tournaments';
 import type { Theme } from '@/platform/db/schema/json';
 import { teamDirectory, type TeamHeader } from './directory';
 import type { Season } from './season';
@@ -36,10 +36,11 @@ const round = (n: number) => Math.round(n * 100) / 100;
 function fitOf(theme: Theme, team: TeamHeader, short: string): TeamFit {
   const caps = team.name.toUpperCase();
   const text = asText(theme);
+  const title = nameWidths(theme, 'name', caps);
   return {
-    title: round(textWidth(theme, 'name', caps, { lines: 2 })), line: round(textWidth(theme, 'name', caps)), text: round(textWidth(text, 'name', team.name)),
-    stripe: round(textWidth(text, 'name', caps, { spacing: 0.1 })), motto: round(textWidth(text, 'name', team.motto ?? '')),
-    letters: round(textWidth(theme, 'name', lettersOf(short))), lettersText: round(textWidth(text, 'name', lettersOf(short))),
+    title: round(title.two), line: round(title.one), text: round(nameWidths(text, 'name', team.name).one),
+    stripe: round(nameWidths(text, 'name', caps, 0.1).one), motto: round(nameWidths(text, 'name', team.motto ?? '').one),
+    letters: round(nameWidths(theme, 'name', lettersOf(short)).one), lettersText: round(nameWidths(text, 'name', lettersOf(short)).one),
   };
 }
 
@@ -55,7 +56,7 @@ export type NameFits = Record<string, { text: number; title: number }>;
 
 export function nameFits(theme: Theme, names: readonly string[]): NameFits {
   const text = asText(theme);
-  return Object.fromEntries(names.map((name) => [name, { text: round(textWidth(text, 'name', name)), title: round(textWidth(theme, 'name', name.toUpperCase())) }]));
+  return Object.fromEntries(names.map((name) => [name, { text: round(nameWidths(text, 'name', name).one), title: round(nameWidths(theme, 'name', name.toUpperCase()).one) }]));
 }
 
 export interface SignUps {

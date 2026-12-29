@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { themeSchema } from '@/platform/db/schema/json';
 import { defaultTheme } from '../../../../scripts/seed/defaults';
-import { asText, longestPiece, textWidth } from './heading-width';
+import { asText, longestPiece, nameWidths } from './heading-width';
 
 const theme = (header: string, custom: { id: string; family: string; type: 'local' | 'google'; category: string; variants: string[]; path?: string }[] = []) =>
   themeSchema.parse({ ...defaultTheme(), fonts: { header, body: 'Inter', custom } });
@@ -41,28 +41,30 @@ describe('longestPiece', () => {
     expect(longestPiece(uploaded, 'name', 'Bociarnia')).toBeGreaterThan(longestPiece(theme('Inter'), 'name', 'Bociarnia') * 1.2);
   });
 
-  it('never divides by nothing', () => {
-    expect(textWidth(theme('Inter'), 'name', '  ', { lines: 2 })).toBeGreaterThan(0);
-    expect(longestPiece(theme('Inter'), 'name', '  ')).toBeGreaterThan(0);
+  it('gives a name one line or its best two, and the same twice when it cannot break', () => {
+    const t = theme('local-oxanium-extrabold');
+    const { one, two } = nameWidths(t, 'name', 'DWA RAZY I DO BAZY');
+    expect(two).toBeGreaterThan(one / 2);
+    expect(two).toBeLessThan(one * 0.6);
+    const single = nameWidths(t, 'name', 'BOCIARNIA');
+    expect(single.two).toBe(single.one);
+    expect(single.one).toBe(longestPiece(t, 'name', 'BOCIARNIA'));
+    expect(nameWidths(t, 'name', '').one).toBeGreaterThan(0);
   });
-});
 
-describe('textWidth', () => {
-  const t = theme('local-oxanium-extrabold');
-  const one = (text: string) => textWidth(t, 'name', text);
-
-  it('is the whole line, spaces included', () => {
-    expect(one('Randomowe Jasie')).toBeGreaterThan(one('Randomowe') + one('Jasie'));
-    expect(one('Bociarnia')).toBe(longestPiece(t, 'name', 'Bociarnia'));
+  it('never divides by nothing', () => {
+    expect(longestPiece(theme('Inter'), 'name', '  ')).toBeGreaterThan(0);
   });
 
   it('breaks two lines where the longer of them is shortest, only between words', () => {
-    expect(textWidth(t, 'name', 'Klub Smakoszy Dota', { lines: 2 })).toBe(one('Klub Smakoszy'));
-    expect(textWidth(t, 'name', 'Bociarnia', { lines: 2 })).toBe(one('Bociarnia'));
-    expect(textWidth(t, 'name', 'LATE-GAMING', { lines: 2 })).toBe(one('LATE-GAMING'));
+    const t = theme('local-oxanium-extrabold');
+    const one = (text: string) => nameWidths(t, 'name', text).one;
+    expect(one('Randomowe Jasie')).toBeGreaterThan(one('Randomowe') + one('Jasie'));
+    expect(nameWidths(t, 'name', 'Klub Smakoszy Dota').two).toBe(one('Klub Smakoszy'));
+    expect(nameWidths(t, 'name', 'LATE-GAMING').two).toBe(one('LATE-GAMING'));
   });
 
   it("measures the theme's text font when asked for text", () => {
-    expect(textWidth(asText(t), 'name', 'Doge')).toBe(textWidth(theme('Inter'), 'name', 'Doge'));
+    expect(nameWidths(asText(theme('local-oxanium-extrabold')), 'name', 'Doge')).toEqual(nameWidths(theme('Inter'), 'name', 'Doge'));
   });
 });

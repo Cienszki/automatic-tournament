@@ -5,7 +5,7 @@ import 'server-only';
 import { and, asc, eq, isNull, ne } from 'drizzle-orm';
 import { can, loadRoles } from '@/platform/auth';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
-import { getDb, groups, matches, ruleSections, scoped, stages, teamMembers, teams, tournaments, userLinks, type Db } from '@/platform/db';
+import { getDb, groups, ruleSections, scoped, teamMembers, teams, tournaments, userLinks, type Db } from '@/platform/db';
 import { playerSlugs, teamSlugs } from './domain/slugs';
 
 /** The visitor's places in one tournament: what the rail and the account menu show only to them. */
@@ -61,31 +61,22 @@ export async function listTeamSlugs(db: Db = getDb()): Promise<Map<string, strin
 export interface SearchRows {
   teams: { id: string; slug: string; name: string; tag: string | null; logoUrl: string | null }[];
   players: { teamId: string; slug: string; name: string }[];
-  matches: {
-    id: string; stageKind: 'round_robin' | 'swiss' | 'bracket'; round: number; matchday: number | null; teamAId: string | null; teamBId: string | null;
-    status: string; scoreA: number | null; scoreB: number | null; scheduledAt: string | null;
-  }[];
   groups: { id: string; name: string; stageId: string }[];
   rules: { id: string; title: string }[];
 }
 
 /** Statements `readSearchRows` runs, whatever the size of the tournament. */
-export const SEARCH_READS = 5;
+export const SEARCH_READS = 4;
 
 export async function readSearchRows(db: Db, tournamentId: string): Promise<SearchRows> {
   const t = scoped(db, tournamentId);
-  const [teamRows, memberRows, matchRows, groupRows, ruleRows] = await Promise.all([
+  const [teamRows, memberRows, groupRows, ruleRows] = await Promise.all([
     t.select({ id: teams.id, name: teams.name, tag: teams.tag, logoUrl: teams.logoUrl, status: teams.status, registeredAt: teams.registeredAt })
       .from(teams).orderBy(asc(teams.name)),
     t.select({
       id: teamMembers.id, teamId: teamMembers.teamId, nickname: teamMembers.nickname, steamId64: teamMembers.steamId64,
       joinedAt: teamMembers.joinedAt, leftAt: teamMembers.leftAt,
     }).from(teamMembers, ne(teamMembers.kind, 'coach')).orderBy(asc(teamMembers.nickname)),
-    t.select({
-      id: matches.id, stageKind: stages.kind, round: matches.round, matchday: matches.matchday, teamAId: matches.teamAId, teamBId: matches.teamBId,
-      status: matches.status, scoreA: matches.scoreA, scoreB: matches.scoreB, scheduledAt: matches.scheduledAt,
-    }).from(matches).innerJoin(stages, and(eq(stages.tournamentId, matches.tournamentId), eq(stages.id, matches.stageId)))
-      .orderBy(asc(matches.scheduledAt), asc(matches.id)),
     t.select({ id: groups.id, name: groups.name, stageId: groups.stageId }).from(groups).orderBy(asc(groups.position)),
     t.select({ id: ruleSections.id, title: ruleSections.title }).from(ruleSections).orderBy(asc(ruleSections.position)),
   ]);
@@ -96,12 +87,11 @@ export async function readSearchRows(db: Db, tournamentId: string): Promise<Sear
     teams: teamRows.filter((x) => x.status !== 'rejected').map(({ id, name, tag, logoUrl }) => ({ id, slug: slugs.get(id)!, name, tag, logoUrl })),
     players: memberRows.filter((m) => m.leftAt === null).map((m) => ({ teamId: m.teamId, slug: names.get(m.id)!, name: m.nickname })),
     groups: groupRows, rules: ruleRows,
-    matches: matchRows.map((m) => ({ ...m, scheduledAt: m.scheduledAt ? m.scheduledAt.toISOString() : null })),
   };
 }
 
-/** A new team, player, match, group or rules section changes the index. */
+/** A new team, player, group or rules section changes these rows; the matches come from the schedule. */
 export const getSearchRows = cachedQuery(
   (tournamentId: string) => readSearchRows(getDb(), tournamentId),
-  { name: 'site.searchRows', tags: (tournamentId) => tournamentTags(tournamentId, 'teams', 'matches', 'content') },
+  { name: 'site.searchRows', tags: (tournamentId) => tournamentTags(tournamentId, 'teams', 'content') },
 );

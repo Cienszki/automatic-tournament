@@ -43,8 +43,6 @@ import { PageAtmosphere } from '@/components/ui/PageAtmosphere';
 import { ScaledStage } from '@/components/ui/ScaledStage';
 import { CHAMFER_CLIP } from '@/components/ui/chamfer';
 
-// The schedule section, loaded on demand
-const ScheduleSection = dynamic(() => import('@/components/schedule/ScheduleSection'), { ssr: false });
 
 // Stats hub: every stats view (rankings, records, games, match prep…) inside one section
 const StatsHub = dynamic(() => import('@/components/stats-hub/StatsHub'), { ssr: false });
@@ -125,7 +123,6 @@ function MaybeStage({ on, children }: { on: boolean; children: React.ReactNode }
 const SECTION_LABELS: Record<HomeSectionKey, string> = {
   start: 'Start',
   groups: 'Tabele',
-  schedule: 'Terminarz',
   stats: 'Statystyki',
   cards: 'Gra karciana',
   pickem: 'Pick\'em',
@@ -265,15 +262,9 @@ export function TournamentHomePage() {
   // ── Auth state ───
   /** The "Moja drużyna" section (and hero button) shows: a captain here, or one of its casters */
   const [hasTeam, setHasTeam] = useState(false);
-  // The team the signed-in user captains here (the schedule shows its next match)
-  const [myTeamId, setMyTeamId] = useState<string | null>(null);
 
   // ── Divisions data (both tournament types via usePDLData) ───
   const { divisions, loading: pdlLoading } = usePDLData();
-  const scheduleGroups = useMemo(() => divisions.map(d => ({ id: d.id, name: d.name, color: d.color, tier: d.tier })), [divisions]);
-
-  // ── Schedule data ───
-  const [matches, setMatches] = useState<Match[]>([]);
 
   // ── Playoffs data ───
   const [playoffMatches, setPlayoffMatches] = useState<PlayoffMatch[]>([]);
@@ -357,7 +348,7 @@ export function TournamentHomePage() {
   // Check captain status
   useEffect(() => {
     const checkCaptain = async () => {
-      if (!user || !tournament?.id) { setHasTeam(false); setMyTeamId(null); return; }
+      if (!user || !tournament?.id) { setHasTeam(false); return; }
       try {
         const teamsRef = isLegacyTournament
           ? collection(db, 'teams')
@@ -365,7 +356,6 @@ export function TournamentHomePage() {
         const q = query(teamsRef, where('captainId', '==', user.uid));
         const snap = await getDocs(q);
         setHasTeam(!snap.empty);
-        setMyTeamId(snap.docs[0]?.id ?? null);
         // A caster without a team gets the same section: the account page shows their caster desk
         if (snap.empty && !isLegacyTournament) {
           const r = await fetch(`/api/casters?t=${encodeURIComponent(tournament.id)}&check=1`, { headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
@@ -373,73 +363,10 @@ export function TournamentHomePage() {
         }
       } catch {
         setHasTeam(false);
-        setMyTeamId(null);
       }
     };
     checkCaptain();
   }, [user, tournament?.id, isLegacyTournament]);
-
-  // Fetch schedule matches
-  useEffect(() => {
-    const load = async () => {
-      if (!tournament?.id) return;
-      try {
-        const matchesRef = isLegacyTournament
-          ? collection(db, 'matches')
-          : collection(db, 'tournaments', tournament.id, 'matches');
-        const snap = await getDocs(matchesRef);
-        const fetched: Match[] = snap.docs.map(docSnap => {
-          const data = docSnap.data();
-          const mapTeam = (td: unknown) => {
-            if (typeof td === 'object' && td !== null) return td;
-            return { id: String(td), name: 'TBA', score: 0, logoUrl: '' };
-          };
-          const teamAObj = mapTeam(data.teamA);
-          const teamBObj = mapTeam(data.teamB);
-          return {
-            id: docSnap.id,
-            teamA: teamAObj,
-            teamB: teamBObj,
-            teams: [(teamAObj as { id: string }).id, (teamBObj as { id: string }).id],
-            status: data.status || 'scheduled',
-            scheduledFor: data.scheduledFor || data.scheduled_for || '',
-            schedulingStatus: data.schedulingStatus || 'unscheduled',
-            completed_at: data.completed_at,
-            scoreA: data.scoreA,
-            scoreB: data.scoreB,
-            round: data.round,
-            matchday: data.matchday,
-            group_id: data.group_id,
-            bestOf: data.bestOf || 2,
-            series_format: data.series_format,
-            approvedStandins: data.approvedStandins,
-            deadline: data.deadline,
-            isPlayoff: data.isPlayoff,
-            playoffCode: data.playoffCode,
-            playoff_round: data.playoff_round,
-            isSwissByeMatch: data.isSwissByeMatch,
-            isBanForfeit: data.isBanForfeit,
-            divisionId: data.divisionId,
-            winnerId: data.winnerId,
-            stage: data.lanStage,
-            slot: data.lanSlot,
-            rescheduleRequest: data.rescheduleRequest,
-            forfeit: data.forfeit,
-            extra: data.extra,
-            replacesMatchId: data.replacesMatchId,
-            replacedByMatchId: data.replacedByMatchId,
-            casters: data.casters,
-          } as unknown as Match;
-        });
-        // A Swiss round shows every match, scheduled or not ("TBD"); other
-        // formats list only matches that have a date.
-        setMatches(tournament.type === 'swiss' ? fetched : fetched.filter(m => m.scheduledFor));
-      } catch (err) {
-        console.error('Failed to load schedule matches:', err);
-      }
-    };
-    load();
-  }, [tournament?.id, tournament?.type, isLegacyTournament]);
 
   // Fetch playoffs
   useEffect(() => {
@@ -1007,28 +934,21 @@ export function TournamentHomePage() {
         </FullScreenSection>
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 3: Schedule Carousel
-           ═══════════════════════════════════════════════════════════ */}
-        <FullScreenSection isActive={currentSection === 2} isMobile={isMobile} id="home-section-2">
-          <ScheduleSection matches={matches} groups={scheduleGroups} myTeamId={myTeamId} />
-        </FullScreenSection>
-
-        {/* ═══════════════════════════════════════════════════════════
-            VIEW 4: Stats (rankings, match prep and the rest are views inside the hub)
+            VIEW 3: Stats (rankings, match prep and the rest are views inside the hub)
            ═══════════════════════════════════════════════════════════ */}
         <FullScreenSection isActive={currentSection === sectionIndex('stats')} isMobile={isMobile} id={`home-section-${sectionIndex('stats')}`}>
           <StatsHub active={currentSection === sectionIndex('stats')} />
         </FullScreenSection>
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 6: The card game (desktop; phones get a notice)
+            VIEW 4: The card game (desktop; phones get a notice)
            ═══════════════════════════════════════════════════════════ */}
         <FullScreenSection isActive={currentSection === sectionIndex('cards')} isMobile={isMobile} id={`home-section-${sectionIndex('cards')}`}>
           <CardsSection active={currentSection === sectionIndex('cards')} />
         </FullScreenSection>
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 7: Pick'em (only when enabled — no "unavailable" placeholder view)
+            VIEW 5: Pick'em (only when enabled — no "unavailable" placeholder view)
            ═══════════════════════════════════════════════════════════ */}
         {pickemEnabled && (
           <FullScreenSection isActive={currentSection === sectionIndex('pickem')} isMobile={isMobile} id={`home-section-${sectionIndex('pickem')}`} allowOverflow>
@@ -1042,7 +962,7 @@ export function TournamentHomePage() {
         )}
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 8: The account page (everyone signed in; captains' team views) — always the last section
+            VIEW 6: The account page (everyone signed in; captains' team views) — always the last section
            ═══════════════════════════════════════════════════════════ */}
         {signedIn && (
           <FullScreenSection isActive={currentSection === sectionIndex('my-team')} isMobile={isMobile} id={`home-section-${sectionIndex('my-team')}`}>

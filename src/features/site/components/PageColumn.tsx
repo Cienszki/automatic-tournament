@@ -4,13 +4,15 @@
 // the visitor moves between its tabs, so the band never re-mounts. Server component.
 
 import type { ReactNode } from 'react';
+import type { Place } from '../domain/places';
 import type { TabRow } from './frame-context';
 import { FolderTabs } from './FolderTabs';
 
-export function PageColumn({ tabs, children }: { tabs?: TabRow[] | null; children: ReactNode }) {
+/** `at`: the place these tabs stand at when the address is not one of theirs (a match's step). */
+export function PageColumn({ tabs, at, children }: { tabs?: TabRow[] | null; at?: Place; children: ReactNode }) {
   return (
     <div className="site-col" data-band={tabs?.length ? tabs.length : undefined}>
-      {tabs && tabs.length > 0 && <FolderTabs rows={tabs} />}
+      {tabs && tabs.length > 0 && <FolderTabs rows={tabs} at={at} />}
       <div className="site-col-page">{children}</div>
     </div>
   );

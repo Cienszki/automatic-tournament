@@ -23,17 +23,17 @@ vi.mock('@/platform/cache', async () => {
 vi.mock('next-intl/server', async () => {
   const { createTranslator } = await vi.importActual<typeof import('next-intl')>('next-intl');
   const messages = (await import('../../../../../messages/pl.json')).default;
-  return { getTranslations: async ({ locale, namespace }: { locale: string; namespace: string }) => createTranslator({ locale, messages, namespace: namespace as 'teamPage.rounds' }) };
+  return { getTranslations: async ({ locale, namespace }: { locale: string; namespace: string }) => createTranslator({ locale, messages, namespace: namespace as 'rounds' }) };
 });
 // React's per-request cache exists only inside Next's server; the loaders are the same without it.
-vi.mock('react', async () => ({ ...(await vi.importActual<typeof import('react')>('react')), cache: <T>(f: T) => f }));
+vi.mock('react', async () => ({ ...(await vi.importActual<typeof import('react')>('react')), cache: <T>(read: T) => read }));
 vi.mock('../../load-shell', async () => ({ loadShell: (await import('@/features/tournaments/queries')).getPublicTournamentShell }));
 
 const { tagsForChange } = await import('@/platform/cache/changes');
 const { insertPermissionWorld } = await import('@/platform/auth/testing');
 const { getCachedDataset } = await import('@/features/stats/queries');
-const { getMatchDetail } = await import('@/features/schedule/queries');
-const { loadSchedulePage } = await import('../schedule/load');
+const { loadSchedule } = await import('../schedule/load');
+const { loadMatch } = await import('../matches/load');
 const { loadPlayer, loadReadable, loadTeam, loadTeamAddress, loadTeamsLayout } = await import('./load');
 const { aMatch, aMember, aStage } = await import('../../../../../scripts/seed');
 
@@ -58,12 +58,12 @@ const setStatus = (status: 'draft' | 'active') => t.db.update(tournaments).set({
 /** What every public read of t-one answers: each page's data, the team's address, and the two API reads. */
 const publicReads = async () => ({
   teams: await loadTeamsLayout('t-one'),
-  schedule: await loadSchedulePage('t-one'),
+  schedule: await loadSchedule('t-one'),
   team: await loadTeam('t-one', 'druzyna-a'),
   address: await loadTeamAddress('t-one', 'team-a'),
   player: await loadPlayer('t-one', 'druzyna-a', 'doge'),
   dataset: await getCachedDataset('t-one'),
-  match: await getMatchDetail('t-one', 'm1'),
+  match: await loadMatch('t-one', 'm1'),
 });
 
 describe('unpublishing a tournament', () => {
@@ -71,11 +71,11 @@ describe('unpublishing a tournament', () => {
     const before = await publicReads();
     expect(before.teams?.teams.map((team) => [team.name, team.slug])).toEqual([['Drużyna A', 'druzyna-a'], ['Drużyna B', 'druzyna-b']]);
     expect(before.team?.page.matches.next?.id).toBe('m1');
-    expect(before.schedule?.schedule.matches).toBe(1);
+    expect(before.schedule?.view.season.matches.map((m) => m.id)).toEqual(['m1']);
     expect(before.address).toEqual({ moved: '/t-one/teams/druzyna-a' });
     expect(before.player).toMatchObject({ data: { page: { name: 'Doge' }, teamName: 'Drużyna A' }, href: '/t-one/teams/druzyna-a/players/doge' });
     expect(before.dataset).not.toBeNull();
-    expect(before.match?.id).toBe('m1');
+    expect(before.match?.m.id).toBe('m1');
 
     await setStatus('draft');
     try {
@@ -93,7 +93,7 @@ describe('unpublishing a tournament', () => {
   it('answers not-found for a slug that cannot be a tournament or names none', async () => {
     for (const slug of ['Not A Slug', 'no-such']) {
       expect(await loadTeamsLayout(slug)).toBeNull();
-      expect(await loadSchedulePage(slug)).toBeNull();
+      expect(await loadSchedule(slug)).toBeNull();
       expect(await loadTeamAddress(slug, 'team-a')).toBeNull();
     }
   });
@@ -139,7 +139,8 @@ describe('a change of one kind of data', () => {
     cache().invalidate(tagsForChange('t-one', 'results'));
     const lists = await Promise.all(['druzyna-a', 'druzyna-b'].map(async (slug) => (await loadTeam('t-one', slug))!.page.matches));
     expect(lists.map((l) => [l.next, l.rest.map((m) => [m.result, m.score])])).toEqual([[null, [['won', [2, 0]]]], [null, [['lost', [0, 2]]]]]);
-    expect(JSON.stringify((await loadSchedulePage('t-one'))!.schedule.layout)).toContain('"status":"completed"');
-    expect((await getMatchDetail('t-one', 'm1'))!.rosters).toBeNull();
+    expect((await loadSchedule('t-one'))!.view.season.byId.get('m1')).toMatchObject({ status: 'done', scoreA: 2, winnerId: 'team-a' });
+    expect((await loadMatch('t-one', 'm1'))!.window.m).toMatchObject({ status: 'done', scoreA: 2 });
+    expect(await loadMatch('t-one', 'm2')).toBeNull();
   });
 });

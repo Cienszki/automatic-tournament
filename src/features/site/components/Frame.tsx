@@ -58,7 +58,7 @@ function ProgressLine() {
   return slow ? <span aria-hidden className="site-progress"><span /></span> : null;
 }
 
-export function FrameRoot({ background, children }: { background: ChromeImages['background']; children: ReactNode }) {
+export function FrameRoot({ background, sheet, children }: { background: ChromeImages['background']; sheet?: ReactNode; children: ReactNode }) {
   const { data, go } = useFrame();
   const { tournament, theme } = useTournament();
   const root = useRef<HTMLDivElement>(null);
@@ -94,6 +94,7 @@ export function FrameRoot({ background, children }: { background: ChromeImages['
         </main>
       </div>
       <div className="site-tabbar"><TabBar /></div>
+      <ErrorBoundary key={tournament?.slug} section="match">{sheet}</ErrorBoundary>
       <FrameKeys />
       <SearchHost />
       <PackFinder />

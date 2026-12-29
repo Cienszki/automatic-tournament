@@ -24,6 +24,7 @@ export {
 export { TIEBREAKERS } from './domain/ranking/tiebreakers/catalogue';
 export type { Tiebreaker, TiebreakStep } from './domain/ranking/tiebreaker';
 export type { RankingContext } from './domain/ranking/records';
+export { comesFrom, roundName, type RoundTranslator } from './domain/bracket/round-words';
 export { bracketRounds, type BracketRound, type RoundKind, type RoundMatch } from './domain/bracket/rounds';
 export type {
   MatchKind,

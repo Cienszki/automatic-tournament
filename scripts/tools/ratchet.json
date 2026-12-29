@@ -9,10 +9,10 @@
       "lintWarnings": 0
     },
     "src/components": {
-      "files": 173,
-      "lines": 36883,
+      "files": 172,
+      "lines": 36137,
       "any": 43,
-      "useClient": 148,
+      "useClient": 147,
       "lintWarnings": 32
     },
     "src/server": {

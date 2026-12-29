@@ -1,17 +1,15 @@
-// A match opened from a page of the frame: the sheet over that page (an intercepting route in the
-// `sheet` slot, NAVIGATION.md section 11). WP-09c draws the sheet; until then it sends the visitor
-// where the match's own address does.
+// A match opened from a page of the tournament: its window over that page, at the match's own address.
+// Next gives the tab no title from an intercepted page: the sheet does (MatchSheet.tsx).
 
-import { notFound, redirect } from 'next/navigation';
-import { matchHref } from '../../../matches/match-address';
+import { MatchInSheet, type MatchProps } from '../../../matches/sheet';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
+export const revalidate = false;
+export const dynamicParams = true;
+export function generateStaticParams(): { tournamentSlug: string; matchId: string }[] {
+  return [];
+}
 
-type Props = { params: Promise<{ tournamentSlug: string; matchId: string }> };
-
-export default async function MatchSheet({ params }: Props) {
-  const { tournamentSlug, matchId } = await params;
-  const href = await matchHref(tournamentSlug, matchId);
-  if (!href) notFound();
-  redirect(href);
+export default function OpenedMatchPage(props: MatchProps) {
+  return <MatchInSheet {...props} />;
 }

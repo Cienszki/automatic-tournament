@@ -89,12 +89,10 @@ describe("the visitor's places in a tournament", () => {
 });
 
 describe('the search index rows', () => {
-  it("hold the tournament's teams (not the rejected), its players without coaches or leavers, its matches and rules", async () => {
+  it("hold the tournament's teams (not the rejected), its players without coaches or leavers, and its rules", async () => {
     const rows = await readSearchRows(t.db, 't-one');
     expect(rows.teams.map((x) => [x.id, x.slug])).toEqual([['team-a', 'druzyna-a'], ['team-b', 'druzyna-b']]);
     expect(rows.players).toEqual([{ teamId: 'team-b', slug: 'czlonek', name: 'Członek' }]);
-    expect(rows.matches.map((m) => [m.id, m.stageKind, m.round, m.status])).toEqual([['r1', 'swiss', 1, 'completed'], ['r2', 'swiss', 2, 'scheduled']]);
-    expect(rows.matches[0].scheduledAt).toBe('2026-11-20T18:00:00.000Z');
     expect(rows.rules).toEqual([{ id: 'zapisy', title: 'Zapisy' }, { id: 'kary', title: 'Kary' }]);
     expect(JSON.parse(JSON.stringify(rows))).toEqual(rows);
   });
@@ -102,7 +100,6 @@ describe('the search index rows', () => {
   it('hold nothing of another tournament', async () => {
     const rows = await readSearchRows(t.db, 't-two');
     expect(rows.teams.map((x) => x.id)).toEqual(['team-x']);
-    expect(rows.matches).toEqual([]);
     expect(rows.rules).toEqual([]);
   });
 

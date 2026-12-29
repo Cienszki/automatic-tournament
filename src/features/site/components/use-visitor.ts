@@ -25,7 +25,7 @@ export interface VisitorView {
 
 const NOBODY: VisitorView = { places: GUEST, signedIn: false, staff: false, casterTools: false, steamId: null };
 
-interface PlacesAnswer { team: { slug: string } | null; caster: boolean; staff: boolean; steamId: string | null }
+interface PlacesAnswer { team: { id: string; slug: string } | null; caster: boolean; staff: boolean; steamId: string | null }
 
 async function json<T>(request: Promise<Response>): Promise<T | null> {
   try {
@@ -55,7 +55,7 @@ export function useVisitorPlaces(tournamentId: string): VisitorView {
       const isCaster = !!mine?.caster || !!caster?.caster;
       const staff = !!mine?.staff || admin;
       setView({
-        places: { team: mine?.team ? { slug: mine.team.slug } : null, caster: isCaster, task: false },
+        places: { team: mine?.team ? { id: mine.team.id, slug: mine.team.slug } : null, caster: isCaster, task: false },
         signedIn: true, staff, casterTools: isCaster || staff, steamId: mine?.steamId ?? null,
       });
     })();

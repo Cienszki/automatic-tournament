@@ -12,19 +12,19 @@
 import { ID, parsePath, pathOf, type Place, type PlaceKind } from './places';
 
 /**
- * The places with a page of their own in the frame (`src/app/[tournamentSlug]/(site)`): S12's
- * Terminarz (without steps until WP-09c), and Drużyny with every team and player (WP-09e).
+ * The places with a page of their own in the frame (`src/app/[tournamentSlug]/(site)`): Terminarz
+ * with its steps, a match (its window over the page it was opened from), and Drużyny with every team
+ * and player.
  */
 export function isBuilt(place: Place): boolean {
   switch (place.kind) {
-    case 'schedule': return !place.step;
-    case 'teams': case 'team': case 'player': return true;
+    case 'schedule': case 'match': case 'teams': case 'team': case 'player': return true;
     default: return false;
   }
 }
 
 /** The kinds of place that have a page in the frame in some form. */
-export const BUILT_KINDS: readonly PlaceKind[] = ['schedule', 'teams', 'team', 'player'];
+export const BUILT_KINDS: readonly PlaceKind[] = ['schedule', 'match', 'teams', 'team', 'player'];
 
 const view = (key: string, extra: Record<string, string> = {}) => `?${new URLSearchParams({ view: key, ...extra }).toString()}`;
 
@@ -35,8 +35,6 @@ function standIn(place: Place): string {
     case 'tables': case 'swiss': case 'lan': return view('groups');
     case 'group': return view('groups', { group: place.id });
     case 'bracket': return view('playoffs');
-    // A step and a match open in Terminarz (its dialog).
-    case 'schedule': case 'match': return isBuilt({ kind: 'schedule' }) ? pathOf({ kind: 'schedule' }) : view('schedule');
     case 'stats': case 'stats-advanced': return view('stats');
     case 'stats-page': return view('stats', { sv: place.id });
     case 'prep': return view('prep');

@@ -31,6 +31,8 @@ describe('the rewrites with an old site to forward to', () => {
     expect(await routed('/seed-liga/teams?x=1')).toEqual({ url: null, route: 'platform' });
     expect(await routed('/pdl-s2/opengraph-image')).toEqual({ url: null, route: 'platform' });
     expect(await routed('/pdl-s2/schedule')).toEqual({ url: null, route: 'platform' });
+    expect(await routed('/pdl-s2/schedule/round-1-matchday-3')).toEqual({ url: null, route: 'platform' });
+    expect((await routed('/pdl-s2/schedule/2026-06-22.rsc')).url).toBe(here('/pdl-s2/schedule/2026-06-22'));
     expect(await routed('/pdl-s2/schedule?round=2')).toEqual({ url: null, route: 'platform' });
   });
 
@@ -66,7 +68,7 @@ describe('the rewrites with an old site to forward to', () => {
 
   it('forward a path that only starts like a team or a player', async () => {
     for (const path of ['/pdl-s2/teams/abc/players', '/pdl-s2/teams/abc/matches', '/pdl-s2/teams/abc/players/def/games', '/pdl-s2/teams/a%20b',
-      '/pdl-s2/teams/abc/standins/def', '/pdl-s2/schedule/abc', '/pdl-s2/schedules']) {
+      '/pdl-s2/teams/abc/standins/def', '/pdl-s2/schedule/round-1/x', '/pdl-s2/schedules']) {
       expect((await routed(path)).url, path).toBe(`${OLD}${path}`);
       expect((await routed(path)).route, path).toBeNull();
     }

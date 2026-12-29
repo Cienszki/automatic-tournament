@@ -55,7 +55,7 @@ service cloud.firestore {
         // Framework / static paths
         '_next', 'well-known', 'manifest', 'sw', 'opengraph-image',
         // Public asset folders
-        'images', 'ranks', 'backgrounds', 'icons', 'logos', 'stats-lab', 'card-lab',
+        'images', 'ranks', 'backgrounds', 'icons', 'logos', 'stats-lab', 'card-lab', 'prototype-prizes',
         // Common routes & reserved words (PL + EN)
         'turnieje', 'turniej', 'login', 'logout', 'signin', 'signout',
         'rejestracja', 'konto', 'account', 'profil', 'profile', 'ustawienia', 'settings',

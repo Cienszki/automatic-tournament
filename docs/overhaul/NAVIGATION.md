@@ -19,7 +19,7 @@ These are the owner's rules from `BRIEF.md` and CLASSIC. Every package and every
 - **Nothing in the navigation that the page already shows.** No rounds, teams, groups or stats categories in the side navigation. The pages carry their own selectors.
 - **The navigation has no background and no dividers.** Its icons and words stand on the page.
 - **Icons never move.** An icon is at the same place at rest, on hover and in every frame between them. The same holds for the search icon and the account.
-- **The selectors never move by a pixel** between the pages and the tabs of a page (measured in the prototype: the first tab at x 165.9, y 16.1 at 1920×1080).
+- **The selectors never move by a pixel** between the pages and the tabs of a page (the first tab at x 173.4, y 16.1 at 1920×1080). The one exception is the scrollbar: no page keeps room for one it does not have (owner, 2026-12-29), so a page that scrolls stands half a bar further left.
 - **No box inside a box, each fact once, no explanatory text, no decorative numbering,** sentence case, "drużyna", plurals through ICU, Dota terms in English, addresses in English.
 - **No loading screens.** A move shows the new page at once. At most a 2 px line along the top edge if something takes longer than 150 ms.
 - **Target screens:** 1920×1080, 2560×1440 and 3440×1440 (most visitors are gamers), and phones (checked at 390 px). 1366×768 is rare. Above 1900 px the page is drawn larger with CSS `zoom`, as the live site does.

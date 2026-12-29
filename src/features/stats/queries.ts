@@ -10,6 +10,7 @@ import {
   games, getDb, groups, groupTeams, matches, performances, players, scoped, stages, standinRegistrations,
   standinRequests, teamMembers, teams, tournaments, type Db,
 } from '@/platform/db';
+import { standingsPerGroup, type GroupStandings } from './domain/standings';
 import { buildDataset } from './domain/dataset/build-dataset';
 import type { TournamentInput } from './domain/input';
 import type { StatsDataset } from './domain/types';
@@ -140,3 +141,15 @@ export function createDatasetQuery(cached: typeof cachedQuery): (tournamentId: s
 
 /** The public read of the stats hub's dataset (/api/v1/stats/dataset). */
 export const getCachedDataset = createDatasetQuery(cachedQuery);
+
+/**
+ * Every group's table as it stands, for a page that shows the tables without the games. A result, a
+ * team or a corrected standing refreshes it; stages and groups are `core` data (see above).
+ */
+export const getCachedStandings: (tournamentId: string) => Promise<GroupStandings[] | null> = cachedQuery(
+  async (tournamentId: string) => {
+    const input = await loadTournamentInput(tournamentId, getDb());
+    return input ? standingsPerGroup(input) : null;
+  },
+  { name: 'stats.standings', tags: (tournamentId) => tournamentTags(tournamentId, 'standings', 'teams', 'matches'), cacheNull: false },
+);
