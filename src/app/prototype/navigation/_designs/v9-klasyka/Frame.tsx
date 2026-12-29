@@ -31,6 +31,7 @@ import { PhoneTop, TabBar } from './Phone';
 import { useStatsCategories } from './Rows';
 import { SchedulePage } from './Schedule';
 import { SearchDialog } from './Search';
+import { schedSteps, stepAt, useSchedVersion } from './scheduleCut';
 import { PageTabs, usePageTabs, type TabRow } from './Selectors';
 import { Start } from './Start';
 import { StatsPage } from './Stats';
@@ -182,6 +183,7 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
 
   // ← and →: the neighbours of what is open (matches of a round, players, teams, rounds, stats pages, groups).
   const cats = useStatsCategories();
+  const sched = useSchedVersion();
   const step = (dir: -1 | 1) => {
     const tab = nav.query('tab');
     const keep = tab ? { query: { tab } } : undefined;
@@ -196,6 +198,12 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
       const n = neighbours(season, from);
       const to = dir < 0 ? n.prev : n.next;
       if (to) go(to, from.kind === 'match' ? { replace: true } : keep);
+      return;
+    }
+    if (word === 'schedule' && sched) {
+      const steps = schedSteps(season, sched);
+      const to = steps[stepAt(season, steps, bg.kind === 'schedule' ? bg.unit : undefined) + dir];
+      if (to) go(to.place, { replace: true });
       return;
     }
     if (word === 'schedule') {

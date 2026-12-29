@@ -64,7 +64,7 @@ export function useSideName(m: SeasonMatch, side: 'a' | 'b'): { team: Team | nul
  * is `max`, or `share` of the row's line height (`--s`), so a container query can resize a row. The text's own
  * box is watched too, because the theme's (wider) font may arrive after the first measure.
  */
-export function Name({ text, max: asked, share = 0.62, className, style }: { text: string; max?: number; share?: number; className?: string; style?: React.CSSProperties }) {
+export function Name({ text, max: asked, share = 0.62, wrapAt = 0.5, className, style }: { text: string; max?: number; share?: number; /** How far one line may shrink before it becomes two. */ wrapAt?: number; className?: string; style?: React.CSSProperties }) {
   const box = useRef<HTMLSpanElement>(null);
   const ink = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
@@ -80,8 +80,8 @@ export function Name({ text, max: asked, share = 0.62, className, style }: { tex
       const wide = inner.offsetWidth;
       if (wide <= room) return;
       const one = Math.floor(((max * room) / wide) * 2) / 2 - 0.5;
-      if (one >= max * 0.5 || !text.includes(' ')) { set(one, false); return; }
-      for (let px = Math.round(max * 0.7); px > one; px -= 0.5) {
+      if (one >= max * wrapAt || !text.includes(' ')) { set(one, false); return; }
+      for (let px = Math.round(max * Math.max(0.7, wrapAt)); px > one; px -= 0.5) {
         set(px, true);
         if (inner.scrollWidth <= room && inner.offsetHeight <= px * 2.2) return;
       }
@@ -93,7 +93,7 @@ export function Name({ text, max: asked, share = 0.62, className, style }: { tex
     ro.observe(inner);
     document.fonts?.ready.then(fit).catch(() => {});
     return () => ro.disconnect();
-  }, [text, asked, share]);
+  }, [text, asked, share, wrapAt]);
   return <span ref={box} className={cn('block w-full leading-[1.02]', className)} style={style}><span ref={ink} className="inline-block max-w-none align-top">{text}</span></span>;
 }
 

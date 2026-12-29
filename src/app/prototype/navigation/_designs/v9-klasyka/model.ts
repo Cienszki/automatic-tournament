@@ -5,6 +5,7 @@ import { PAGE_BY_ID, pageTitle } from '@/components/stats-hub/catalog';
 import { pathOf, type Place } from '../../_shared/places';
 import { tablesName } from '../../_shared/season/search';
 import type { Season, SeasonMatch } from '../../_shared/season/season';
+import { dayKey } from '../../_shared/season/time';
 import { t } from '../../_shared/text';
 
 /** Every place of the frame, in the order the words stand; a visitor sees the ones `shownWords` gives. */
@@ -154,6 +155,7 @@ export function isBoxed(place: Place, season: Season): boolean {
 
 /** The page under a match opened by a shared link: its day or round in Terminarz. */
 export function scheduleOf(season: Season, m: SeasonMatch | null): Place {
+  if (m?.at && season.format === 'mmr-limited') return { kind: 'schedule', unit: dayKey(m.at, season.zone) };
   const unit = m ? season.unitOf(m) : null;
   return unit ? unit.place : { kind: 'schedule' };
 }

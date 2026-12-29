@@ -136,7 +136,7 @@ export const pl = {
     signIn: 'Zaloguj się',
   },
   schedule: { earlier: 'Wcześniej', later: 'Później' },
-  plakat: { liveGame: 'Na żywo · gra {n}', game: 'gra {n}', watch: 'Oglądaj', cast: 'Castuj', today: 'dziś, {day}', mine: 'Twój następny mecz', noMatches: 'Brak meczów' },
+  plakat: { liveGame: 'Na żywo · gra {n}', game: 'gra {n}', watch: 'Oglądaj', cast: 'Castuj', today: 'dziś, {day}', now: 'dziś', standin: 'Stand-in', earlier: 'Wcześniejsze', later: 'Późniejsze', results: 'Wyniki', ahead: 'Nadchodzące', mine: 'Twój następny mecz', noMatches: 'Brak meczów' },
   calendar: {
     title: 'Kalendarz sezonu',
     note: 'Pary i godziny meczów pojawią się po losowaniu.',
@@ -173,7 +173,7 @@ export const pl = {
     lineup: 'Skład na mecz', lineupNotYet: 'Kapitan nie wybrał jeszcze składu.', squadTitle: 'Skład drużyny', squadDue: 'Skład można zmieniać do końca zapisów.',
     availabilityTitle: 'Dostępność', results: 'Rozegrane', upcoming: 'Nadchodzące',
   },
-  match: { close: 'Zamknij mecz', prev: 'Poprzedni mecz dnia', next: 'Następny mecz dnia' },
+  match: { close: 'Zamknij mecz', prev: 'Poprzedni mecz: {teams}', next: 'Następny mecz: {teams}' },
   keys: { search: 'Szukaj', prev: 'Poprzedni: drużyna, runda, strona', next: 'Następny: drużyna, runda, strona', close: 'Zamknij, poziom wyżej' },
   phone: {
     tabs: 'Sekcje',

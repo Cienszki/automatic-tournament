@@ -1,15 +1,15 @@
 'use client';
 
-// What the posters of Terminarz share (SchedulePoster.tsx, ScheduleWeek.tsx, ScheduleDivisions.tsx):
+// What the posters of Terminarz share (SchedulePoster.tsx, ScheduleVersions.tsx, ScheduleDivisions.tsx):
 // a match's colours, its line of quiet facts, and the fixture as two lines of type, one per team.
 
-import { CalendarClock, Mic } from 'lucide-react';
+import { CalendarClock, Mic, UserRoundPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useState } from 'react';
 import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
 import { useMyTeam, useSeason } from '../../_shared/context';
-import { proposalOf } from '../../_shared/fixtures/schedule';
+import { proposalOf, standinsOf } from '../../_shared/fixtures/schedule';
 import { PlaceLink } from '../../_shared/nav';
 import { LiveDot, TeamCrest } from '../../_shared/pieces/basics';
 import { streamHref, useCastable, useCastersOf } from '../../_shared/pieces/casters';
@@ -17,7 +17,7 @@ import { TwitchIcon } from '../../_shared/pieces/links';
 import { Name, useLiveGame, useSideName } from '../../_shared/pieces/matches';
 import { roundName } from '../../_shared/season/rounds';
 import type { Season, SeasonMatch } from '../../_shared/season/season';
-import { words } from '../../_shared/season/time';
+import { dayKey, words } from '../../_shared/season/time';
 import { t as shared } from '../../_shared/text';
 import './schedule.css';
 
@@ -70,6 +70,9 @@ export function MyNextLine({ shown }: { shown: readonly SeasonMatch[] }) {
   );
 }
 
+/** The match to come: the first with a time, and those starting with it. */
+export const isNext = (season: Season, m: SeasonMatch) => m.status === 'upcoming' && m.at !== null && m.at === season.upcoming[0]?.at;
+
 /** A replayed match: another one took its place. */
 export const isReplayed = (season: Season, m: SeasonMatch) => m.status === 'done' && season.world.replaced.has(m.id);
 
@@ -106,21 +109,30 @@ export function Facts({ m, day, time, stage = true, className }: { m: SeasonMatc
   const live = m.status === 'live';
   const w = m.at === null ? null : words(m.at, season.zone);
   const kind = kindOf(season, m);
+  // An MMR-limited tournament's poster says "dziś", its next match, and who plays with a stand-in.
+  const own = season.format === 'mmr-limited';
+  const isToday = own && m.at !== null && dayKey(m.at, season.zone) === dayKey(season.now, season.zone);
+  const standins = own && m.status !== 'done' ? standinsOf(season.world, m, []) : [];
+  const next = own && !live && mine?.id !== m.id && isNext(season, m);
+  // One line holds two marks beside the date: with more, the casters go and the stand-in keeps its icon.
+  const crowded = own && [next, proposalOf(m) !== null, !!kind, standins.length > 0].filter(Boolean).length > 1;
   const stream = casters.find((c) => c.main)?.stream;
   const watch = stream ? streamHref(stream) : tournament?.twitchUrl;
   const plain = [
-    day && w && !live ? `${w.weekday} ${w.date}` : null, time && w && !live ? w.time : null, stage ? stageOf(season, m) : null,
-    m.status === 'upcoming' ? shared('common.bo', { n: m.bestOf }) : null, m.forfeit ? shared('common.walkover').toLowerCase() : null,
+    day && w && !live ? (isToday ? t('plakat.now') : `${w.weekday} ${w.date}`) : null, time && w && !live ? w.time : null, stage && !(own && live && kind) ? stageOf(season, m) : null,
+    m.status === 'upcoming' && !(next && proposalOf(m) !== null) ? shared('common.bo', { n: m.bestOf }) : null, m.forfeit ? shared('common.walkover').toLowerCase() : null,
   ].filter(Boolean).join(' · ');
   return (
     <span className={cn('v9-facts', className)}>
       {live && <LiveLabel m={m} size={12} />}
       {mine?.id === m.id && <span className="font-bold" style={{ color: 'var(--mark)' }}>{t('plakat.mine')}</span>}
+      {next && <span className="v9-f-next font-bold" style={{ color: 'var(--mark)' }}>{shared('schedule.next')}</span>}
       {plain && <span className="tabular-nums">{plain}</span>}
       {kind && <span className="font-bold" style={{ color: isReplayed(season, m) ? undefined : 'var(--ink-heading)' }}>{kind}</span>}
-      {proposalOf(m) !== null && <span className="inline-flex items-center gap-1 font-bold" style={{ color: 'var(--ink-heading)' }}><CalendarClock className="w-3.5 h-3.5" aria-hidden />{shared('schedule.moved')}</span>}
-      {casters.length > 0 && m.status !== 'done' && (
-        <span className="inline-flex items-center gap-1" title={shared('schedule.cast', { names: casters.map((c) => c.name).join(', ') })}><Mic className="w-3.5 h-3.5 shrink-0" aria-hidden />{casters.map((c) => c.name).join(', ')}</span>
+      {proposalOf(m) !== null && <span className="inline-flex items-center gap-1 font-bold" title={shared('schedule.moved')} style={{ color: 'var(--ink-heading)' }}><CalendarClock className="w-3.5 h-3.5" aria-hidden /><span className="v9-f-word">{shared('schedule.moved')}</span></span>}
+      {standins.length > 0 && <span className="inline-flex items-center gap-1" title={standins.map((s) => shared('match.substitute', { name: s.name, team: season.team(s.teamId)?.name ?? '' })).join(', ')}><UserRoundPlus className="w-3.5 h-3.5 shrink-0" aria-hidden />{!live && !crowded && <span className="v9-f-word">{t('plakat.standin')}</span>}</span>}
+      {casters.length > 0 && m.status !== 'done' && !(own && live) && !crowded && (
+        <span className="v9-facts-cast inline-flex items-center gap-1" title={shared('schedule.cast', { names: casters.map((c) => c.name).join(', ') })}><Mic className="w-3.5 h-3.5 shrink-0" aria-hidden /><span>{casters.map((c) => c.name).join(', ')}</span></span>
       )}
       {castable(m) === 'claim' && <PlaceLink to={{ kind: 'caster' }} query={{ match: m.slug }} className={ACT} style={{ color: 'var(--mark)' }}><Mic className="w-3.5 h-3.5" aria-hidden />{t('plakat.cast')}</PlaceLink>}
       {live && watch && <a href={watch} target="_blank" rel="noopener noreferrer" className={ACT} style={{ color: 'var(--ink-title)' }}><TwitchIcon width={13} height={13} />{t('plakat.watch')}</a>}
@@ -132,7 +144,7 @@ export function Facts({ m, day, time, stage = true, className }: { m: SeasonMatc
  * A fixture as two lines of type: the result (or the hour) first, then the crests and the names, and
  * under them the quiet facts. `size` is a line's height (px); the whole block is one link to the match.
  */
-export function Fixture({ m, size, day, stage, tone }: { m: SeasonMatch; size: number; day?: boolean; stage?: boolean; /** On a phone, how large it stands. */ tone?: 'live' | 'loud' }) {
+export function Fixture({ m, size, day, stage }: { m: SeasonMatch; size: number; day?: boolean; stage?: boolean }) {
   const season = useSeason();
   const a = useSideName(m, 'a');
   const b = useSideName(m, 'b');
@@ -140,7 +152,7 @@ export function Fixture({ m, size, day, stage, tone }: { m: SeasonMatch; size: n
   const scored = m.scoreA !== null && m.scoreB !== null;
   const digit = (s: 'a' | 'b') => (won(m, s) ? 'var(--mark)' : lost(m, s) ? GREY : m.status === 'live' ? 'var(--ink-title)' : 'var(--ink)');
   return (
-    <div className="v9-fx" data-status={m.status} data-scored={scored ? '' : undefined} data-tone={tone} data-replayed={isReplayed(season, m) ? '' : undefined} style={{ '--s': `${size}px` } as React.CSSProperties}>
+    <div className="v9-fx" data-status={m.status} data-scored={scored ? '' : undefined} data-replayed={isReplayed(season, m) ? '' : undefined} style={{ '--s': `${size}px` } as React.CSSProperties}>
       <PlaceLink to={m.place} aria-label={`${a.text} – ${b.text}`} className="v9-fx-link" />
       <div className="v9-fx-in">
         {!scored && (
