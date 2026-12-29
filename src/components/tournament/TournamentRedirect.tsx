@@ -2,7 +2,7 @@
 
 // Sends visitors of a superseded tournament to its successor — `/pdl` -> `/pdl-s2`.
 //
-// Three rules keep this from becoming a trap:
+// Four rules keep this from becoming a trap:
 //
 //  1. NEVER redirects anything under /admin. An old season still needs to be
 //     manageable, and an organiser who redirected it would otherwise have locked
@@ -11,6 +11,8 @@
 //     inspected directly.
 //  3. Single hop only. The target's own redirect is not chased, so a cycle
 //     cannot be built by accident.
+//  4. An address of one thing of the old edition (a match, a step of its schedule, a team,
+//     a player) stays: the successor has no such page, and a shared link names that thing.
 //
 // It renders no page: the page is in the server's HTML (TournamentChrome) and stays
 // until the successor's arrives, so the old season is there for search engines and
@@ -23,6 +25,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTournament } from '@/context/TournamentContext';
+import { isOfOneEdition, parsePath } from '@/features/site';
 
 export function TournamentRedirect() {
   const { tournament, tournamentSlug } = useTournament();
@@ -42,7 +45,8 @@ export function TournamentRedirect() {
   // visitors to "/pdl-s2-s2" -> "Tournament not found".
   const underPath = (slug: string | null | undefined) =>
     !!slug && !!pathname && (pathname === `/${slug}` || pathname.startsWith(`/${slug}/`));
-  const shouldRedirect = redirectable && underPath(tournamentSlug);
+  const ownThing = !!pathname && !!tournamentSlug && isOfOneEdition(parsePath(pathname.slice(`/${tournamentSlug}`.length)));
+  const shouldRedirect = redirectable && underPath(tournamentSlug) && !ownThing;
   const redirectedFor = useRef<string | null>(null);
 
   useEffect(() => {
