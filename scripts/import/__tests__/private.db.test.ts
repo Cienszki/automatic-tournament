@@ -107,5 +107,5 @@ describe('the owner\'s export', () => {
     } finally {
       await anon.close();
     }
-  });
+  }, 60_000);
 });

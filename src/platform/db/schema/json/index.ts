@@ -8,6 +8,7 @@ import {
 } from './tournament';
 import { advancementSchema, groupSettingsSchema, stageSettingsSchema, stageStateSchema } from './formats';
 import { notifyPrefsSchema, organizationLinksSchema, smurfAccountsSchema, topHeroesSchema } from './people';
+import { teamCrestSchema } from './teams';
 import { draftPenaltiesSchema, performanceExtraSchema, picksBansSchema, pickemPredictionsSchema } from './results';
 import {
   cardsSchema, deckSlotsSchema, duelPeopleSchema, duelResultSchema, engineStateSchema, pendingFindSchema, reportPayloadSchema,
@@ -34,6 +35,7 @@ export const jsonColumnSchemas = {
   'app.stages.ranking': jsonObject,
   'app.stages.advancement': advancementSchema,
   'app.groups.settings': groupSettingsSchema,
+  'app.teams.crest': teamCrestSchema,
   'app.team_members.smurf_accounts': smurfAccountsSchema,
   'app.matches.draft_penalties': draftPenaltiesSchema,
   'app.games.picks_bans': picksBansSchema,
@@ -66,6 +68,7 @@ export * from './common';
 export * from './tournament';
 export * from './formats';
 export * from './people';
+export * from './teams';
 export * from './results';
 export * from './cards';
 export * from './bot';

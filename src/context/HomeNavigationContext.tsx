@@ -15,12 +15,6 @@ interface HomeNavigationContextValue {
   setSelectedGroupId: (id: string | null) => void;
   /** Scroll to section 1 (groups) and show a specific group/division inline. */
   goToGroup: (id: string) => void;
-  /** The team ID to highlight/expand in the Teams section, or null. */
-  highlightedTeamId: string | null;
-  /** Directly set the highlighted team ID without scrolling. */
-  setHighlightedTeamId: (id: string | null) => void;
-  /** Scroll to section 3 (teams) and expand a specific team card. */
-  goToTeam: (id: string) => void;
   /** Which view section 1 shows when playoffs are visible: the bracket or the tables. */
   section1View: 'playoffs' | 'groups';
   /** Set section 1's view (driven by the navbar's Playoffs / Grupy buttons). */
@@ -38,9 +32,6 @@ const HomeNavigationContext = createContext<HomeNavigationContextValue>({
   selectedGroupId: null,
   setSelectedGroupId: () => {},
   goToGroup: () => {},
-  highlightedTeamId: null,
-  setHighlightedTeamId: () => {},
-  goToTeam: () => {},
   section1View: 'playoffs',
   setSection1View: () => {},
   statsView: null,
@@ -50,7 +41,6 @@ const HomeNavigationContext = createContext<HomeNavigationContextValue>({
 export function HomeNavigationProvider({ children }: { children: React.ReactNode }) {
   const goToSectionRef = useRef<((index: number) => void) | null>(null);
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
-  const [highlightedTeamId, setHighlightedTeamId] = useState<string | null>(null);
   const [section1View, setSection1View] = useState<'playoffs' | 'groups'>('playoffs');
   const [statsView, setStatsView] = useState<string | null>(null);
 
@@ -70,13 +60,8 @@ export function HomeNavigationProvider({ children }: { children: React.ReactNode
     goToSectionRef.current?.(1);
   }, []);
 
-  const goToTeam = useCallback((id: string) => {
-    setHighlightedTeamId(id);
-    goToSectionRef.current?.(3);
-  }, []);
-
   return (
-    <HomeNavigationContext.Provider value={{ registerGoToSection, goToHomeSection, isHomeActive, selectedGroupId, setSelectedGroupId, goToGroup, highlightedTeamId, setHighlightedTeamId, goToTeam, section1View, setSection1View, statsView, setStatsView }}>
+    <HomeNavigationContext.Provider value={{ registerGoToSection, goToHomeSection, isHomeActive, selectedGroupId, setSelectedGroupId, goToGroup, section1View, setSection1View, statsView, setStatsView }}>
       {children}
     </HomeNavigationContext.Provider>
   );
@@ -85,7 +70,7 @@ export function HomeNavigationProvider({ children }: { children: React.ReactNode
 export const useHomeNavigation = () => useContext(HomeNavigationContext);
 
 /** All homepage sections in display order; optional ones are dropped by getHomeSections. */
-const HOME_SECTION_ORDER = ['start', 'groups', 'schedule', 'teams', 'stats', 'cards', 'pickem', 'my-team'] as const;
+const HOME_SECTION_ORDER = ['start', 'groups', 'stats', 'cards', 'pickem', 'my-team'] as const;
 export type HomeSectionKey = (typeof HOME_SECTION_ORDER)[number];
 
 export interface HomeSectionOptions {

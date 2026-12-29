@@ -10,11 +10,12 @@ import { FrameRoot } from './Frame';
 import { FrameProvider } from './frame-context';
 import './site.css';
 
-export function SiteFrame({ data, background, children }: { data: FrameData; background: ChromeImages['background']; children: ReactNode }) {
+/** `sheet`: the match window's slot, drawn over the whole frame. */
+export function SiteFrame({ data, background, sheet, children }: { data: FrameData; background: ChromeImages['background']; sheet?: ReactNode; children: ReactNode }) {
   return (
     <FrameProvider data={data}>
       <AccountProvider>
-        <FrameRoot background={background}>{children}</FrameRoot>
+        <FrameRoot background={background} sheet={sheet}>{children}</FrameRoot>
       </AccountProvider>
     </FrameProvider>
   );

@@ -1,5 +1,5 @@
 {
-  "id": "c42652c4-4858-475c-9c1d-9ec253f83fe2",
+  "id": "d9af4e39-9d5a-4860-a8a0-ec09fe655dcf",
   "prevId": "5e7f0e03-37b6-454c-981d-3439ce2fc037",
   "version": "7",
   "dialect": "postgresql",
@@ -3582,6 +3582,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "stage_id": {
           "name": "stage_id",
           "type": "text",
@@ -3811,6 +3817,27 @@
             },
             {
               "expression": "replaces_match_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "matches_slug_unique": {
+          "name": "matches_slug_unique",
+          "columns": [
+            {
+              "expression": "tournament_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "slug",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -5613,54 +5640,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "rule": {
-          "name": "rule",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "quantity": {
-          "name": "quantity",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "amount": {
-          "name": "amount",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "currency": {
-          "name": "currency",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "image_url": {
-          "name": "image_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "winner_team_id": {
-          "name": "winner_team_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "winner_steam_id64": {
-          "name": "winner_steam_id64",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "winner_name": {
-          "name": "winner_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "position": {
           "name": "position",
           "type": "smallint",
@@ -5704,36 +5683,6 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
-        },
-        "prizes_winner_steam_id64_players_steam_id64_fk": {
-          "name": "prizes_winner_steam_id64_players_steam_id64_fk",
-          "tableFrom": "prizes",
-          "tableTo": "players",
-          "schemaTo": "app",
-          "columnsFrom": [
-            "winner_steam_id64"
-          ],
-          "columnsTo": [
-            "steam_id64"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "prizes_winner_team_fk": {
-          "name": "prizes_winner_team_fk",
-          "tableFrom": "prizes",
-          "tableTo": "teams",
-          "schemaTo": "app",
-          "columnsFrom": [
-            "tournament_id",
-            "winner_team_id"
-          ],
-          "columnsTo": [
-            "tournament_id",
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -5747,20 +5696,7 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "prizes_quantity_check": {
-          "name": "prizes_quantity_check",
-          "value": "\"quantity\" > 0"
-        },
-        "prizes_money_check": {
-          "name": "prizes_money_check",
-          "value": "num_nonnulls(\"amount\", \"currency\") in (0, 2) and \"amount\" > 0 and \"currency\" ~ '^[A-Z]{3}$'"
-        },
-        "prizes_one_winner_check": {
-          "name": "prizes_one_winner_check",
-          "value": "num_nonnulls(\"winner_team_id\", \"winner_steam_id64\", \"winner_name\") <= 1"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": true
     },
     "app.rule_paragraphs": {

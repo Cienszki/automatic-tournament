@@ -2,4 +2,4 @@
 // Intl. The one place the new platform formats them (CONVENTIONS.md section 14; WP-29 adds the rest).
 
 export { formatMoney } from './money';
-export { formatDate, formatDateRange, type DateContext, type DateStyle } from './dates';
+export { dayKey, formatDate, formatDateRange, formatDay, formatDays, type DateContext, type DateStyle } from './dates';

@@ -1,5 +1,5 @@
-// One tournament's capture → rows, with no database: the mappers run in a fixed order, each
-// reading what the earlier ones produced. Every kind in the capture must end up accounted for:
+// One tournament's capture → rows, with no database (the match addresses it holds already are
+// passed in): the mappers run in a fixed order, each reading what the earlier ones produced. Every kind in the capture must end up accounted for:
 // mapped, merged into another row, dropped by a rule, or listed as not imported.
 
 import { ImportContext } from './context';
@@ -8,7 +8,7 @@ import { mapContent } from './mappers/content';
 import { mapFormats } from './mappers/formats';
 import { mapGames } from './mappers/games';
 import { mapIgnoredGames, mapTransfers } from './mappers/history';
-import { mapMatches } from './mappers/matches';
+import { mapMatches, mapMatchSlugs } from './mappers/matches';
 import { mapPlayersTable, mapUsers } from './mappers/people';
 import { newMapState, type MapOptions, type MapState } from './mappers/state';
 import { mapStandinRequests } from './mappers/standins';
@@ -54,12 +54,12 @@ export interface MappedTournament {
   state: MapState;
 }
 
-export function mapCapture(capture: Capture, global: GlobalCapture | null, options: MapOptions, slugToId: Map<string, string>): MappedTournament {
+export function mapCapture(capture: Capture, global: GlobalCapture | null, options: MapOptions, slugToId: Map<string, string>, storedSlugs?: ReadonlyMap<string, string>): MappedTournament {
   const ctx = new ImportContext(capture.tournamentId);
   const rows = new RowSet((table, key) => ctx.finding({
     kind: table, code: 'conflict', reason: 'two different rows with the same key; the first is kept', ref: key,
   }));
-  const state = newMapState({ capture, global, ctx, rows, options, slugToId });
+  const state = newMapState({ capture, global, ctx, rows, options, slugToId, ...(storedSlugs && { storedSlugs }) });
 
   mapTournament(state);
   mapFormats(state);
@@ -92,6 +92,7 @@ export function mapCapture(capture: Capture, global: GlobalCapture | null, optio
       for (const doc of docs) ctx.outcome(kind, 'unmapped', 'no mapper reads this collection', doc.path);
     }
   }
+  mapMatchSlugs(state);
   mapPlayersTable(state);
   mapUsers(state);
   finishCorrections(state);

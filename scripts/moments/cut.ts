@@ -7,6 +7,7 @@
 // round is known once the round before it is over, a bracket slot once its feeder and every
 // earlier stage are; sign-ups, the draw and the stage's end follow the same dates (story.ts).
 
+import { matchSlugs } from '../../src/features/schedule';
 import type { GameRow, MatchRow, Rows, StageRow, TournamentRows } from './rows';
 import type { Story } from './story';
 
@@ -119,6 +120,14 @@ function cutMatch(m: MatchRow, state: MatchState, story: Story, at: number, slot
   const over = (story.gamesOf.get(m.id) ?? []).filter((g) => story.games.get(g.id)!.end <= at && !g.isForfeit);
   const won = (teamId: string | null) => over.filter((g) => (g.radiantWin ? g.radiantTeamId : g.direTeamId) === teamId).length;
   return { ...open, status: 'live', scoreA: won(m.teamAId), scoreB: won(m.teamBId) };
+}
+
+/** A match keeps its address, except one whose teams nobody knew yet: it is a slot of the bracket at the moment. */
+function withSlugs(matches: MatchRow[], source: TournamentRows): MatchRow[] {
+  const before = new Map(source.matches.map((m) => [m.id, m]));
+  const same = matches.filter((m) => m.slug && m.teamAId === before.get(m.id)!.teamAId && m.teamBId === before.get(m.id)!.teamBId);
+  const slugs = matchSlugs(matches, { stages: source.stages, teams: source.teams, existing: new Map(same.map((m) => [m.id, m.slug!])) });
+  return matches.map((m) => ({ ...m, slug: slugs.get(m.id)! }));
 }
 
 /** A stage's status and the parts of its state that were known at the moment. */
@@ -299,7 +308,8 @@ export function cutAt(options: CutOptions): TournamentRows {
   const teamIds = new Set(signed.map((x) => x.id));
   const states = matchStates(rows, story, at);
   const results = cutResults(options, states);
-  const { matches, matchIds } = results;
+  const { matchIds } = results;
+  const matches = withSlugs(results.matches, rows);
   const stages = rows.stages.map((s) => cutStage(s, matches, states, at, drawn));
   const people = cutPeople(options, signed, stages, states);
   const cutting: Cutting = { ...options, states, teamIds, matchIds };

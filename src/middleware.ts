@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { oldHomeRedirect } from '@/features/site';
+import { oldHomeRedirect, oldIdRedirect } from '@/features/site';
 import { NOT_SLUGS } from '@/platform/routing';
 
 // dota2inhouse.pl is the community site on Vercel; paths it doesn't own reach
@@ -35,28 +35,34 @@ const LEGACY_SLUGS = new Set((process.env.LEGACY_SLUGS_AT_BUILD ?? '').split(','
 /** A tournament's home page, as an address (with the suffix a client navigation may carry). */
 const HOME = /^\/([a-z0-9][a-z0-9-]{0,62})(?:\.prefetch\.rsc|\.rsc)?$/;
 
+/** Drużyny and the matches, whose old addresses name a team, a player or a match by an id (`/teams?team=<id>`, `/teams/<id>`, `/matches/<id>`). */
+const WITH_IDS = /^\/([a-z0-9][a-z0-9-]{0,62})(\/(?:teams|matches)(?:\/[^.]*)?)(?:\.prefetch\.rsc|\.rsc)?$/;
+
 /**
  * An old address of the one-page home (`/<slug>?view=teams&team=…`, `?view=schedule`): sent to the
  * place that replaces it where that place has a page in the new frame, by the site's one table of old
  * addresses (src/features/site/domain/redirects.ts). Temporary (307), because the place an old
  * address leads to moves as each place's package lands. Any other view stays on the home page.
+ * An old address with the id of a team, a player or a match goes to the page that knows their names.
  */
-function oldHomeAddress(request: NextRequest): NextResponse | null {
+function oldAddress(request: NextRequest): NextResponse | null {
   const { pathname, searchParams } = request.nextUrl;
-  const slug = HOME.exec(pathname)?.[1];
-  if (!slug || NOT_SLUGS.includes(slug) || LEGACY_SLUGS.has(slug) || !searchParams.has('view')) return null;
-  const to = oldHomeRedirect(searchParams);
+  const home = HOME.exec(pathname)?.[1];
+  const [, siteOf, path = ''] = WITH_IDS.exec(pathname) ?? [];
+  const slug = home ?? siteOf;
+  if (!slug || NOT_SLUGS.includes(slug) || LEGACY_SLUGS.has(slug)) return null;
+  const to = home ? oldHomeRedirect(searchParams) : oldIdRedirect(path, searchParams);
   if (to === null) return null;
-  const [path, query = ''] = to.split('?');
+  const [place, query = ''] = to.split('?');
   const url = request.nextUrl.clone();
-  url.pathname = `/${slug}${path}`;
+  url.pathname = `/${slug}${place}`;
   url.search = query ? `?${query}` : '';
   return NextResponse.redirect(url, 307);
 }
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const moved = oldHomeAddress(request);
+  const moved = oldAddress(request);
   if (moved) return moved;
   if (pathname.startsWith(CLOSED_PREFIX)) {
     return NextResponse.json({ success: false, error: 'Gone — the admin API moved to /api/manage' }, { status: 410 });
@@ -72,13 +78,17 @@ export function middleware(request: NextRequest) {
   return NextResponse.rewrite(url);
 }
 
-// Only `.rsc` paths, the closed prefix, the internal platform address and a home page's old `?view=`
-// address; everything else skips the middleware entirely. On the old hosting (Firebase's adapter) a
-// route the middleware matches is served by Cloud Run instead of the CDN, so the matcher stays this
-// narrow: a home page without `?view=` never runs it.
+// Only `.rsc` paths, the closed prefix, the internal platform address, a home page's old `?view=`
+// address, Drużyny's old `?team=`, and 20-character ids of teams, players and matches; everything else skips the middleware
+// entirely. On the old hosting (Firebase's adapter) a route the middleware matches is served by Cloud
+// Run instead of the CDN, so the matcher stays this narrow: a home page without `?view=` never runs it.
+// A host may match without regard to case, so only the length tells an id from most readable names here.
 export const config = {
   matcher: [
     '/(.*\\.rsc)', '/api/admin(.*)', '/platform', '/platform/:path*',
     { source: '/:slug', has: [{ type: 'query', key: 'view' }] },
+    { source: '/:slug/teams', has: [{ type: 'query', key: 'team' }] },
+    '/:slug/teams/:team([A-Za-z0-9]{20})', '/:slug/teams/:team([A-Za-z0-9]{20})/players/:player',
+    '/:slug/teams/:team/players/:player([A-Za-z0-9]{20})', '/:slug/matches/:match([A-Za-z0-9]{20})',
   ],
 };

@@ -60,7 +60,7 @@ function ProgressLine() {
   return slow ? <span aria-hidden className="site-progress"><span /></span> : null;
 }
 
-export function FrameRoot({ background, children }: { background: ChromeImages['background']; children: ReactNode }) {
+export function FrameRoot({ background, sheet, children }: { background: ChromeImages['background']; sheet?: ReactNode; children: ReactNode }) {
   const { data, go } = useFrame();
   const { tournament, theme } = useTournament();
   const root = useRef<HTMLDivElement>(null);
@@ -72,7 +72,8 @@ export function FrameRoot({ background, children }: { background: ChromeImages['
       if (!href) return;
       event.preventDefault();
       event.stopPropagation();
-      go(href);
+      // A link says when its move takes the place of the page in the history (from player to player).
+      go(href, { replace: !!(event.target as Element).closest('a')?.hasAttribute('data-site-replace') });
     };
     el.addEventListener('click', onClick, true);
     return () => el.removeEventListener('click', onClick, true);
@@ -95,6 +96,7 @@ export function FrameRoot({ background, children }: { background: ChromeImages['
         </main>
       </div>
       <div className="site-tabbar"><TabBar /></div>
+      <ErrorBoundary key={tournament?.slug} section="match">{sheet}</ErrorBoundary>
       <FrameKeys />
       <SearchHost />
       <PackFinder />

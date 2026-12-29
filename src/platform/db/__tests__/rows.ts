@@ -60,7 +60,7 @@ export async function insertTournament(db: Db, id: string) {
   });
   await db.insert(s.groups).values({ tournamentId: id, id: 'B', stageId: 'qualifier', name: 'Swiss', position: 1, settings: J['app.groups.settings'] });
   await db.insert(s.teams).values([
-    { tournamentId: id, id: 'team-1', name: 'Team One', tag: 'ONE', captainUserId: 'user-1', status: 'verified' },
+    { tournamentId: id, id: 'team-1', name: 'Team One', tag: 'ONE', crest: J['app.teams.crest'], captainUserId: 'user-1', status: 'verified' },
     { tournamentId: id, id: 'team-2', name: 'Team Two', tag: 'TWO', status: 'verified' },
   ]);
   await db.insert(s.groupTeams).values([

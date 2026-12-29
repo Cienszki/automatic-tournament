@@ -116,6 +116,18 @@ describe('moment copies', () => {
     expect((await listCopies(t.db)).map((c) => c.slug)).toEqual(['seed-liga-finished']);
   });
 
+  it('keeps every match\'s address, and names by its round a bracket slot whose teams were not known yet', async () => {
+    const source = (await readTournament(t.db, { slug: 'seed-grupy' }))!;
+    const { plan } = await copy(t, 'seed-grupy', 'matchday');
+    const before = new Map(source.matches.map((m) => [m.id, m]));
+    const copied = (await readTournament(t.db, { slug: plan.slug }))!.matches;
+    for (const m of copied) {
+      if (m.teamAId && m.teamBId) expect(m.slug).toBe(before.get(m.id)!.slug);
+      else expect(m.slug).toMatch(/^(semifinal-\d|final|third-place)$/);
+    }
+    expect(copied.some((m) => m.slug === 'final')).toBe(true);
+  });
+
   it('keeps the bracket links of the source, and writes a tournament with more matches than one statement holds', async () => {
     const { plan } = await copy(t, 'seed-grupy', 'finished');
     const links = (rows: { id: string; nextWinnerMatchId: string | null; nextWinnerSlot: string | null }[]) =>
@@ -130,7 +142,7 @@ describe('moment copies', () => {
       (big[key] as { tournamentId: string }[]) = (big[key] as { tournamentId: string }[]).map(retag);
     }
     const template = big.matches.find((m) => m.status === 'scheduled')!;
-    big.matches = [...big.matches.map(retag), ...Array.from({ length: 2000 }, (_, i) => ({ ...retag(template), round: 1, id: `extra-${i}` }))];
+    big.matches = [...big.matches.map(retag), ...Array.from({ length: 2000 }, (_, i) => ({ ...retag(template), round: 1, id: `extra-${i}`, slug: `extra-${i}` }))];
     await insertWorld(t.db, big);
     const { plan: bigPlan } = await copy(t, 'seed-big', 'stage');
     const written = await t.db.select({ id: s.matches.id }).from(s.matches).where(eq(s.matches.tournamentId, bigPlan.id));

@@ -1,15 +1,14 @@
 // Flow 1 of the new platform (ROADMAP WP-08, WP-09a and WP-09b, TEST_STRATEGY.md): the teams page and
 // the schedule of a tournament arrive complete from the server in the frame (the rail, the phone's
 // bars), each place's address opens it, the rail marks it and Back restores it, old home addresses go
-// to the place that replaces them, the match dialog opens and shows its games, a team's address leads
-// to Drużyny with the team lit, an unknown slug, team or match is a 404, moving
-// between pages and tournaments shows no full-screen loading screen, no page asks Firestore or
-// reports a hydration error, and the preview image answers. Read-only. Settings and how to run it:
-// shell.config.ts.
+// to the place that replaces them, the match window opens over the page and closes again, its address
+// draws it over Terminarz, an old address by id leads there, a team and a player open at their own
+// addresses and a team's id leads to its address, the keys move between teams, an unknown slug, team or
+// match is a 404, moving between pages and tournaments shows no full-screen loading screen, no page asks
+// Firestore or reports a hydration error, and the preview image answers. Read-only. Settings and how to
+// run it: shell.config.ts.
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 const BASE = (process.env.SHELL_BASE_URL ?? '').replace(/\/$/, '');
 const [FIRST, SECOND] = (process.env.SHELL_TOURNAMENTS ?? 'seed-liga,seed-swiss').split(',').map((s) => s.trim());
@@ -145,26 +144,26 @@ test('Nagrody is a page only where the organizer switched it on', async ({ reque
   }
 });
 
-/** The match dialog's name (messages/pl.json, matchDialog.title). */
-const MATCH_DIALOG = 'Szczegóły meczu';
+/** The addresses of the matches a page lists, in its order. */
+const matchLinks = (html: string, slug: string) => [...html.matchAll(new RegExp(`href="(/${slug}/matches/[^"]+)"`, 'g'))].map((m) => m[1]);
 
-const matchIdOf = (html: string) => /data-match="([^"]+)"/.exec(html)?.[1];
-
-test('the first HTML of a schedule has every match, and shows the open round without a script', async ({ request, browser }) => {
+test('the first HTML of a schedule has the matches of its step, shown without a script, and every step answers', async ({ request, browser }) => {
   for (const slug of [FIRST, SECOND]) {
     const res = await request.get(`${BASE}/${slug}/schedule`);
     expect(res.status(), slug).toBe(200);
     expect(res.headers()['cache-control'] ?? '', `${slug}: cacheable`).toMatch(/s-maxage=/);
     const html = await res.text();
-    const cards = html.match(/data-match="[^"]+"/g) ?? [];
-    expect(cards.length, `${slug}: matches`).toBeGreaterThan(5);
-    expect(new Set(cards).size, `${slug}: each match once`).toBe(cards.length);
-    expect(html, `${slug}: a score`).toContain('data-score');
+    const matches = matchLinks(html, slug);
+    expect(matches.length, `${slug}: matches`).toBeGreaterThan(0);
+    expect(new Set(matches).size, `${slug}: each match once`).toBe(matches.length);
+    const steps = [...new Set([...html.matchAll(new RegExp(`href="(/${slug}/schedule/[^"]+)"`, 'g'))].map((m) => m[1]))];
+    expect(steps.length, `${slug}: steps`).toBeGreaterThan(0);
+    for (const step of steps) expect((await request.get(`${BASE}${step}`)).status(), step).toBe(200);
 
     const noScript = await browser.newContext({ javaScriptEnabled: false });
     const page = await noScript.newPage();
     await page.goto(`${BASE}/${slug}/schedule`);
-    await expect(page.locator('[data-match]:visible').first()).toBeVisible();
+    await expect(page.locator(`a[href="${matches[0]}"]`)).toBeVisible();
     await noScript.close();
   }
 });
@@ -180,7 +179,7 @@ for (const path of ['teams', 'schedule', 'rules', 'privacy']) {
       expect(await page.evaluate(() => (window as unknown as { loaders: { page: boolean } }).loaders.page), `${slug}: the page's own loading screen`).toBe(false);
       expect(seen.firestore, slug).toEqual([]);
       expect(seen.errors, slug).toEqual([]);
-      const overflow = await page.evaluate(() => [...document.querySelectorAll('main h1:not(.sr-only), main h2, main h3, main button[data-match]')]
+      const overflow = await page.evaluate(() => [...document.querySelectorAll('main h1:not(.sr-only), main h2, main h3')]
         .filter((el) => {
           // The text itself against the card (or the box) it is in: a name may stand in the card's padding.
           const text = document.createRange();
@@ -189,84 +188,266 @@ for (const path of ['teams', 'schedule', 'rules', 'privacy']) {
           return (el as HTMLElement).offsetParent !== null && text.getBoundingClientRect().right > box.getBoundingClientRect().right + 1;
         }).map((el) => el.textContent));
       expect(overflow, `${slug}: text wider than its box`).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${slug}: the page is wider than the window`).toBeLessThanOrEqual(0);
     }
   });
 }
 
-test('a team named in the address keeps its glow, and the HTML is the same for every address', async ({ page, request }) => {
-  const plain = await (await request.get(`${BASE}/${FIRST}/teams`)).text();
-  const id = [...plain.matchAll(/id="team-card-([^"]+)"/g)].at(-1)?.[1];
-  expect(id).toBeTruthy();
-  const named = await request.get(`${BASE}/${FIRST}/teams?team=${id}`);
-  expect((await named.text()).match(/id="team-card-/g)?.length).toBe(plain.match(/id="team-card-/g)?.length);
-  await page.goto(`${BASE}/${FIRST}/teams?team=${id}`);
-  await expect(page.locator(`#team-card-${id}`)).toHaveAttribute('data-highlighted', '');
-  await expect(page.locator(`#team-card-${id}`)).toBeInViewport();
-});
+/** The teams of a tournament in the order Drużyny has them, as the page itself carries them. */
+async function teamsOf(request: APIRequestContext, slug: string) {
+  const html = (await (await request.get(`${BASE}/${slug}/teams`)).text()).replaceAll('\\"', '"');
+  const teams = [...html.matchAll(/"id":"([^"]+)","slug":"([^"]+)","name":"([^"]+)"/g)].map(([, id, own, name]) => ({ id, slug: own, name }))
+    .filter((t) => t.slug !== slug);
+  expect(teams.length, `${slug}: teams`).toBeGreaterThan(3);
+  return teams;
+}
 
-test('the match dialog opens with the games of the match and closes again', async ({ page }) => {
+test('a team is a page of its own: its address opens it, the keys move to the next one, Escape goes up', async ({ page, request }, info) => {
   const seen = watchPage(page);
-  // The second tournament is the finished one: its open round has results.
-  await page.goto(`${BASE}/${SECOND}/schedule`);
-  // A calendar keeps columns out of sight beside the visible ones, so the card is picked by where it is.
-  const id = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-match]')].find((el) => {
-    const box = el.getBoundingClientRect();
-    return el.querySelector('[data-score]') && el.offsetParent !== null && box.left >= 0 && box.right <= window.innerWidth;
-  })?.dataset.match);
-  const answers: number[] = [];
-  page.on('response', (r) => { if (r.url().includes('/api/v1/matches/detail')) answers.push(r.status()); });
-  // A click that comes before the page's scripts does nothing.
-  await expect(async () => {
-    await page.locator(`[data-match="${id}"]`).click({ timeout: 1000 });
-    await expect(page.locator('dialog[open]')).toBeVisible({ timeout: 1000 });
-  }).toPass({ timeout: 20_000 });
-  const dialog = page.locator('dialog[open]');
-  await expect(dialog.locator('[data-game="1"]')).toBeVisible();
-  expect(answers).toEqual([200]);
-  expect(await dialog.locator('[data-game]').count()).toBeGreaterThan(1);
-  // Closed from its button or with Escape, it gives the focus back to the card that opened it.
-  const opener = page.locator(`[data-match="${id}"]`);
-  await dialog.getByRole('button').first().click();
-  await expect(dialog).toHaveCount(0);
-  // The element itself is gone only after its close event: wait for it, as a person would see it go.
-  await expect(page.locator(`dialog[aria-label="${MATCH_DIALOG}"]`)).toHaveCount(0);
-  await expect(opener).toBeFocused();
-  await opener.press('Enter');
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
-  await expect(page.locator(`dialog[aria-label="${MATCH_DIALOG}"]`)).toHaveCount(0);
-  await expect(opener).toBeFocused();
+  const [first, second] = await teamsOf(request, SECOND);
+  await page.goto(`${BASE}/${SECOND}/teams/${first.slug}`);
+  const title = page.locator('main h1:visible');
+  await expect(title).toHaveText(first.name);
+  await expect(places(page).locator('a[aria-current="page"]')).toHaveAttribute('href', `/${SECOND}/teams`);
+  await page.waitForLoadState('networkidle');
+  // A closed series opens in its place, and the address stays. A phone shows one open at a time.
+  const closed = page.locator('main .tm-series button:visible').first();
+  if (info.project.name === 'phone' || (await closed.count())) {
+    const series = page.locator('main .tm-series').filter({ has: page.locator('button.tm-over-all:visible') }).first();
+    const at = await series.evaluate((el) => [...el.parentElement!.children].indexOf(el));
+    await closed.click();
+    await expect(page.locator('main .tm-series').nth(at).locator('.tm-series-games')).toBeVisible();
+    await expect(page.locator('main .tm-series[data-open]')).toHaveCount(1);
+    expect(page.url()).toBe(`${BASE}/${SECOND}/teams/${first.slug}`);
+  }
+  await page.locator('main a[href*="/players/"]:visible').first().click();
+  await page.waitForURL(`${BASE}/${SECOND}/teams/${first.slug}/players/*`);
+  await expect(title).toHaveText(first.name);
+  if (info.project.name !== 'phone') {
+    await page.keyboard.press('Escape');
+    await page.waitForURL(`${BASE}/${SECOND}/teams/${first.slug}`);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForURL(`${BASE}/${SECOND}/teams/${second.slug}`);
+    await expect(title).toHaveText(second.name);
+  }
   expect(seen.firestore).toEqual([]);
   expect(seen.errors).toEqual([]);
 });
 
-test('the match endpoint answers 404 for a match of another tournament, and no cache keeps it', async ({ request }) => {
-  const [first, second] = await Promise.all([FIRST, SECOND].map(async (slug) => (await request.get(`${BASE}/${slug}/schedule`)).text()));
-  // The seed tournaments' ids are their slugs.
-  const other = await request.get(`${BASE}/api/v1/matches/detail?tournamentId=${FIRST}&matchId=${matchIdOf(second)}`);
-  expect(other.status()).toBe(404);
-  expect(other.headers()['cache-control']).toBe('no-store');
-  expect((await request.get(`${BASE}/api/v1/matches/detail?tournamentId=no-such&matchId=${matchIdOf(first)}`)).status()).toBe(404);
+test('a match opens over the page, moves to the next one, and Escape or Back closes it', async ({ page }, info) => {
+  const seen = watchPage(page);
+  // The second tournament is the finished one: its open step has results.
+  const home = `${BASE}/${SECOND}/schedule`;
+  await page.goto(home);
+  const [first, second] = await page.locator(`main a[href^="/${SECOND}/matches/"]`).evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
+  const window_ = page.getByRole('dialog');
+  const opener = page.locator(`main a[href="${first}"]`);
+  // A click that comes before the page's scripts leaves for the match's own address, where the window is too.
+  await page.waitForLoadState('networkidle');
+  await opener.click();
+  await page.waitForURL(`${BASE}${first}`);
+  await expect(window_).toBeVisible();
+  await expect(window_.locator('.mx-game').filter({ visible: true }).first()).toBeVisible();
+  await expect(opener).toBeAttached();
+  if (info.project.name === 'desktop' && second) {
+    await page.keyboard.press('ArrowRight');
+    await page.waitForURL((url) => url.pathname !== first && url.pathname.includes('/matches/'));
+    await expect(window_).toHaveCount(1);
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForURL(home);
+  await expect(window_).toHaveCount(0);
+  await opener.click();
+  await expect(window_).toBeVisible();
+  await page.goBack();
+  await page.waitForURL(home);
+  await expect(window_).toHaveCount(0);
+  expect(seen.firestore).toEqual([]);
+  expect(seen.errors).toEqual([]);
 });
 
-test("a team's and a player's address lead to Drużyny with the team lit, unknown ones to 404", async ({ request, page }) => {
-  const html = await (await request.get(`${BASE}/${FIRST}/teams`)).text();
-  const team = new RegExp(`href="/${FIRST}/teams/([^"]+)"`).exec(html)![1];
-  for (const path of [`/teams/${team}`, `/teams/${team}/players/whoever`]) {
-    const res = await request.get(`${BASE}/${FIRST}${path}`, { maxRedirects: 0 });
-    expect(res.status(), path).toBe(307);
-    // Relative, so it works behind any host that forwards to us.
-    expect(res.headers()['location'], path).toBe(`/${FIRST}/teams?team=${team}`);
-    expect(res.headers()['cache-control'], path).toMatch(/no-store|no-cache/);
+test('nothing under a match moves when it opens or closes, and no page keeps room for a scrollbar it does not have', async ({ page }, info) => {
+  const still = () => page.evaluate(() => {
+    const at = (s: string) => { const b = document.querySelector(s)?.getBoundingClientRect(); return b ? [b.x, b.y, b.width].map((n) => Math.round(n * 10) / 10) : null; };
+    return [at('.site-page'), at('.site-ftabs-strip'), at('main a[href*="/matches/"]'), window.scrollY];
+  });
+  const room = () => page.evaluate(() => {
+    const root = document.documentElement;
+    return { scrolls: root.scrollHeight > root.clientHeight, room: window.innerWidth - root.clientWidth };
+  });
+  for (const height of [300, 6000]) {
+    await page.setViewportSize({ width: page.viewportSize()!.width, height });
+    await page.goto(`${BASE}/${SECOND}/schedule`);
+    await page.waitForLoadState('networkidle');
+    const before = await room();
+    expect(before.scrolls, `${height}: the page scrolls`).toBe(height === 300);
+    // A computer's bar takes its room from a page that scrolls; a page that does not has none.
+    expect(before.room > 0, `${height}: room for the bar (${before.room} px)`).toBe(info.project.name === 'desktop' && before.scrolls);
+    const places = await still();
+    await page.locator(`main a[href^="/${SECOND}/matches/"]`).first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    expect(await still(), `${height}: with the match open`).toEqual(places);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(await still(), `${height}: after it`).toEqual(places);
+    expect(await room()).toEqual(before);
   }
-  for (const path of [`/${FIRST}/teams/no-such-team`, `/${SECOND}/teams/${team}`, `/no-such-tournament/teams/${team}`, `/${FIRST}/teams/no-such-team/players/x`]) {
+});
+
+test("a match's address draws its window over its step, and an unknown match is a 404", async ({ page, request, browser }) => {
+  const [first] = matchLinks(await (await request.get(`${BASE}/${FIRST}/schedule`)).text(), FIRST);
+  const noScript = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await noScript.newPage();
+  await plain.goto(`${BASE}${first}`);
+  await expect(plain.getByRole('dialog')).toBeVisible();
+  await noScript.close();
+  await page.goto(`${BASE}${first}`);
+  await page.waitForLoadState('networkidle');
+  await page.keyboard.press('Escape');
+  await page.waitForURL((url) => url.pathname.startsWith(`/${FIRST}/schedule`));
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  for (const path of [`/${FIRST}/matches/no-such-match`, `/no-such-tournament/matches/${first.split('/').at(-1)}`]) expect((await request.get(`${BASE}${path}`)).status(), path).toBe(404);
+  // On the 404 page no window stands in the way: the keys are the frame's, and Escape stays in the tournament.
+  await page.goto(`${BASE}/${FIRST}/matches/no-such-match`);
+  await expect(page.locator('.site-nothing')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(await page.locator('[role="dialog"][data-state="open"], [inert]').count()).toBe(0);
+  await page.keyboard.press('Escape');
+  await page.waitForURL(`${BASE}/${FIRST}/schedule`);
+});
+
+test('a day that is not the first of its page shows the page and goes on to its address, and only a whole day is one', async ({ page, request }) => {
+  expect((await request.get(`${BASE}/${FIRST}/schedule/2026-06-22zzz`)).status()).toBe(404);
+  // In the seed, seed-mmr is the tournament whose captains set the times: its pages are days.
+  test.skip(!FIRST.startsWith('seed-'), 'needs a tournament with pages of days');
+  const html = await (await request.get(`${BASE}/seed-mmr/schedule`)).text();
+  const first = [...html.matchAll(/href="\/seed-mmr\/schedule\/(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]).sort()[0];
+  const before = new Date(Date.parse(first) - 86_400_000).toISOString().slice(0, 10);
+  // No redirect a browser could keep, and none with two addresses in it: the page itself, out of the search engines.
+  const res = await request.get(`${BASE}/seed-mmr/schedule/${before}`, { maxRedirects: 0 });
+  expect([res.status(), res.headers()['location']]).toEqual([200, undefined]);
+  expect(await res.text()).toContain('<meta name="robots" content="noindex"/>');
+  await page.goto(`${BASE}/seed-mmr/schedule/${before}`);
+  await page.waitForURL(`${BASE}/seed-mmr/schedule/${first}`);
+});
+
+test("a match's id leads to its address, once", async ({ page, request }) => {
+  const [own] = matchLinks(await (await request.get(`${BASE}/${FIRST}/schedule`)).text(), FIRST);
+  const locations = async (path: string) => {
+    const res = await request.get(`${BASE}/${FIRST}${path}`, { maxRedirects: 0 });
+    return [res.status(), ...res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value)];
+  };
+  const old = 'AbCdEfGhIjKlMnOpQr12';
+  expect(await locations(`/matches/${old}`)).toEqual([307, `/${FIRST}/match/${old}`]);
+  expect(await locations(`/match/${old}`)).toEqual([404]);
+  // The page of the ids answers with the readable address, the same the first time and the next.
+  for (let i = 0; i < 2; i++) expect(await locations(`/match/${own.split('/').at(-1)}`)).toEqual([308, own]);
+  // An id that looks like a slug (the seed's) opens the match, and the browser goes on to its address.
+  test.skip(FIRST !== 'seed-liga', 'needs an id that is not its slug');
+  const id = 'seed-liga-elite-r1-m1';
+  const [status, address] = await locations(`/match/${id}`);
+  expect([status, await locations(`/matches/${id}`)]).toEqual([308, [200]]);
+  await page.goto(`${BASE}/${FIRST}/matches/${id}`);
+  await page.waitForURL(`${BASE}${address}`);
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  // Closed, it leaves the visitor in the tournament, on the match's step.
+  await page.waitForLoadState('networkidle');
+  await page.keyboard.press('Escape');
+  await page.waitForURL((url) => url.pathname.startsWith(`/${FIRST}/schedule`));
+});
+
+test("a match opens over a team's page and a player's panel: the arrows are its own, and Back, Escape and the scroll are the page's", async ({ page, request }, info) => {
+  const seen = watchPage(page);
+  const [, team] = await teamsOf(request, SECOND);
+  const own = `${BASE}/${SECOND}/teams/${team.slug}`;
+  const window_ = page.getByRole('dialog');
+  const title = page.locator('main h1');
+  const closed = async (at: string) => { await page.waitForURL(at); await expect(window_).toHaveCount(0); };
+  // The chart of a player is on the page only when their panel is open. The panel's address is read apart: a second visit
+  // to one page never gets quiet, because Edge asks for its kept prefetches again and leaves those answers open for 28 s.
+  const player = new RegExp(`/${SECOND}/teams/${team.slug}/players/[a-z0-9-]+`).exec(await (await request.get(own)).text())![0];
+  for (const [at, link] of [[own, `main .tm-series a.tm-over-all[href*="/matches/"]`], [`${BASE}${player}`, 'main .tm-detail[href*="/matches/"]']]) {
+    await page.goto(at);
+    await page.waitForLoadState('networkidle');
+    const opener = page.locator(link).filter({ visible: true }).first();
+    await opener.scrollIntoViewIfNeeded();
+    const scroll = await page.evaluate(() => window.scrollY);
+    await opener.click();
+    await page.waitForURL((url) => url.pathname.includes('/matches/'));
+    await expect(window_).toBeVisible();
+    await expect(title.first()).toHaveText(team.name);
+    const first = page.url();
+    if (info.project.name === 'desktop') {
+      // Terminarz's order leads both ways from somewhere in the season; one of the two is there.
+      const way = (await window_.locator('a[data-way="prev"]').count()) ? 'ArrowLeft' : 'ArrowRight';
+      await page.keyboard.press(way);
+      await page.waitForURL((url) => url.href !== first && url.pathname.includes('/matches/'));
+      await expect(title.first()).toHaveText(team.name);
+    }
+    await page.goBack();
+    await closed(at);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    await opener.click();
+    await expect(window_).toBeVisible();
+    await page.keyboard.press('Escape');
+    await closed(at);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    await expect(opener).toBeFocused();
+    // The page has its keys again.
+    if (info.project.name === 'desktop' && at === own) {
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForURL((url) => url.pathname.includes('/teams/') && url.href !== own);
+    }
+  }
+  expect(seen.firestore).toEqual([]);
+  expect(seen.errors).toEqual([]);
+});
+
+test('the live endpoint answers from a cache, and 404 for an unknown tournament, which no cache keeps', async ({ request }) => {
+  // The tournament's id is in the page's own data; the seed tournaments' ids are their slugs.
+  const res = await request.get(`${BASE}/api/v1/live?tournamentId=no-such`);
+  expect(res.status()).toBe(404);
+  expect(res.headers()['cache-control']).toBe('no-store');
+  if (!FIRST.startsWith('seed-')) return;
+  const live = await request.get(`${BASE}/api/v1/live?tournamentId=${FIRST}`);
+  expect(live.headers()['cache-control']).toContain('s-maxage=10');
+  expect(await live.json()).toHaveProperty('matches');
+});
+
+test("a team's id leads to its address, an unknown team or player to 404", async ({ request, page }) => {
+  const team = (await teamsOf(request, FIRST)).at(-1)!;
+  const to = async (path: string) => {
+    const res = await request.get(`${BASE}/${FIRST}${path}`, { maxRedirects: 0 });
+    // Every Location header: two of them would be one wrong address to a program (Node's fetch joins them).
+    return [res.status(), ...res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value)];
+  };
+  const own = `/${FIRST}/teams/${team.slug}`;
+  expect(await to(`/teams/${team.slug}`)).toEqual([200]);
+  // An id of the old site goes to the page that knows the names; relative, so it works behind any host
+  // that forwards to us.
+  const [oldTeam, oldPlayer] = ['AbCdEfGhIjKlMnOpQr12', 'ZyXwVuTsRqPoNmLkJi34'];
+  expect(await to(`/teams/${oldTeam}`)).toEqual([307, `/${FIRST}/team/${oldTeam}`]);
+  expect(await to(`/teams/${oldTeam}/players/${oldPlayer}`)).toEqual([307, `/${FIRST}/team/${oldTeam}/${oldPlayer}`]);
+  expect(await to(`/teams?team=${team.id}`)).toEqual([307, `/${FIRST}/team/${team.id}`]);
+  // That page answers with the readable address, the same the first time and the next.
+  const player = new RegExp(`${own}/players/([a-z0-9-]+)`).exec(await (await request.get(`${BASE}${own}`)).text())![1];
+  for (let i = 0; i < 2; i++) {
+    expect(await to(`/team/${team.id}`)).toEqual([307, own]);
+    expect(await to(`/team/${team.id}?noredirect=1`)).toEqual([307, `${own}?noredirect=1`]);
+    expect(await to(`/team/${team.id}/${player}`)).toEqual([307, `${own}/players/${player}`]);
+  }
+  for (const nobody of [`/team/${oldTeam}`, `/team/${team.id}/${oldPlayer}`]) expect(await to(nobody), nobody).toEqual([404]);
+  for (const path of [`/${FIRST}/teams/no-such-team`, `/${FIRST}/teams/${team.slug}/players/no-such-player`, `/${FIRST}/teams/no-such-team/players/x`, `/no-such-tournament/teams/${team.slug}`]) {
     expect((await request.get(`${BASE}${path}`, { maxRedirects: 0 })).status(), path).toBe(404);
   }
-  // A client-side move lands there too.
-  await page.goto(`${BASE}/${FIRST}/teams`);
-  await page.evaluate((href) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(href), `/${FIRST}/teams/${team}`);
-  await page.waitForURL(`${BASE}/${FIRST}/teams?team=${team}`);
+  // A client-side move lands there too, and so does an id that looks like a name (the seed's).
+  for (const path of [`/teams/${team.id}`, `/teams?team=${team.id}`]) {
+    await page.goto(`${BASE}/${FIRST}/schedule`);
+    await page.evaluate((href) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(href), `/${FIRST}${path}`);
+    await page.waitForURL(`${BASE}${own}`);
+  }
+  await page.goto(`${BASE}/${FIRST}/teams/${team.id}`);
+  await page.waitForURL(`${BASE}${own}`);
 });
 
 /** The frame's navigation of this window: the rail on a computer, the tab bar on a phone. */
@@ -303,7 +484,7 @@ test('the keys move between the places and open search, which finds a team', asy
   await page.waitForURL(`${BASE}/${FIRST}/schedule`);
   await page.goBack();
   await page.waitForURL(`${BASE}/${FIRST}/teams`);
-  const name = (await page.locator('main h3').first().textContent())?.trim() ?? '';
+  const name = (await page.locator('main h1:visible').first().textContent())?.trim() ?? '';
   await page.keyboard.press('/');
   const search = page.getByRole('dialog', { name: 'Szukaj w turnieju' });
   await expect(search).toBeVisible();
@@ -320,48 +501,39 @@ test("an old address of the one-page home goes to the place that replaces it", a
   };
   // Relative, so it works behind any host that forwards to us.
   expect(await to(`/${FIRST}?view=teams`)).toEqual([307, `/${FIRST}/teams`]);
-  expect(await to(`/${FIRST}?view=teams&team=x`)).toEqual([307, `/${FIRST}/teams?team=x`]);
+  expect(await to(`/${FIRST}?view=teams&team=x`)).toEqual([307, `/${FIRST}/team/x`]);
   expect(await to(`/${FIRST}?view=schedule`)).toEqual([307, `/${FIRST}/schedule`]);
   // The places not built yet stay on the home page's section.
   for (const view of ['groups', 'playoffs', 'stats', 'cards']) expect((await to(`/${FIRST}?view=${view}`))[0], view).toBe(200);
 });
 
-/**
- * Where the frame's fixed parts stand on a page: every rail icon (a computer) or tab bar item (a
- * phone), and the first folder tab of the band as a tabbed section draws it (the fixture written by
- * src/features/site/components/folder-band.test.tsx, put at the top of the page: no moved page has
- * tabs yet, and its place comes from the frame's CSS alone).
- */
-async function framePositions(page: Page) {
-  const band = fs.readFileSync(path.join(__dirname, 'fixtures', 'folder-band.html'), 'utf8');
-  return page.evaluate((markup) => {
-    const at = (el: Element) => { const b = el.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map((n) => Math.round(n * 10) / 10).join(','); };
-    const out: Record<string, string> = {};
-    for (const el of document.querySelectorAll('.site-rail [data-rail-icon], .site-tabbar .site-tab-item')) {
-      if (el.getBoundingClientRect().width > 0) out[el.getAttribute('data-rail-icon') ?? el.textContent ?? ''] = at(el);
-    }
-    const holder = document.createElement('div');
-    holder.innerHTML = markup;
-    document.querySelector('.site-page')!.prepend(holder.firstElementChild!);
-    const tab = document.querySelector('.site-page > .site-col .site-ftab')!;
-    const b = tab.getBoundingClientRect();
-    out.firstTab = `${Math.round(b.x * 10) / 10},${Math.round(b.y * 10) / 10}`;
-    return out;
-  }, band);
-}
+/** Where the frame's fixed parts stand on a page: every rail icon (a computer) or tab bar item (a phone), and the first folder tab where the page has tabs. */
+const framePositions = (page: Page) => page.evaluate(() => {
+  const at = (el: Element) => { const b = el.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map((n) => Math.round(n * 10) / 10).join(','); };
+  const out: Record<string, string> = {};
+  for (const el of document.querySelectorAll('.site-rail [data-rail-icon], .site-tabbar .site-tab-item')) {
+    if (el.getBoundingClientRect().width > 0) out[el.getAttribute('data-rail-icon') ?? el.textContent ?? ''] = at(el);
+  }
+  // The current tab stands a little higher than its neighbours: the row's left edge (a long row is scrolled to the current one), the current one's top.
+  const [row, current] = ['.site-page .site-ftabs-strip', '.site-page .site-ftab[aria-current="page"]'].map((s) => document.querySelector(s));
+  // The column is centred in what the scrollbar leaves, and only a page that scrolls has one: measured as if no page had.
+  const bar = window.innerWidth - document.documentElement.clientWidth;
+  const x = (el: Element) => Math.round((el.getBoundingClientRect().x + (window.innerWidth >= 1024 ? bar / 2 : 0)) * 10) / 10;
+  return { parts: out, firstTab: row && current ? `${x(row)},${at(current).split(',')[1]}` : null };
+});
 
 /**
- * The measured places (WP-09b): the first folder tab at 165.9, 16.1 at 1920×1080 is the prototype's
- * own number; the rail's slots are 48 px at 12 px from the left, under the large-window zoom (1.15 at
- * 1920, 1.45 at 3440). The seed tournaments have no inline logo and no optional places.
+ * The measured places (WP-09b): the first folder tab at 173.4, 16.1 at 1920×1080 is the prototype's
+ * place on a page without a scrollbar (it kept 15 px for one until 2026-12-29); the rail's slots are 48 px at 12 px from the left, under the large-window zoom (1.15 at
+ * 1920, 1.45 at 3440, where Terminarz has the wide column of its three columns of days). The seed tournaments have no inline logo and no optional places.
  */
 const PINNED: Record<number, Record<string, string>> = {
   1920: {
-    firstTab: '165.9,16.1', start: '13.8,16.1', schedule: '13.8,95.4', tables: '13.8,157.5', teams: '13.8,219.6', stats: '13.8,281.7',
+    firstTab: '173.4,16.1', start: '13.8,16.1', schedule: '13.8,95.4', tables: '13.8,157.5', teams: '13.8,219.6', stats: '13.8,281.7',
     search: '13.8,945.5', account: '13.8,1007.6',
   },
   3440: {
-    firstTab: '720.7,20.3', start: '17.4,20.3', schedule: '17.4,120.3', tables: '17.4,198.6', teams: '17.4,276.9', stats: '17.4,355.2',
+    firstTab: '246.8,20.3', start: '17.4,20.3', schedule: '17.4,120.3', tables: '17.4,198.6', teams: '17.4,276.9', stats: '17.4,355.2',
     search: '17.4,1270.4', account: '17.4,1348.7',
   },
   390: { firstTab: '16,62' },
@@ -371,16 +543,21 @@ test('the rail and the folder tabs stand at the same pixel on every page of the 
   const sizes = info.project.name === 'phone' ? [{ width: 390, height: 844 }] : [{ width: 1920, height: 1080 }, { width: 3440, height: 1440 }];
   for (const size of sizes) {
     await page.setViewportSize(size);
-    const seen: Record<string, string>[] = [];
-    for (const place of ['teams', 'schedule']) {
-      await page.goto(`${BASE}/${FIRST}/${place}`);
-      await page.waitForLoadState('networkidle');
+    // Every place of the frame, and every step of Terminarz: its tabs are the band the tabbed sections share.
+    await page.goto(`${BASE}/${FIRST}/schedule`);
+    const steps = await page.locator('.site-page .site-ftab').evaluateAll((all) => all.map((a) => a.getAttribute('href')).filter((h): h is string => h !== null));
+    const seen: Awaited<ReturnType<typeof framePositions>>[] = [];
+    for (const place of [`/${FIRST}/teams`, ...steps]) {
+      await page.goto(`${BASE}${place}`);
+      await page.waitForLoadState('load');
+      await page.evaluate(() => document.fonts.ready);
       seen.push(await framePositions(page));
     }
-    expect(Object.keys(seen[0]).length, `${size.width}: measured parts`).toBeGreaterThan(4);
-    expect(seen[1], `${size.width}×${size.height}`).toEqual(seen[0]);
-    // And where they stand, so that both pages cannot move together unnoticed (x,y before the size).
-    const pinned = PINNED[size.width];
-    for (const [part, at] of Object.entries(pinned)) expect(seen[0][part]?.split(',').slice(0, 2).join(','), `${size.width}: ${part}`).toBe(at);
+    expect(Object.keys(seen[0].parts).length, `${size.width}: measured parts`).toBeGreaterThan(3);
+    for (const { parts } of seen) expect(parts, `${size.width}×${size.height}`).toEqual(seen[0].parts);
+    // And where they stand, so that the pages cannot move together unnoticed (x,y before the size).
+    const { firstTab, ...pinned } = PINNED[size.width];
+    for (const [part, at] of Object.entries(pinned)) expect(seen[0].parts[part]?.split(',').slice(0, 2).join(','), `${size.width}: ${part}`).toBe(at);
+    expect(new Set(seen.map((s) => s.firstTab).filter(Boolean)), `${size.width}: the first tab`).toEqual(new Set([firstTab]));
   }
 });

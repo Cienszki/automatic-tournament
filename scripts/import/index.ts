@@ -5,7 +5,7 @@
 //
 //   npx tsx scripts/import/index.ts --from <capture or folder of captures> [--from ...]
 //       [--target local|staging|production] [--db <PGlite folder>] [--anonymize] [--prune]
-//       [--published <folder>] [--include <slug>] [--report <file.md>] [--redact]
+//       [--published <folder>] [--include <slug>] [--report <file.md>] [--redact] [--skip-crests]
 //
 //   --target local       (default) a PGlite folder (--db, default .local/import-db), or the
 //                        PostgreSQL on this machine named by LOCAL_DATABASE_URL
@@ -16,11 +16,14 @@
 //   --include <slug>     import a tournament the tool skips by default (swiss-test, a test tournament)
 //   --redact             leave the examples (paths, user and Steam ids) out of the report's
 //                        findings, for a report that is shared or committed
+//   --skip-crests        do not read the team logos (no network): teams.crest keeps what it has, and
+//                        `npm run db:crests` can fill it later
 //
 // Example, all four tournaments into a local PGlite database:
 //   npx tsx scripts/import/index.ts --from ../overhaul/data-exports --report import-report.md
 
 import { writeFileSync } from 'node:fs';
+import { fillCrests } from './crests';
 import { openTarget } from './database';
 import { renderReport, totalChanges } from './report';
 import { runImport } from './run';
@@ -36,10 +39,11 @@ interface Args {
   include: string[];
   report?: string;
   redact: boolean;
+  skipCrests: boolean;
 }
 
 export function parseArgs(argv: readonly string[]): Args {
-  const args: Args = { from: [], target: 'local', anonymize: false, prune: false, published: [], include: [], redact: false };
+  const args: Args = { from: [], target: 'local', anonymize: false, prune: false, published: [], include: [], redact: false, skipCrests: false };
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
     const value = () => {
@@ -54,6 +58,7 @@ export function parseArgs(argv: readonly string[]): Args {
     else if (flag === '--report') args.report = value();
     else if (flag === '--include') args.include.push(value());
     else if (flag === '--redact') args.redact = true;
+    else if (flag === '--skip-crests') args.skipCrests = true;
     else if (flag === '--anonymize') args.anonymize = true;
     else if (flag === '--prune') args.prune = true;
     else throw new Error(`unknown option ${flag}`);
@@ -76,6 +81,9 @@ async function main(): Promise<void> {
     if (args.report) writeFileSync(args.report, report);
     else console.log(report);
     console.error(`import: ${result.tournaments.length} tournaments, ${totalChanges(result)} rows written${args.report ? `; report in ${args.report}` : ''}`);
+    if (args.skipCrests) return;
+    const crests = await fillCrests(db, undefined, result.tournaments.map((t) => t.mapped.capture.tournamentId));
+    console.error(`import: ${crests.written} team logos read, ${crests.problems.length} could not be`);
   } finally {
     await close();
   }

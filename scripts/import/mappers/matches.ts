@@ -3,6 +3,7 @@
 // the schedule and the games. What hangs on a match (reschedule requests, casters, coaches,
 // admin actions) is in match-extras.ts.
 
+import { matchSlugs, type SlugContext, type SluggedMatch } from '@/features/schedule';
 import * as s from '@/platform/db/schema';
 import { draftPenaltiesSchema } from '@/platform/db/schema/json';
 import { fields } from '../context';
@@ -211,6 +212,17 @@ function bracketRow(state: MapState, doc: Doc, mirror: Doc | undefined, resultTi
     row.updatedAt = updatedOf(state, 'playoff_matches', doc);
   }
   return row;
+}
+
+/** Each match's address, after the corrections; one that is in the database already keeps its own. */
+export function mapMatchSlugs(state: MapState): void {
+  const rows = state.rows.get(s.matches) as unknown as (SluggedMatch & { slug?: string })[];
+  const slugs = matchSlugs(rows, {
+    stages: state.rows.get(s.stages) as unknown as SlugContext['stages'], teams: state.rows.get(s.teams) as unknown as SlugContext['teams'],
+    existing: state.storedSlugs,
+  });
+  for (const row of rows) row.slug = slugs.get(row.id)!;
+  state.rows.keepOnUpdate(s.matches, 'slug');
 }
 
 /** A link to a next match that is not imported would break the foreign key: it is cut and reported. */

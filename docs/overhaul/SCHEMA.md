@@ -323,6 +323,7 @@ Keys: primary key `(tournament_id, group_id, team_id)`. Index `(tournament_id, t
 | `name` | text | | |
 | `tag` | text | null | |
 | `logo_url` | text | null | |
+| `crest` | jsonb (4.16) | null | the logo's colour and how it is drawn, worked out when the logo arrives; its `logo` says which logo it describes |
 | `motto` | text | null | |
 | `status` | text | | `pending`, `verified`, `rejected`, `warning`, `banned`, `eliminated` |
 | `captain_user_id` | text | null | → `users` |
@@ -949,7 +950,7 @@ Self-contained (ADR-10 point 4), versioned in `contract/`: `{ version: 1, tourna
 The runtime state from today's `LobbySession`: `{ sides: { radiant: 'a'|'b' }, readyState: { radiantReady, direReady, radiantReadyBy?, direReadyBy? }, validationErrors: [], wrongSlotWarnings: { [steamId32]: iso }, readyCooldowns: {}, lastLobbyPlayers: [{ steamId32, teamSide }], lateVote?: { kind, lateSide, openedAt, closesAt, votes }, lateWaitUntil?, completedGames: [{ number, dotaMatchId, winner: 'radiant'|'dire' }], forfeitedGames: [{ number, forfeitedSide, winnerSide }], lobbySeriesType?, lobbyRadiantWins?, lobbyDireWins?, times: { lobbyCreatedAt?, readyCheckStartedAt?, startGameSentAt?, gameStartedAt?, gameEndedAt?, syncTriggeredAt?, timeoutWarningSentAt? } }`.
 
 ### 4.16 Small JSON columns elsewhere
-`users.notify_prefs` `{ discord: { [type]: bool } }`; `organizations.links`, `branding`; `domains.details`; `audit_log.data`; `jobs.payload` (per job type, in its feature); `team_members.smurf_accounts`; `players.top_heroes`; `games.picks_bans`; `matches.draft_penalties`; `card_reports.client/log/context/duel_snapshot`; `card_activity.pending_find`; `platform_settings.value`.
+`users.notify_prefs` `{ discord: { [type]: bool } }`; `organizations.links`, `branding`; `domains.details`; `audit_log.data`; `jobs.payload` (per job type, in its feature); `team_members.smurf_accounts`; `teams.crest` `{ logo, ratio, color?, background?, x?, y? }`; `players.top_heroes`; `games.picks_bans`; `matches.draft_penalties`; `card_reports.client/log/context/duel_snapshot`; `card_activity.pending_find`; `platform_settings.value`.
 
 ---
 

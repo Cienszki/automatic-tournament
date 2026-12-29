@@ -86,7 +86,7 @@ export async function runImport(db: Db, from: string[], options: RunOptions): Pr
   const globalRun = global ? await runGlobal(db, global, options) : null;
   const tournaments: TournamentResult[] = [];
   for (const capture of captures) {
-    const mapped = mapCapture(capture, global, options, slugToId);
+    const mapped = mapCapture(capture, global, options, slugToId, await storedSlugs(db, capture.tournamentId));
     const writes = await db.transaction((tx) => writeTournament(tx as unknown as Db, mapped, options.prune));
     const counts = [];
     for (const table of TABLE_ORDER) {
@@ -102,6 +102,12 @@ export async function runImport(db: Db, from: string[], options: RunOptions): Pr
     globalRun.kinds = accountGlobalKinds(globalRun.capture, playersUsed, new Set(captures.map((c) => c.slug)), skippedSlugs);
   }
   return { global, globalRun, skipped, tournaments };
+}
+
+/** The addresses the tournament's matches have in the database: links to them must go on working. */
+async function storedSlugs(db: Db, tournamentId: string): Promise<Map<string, string>> {
+  const rows = await db.select({ id: s.matches.id, slug: s.matches.slug }).from(s.matches).where(eq(s.matches.tournamentId, tournamentId));
+  return new Map(rows.flatMap((r) => (r.slug ? [[r.id, r.slug] as const] : [])));
 }
 
 async function writeTournament(db: Db, mapped: MappedTournament, prune: boolean): Promise<TableWrite[]> {

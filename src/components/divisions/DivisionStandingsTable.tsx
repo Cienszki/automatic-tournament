@@ -8,7 +8,6 @@ import { useRouter } from 'next/navigation';
 import { Trophy, ArrowUp, ArrowDown, TrendingUp, Medal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTournament } from '@/context/TournamentContext';
-import { useHomeNavigation } from '@/context/HomeNavigationContext';
 import { TeamLogo } from './TeamLogo';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -119,7 +118,6 @@ export function DivisionStandingsTable({
   highlights = [],
 }: DivisionStandingsTableProps) {
   const { getTournamentPath } = useTournament();
-  const { isHomeActive, goToTeam } = useHomeNavigation();
   const router = useRouter();
   const isMobile = useIsMobile();
 
@@ -145,13 +143,7 @@ export function DivisionStandingsTable({
                 }}
               >
                 <button
-                  onClick={() => {
-                    if (isHomeActive()) {
-                      goToTeam(team.teamId);
-                    } else {
-                      router.push(getTournamentPath(`/?view=teams&team=${team.teamId}`));
-                    }
-                  }}
+                  onClick={() => router.push(getTournamentPath(`/teams/${team.teamId}`))}
                   className="w-full text-left"
                 >
                   <div className="flex items-center gap-2.5">
@@ -271,13 +263,7 @@ export function DivisionStandingsTable({
               {/* Team Info */}
               <div className="col-span-5">
                 <button
-                  onClick={() => {
-                    if (isHomeActive()) {
-                      goToTeam(team.teamId);
-                    } else {
-                      router.push(getTournamentPath(`/?view=teams&team=${team.teamId}`));
-                    }
-                  }}
+                  onClick={() => router.push(getTournamentPath(`/teams/${team.teamId}`))}
                   className="flex items-center gap-4 text-left"
                 >
                   <TeamLogo

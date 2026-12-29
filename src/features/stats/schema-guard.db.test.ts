@@ -68,6 +68,7 @@ const JSON_COLUMNS: Record<string, string> = {
   // a table; standings are computed by computeTournament.
   'stages.state': 'decisions taken (Swiss rounds and their pairing inputs, settled ties)',
   'team_members.smurf_accounts': 'given at registration',
+  'teams.crest': 'the colour and shape of one logo',
   'tournaments.theme': 'setting', 'tournaments.presentation': 'setting', 'tournaments.settings': 'setting',
   'tournaments.features': 'setting', 'tournaments.bot_settings': 'setting',
 };

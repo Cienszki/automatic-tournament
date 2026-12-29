@@ -1,5 +1,6 @@
 // Text as a part of an address: lower case, a-z and digits, words joined with "-". Polish letters
-// lose their marks. The SQL of drizzle/0002 says the same for the rows that were there before it.
+// lose their marks. A match's slug is stored when it is made (drizzle/0002 says the same in SQL for the
+// rows that were there before it); a team's and a player's are worked out from their names.
 
 const LETTERS: Readonly<Record<string, string>> = { ł: 'l', Ł: 'l', ø: 'o', Ø: 'o', đ: 'd', Đ: 'd', ß: 'ss', æ: 'ae', Æ: 'ae', œ: 'oe', Œ: 'oe' };
 

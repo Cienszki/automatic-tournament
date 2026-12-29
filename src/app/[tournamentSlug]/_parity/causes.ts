@@ -4,8 +4,8 @@
 
 import { OWNER_CORRECTIONS } from '../../../../scripts/import/corrections';
 import type { Difference } from './compare';
+import { shownDate } from './expected-dates';
 import { oldTime, type Data, type OldCapture } from './old-capture';
-import { oldSchedulePage } from './old-schedule';
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const list = (x: unknown) => x as unknown[];
@@ -13,21 +13,17 @@ const approved = (r: Data) => ['approved', 'appeal_approved'].includes(r.status)
 
 /** The allowed differences, in the words of the report. */
 export const CAUSES = {
-  tierOrder: 'the old page compared division ids with "elite", "challenger" and "adept", but the ids are generated, so its order by division never applied; the new page applies it',
   unsorted: 'the old page showed Letnia\'s collection in document id order; the new page orders every tournament by name',
-  badge: 'the old card shows the badge only when the team document has a `division` name, which no team of the four tournaments has; the new page knows the group',
-  rank: 'the old number was never shown (no badge); it ignored tie-breakers and shared places, the new one is the table\'s place (WP-13a)',
-  noStoredForm: 'the old site never stored recent results for this tournament; the new page computes them from the matches (ADR-11)',
+  badge: 'the old card shows the badge only when the team document has a `division` name, which no team of the four tournaments has; the new page shows the name of its division or group',
   ownerCorrection: 'owner correction applied by the import',
   renamed: 'the old card kept the team name of the day the match was made; the new page shows the team\'s name',
-  playedTime: 'Letnia\'s old card showed when the result was entered and ordered by a default slot; the new page has the time the match was played (`dateTime`), as every other tournament\'s card',
-  letniaPlayoffs: 'Letnia\'s old match documents lack `isPlayoff`, so its playoff matches had no badge; the new page knows the bracket',
-  byTime: 'the old column kept the document id order (finished Swiss matches have no `completed_at`, league columns were not sorted); the new page orders by time',
+  playedTime: 'Letnia\'s old card showed when the result was entered; the new page has the time the match was played (`dateTime`), as every other tournament\'s card',
+  playedDay: 'the teams played on another day than the match was set for and nobody moved it; the new page has it on the day its first game started (the game\'s own document), as the team\'s page does',
+  letniaPlayoffs: 'Letnia\'s old match documents lack `isPlayoff`, so the old page did not tell its playoff matches from the rest; the new page knows the bracket',
+  playedUnscheduled: 'the old page hid a match whose time was never confirmed, also once it was played; the new page lists every played match with a time',
   standinRequest: 'the old dialog read only the copy of approved requests on the match, which lacks this one; the new dialog reads the requests',
   unknownPlayer: 'the old dialog did not know the account ("Nieznany (ID: …)": a former member, a guest or a stand-in without a copy); the new one has the player',
   rosterName: 'the old dialog took the name of the global Steam profile, because roster documents keep no nickname; the new one uses the roster\'s name, as the teams page does',
-  mmrByAccount: 'the old dialog matched MMR by nickname and missed players whose profile name differs from the roster\'s; the new one matches the account',
-  rosterDocument: 'the team copy of the roster and the roster document have different MMR for the player; the import takes the document (SCHEMA.md 7.6), the old dialog read the copy',
   noHero: 'the old dialog printed "Hero 0" or "Hero null" for a game without hero data; the new one prints nothing',
   gameTeams: 'the game\'s documents name no team or the wrong one; the import placed the sides by the rosters (WP-33b), and the series score agrees',
 } as const;
@@ -36,22 +32,21 @@ export type Cause = keyof typeof CAUSES;
 const correctionOf = (capture: OldCapture, match: (c: (typeof OWNER_CORRECTIONS)[number]) => boolean) =>
   OWNER_CORRECTIONS.some((c) => (!('tournament' in c) || c.tournament === capture.slug) && match(c));
 
+/** The name of the division the team's document points at, or of the group document that lists it (Letnia). */
+function groupOf(capture: OldCapture, teamId: string): string | null {
+  const { divisionId } = capture.docs('teams').find((t) => t.id === teamId)!.data;
+  const group = capture.legacy ? capture.docs('groups').find((g) => g.data.standings?.[teamId]) : capture.docs('divisions').find((g) => g.id === divisionId);
+  return group ? group.data.name.trim() : null;
+}
+
 function teamCause(d: Difference, capture: OldCapture): Cause | null {
   const docs = capture.docs('teams');
   switch (d.kind) {
     case 'team order': {
-      const names = new Map(docs.map((t) => [t.data.name as string, t]));
-      if (capture.legacy) {
-        const byName = docs.map((t) => t.data.name as string).sort(new Intl.Collator('pl').compare);
-        return same(d.old, docs.map((t) => t.data.name)) && same(d.now, byName) ? 'unsorted' : null;
-      }
-      const tier = new Map(capture.docs('divisions').map((x) => [x.id, x.data.tier as number]));
-      const tierOf = (name: unknown) => tier.get(names.get(name as string)!.data.divisionId) ?? 999;
-      return capture.type === 'league' && same(d.now, [...list(d.old)].sort((a, b) => tierOf(a) - tierOf(b))) ? 'tierOrder' : null;
+      const names = docs.map((t) => (t.data.name as string).trim());
+      return capture.legacy && same(d.old, names) && same(d.now, [...names].sort(new Intl.Collator('pl').compare)) ? 'unsorted' : null;
     }
-    case 'team badge': return d.old === null && !docs.find((t) => t.id === d.id)!.data.division ? 'badge' : null;
-    case 'team rank': return !docs.find((t) => t.id === d.id)!.data.division ? 'rank' : null;
-    case 'team form': return list(d.old).length === 0 && !docs.find((t) => t.id === d.id)!.data.recentForm?.length ? 'noStoredForm' : null;
+    case 'team badge': return d.old === null && !docs.find((t) => t.id === d.id)!.data.division && d.now === groupOf(capture, d.id) ? 'badge' : null;
     case 'team players': {
       const gone = (list(d.old) as [string][]).filter(([name]) => !(list(d.now) as [string][]).some(([n]) => n === name));
       const kept = (list(d.old) as [string][]).filter((p) => !gone.includes(p));
@@ -60,6 +55,13 @@ function teamCause(d: Difference, capture: OldCapture): Cause | null {
     }
     default: return null;
   }
+}
+
+/** The new time is the first game's start in the captured documents, on another Polish day than the match's own time. */
+function playedOnAnotherDay(d: Difference, doc: Data, capture: OldCapture): boolean {
+  const starts = capture.docs('matches.games').filter((g) => g.parent === d.id && !g.data.is_forfeit && g.data.start_time).map((g) => g.data.start_time * 1000);
+  const planned = oldTime(doc.dateTime) ?? oldTime(doc.scheduledFor) ?? oldTime(doc.scheduled_for);
+  return starts.length > 0 && d.now === Math.min(...starts) && planned !== null && shownDate(Number(d.now)) !== shownDate(planned);
 }
 
 function scheduleCause(d: Difference, capture: OldCapture): Cause | null {
@@ -72,33 +74,13 @@ function scheduleCause(d: Difference, capture: OldCapture): Cause | null {
       return same(d.now, current) ? 'renamed' : null;
     }
     case 'match date':
+      if (playedOnAnotherDay(d, doc, capture)) return 'playedDay';
       return capture.legacy && d.old === oldTime(doc.completed_at) && d.now === (oldTime(doc.dateTime) ?? oldTime(doc.scheduled_for)) ? 'playedTime' : null;
-    case 'match playoff badge':
-      return capture.legacy && doc.playoff_match_id && doc.isPlayoff === undefined && d.old === null && typeof d.now === 'string' ? 'letniaPlayoffs' : null;
-    // The set keys and the matches as a whole are the same (no "schedule sets", "match missing" or "match added").
-    case 'set content': return capture.legacy && same(list(d.now), playedColumns(capture)[Number(d.id)]) ? 'playedTime' : null;
-    case 'set order': return capture.legacy ? null : orderCause(d, capture);
+    case 'match in the playoffs':
+      return capture.legacy && doc.playoff_match_id && doc.isPlayoff === undefined && d.old === false && d.now === true ? 'letniaPlayoffs' : null;
+    case 'match added': return doc.schedulingStatus === 'unscheduled' && doc.status === 'completed' ? 'playedUnscheduled' : null;
     default: return null;
   }
-}
-
-/** Letnia's shown matches by the time they were played, in fives, as "time,id". */
-function playedColumns(capture: OldCapture): string[][] {
-  const shown = oldSchedulePage(capture).flatMap((s) => s.cards).map((c) => {
-    const { data } = capture.docs('matches').find((m) => m.id === c.id)!;
-    return { id: c.id, at: oldTime(data.dateTime) ?? oldTime(data.scheduled_for) ?? 0 };
-  }).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
-  return Array.from({ length: Math.ceil(shown.length / 5) }, (_, i) => shown.slice(i * 5, i * 5 + 5).map((c) => `${c.at},${c.id}`));
-}
-
-/** Both orders are given as "time,id" of each card. */
-function orderCause(d: Difference, capture: OldCapture): Cause | null {
-  const ids = (x: unknown) => (list(x) as string[]).map((s) => s.slice(s.indexOf(',') + 1));
-  const finished = (id: string) => oldTime(capture.docs('matches').find((m) => m.id === id)!.data.completedAt) ?? 0;
-  const at = (x: unknown) => (list(x) as string[]).map((s) => Number(s.split(',')[0]));
-  const documentOrder = same(ids(d.old), [...ids(d.old)].sort());
-  const now = capture.type === 'swiss' ? ids(d.now).map(finished) : at(d.now);
-  return documentOrder && now.every((t, i) => i === 0 || now[i - 1] <= t) ? 'byTime' : null;
 }
 
 function dialogCause(d: Difference, capture: OldCapture): Cause | null {
@@ -117,9 +99,6 @@ function dialogCause(d: Difference, capture: OldCapture): Cause | null {
     case 'game player name': return nameCause(d, capture);
     case 'game player role': return d.old === 'unknown' && d.now === 'standin' && requestsOf(d, capture).length ? 'standinRequest' : null;
     case 'game player replaced': return d.old === null && requestsOf(d, capture).some((r) => r.replaces.includes(d.now as string)) ? 'standinRequest' : null;
-    case 'game player MMR':
-      if (d.old === null) return rosterValues(capture, d, 'mmr').includes(d.now) ? 'mmrByAccount' : null;
-      return rosterValues(capture, d, 'mmr', 'copy').includes(d.old) && rosterValues(capture, d, 'mmr', 'document').includes(d.now) ? 'rosterDocument' : null;
     default: return null;
   }
 }
@@ -202,13 +181,13 @@ function nameCause(d: Difference, capture: OldCapture): Cause | null {
   return rosterValues(capture, d, 'nickname').includes(d.now) ? 'rosterName' : null;
 }
 
-/** A field of the player's roster entries on the match's two teams: the copy on the team, the roster document, or both. */
-function rosterValues(capture: OldCapture, d: Difference, field: string, source: 'copy' | 'document' | 'both' = 'both'): unknown[] {
+/** A field of the player's roster entries on the match's two teams: the copies on the teams and the roster documents. */
+function rosterValues(capture: OldCapture, d: Difference, field: string): unknown[] {
   const doc = capture.docs('matches').find((m) => m.id === d.id)!.data;
   const isPlayer = (id: string, data: Data) => [id, data.steamId64, data.steamId].some((x) => String(x ?? '') === d.player);
   return [doc.teamA.id, doc.teamB.id].flatMap((id) => [
-    ...(source === 'document' ? [] : Object.entries((capture.docs('teams').find((t) => t.id === id)?.data.roster ?? {}) as Record<string, Data>)),
-    ...(source === 'copy' ? [] : capture.docs('teams.players').filter((p) => p.parent === id).map((p) => [p.id, p.data] as [string, Data])),
+    ...Object.entries((capture.docs('teams').find((t) => t.id === id)?.data.roster ?? {}) as Record<string, Data>),
+    ...capture.docs('teams.players').filter((p) => p.parent === id).map((p) => [p.id, p.data] as [string, Data]),
   ]).filter(([id, data]) => isPlayer(id, data)).map(([, data]) => data[field]);
 }
 

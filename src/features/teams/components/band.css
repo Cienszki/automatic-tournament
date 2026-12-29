@@ -1,0 +1,119 @@
+/* Drużyny's band ("Pasy", Stripes.tsx): the stripes, the chosen one as the team's header, and the row to
+   swipe with the header under it. Always dark, like the published site's team header. The stripes' sizes
+   are lengths of the band's own width (domain/stripes.ts), so nothing is measured. Colours: the team's
+   own (--c on a stripe, --team inside the header). Only transform and opacity move. */
+
+.tm-stripes { position: relative; flex: none; height: 320px; overflow: hidden; container-type: inline-size; color: #fff; }
+.tm-stripes > ul { display: flex; gap: 3px; height: 100%; padding-inline: 48px; }
+.tm-stripe { --out: #565a63; position: relative; flex: none; width: var(--narrow); transform: skewX(-16deg); }
+.tm-stripe[aria-current] { width: var(--wide); }
+.tm-stripe-link { position: absolute; inset: 0; outline: none; }
+.tm-stripe-clip { position: absolute; inset: 0; overflow: hidden; }
+.tm-stripe-link:focus-visible .tm-stripe-clip { box-shadow: inset 0 0 0 3px #fff; }
+/* The stripe's colour, its own layer so that a change of width can be drawn as a scale. */
+.tm-stripe-bg { position: absolute; inset: 0; transform-origin: 0 50%; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 92%, #000), color-mix(in srgb, var(--c) 46%, #000)); }
+.tm-stripe-bg::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; transition: opacity 150ms; }
+.tm-stripe-link:hover .tm-stripe-bg::after { opacity: .12; }
+/* The chosen one is dark from the start: a wide stripe in full colour would flash before the header is in. */
+.tm-stripe[aria-current] > .tm-stripe-bg { background: color-mix(in srgb, var(--c) 26%, #0b0b10); }
+
+/* A name along the stripe, or the tag when the name is longer than its room: each is as wide as it may be, or nothing. */
+.tm-stripe-name {
+  --need: calc(var(--em) * var(--font));
+  position: absolute; left: 50%; top: calc((320px - var(--foot)) / 2); overflow: hidden; white-space: nowrap; text-align: center;
+  transform: translate(-50%, -50%) skewX(16deg) rotate(-74deg); font-size: var(--font); line-height: 1.5;
+  font-weight: 700; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0, 0, 0, .7);
+  max-width: clamp(0px, (var(--room) - var(--need) + .5px) * 9999, var(--room));
+}
+.tm-stripe-tag { max-width: clamp(0px, (var(--need) - .5px - var(--room)) * 9999, var(--room)); }
+
+/* The crest's space at the foot of the stripe, or in the chosen one at the band's full height. */
+.tm-stripe-crest { --w: var(--narrow); --h: var(--foot); position: absolute; left: 0; bottom: 0; width: var(--w); height: var(--h); transform-origin: 0 100%; box-shadow: 0 0 0 2px rgba(0, 0, 0, .55); }
+.tm-stripe[aria-current] .tm-stripe-crest { --w: var(--tile); --h: 320px; box-shadow: 3px 0 0 rgba(0, 0, 0, .55); }
+.tm-fill { position: absolute; inset: 0; overflow: hidden; background: rgba(0, 0, 0, .28); }
+.tm-fill-in { position: absolute; top: 0; bottom: 0; left: calc(var(--h) * -.14337); width: calc(var(--w) + var(--h) * .28675); transform: skewX(16deg); }
+.tm-fill-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; user-select: none; }
+/* `--em`: the letters' width; a stripe's slant takes about .3 of a line's height off it. */
+.tm-fill-none { position: absolute; inset: 0; display: grid; place-items: center; white-space: nowrap; color: rgba(255, 255, 255, .85); font-size: min(var(--h) * .34, var(--w) * .36, var(--w) * .88 / (var(--em) + .3)); }
+.tm [data-out] .tm-fill { filter: grayscale(1) brightness(.75); }
+
+/* -- The header --------------------------------------------------------------------------------------- */
+
+/* Upright, as wide as the stripe and its lean on both sides. */
+.tm-panel { position: absolute; top: 0; bottom: 0; left: -46px; display: flex; align-items: center; width: calc(var(--wide) + 92px); transform: skewX(16deg); padding: 0 62px 0 calc(90px + var(--tile) + clamp(0px, (var(--wide) - 819px) * 9999, 16px)); }
+.tm-panel-words { position: relative; flex: 1; min-width: 0; container-type: inline-size; }
+.tm-backdrop { position: absolute; inset: 0; overflow: hidden; background: #0b0b10; --glow: 22%; }
+.tm-backdrop[data-out] { filter: grayscale(1); }
+.tm-backdrop-glow { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.5; filter: blur(48px) brightness(.55) saturate(1.6); }
+.tm-backdrop-light { position: absolute; inset: 0; background: radial-gradient(ellipse 55% 90% at var(--glow) 50%, color-mix(in srgb, var(--team) 45%, transparent), transparent 70%); }
+.tm-backdrop-mark { position: absolute; right: -4%; top: 50%; height: 170%; width: auto; max-width: none; aspect-ratio: 1; object-fit: contain; translate: 0 -50%; opacity: .07; mask-image: linear-gradient(90deg, transparent, #000 45%); }
+.tm-backdrop-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .78) 0%, rgba(0, 0, 0, .55) 55%, rgba(0, 0, 0, .35) 100%), linear-gradient(0deg, rgba(0, 0, 0, .55), transparent 45%); }
+
+.tm-head { --big: 22px; --title: 36px; padding-bottom: 24px; }
+.tm-head-top { display: flex; flex-direction: column; justify-content: flex-end; height: 122px; }
+.tm-name { flex: none; font-size: clamp(16px, 100cqw / var(--em), var(--title)); line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
+.tm-under { display: flex; align-items: baseline; gap: 12px; height: 24px; margin-top: 10px; font-size: 16px; color: color-mix(in srgb, var(--team) 65%, #fff); }
+.tm [data-out] .tm-under { color: #c9ccd3; }
+.tm-under > b { flex: none; letter-spacing: .12em; }
+.tm-group { flex: none; font-size: 14px; font-weight: 700; color: #fff; }
+.tm-motto { font-size: clamp(11px, 100cqw / var(--em), 16px); }
+.tm-under .tm-fit { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tm-facts { display: flex; align-items: flex-end; gap: 0 calc(var(--big) * .55); height: 58px; margin-top: 20px; margin-left: calc(var(--big) * -.55 - 1px); clip-path: inset(-8px -8px -8px 2px); }
+/* A hairline before each number; the one at the start of a line falls outside the row and is cut. */
+.tm-facts > .tm-fact { padding-left: calc(var(--big) * .55); border-left: 1px solid rgba(255, 255, 255, .15); }
+.tm-fact { display: block; flex: none; text-align: left; white-space: nowrap; }
+.tm-facts .tm-fact > b { display: flex; align-items: flex-end; height: 36px; font-size: var(--big); line-height: 1; font-variant-numeric: tabular-nums; }
+.tm-facts .tm-fact > span { display: block; margin-top: 6px; font-size: 10px; line-height: 15px; text-transform: uppercase; letter-spacing: .16em; color: rgba(255, 255, 255, .6); }
+.tm-facts > .tm-fact-captain { flex: 0 1 auto; min-width: 0; margin-left: calc(var(--big) * -.18); border-color: transparent; }
+.tm-captain { display: flex; align-items: center; gap: 10px; height: 36px; max-width: min(260px, 100%); padding: 0 14px 0 16px; color: #fff; background: #5865f2; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); outline: none; transition: filter 150ms; }
+.tm-captain:hover { filter: brightness(1.1); }
+.tm-captain:focus-visible { filter: brightness(1.25); }
+.tm-captain > svg { flex: none; }
+.tm-captain > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 700; }
+.tm-captain-icon { width: 16px; height: 16px; opacity: .85; }
+.tm-status { --cut: 8px; display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; flex: none; height: 28px; margin-bottom: 10px; padding-inline: 16px; font-size: 11.5px; font-weight: 700; line-height: 1; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; background: rgba(255, 255, 255, .92); color: #0b0b10; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.tm-status > svg { width: 14px; height: 14px; }
+.tm-status[data-status="banned"], .tm-status[data-status="rejected"] { background: #ff8a80; }
+.tm-status[data-status="warning"] { background: #ffd479; }
+.tm-status[data-status="eliminated"] { background: #c9ccd3; }
+.tm-status[data-status="verified"] { background: rgba(255, 255, 255, .16); color: #fff; }
+@container (min-width: 516px) {
+  .tm-panel-words .tm-head { --big: 28px; --title: 56px; }
+  .tm-panel-words .tm-head-top { height: 132px; }
+}
+/* No room for the button beside the numbers: it takes a line of its own. */
+@container (max-width: 400px) {
+  .tm-panel-words .tm-facts { flex-wrap: wrap; height: auto; row-gap: 8px; }
+  .tm-panel-words .tm-fact-captain > span:last-child { display: none; }
+  .tm-panel-words .tm-facts > .tm-fact-captain { margin-left: 0; }
+  .tm-panel-words .tm-head-top { height: 100px; }
+}
+
+/* A change of team: the crest grows out of its stripe (Stripes.tsx), the rest fades in after it. */
+@keyframes tm-fade { from { opacity: 0; } }
+[data-moved] .tm-backdrop { animation: tm-fade 260ms both; }
+[data-moved] .tm-head { animation: tm-fade 200ms 140ms both; }
+
+/* -- The row to swipe -------------------------------------------------------------------------------- */
+
+.tm-row-band { --out: #565a63; display: flex; gap: 3px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; padding: 10px 22px; color: #fff; mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+.tm-row-band::-webkit-scrollbar { display: none; }
+.tm-row-band > a { position: relative; flex: 0 0 62px; height: 82px; overflow: hidden; scroll-snap-align: center; transform: skewX(-16deg); outline: none; opacity: .66; transition: opacity 150ms; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #000), color-mix(in srgb, var(--c) 92%, #000)); }
+.tm-row-band > a[aria-current] { opacity: 1; box-shadow: inset 0 -3px 0 #fff; scroll-initial-target: nearest; }
+.tm-row-band > a:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
+.tm-row-band .tm-stripe-crest { --w: 62px; --h: 60px; top: 0; bottom: auto; box-shadow: none; }
+.tm-row-name { position: absolute; left: 0; right: 0; bottom: 4px; transform: skewX(16deg); overflow: hidden; text-align: center; white-space: nowrap; font-size: 10.5px; line-height: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
+
+.tm-band { position: relative; overflow: hidden; color: #fff; border-bottom: 3px solid var(--team); }
+.tm-band[data-out] { border-color: #8a8d95; }
+.tm-band .tm-backdrop { --glow: 12%; }
+.tm-band-in { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; padding: 20px var(--gut); }
+.tm-tile { --w: 92px; --h: 129px; position: relative; grid-row: 1 / 3; width: 92px; height: 129px; margin-left: 18px; overflow: hidden; transform: skewX(-16deg); }
+.tm-band .tm-head { --title: 32px; display: contents; }
+.tm-band .tm-head-top { height: auto; container-type: inline-size; align-self: end; }
+.tm-band .tm-under { height: auto; flex-wrap: wrap; row-gap: 2px; margin-top: 8px; font-size: 13px; align-self: start; }
+.tm-band .tm-under .tm-fit { flex: 1 1 120px; white-space: normal; container-type: normal; }
+.tm-band .tm-motto { font-size: 13px; line-height: 1.35; }
+.tm-band .tm-captain { height: 44px; }
+.tm-band .tm-facts > .tm-fact-captain { margin-left: 0; }
+.tm-band .tm-facts { grid-column: 1 / -1; flex-wrap: wrap; row-gap: 12px; height: auto; margin-top: 20px; }

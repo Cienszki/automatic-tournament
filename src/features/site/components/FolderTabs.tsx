@@ -83,10 +83,10 @@ export function currentTab(row: TabRow, here: Place): string | null {
   return under.sort((a, b) => pathOf(b.place).length - pathOf(a.place).length)[0]?.key ?? null;
 }
 
-function FolderTabRow({ row, level }: { row: TabRow; level: 1 | 2 }) {
+function FolderTabRow({ row, level, at }: { row: TabRow; level: 1 | 2; at: Place | undefined }) {
   const { here, href } = useFrame();
   const strip = useRef<HTMLDivElement>(null);
-  const current = currentTab(row, here);
+  const current = currentTab(row, at ?? here);
   const update = useEdges(strip);
   useInView(strip, current ?? '', update);
   return (
@@ -109,14 +109,17 @@ function FolderTabRow({ row, level }: { row: TabRow; level: 1 | 2 }) {
   );
 }
 
-/** The band of folder tabs: one row, or two on Statystyki. Tells the frame its rows for ← and →. */
-export function FolderTabs({ rows }: { rows: TabRow[] }) {
+/**
+ * The band of folder tabs: one row, or two on Statystyki. Tells the frame its rows for ← and →. `at`: the
+ * place shown when the address names something else (the step under a match opened from a link).
+ */
+export function FolderTabs({ rows, at }: { rows: TabRow[]; at?: Place }) {
   const { setTabs } = useFrame();
   useEffect(() => { setTabs(rows); return () => setTabs(null); }, [rows, setTabs]);
   return (
     <div className="site-band" data-rows={rows.length}>
       <div className="site-band-in">
-        {rows.map((row, i) => <FolderTabRow key={i} row={row} level={i === 0 ? 1 : 2} />)}
+        {rows.map((row, i) => <FolderTabRow key={i} row={row} level={i === 0 ? 1 : 2} at={at} />)}
       </div>
     </div>
   );

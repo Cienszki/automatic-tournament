@@ -23,8 +23,8 @@ export interface SiteFeatures {
 
 /** Who is looking, as far as the rail cares; known only after the page is shown. */
 export interface Visitor {
-  /** The visitor's team in this tournament (captain or on its roster). */
-  team: { id: string } | null;
+  /** The visitor's team in this tournament (captain or on its roster), with its name in addresses. */
+  team: { id: string; slug: string } | null;
   /** A caster of this tournament. */
   caster: boolean;
   /** A captain's task is open (WP-17 brings the tasks; false until then). */
@@ -86,7 +86,7 @@ export function wordPlace(word: Word, input: Pick<NavigationInput, 'tables' | 'v
     case 'schedule': return { kind: 'schedule' };
     case 'tables': return { kind: input.tables };
     // A member's Drużyny opens their own team.
-    case 'teams': return input.visitor.team ? { kind: 'team', id: input.visitor.team.id } : { kind: 'teams' };
+    case 'teams': return input.visitor.team ? { kind: 'team', id: input.visitor.team.slug } : { kind: 'teams' };
     case 'stats': return { kind: 'stats' };
     case 'pickem': return { kind: 'pickem' };
     case 'fantasy': return { kind: 'fantasy' };
