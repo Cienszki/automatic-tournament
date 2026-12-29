@@ -14,3 +14,9 @@ export function comesFrom(t: RoundTranslator, round: BracketRound, result: 'winn
   if (round.name) return t(result === 'winner' ? 'winnerOfNamed' : 'loserOfNamed', { round: round.name });
   return t(result === 'winner' ? 'winnerOf' : 'loserOf', { round: t(`of.${round.kind}`, { n: round.n }) });
 }
+
+/** The name over a round's column: "Półfinały", "Runda 2", "Finał górnej". */
+export const columnName = (t: RoundTranslator, round: BracketRound): string => round.name ?? t(`column.${round.kind}`, { n: round.n });
+
+/** Where a loser comes down from, in the short room of an open slot: "z rundy 1", "z finału górnej". */
+export const comesDownFrom = (t: RoundTranslator, round: BracketRound): string => round.name ?? t(`from.${round.kind}`, { n: round.n });

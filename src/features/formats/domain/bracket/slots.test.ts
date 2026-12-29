@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { isOpenSlot, slotCandidates, type SlotMatch } from './slots';
+
+const m = (id: string, over: Partial<SlotMatch>): SlotMatch => ({ id, a: null, b: null, winnerId: null, status: 'upcoming', feeders: { a: null, b: null }, ...over });
+const from = (matchId: string, result: 'winner' | 'loser' = 'winner') => ({ matchId, result });
+const of = (...list: SlotMatch[]) => new Map(list.map((x) => [x.id, x]));
+
+describe('who can still come to an open place', () => {
+  const q1 = m('q1', { a: 'w', b: 'x' });
+  const q2 = m('q2', { a: 'y', b: 'z' });
+  const s1 = m('s1', { feeders: { a: from('q1'), b: from('q2') } });
+  const down = m('l1', { feeders: { a: from('s1', 'loser'), b: null } });
+
+  it('is both teams of the match before it, or everybody before that one', () => {
+    const byId = of(q1, q2, s1, down);
+    expect(slotCandidates(byId, s1, 'a')).toEqual(['w', 'x']);
+    expect(slotCandidates(byId, down, 'a')).toEqual(['w', 'x', 'y', 'z']);
+    expect([isOpenSlot(s1, 'a'), isOpenSlot(q1, 'a'), isOpenSlot(down, 'b')]).toEqual([true, false, false]);
+  });
+
+  it('is the winner or the loser alone once that match is over', () => {
+    const over = { ...s1, a: 'x', b: 'y', winnerId: 'y', status: 'done' };
+    expect(slotCandidates(of(over, down), down, 'a')).toEqual(['x']);
+    expect(slotCandidates(of(over), m('f', { feeders: { a: from('s1'), b: null } }), 'a')).toEqual(['y']);
+  });
+
+  it('is nobody known while a place before it waits for somebody outside the bracket', () => {
+    expect(slotCandidates(of(m('q1', { a: 'w' }), q2, s1), s1, 'a')).toBeNull();
+    expect(slotCandidates(of(s1), s1, 'a')).toBeNull();
+    expect(slotCandidates(of(q1), q1, 'a')).toBeNull();
+  });
+});

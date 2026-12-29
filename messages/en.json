@@ -1217,7 +1217,35 @@
     "winnerOf": "Winner of {round}",
     "loserOf": "Loser of {round}",
     "winnerOfNamed": "Winner of {round}",
-    "loserOfNamed": "Loser of {round}"
+    "loserOfNamed": "Loser of {round}",
+    "column": {
+      "final": "Final",
+      "grandFinal": "Grand final",
+      "third": "Third-place match",
+      "semifinal": "Semifinals",
+      "quarterfinal": "Quarterfinals",
+      "eighthfinal": "Round of 16",
+      "upperFinal": "Upper final",
+      "lowerFinal": "Lower final",
+      "round": "Round {n}",
+      "upper": "Round {n}",
+      "lower": "Round {n}",
+      "wildcard": "Wildcard"
+    },
+    "from": {
+      "final": "from the final",
+      "grandFinal": "from the grand final",
+      "third": "from the third-place match",
+      "semifinal": "from the semifinal",
+      "quarterfinal": "from the quarterfinal",
+      "eighthfinal": "from the round of 16",
+      "upperFinal": "from the upper final",
+      "lowerFinal": "from the lower final",
+      "round": "from round {n}",
+      "upper": "from round {n}",
+      "lower": "from round {n}",
+      "wildcard": "from the wildcard"
+    }
   },
   "schedule": {
     "title": "Schedule",
