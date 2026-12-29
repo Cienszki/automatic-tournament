@@ -44,8 +44,7 @@
 .site-live-many { font-weight: 700; color: var(--site-live); }
 .site-live-crests { display: flex; }
 .site-live-crests > * + * { margin-left: -4px; }
-.site-crest { flex: none; display: block; font-size: 10px; }
-.site-crest-letter { border-radius: 4px; font-weight: 700; background: var(--site-wash); color: var(--site-muted); }
+.site-crest { flex: none; display: block; }
 .site-live-list { padding-block: 0 10px; }
 .site-live-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .site-live-name[data-side="b"] { text-align: right; }

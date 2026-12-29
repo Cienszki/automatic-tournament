@@ -5,6 +5,7 @@
 
 import { bracketRounds, type BracketRound } from '@/features/formats';
 import type { DateContext } from '@/platform/format';
+import { withSlugs } from './group-slugs';
 import { playedAt } from './played-at';
 import type { CasterRow, GroupRow, MatchKind, MatchRow, ScheduleFormat, ScheduleRows, StageKind, StageRow, TeamRow } from './rows';
 
@@ -67,7 +68,8 @@ export interface Season extends DateContext {
   matches: readonly SeasonMatch[];
   byId: ReadonlyMap<string, SeasonMatch>;
   teams: ReadonlyMap<string, TeamRow>;
-  groups: readonly GroupRow[];
+  /** With each group's address: `/tables/<slug>`. */
+  groups: readonly (GroupRow & { slug: string })[];
   stages: readonly StageRow[];
 }
 
@@ -154,7 +156,7 @@ export function buildSeason(rows: ScheduleRows, { format, captainsSchedule, loca
   });
   return {
     format, locale, timeZone, matches, byId: new Map(matches.map((m) => [m.id, m])), teams: new Map(rows.teams.map((t) => [t.id, t])),
-    groups: [...rows.groups].sort((a, b) => (a.tier ?? 99) - (b.tier ?? 99) || a.position - b.position), stages: [...rows.stages].sort((a, b) => a.position - b.position),
+    groups: withSlugs([...rows.groups].sort((a, b) => (a.tier ?? 99) - (b.tier ?? 99) || a.position - b.position || (a.id < b.id ? -1 : 1))), stages: [...rows.stages].sort((a, b) => a.position - b.position),
   };
 }
 

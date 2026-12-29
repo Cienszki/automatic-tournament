@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { contest, cup, model, prize, stage } from '../testing/contest';
 import { buildRace, needsStatistics, type PrizeTeam, type RaceFacts } from './race';
 
-const teams = new Map<string, PrizeTeam>(['p', 'q', 'r', 's'].map((id) => [id, { id, slug: `druzyna-${id}`, name: id.toUpperCase(), logoUrl: null }]));
+const teams = new Map<string, PrizeTeam>(['p', 'q', 'r', 's'].map((id) => [id, { id, slug: `druzyna-${id}`, name: id.toUpperCase(), tag: null, logoUrl: null }]));
 const bracket = (final: boolean) => contest({ stages: [stage({ id: 'cup', kind: 'bracket' })], matches: cup(final) });
 const season = model([
   { id: 'anna', role: 'Mid', kills: [35, 1, 1, 1], score: [10, 10, 10, 10], matchId: 'f' },

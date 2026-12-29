@@ -12,7 +12,7 @@ export const liveGame = (m: SeasonMatch): number => Math.min(m.bestOf, (m.scoreA
 function liveMatch({ season, streamUrl }: ScheduleView, m: SeasonMatch): LiveMatch {
   const team = (side: Side) => {
     const row = season.teams.get(m[side] ?? '');
-    return { name: row?.name ?? '', logoUrl: row?.logoUrl ?? null, score: (side === 'a' ? m.scoreA : m.scoreB) ?? 0 };
+    return { name: row?.name ?? '', tag: row?.tag ?? null, logoUrl: row?.logoUrl ?? null, score: (side === 'a' ? m.scoreA : m.scoreB) ?? 0 };
   };
   return { id: m.slug, teams: [team('a'), team('b')], game: liveGame(m), bestOf: m.bestOf, stream: m.casters.find((c) => c.isMain)?.streamUrl ?? streamUrl };
 }
@@ -28,7 +28,7 @@ export function comingOf({ season, nextOf }: ScheduleView): ComingMatch[] {
   return [...matches].sort((a, b) => a.at! - b.at!).map((m) => {
     const team = (side: Side) => {
       const row = season.teams.get(m[side] ?? '');
-      return row ? { id: row.id, name: row.name, logoUrl: row.logoUrl } : null;
+      return row ? { id: row.id, name: row.name, tag: row.tag, logoUrl: row.logoUrl } : null;
     };
     return { id: m.slug, at: m.at!, when: `${weekday(m.at!, season)} ${timeWords(m.at!, season)}`, whenLong: `${longDay(m.at!, season)}, ${timeWords(m.at!, season)}`, teams: [team('a'), team('b')] };
   });

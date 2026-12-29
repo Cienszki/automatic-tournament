@@ -5,7 +5,7 @@ import { ASK_AFTER, ASK_BEFORE, askIn, liveKey, soonOf, timeLeft, type ComingMat
 const HOUR = 3_600_000;
 const NOW = Date.UTC(2026, 10, 5, 18);
 const match = (scores: [number, number] = [0, 0]): LiveMatch => ({
-  id: 'a-vs-b', teams: [{ name: 'A', logoUrl: null, score: scores[0] }, { name: 'B', logoUrl: null, score: scores[1] }], game: scores[0] + scores[1] + 1, bestOf: 3, stream: null,
+  id: 'a-vs-b', teams: [{ name: 'A', tag: null, logoUrl: null, score: scores[0] }, { name: 'B', tag: null, logoUrl: null, score: scores[1] }], game: scores[0] + scores[1] + 1, bestOf: 3, stream: null,
 });
 
 describe('asking what is live', () => {
@@ -36,7 +36,7 @@ describe('asking what is live', () => {
 
 describe('what is next while nothing is live', () => {
   const coming = (id: string, at: number, a: string, b: string | null): ComingMatch => ({
-    id, at, when: '', whenLong: '', teams: [{ id: a, name: a, logoUrl: null }, b === null ? null : { id: b, name: b, logoUrl: null }],
+    id, at, when: '', whenLong: '', teams: [{ id: a, name: a, tag: null, logoUrl: null }, b === null ? null : { id: b, name: b, tag: null, logoUrl: null }],
   });
   const first = coming('first', NOW + HOUR, 'a', 'b');
   const later = coming('later', NOW + 30 * HOUR, 'c', null);

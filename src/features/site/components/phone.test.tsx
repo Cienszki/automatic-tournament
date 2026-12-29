@@ -26,14 +26,14 @@ vi.mock('@/context/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('@/lib/auth', () => ({ checkIfAdmin: async () => auth.admin }));
 
 const DATA: FrameData = {
-  tournamentId: 't1', base: '/pdl-s2', name: 'PDL S2', features: { pickem: false, fantasy: false, cards: false }, tables: 'swiss', prizes: false,
+  tournamentId: 't1', base: '/pdl-s2', name: 'PDL S2', features: { pickem: false, fantasy: false, cards: false }, tables: 'swiss', swiss: true, prizes: false,
   logos: { organizer: null, inline: { src: 'https://x/inline.png' } }, light: false, rail: { font: null, ink: null },
 };
 const EVERYTHING: FrameData = { ...DATA, features: { pickem: true, fantasy: true, cards: true } };
 const USER = { uid: 'u1', getIdToken: async () => 'tok', displayName: 'Doge' };
 const TEAM = { id: 'team-b', slug: 'bociarnia' };
 const live = (id: string, a: string, b: string): LiveMatch => ({
-  id, teams: [{ name: a, logoUrl: null, score: 1 }, { name: b, logoUrl: null, score: 0 }], game: 2, bestOf: 3, stream: null,
+  id, teams: [{ name: a, tag: null, logoUrl: null, score: 1 }, { name: b, tag: null, logoUrl: null, score: 0 }], game: 2, bestOf: 3, stream: null,
 });
 
 let answers: Record<string, unknown> = {};
@@ -75,7 +75,8 @@ const sheet = () => screen.getByRole('dialog', { name: 'Miejsca' });
 const open = async () => { await act(async () => { fireEvent.click(bar()); }); return sheet(); };
 const places = () => within(within(sheet()).getByRole('navigation')).getAllByRole('link').map((a) => a.textContent);
 
-const EVERYONE = ['Start', 'Terminarz', 'Tabela', 'Drużyny', 'Statystyki'];
+/** A Swiss tournament calls its Tabela Drabinka. */
+const EVERYONE = ['Start', 'Terminarz', 'Drabinka', 'Drużyny', 'Statystyki'];
 const GAMES = ['Pick’em', 'Fantasy', 'Gra karciana'];
 
 describe('the sheet of places', () => {
@@ -106,6 +107,12 @@ describe('the sheet of places', () => {
     await open();
     expect(places()).toEqual(EVERYONE);
     expect(within(sheet()).getByRole('link', { name: 'Start: PDL S2' })).toHaveTextContent('PDL S2');
+  });
+
+  it('calls Tabela by its own word where the tournament is no Swiss', async () => {
+    render(phone({ data: { ...DATA, tables: 'tables', swiss: false } }));
+    await open();
+    expect(places()).toEqual(EVERYONE.map((x) => (x === 'Drabinka' ? 'Tabela' : x)));
   });
 
   it('closes on a tap beside it and on Escape', async () => {
@@ -140,6 +147,16 @@ describe('the bar', () => {
     nav.path = '/pdl-s2/schedule/round-2';
     view.rerender(phone({ rows }));
     expect(bar()).toHaveTextContent('TerminarzRunda 2');
+  });
+
+  it('names Tabela as its place does: Drabinka for a Swiss, with the tab of the page', () => {
+    const rows: TabRow[] = [{ label: 'Tabela', tabs: [{ key: 'swiss', place: { kind: 'swiss' }, label: 'Swiss' }, { key: 'lan', place: { kind: 'lan' }, label: 'LAN' }] }];
+    nav.path = '/pdl-s2/lan';
+    const { unmount } = render(phone({ rows }));
+    expect(bar()).toHaveAccessibleName('Drabinka, LAN. Otwórz nawigację');
+    unmount();
+    render(phone({ rows, data: { ...DATA, swiss: false } }));
+    expect(bar()).toHaveAccessibleName('Tabela, LAN. Otwórz nawigację');
   });
 
   it('says “Miejsca” on a page that is none of them', () => {

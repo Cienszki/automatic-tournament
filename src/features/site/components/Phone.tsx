@@ -50,7 +50,7 @@ function PlacesSheet({ places, onClose }: { places: NavEntry[]; onClose: () => v
             {places.map((p) => (
               <li key={p.id}>
                 <Link href={href(p.place)} prefetch={isBuilt(p.place) ? undefined : false} aria-current={p.current ? 'page' : undefined} className="site-tile">
-                  <PlaceIcon word={p.id} dot={p.dot} /><span>{t(`words.${p.id}`)}</span>
+                  <PlaceIcon word={p.id} dot={p.dot} /><span>{t(`words.${p.name}`)}</span>
                 </Link>
               </li>
             ))}
@@ -100,7 +100,7 @@ export function PhoneBar() {
   const key = row ? currentTab(row, here) : null;
   const tab = row?.tabs.find((x) => x.key === key);
   const step = tab?.title ?? tab?.label;
-  const word = place ? t(`words.${place.id}`) : t('phone.places');
+  const word = place ? t(`words.${place.name}`) : t('phone.places');
   const waiting = useUnread() > 0 || places.some((p) => p.dot);
   const state = useBarState();
   const arrow = useGlide(barKey(state));

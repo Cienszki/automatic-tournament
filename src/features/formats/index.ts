@@ -24,7 +24,17 @@ export {
 export { TIEBREAKERS } from './domain/ranking/tiebreakers/catalogue';
 export type { Tiebreaker, TiebreakStep } from './domain/ranking/tiebreaker';
 export type { RankingContext } from './domain/ranking/records';
-export { comesFrom, roundName, type RoundTranslator } from './domain/bracket/round-words';
+export { columnName, comesDownFrom, comesFrom, roundName, type RoundTranslator } from './domain/bracket/round-words';
+export { bracketShape, isFinalRound, sectionOf, type BracketBand, type BracketSection, type BracketShape, type ColumnHeading, type PlacedMatch, type ShapeMatch } from './domain/bracket/shape';
+export { bracketPlaces, championOf, eliminated, fieldOf, readBracket, teamsOf, tiersOf, type Bracket, type BracketResult, type PlacedTier } from './domain/bracket/places';
+export { isClosedSlot, isOpenSlot, slotCandidates, type SlotMatch } from './domain/bracket/slots';
+export { advancing, cutLines, placeMarks, type BracketAhead, type CutLine, type Highlight, type LineMeaning, type PlaceMark } from './domain/table/marks';
+export { tieNotes, type TieNote } from './domain/table/ties';
+export {
+  buildQualifier, lanSeed, swissOver, type Qualifier, type QualifierDecisions, type QualifierMatch, type QualifierPlace, type QualifierResult, type QualifierStage, type QualifierState,
+  type QualifierTie, type SeriesRecord,
+} from './domain/lan-qualifier/model';
+export { qualifierResults, sentOn, type QualifierRow } from './domain/lan-qualifier/results';
 export { bracketRounds, type BracketRound, type RoundKind, type RoundMatch } from './domain/bracket/rounds';
 export type {
   MatchKind,

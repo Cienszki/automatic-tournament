@@ -8,8 +8,8 @@ import { getTranslations } from 'next-intl/server';
 import { preload } from 'react-dom';
 
 /** The tournament layout asks for the fonts of every page; bold text (the tabs, a match's players) is this section's own. */
-export function preloadBold({ theme }: ScheduleView): void {
-  for (const { href, type } of textFonts(theme, [700], assetOrigin())) preload(href, { as: 'font', type, crossOrigin: 'anonymous' });
+export function preloadBold({ theme }: ScheduleView, weights: readonly number[] = [700]): void {
+  for (const { href, type } of textFonts(theme, weights, assetOrigin())) preload(href, { as: 'font', type, crossOrigin: 'anonymous' });
 }
 
 /** The one row of tabs, or none before the draw and for a schedule of one step. */

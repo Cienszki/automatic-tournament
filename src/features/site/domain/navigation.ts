@@ -41,6 +41,8 @@ export interface NavigationInput {
   /** The organizer has an inline logo: the logo is the way to Start, and `0` its key. */
   inlineLogo: boolean;
   tables: TablesDoor;
+  /** A Swiss tournament: its Tabela is called Drabinka. */
+  swiss: boolean;
   visitor: Visitor;
 }
 
@@ -48,7 +50,7 @@ export interface NavigationInput {
  * The words a visitor sees, in order. Start is a word only when the organizer has no inline logo
  * (the rail draws Start as the logo either way; the phone lists it always: `phonePlaces`).
  */
-export function shownWords({ features, inlineLogo, visitor }: Omit<NavigationInput, 'tables'>): Word[] {
+export function shownWords({ features, inlineLogo, visitor }: Omit<NavigationInput, 'tables' | 'swiss'>): Word[] {
   return WORDS.filter((w) => {
     switch (w) {
       case 'start': return !inlineLogo;
@@ -98,6 +100,8 @@ export function wordPlace(word: Word, input: Pick<NavigationInput, 'tables' | 'v
 
 export interface NavEntry {
   id: Word;
+  /** What it is called (`site.words.<name>`): its own word, but for a Swiss tournament's Drabinka. */
+  name: Word | 'bracket';
   place: Place;
   current: boolean;
   /** Something waits here (a captain's open task). */
@@ -118,7 +122,7 @@ export interface NavigationModel {
 export function navigationModel(here: Place, input: NavigationInput): NavigationModel {
   const current = wordOf(here);
   const places = shownWords(input).map((id, i): NavEntry => ({
-    id, place: wordPlace(id, input), current: id === current, key: String(i + 1), dot: id === 'myteam' && input.visitor.task,
+    id, name: id === 'tables' && input.swiss ? 'bracket' : id, place: wordPlace(id, input), current: id === current, key: String(i + 1), dot: id === 'myteam' && input.visitor.task,
   }));
   return { places, current, home: { place: { kind: 'start' }, current: current === 'start', key: input.inlineLogo ? '0' : '1' } };
 }
@@ -127,7 +131,7 @@ export function navigationModel(here: Place, input: NavigationInput): Navigation
 export const railPlaces = (model: NavigationModel): NavEntry[] => model.places.filter((p) => p.id !== 'start');
 
 /** The phone's places: the rail's, in its order, after Start, which is always one (the logo stands only in the sheet). */
-export const phonePlaces = (model: NavigationModel): NavEntry[] => [{ ...model.home, id: 'start', dot: false }, ...railPlaces(model)];
+export const phonePlaces = (model: NavigationModel): NavEntry[] => [{ ...model.home, id: 'start', name: 'start', dot: false }, ...railPlaces(model)];
 
 // -- Statystyki ---------------------------------------------------------------------------------
 

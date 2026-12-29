@@ -1,7 +1,7 @@
 // The LAN qualifier (PDL S2) in the shape the live components draw (src/components/format-preview):
 // the matches played so far and the rest projected as "to be decided".
 
-import { realFormat, type FormatSim, type FPTeam } from '@/components/format-preview/model';
+import { realFormat, type FormatSim, type FPTeam } from './qualifier-model';
 import type { LQMatch } from '@/lib/lan-qualifier/engine';
 import { seedOrder, toLQ } from '../fixtures/continue';
 import type { Season } from './season';

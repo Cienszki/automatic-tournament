@@ -12,7 +12,7 @@ vi.mock('@/features/site', () => ({ hrefOf: (base: string, p: { kind: string; id
 
 const item = (over: Partial<PrizeItem> = {}): PrizeItem => ({ id: 'i', name: 'Kufel', note: null, written: false, quantity: null, money: null, imageUrl: null, ...over });
 const line = (over: Partial<RaceLine>): RaceLine => ({ key: JSON.stringify(over.rule ?? over.title), rule: null, title: '', items: [item()], now: { kind: 'open' }, ...over });
-const team = (id: string) => ({ id: `id-${id}`, slug: id, name: `Drużyna ${id}`, logoUrl: null });
+const team = (id: string) => ({ id: `id-${id}`, slug: id, name: `Drużyna ${id}`, tag: null, logoUrl: null });
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
 
 const show = (lines: RaceLine[], graphic: string | null = null, locale: 'pl' | 'en' = 'pl') => render(

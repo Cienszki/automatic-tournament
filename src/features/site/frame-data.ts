@@ -14,6 +14,8 @@ export interface FrameData {
   features: SiteFeatures;
   /** Where Tabela opens in this season's phase. */
   tables: TablesDoor;
+  /** A Swiss tournament, whose Tabela is called Drabinka (its chart and its LAN are one bracket). */
+  swiss: boolean;
   /** Prizes are switched on (the account and search list Nagrody). */
   prizes: boolean;
   logos: { organizer: ImageSource | null; inline: ImageSource | null };
@@ -26,14 +28,8 @@ export interface FrameData {
   rail: { font: string | null; ink: string | null };
 }
 
-/** Tabela opens the bracket once the organizer shows the playoffs, a Swiss tournament's Swiss view, else the tables. */
-function tablesDoor(shell: TournamentShellRow): TablesDoor {
-  const bracket = shell.stages.find((s) => s.kind === 'bracket');
-  if (bracket && (bracket.settings as { visible?: boolean }).visible) return 'bracket';
-  return shell.formatPreset === 'swiss' ? 'swiss' : 'tables';
-}
-
-export function frameDataOf(shell: TournamentShellRow, images: ChromeImages): FrameData {
+/** `tables`: where Tabela opens now, which follows from the matches (the tables feature's `tablesDoor`). */
+export function frameDataOf(shell: TournamentShellRow, images: ChromeImages, tables: TablesDoor): FrameData {
   const { features, theme } = shell;
   const navbarFont = theme.fonts.navbar?.trim();
   return {
@@ -41,7 +37,8 @@ export function frameDataOf(shell: TournamentShellRow, images: ChromeImages): Fr
     base: tournamentHref(shell),
     name: shell.name,
     features: { pickem: features.pickem.enabled, fantasy: features.fantasy.enabled, cards: features.cards.enabled },
-    tables: tablesDoor(shell),
+    tables,
+    swiss: shell.formatPreset === 'swiss',
     prizes: features.prizes.enabled,
     logos: { organizer: images.organizerLogo, inline: images.inlineLogo },
     light: theme.mode === 'light',

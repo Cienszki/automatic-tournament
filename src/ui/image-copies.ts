@@ -36,6 +36,12 @@ export function imageCopies(src: string, widths: readonly number[], quality = 75
   return all.split(', ').filter((copy) => widths.some((w) => copy.endsWith(` ${w}w`)));
 }
 
+/** One copy for every screen, or the image as it is where the optimizer does not resize it. */
+function oneCopy(src: string, width: number): ImageSource {
+  const copy = isResizable(src) ? imageCopies(src, [width])[0]?.split(' ')[0] : undefined;
+  return copy ? { src, srcSet: copy } : { src };
+}
+
 /**
  * The one width every team logo is asked for, wherever it stands: no box is wider than 96 px, and
  * twice that for a dense screen fits in it. One width means one copy per team on the whole site,
@@ -43,7 +49,7 @@ export function imageCopies(src: string, widths: readonly number[], quality = 75
  */
 const TEAM_LOGO_WIDTH = 256;
 
-export function teamLogoSource(src: string): ImageSource {
-  const copy = isResizable(src) ? imageCopies(src, [TEAM_LOGO_WIDTH])[0]?.split(' ')[0] : undefined;
-  return copy ? { src, srcSet: copy } : { src };
-}
+export const teamLogoSource = (src: string): ImageSource => oneCopy(src, TEAM_LOGO_WIDTH);
+
+/** A division's medal stands at 32 px, on a large dense screen at three times that. */
+export const medalSource = (src: string): ImageSource => oneCopy(src, 96);

@@ -64,7 +64,7 @@ function RailStart() {
 function RailPlace({ entry }: { entry: NavEntry }) {
   const { href } = useFrame();
   const t = useTranslations('site');
-  const label = t(`words.${entry.id}`);
+  const label = t(`words.${entry.name}`);
   return (
     <Link href={href(entry.place)} prefetch={isBuilt(entry.place) ? undefined : false} aria-current={entry.current ? 'page' : undefined}
       aria-label={label} className="site-row site-place" data-rail-row={entry.id}>

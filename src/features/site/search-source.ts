@@ -16,25 +16,37 @@ export interface SearchContext {
   format: 'league' | 'mmr-limited' | 'swiss';
   features: SiteFeatures;
   prizes: boolean;
+  /** Tabela's pages this tournament has, in the order of their tabs. */
+  tables: Place[];
+  /** A group's address by its id. */
+  groupSlug: (id: string) => string;
   /** The schedule's part of the index (`scheduleToFind`). */
   schedule: Pick<SearchSource, 'matches' | 'steps'> & { played: boolean };
 }
+
+/**
+ * Tabela's pages by the words of the rail and of their tabs, both of which people type: a Swiss chart
+ * is Drabinka in the rail and Swiss on its tab, the groups are Tabela and Grupy.
+ */
+const TABLES_WORDS: Partial<Record<Place['kind'], { title: string; sub: string }>> = {
+  swiss: { title: 'words.bracket', sub: 'places.swiss' }, bracket: { title: 'places.playoffs', sub: 'words.bracket' }, lan: { title: 'places.lan', sub: '' },
+};
 
 function groups(rows: SearchRows, ctx: SearchContext, t: Translate): SearchSource['steps'] {
   const out: SearchSource['steps'] = [];
   const perStage = new Map<string, number>();
   for (const g of rows.groups) perStage.set(g.stageId, (perStage.get(g.stageId) ?? 0) + 1);
   const groupWord = t(ctx.format === 'league' ? 'places.divisions' : 'places.groups');
-  for (const g of rows.groups) if ((perStage.get(g.stageId) ?? 0) > 1) out.push({ place: { kind: 'group', id: g.id }, title: g.name, sub: groupWord });
+  for (const g of rows.groups) if ((perStage.get(g.stageId) ?? 0) > 1) out.push({ place: { kind: 'group', id: ctx.groupSlug(g.id) }, title: g.name, sub: groupWord });
   return out;
 }
 
 function sections(rows: SearchRows, ctx: SearchContext, t: Translate): SearchSource['sections'] {
   const many = new Set(rows.groups.map((g) => g.stageId)).size < rows.groups.length;
-  const tables = t(ctx.format === 'league' && many ? 'places.divisions' : many ? 'places.groups' : 'places.table');
-  const list: [boolean, Place, string][] = [
+  const tables = { title: ctx.format === 'league' && many ? 'places.divisions' : many ? 'places.groups' : 'places.table', sub: many ? 'words.tables' : '' };
+  const list: [on: boolean, place: Place, title: string, sub?: string][] = [
     [true, { kind: 'schedule' }, t('places.schedule')],
-    [true, { kind: 'tables' }, tables],
+    ...ctx.tables.map((place): [boolean, Place, string, string] => { const { title, sub } = TABLES_WORDS[place.kind] ?? tables; return [true, place, t(title), sub && t(sub)]; }),
     [true, { kind: 'teams' }, t('places.teams')],
     [true, { kind: 'stats' }, t('places.stats')],
     [true, { kind: 'prep' }, t('places.prep')],
@@ -45,7 +57,7 @@ function sections(rows: SearchRows, ctx: SearchContext, t: Translate): SearchSou
     [ctx.prizes, { kind: 'prizes' }, t('places.prizes')],
     [true, { kind: 'privacy' }, t('places.privacy')],
   ];
-  return list.flatMap(([on, place, title]) => (on ? [{ place, title }] : []));
+  return list.flatMap(([on, place, title, sub = '']) => (on ? [{ place, title, sub }] : []));
 }
 
 /** A section by its word in the address (`/rules/spoznienia`), as the rules page names it. */

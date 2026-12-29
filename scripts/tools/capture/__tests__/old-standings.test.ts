@@ -1,55 +1,14 @@
 // @vitest-environment node
 // The published tables are computed by copies of the two hooks' code
-// (published/old-division-table.ts, old-home-tables.ts). These tests fail when a hook changes
-// and its copy does not, and pin the copies' behaviour on small hand-made cases.
+// (published/old-division-table.ts, old-home-tables.ts). The hooks left with the old tables (WP-09d);
+// they last stand at b6d94e9a, where a test held the copies equal to them. These tests pin the
+// copies' behaviour on small hand-made cases.
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { ExportRecord } from '../lib/format';
 import { divisionTable } from '../published/old-division-table';
 import { homeTables } from '../published/old-home-tables';
 import { FirestoreTimestampLike, clientData, snapshot } from '../published/old-site-inputs';
-
-const ROOT = join(__dirname, '..', '..', '..', '..');
-
-/** The BEGIN COPY / END COPY blocks of a file, each as trimmed lines. */
-function copiedBlocks(file: string): Array<{ source: string; lines: string[] }> {
-  const lines = readFileSync(file, 'utf8').split(/\r?\n/);
-  const out: Array<{ source: string; lines: string[] }> = [];
-  for (let i = 0; i < lines.length; i++) {
-    const begin = /\/\/ BEGIN COPY (\S+)/.exec(lines[i]);
-    if (!begin) continue;
-    const end = lines.findIndex((l, j) => j > i && /\/\/ END COPY/.test(l));
-    out.push({ source: begin[1], lines: lines.slice(i + 1, end).map(l => l.trim()) });
-    i = end;
-  }
-  return out;
-}
-
-function containsInOrder(haystack: string[], needle: string[]): boolean {
-  outer: for (let i = 0; i + needle.length <= haystack.length; i++) {
-    for (let j = 0; j < needle.length; j++) if (haystack[i + j] !== needle[j]) continue outer;
-    return true;
-  }
-  return false;
-}
-
-describe.each([
-  ['old-division-table.ts', 'useDivisionData.ts', 3],
-  ['old-home-tables.ts', 'usePDLData.ts', 5],
-])('%s', (copy, hook, expectedBlocks) => {
-  it(`is an unchanged copy of src/hooks/${hook}`, () => {
-    const blocks = copiedBlocks(join(ROOT, 'scripts', 'tools', 'capture', 'published', copy));
-    expect(blocks).toHaveLength(expectedBlocks);
-    const source = readFileSync(join(ROOT, 'src', 'hooks', hook), 'utf8').split(/\r?\n/).map(l => l.trim());
-    for (const b of blocks) {
-      expect(b.source).toBe(hook);
-      expect(b.lines.length).toBeGreaterThan(3);
-      expect(containsInOrder(source, b.lines), `${copy}: a block starting "${b.lines[0]}" no longer matches ${hook}`).toBe(true);
-    }
-  });
-});
 
 const T = 'tournaments/T';
 const team = (id: string, name: string, extra: Record<string, unknown> = {}): ExportRecord =>

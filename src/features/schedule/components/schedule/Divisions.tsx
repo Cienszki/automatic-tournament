@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
 import { hrefOf } from '@/features/site';
+import { Medal } from '@/ui/Medal';
 import { TeamLogo } from '@/ui/TeamLogo';
 import { matchPlace } from '../../domain/match-place';
 import { isReplayed, lost, SIDES, type SeasonMatch } from '../../domain/season';
@@ -34,7 +35,7 @@ function Fixture({ view, m, stage }: { view: ScheduleView; m: SeasonMatch; stage
         {SIDES.map((s) => (
           <span key={s} className="fx-side" data-lost={lost(m, s) ? '' : undefined} data-tone={toneOf(m, s)}>
             {scored && <span className="fx-digit font-logik-extended-bold">{s === 'a' ? m.scoreA : m.scoreB}</span>}
-            <span className="fx-crest"><TeamLogo name={sides[s].team?.name ?? '?'} src={sides[s].team?.logoUrl ?? null} fallbackClassName="pl-initial" /></span>
+            <span className="fx-crest"><TeamLogo team={sides[s].team} /></span>
             <TeamName theme={theme} locale={season.locale} text={sides[s].text} />
           </span>
         ))}
@@ -56,10 +57,8 @@ export function Divisions({ view, step }: { view: ScheduleView; step: Step }) {
         <div className="divs" style={{ '--columns': columns.length } as CSSProperties}>
           {columns.map(({ group, matches }) => (
             <section key={group.id} className="div-col" style={{ '--tier': group.color ?? 'var(--site-heading)' } as CSSProperties}>
-              <Link href={hrefOf(view.base, { kind: 'group', id: group.id })} prefetch={false} className="div-head">
-                {/* A small mark of the organizer's own. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {group.medalUrl && <img src={group.medalUrl} alt="" width={32} height={32} loading="lazy" />}
+              <Link href={hrefOf(view.base, { kind: 'group', id: group.slug })} prefetch={false} className="div-head">
+                {group.medalUrl && <Medal src={group.medalUrl} />}
                 <h2 className="font-logik-extended-bold">{group.name}</h2>
               </Link>
               {matches.map((m) => <Fixture key={m.id} view={view} m={m} stage={false} />)}

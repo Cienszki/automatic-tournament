@@ -10,8 +10,8 @@
 // matches off those roads step back.
 
 import React, { useMemo, useState } from 'react';
-import type { FPMatch, FormatSim } from '@/components/format-preview/model';
-import { matchState } from '@/components/format-preview/model';
+import type { FPMatch, FormatSim } from '../season/qualifier-model';
+import { matchState } from '../season/qualifier-model';
 import { useSeason } from '../context';
 import { useBox } from '../pieces/basics';
 import { dash } from '../pieces/GroupTable';

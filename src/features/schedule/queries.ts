@@ -44,7 +44,7 @@ export async function listSchedule(db: Db, tournamentId: string): Promise<Schedu
       bracketSide: matches.bracketSide, bracketPosition: matches.bracketPosition, code: matches.code,
       nextWinnerMatchId: matches.nextWinnerMatchId, nextWinnerSlot: matches.nextWinnerSlot, nextLoserMatchId: matches.nextLoserMatchId, nextLoserSlot: matches.nextLoserSlot,
     }).from(matches).orderBy(asc(matches.id)),
-    t.select({ id: teams.id, name: teams.name, logoUrl: teams.logoUrl, status: teams.status, registeredAt: teams.registeredAt }).from(teams).orderBy(asc(teams.id)),
+    t.select({ id: teams.id, name: teams.name, tag: teams.tag, logoUrl: teams.logoUrl, status: teams.status, registeredAt: teams.registeredAt }).from(teams).orderBy(asc(teams.id)),
     t.select({ id: groups.id, name: groups.name, tier: groups.tier, color: groups.color, position: groups.position, settings: groups.settings }).from(groups).orderBy(asc(groups.position)),
     t.select({ id: stages.id, kind: stages.kind, name: stages.name, position: stages.position, bestOf: stages.defaultBestOf, settings: stages.settings }).from(stages).orderBy(asc(stages.position)),
     t.select({ matchId: matchCasters.matchId, nickname: users.nickname, streamUrl: users.streamUrl, isMain: matchCasters.isMain })
@@ -60,7 +60,7 @@ export async function listSchedule(db: Db, tournamentId: string): Promise<Schedu
   const starts = new Map(startRows.map((g) => [g.matchId, iso(g.at)]));
   return {
     matches: matchRows.map((m) => ({ ...m, firstGameAt: starts.get(m.id) ?? null, scheduledAt: iso(m.scheduledAt), deadlineAt: iso(m.deadlineAt), completedAt: iso(m.completedAt) })),
-    teams: teamRows.map(({ id, name, logoUrl, status }) => ({ id, slug: slugs.get(id)!, name, logoUrl, status })),
+    teams: teamRows.map(({ id, name, tag, logoUrl, status }) => ({ id, slug: slugs.get(id)!, name, tag, logoUrl, status })),
     groups: groupRows.map(({ settings, ...g }) => ({ ...g, medalUrl: settings.medalUrl ?? null })),
     stages: stageRows.map(stageRow),
     casters: casterRows.map((c) => ({ matchId: c.matchId, name: casterName(c), streamUrl: webAddress(c.streamUrl), isMain: c.isMain })),

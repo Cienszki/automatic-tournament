@@ -14,6 +14,7 @@ import { preload } from 'react-dom';
 import { comingOf, liveOf } from '@/features/schedule';
 import { getScheduleView } from '@/features/schedule/queries';
 import { frameDataOf, LiveProvider, SiteFrame } from '@/features/site/frame';
+import { shapeOf, tablesDoor } from '@/features/tables';
 import { chromeImages, signUpsOpen, textFonts } from '@/features/tournaments';
 import { assetOrigin } from '@/platform/origins';
 import { loadShell } from '../load-shell';
@@ -42,7 +43,7 @@ export default async function SitePagesLayout({ children, sheet, params }: Props
     <NextIntlClientProvider messages={{ site }}>
       {bold.map(({ href, type }) => <link key={href} rel="preload" as="font" href={href} type={type} crossOrigin="anonymous" media="(max-width: 1023px)" />)}
       <LiveProvider tournamentId={shell.id} state={liveOf(schedule)} ahead={ahead}>
-        <SiteFrame data={frameDataOf(shell, images)} background={images.background} sheet={sheet}>
+        <SiteFrame data={frameDataOf(shell, images, tablesDoor(shapeOf(shell.stages), schedule.season.matches))} background={images.background} sheet={sheet}>
           {children}
         </SiteFrame>
       </LiveProvider>

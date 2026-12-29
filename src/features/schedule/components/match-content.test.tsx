@@ -183,7 +183,7 @@ describe('a match whose teams are not known', () => {
     const row = (teamId: string, place: number, wins: number) => ({ teamId, teamName: `Team ${teamId.toUpperCase()}`, place, record: { wins, draws: 0, losses: 1 } });
     show(view, 'm1', { tables: [{ stageId: 'main', groupId: 'g', groupName: 'Swiss', standings: { rows: [row('c', 1, 3), row('d', 2, 2)] } }] as unknown as GroupStandings[] });
     expect(screen.getByRole('heading', { name: 'Tabela teraz' })).toBeInTheDocument();
-    expect(screen.getAllByRole('listitem').map((x) => x.textContent)).toEqual(['1TTeam C3–1', '2TTeam D2–1']);
+    expect(screen.getAllByRole('listitem').map((x) => x.textContent)).toEqual(['1TCTeam C3–1', '2TDTeam D2–1']);
   });
 
   it('says that the teams are not known when there is no table either', () => {

@@ -1,0 +1,149 @@
+/* Tabela: standings tables, one group's crossbox and the format before the draw, ported from the
+   prototype's tables.css. Open type on the page with hairlines between the rows; the columns follow
+   each table's own width and the rows fill a computer's window. Colours only through the theme's. */
+
+.tb, .st-note, .tb-draw {
+  --ink: var(--site-text);
+  --title: var(--tournament-title, var(--site-text));
+  --mark: var(--tournament-mark, var(--site-heading));
+}
+.tb, .tb-draw { zoom: var(--site-z); }
+.tb { padding: 14px 0 20px; }
+/* The chart and the brackets take what is left of the window under the band of tabs. */
+.tb-draw { --pane: calc(100dvh / var(--site-z) - 58px - 20px); padding-block: 8px 12px; }
+@media (max-width: 1023px) { .tb-draw { --pane: calc(100svh - var(--site-bottom) - 78px); } }
+
+/* -- Several tables side by side ---------------------------------------------------------------------- */
+
+.st-grid { --st-row: 50px; --big: 0px; --huge: 0px; display: grid; gap: 40px 48px; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(380px, 30%)), 1fr)); align-items: start; }
+.st-grid[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+.st-grid[data-n="2"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(460px, 45%)), 1fr)); }
+/* A group's page: its table and its crossbox side by side. */
+.st-grid[data-n="group"] { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1280px) { .st-grid[data-n="group"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+.st-one { min-width: 0; }
+/* The rows share the window's height; from 60 px the crests and the numbers grow a size, from 80 px another. */
+@media (min-width: 1024px) {
+  .st-grid { --st-most: 76px; --st-row: clamp(var(--st-least, 40px), (100dvh / var(--site-z) - 170px - var(--st-over, 0px) - var(--heads) * 100px) / var(--rows), var(--st-most)); --big: clamp(0px, (var(--st-row) - 59.5px) * 1000, 1px); --huge: clamp(0px, (var(--st-row) - 79.5px) * 1000, 1px); }
+}
+@media (min-width: 1024px) and (min-height: 1300px) { .st-grid { --st-most: 92px; } }
+/* Rows without crests and names may be low. */
+.st-grid[data-empty] { --st-least: 32px; --st-over: 80px; }
+
+.st-head { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; padding-bottom: 10px; margin-bottom: 4px; outline: none; }
+.st-head::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--site-line); }
+.st-head h2 { font-size: 20px; line-height: 1.2; letter-spacing: .04em; text-transform: uppercase; color: color-mix(in srgb, var(--tier, var(--site-heading)) 72%, var(--ink)); }
+.st-head h2:not([style]) { color: var(--site-heading); }
+a.st-head:is(:hover, :focus-visible) h2 { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.st-right { margin-left: auto; align-self: flex-end; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--site-muted); }
+
+/* -- A table ------------------------------------------------------------------------------------------ */
+
+.st { container: st / inline-size; min-width: 0; }
+.st table { width: 100%; border-collapse: collapse; }
+.st thead th { padding: 0 6px 8px; font-size: calc(11px + var(--big)); line-height: 1.4; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; text-align: center; white-space: nowrap; color: var(--site-muted); }
+.st-row { position: relative; border-bottom: 1px solid var(--site-line); }
+.st-row:has(.st-link:hover), .st-row:has(.st-link:focus-visible) { background: var(--site-wash); }
+.st-row > td { height: var(--st-row); padding: 0 6px; }
+.st-num { text-align: center; white-space: nowrap; font-size: calc(15px + 3 * var(--big)); font-variant-numeric: tabular-nums; }
+.st-num[data-tone="muted"] { color: var(--site-muted); }
+.st-num[data-tone="strong"] { font-size: calc(18px + 5 * var(--big)); color: var(--title); }
+.st-row > .st-place { position: relative; width: 2.2em; padding-left: 4px; text-align: right; font-size: calc(14px + 2 * var(--big)); font-variant-numeric: tabular-nums; color: var(--site-muted); }
+.st-row > .st-place[data-marked] { width: 2.8em; padding-left: 14px; }
+.st-row > .st-name { width: 100%; max-width: 0; }
+.st-link { display: flex; align-items: center; gap: 12px; min-width: 0; outline: none; }
+/* The whole row opens the team. */
+.st-link::after { content: ""; position: absolute; inset: 0; }
+.st-link:focus-visible::after { box-shadow: inset 0 0 0 2px var(--site-accent); }
+.st-crest { flex: none; width: calc(30px + 14 * var(--big) + 12 * var(--huge)); height: calc(30px + 14 * var(--big) + 12 * var(--huge)); }
+.st-link .tname-in { display: block; }
+.st-link .tname { --m: calc(16px + 5 * var(--big) + 4 * var(--huge)); --wrap: .8; --two: .85; --least: 12px; line-height: 1.15; }
+/* The large names of a group's page keep one line: they have the size to give. */
+@media (min-width: 1024px) { .st-grid[data-n="group"] .tname { --wrap: .6; } }
+
+/* What a table has no room for stays out of it; a wide one spreads its numbers. */
+.st [data-show] { display: none; }
+@container st (min-width: 400px) { .st [data-show="medium"] { display: table-cell; } }
+@container st (min-width: 600px) { .st [data-show="wide"] { display: table-cell; } .st :is(thead th:not(.st-team, :first-child), .st-num) { padding-inline: 20px; } }
+@container st (min-width: 900px) { .st :is(thead th:not(.st-team, :first-child), .st-num) { padding-inline: 38px; } }
+@container st (max-width: 399px) { .st-row > td { height: 46px; } .st-row > .st-num { font-size: 14px; } .st-row > .st-num[data-tone="strong"] { font-size: 17px; } }
+
+/* The organizer's mark: a bar at the row's edge in the organizer's colour, one unbroken bar for a mark. */
+.st-mark { position: absolute; left: 0; top: 0; bottom: -1px; width: 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent); clip-path: inset(0 -1px); }
+.st-mark[data-first] { top: 5px; border-radius: 2px 2px 0 0; clip-path: inset(-1px -1px 0); }
+.st-mark[data-last] { bottom: 5px; border-radius: 0 0 2px 2px; clip-path: inset(0 -1px -1px); }
+.st-mark[data-first][data-last] { border-radius: 2px; clip-path: none; }
+
+/* The line under the last team that goes on (in the accent), or over the first that drops (dashed). */
+.st-row:has(+ .st-line) { border-bottom: 0; }
+.st-line td { height: 22px; padding: 0; }
+.st-line td > div { display: flex; align-items: center; gap: 10px; }
+.st-line td > div::before { content: ""; flex: 1; height: 2px; background: var(--site-accent); }
+.st-line span { order: 2; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap; color: var(--mark); }
+.st-line[data-tone="step"] td > div::before { height: 1px; background: var(--site-line-strong); }
+.st-line[data-tone="out"] td > div::before { height: 0; border-top: 1px dashed var(--site-line-strong); }
+.st-line:is([data-tone="step"], [data-tone="out"]) span { color: var(--site-muted); }
+
+/* Points shared with another team: a dotted line says there is more; the note says why the order. */
+.st-tied { position: relative; z-index: 1; min-width: 32px; min-height: 32px; font: inherit; color: inherit; cursor: help; outline: none; text-decoration: underline dotted color-mix(in srgb, var(--ink) 45%, transparent) 1.5px; text-underline-offset: 5px; }
+.st-tied:is(:hover, :focus-visible) { color: var(--mark); text-decoration-color: var(--mark); }
+.st-note { position: fixed; z-index: 60; zoom: var(--site-z); max-width: min(94vw, 460px); padding: 12px 14px; border: 1px solid var(--site-line-strong); border-radius: 8px; background: var(--site-surface); box-shadow: 0 12px 32px rgb(0 0 0 / .35); pointer-events: none; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.st-note thead th { padding: 0 8px 6px; font-size: 11px; font-weight: 600; text-align: right; white-space: nowrap; color: var(--site-muted); }
+.st-note tbody :is(th, td) { padding: 4px 8px; text-align: right; color: var(--site-muted); }
+.st-note tbody td:first-child { padding-left: 0; }
+.st-note tbody th { max-width: 170px; padding-right: 16px; text-align: left; font-weight: 600; color: var(--ink); }
+.st-note tbody th > span { display: block; overflow-wrap: anywhere; }
+.st-note tr[data-own] th { color: var(--mark); }
+.st-note td[data-by] { color: var(--mark); font-weight: 700; }
+.st-note-crest { display: block; width: 20px; height: 20px; }
+
+/* -- "Kto z kim" ---------------------------------------------------------------------------------------- */
+
+/* Positioned, so that the words for screen readers scroll with it and do not widen the page. */
+.xb-scroll { position: relative; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.xb { width: 100%; border-collapse: collapse; }
+.xb :is(th, thead td) { width: 48px; min-width: 44px; padding: 4px; text-align: center; }
+.xb tbody th, .xb thead td { position: sticky; left: 0; z-index: 1; }
+.xb-crest { display: inline-block; vertical-align: middle; width: 28px; height: 28px; }
+.xb tbody tr:hover th { background: var(--site-wash); }
+.xb tbody td { padding: 0; border: 1px solid var(--site-line); text-align: center; }
+.xb td[data-none] { background: var(--site-wash); }
+.xb td[data-tone="won"] { background: var(--site-accent-wash); }
+.xb-link { display: flex; align-items: center; justify-content: center; height: 44px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; outline: none; }
+.xb-link:is(:hover, :focus-visible) { background: var(--site-wash); }
+.xb-link:focus-visible { box-shadow: inset 0 0 0 2px var(--site-accent); }
+.xb td[data-tone="won"] .xb-link { color: var(--mark); }
+.xb td[data-tone="lost"] .xb-link { color: color-mix(in srgb, var(--ink) 50%, transparent); }
+.xb td[data-tone="live"] .xb-link { color: var(--site-live); }
+.xb-day { padding-inline: 2px; font-size: 11px; font-weight: 400; color: var(--site-muted); }
+@media (min-width: 1024px) { .xb-link { height: min(66px, var(--st-row) - 8px); } }
+
+/* -- Before the draw: the stages in a line, and the tables empty ------------------------------------------ */
+
+.st-stages { display: flex; flex-wrap: wrap; gap: 8px 0; margin-bottom: 28px; }
+.st-stages > li { position: relative; min-width: 0; }
+.st-stages > li + li { margin-left: 64px; }
+.st-stages > li + li::before { content: ""; position: absolute; right: calc(100% + 14px); top: 50%; width: 36px; height: 1px; background: var(--site-line-strong); }
+.st-stage-name { display: block; font-size: 15px; letter-spacing: .025em; text-transform: uppercase; color: var(--site-heading); }
+.st-stage-name[data-now] { color: var(--mark); }
+.st-stage-name[data-now]::before { content: ""; display: inline-block; vertical-align: middle; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: currentColor; }
+.st-stage-detail { display: block; margin-top: 2px; font-size: 13px; color: var(--site-muted); }
+.st-empty { display: block; max-width: 160px; height: 8px; border-radius: 4px; background: var(--site-wash); }
+@media (max-width: 1023px) {
+  .st-stages { display: grid; gap: 12px; }
+  .st-stages > li + li { margin-left: 0; }
+  .st-stages > li + li::before { display: none; }
+}
+
+.tb-none { padding-block: 20vh; text-align: center; font-size: 15px; color: var(--site-muted); }
+
+/* -- A finger has 44 px: what looks smaller is larger to the touch ----------------------------------------- */
+
+@media (max-width: 1023px) {
+  a.st-head { min-height: 44px; }
+  .st-link { min-height: 44px; }
+  .st-tied::after { content: ""; position: absolute; inset: -6px; }
+  .xb :is(th, thead td) { min-width: 46px; }
+  .xb-crest { position: relative; }
+  .xb-crest::after { content: ""; position: absolute; inset: -8px; }
+}

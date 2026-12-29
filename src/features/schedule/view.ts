@@ -5,3 +5,5 @@ export { StepScreen } from './components/schedule/StepScreen';
 export { SeasonCalendar } from './components/schedule/SeasonCalendar';
 export { MatchContent } from './components/match/MatchContent';
 export { MatchSheet, NoMatch } from './components/match/MatchSheet';
+export { headingIsNarrow, TeamName } from './components/schedule/TeamName';
+export { MatchLink } from './components/schedule/MatchLink';

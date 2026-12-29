@@ -146,7 +146,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [hasMounted, setHasMounted] = React.useState(false);
   const [isAdmin, setIsAdmin] = React.useState(false);
-  const { goToHomeSection, isHomeActive, goToGroup, setSection1View, setStatsView } = useHomeNavigation();
+  const { goToHomeSection, isHomeActive, setStatsView } = useHomeNavigation();
 
   React.useEffect(() => {
     setHasMounted(true);
@@ -179,10 +179,6 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
   // Navigate to a homepage section, or push to homepage with ?view= param
   const handleViewNavigation = (viewKey: string) => {
     const sectionIndex = getHomeSectionIndex(viewKey, { pickemEnabled: !!tournament.pickem?.enabled }) ?? 0;
-    // Groups and Playoffs share section 1 — record which one to display.
-    if (viewKey === 'groups' || viewKey === 'playoffs') {
-      setSection1View(viewKey);
-    }
     // Views that live inside the stats section (e.g. rankings) open there
     if (STATS_VIEW_KEYS[viewKey]) setStatsView(STATS_VIEW_KEYS[viewKey]);
     if (isHomeActive()) {
@@ -192,14 +188,9 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
     }
   };
 
-  // Navigate to an individual group/division inline on the homepage
-  const handleGroupNavigation = (divisionId: string) => {
-    if (isHomeActive()) {
-      goToGroup(divisionId);
-    } else {
-      router.push(`${getTournamentPath('')}?view=groups&group=${divisionId}`);
-    }
-  };
+  // Tabela has its own pages: the tables, one group's, and the playoffs' bracket or the LAN's
+  const tablesPath = getTournamentPath('/tables');
+  const playoffsPath = getTournamentPath(tournament.swiss?.format === 'lan-qualifier' ? '/lan' : '/bracket');
 
   // Compute navbar background style from theme settings.
   // Prefer an explicit navbarColor; fall back to cardColor; then to a
@@ -442,8 +433,6 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
 
             {/* ── Groups / Divisions — split button ─────────────── */}
             {(() => {
-              // The tables have no address of their own (the old /groups and /divisions redirect to
-              // the home page's section), so this button is never shown as the current page.
               const groupsLabel = isMmrLimited ? 'Grupy' : isSwiss ? 'Tabela' : 'Dywizje';
               const textStyle = {
                 color: navTextColor,
@@ -452,10 +441,10 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
               } as React.CSSProperties;
               return (
                 <div key="divisions-split" className="relative flex items-stretch">
-                  {/* Text/icon part — navigates to groups/divisions section */}
+                  {/* Text/icon part — goes to the tables */}
                   <button
-                    onClick={() => handleViewNavigation('groups')}
-                    onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); window.open(`${getTournamentPath('')}?view=groups`, '_blank'); } }}
+                    onClick={() => router.push(tablesPath)}
+                    onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); window.open(tablesPath, '_blank'); } }}
                     className={cn(
                       "relative text-sm font-medium shrink-0 pl-3 py-2 transition-all duration-200 group flex items-center gap-2",
                       isSwiss ? "pr-3" : "pr-1",
@@ -508,7 +497,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
                             className="cursor-pointer focus:bg-white/10 flex items-center gap-2"
                             style={{ color: division.color || navTextColor || undefined }}
                             onSelect={() => {
-                              handleGroupNavigation(division.id);
+                              router.push(`${tablesPath}/${encodeURIComponent(division.id)}`);
                               setIsMobileMenuOpen(false);
                             }}
                           >
@@ -525,12 +514,11 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
 
             {/* ── Playoffs — only when started ──────────────────── */}
             {playoffsStarted && (() => {
-              // The bracket has no address of its own (the old /playoffs redirects to the home page).
               return (
                 <button
                   key="playoffs"
-                  onClick={() => handleViewNavigation('playoffs')}
-                  onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); window.open(`${getTournamentPath('')}?view=playoffs`, '_blank'); } }}
+                  onClick={() => router.push(playoffsPath)}
+                  onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); window.open(playoffsPath, '_blank'); } }}
                   className={cn(
                     "relative text-sm font-medium shrink-0 px-3 py-2 transition-all duration-200 group flex items-center gap-2",
                     "hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-text)]",

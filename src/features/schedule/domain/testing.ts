@@ -28,7 +28,7 @@ export const PLAYOFFS = stageRow({ id: 'playoffs', kind: 'bracket', name: 'Playo
 export const WARSAW = { locale: 'pl', timeZone: 'Europe/Warsaw' };
 
 const scheduleRows = (format: ScheduleFormat, matches: MatchRow[], rows: Partial<ScheduleRows>): ScheduleRows => ({
-  teams: ['a', 'b', 'c', 'd'].map((id) => ({ id, slug: `team-${id}`, name: `Team ${id.toUpperCase()}`, logoUrl: null, status: 'verified' as const })),
+  teams: ['a', 'b', 'c', 'd'].map((id) => ({ id, slug: `team-${id}`, name: `Team ${id.toUpperCase()}`, tag: null, logoUrl: null, status: 'verified' as const })),
   groups: [], casters: [], proposals: [], standins: [], ...rows,
   stages: rows.stages ?? [stageRow({ kind: format === 'swiss' ? 'swiss' : 'round_robin' }), PLAYOFFS], matches,
 });

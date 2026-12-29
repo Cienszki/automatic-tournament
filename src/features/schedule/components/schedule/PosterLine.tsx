@@ -59,7 +59,7 @@ export function PosterLine({ view, m, day, time, lit }: PosterLineProps) {
                 <TeamName theme={theme} locale={season.locale} text={text} />
                 {record && <span className="pl-record">{`${record.won}–${record.lost}`}</span>}
               </span>
-              <span className="pl-crest" data-side={s} data-tone={toneOf(m, s)}><TeamLogo name={team?.name ?? '?'} src={team?.logoUrl ?? null} fallbackClassName="pl-initial" /></span>
+              <span className="pl-crest" data-side={s} data-tone={toneOf(m, s)}><TeamLogo team={team} /></span>
             </span>
           );
         })}

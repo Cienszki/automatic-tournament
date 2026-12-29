@@ -49,7 +49,7 @@ function useEntries(): KeyEntry[] {
   }, [tabs, beside, here, go, href]);
   return useMemo(() => [
     ...(model.home.key === '0' ? [{ keys: '0', label: t('keys.start'), run: () => go(href(model.home.place)) }] : []),
-    ...model.places.map((p) => ({ keys: p.key, label: t(`words.${p.id}`), run: () => go(href(p.place)) })),
+    ...model.places.map((p) => ({ keys: p.key, label: t(`words.${p.name}`), run: () => go(href(p.place)) })),
     { keys: '/', label: t('keys.search'), run: () => setSearchOpen(true) },
     { keys: 'ArrowLeft', label: beside?.labels.prev ?? t('keys.prev'), run: () => step(-1) },
     { keys: 'ArrowRight', label: beside?.labels.next ?? t('keys.next'), run: () => step(1) },

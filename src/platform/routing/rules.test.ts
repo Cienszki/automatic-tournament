@@ -47,6 +47,7 @@ describe('the rewrites with an old site to forward to', () => {
   it("render a match's address of such a tournament (WP-09b), and forward an old-site tournament's", async () => {
     expect(await routed('/pdl-s2/matches/psy-vs-puck-it')).toEqual({ url: null, route: 'platform' });
     expect(await routed('/pdl-s2/matches/2f2hIwdITgZW7UjwmGQY.rsc')).toEqual({ url: here('/pdl-s2/matches/2f2hIwdITgZW7UjwmGQY'), route: 'platform' });
+    for (const path of ['/tables', '/tables/elite', '/bracket', '/swiss', '/lan', '/groups', '/divisions', '/divisions/tnvOYrmsPmnWjWmjbm0x', '/playoffs']) expect((await routed(`/pdl-s2${path}`)).route, path).toBe('platform');
     expect(await routed('/pdl-s2/match/2f2hIwdITgZW7UjwmGQY')).toEqual({ url: null, route: 'platform' });
     expect((await routed('/pdl/matches/abc')).url).toBe(`${OLD}/pdl/matches/abc`);
     expect((await routed('/pdl-s2/matches')).route).toBeNull();
@@ -112,8 +113,8 @@ describe('the rewrites with an old site to forward to', () => {
 
   it('forward the pages not moved yet and keep the slashes of the path', async () => {
     expect((await routed('/pdl-s2')).url).toBe(`${OLD}/pdl-s2`);
-    expect((await routed('/pdl-s2/groups?group=2')).url).toBe(`${OLD}/pdl-s2/groups?group=2`);
-    expect((await routed('/pdl-s2/divisions/abc')).url).toBe(`${OLD}/pdl-s2/divisions/abc`);
+    expect((await routed('/pdl-s2/caster?s=2')).url).toBe(`${OLD}/pdl-s2/caster?s=2`);
+    expect((await routed('/pdl-s2/cards/duel/abc')).url).toBe(`${OLD}/pdl-s2/cards/duel/abc`);
   });
 
   it("forward a client navigation to an old page with its suffix, which the old site strips", async () => {
@@ -161,9 +162,9 @@ describe('the rewrites without an old site (local runs)', () => {
     expect(await routed('/seed-liga/teams', local)).toEqual({ url: null, route: 'platform' });
     expect((await routed('/seed-liga/teams.rsc', local)).url).toBe(here('/seed-liga/teams'));
     expect(await routed('/seed-liga/teams/abc', local)).toEqual({ url: null, route: 'platform' });
-    expect(await routed('/seed-liga/groups', local)).toEqual({ url: null, route: null });
+    expect(await routed('/seed-liga/caster', local)).toEqual({ url: null, route: null });
     expect((await routed('/api/stats/dataset', local)).url).toBeNull();
-    expect((await routed('/seed-liga/groups.rsc', local)).url).toBe('http://localhost/seed-liga/groups');
+    expect((await routed('/seed-liga/caster.rsc', local)).url).toBe('http://localhost/seed-liga/caster');
   });
 
   it('leave an old-site slug to this app, unmarked', async () => {

@@ -23,9 +23,9 @@
 a.mx-side:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .mx-side-record { display: block; margin-top: 6px; font-size: 14px; line-height: 1; color: var(--soft); font-variant-numeric: tabular-nums; }
 .mx-logo { flex: none; display: block; }
-.mx-mini { width: 24px; height: 24px; font-size: 11px; }
-.mx-tiny { width: 22px; height: 22px; font-size: 11px; }
-.mx-crest { width: var(--s); height: var(--s); font-size: calc(var(--s) * .34); }
+.mx-mini { width: 24px; height: 24px; }
+.mx-tiny { width: 22px; height: 22px; }
+.mx-crest { width: var(--s); height: var(--s); }
 [data-lost] > .mx-crest { opacity: .55; }
 .mx-face { flex: none; display: block; width: 44px; height: 44px; border-radius: 999px; object-fit: cover; }
 .mx-face-none { display: grid; place-items: center; font-weight: 700; font-size: 16px; background: var(--site-accent-wash); }

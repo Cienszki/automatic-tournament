@@ -1295,6 +1295,7 @@
       "start": "Start",
       "schedule": "Terminarz",
       "tables": "Tabela",
+      "bracket": "Drabinka",
       "teams": "Drużyny",
       "stats": "Statystyki",
       "pickem": "Pick’em",
@@ -1325,8 +1326,11 @@
     "places": {
       "schedule": "Terminarz",
       "table": "Tabela",
+      "swiss": "Swiss",
       "groups": "Grupy",
       "divisions": "Dywizje",
+      "playoffs": "Playoffy",
+      "lan": "LAN",
       "teams": "Drużyny",
       "stats": "Statystyki",
       "prep": "Przygotowanie do meczu",
@@ -1415,7 +1419,35 @@
     "winnerOf": "Zwycięzca {round}",
     "loserOf": "Przegrany {round}",
     "winnerOfNamed": "Zwycięzca: {round}",
-    "loserOfNamed": "Przegrany: {round}"
+    "loserOfNamed": "Przegrany: {round}",
+    "column": {
+      "final": "Finał",
+      "grandFinal": "Wielki finał",
+      "third": "Mecz o 3. miejsce",
+      "semifinal": "Półfinały",
+      "quarterfinal": "Ćwierćfinały",
+      "eighthfinal": "1/8 finału",
+      "upperFinal": "Finał górnej",
+      "lowerFinal": "Finał dolnej",
+      "round": "Runda {n}",
+      "upper": "Runda {n}",
+      "lower": "Runda {n}",
+      "wildcard": "Dzika karta"
+    },
+    "from": {
+      "final": "z finału",
+      "grandFinal": "z wielkiego finału",
+      "third": "z meczu o 3. miejsce",
+      "semifinal": "z półfinału",
+      "quarterfinal": "z ćwierćfinału",
+      "eighthfinal": "z 1/8 finału",
+      "upperFinal": "z finału górnej",
+      "lowerFinal": "z finału dolnej",
+      "round": "z rundy {n}",
+      "upper": "z rundy {n}",
+      "lower": "z rundy {n}",
+      "wildcard": "z dzikiej karty"
+    }
   },
   "schedule": {
     "title": "Terminarz",
@@ -1601,5 +1633,80 @@
     "heroDamage": "Hero damage",
     "towerDamage": "Tower damage",
     "netWorth": "Net worth"
+  },
+  "tables": {
+    "live": "Na żywo",
+    "unknown": "Drużyna nie jest jeszcze znana",
+    "bye": "Wolny los",
+    "champion": "Zwycięzca: {team}",
+    "place": "Miejsce",
+    "team": "Drużyna",
+    "played": "M",
+    "record": "Bilans",
+    "difference": "+/−",
+    "games": "Gry",
+    "points": "Pkt",
+    "tiedPoints": "{n} pkt, zobacz, co rozstrzygnęło kolejność",
+    "crossbox": "Kto z kim",
+    "round": "Runda {n}",
+    "tiebreak": "Dogrywka o awans",
+    "playoffs": "Playoffy",
+    "noBracket": "Drabinka pojawi się po losowaniu.",
+    "kinds": {
+      "table": "Tabela",
+      "groups": "Grupy",
+      "divisions": "Dywizje"
+    },
+    "sections": {
+      "seeded": "Rozstawione",
+      "swiss": "Swiss",
+      "final": "Finał kwalifikacji",
+      "places": "Mecze o miejsca",
+      "order": "Kolejność końcowa"
+    },
+    "lines": {
+      "playoffs": "Awans do playoffów",
+      "promotion": "Awans",
+      "relegation": "Spadek",
+      "out": "Odpadają",
+      "lan": "LAN",
+      "qualifierFinal": "Finał kwalifikacji"
+    },
+    "progress": {
+      "matchday": "Kolejka {n} z {of}",
+      "played": "{n} z {of} meczów"
+    },
+    "bracket": {
+      "upper": "Górna drabinka",
+      "lower": "Dolna drabinka"
+    },
+    "lan": {
+      "fromSeeded": "Rozstawione, {n}. miejsce",
+      "fromFinal": "Finał kwalifikacji, {n}. miejsce"
+    },
+    "preview": {
+      "registration": "Zapisy",
+      "draw": "Losowanie",
+      "taken": "{n} z {of} miejsc zajętych",
+      "teams": "{n, plural, one {# drużyna} few {# drużyny} many {# drużyn} other {# drużyny}}",
+      "groups": "{n, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}}",
+      "each": "{n, plural, one {z każdej awansuje najlepsza} few {z każdej awansują # najlepsze} many {z każdej awansuje # najlepszych} other {z każdej awansuje # najlepszych}}",
+      "single": "pojedyncza drabinka",
+      "double": "podwójna drabinka",
+      "qualifier": "{seeded} rozstawione, {rest} w Swissie",
+      "lan": "{n, plural, one {najlepsza drużyna} few {# najlepsze drużyny} many {# najlepszych drużyn} other {# najlepszych drużyn}}"
+    },
+    "ties": {
+      "head_to_head": "Bezpośrednio",
+      "head_to_head_wins": "Bezpośrednio",
+      "neustadtl": "Neustadtl",
+      "buchholz": "Buchholz",
+      "lower_mmr": "Niższe MMR",
+      "game_difference": "Różnica gier",
+      "games_won": "Wygrane gry",
+      "match_wins": "Wygrane serie",
+      "tiebreak_match": "Dogrywka",
+      "manual": "Decyzja organizatora"
+    }
   }
 }

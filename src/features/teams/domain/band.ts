@@ -4,10 +4,10 @@
 
 import { asText, nameWidths, signUpsOpen, type Registration } from '@/features/tournaments';
 import type { Theme } from '@/platform/db/schema/json';
+import { lettersOf, shortName } from '@/platform/text';
 import { teamDirectory, type TeamHeader } from './directory';
 import type { Season } from './season';
 import { takesPart } from './status';
-import { lettersOf, shortName } from './stripes';
 
 /** The narrowest box a text fits, in ems (a multiple of its font size). */
 export interface TeamFit {

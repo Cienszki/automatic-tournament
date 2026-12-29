@@ -28,7 +28,7 @@ export interface PrizeRow {
   winnerName: string | null;
 }
 
-export interface PrizeTeam { id: string; /** Its name in addresses. */ slug: string; name: string; logoUrl: string | null }
+export interface PrizeTeam { id: string; /** Its name in addresses. */ slug: string; name: string; tag: string | null; logoUrl: string | null }
 
 /** Somebody with the page that tells more of them; null when there is none (nobody knows their team). */
 export type Linked<T> = T & { to: Place | null };

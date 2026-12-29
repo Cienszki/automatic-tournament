@@ -100,6 +100,13 @@ const CASES: Case[] = [
   },
   {
     rule: 'boundaries/feature-imports-other-feature-index-only',
+    file: 'src/features/teams/domain/x.ts',
+    bad: "import { matchRow } from '@/features/schedule/testing';\nexport const x = matchRow;\n",
+    good: "import { matchRow } from '@/features/schedule/testing';\nexport const x = matchRow;\n",
+    goodFile: 'src/features/teams/domain/x.test.ts',
+  },
+  {
+    rule: 'boundaries/feature-imports-other-feature-index-only',
     file: 'src/features/stats/domain/standings.ts',
     bad: "import { rank } from '@/features/formats/domain/ranking/engine';\nexport const x = rank;\n",
     good: "import { rank } from '@/features/formats';\nexport const x = rank;\n",

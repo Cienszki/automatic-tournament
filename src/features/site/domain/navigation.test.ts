@@ -8,7 +8,7 @@ import type { Place } from './places';
 
 const OFF: SiteFeatures = { pickem: false, fantasy: false, cards: false };
 const ON: SiteFeatures = { pickem: true, fantasy: true, cards: true };
-const input = (over: Partial<NavigationInput> = {}): NavigationInput => ({ features: OFF, inlineLogo: true, tables: 'tables', visitor: GUEST, ...over });
+const input = (over: Partial<NavigationInput> = {}): NavigationInput => ({ features: OFF, inlineLogo: true, tables: 'tables', swiss: false, visitor: GUEST, ...over });
 
 describe('the words a visitor sees', () => {
   it('shows the five places everyone sees, in the fixed order', () => {
@@ -41,6 +41,12 @@ describe('the words a visitor sees', () => {
 describe('where each word opens', () => {
   it('opens Tabela by the season (tables, the bracket, the Swiss view, the LAN view)', () => {
     for (const tables of ['tables', 'bracket', 'swiss', 'lan'] as const) expect(wordPlace('tables', input({ tables }))).toEqual({ kind: tables });
+  });
+
+  it("calls a Swiss tournament's Tabela Drabinka, under the same word and key", () => {
+    const names = (swiss: boolean) => navigationModel({ kind: 'swiss' }, input({ tables: 'swiss', swiss })).places.map((p) => [p.id, p.name, p.current])[1];
+    expect(names(true)).toEqual(['tables', 'bracket', true]);
+    expect(names(false)).toEqual(['tables', 'tables', true]);
   });
 
   it("opens a member's own team from Drużyny", () => {

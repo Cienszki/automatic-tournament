@@ -3,7 +3,7 @@
 // endpoint (/api/v1/live) answers with the same shape, so the two are compared to know whether the
 // page is out of date. Pure; the schedule builds it from its matches (`liveOf`).
 
-export interface LiveTeam { name: string; logoUrl: string | null; score: number }
+export interface LiveTeam { name: string; tag: string | null; logoUrl: string | null; score: number }
 
 export interface LiveMatch {
   /** Its address: `/<tournament>/matches/<id>`. */
@@ -34,7 +34,7 @@ export interface ComingMatch {
   /** Null: nobody knows yet who. */
   teams: [ComingTeam | null, ComingTeam | null];
 }
-export interface ComingTeam { id: string; name: string; logoUrl: string | null }
+export interface ComingTeam { id: string; name: string; tag: string | null; logoUrl: string | null }
 
 /** What the phone's bar says while nothing is live, before anybody's clock and team are known. */
 export interface Ahead {

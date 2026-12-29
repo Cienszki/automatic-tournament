@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { imageCopies, isResizable, teamLogoSource } from './image-copies';
+import { imageCopies, isResizable, medalSource, teamLogoSource } from './image-copies';
 
 // Read when the module loads, as a build inlines it.
 vi.hoisted(() => {
@@ -35,5 +35,10 @@ describe('image copies', () => {
   it('gives a team logo one copy, the same everywhere, and leaves a logo from elsewhere alone', () => {
     expect(teamLogoSource(`${STORAGE}l.png`)).toEqual({ src: `${STORAGE}l.png`, srcSet: `/_next/image?url=${encodeURIComponent(`${STORAGE}l.png`)}&w=256&q=75` });
     expect(teamLogoSource('https://elsewhere.example/l.png')).toEqual({ src: 'https://elsewhere.example/l.png' });
+  });
+
+  it('gives a division’s medal a small copy', () => {
+    expect(medalSource(`${STORAGE}m.png`)).toEqual({ src: `${STORAGE}m.png`, srcSet: `/_next/image?url=${encodeURIComponent(`${STORAGE}m.png`)}&w=96&q=75` });
+    expect(medalSource('/medals/gold.svg')).toEqual({ src: '/medals/gold.svg' });
   });
 });

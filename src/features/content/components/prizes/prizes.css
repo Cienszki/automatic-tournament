@@ -43,8 +43,7 @@
 .wy-won { display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 22px; }
 .wy-holder { display: inline-flex; align-items: center; gap: 12px; min-width: 0; font-weight: 700; }
 .wy-holder > span:last-child { min-width: 0; overflow-wrap: anywhere; }
-.wy-crest { flex: none; display: block; width: var(--size); height: var(--size); font-size: calc(var(--size) * .4); font-weight: 700; color: var(--ink-muted); }
-.wy-crest[aria-hidden], .wy-crest > [aria-hidden] { background: var(--wash); }
+.wy-crest { flex: none; display: block; width: var(--size); height: var(--size); }
 .wy-avatar { flex: none; display: grid; place-items: center; overflow: hidden; width: var(--size); height: var(--size); border-radius: 50%; background: var(--accent-wash); font-size: calc(var(--size) * .4); font-weight: 700; color: var(--ink); }
 .wy-avatar img { width: 100%; height: 100%; object-fit: cover; }
 

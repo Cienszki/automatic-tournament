@@ -5,7 +5,7 @@
 // the lobby. Same actions and rules as the old my-team match card, laid out on rules instead of boxes.
 
 import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useRouter } from 'next/navigation';
 import { Check, ClipboardList, Gavel, Loader2, RefreshCw, X } from 'lucide-react';
 import { useTournament } from '@/context/TournamentContext';
 import { DateInput } from '@/components/ui/date-time-input';
@@ -17,7 +17,6 @@ import { checkReschedule, reschedulePolicy } from '@/lib/reschedule-rules';
 import { count } from '@/lib/plural';
 import { useOpenMatchPrep } from '@/components/draft-prep/open';
 import { getPublicBotInfo, type PublicBotInfo } from '@/lib/bot/bot-config-actions';
-import { MatchDetailModal } from '@/components/divisions/MatchDetailModal';
 import { PDLStandinRequestSection } from '@/components/pdl/my-team/PDLStandinRequest';
 import { PDLCoachSection } from '@/components/pdl/my-team/PDLCoachSection';
 import type { PDLUpcomingMatchProps } from '@/components/pdl/my-team/PDLUpcomingMatchNew';
@@ -30,7 +29,8 @@ export function MatchPanel(p: PDLUpcomingMatchProps) {
   const { match, myTeamId, isCaptain, teams = [] } = p;
   const font = useHeaderFont();
   const openPrep = useOpenMatchPrep();
-  const [details, setDetails] = useState(false);
+  const router = useRouter();
+  const { getTournamentPath } = useTournament();
   const [refreshing, setRefreshing] = useState(false);
   const [proposing, setProposing] = useState(false);
   const wide = useWide(640);
@@ -76,7 +76,7 @@ export function MatchPanel(p: PDLUpcomingMatchProps) {
         {score && <div className="font-logik-extended-bold tabular-nums leading-none" style={{ fontSize: 56, color: score.color, ...font }}>{score.us}:{score.them}</div>}
         <div className="flex items-center gap-5">
           {!done && opponent?.id && <Act onClick={() => openPrep({ us: myTeamId, them: opponent.id })}><ClipboardList className="w-4 h-4" />Przygotuj draft</Act>}
-          {done && <Act onClick={() => setDetails(true)}>Szczegóły meczu</Act>}
+          {done && <Act onClick={() => router.push(getTournamentPath(`/match/${match.id}`))}>Szczegóły meczu</Act>}
           {p.onRefreshMatch && (
             <Tip content={<TipBody title="Odśwież mecz" />}>
               <button type="button" onClick={refresh} disabled={refreshing} aria-label="Odśwież mecz" className="opacity-60 hover:opacity-100 disabled:opacity-30" style={{ color: C.text }}>
@@ -141,7 +141,6 @@ export function MatchPanel(p: PDLUpcomingMatchProps) {
         )}
       </div>
 
-      {done && details && createPortal(<MatchDetailModal match={match} isOpen onClose={() => setDetails(false)} divisionColor="var(--tournament-primary)" />, document.body)}
     </div>
   );
 }

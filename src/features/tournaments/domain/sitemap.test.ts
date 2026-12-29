@@ -12,13 +12,18 @@ describe('sitemapEntries', () => {
     ]);
   });
 
-  it("lists a tournament's home page, rules, schedule and teams, dated by its last change", () => {
+  it("lists a tournament's home page, rules, schedule, tables and teams, dated by its last change", () => {
     const entries = sitemapEntries('https://example.org', [t({})], NOW, new Map([['liga', ['ogc', 'psy']]]));
     expect(entries.map((e) => e.url)).toEqual([
-      'https://example.org', ...['', '/rules', '/schedule', '/teams', '/teams/ogc', '/teams/psy'].map((path) => `https://example.org/liga${path}`),
+      'https://example.org', ...['', '/rules', '/schedule', '/tables', '/teams', '/teams/ogc', '/teams/psy'].map((path) => `https://example.org/liga${path}`),
     ]);
     expect(entries[1]).toEqual({ url: 'https://example.org/liga', lastModified: UPDATED.toISOString(), changeFrequency: 'weekly', priority: 1 });
     expect(entries[2]).toEqual({ url: 'https://example.org/liga/rules', lastModified: UPDATED.toISOString(), changeFrequency: 'monthly', priority: 0.7 });
+  });
+
+  it('lists the pages Tabela has in the format of the tournament', () => {
+    const entries = sitemapEntries('https://x.org', [t({ tables: ['/swiss', '/lan'] }), t({ slug: 'inna' })], NOW);
+    expect(entries.map((e) => e.url).filter((u) => /swiss|lan/.test(u))).toEqual(['https://x.org/liga/swiss', 'https://x.org/liga/lan']);
   });
 
   it('lists the prizes only where the organizer shows them', () => {
@@ -32,7 +37,7 @@ describe('sitemapEntries', () => {
     for (const gone of ['/stats', '/groups', '/divisions', '/playoffs', '/about', '/faq', '/news', '/format-lan']) {
       expect(urls.filter((u) => u.endsWith(gone))).toEqual([]);
     }
-    expect(urls).toHaveLength(1 + 4 * formats.length);
+    expect(urls).toHaveLength(1 + 5 * formats.length);
   });
 
   it('weights finished tournaments lower and leaves drafts out', () => {

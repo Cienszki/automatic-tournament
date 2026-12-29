@@ -14,9 +14,11 @@ describe('old addresses of the one-page home', () => {
     ['view=teams&team=a%2Fb', { kind: 'teams' }, '/teams'],
     ['view=schedule', { kind: 'schedule' }, '/schedule'],
     ['view=start', { kind: 'start' }, null],
-    ['view=groups', { kind: 'tables' }, null],
-    ['view=groups&group=g1', { kind: 'group', id: 'g1' }, null],
-    ['view=playoffs', { kind: 'bracket' }, null],
+    ['view=groups', { kind: 'tables' }, '/tables'],
+    // By the old address of a group's id, which knows its name.
+    ['view=groups&group=g1', { kind: 'group', id: 'g1' }, '/divisions/g1'],
+    // By the old address, which knows whether the tournament has a bracket or a LAN.
+    ['view=playoffs', { kind: 'bracket' }, '/playoffs'],
     ['view=stats', { kind: 'stats' }, null],
     ['view=stats&sv=rekordy', { kind: 'stats-page', id: 'rekordy' }, null],
     ['view=rankings', { kind: 'stats-page', id: 'rankingi' }, null],
@@ -73,14 +75,12 @@ describe("where a place's address leads today", () => {
     expect(pathNow({ kind: 'player', team: 'psy', id: 'doge' })).toBe('/teams/psy/players/doge');
     expect(pathNow({ kind: 'schedule', step: 'round-2' })).toBe('/schedule/round-2');
     expect(pathNow({ kind: 'match', id: 'statek-vs-bociarnia' })).toBe('/matches/statek-vs-bociarnia');
+    for (const kind of ['tables', 'swiss', 'bracket', 'lan'] as const) expect(pathNow({ kind })).toBe(`/${kind}`);
+    expect(pathNow({ kind: 'group', id: 'elite' })).toBe('/tables/elite');
   });
 
   it("opens the rest on today's page for it", () => {
     expect(pathNow({ kind: 'start' })).toBe('');
-    expect(pathNow({ kind: 'tables' })).toBe('?view=groups');
-    expect(pathNow({ kind: 'swiss' })).toBe('?view=groups');
-    expect(pathNow({ kind: 'bracket' })).toBe('?view=playoffs');
-    expect(pathNow({ kind: 'group', id: 'g1' })).toBe('?view=groups&group=g1');
     expect(pathNow({ kind: 'stats' })).toBe('?view=stats');
     expect(pathNow({ kind: 'stats-page', id: 'rekordy' })).toBe('?view=stats&sv=rekordy');
     expect(pathNow({ kind: 'prep' })).toBe('?view=prep');

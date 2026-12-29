@@ -9,7 +9,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useFrame } from '@/features/site/frame';
 import { dayKey } from '@/platform/format';
-import { TeamLogo } from '@/ui/TeamLogo';
+import { TeamLogo, type LogoTeam } from '@/ui/TeamLogo';
 import { MatchLink } from './MatchLink';
 
 /** "Twój następny mecz" on the match's own row, for the players of the teams whose next match it is. */
@@ -28,7 +28,7 @@ export function CastLink({ matchId, className = 'facts-act facts-mark' }: { matc
   return <a href={`${href({ kind: 'caster' })}?${new URLSearchParams({ match: matchId })}`} className={className}><Mic aria-hidden />{t('cast')}</a>;
 }
 
-export interface NextLine { href: string; opponent: string; logoUrl: string | null; when: string }
+export interface NextLine { href: string; opponent: LogoTeam; when: string }
 
 /** The visitor's next match when it stands on another step than the one shown. */
 export function MyNextLine({ byTeam }: { byTeam: Readonly<Record<string, NextLine>> }) {
@@ -40,7 +40,7 @@ export function MyNextLine({ byTeam }: { byTeam: Readonly<Record<string, NextLin
     <div className="sch-mine">
       <MatchLink href={line.href}>
         <span className="facts-mark">{t('mine')}</span>
-        <span className="sch-mine-team"><span className="sch-mine-logo"><TeamLogo name={line.opponent} src={line.logoUrl} /></span>{line.opponent}</span>
+        <span className="sch-mine-team"><span className="sch-mine-logo"><TeamLogo team={line.opponent} /></span>{line.opponent.name}</span>
         <span className="sch-mine-when">{line.when}</span>
       </MatchLink>
     </div>

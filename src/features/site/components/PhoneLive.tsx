@@ -11,14 +11,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { TeamLogo } from '@/ui/TeamLogo';
+import { TeamLogo, type LogoTeam } from '@/ui/TeamLogo';
 import { soonOf, timeLeft, type ComingMatch, type LiveMatch, type Soon } from '../domain/live';
 import { useFrame } from './frame-context';
 import { useAhead, useLive } from './live';
 import { PhoneSheet } from './PhoneSheet';
 
-const Crest = ({ team, size }: { team: { name: string; logoUrl: string | null }; size: number }) => (
-  <span className="site-crest" style={{ width: size, height: size }}><TeamLogo name={team.name} src={team.logoUrl} fallbackClassName="site-crest-letter" /></span>
+const Crest = ({ team, size }: { team: LogoTeam; size: number }) => (
+  <span className="site-crest" style={{ width: size, height: size }}><TeamLogo team={team} /></span>
 );
 const LiveDot = () => <span aria-hidden className="site-live-dot site-live-dot-big" />;
 const Score = ({ match: { teams: [a, b] } }: { match: LiveMatch }) => <b className="site-live-score font-logik-extended-bold">{a.score}:{b.score}</b>;

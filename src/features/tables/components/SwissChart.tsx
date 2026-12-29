@@ -1,0 +1,81 @@
+// The Swiss part of the season as one chart (`drabinka-swiss`): a column per round, the seeded four
+// and their final above, the Swiss field and its matches for places below, the matches of a round
+// grouped by the record their teams came with. It fits the page: the rows are as tall as the window
+// allows, worked out by the style sheet from the chart's own limits (domain/chart.ts). A match under
+// the pointer draws the roads of its two teams (Roads.tsx). On a phone the rounds stand one under
+// another.
+
+import { useTranslations } from 'next-intl';
+import type { CSSProperties } from 'react';
+import { swissOver, type QualifierMatch } from '@/features/formats';
+import { matchPlace, type ScheduleView } from '@/features/schedule';
+import { hrefOf } from '@/features/site';
+import { CHART, chartOf, labelRoom, movesOf, rowLimits, showsTeam, type Bucket, type Chart, type ChartInput } from '../domain/chart';
+import { TIE } from '../domain/chart-ids';
+import { MatchBox, type BoxSide, type BoxStyle } from './MatchBox';
+import { Roads } from './Roads';
+import './chart.css';
+
+/** `reached`: the Swiss part is over, so the teams at its cut are the real ones. */
+interface Context { view: ScheduleView; chart: Chart; reached: boolean; box: BoxStyle }
+
+function ChartMatch({ view, chart, box, m }: Context & { m: QualifierMatch }) {
+  const t = useTranslations('tables');
+  const real = view.season.byId.get(m.id);
+  const played = m.state === 'played';
+  const live = real?.status === 'live' ? real.slug : null;
+  const side = (k: 0 | 1): BoxSide => {
+    const id = k ? m.b : m.a;
+    if (!id) return m.state === 'future' ? { team: null } : { team: null, open: <span className="mb-from">{t('bye')}</span> };
+    const won = played && (!m.b || (k ? m.sb > m.sa : m.sa > m.sb));
+    const end = played ? chart.ends.get(`${m.id}:${id}`) : undefined;
+    return {
+      team: showsTeam(m, k) ? view.season.teams.get(id) ?? null : null, won, lost: played && !!m.b && m.sa !== m.sb && !won,
+      score: played && m.b ? (k ? m.sb : m.sa) : live ? (real!.a === id ? real!.scoreA : real!.scoreB) : null,
+      ...(end ? { end: { lan: end.lan, text: end.lan ? t('lines.lan') : `${end.place}.` } } : {}),
+    };
+  };
+  return <MatchBox {...box} id={m.id} sides={[side(0), side(1)]} live={live} href={real && real.status !== 'bye' && m.state !== 'future' ? hrefOf(view.base, matchPlace(real)) : null} />;
+}
+
+/** The teams level on record for the last places that go on; the organizer decided who went. */
+function TieBox({ view, reached, box, bucket }: Context & { bucket: Bucket }) {
+  const tie = bucket.tie!;
+  const sides = tie.teams.map((id): BoxSide => {
+    const on = reached && tie.decided && tie.advanced.includes(id);
+    return { team: reached ? view.season.teams.get(id) ?? null : null, won: on, lost: reached && tie.decided && !on };
+  });
+  return <div className="sw-tie"><MatchBox {...box} id={TIE} sides={sides} live={null} href={null} /></div>;
+}
+
+export function SwissChart({ view, input }: { view: ScheduleView; input: ChartInput }) {
+  const t = useTranslations('tables');
+  const chart = chartOf(input);
+  const context: Context = { view, chart, reached: swissOver(input.matches), box: { theme: view.theme, locale: view.season.locale, heading: false } };
+  const limits = rowLimits(chart).map((h) => `(100cqh - ${h.fixed} * var(--u)) / ${h.rows}`);
+  const style = { '--cols': chart.cols, '--label': labelRoom(chart), '--limit': limits.length ? `min(${limits.join(', ')})` : '100cqh', '--row-min': CHART.minRow, '--row-max': CHART.maxRow } as CSSProperties;
+  return (
+    <div className="sw-pane">
+      <Roads style={style} moves={movesOf(input)}>
+        {Array.from({ length: chart.cols }, (_, i) => i + 1).map((col) => (
+          <section key={col} className="sw-round" style={{ '--col': col } as CSSProperties}>
+            <h2 className="sw-name" data-now={col === chart.after + 1 ? '' : undefined}>{t('round', { n: col })}</h2>
+            {chart.cells.filter((c) => c.col === col).map((cell) => (
+              <div key={cell.band} className="sw-cell" data-band={cell.band} data-empty={cell.buckets.length ? undefined : ''}>
+                {cell.label && <div className="sw-label font-logik-extended-bold">{t(`sections.${cell.label}`)}</div>}
+                <div className="sw-stack">
+                  {cell.buckets.map((b) => (
+                    <div key={b.id} className="sw-bucket">
+                      <h3 className="sw-record font-logik-extended-bold">{b.record}{b.tie && <span className="sw-tie-name">{t('tiebreak')}</span>}</h3>
+                      {b.tie ? <TieBox {...context} bucket={b} /> : <div className="sw-matches">{b.matches.map((m) => <ChartMatch key={m.id} {...context} m={m} />)}</div>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+        ))}
+      </Roads>
+    </div>
+  );
+}

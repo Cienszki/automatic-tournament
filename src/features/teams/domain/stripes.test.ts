@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAND_H, LEAN, LEAST_STRIPE, PAD, shiftOf, shortName, stripeSizes, stripesFrom } from './stripes';
+import { BAND_H, LEAN, LEAST_STRIPE, PAD, shiftOf, stripeSizes, stripesFrom } from './stripes';
 
 /** What a browser makes of one of these lengths in a band this wide. */
 function pixels(css: string, band: number): number {
@@ -52,10 +52,4 @@ describe('a change of team', () => {
     expect([1, 4, 8].map((k) => shiftOf(w, k, 2, 6))).toEqual([0, 840, 0]);
     expect(shiftOf(w, 4, 6, 2)).toBe(-840);
   });
-});
-
-it('shortens a name to its tag, else its initials', () => {
-  expect(shortName('Uncreative Baboons', 'UB')).toBe('UB');
-  expect(shortName('Uncreative Baboons', null)).toBe('UB');
-  expect(shortName('Statek', null)).toBe('Stat');
 });

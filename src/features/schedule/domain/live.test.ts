@@ -19,8 +19,8 @@ describe('the live state of a tournament', () => {
     ]);
     expect(liveOf(view)).toEqual({
       matches: [
-        { id: 'team-a-vs-team-b', teams: [{ name: 'Team A', logoUrl: null, score: 1 }, { name: 'Team B', logoUrl: null, score: 0 }], game: 2, bestOf: 3, stream: 'https://twitch.tv/liga' },
-        { id: 'team-c-vs-team-d', teams: [{ name: 'Team C', logoUrl: null, score: 0 }, { name: 'Team D', logoUrl: null, score: 0 }], game: 1, bestOf: 3, stream: 'https://twitch.tv/liga' },
+        { id: 'team-a-vs-team-b', teams: [{ name: 'Team A', tag: null, logoUrl: null, score: 1 }, { name: 'Team B', tag: null, logoUrl: null, score: 0 }], game: 2, bestOf: 3, stream: 'https://twitch.tv/liga' },
+        { id: 'team-c-vs-team-d', teams: [{ name: 'Team C', tag: null, logoUrl: null, score: 0 }, { name: 'Team D', tag: null, logoUrl: null, score: 0 }], game: 1, bestOf: 3, stream: 'https://twitch.tv/liga' },
       ],
       next: Date.parse(day(1)),
     });
@@ -40,7 +40,7 @@ describe('what is next, for the phone’s bar', () => {
     expect(coming.map((m) => [m.id, m.when])).toEqual([['a-vs-b', 'wt 18:00'], ['c-vs-d', 'śr 18:00']]);
     expect(coming[0]).toEqual({
       id: 'a-vs-b', at: Date.parse(day(1)), when: 'wt 18:00', whenLong: 'wtorek 23 czerwca, 18:00',
-      teams: [{ id: 'a', name: 'Team A', logoUrl: null }, { id: 'b', name: 'Team B', logoUrl: null }],
+      teams: [{ id: 'a', name: 'Team A', tag: null, logoUrl: null }, { id: 'b', name: 'Team B', tag: null, logoUrl: null }],
     });
   });
 

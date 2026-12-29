@@ -19,12 +19,12 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
 
 /**
  * Every tournament that is not a draft, by slug: what the sitemap lists. A statement across
- * tournaments on purpose; it reads one narrow row per tournament.
+ * tournaments on purpose; it reads one narrow row and the few stages of each.
  */
-export async function listListedTournaments(db: Db = getDb()): Promise<ListedTournament[]> {
+export async function listListedTournaments(db: Db = getDb()): Promise<(ListedTournament & { stages: Pick<ShellStage, 'kind' | 'settings'>[] })[]> {
   return db
     .select({
-      slug: tournaments.slug, formatPreset: tournaments.formatPreset, status: tournaments.status, updatedAt: tournaments.updatedAt,
+      slug: tournaments.slug, formatPreset: tournaments.formatPreset, status: tournaments.status, updatedAt: tournaments.updatedAt, stages: stagesJson,
       prizesEnabled: sql<boolean>`coalesce((${tournaments.features}->'prizes'->>'enabled')::boolean, false)`,
     })
     .from(tournaments)
@@ -48,6 +48,9 @@ const iso = (d: Date | null) => (d ? d.toISOString() : null);
 // The stages and their groups as JSON inside the tournament's own statement, so the shell is one
 // statement. The Swiss rounds and the tie decisions are left out: they can be large, and the shell
 // does not show them.
+// The id with its table's name: in a statement of one table the builder leaves it out, and the inner
+// select would take its own.
+const ownId = sql.raw('"app"."tournaments"."id"');
 const stagesJson = sql<ShellStage[]>`coalesce((
   select json_agg(json_build_object(
     'id', s.id, 'kind', s.kind, 'defaultBestOf', s.default_best_of, 'settings', s.settings,
@@ -57,7 +60,7 @@ const stagesJson = sql<ShellStage[]>`coalesce((
       from app.groups g where g.tournament_id = s.tournament_id and g.stage_id = s.id
     ), '[]'::json)
   ) order by s.position)
-  from app.stages s where s.tournament_id = ${tournaments.id}
+  from app.stages s where s.tournament_id = ${ownId}
 ), '[]'::json)`;
 
 /**

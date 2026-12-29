@@ -21,7 +21,7 @@ function ToPlace({ base, place, label, first, ...rest }: To) {
 const teamPlace = (team: PrizeTeam): Place => ({ kind: 'team', id: team.slug });
 
 const Crest = ({ team, size }: { team: PrizeTeam; size: number }) => (
-  <span className="wy-crest" style={{ '--size': `${size}px` } as CSSProperties}><TeamLogo name={team.name} src={team.logoUrl} /></span>
+  <span className="wy-crest" style={{ '--size': `${size}px` } as CSSProperties}><TeamLogo team={team} /></span>
 );
 
 function Leaders({ leaders, base }: { leaders: Linked<Leader>[]; base: string }) {
