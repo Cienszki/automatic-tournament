@@ -2,7 +2,8 @@
 // has them all from the start, so another team's header is there at once. Pure; plain JSON.
 
 import { teamColors } from './colors';
-import { standingAmong, teamMmr, teamScore, type Season, type Standing, type TeamRow, type TeamStatus } from './season';
+import { standingAmong, teamMmr, teamScore, type Season, type Standing, type TeamRow } from './season';
+import { takesPart, type TeamStatus } from './status';
 
 /** How a logo is drawn (`teams.crest`); null for a photo, a flag, or a logo nobody measured. */
 export interface CrestShape { ratio: number; background: string; x: [number, number]; y: [number, number] }
@@ -36,7 +37,7 @@ const text = (s: string | null) => s?.trim() || null;
 
 /** Before the draw a team waits for the organizer; after it only what stops a team from playing is worth a word. */
 export function statusShown(season: Season, status: TeamStatus): TeamStatus | null {
-  if (!season.drawn) return status;
+  if (!season.drawn || status === 'rejected') return status;
   if (status === 'banned' || status === 'warning') return status;
   // Once everything is played most teams are out, and the table says how far each came.
   return status === 'eliminated' && !season.over ? status : null;
@@ -57,28 +58,33 @@ function groupNames(season: Season): Map<string, string> {
   return new Map(groupTeams.flatMap((x) => (names.has(x.groupId) ? [[x.teamId, names.get(x.groupId)!] as const] : [])));
 }
 
-/** Every team, by name in the tournament's language: a team never changes its place. */
+/**
+ * Every team, by name in the tournament's language: a team never changes its place. The rejected ones
+ * are here for their own pages (`takesPart` leaves them out of a list), without a place among the others.
+ */
 export function teamDirectory(season: Season, locale: string): TeamHeader[] {
   const collator = new Intl.Collator(locale, { sensitivity: 'base' });
   const list = [...season.rows.teams].sort((a, b) => collator.compare(a.name.trim(), b.name.trim()) || (a.id < b.id ? -1 : 1));
-  const scores = new Map(list.map((t) => [t.id, teamScore(season, t.id)]));
-  const mmrs = new Map(list.map((t) => [t.id, teamMmr(season, t.id)]));
-  const allScores = [...scores.values()];
-  const allMmr = [...mmrs.values()].map((m) => m.total || null);
+  const [inside, outside] = [list.filter(takesPart), list.filter((t) => !takesPart(t))];
+  const ranked = (value: (team: TeamRow) => number | null) => {
+    const all = inside.map(value);
+    return (team: TeamRow) => standingAmong(value(team), takesPart(team) ? all : [value(team)]);
+  };
+  const [scoreOf, mmrOf] = [ranked((t) => teamScore(season, t.id)), ranked((t) => teamMmr(season, t.id).total || null)];
   const groups = groupNames(season);
-  const colors = teamColors(list.map((t) => ({ id: t.id, registeredAt: t.registeredAt, logoColor: (t.crest?.logo === t.logoUrl && t.crest?.color) || null })));
+  const colors = teamColors([...inside, ...outside].map((t) => ({ id: t.id, registeredAt: t.registeredAt, logoColor: (t.crest?.logo === t.logoUrl && t.crest?.color) || null })));
   return list.map((t): TeamHeader => {
     const x = season.model?.teamById.get(t.id);
     const status = statusShown(season, t.status);
-    const mmr = standingAmong(mmrs.get(t.id)!.total || null, allMmr);
+    const mmr = mmrOf(t);
     const motto = text(t.motto);
     return {
       id: t.id, slug: season.slugOf.get(t.id)!, name: t.name.trim(), tag: text(t.tag), motto: motto && !NO_MOTTO.test(motto) ? motto : null,
       logo: text(t.logoUrl), color: colors.get(t.id)!, shape: shapeOf(t),
-      status, out: status === 'banned' || status === 'eliminated', group: groups.get(t.id) ?? null, captain: text(t.captainDiscord),
+      status, out: status === 'banned' || status === 'eliminated' || status === 'rejected', group: groups.get(t.id) ?? null, captain: text(t.captainDiscord),
       record: x && x.games.length > 0 ? [x.wins, x.losses] : null,
-      score: standingAmong(scores.get(t.id)!, allScores),
-      mmr: mmr && { ...mmr, average: mmrs.get(t.id)!.average },
+      score: scoreOf(t),
+      mmr: mmr && { ...mmr, average: teamMmr(season, t.id).average },
     };
   });
 }

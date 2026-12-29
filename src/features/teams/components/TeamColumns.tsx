@@ -35,8 +35,7 @@ function PlayerTools({ team, players, player }: { team: string; players: string[
 
 function PlayerSide({ page, player, children }: { page: TeamPage; player: string; children: ReactNode }) {
   const t = useTranslations('teamPage');
-  const { teams } = useTeams();
-  const team = teams.find((x) => x.slug === page.slug);
+  const team = useTeams().bySlug.get(page.slug);
   const scroll = useRef<HTMLDivElement>(null);
   useEffect(() => { scroll.current?.scrollTo?.({ top: 0 }); }, [player]);
   return (
@@ -53,8 +52,8 @@ function PlayerSide({ page, player, children }: { page: TeamPage; player: string
 interface Props { page: TeamPage; faces: HeroFaces; fits: NameFits; /** The matches are paired. */ drawn: boolean; /** Games of the season are played. */ played: boolean; children?: ReactNode }
 
 export function TeamColumns({ page, faces, fits, drawn, played, children }: Props) {
-  const { teams, shown, player } = useTeams();
-  const team = teams.find((t) => t.slug === page.slug);
+  const { bySlug, shown, player } = useTeams();
+  const team = bySlug.get(page.slug);
   const { players, coach, matches, style } = page;
   const open = shown?.slug === page.slug ? player : null;
   return (

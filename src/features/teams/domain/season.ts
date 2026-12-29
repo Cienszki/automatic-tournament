@@ -6,8 +6,8 @@
 import { playerSlugs, teamSlugs } from '@/features/site';
 import { avgScore, type Model } from '@/features/stats';
 import type { TeamCrest } from '@/platform/db/schema/json';
+import type { TeamStatus } from './status';
 
-export type TeamStatus = 'pending' | 'verified' | 'rejected' | 'warning' | 'banned' | 'eliminated';
 export type Position = 'carry' | 'mid' | 'offlane' | 'soft_support' | 'hard_support';
 
 /** Rows as the query reads them; times are ISO strings. */

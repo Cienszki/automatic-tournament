@@ -6,6 +6,7 @@ import { asText, textWidth } from '@/features/tournaments';
 import type { Theme } from '@/platform/db/schema/json';
 import { teamDirectory, type TeamHeader } from './directory';
 import type { Season } from './season';
+import { takesPart } from './status';
 import { lettersOf, shortName } from './stripes';
 
 /** The narrowest box a text fits, in ems (a multiple of its font size). */
@@ -74,7 +75,7 @@ export function signUps(season: Season, registration: Registration, when: (iso: 
   const { enabled, maxTeams, closesAt } = registration;
   const open = enabled && season.status === 'registration';
   return {
-    taken: season.rows.teams.filter((t) => t.status !== 'rejected').length, places: maxTeams ?? null, open,
+    taken: season.rows.teams.filter(takesPart).length, places: maxTeams ?? null, open,
     closes: open && closesAt ? { at: closesAt, when: when(closesAt) } : null,
   };
 }

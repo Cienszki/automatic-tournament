@@ -62,6 +62,7 @@ function show({ season = SEASON, team = 'a', player, signUps = null }: Shown = {
 beforeEach(() => { frame.here = { kind: 'team', id: 'alfa' }; frame.going = null; frame.visitor.places.team = null; });
 afterEach(() => { vi.clearAllMocks(); vi.useRealTimers(); });
 
+const beside = () => frame.setBeside.mock.calls.map(([x]) => x).filter(Boolean).at(-1);
 const band = () => screen.getAllByRole('navigation', { name: 'Drużyny' });
 
 describe('the band', () => {
@@ -93,6 +94,20 @@ describe('the band', () => {
     expect(container.querySelector('.tm-stripe[aria-current]')!.hasAttribute('data-out')).toBe(true);
   });
 
+  it('leaves a rejected team out, but for its own page', () => {
+    const season = aSeason({ rows: { ...rows, teams: rows.teams.map((x) => (x.id === 'b' ? { ...x, status: 'rejected' as const } : x)) }, model });
+    const { unmount } = show({ season });
+    expect(within(band()[0]).getAllByRole('link').map((a) => a.getAttribute('aria-label'))).toEqual(['Gamma']);
+    expect(within(band()[1]).getAllByRole('link')).toHaveLength(2);
+    expect(beside()).toMatchObject({ next: { kind: 'team', id: 'gamma' } });
+    unmount();
+    frame.here = { kind: 'team', id: 'beta' };
+    const { container } = show({ season, team: 'b' });
+    expect(within(band()[0]).getByRole('heading', { level: 1 }).textContent).toBe('Beta');
+    expect(within(band()[0]).getByText('Odrzucona')).toBeTruthy();
+    expect(container.querySelector('.tm-stripe[aria-current]')!.hasAttribute('data-out')).toBe(true);
+  });
+
   it('fetches a team’s page when the pointer reaches its stripe, not before', () => {
     show();
     expect(router.prefetch).not.toHaveBeenCalled();
@@ -113,8 +128,6 @@ describe('the band', () => {
 });
 
 describe('← and →, and a swipe', () => {
-  const beside = () => frame.setBeside.mock.calls.map(([x]) => x).filter(Boolean).at(-1);
-
   it('lead to the teams on both sides, and to the players on both sides while one is open', () => {
     frame.here = { kind: 'team', id: 'beta' };
     const { unmount } = show({ team: 'b' });

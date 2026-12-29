@@ -9,7 +9,7 @@ import { hrefOf, type Place } from '@/features/site';
 import { deriveModel, heroIcon, heroImg, heroName } from '@/features/stats';
 import { getCachedDataset } from '@/features/stats/queries';
 import {
-  bandTeams, findPlayer, findTeam, heroesOf, heroesOfPlayer, nameFits, playerPage, signUps, teamPage, teamsSeason,
+  bandTeams, findPlayer, findTeam, heroesOf, heroesOfPlayer, nameFits, playerPage, signUps, takesPart, teamPage, teamsSeason,
   type BandTeam, type HeroFaces, type NameFits, type PlayerPage, type Season, type SignUps, type TeamPage, type Words,
 } from '@/features/teams';
 import { getTeams } from '@/features/teams/queries';
@@ -74,9 +74,9 @@ export async function loadTeam(slug: string, address: string): Promise<TeamData 
   return team ? teamData(slug, team.id) : null;
 }
 
-/** The team Drużyny opens with: the first of the band. Null in a tournament without teams. */
+/** The team Drużyny opens with: the first of the band. Null in a tournament where no team takes part. */
 export async function loadFirstTeam(slug: string): Promise<TeamData | null> {
-  const first = (await loadTeamsLayout(slug))?.teams[0];
+  const first = (await loadTeamsLayout(slug))?.teams.find(takesPart);
   return first ? teamData(slug, first.id) : null;
 }
 

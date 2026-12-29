@@ -13,4 +13,5 @@ export type { HeroFace, HeroFaces } from './domain/heroes';
 export type { Words } from './domain/matches';
 export { heroesOfPlayer, playerPage, type PlayerPage } from './domain/player-page';
 export { findPlayer, findTeam, teamsSeason, type Season, type SeasonInput, type TeamsRows } from './domain/season';
+export { takesPart } from './domain/status';
 export { heroesOf, teamPage, type TeamPage } from './domain/team-page';

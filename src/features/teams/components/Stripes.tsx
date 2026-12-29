@@ -76,13 +76,17 @@ function StripeBand({ chosen }: { chosen: number }) {
   const t = useTranslations('teamPage');
   const row = useRef<HTMLUListElement>(null);
   const last = useRef(chosen);
+  const count = useRef(teams.length);
   const moved = useRef(false);
   useLayoutEffect(() => {
     const from = last.current;
     last.current = chosen;
     if (from !== chosen) moved.current = true;
-    if (row.current && from !== chosen && !still()) slide(row.current, from, chosen);
-  }, [chosen]);
+    // A rejected team's stripe comes and goes with its page: then the places are not the same ones.
+    const same = count.current === teams.length;
+    count.current = teams.length;
+    if (row.current && same && from !== chosen && !still()) slide(row.current, from, chosen);
+  }, [chosen, teams.length]);
   const s = stripeSizes(teams.length);
   // The page a visitor comes to stands at once; only a change of team is played.
   const first = useRef(chosen);

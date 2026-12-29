@@ -5,6 +5,7 @@
 import type { Perf } from '@/features/stats';
 import { roundWords, type Words } from './matches';
 import { playerScore, standingAmong, type MemberRow, type Position, type Season, type Standing } from './season';
+import { takesPart } from './status';
 import { pubHeroes, type HeroUse } from './team-page';
 
 export interface AccountLinks { name: string; links: { site: 'Steam' | 'Dotabuff' | 'OpenDota'; href: string }[] }
@@ -81,7 +82,7 @@ function gamesOf(season: Season, words: Words, perfs: readonly Perf[]): PlayerGa
 
 /** The player's place among everyone on a roster with the same role. */
 function scoreInRole(season: Season, m: MemberRow): Standing | null {
-  const sameRole = [...season.rosters.values()].flat().filter((x) => x.position === m.position);
+  const sameRole = [...season.rosters].flatMap(([team, list]) => (takesPart(season.teamById.get(team)) ? list : [])).filter((x) => x.position === m.position);
   return standingAmong(playerScore(season, m.steamId64), sameRole.map((x) => playerScore(season, x.steamId64)));
 }
 

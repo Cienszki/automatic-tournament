@@ -3,6 +3,7 @@ import { bandTeams, signUps } from './band';
 import { teamColors } from './colors';
 import { teamDirectory } from './directory';
 import { standingAmong } from './season';
+import { takesPart } from './status';
 import { aMatchRow, aModel, aSeason, aTeamRow, five, someRows } from './testing';
 
 const only = (o: Parameters<typeof aTeamRow>[0], more = {}) => teamDirectory(aSeason({ rows: someRows({ teams: [aTeamRow(o)], ...more }) }), 'pl')[0];
@@ -74,6 +75,25 @@ describe('a team’s status', () => {
   it('is not said of the eliminated once everything is played: the table says how far each came', () => {
     expect(shown('eliminated', true)).toEqual(['eliminated', true]);
     expect(shown('eliminated', true, 'completed')).toEqual([null, false]);
+  });
+});
+
+describe('a rejected team', () => {
+  const people = [...five('a', { mmr: 5000 }), ...five('b', { mmr: 9000 }), ...five('c', { mmr: 4000 })];
+  const teams = [aTeamRow({ id: 'a' }), aTeamRow({ id: 'b', status: 'rejected' }), aTeamRow({ id: 'c' })];
+
+  it('says so before the draw and after it, grey, and has no place among the others', () => {
+    for (const matches of [[], [aMatchRow({ id: 'm', teamBId: 'c' })]]) {
+      const [a, b, c] = teamDirectory(aSeason({ rows: someRows({ teams, members: people, matches }) }), 'pl');
+      expect([b.status, b.out]).toEqual(['rejected', true]);
+      // 1 of 1 is no place: the header names one only among several.
+      expect([a, b, c].map((t) => [t.mmr!.place, t.mmr!.of])).toEqual([[1, 2], [1, 1], [2, 2]]);
+    }
+  });
+
+  it('leaves the colours of the teams beside it as they are without it', () => {
+    const colors = (list: typeof teams) => teamDirectory(aSeason({ rows: someRows({ teams: list }) }), 'pl').filter(takesPart).map((t) => t.color);
+    expect(colors(teams)).toEqual(colors([teams[0], teams[2]]));
   });
 });
 
