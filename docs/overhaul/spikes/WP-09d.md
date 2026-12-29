@@ -1,6 +1,6 @@
 # WP-09d: Tabela and Drabinka
 
-Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group with "Kto z kim", the Swiss chart, the LAN and the playoffs stand in the frame, drawn on the server from PostgreSQL. The old home's section, the old tables and brackets and their two Firestore hooks are gone. Built on WP-09c; no migration.
+Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group with "Kto z kim", the Swiss chart, the LAN and the playoffs stand in the frame, drawn on the server from PostgreSQL. The old home's section, the old tables and brackets and their two Firestore hooks are gone. Built on WP-09c; no migration. WP-09e (Drużyny) and WP-09g (Regulamin, Nagrody, Prywatność) are merged in.
 
 ## What was built, and where
 
@@ -11,7 +11,15 @@ Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group wi
 - **Old addresses**: `/groups`, `/divisions`, `/divisions/<id>`, `/playoffs` are route handlers (a redirect decided in a stored page sends `Location` twice); `?view=groups`, `?view=playoffs` and `&group=` go there from the middleware. 307, relative, one header.
 - **Search** finds the groups, the chart, the LAN and the playoffs; `/tables` and the format's other pages are in the site map.
 - **Lint**: a test may import another feature's `testing.ts` (proved in `boundaries.test.ts`).
-- **Removed**: the home's section; `components/{divisions/{DivisionStandingsTable,FixtureCrossbox,InlineDivisionView,TeamLogo},pdl/DivisionTable,playoffs/*,format-preview/*}`; `hooks/{useDivisionData,usePDLData}`. `MatchDetailModal` stays: `TeamsSection` (leaves with WP-09e) and the captains' `MatchPanel` (WP-17) open it.
+- **Removed**: the home's section; `components/{divisions/{DivisionStandingsTable,FixtureCrossbox,InlineDivisionView,TeamLogo},pdl/DivisionTable,playoffs/*,format-preview/*}`; `hooks/{useDivisionData,usePDLData}`. After the merge with WP-09e only the captains' `MatchPanel` opened `MatchDetailModal`; it opens the match's page now, and the dialog and `lib/match-players-action.ts` are gone.
+
+## One implementation with WP-09e and WP-09g
+
+- **Crest.** `src/ui/TeamLogo.tsx` draws a team's logo everywhere; without one, the letters of its tag (`platform/text/letters.ts`) sized to the box. Drużyny's `Crest` and `CrestFill` (the stripes) use the same letters.
+- **Places of a bracket and the champion.** `features/formats/domain/bracket/places.ts`, moved from `content`; the bracket's cup and Nagrody read it.
+- **Who is sent on in the LAN qualifier.** `features/formats/domain/lan-qualifier/results.ts`, read by the tables and by Nagrody. A match's part of the qualifier comes from its slot and round, so the seed's LAN tournament draws its chart too.
+- **Dates** in the bracket are the schedule's words ("niedz 12.07, 21:00"), team links carry the team's slug.
+- `_parity/places.db.test.ts` holds them together: places in the tables, the champion and the final, and who is out of the LAN race, on the four tournaments and the seed in five phases.
 
 ## FEATURES "Tabela, groups, brackets, Swiss and LAN"
 
@@ -50,6 +58,7 @@ Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group wi
 - A bracket's sizes are picked from a list and not measured, so at a few windows the names are up to 8 % smaller than the prototype's.
 - With more than six columns the boxes use the text font for names; the prototype measured each box.
 - The number of teams each group sends on and the bracket's size give the rounds in the lines ("Ćwierćfinały", "1/8 finału") before the bracket is drawn; a bracket of unknown shape says "Awans do playoffów".
+- A double bracket with a second grand final has the right champion, but the drawing puts both finals in one place; no format makes one today.
 - A LAN qualifier without a limit of teams is shown with the twelve it is made for until more sign up.
 
 ## Checked
@@ -58,14 +67,14 @@ Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group wi
 
 ## Measured (production build, Edge)
 
-- A stored page answers in 4 to 6 ms. Compressed HTML: Wiosenna's tables 23 kB, Grupa A 25 kB, its bracket 23 kB; PDL S2's chart 21 kB, its LAN 15 kB; Letnia's bracket 24 kB. First-load script 305 kB, Terminarz's 302 kB.
+- A stored page answers in 4 to 6 ms. Compressed HTML: Wiosenna's tables 23 kB, Grupa A 25 kB, its bracket 23 kB; PDL S2's chart 21 kB, its LAN 15 kB; Letnia's bracket 24 kB. First-load script 306 kB, Terminarz's 303 kB.
 - `scripts/measure/filmstrip.ts`, two cold runs on a slow line: first paint 1.16 s (Wiosenna's tables), 1.14 s (its bracket), 1.16 s (PDL S2's chart), 1.04 s (its tables); no layout shift. The semi-bold Oxanium of the tables' heads is preloaded with the bold; before that it came 0.5 s after the paint and moved the numbers by 2 px.
-- One preload warning on PDL S2's pages, Terminarz's too: the style sheet of the old teams section, which Next fetches ahead for the rail's link. It leaves with that section (WP-09e).
+- Edge warns of a preload it did not use on every place of the frame: Next fetches ahead what the rail's links need (Drużyny's style sheet; on PDL S2's Terminarz also the tables' style sheet and their semi-bold Oxanium). The next click uses them. This was put down to the old teams section before; it does not leave with it.
 - A page's first render after a change costs 5 SQL statements beside the schedule's 8; none when stored.
 
 ## Tests
 
-Full vitest 2483 passed, 8 skipped; flow 1 (seed tournaments) 43 passed, 1 skipped, on the final build; typecheck, lint, ratchet and `check:unreachable` clean. Flow 1's Tabela test also passed with PDL S2, Wiosenna, Letnia and the match day copy, on an earlier build.
+Full vitest 2790 passed, 8 skipped; flow 1 (seed tournaments) 55 passed, 1 skipped, on the final build after the merge; typecheck, lint, ratchet and `check:unreachable` clean. Before the merge flow 1's Tabela test also passed with PDL S2, Wiosenna, Letnia and the match day copy.
 
 Not checked: the mark on the visitor's own team while signed in; the LAN's page with real LAN matches (only its tests); a score that changes while the page is open (only a live match as the server draws it).
 
@@ -73,6 +82,4 @@ Not checked: the mark on the visitor's own team while signed in; the LAN's page 
 
 1. **The line under a league's division.** PDL's divisions have no marks, so no line says who goes up or down. Recommended: the organizer sets them in the panel (WP-18); nothing is guessed.
 2. **Season points of a league (row 16).** Recommended: with Start or the statistics, when a league needs it again.
-3. **Letnia's 26 crests** answer 404 in Storage (WP-09c's question 2): its boxes show the first letter; the prototype showed the team's tag. Recommended: the shared crest shows the tag when WP-09e's teams bring it.
-
-After WP-09e is merged: its `asText` (text font for measuring names) replaces the copy in `schedule/components/schedule/TeamName.tsx`, team links by id redirect to slugs, and `MatchDetailModal` loses `TeamsSection`.
+3. **Letnia's 26 crests** answer 404 in Storage (WP-09c's question 2): every page shows the team's tag in their place, after the failed request (up to 3 s on a cold cache). Recommended: the import clears an address that answers 404.
