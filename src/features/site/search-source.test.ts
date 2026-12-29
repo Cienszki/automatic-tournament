@@ -1,6 +1,9 @@
 // The search index's rows in words: the places a tournament has, its groups, the schedule's own part
 // taken as it is, and the stats pages only once a match is played.
+import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
+import messages from '../../../messages/pl.json';
+import { buildSearchIndex, search } from './domain/search';
 import type { SearchRows } from './queries';
 import { searchSourceOf, type SearchContext, type Translate } from './search-source';
 
@@ -25,9 +28,22 @@ describe('the search index', () => {
   });
 
   it("names Tabela's pages: a Swiss chart is Drabinka, a bracket the playoffs", () => {
-    const titles = (tables: SearchContext['tables']) => searchSourceOf(rows(), ctx({ tables }), t).sections.slice(1, 1 + tables.length).map((x) => [x.place.kind, x.title]);
-    expect(titles([{ kind: 'swiss' }, { kind: 'tables' }, { kind: 'lan' }])).toEqual([['swiss', 'words.bracket'], ['tables', 'places.table'], ['lan', 'places.lan']]);
-    expect(titles([{ kind: 'tables' }, { kind: 'bracket' }])).toEqual([['tables', 'places.table'], ['bracket', 'places.playoffs']]);
+    const titles = (tables: SearchContext['tables']) => searchSourceOf(rows(), ctx({ tables }), t).sections.slice(1, 1 + tables.length).map((x) => [x.place.kind, x.title, x.sub]);
+    expect(titles([{ kind: 'swiss' }, { kind: 'tables' }, { kind: 'lan' }])).toEqual([['swiss', 'words.bracket', 'places.swiss'], ['tables', 'places.table', ''], ['lan', 'places.lan', '']]);
+    expect(titles([{ kind: 'tables' }, { kind: 'bracket' }])).toEqual([['tables', 'places.table', ''], ['bracket', 'places.playoffs', 'words.bracket']]);
+  });
+
+  it('finds a page by the word of the rail and by the word of its tab', () => {
+    const say: Translate = (key) => createTranslator({ locale: 'pl', messages, namespace: 'site' })(key as never);
+    const found = (c: SearchContext, r: SearchRows, query: string) => search(buildSearchIndex(searchSourceOf(r, c, say)), query)[0]?.items[0];
+    const groups = [{ id: 'g1', name: 'Grupa A', stageId: 's' }, { id: 'g2', name: 'Grupa B', stageId: 's' }];
+    const cup = ctx({ format: 'mmr-limited', tables: [{ kind: 'tables' }, { kind: 'bracket' }] });
+    expect(found(cup, rows({ groups }), 'tabela')).toMatchObject({ title: 'Grupy', place: { kind: 'tables' } });
+    expect(found({ ...cup, format: 'league' }, rows({ groups }), 'tabela')).toMatchObject({ title: 'Dywizje', place: { kind: 'tables' } });
+    expect(found(cup, rows({ groups }), 'drabinka')).toMatchObject({ title: 'Playoffy', place: { kind: 'bracket' } });
+    const swiss = ctx({ tables: [{ kind: 'swiss' }, { kind: 'tables' }, { kind: 'lan' }] });
+    expect(found(swiss, rows(), 'swiss')).toMatchObject({ title: 'Drabinka', sub: 'Swiss', place: { kind: 'swiss' } });
+    expect(found(swiss, rows(), 'tabela')).toMatchObject({ title: 'Tabela', sub: '', place: { kind: 'tables' } });
   });
 
   it("takes the schedule's matches and steps as they are, before the groups", () => {

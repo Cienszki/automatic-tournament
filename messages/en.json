@@ -1210,6 +1210,7 @@
     "places": {
       "schedule": "Schedule",
       "table": "Standings",
+      "swiss": "Swiss",
       "groups": "Groups",
       "divisions": "Divisions",
       "playoffs": "Playoffs",

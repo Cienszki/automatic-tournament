@@ -25,7 +25,8 @@ export interface SearchIndex {
 
 /** What the index is built from, already in words (the server translates and formats). */
 export interface SearchSource {
-  sections: { place: Place; title: string }[];
+  /** `sub`: another word for the same page. */
+  sections: { place: Place; title: string; sub?: string }[];
   teams: { id: string; slug: string; name: string; tag: string | null; logoUrl: string | null }[];
   players: { teamId: string; slug: string; name: string }[];
   matches: { id: string; teamA: string | null; teamB: string | null; sub: string }[];
@@ -49,7 +50,7 @@ export function buildSearchIndex(source: SearchSource): SearchIndex {
   const teamLogo = new Map(source.teams.map((t) => [t.id, t.logoUrl]));
   const image = (url: string | null | undefined) => (url ? { image: url } : {});
   const items: SearchItem[] = [
-    ...source.sections.map(({ place, title }): SearchItem => ({ group: 'sections', title, sub: '', place })),
+    ...source.sections.map(({ place, title, sub = '' }): SearchItem => ({ group: 'sections', title, sub, place })),
     ...source.teams.map((t): SearchItem => ({ group: 'teams', title: t.name, sub: t.tag ?? '', place: { kind: 'team', id: t.slug }, ...image(t.logoUrl) })),
     ...source.players.flatMap((p): SearchItem[] => {
       const team = teamName.get(p.teamId);
