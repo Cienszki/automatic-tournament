@@ -4,8 +4,9 @@
 import { PAGE_BY_ID, PAGES, pageTitle } from '@/components/stats-hub/catalog';
 import { pathOf, parentOf, STATS_OVERVIEW_IDS, type Place } from '../places';
 import { t } from '../text';
+import { teamsInOrder } from './order';
 import { ruleSlug, tablesName } from './search';
-import type { Season } from './season';
+import type { Season, SeasonMatch } from './season';
 
 const ruleSection = (season: Season, id: string) => season.world.bundle.rules.find((s) => ruleSlug(s.title) === id || s.id === id);
 
@@ -60,7 +61,16 @@ export function titleOf(season: Season, place: Place): string {
   }
 }
 
-/** The places beside this one, in order: teams by rank, players of a team, matches of a day, stats pages of a group, groups, rounds. */
+/**
+ * Every match of the tournament in the order it is played, across days and rounds: by the time people
+ * see, then (the same hour) by its place on Terminarz; the undated ones last, in Terminarz's order.
+ */
+export function matchesInOrder(season: Season): SeasonMatch[] {
+  const onPage = new Map([...season.units.flatMap((u) => u.matches), ...season.matches].map((m, i) => [m.id, i] as const).reverse());
+  return season.matches.filter((m) => m.status !== 'bye').sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity) || onPage.get(a.id)! - onPage.get(b.id)!);
+}
+
+/** The places beside this one, in order: teams as their selector has them, players of a team, every match by its time, stats pages of a group, groups, rounds. */
 export function siblingsOf(season: Season, place: Place): Place[] {
   const lanViews: Place[] = [{ kind: 'swiss' }, { kind: 'tables' }, { kind: 'lan' }];
   const bracketViews: Place[] = season.has.bracket ? [{ kind: 'tables' }, { kind: 'bracket' }] : [];
@@ -69,11 +79,8 @@ export function siblingsOf(season: Season, place: Place): Place[] {
     case 'swiss': case 'lan': return lanViews;
     case 'tables': case 'bracket': return season.has.lan ? lanViews : bracketViews;
     case 'schedule': return place.unit ? season.units.map((u) => u.place) : [];
-    case 'match': {
-      const m = season.match(place.id);
-      return (m && season.unitOf(m)?.matches.map((x) => x.place)) ?? [];
-    }
-    case 'team': return season.teams.map((x) => x.place);
+    case 'match': return matchesInOrder(season).map((m) => m.place);
+    case 'team': return teamsInOrder(season).map((x) => x.place);
     case 'player': return season.team(place.team)?.players.map((p) => p.place) ?? [];
     case 'stats-page': {
       const group = PAGE_BY_ID.get(place.id)?.group;

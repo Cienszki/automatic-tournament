@@ -6,7 +6,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useMyTeam, useSeason } from '../context';
 import { PlaceLink } from '../nav';
 import { ScreenTitle, Empty, Pane } from '../pieces/basics';
-import { CrestWall, PlayerPanel, RosterHeroes, RosterList, TeamBand, TeamColor, TeamMatches, TeamStyle, statsTeam, teamMatchList } from '../pieces/team';
+import { CrestWall, PlayerPanel, RosterHeroes, RosterList, TeamBand, TeamColor, TeamMatches, TeamPubs, TeamStyle, statsTeam } from '../pieces/team';
 import type { Player, Team } from '../season/world';
 import { t } from '../text';
 import { cn } from '@/lib/utils';
@@ -50,15 +50,16 @@ export function TeamColumns({ team, player, tools, onWide }: { team: Team; playe
   const plays = !!statsTeam(season, team.id)?.games.length;
   const open = wide && player ? player : null;
   const panel = open && (
-    <div key={open.id} className={cn('min-w-0 v9-player-in', 'col-span-2')}><PlayerPanel player={open} heading={false} room={room} tools={tools} /></div>
+    <div className="min-w-0 col-span-2"><PlayerPanel player={open} heading={false} room={room} width={2 * col + gap} tools={tools} /></div>
   );
   let columns: React.ReactNode;
-  if (!season.drawn || (!plays && !teamMatchList(season, team.id).length)) {
+  if (!season.drawn) {
     columns = open ? <><RosterList team={team} selected={open.id} room={room} width={col} />{panel}</> : <div className="col-span-full min-w-0"><RosterHeroes team={team} room={room} both={wide} /></div>;
-  } else if (!plays) {
+  } else if (!season.hasStats) {
     columns = open ? <><RosterList team={team} selected={open.id} room={room} width={col} />{panel}</> : <><div className={cn('min-w-0', wide && 'col-span-2')}><RosterHeroes team={team} room={room} /></div><TeamMatches team={team} room={room} width={col} /></>;
   } else {
-    columns = <><RosterList team={team} selected={player?.id} room={room} width={col} />{panel || <><TeamMatches team={team} room={room} width={col} /><TeamStyle team={team} room={room} /></>}</>;
+    // A team without a game of its own yet keeps the same three columns: the last one then shows what its players play in public games.
+    columns = <><RosterList team={team} selected={player?.id} room={room} width={col} />{panel || <><TeamMatches team={team} room={room} width={col} />{plays ? <TeamStyle team={team} room={room} width={col} /> : <TeamPubs team={team} room={room} width={col} />}</>}</>;
   }
   return (
     <div ref={ref} className="v9-teamgrid site-gutter pt-5 pb-7 grid gap-y-8 content-start" data-wide={wide ? '' : undefined}

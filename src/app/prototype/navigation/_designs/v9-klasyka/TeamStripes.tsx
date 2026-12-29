@@ -1,19 +1,18 @@
 'use client';
 
-// Drużyny's team selector, "Pasy" (WP-76, the owner's choice in WP-79; round 7 in WP-84): the band is
-// the selector, one slanted stripe per team in its colour, fitting 1 to 32 teams. The chosen stripe
-// widens into the team's header, drawn as the live site draws it (the dark base, the crest's own
-// colours as a glow, the crest as a large faded mark). Every stripe is whole; a stripe shows its team's
-// name where it fits and its tag where it does not. On a phone the same stripes are a row to swipe.
-// A change of team moves as "Herb", the owner's choice (the others only by `&swap`, teams.css).
+// Drużyny's team selector, "Pasy" (WP-76, the owner's choice in WP-79; round 8 in WP-90): the band is
+// the selector, one slanted stripe per team in its colour, fitting 1 to 32 teams. A team's crest fills
+// the foot of its stripe, cut by the slant (crestTile.tsx); the chosen stripe widens into the team's
+// header and its crest grows from the foot to the band's full height, in the same shape. A stripe shows
+// its team's name where it fits and its tag where it does not. On a phone the stripes are a row to swipe.
 
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useLogoColor } from '@/components/teams-section/fit';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useSeason } from '../../_shared/context';
+import { crestSrc, teamColor } from '../../_shared/fixtures/crests';
 import { standingOf } from '../../_shared/fixtures/teams';
 import { PlaceLink, useNav, useReducedMotion } from '../../_shared/nav';
-import { TeamCrest, useBox } from '../../_shared/pieces/basics';
+import { CrestFill } from '../../_shared/pieces/crestTile';
 import { TeamBackdrop, TeamHead } from '../../_shared/pieces/team';
 import type { Team } from '../../_shared/season/world';
 import { BAND_H, pasyLayout, shiftOf, shortName, type PasyLayout } from './pasy';
@@ -21,16 +20,38 @@ import { useCentered } from './Rows';
 import { usePickerTeams } from './Selectors';
 import './teams.css';
 
-const PALETTE = ['#d64545', '#2f80ed', '#27ae60', '#f2994a', '#9b51e0', '#00a8a8', '#e2b93b', '#eb5ea8', '#56ccf2', '#6fcf97', '#bb6bd9', '#f25f5c'];
-
-/** The team's colour read from its crest, else one from the palette by its place in the list. */
-function useStripeColor(team: Team, i: number): string {
-  return useLogoColor(team.logoUrl ?? undefined) ?? PALETTE[i % PALETTE.length];
-}
-
 /** A team that no longer plays (out of the tournament, banned) keeps its stripe, without its colour. */
 const OUT_COLOR = '#565a63';
 const useOut = (team: Team): boolean => !!standingOf(useSeason(), team)?.out;
+
+/** The crests already in the browser: a second visit shows the page at once. */
+const loaded = new Set<string>();
+/**
+ * False until the fonts and every crest of the selector are ready (at most 1.6 s): the page then appears
+ * whole, and nothing in it is measured again or comes in later.
+ */
+export function useCrestsReady(): boolean {
+  const teams = usePickerTeams();
+  const urls = useMemo(() => [...new Set(teams.flatMap(({ team }) => (team.logoUrl ? [crestSrc(team.logoUrl)] : [])))], [teams]);
+  const key = urls.join();
+  const [ready, setReady] = useState(() => urls.length > 0 && urls.every((u) => loaded.has(u)));
+  useLayoutEffect(() => {
+    let on = true;
+    const done = () => { if (on) setReady(true); };
+    const late = window.setTimeout(done, 1600);
+    const pics = key.split(',').filter(Boolean).map((u) => { const i = new Image(); i.src = u; return i.decode().then(() => { loaded.add(u); }, () => {}); });
+    void Promise.all([document.fonts?.ready, ...pics]).then(done);
+    return () => { on = false; window.clearTimeout(late); };
+  }, [key]);
+  // The large crests, one after another once the page stands, so the next team opens sharp.
+  useEffect(() => {
+    if (!ready) return;
+    const id = window.setTimeout(() => { for (const { team } of teams) if (team.logoUrl) new Image().src = crestSrc(team.logoUrl, true); }, 1200);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per set of crests
+  }, [ready, key]);
+  return ready;
+}
 
 // -- How a change of team moves ----------------------------------------------------------------------
 
@@ -50,27 +71,17 @@ export function useSwap(): { swap: Swap; keep: Record<string, string> } {
   return { swap, keep };
 }
 
-// The crest that was clicked, for the crest's flight into the header ("Herb").
-let flight: { key: string; rect: DOMRect; at: number } | null = null;
-
 // -- The band ---------------------------------------------------------------------------------------
 
-/** The chosen stripe's header: the live site's backdrop, the crest and the words, upright in the slanted stripe. */
+/** The chosen stripe's header: the live site's backdrop and the words, upright beside the crest. */
 function StripePanel({ team, layout, swap, dir }: { team: Team; layout: PasyLayout; swap: Swap; dir: number }) {
-  const color = useLogoColor(team.logoUrl ?? undefined);
   const width = layout.wide + 2 * layout.lean;
-  const crest = Math.round(Math.max(96, Math.min(170, layout.wide * 0.16)));
-  const left = layout.inset + layout.lean;
+  const small = layout.wide < 820;
   const out = useOut(team);
   return (
-    <span className="v9-pasy-panel" data-swap={swap} style={{ left: -layout.lean, width, paddingLeft: left, paddingRight: layout.lean + 16, ['--v9-dir' as string]: dir, ['--team' as string]: color ?? 'var(--accent)' }}>
-        <span className="v9-pasy-bd"><TeamBackdrop team={team} grey={out} glow={`${Math.round(((left + crest / 2) / width) * 100)}% 50%`} /></span>
-        <span className="v9-pasy-words" style={{ gap: layout.wide < 820 ? 24 : 36 }}>
-          <span className="v9-swap-in v9-swap-crest shrink-0" data-pasy-crest="">
-            <TeamCrest team={team} size={crest} className={cn('drop-shadow-[0_10px_30px_rgba(0,0,0,.6)]', out && 'grayscale')} />
-          </span>
-          <span className="v9-swap-in min-w-0 flex-1 block"><TeamHead team={team} size={layout.wide < 820 ? 'compact' : 'wide'} /></span>
-        </span>
+    <span className="v9-pasy-panel" data-swap={swap} style={{ left: -layout.lean, width, paddingLeft: layout.lean + layout.tile + (small ? 44 : 60), paddingRight: layout.lean + 16, ['--v9-dir' as string]: dir }}>
+      <span className="v9-pasy-bd"><TeamBackdrop team={team} grey={out} glow="22% 50%" /></span>
+      <span className="v9-pasy-words"><span className="v9-swap-in min-w-0 flex-1 block"><TeamHead team={team} size={small ? 'compact' : 'wide'} /></span></span>
     </span>
   );
 }
@@ -83,7 +94,7 @@ function StripeName({ team, layout }: { team: Team; layout: PasyLayout }) {
     const el = measure.current;
     if (el) setFits(el.offsetWidth <= layout.nameRoom);
   }, [team.name, layout.nameRoom, layout.font]);
-  const top = (BAND_H - 16 - layout.crest - 12) / 2 + 6;
+  const top = (BAND_H - layout.foot) / 2;
   return (
     <>
       <span ref={measure} aria-hidden className="v9-pasy-measure" style={{ fontSize: layout.font }}>{team.name}</span>
@@ -92,39 +103,55 @@ function StripeName({ team, layout }: { team: Team; layout: PasyLayout }) {
   );
 }
 
-function Stripe({ team, i, k, on, layout, measured, swap, dir, keep, refOf, n }: {
-  team: Team; i: number; k: string; on: boolean; layout: PasyLayout; measured: boolean; swap: Swap; dir: number; keep: Record<string, string>;
+function Stripe({ team, k, on, layout, measured, swap, dir, keep, refOf, n }: {
+  team: Team; k: string; on: boolean; layout: PasyLayout; measured: boolean; swap: Swap; dir: number; keep: Record<string, string>;
   refOf: (k: string, el: HTMLElement | null) => void; n: number;
 }) {
-  const own = useStripeColor(team, i);
   const out = useOut(team);
-  const color = out ? OUT_COLOR : own;
-  const style = { ['--c' as string]: color, ...(measured ? { width: on ? layout.wide : layout.narrow } : { flexGrow: on ? 1.1 * Math.max(1, n - 1) : 1 }) };
+  const own = teamColor(team);
+  const style = { ['--c' as string]: out ? OUT_COLOR : own, ['--team' as string]: own, ...(measured ? { width: on ? layout.wide : layout.narrow } : { flexGrow: on ? 1.1 * Math.max(1, n - 1) : 1 }) };
   const inside = (
     <>
       <span aria-hidden className="v9-pasy-bg" />
       <span className="v9-pasy-clip">
         {!on && measured && <StripeName team={team} layout={layout} />}
-        <span aria-hidden className="v9-pasy-crest"><TeamCrest team={team} size={layout.crest} className={cn(out && 'v9-pasy-out')} /></span>
         {on && <StripePanel team={team} layout={layout} swap={swap} dir={dir} />}
+        {measured && <span aria-hidden className={cn('v9-pasy-crest', out && 'v9-pasy-out')} style={on ? { width: layout.tile, height: BAND_H } : { width: layout.narrow, height: layout.foot }}>
+          <CrestFill team={team} w={on ? layout.tile : layout.narrow} h={on ? BAND_H : layout.foot} big={on} />
+        </span>}
       </span>
     </>
   );
   // The chosen stripe is the team's header, not a link: it holds the captain's copy button.
   if (on) return <div ref={(el) => refOf(k, el)} aria-current="page" className="v9-pasy-stripe" style={style}>{inside}</div>;
   return (
-    <PlaceLink ref={(el) => refOf(k, el)} to={team.place} query={keep} aria-current={undefined} aria-label={team.name} title={team.name} data-v9-own-motion="" className="v9-pasy-stripe" style={style}
-      onClick={(e) => { const c = e.currentTarget.querySelector('.v9-pasy-crest'); flight = c ? { key: k, rect: c.getBoundingClientRect(), at: performance.now() } : null; }}>
+    <PlaceLink ref={(el) => refOf(k, el)} to={team.place} query={keep} aria-current={undefined} aria-label={team.name} title={team.name} data-v9-own-motion="" className="v9-pasy-stripe" style={style}>
       {inside}
     </PlaceLink>
   );
+}
+
+/** The band's width, known before the first paint. */
+function useBandWidth(): [React.RefObject<HTMLElement>, { w: number }] {
+  const ref = useRef<HTMLElement>(null);
+  const [w, setW] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const set = () => setW(el.clientWidth);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, { w }];
 }
 
 /** Drużyny on a computer: the band of stripes; the chosen one is the team's header. */
 export function TeamStripes({ team, swap, keep }: { team: Team; swap: Swap; keep: Record<string, string> }) {
   const teams = usePickerTeams();
   const reduced = useReducedMotion();
-  const [ref, box] = useBox<HTMLElement>();
+  const [ref, box] = useBandWidth();
   const chosenKey = teams.find((x) => x.team.id === team.id)?.key;
   const chosen = Math.max(0, teams.findIndex((x) => x.key === chosenKey));
   const layout = useMemo(() => pasyLayout(box.w || 1848, teams.length, chosen), [box.w, teams.length, chosen]);
@@ -148,27 +175,20 @@ export function TeamStripes({ team, swap, keep }: { team: Team; swap: Swap; keep
       if (dx) el.animate([{ transform: `translateX(${dx}px) skewX(-16deg)` }, { transform: 'skewX(-16deg)' }], timing);
       const bg = el.querySelector<HTMLElement>('.v9-pasy-bg');
       if (bg && k === chosen) bg.animate([{ transform: `scaleX(${layout.narrow / layout.wide})` }, { transform: 'scaleX(1)' }], timing);
-      if (bg && k === from) bg.animate([{ transform: `scaleX(${layout.wide / layout.narrow})` }, { transform: 'scaleX(1)' }], timing);
+      if (bg && k === from) bg.animate([{ transform: `scaleX(${layout.wide / layout.narrow})`, filter: 'brightness(.3)' }, { transform: 'scaleX(1)', filter: 'none' }], timing);
     });
-    // Herb: the crest flies from the stripe that was clicked into the header.
-    const was = flight;
-    flight = null;
-    if (swap !== 'crest' || !was || performance.now() - was.at > 1000) return;
-    const crest = els.current.get(teams[chosen].key)?.querySelector<HTMLElement>('[data-pasy-crest]');
-    if (!crest) return;
-    const to = crest.getBoundingClientRect();
-    const zoom = to.width / (crest.offsetWidth || to.width);
-    const scale = was.rect.width / to.width;
-    const tx = (was.rect.left + was.rect.width / 2 - (to.left + to.width / 2)) / zoom;
-    const ty = (was.rect.top + was.rect.height / 2 - (to.top + to.height / 2)) / zoom;
-    crest.animate([{ transform: `translate(${tx}px, ${ty}px) scale(${scale})` }, { transform: 'none' }], { duration: SLIDE_MS + 40, easing: EASE });
+    // Herb: the crest grows out of its stripe's foot, and the last one goes back into its own.
+    if (swap !== 'crest') return;
+    const crestOf = (k: number) => els.current.get(teams[k]?.key ?? '')?.querySelector<HTMLElement>('.v9-pasy-crest');
+    crestOf(chosen)?.animate([{ transform: `scale(${layout.narrow / layout.tile})` }, { transform: 'none' }], timing);
+    crestOf(from)?.animate([{ transform: `scale(${layout.tile / layout.narrow})` }, { transform: 'none' }], timing);
   }, [chosen, layout, measured, reduced, swap, teams]);
 
   return (
     <section ref={ref} aria-label="Drużyny" className="v9-pasy" style={{ height: BAND_H }}>
       <div className="v9-pasy-row" data-measured={measured ? '' : undefined} style={{ paddingInline: layout.pad, gap: 3 }}>
-        {teams.map(({ team: x, key }, i) => (
-          <Stripe key={key} team={x} i={i} k={key} on={key === chosenKey} layout={layout} measured={measured} swap={swap} dir={dir} keep={keep} refOf={refOf} n={teams.length} />
+        {teams.map(({ team: x, key }) => (
+          <Stripe key={key} team={x} k={key} on={key === chosenKey} layout={layout} measured={measured} swap={swap} dir={dir} keep={keep} refOf={refOf} n={teams.length} />
         ))}
       </div>
     </section>
@@ -177,13 +197,14 @@ export function TeamStripes({ team, swap, keep }: { team: Team; swap: Swap; keep
 
 // -- The phone ---------------------------------------------------------------------------------------
 
-function PhoneStripe({ team, i, k, on, keep }: { team: Team; i: number; k: string; on: boolean; keep: Record<string, string> }) {
-  const own = useStripeColor(team, i);
+/** The phone's stripe: its crest's space, and the name or tag under it. */
+const PHONE = { w: 62, h: 60 };
+function PhoneStripe({ team, k, on, keep }: { team: Team; k: string; on: boolean; keep: Record<string, string> }) {
   const out = useOut(team);
-  const color = out ? OUT_COLOR : own;
   return (
-    <PlaceLink to={team.place} query={keep} aria-current={on ? 'page' : undefined} aria-label={team.name} title={team.name} data-v9-own-motion="" data-key={k} style={{ ['--c' as string]: color }}>
-      <span aria-hidden><TeamCrest team={team} size={34} className={cn(out && 'v9-pasy-out')} /><span className="v9-pasy-phone-tag">{team.name.length <= 7 ? team.name : shortName(team.name, team.tag)}</span></span>
+    <PlaceLink to={team.place} query={keep} aria-current={on ? 'page' : undefined} aria-label={team.name} title={team.name} data-v9-own-motion="" data-key={k} style={{ ['--c' as string]: out ? OUT_COLOR : teamColor(team) }}>
+      <span aria-hidden className={cn('v9-pasy-phone-crest', out && 'v9-pasy-out')}><CrestFill team={team} {...PHONE} /></span>
+      <span aria-hidden className="v9-pasy-phone-tag">{team.name.length <= 7 ? team.name : shortName(team.name, team.tag)}</span>
     </PlaceLink>
   );
 }
@@ -196,7 +217,7 @@ export function PhoneStripes({ team, keep }: { team: Team; keep: Record<string, 
   useCentered(strip, chosenKey);
   return (
     <nav aria-label="Drużyny" ref={strip} className="v9-pasy-phone" data-v9-pasy-phone="">
-      {teams.map(({ team: x, key }, i) => <PhoneStripe key={key} team={x} i={i} k={key} on={key === chosenKey} keep={keep} />)}
+      {teams.map(({ team: x, key }) => <PhoneStripe key={key} team={x} k={key} on={key === chosenKey} keep={keep} />)}
     </nav>
   );
 }

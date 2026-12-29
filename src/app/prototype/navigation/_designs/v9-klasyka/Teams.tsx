@@ -1,7 +1,7 @@
 'use client';
 
 // Drużyny, laid out as the live site: the team selector ("Pasy", TeamStripes.tsx), whose chosen stripe
-// is the team's header (crest, name, tag, record, games, win %, fantasy points, MMR, form, captain);
+// is the team's header (crest, name, tag and motto, games, fantasy points, MMR, the captain's Discord);
 // then Skład, Mecze (the next match marked in it) and Styl gry side by side, stacked on a phone. /teams
 // opens a team at once: the visitor's own, else the first. During sign-ups, how many places are taken
 // and the way to sign up. A player opens beside the line-up, in the place of the other two columns; on
@@ -20,13 +20,15 @@ import { Countdown } from '../../_shared/pieces/matches';
 import { PlayerPanel, TeamBand, TeamColor } from '../../_shared/pieces/team';
 import type { Place } from '../../_shared/places';
 import { TeamColumns } from '../../_shared/screens/TeamScreens';
+import { useVariant } from '../../_shared/picker';
+import { setTeamOrder, TEAM_ORDERS, teamsInOrder } from '../../_shared/season/order';
 import { neighbours } from '../../_shared/season/resolve';
 import { words } from '../../_shared/season/time';
 import type { Player, Team } from '../../_shared/season/world';
 import { t as shared } from '../../_shared/text';
 import { NotFoundScreen } from '../../_shared/screens/NotFoundScreen';
 import { arrivedInTransition } from './motion';
-import { PhoneStripes, TeamStripes, useSwap } from './TeamStripes';
+import { PhoneStripes, TeamStripes, useCrestsReady, useSwap } from './TeamStripes';
 
 /** The player's own buttons: the previous and the next player of the team, and the ×. */
 function PlayerTools({ team, player }: { team: Team; player: Player }) {
@@ -102,7 +104,9 @@ export function TeamsPage({ id, player, selectors = true }: { id?: string; playe
   const season = useSeason();
   const nav = useNav();
   const mine = useMyTeam();
-  const team = id ? season.team(id) : mine ?? season.teams[0] ?? null;
+  setTeamOrder(useVariant('order', 'Kolejność drużyn', TEAM_ORDERS));
+  const ready = useCrestsReady();
+  const team = id ? season.team(id) : mine ?? teamsInOrder(season)[0] ?? null;
   const touch = useRef<{ x: number; y: number } | null>(null);
   const { swap, keep } = useSwap();
   const [wide, setWide] = useState<boolean | null>(null);
@@ -119,7 +123,7 @@ export function TeamsPage({ id, player, selectors = true }: { id?: string; playe
     <>
       <Pane className="!h-auto">
         {!team ? <div className="py-16"><Empty>{shared('team.none')}</Empty></div> : (
-          <div className="v9-teampage" onTouchStart={(e) => { const p = e.touches[0]; touch.current = { x: p.clientX, y: p.clientY }; }}
+          <div className="v9-teampage" data-ready={ready ? '' : undefined} onTouchStart={(e) => { const p = e.touches[0]; touch.current = { x: p.clientX, y: p.clientY }; }}
             onTouchEnd={(e) => {
               const from = touch.current;
               touch.current = null;
@@ -139,7 +143,7 @@ export function TeamsPage({ id, player, selectors = true }: { id?: string; playe
                 <div className="v9-band"><TeamBand team={team} swap={swap} /></div>
               </div>
               <SignUps />
-              <div className="v9-teamcols v9-teamcols-in" key={team.id}><TeamColumns team={team} player={open} onWide={setWide} tools={open && <PlayerTools team={team} player={open} />} /></div>
+              <div className="v9-teamcols"><TeamColumns team={team} player={open} onWide={setWide} tools={open && <PlayerTools team={team} player={open} />} /></div>
             </TeamColor>
           </div>
         )}

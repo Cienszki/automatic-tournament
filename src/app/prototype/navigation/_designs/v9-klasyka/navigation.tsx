@@ -16,6 +16,7 @@ import { useMemo } from 'react';
 import { useTournament } from '@/context/TournamentContext';
 import { useMyTeam, useNotifications, usePersona, useSeason } from '../../_shared/context';
 import type { Place } from '../../_shared/places';
+import { teamsInOrder } from '../../_shared/season/order';
 import type { Season } from '../../_shared/season/season';
 import type { Team } from '../../_shared/season/world';
 import { shownWords, wordOf, wordPlace, type Word } from './model';
@@ -57,7 +58,7 @@ export function unitIndexOf(season: Season, here: Place): number {
 export function teamShown(season: Season, here: Place, mine: Team | null): Team | null {
   if (here.kind === 'team') return season.team(here.id);
   if (here.kind === 'player') return season.team(here.team);
-  if (here.kind === 'teams') return mine ?? season.teams[0] ?? null;
+  if (here.kind === 'teams') return mine ?? teamsInOrder(season)[0] ?? null;
   return null;
 }
 
