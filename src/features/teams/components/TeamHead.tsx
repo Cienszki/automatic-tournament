@@ -85,16 +85,16 @@ export function TeamHead({ team }: { team: BandTeam }) {
   const t = useTranslations('teamPage');
   const facts = useFacts(team);
   return (
-    <div className="tm-head">
+    <div className="tm-head" data-group={team.group ? '' : undefined}>
       <div className="tm-head-top">
         <StatusWord team={team} />
         <h1 className="tm-name font-logik-extended-bold" style={vars({ '--em': team.fit.title })}>{team.name}</h1>
       </div>
       <p className="tm-under">
         {team.tag && <b>[{team.tag}]</b>}
-        {team.group && <span className="tm-group">{team.group}</span>}
         {team.motto && <span className="tm-fit"><i className="tm-motto" style={vars({ '--em': team.fit.motto })}>{team.motto}</i></span>}
       </p>
+      {team.group && <p className="tm-group">{team.group}</p>}
       <div className="tm-facts">
         {facts.map((f) => (f.tip ? (
           <button key={f.key} type="button" className="tm-fact" data-tip={f.tip} data-tip-title={f.title}><b className="font-logik-extended-bold">{f.value}</b><span><u>{f.name}</u></span></button>

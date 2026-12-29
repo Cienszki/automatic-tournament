@@ -14,8 +14,8 @@
 .sw-label { margin-bottom: 8px; font-size: calc(11 * var(--u)); line-height: 1; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: var(--title); }
 .sw-stack { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
 .sw-bucket { min-width: 0; }
-.sw-record { display: flex; align-items: baseline; gap: 8px; height: calc(20 * var(--u)); font-size: calc(13 * var(--u)); line-height: 1; font-variant-numeric: tabular-nums; color: var(--mark); }
-.sw-tie-name { font-size: calc(10 * var(--u)); letter-spacing: .12em; text-transform: uppercase; color: var(--title); }
+.sw-record { display: flex; align-items: baseline; gap: 8px; height: calc(20 * var(--u)); padding-left: calc(14 * var(--u)); white-space: nowrap; font-size: calc(13 * var(--u)); line-height: 1; font-variant-numeric: tabular-nums; color: var(--mark); }
+.sw-tie-name { font-size: calc(10 * var(--u)); letter-spacing: .06em; text-transform: uppercase; color: var(--title); }
 .sw-matches { display: grid; gap: calc(6 * var(--u)); }
 /* The rows of a tiebreak stand closer: two units for all of them. */
 .sw-tie .mb-body { --between: calc(2 * var(--u) / max(1, var(--n) - 1)); }
@@ -24,7 +24,7 @@
 @media (min-width: 1024px) {
   .sw-pane { container: chart / size; height: var(--pane); padding-block: 8px 12px; overflow-x: clip; overflow-y: auto; scrollbar-width: thin; }
   .sw-chart {
-    --u: max(1px, min(100cqw / 1440, 100cqh / 940, 2px));
+    --u: max(1px, min(100cqw / 1440, 100cqh / 780, 2px));
     --row: clamp(var(--row-min) * var(--u), var(--limit), var(--row-max) * var(--u));
     display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: clamp(20 * var(--u), 3cqw, 76 * var(--u));
     grid-template-rows: calc(26 * var(--u)) auto calc(30 * var(--u)) auto; align-items: center;

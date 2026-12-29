@@ -44,12 +44,12 @@ describe('a match to be played', () => {
     matchRow({ id: 'm2', slug: 'team-c-vs-team-d', teamAId: 'c', teamBId: 'd', scheduledAt: day(1) }),
   ]);
 
-  it('shows its hour and day, both teams with their records, and what a visitor can do', () => {
+  it('shows its hour and day, both teams, and what a visitor can do', () => {
     show(view, 'm1');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Team A – Team B');
     expect(text()).toContain('18:00');
     expect(text()).toContain('poniedziałek, 22 czerwca');
-    expect(screen.getByRole('link', { name: /Team A.*1–0/ })).toHaveAttribute('href', '/liga/teams/team-a');
+    expect(screen.getByRole('link', { name: 'Team A' })).toHaveAttribute('href', '/liga/teams/team-a');
     const calendar = new URL(href('Dodaj do kalendarza Google')!);
     expect([calendar.searchParams.get('text'), calendar.searchParams.get('location')]).toEqual(['Liga: Team A – Team B', 'https://twitch.tv/liga']);
     expect(href('Przygotuj draft')).toBe('/liga?view=prep');
@@ -120,7 +120,7 @@ describe('a match with games', () => {
     show(done, 'm1', { games, performances, members: [member('1', 'a', 'Ann', { steamId64: '76561' })], model: { games: [{ id: 'g1', mvp: { player: best } }], playerById: new Map() } as unknown as Model });
     const first = screen.getByRole('region', { name: 'Gra 1' });
     expect(first).toHaveTextContent('33:36');
-    expect(first).toHaveTextContent('6:3Zabójstwa');
+    expect(first).toHaveTextContent('Zabójstwa: 6:3');
     expect(first).toHaveTextContent('AnnMVP');
     expect(within(first).getByRole('link', { name: 'OpenDota' })).toHaveAttribute('href', 'https://www.opendota.com/matches/8430102930');
     expect(first).toHaveTextContent('6/0/1130020.3k9.9k25.4k');

@@ -5,7 +5,7 @@
 // goes from team to team, so the band moves by itself and nothing is drawn again.
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, type ReactNode, type TouchEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { useTournament } from '@/context/TournamentContext';
 import type { Place } from '@/features/site';
 import { useFrame, type Beside } from '@/features/site/frame';
@@ -71,13 +71,16 @@ const FAR_DOWN = 400;
 function Section({ signUps, registerHref, children }: { signUps: SignUps | null; registerHref: string; children: ReactNode }) {
   const t = useTranslations('teamPage');
   const { setBeside } = useFrame();
-  const { teams, shown } = useTeams();
+  const { teams, shown, player } = useTeams();
   const { theme } = useTournament();
   const root = useRef<HTMLDivElement>(null);
   const beside = useBeside();
   useEffect(() => { setBeside(beside); return () => setBeside(null); }, [beside, setBeside]);
   const swipe = useSwipe(beside);
   const last = useRef(shown?.id);
+  const first = useRef(`${shown?.id} ${player}`);
+  const [went, setWent] = useState(false);
+  useEffect(() => { if (`${shown?.id} ${player}` !== first.current) setWent(true); }, [shown?.id, player]);
   useEffect(() => {
     if (last.current === shown?.id) return;
     last.current = shown?.id;
@@ -85,7 +88,7 @@ function Section({ signUps, registerHref, children }: { signUps: SignUps | null;
   }, [shown?.id]);
   return (
     // What won is drawn in the theme's heading colour where the organizer chose one (teams.css has the rest).
-    <div ref={root} className="tm" style={theme.headingColor ? vars({ '--mark': theme.headingColor }) : undefined} {...swipe}>
+    <div ref={root} className="tm" data-went={went ? '' : undefined} style={theme.headingColor ? vars({ '--mark': theme.headingColor }) : undefined} {...swipe}>
       {shown && <TeamBand team={shown} />}
       {signUps && <SignUpsStrip signUps={signUps} registerHref={registerHref} />}
       {teams.length === 0 && <p className="tm-none">{t('none')}</p>}

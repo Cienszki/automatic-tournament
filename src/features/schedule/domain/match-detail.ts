@@ -26,11 +26,12 @@ export interface PlayerLine {
   assists: number;
   lastHits: number;
   heroDamage: number;
+  /** Dota's own name for it; it counts every building, barracks and the Ancient too. */
   towerDamage: number;
   netWorth: number;
 }
 
-export interface GameSide { radiant: boolean; kills: number; bans: number[]; players: PlayerLine[] }
+export interface GameSide { radiant: boolean; /** The side that picked first; false too for a game without a recorded draft. */ firstPick: boolean; kills: number; bans: number[]; players: PlayerLine[] }
 export interface GameDetail {
   id: string;
   number: number;
@@ -135,7 +136,7 @@ function winnerOf(game: DetailRows['games'][number], match: DetailRows['match'])
 /** Five players in the order of their roles, so a player is read across the games. */
 function gameSide(rows: DetailRows, who: Map<string, Who>, game: DetailRows['games'][number], teamId: string | null): GameSide {
   const radiant = teamId !== null && game.radiantTeamId === teamId;
-  if (game.isForfeit) return { radiant, kills: 0, bans: [], players: [] };
+  if (game.isForfeit) return { radiant, firstPick: false, kills: 0, bans: [], players: [] };
   const mine = rows.performances.filter((p) => p.gameId === game.id && p.teamId !== null && p.teamId === teamId)
     .sort((x, y) => y.kills + y.assists - (x.kills + x.assists) || x.deaths - y.deaths || (x.steamId64 < y.steamId64 ? -1 : 1))
     .slice(0, PLAYERS_PER_SIDE);
@@ -145,10 +146,11 @@ function gameSide(rows: DetailRows, who: Map<string, Who>, game: DetailRows['gam
     heroId: p.heroId, kills: p.kills, deaths: p.deaths, assists: p.assists,
     lastHits: p.lastHits, heroDamage: p.heroDamage, towerDamage: p.towerDamage, netWorth: p.netWorth,
   })).sort((x, y) => order(x.position) - order(y.position));
+  const first = game.picksBans.filter((p) => p.isPick).sort((x, y) => x.order - y.order)[0];
   const picked = new Set(rows.performances.filter((p) => p.gameId === game.id).map((p) => p.heroId));
   const bans = [...game.picksBans].sort((x, y) => x.order - y.order)
     .filter((b) => !b.isPick && b.team === (radiant ? 0 : 1) && b.heroId > 0 && !picked.has(b.heroId)).map((b) => b.heroId);
-  return { radiant, kills: players.reduce((n, p) => n + p.kills, 0), bans, players };
+  return { radiant, firstPick: !!first && first.team === (radiant ? 0 : 1), kills: players.reduce((n, p) => n + p.kills, 0), bans, players };
 }
 
 function gameDetails(rows: DetailRows): GameDetail[] {

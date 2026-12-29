@@ -280,3 +280,15 @@ The scroll bar stands only on pages that scroll, thin and in the page's colours 
 - Where captains set the times, a match has a time only once both teams are known and agreed on it. Until then the bracket and the match window show the organizer's deadline ("do 15 lip"); Terminarz does not list it.
 - The match window shows a stand-in's MMR and the replaced player's. "Rezerwowi" shows only for a team with registered substitutes (no local tournament has any).
 - "Styl gry" has three columns of heroes (Wybierają, Rywale banują, Sami banują), two to four in each by the window's height.
+
+**The owner's corrections on the real pages (2026-12-29, WP-93).** Where they differ from the list above, these win:
+
+- The match window takes nearly the whole screen. Previous match, round and next match stand in one line at the top, with full team names. Each game shows both teams' side, first pick and bans (a ban says its hero's name on hover), and K/D/A, last hits, hero damage, building damage and net worth. No team records.
+- The match window, a team and a player come and go with the "mgła" animation, also from one match or team to the next.
+- A line in a table speaks of the teams above it, and the last line stands under the whole table ("Odpadają"). No coloured bars beside a table that has lines. No +/−; Neustadtl only where it decides a tie.
+- On hover, a bracket's or Swiss box shows where its teams come from and where they go, empty boxes and the last round included.
+- On a team's page the group has its own line under the tag and the motto.
+- Every public page draws the drifting lights of the tournament's two colours. The real frame had lost them; Wiosenna's picture hid it.
+- Open: five versions of the groups' tables in the prototype (`/prototype/navigation/tables?v=10&t=wiosenna&s=finished`, picker "Tabele grup"). The owner chooses one, then it is built for real.
+
+**Check every page in Firefox as well as in Edge.** The owner uses Firefox. It counts CSS `zoom` twice for a registered `@property` length made of container units, which made the brackets too large there and right in Edge. So `.tb-draw` is not zoomed.

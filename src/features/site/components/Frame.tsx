@@ -13,6 +13,7 @@ import dynamic from 'next/dynamic';
 import { Suspense, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { PackFinder } from '@/components/card-lab/PackFinder';
+import { PageAtmosphere } from '@/components/ui/PageAtmosphere';
 import { TournamentRedirect } from '@/components/tournament/TournamentRedirect';
 import { useTournament } from '@/context/TournamentContext';
 import { TournamentBackground, type ChromeImages } from '@/features/tournaments';
@@ -88,6 +89,8 @@ export function FrameRoot({ background, sheet, children }: { background: ChromeI
   return (
     <div ref={root} className="site" data-light={data.light ? '' : undefined} style={style}>
       <TournamentBackground theme={theme} image={background} />
+      {/* The drifting lights of the theme's two colours: all a tournament without a picture has behind its pages. */}
+      <PageAtmosphere primaryColor={theme.primaryColor} secondaryColor={theme.secondaryColor} light={data.light} />
       <ProgressLine />
       <aside className="site-rail"><div className="site-rail-in"><Rail /></div></aside>
       <div className="site-scene">

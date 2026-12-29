@@ -50,8 +50,8 @@ const CUTS = [8, 10, 12, 13, 14, 16, 20].flatMap((n) => Array.from({ length: 8 }
 describe("the qualifier's tables", () => {
   it('are the seeded four and the Swiss field while they play', () => {
     const [seeded, swiss] = qualifierSections(after(2));
-    expect([seeded.id, seeded.rows.length, seeded.lines]).toEqual(['seeded', 4, [{ after: 2, kind: 'lan', tone: 'in' }]]);
-    expect([swiss.id, swiss.rows.length, swiss.lines]).toEqual(['swiss', 8, [{ after: 2, kind: 'qualifierFinal', tone: 'in' }]]);
+    expect([seeded.id, seeded.rows.length, seeded.lines]).toEqual(['seeded', 4, [{ after: 2, kind: 'lan', tone: 'in' }, { after: 4, kind: 'qualifierFinal', tone: 'step' }]]);
+    expect([swiss.id, swiss.rows.length, swiss.lines]).toEqual(['swiss', 8, [{ after: 2, kind: 'qualifierFinal', tone: 'in' }, { after: 8, kind: 'places', tone: 'step' }]]);
   });
 
   it('order the teams by series, then by the difference of games, then by seed', () => {
@@ -80,7 +80,7 @@ describe("the qualifier's tables", () => {
       const { placements } = derive(over.cfg, over.real, { advanced: over.advanced });
       expect(order.rows.map((r) => [r.place, r.teamId])).toEqual(placements.map((p) => [p.place, p.teamId]));
       expect(order.rows.map((r) => r.place)).toEqual(field(n).map((_, i) => i + 1));
-      expect(order.lines).toEqual([{ after: 4, kind: 'lan', tone: 'in' }]);
+      expect(order.lines).toEqual([{ after: 4, kind: 'lan', tone: 'in' }, { after: n, kind: 'out', tone: 'out' }]);
     }
   });
 });
@@ -122,7 +122,7 @@ describe('the Swiss cut', () => {
         const finalists = next.pairings.filter((x) => x.stage === 'F').flatMap((x) => [x.a, x.b!]).filter((id) => !cut.cfg.groupA.includes(id));
         const view = viewOf(cut, advanced);
         const { rows, lines } = section(view, 'swiss');
-        expect(lines).toEqual([{ after: 2, kind: 'qualifierFinal', tone: 'in' }]);
+        expect(lines).toEqual([{ after: 2, kind: 'qualifierFinal', tone: 'in' }, { after: rows.length, kind: 'places', tone: 'step' }]);
         expect(teams({ rows }).slice(0, 2).sort()).toEqual([...finalists].sort());
         const [on, off] = [rows.filter((r) => advanced.includes(r.teamId)), rows.filter((r) => p.teams.includes(r.teamId) && !advanced.includes(r.teamId))];
         expect([new Set(on.map((r) => r.place)), new Set(off.map((r) => r.place))]).toEqual([new Set([3 - p.spots]), new Set([3])]);
@@ -140,7 +140,7 @@ describe('the Swiss cut', () => {
       const { rows, lines } = section(viewOf(cut, null), 'swiss');
       const next = plan(cut.cfg, cut.real, {}, start);
       const finalists = next.kind === 'pairings' ? next.pairings.filter((x) => x.stage === 'F').flatMap((x) => [x.a, x.b!]) : [];
-      expect([lines.map((l) => l.after), teams({ rows }).slice(0, 2).every((id) => finalists.includes(id))]).toEqual([[2], true]);
+      expect([lines.map((l) => l.after), teams({ rows }).slice(0, 2).every((id) => finalists.includes(id))]).toEqual([[2, rows.length], true]);
     }
   });
 
@@ -148,7 +148,7 @@ describe('the Swiss cut', () => {
     for (const { cut } of open.slice(0, 6)) {
       const last = (stage: string) => [...cut.real].reverse().find((m) => m.stage === stage && m.b)!;
       const without = (m: LQMatch): Played => ({ ...cut, real: cut.real.map((x) => (x === m ? { ...x, done: false, winner: null, sa: 0, sb: 0 } : x)) });
-      expect(section(viewOf(without(last('B')), null), 'swiss').lines).toHaveLength(1);
+      expect(section(viewOf(without(last('B')), null), 'swiss').lines).toHaveLength(2);
       const early = viewOf(without(last('A')), null);
       expect(section(early, 'swiss').lines).toEqual([]);
       expect(movesOf(early.qualifier!.view!).filter((m) => m.to === TIE).every((m) => m.shown)).toBe(true);

@@ -132,6 +132,19 @@ export interface Move { team: string; from: string; to: string; tone: Tone; show
 /** Whether a match shows this team: a match not paired yet shows only the certain ones. */
 export const showsTeam = (m: QualifierMatch, side: 0 | 1): boolean => m.state !== 'future' || !!m.known?.[side];
 
+/**
+ * The moves with every match a team can still come to. Who meets whom inside a group of a round is
+ * not known before it is paired, so a move into a hidden place leads to each match of its group
+ * that still has one. So an empty box shows where its teams will come from.
+ */
+export function spread(chart: Chart, moves: readonly Move[]): Move[] {
+  const groups = new Map(chart.cells.flatMap((c) => c.buckets).flatMap((b) => {
+    const open = b.matches.filter((m) => !showsTeam(m, 0) || !showsTeam(m, 1)).map((m) => m.id);
+    return open.map((id) => [id, open] as const);
+  }));
+  return moves.flatMap((mv) => (mv.shown ? [mv] : (groups.get(mv.to) ?? [mv.to]).map((to) => ({ ...mv, to }))));
+}
+
 export function movesOf({ matches, tiebreak }: ChartInput): Move[] {
   const reached = swissOver(matches);
   const byTeam = new Map<string, QualifierMatch[]>();

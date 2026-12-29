@@ -102,14 +102,12 @@ export function usePageTabs(here: Place): TabRow[] | null {
       }];
     }
     case 'tables': {
-      // WP-83: no tab for each group. "Grupy" draws every group side by side with its lines, and a
-      // group's name there opens its own page (with the crossbox), under the same tab.
-      const items = tableItems(season).filter((x) => x.place.kind !== 'group');
+      // Owner, 2026-12-29: a tab for each group too, with its whole table and who played whom.
+      const items = tableItems(season);
       if (items.length < 2) return null;
-      const at = here.kind === 'group' ? { kind: 'tables' } as Place : here;
       return [{
         label: shared('places.table'),
-        tabs: items.map((x) => ({ key: pathOf(x.place), to: x.place, current: same(x.place, at), label: x.label })),
+        tabs: items.map((x) => ({ key: pathOf(x.place), to: x.place, current: same(x.place, here), label: x.label })),
       }];
     }
     case 'stats': {
