@@ -13,7 +13,7 @@
 @media (min-width: 640px) and (max-width: 1023px) { .bk-tree { --foot: calc(var(--site-bottom) + 20px); } }
 
 .bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); --margin: 24px; overflow-clip-margin: content-box var(--margin); scrollbar-width: thin; }
-/* The final's glow may reach into the page's margin, and fades out there. */
+/* The final's glow reaches a little into the page's margin. */
 @media (min-width: 1280px) { .bk { --margin: 48px; } }
 
 .bk-tree {
@@ -82,8 +82,11 @@
   --s: calc(var(--tree, 0) * min(max(0px, var(--above)), max(0px, (var(--above) - 40 * var(--u)) * 1000)) + (1 - var(--tree, 0)) * 84px);
   position: var(--tree-pos, static); display: grid; place-items: center; left: calc(var(--x) * var(--step)); width: var(--tree-card, auto); top: calc(var(--mid) - (var(--ch) / 2 + 14) * var(--u) - var(--s)); margin-bottom: 16px; color: color-mix(in srgb, var(--mark) 60%, transparent); }
 .bk-cup, .bk-crest { width: var(--s); height: var(--s); }
-.bk-glow { left: calc(var(--x) * var(--step) + var(--cw) / 2); top: var(--mid); width: min(400px, var(--cw) + 2 * var(--margin)); height: 320px; transform: translate(-50%, -50%); pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--site-accent) 15%, transparent), transparent); }
-.bk-glow[data-won] { background: radial-gradient(closest-side, color-mix(in srgb, var(--site-accent) 34%, transparent), transparent); }
+/* The light around the final's box: always wider than high, and of one strength whatever the accent (a bright one is toned down). */
+.bk-glow { --light: var(--site-accent); --much: 24%; --wide: calc(var(--cw) + 48px); left: calc(var(--x) * var(--step) + var(--cw) / 2); top: calc(var(--mid) + var(--head) / 2); width: var(--wide); height: min(.8 * var(--wide), 4.4 * var(--row) + 90px); transform: translate(-50%, -50%); pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--light) var(--much), transparent), color-mix(in srgb, var(--light) calc(var(--much) * .55), transparent) 45%, color-mix(in srgb, var(--light) calc(var(--much) * .15), transparent) 78%, transparent); }
+@supports (color: oklch(from red l c h)) { .bk-glow { --light: oklch(from var(--site-accent) min(l, .42) min(c, .15) h); } }
+.bk-glow[data-won] { --much: 42%; }
 
 .bk-bye { display: flex; align-items: center; justify-content: flex-end; gap: 10px; height: calc(2 * var(--row) + 3 * var(--u)); margin-top: var(--head); padding-inline: calc(10 * var(--u)) calc(8 * var(--u)); font-size: calc(12 * var(--u)); color: var(--site-muted); }
 .bk-bye-team { display: var(--list-only, flex); flex: 1; align-items: center; gap: 10px; min-width: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
