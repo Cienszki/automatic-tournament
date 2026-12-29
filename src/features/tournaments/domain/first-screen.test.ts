@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Theme } from '@/platform/db/schema/json';
-import { firstScreen, textFonts } from './first-screen';
+import { firstScreen, rulesFonts, textFonts } from './first-screen';
 import { themeStyle } from './theme-style';
 
 const theme = (fonts: Partial<Theme['fonts']> = {}): Theme => ({
@@ -63,6 +63,12 @@ describe('firstScreen', () => {
   it('names the text’s file of another weight for a page that starts with it', () => {
     expect(textFonts(theme({ text: 'local-oxanium', header: 'local-oxanium-extrabold' }), [700]).map((f) => f.href)).toEqual([expect.stringContaining('oxanium/Oxanium-Bold.woff2')]);
     expect(textFonts(theme(), [700])).toEqual(firstScreen(theme({ body: 'geist' })).fonts);
+  });
+
+  it('names the files of the rules, in their own font or in the text’s', () => {
+    const names = (t: Theme) => rulesFonts(t, [400, 600]).map((f) => f.href.replace(/^\/fonts\/|\?v=\d+$/g, ''));
+    expect(names(theme({ text: 'local-oxanium', rulesContent: 'local-logik-6' }))).toEqual(['logik/logik-6.woff2']);
+    expect(names(theme({ text: 'local-oxanium' }))).toEqual(['oxanium/Oxanium-Regular.woff2', 'oxanium/Oxanium-SemiBold.woff2']);
   });
 
   it('treats a custom entry that names one of the site’s fonts as that font', () => {

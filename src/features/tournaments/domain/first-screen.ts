@@ -54,6 +54,12 @@ export function textFonts(theme: Theme, weights: readonly number[], assetOrigin 
   return preloads(filesOf(theme, named(theme.fonts.text) ?? named(theme.fonts.body) ?? DEFAULT_FONT, weights, assetOrigin));
 }
 
+/** The files of a text the organizer gave its own font: the rules. Without one, the text font. */
+export function rulesFonts(theme: Theme, weights: readonly number[], assetOrigin = ''): FontPreload[] {
+  const font = named(theme.fonts.rulesContent);
+  return font ? preloads(filesOf(theme, font, weights, assetOrigin)) : textFonts(theme, weights, assetOrigin);
+}
+
 /**
  * `assetOrigin`: the origin /_next is served from, when it is not the page's own; the style sheet
  * that names the fonts comes from there, and its relative addresses with it.

@@ -37,6 +37,8 @@ export function themeCssVariables(theme: Theme): CssVariables {
     ['--tournament-border', safe(c.border)],
     ['--tournament-heading', safe(c.heading) ?? text],
     ['--tournament-title', safe(c.title) ?? text],
+    // A winner's name and score, and what is lit: the heading colour, else the accent lifted toward the text.
+    ['--tournament-mark', safe(c.heading) ?? (text && safe(c.primary) ? `color-mix(in srgb, ${safe(c.primary)} 68%, ${text})` : undefined)],
     ['--tournament-section-header', safe(c.sectionHeader) ?? text],
     ['--tournament-primary-text', safe(c.primaryText) ?? text],
     ['--tournament-secondary-text', safe(c.secondaryText) ?? safe(c.mutedText)],
