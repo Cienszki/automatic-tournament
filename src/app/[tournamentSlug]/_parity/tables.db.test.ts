@@ -58,6 +58,9 @@ const CORRECTED: Record<string, string[]> = {
   ],
 };
 
+/** The teams that were thrown out or left while the tournament ran: the published tables keep them with all their results. */
+const GONE: Record<string, Record<string, number>> = { letnia: { eliminated: 23 }, pdl: { eliminated: 1 }, 'pdl-s2': {}, wiosenna: { banned: 3 } };
+
 /** The mistakes the pages could make, each made once on purpose, and what the comparison then says. */
 type Mistake = [name: string, slugs: string[], kinds: string[], view: (page: Page) => TablesView];
 const edit = (page: Page, change: (view: TablesView) => void) => { const view = page.view(); change(view); return view; };
@@ -80,6 +83,10 @@ const MISTAKES: Mistake[] = [
     const other = tables.groups.find((g) => g.id !== tables.groupTeams[0].groupId)!.id;
     tables.groupTeams = tables.groupTeams.map((x, i) => (i ? x : { ...x, groupId: other }));
   })],
+  ...(['banned', 'eliminated'] as const).map((status): Mistake => [`the ${status} teams left out`, status === 'banned' ? ['wiosenna'] : ['pdl', 'letnia'], ['order'], (p) => p.view(({ schedule, tables }) => {
+    const out = new Set(schedule.teams.filter((x) => x.status === status).map((x) => x.id));
+    tables.groupTeams = tables.groupTeams.filter((x) => !out.has(x.teamId));
+  })]),
   ['a mark one place too long', ['wiosenna'], ['row'], (p) => p.view(({ tables }) => { tables.groups[0].highlights[0].count += 1; })],
   ['a mark of another colour', ['wiosenna'], ['row'], (p) => p.view(({ tables }) => { tables.groups[1].highlights[1].color = '#fffffe'; })],
   ['a missing division', ['pdl', 'letnia'], ['tables', 'order', 'row'], (p) => edit(p, ({ groups }) => { groups.pop(); })],
@@ -127,6 +134,15 @@ function parity(slugs: string[], root: string, source: () => string[], published
   it.each(slugs)("%s: the owner's corrected scores are all that the published tables lacked", (slug) => {
     const found = compareTables(readOldCapture(root, slug), pages.get(slug)!.view());
     expect(found.map((d) => `${d.kind}: ${d.what}`).sort()).toEqual([...CORRECTED[slug]].sort());
+  });
+
+  it.each(slugs)('%s: a banned or eliminated team stands in its table as published', (slug) => {
+    const { read, view } = pages.get(slug)!;
+    const status = new Map(read.schedule.teams.map((x) => [x.id, x.status]));
+    const shown = view().groups.flatMap((g) => g.rows).filter((r) => status.get(r.teamId) !== 'verified');
+    const count: Record<string, number> = {};
+    for (const r of shown) count[status.get(r.teamId)!] = (count[status.get(r.teamId)!] ?? 0) + 1;
+    expect(count).toEqual(GONE[slug]);
   });
 
   it.each(MISTAKES.flatMap(([name, on, kinds, view]) => on.filter((s) => slugs.includes(s)).map((slug) => [slug, name, kinds, view] as const)))('%s: sees %s', (slug, _name, kinds, view) => {

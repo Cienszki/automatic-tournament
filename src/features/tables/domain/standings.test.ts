@@ -3,6 +3,7 @@ import { matchRow, played } from '@/features/schedule/testing';
 import type { TablesRows } from './rows';
 import { tablesData } from './standings';
 
+type TeamStatus = Parameters<typeof tablesData>[1]['teams'][number]['status'];
 const IDS = Array.from({ length: 12 }, (_, i) => `t${i + 1}`);
 const team = (id: string) => ({ id, name: `Team ${id}`, tag: null, logoUrl: null, slug: id, status: 'verified' as const });
 
@@ -11,6 +12,23 @@ const rows = (seeds: TablesRows['seeds'], groupA: string[] = []): TablesRows => 
   stages: [{ id: 'main', kind: 'swiss', position: 1, ranking: null, qualifier: { groupA, advanced: null } }],
   groups: [{ id: 'g', stageId: 'main', name: 'Swiss', position: 1, highlights: [] }],
   groupTeams: IDS.map((teamId) => ({ groupId: 'g', teamId, seed: null })), members: [], seeds,
+});
+
+describe('a team that is out of the tournament', () => {
+  const stage = { id: 'main', kind: 'round_robin', position: 1, ranking: null, qualifier: null } as TablesRows['stages'][number];
+  const ids = ['t1', 't2', 't3'];
+  const table = (status: TeamStatus) => tablesData(
+    { ...rows([]), stages: [stage], groupTeams: ids.map((teamId) => ({ groupId: 'g', teamId, seed: null })) },
+    { teams: ids.map((id) => ({ ...team(id), status: id === 't1' ? status : 'verified' as const })), matches: [
+      matchRow({ id: 'm1', groupId: 'g', teamAId: 't1', teamBId: 't2', ...played(2, 0) }), matchRow({ id: 'm2', groupId: 'g', teamAId: 't2', teamBId: 't3', ...played(2, 1) }),
+    ] },
+  ).tables[0].rows;
+
+  it.each(['banned', 'rejected', 'eliminated', 'warning', 'pending'] as const)('keeps its place and everybody its results: %s', (status) => {
+    expect(table(status).map((r) => r.teamId)).toEqual(expect.arrayContaining(ids));
+    expect(table(status)).toEqual(table('verified'));
+    expect(table(status)[0].teamId).toBe('t1');
+  });
 });
 
 describe("the qualifier's field", () => {
