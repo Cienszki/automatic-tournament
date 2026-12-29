@@ -3,7 +3,8 @@
 // published site: the old section computed them in the browser from the dataset the live site served
 // (published/stats-dataset.json) and the team documents, with the formulas of
 // ce108a7:src/components/teams-section/data.ts, ported below. Letnia's site served no dataset; its
-// numbers are checked against the documents of its games.
+// numbers are checked against the documents of its games. The matches and the first picks are checked
+// against the captured documents of all four.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,8 +16,10 @@ import { findPlayer, playerPage, teamDirectory, teamPage, teamsSeason, type Seas
 import { readTeams } from '@/features/teams/queries';
 import { tournaments } from '@/platform/db';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
+import { OWNER_CORRECTIONS } from '../../../../scripts/import/corrections';
 import { runImport } from '../../../../scripts/import/run';
 import { readOldCapture, type Data, type OldCapture } from './old-capture';
+import { capturedFirstPicks, capturedMatches, shownMatches } from './old-games';
 import { playersOf } from './old-teams';
 
 const ROOT = join(__dirname, '../../../..');
@@ -103,15 +106,44 @@ function shownPlayer(season: Season, teamId: string, steamId: string) {
 
 const members = (season: Season) => season.rows.members.filter((m) => m.kind !== 'coach' && m.leftAt === null && m.steamId64 !== null);
 
-/**
- * The MMR of the players the old page read, added up as its header did; a player without any counts 0.
- * Where a player's own document has another number than the copy the page read, the document counts
- * (SCHEMA.md 7.6): three teams of Wiosenna, by 103, 14 and 1.
- */
-function publishedMmr(capture: OldCapture, teamId: string): number {
-  const team = capture.docs('teams').find((x) => x.id === teamId)!.data;
-  const own = new Map(capture.docs('teams.players').filter((p) => p.parent === teamId).map((p) => [p.id, p.data.mmr]));
-  return playersOf(capture, teamId, team).reduce((sum: number, p: Data) => sum + (Number(own.get(p.id) ?? p.mmr) || 0), 0);
+/** The MMR of the players the old page read, added up as its header did; a player without any counts 0. */
+const publishedMmr = (capture: OldCapture, teamId: string): number =>
+  playersOf(capture, teamId, capture.docs('teams').find((x) => x.id === teamId)!.data).reduce((sum: number, p: Data) => sum + (Number(p.mmr) || 0), 0);
+
+/** All that differs from the captured documents, tournament by tournament. Anything else fails. */
+const KNOWN: Record<string, { mmr?: [string, number][]; matches?: string[]; firstPicks?: string[] }> = {
+  'pdl-s2': {},
+  wiosenna: {
+    // Three players' own documents have another number than the team's copy, which the page read; the document counts (SCHEMA.md 7.6).
+    mmr: [['Keo Esports', 103], ['Samci Savci', -1], ['SEX', 14]],
+    // Two group matches lose the game of a later match, and a match of two games its third (owner corrections).
+    matches: ['HVwwRd87bSFsCzkph25p', 'cxozIoYGO0ViB55POI36', 'ub-r1-p3'],
+  },
+  // Stored 2:0, played 3:1 (owner correction).
+  pdl: { matches: ['z8jaivAAINvlU1Wqk78x'] },
+  // Documents that name a wrong team or none for a player or a side; the import placed them by the rosters (WP-33b).
+  letnia: { matches: ['3nsXHgbRZNL2Bo3w6R18', '7VdHDXHUb0uSjOOiaD9r', 'KWrwrjEWK7yL7r6GOipp', 'o2H30RJvnYByDcM2dINB'], firstPicks: ['Ja w sprawie pumy'] },
+};
+
+/** The header's MMR, and Mecze and the first picks of Styl gry, against the captured documents. */
+function expectAsCaptured(season: Season, capture: OldCapture) {
+  const known = KNOWN[capture.slug];
+  const teams = teamDirectory(season, 'pl').map((team) => ({ team, page: teamPage(season, WORDS, team.id) }));
+  expect(teams.map(({ team }) => [team.name, (team.mmr?.value ?? 0) - publishedMmr(capture, team.id)]).filter(([, by]) => by !== 0)).toEqual(known.mmr ?? []);
+  const lists = teams.map(({ team, page }) => ({ old: capturedMatches(capture, team.id), now: shownMatches(page) }));
+  expect(lists.map((l) => l.now.map((m) => m.match))).toEqual(lists.map((l) => l.old.map((m) => m.match)));
+  expect(lists.flatMap((l) => l.now).length).toBeGreaterThan(20);
+  const other = lists.flatMap(({ old, now }) => now.filter((m, i) => JSON.stringify(m) !== JSON.stringify(old[i])));
+  expect([...new Set(other.map((m) => m.match))].sort()).toEqual(known.matches ?? []);
+  for (const m of other) {
+    const corrected = OWNER_CORRECTIONS.find((c) => c.kind === 'match' && c.matchId === m.match);
+    const won = m.games.filter((g) => g.endsWith('W')).length;
+    // Whatever moved, the games shown add up to the score, and the score is the owner's or the document's.
+    expect(m.score, m.match).toBe(`${won}:${m.games.length - won}`);
+    if (!capture.legacy) expect(corrected?.kind === 'match' && [`${corrected.set.scoreA}:${corrected.set.scoreB}`, `${corrected.set.scoreB}:${corrected.set.scoreA}`]).toContain(m.score);
+  }
+  const picks = teams.map(({ team, page }) => [team.name, page.style?.firstPick ?? { n: 0, of: 0 }, capturedFirstPicks(capture, team.id, page.matches.rest)] as const);
+  expect(picks.filter(([, now, old]) => now.n !== old.n || now.of !== old.of).map(([name]) => name)).toEqual(known.firstPicks ?? []);
 }
 
 function equalToPublished(root: string, slugs: string[], sources: () => string[], publishedDirs: string[], datasetOf: (slug: string) => string) {
@@ -132,9 +164,7 @@ function equalToPublished(root: string, slugs: string[], sources: () => string[]
     expect(people.length).toBeGreaterThan(50);
     expect(Object.fromEntries(people.map((m) => [m.id, shownPlayer(season, m.teamId, m.steamId64!)])))
       .toEqual(Object.fromEntries(people.map((m) => [m.id, publishedPlayer(model, m.steamId64!)])));
-    const capture = readOldCapture(root, slug);
-    const mmr = teamDirectory(season, 'pl').map((team) => [team.name, team.mmr?.value ?? 0]);
-    expect(mmr).toEqual(teamDirectory(season, 'pl').map((team) => [team.name, publishedMmr(capture, team.id)]));
+    expectAsCaptured(season, readOldCapture(root, slug));
   }, 120_000);
 }
 
@@ -164,8 +194,7 @@ describe.skipIf(!CAPTURES)('Letnia', () => {
     });
     expect(shown).toEqual(documents);
     expect(shown.filter(([, games]) => games.length > 0).length).toBeGreaterThan(100);
-    const directory = teamDirectory(season, 'pl');
-    expect(directory.map((team) => [team.name, team.mmr?.value ?? 0])).toEqual(directory.map((team) => [team.name, publishedMmr(capture, team.id)]));
+    expectAsCaptured(season, capture);
   }, 120_000);
 });
 

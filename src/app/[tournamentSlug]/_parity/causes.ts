@@ -14,7 +14,7 @@ const approved = (r: Data) => ['approved', 'appeal_approved'].includes(r.status)
 /** The allowed differences, in the words of the report. */
 export const CAUSES = {
   unsorted: 'the old page showed Letnia\'s collection in document id order; the new page orders every tournament by name',
-  badge: 'the old card shows the badge only when the team document has a `division` name, which no team of the four tournaments has; the new page knows the division or group',
+  badge: 'the old card shows the badge only when the team document has a `division` name, which no team of the four tournaments has; the new page shows the name of its division or group',
   ownerCorrection: 'owner correction applied by the import',
   renamed: 'the old card kept the team name of the day the match was made; the new page shows the team\'s name',
   playedTime: 'Letnia\'s old card showed when the result was entered and ordered by a default slot; the new page has the time the match was played (`dateTime`), as every other tournament\'s card',
@@ -33,6 +33,13 @@ export type Cause = keyof typeof CAUSES;
 const correctionOf = (capture: OldCapture, match: (c: (typeof OWNER_CORRECTIONS)[number]) => boolean) =>
   OWNER_CORRECTIONS.some((c) => (!('tournament' in c) || c.tournament === capture.slug) && match(c));
 
+/** The name of the division the team's document points at, or of the group document that lists it (Letnia). */
+function groupOf(capture: OldCapture, teamId: string): string | null {
+  const { divisionId } = capture.docs('teams').find((t) => t.id === teamId)!.data;
+  const group = capture.legacy ? capture.docs('groups').find((g) => g.data.standings?.[teamId]) : capture.docs('divisions').find((g) => g.id === divisionId);
+  return group ? group.data.name.trim() : null;
+}
+
 function teamCause(d: Difference, capture: OldCapture): Cause | null {
   const docs = capture.docs('teams');
   switch (d.kind) {
@@ -40,7 +47,7 @@ function teamCause(d: Difference, capture: OldCapture): Cause | null {
       const names = docs.map((t) => (t.data.name as string).trim());
       return capture.legacy && same(d.old, names) && same(d.now, [...names].sort(new Intl.Collator('pl').compare)) ? 'unsorted' : null;
     }
-    case 'team badge': return d.old === null && !docs.find((t) => t.id === d.id)!.data.division ? 'badge' : null;
+    case 'team badge': return d.old === null && !docs.find((t) => t.id === d.id)!.data.division && d.now === groupOf(capture, d.id) ? 'badge' : null;
     case 'team players': {
       const gone = (list(d.old) as [string][]).filter(([name]) => !(list(d.now) as [string][]).some(([n]) => n === name));
       const kept = (list(d.old) as [string][]).filter((p) => !gone.includes(p));
