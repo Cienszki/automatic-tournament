@@ -35,9 +35,12 @@
 
 /* -- The columns -------------------------------------------------------------------------------------- */
 
-.tm-cols { width: 100%; max-width: 2200px; margin-inline: auto; padding: 20px var(--gut) 28px; display: grid; gap: 32px 44px; align-content: start; transition: opacity 120ms; }
+.tm-cols { width: 100%; max-width: 2200px; margin-inline: auto; padding: 20px var(--gut) 28px; display: grid; gap: 32px 44px; align-content: start; }
 /* The band shows the next team already; its page is on the way. */
-.tm-cols[data-late] { opacity: .3; transition: opacity 160ms 90ms; }
+.tm-cols > :not(.tm-side, .tm-scrim) { transition: opacity 180ms ease-in, filter 180ms ease-in; }
+.tm-cols[data-late] > :not(.tm-side, .tm-scrim) { opacity: 0; filter: blur(12px); }
+/* Only after a move inside Drużyny (TeamsSection.tsx): the page a visitor comes to stands at once. */
+.tm[data-went] .tm-cols:not([data-late]) > :not(.tm-side, .tm-scrim) { animation: tm-mist 320ms ease-out backwards; }
 .tm-col, .tm-room { min-width: 0; }
 .tm-room { container-type: inline-size; }
 @media (min-width: 764px) {
