@@ -31,9 +31,10 @@
 export const PAGES = {
   // ── The main site of a tournament (SCREENS.md 2) ──
   '/[tournamentSlug]': 'the main site: the eight sections of the home page (SCREENS.md 2)',
-  '/[tournamentSlug]/rules': 'rules, linked from Start; stays a page of the tournament (SCREENS.md 3)',
-  '/[tournamentSlug]/prizes': 'prizes, "Nagrody" in the navbar where the organizer switches prizes on (SCREENS.md 3)',
-  '/[tournamentSlug]/privacy': 'privacy policy, required by law; linked from registration and rules (SCREENS.md 3)',
+  '/[tournamentSlug]/rules': "Regulamin in the frame (WP-09g): the rulebook and 'ask the rules'; linked from Start, registration and search",
+  '/[tournamentSlug]/rules/[section]': "a section of the rulebook at its own address (NAVIGATION.md 3): the same page open there; the contents and search link it",
+  '/[tournamentSlug]/prizes': "Nagrody in the frame (WP-09g), where the organizer switches prizes on; the old pages' navbar, search and the site map link it",
+  '/[tournamentSlug]/privacy': "the privacy policy, required by law, in the frame (WP-09g); linked from the account's menu and registration",
   '/[tournamentSlug]/teams': "Drużyny in the frame (WP-09b): S12's teams view until WP-09e replaces it; the rail's Drużyny",
   '/[tournamentSlug]/schedule': "Terminarz in the frame (WP-09b): S12's schedule view and its match dialog until WP-09c replaces it; the rail's Terminarz",
   '/[tournamentSlug]/matches/[matchId]': "a match's address (NAVIGATION.md 3): Terminarz until WP-09c draws the match sheet there; the search index's matches",
@@ -115,7 +116,7 @@ export const API = {
   '/api/v1/search': { callers: ['src/features/site/components/SearchDialog.tsx'], reason: "the frame's search index, loaded the first time search opens (WP-09b)" },
   '/api/v1/me/places': { callers: ['src/features/site/components/use-visitor.ts'], reason: "the frame's per-person places: the visitor's team, caster and staff roles (WP-09b)" },
   '/api/v1/stats/dataset': { planned: 'WP-09f points the stats hub at it', reason: "the stats hub's dataset computed from PostgreSQL, built ahead of the move" },
-  '/api/rules-assistant': { callers: ['src/components/rules/RulesAssistant.tsx'], reason: 'the AI that answers questions about the rules' },
+  '/api/rules-assistant': { callers: ['src/features/content/components/rules/talk.ts'], reason: 'the AI that answers questions about the rules' },
   '/api/player-heroes': { callers: ['src/components/team/MyTeamView.tsx'], reason: "a player's heroes in the team views" },
   '/api/casters': { callers: ['src/components/account/CasterDesk.tsx', 'src/components/tournament/FullScreenHomePage.tsx', 'src/features/site/components/use-visitor.ts'], reason: "casters of a match, the caster desk, and the frame's caster check" },
   '/api/caster-requests': { callers: ['src/components/account/AccountPage.tsx', 'src/components/caster-corner/CasterCorner.tsx'], reason: 'asking to cast' },

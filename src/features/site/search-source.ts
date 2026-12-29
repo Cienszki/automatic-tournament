@@ -6,6 +6,7 @@
 // finds them; WP-09c gives Terminarz its one way to cut a schedule into steps, and this uses it then.
 
 import 'server-only';
+import { buildRulebook } from '@/features/content';
 import { STATS_PAGES, statsPageTitle } from '@/features/stats';
 import { formatDate, type DateContext } from '@/platform/format';
 import type { SiteFeatures } from './domain/navigation';
@@ -83,6 +84,10 @@ function sections(rows: SearchRows, ctx: SearchContext, t: Translate): SearchSou
   return list.flatMap(([on, place, title]) => (on ? [{ place, title }] : []));
 }
 
+/** A section by its word in the address (`/rules/spoznienia`), as the rules page names it. */
+const sectionWords = (rules: SearchRows['rules']): SearchSource['rules'] =>
+  buildRulebook(rules.map((r, position) => ({ ...r, position, paragraphs: [] }))).map(({ slug, title }) => ({ id: slug, title }));
+
 export function searchSourceOf(rows: SearchRows, ctx: SearchContext, t: Translate): SearchSource {
   const played = rows.matches.some((m) => m.status === 'completed');
   return {
@@ -93,6 +98,6 @@ export function searchSourceOf(rows: SearchRows, ctx: SearchContext, t: Translat
     steps: steps(rows, ctx, t),
     // The stats pages only once there is something to count.
     statsPages: played ? STATS_PAGES.map((p) => ({ id: p.id, title: statsPageTitle(p, ctx.format), blurb: p.blurb })) : [],
-    rules: rows.rules,
+    rules: sectionWords(rows.rules),
   };
 }

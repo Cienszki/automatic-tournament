@@ -63,6 +63,14 @@ describe('the rewrites with an old site to forward to', () => {
     expect((await routed('/wiosenna/schedule')).url).toBe(`${OLD}/wiosenna/schedule`);
   });
 
+  it("serves the organizer's pages and the rules' sections here, and the old site's own there", async () => {
+    for (const path of ['/pdl-s2/rules', '/pdl-s2/rules?rule=2.7.2', '/pdl-s2/rules/spoznienia', '/pdl-s2/prizes', '/pdl-s2/privacy']) {
+      expect(await routed(path), path).toEqual({ url: null, route: 'platform' });
+    }
+    expect((await routed('/pdl-s2/rules/spoznienia.rsc')).url).toBe(here('/pdl-s2/rules/spoznienia'));
+    for (const path of ['/pdl/rules', '/wiosenna/prizes', '/pdl/privacy']) expect((await routed(path)).url, path).toBe(`${OLD}${path}`);
+  });
+
   it('forward a path that only starts like a team or a player', async () => {
     for (const path of ['/pdl-s2/teams/abc/players', '/pdl-s2/teams/abc/matches', '/pdl-s2/teams/abc/players/def/games', '/pdl-s2/teams/a%20b',
       '/pdl-s2/teams/abc/standins/def', '/pdl-s2/schedule/abc', '/pdl-s2/schedules']) {

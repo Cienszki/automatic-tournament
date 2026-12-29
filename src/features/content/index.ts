@@ -3,7 +3,7 @@
 // reads. Does not own the statistics and tables a prize looks at (stats, formats), the assistant's
 // answers (src/app/api/rules-assistant) or the organizer's editing (WP-18).
 // Entry points: buildRace, buildRulebook (pure); the server reads getPrizeRace and getRulebook are
-// in queries.ts, the pages' components in view.ts.
+// in queries.ts, the pages’ components in view.ts.
 
 export { buildRace, needsStatistics, type PrizeItem, type PrizeRow, type PrizeTeam, type RaceFacts, type RaceLine, type Standing } from './domain/race';
 export { parsePrizeRule, PRIZE_ROLES, prizeRuleSchema, type PrizeRole, type PrizeRule } from './domain/prize-rule';

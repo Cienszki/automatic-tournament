@@ -32,8 +32,8 @@ describe('the race for a full pool', () => {
       ['statistic', 'Najlepszy support', 1], ['hand', 'Dla widza', 1],
     ]);
     expect(lines[0].items).toEqual([
-      { id: '1', name: null, note: 'Do podziału w drużynie', quantity: null, money: { amount: 5000, currency: 'PLN' }, imageUrl: null },
-      { id: '2', name: 'DM 5 Blink S', note: null, quantity: 5, money: null, imageUrl: '/mouse.webp' },
+      { id: '1', name: null, note: 'Do podziału w drużynie', written: false, quantity: null, money: { amount: 5000, currency: 'PLN' }, imageUrl: null },
+      { id: '2', name: 'DM 5 Blink S', note: null, written: false, quantity: 5, money: null, imageUrl: '/mouse.webp' },
     ]);
   });
 

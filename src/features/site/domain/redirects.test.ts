@@ -44,6 +44,10 @@ describe("where a place's address leads today", () => {
     expect(pathNow({ kind: 'schedule' })).toBe('/schedule');
     expect(pathNow({ kind: 'teams' })).toBe('/teams');
     expect(isBuilt({ kind: 'schedule', step: 'round-2' })).toBe(false);
+    expect(pathNow({ kind: 'rules' })).toBe('/rules');
+    expect(pathNow({ kind: 'rules', section: 'kary' })).toBe('/rules/kary');
+    expect(pathNow({ kind: 'prizes' })).toBe('/prizes');
+    expect(pathNow({ kind: 'privacy' })).toBe('/privacy');
   });
 
   it("opens the rest on today's page for it", () => {
@@ -61,7 +65,6 @@ describe("where a place's address leads today", () => {
     expect(pathNow({ kind: 'my-team' })).toBe('/my-team');
     expect(pathNow({ kind: 'caster' })).toBe('/caster');
     expect(pathNow({ kind: 'card-duel', id: 'd1' })).toBe('/cards/duel/d1');
-    expect(pathNow({ kind: 'rules', section: 'kary' })).toBe('/rules');
     expect(pathNow({ kind: 'account', tab: 'notifications' })).toBe('/account');
     expect(pathNow({ kind: 'account' })).toBe('/account');
   });

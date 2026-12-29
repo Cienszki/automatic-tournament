@@ -3,8 +3,7 @@
 
 import 'server-only';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
-import { deriveModel, standingsPerGroup } from '@/features/stats';
-import { getCachedDataset } from '@/features/stats/queries';
+import { deriveModel, standingsPerGroup, type StatsDataset } from '@/features/stats';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
 import {
   getDb, groups, groupTeams, matches, players, prizes, ruleParagraphs, ruleSections, scoped, stages, teamMembers, teams, tournaments, type Db,
@@ -104,16 +103,21 @@ const getContest = cachedQuery(
   { name: 'content.contest', tags: (tournamentId) => tournamentTags(tournamentId, 'teams', 'matches', 'standings', 'bracket') },
 );
 
-/**
- * The race for the prizes; empty when the organizer has listed none. The statistics' dataset (the
- * stats feature's own cached one) is read only when a prize is decided by them.
- */
-export async function getPrizeRace(tournamentId: string): Promise<RaceLine[]> {
-  const rows = await getPrizes(tournamentId);
-  if (!rows.length) return [];
-  const [view, dataset] = await Promise.all([getContest(tournamentId), needsStatistics(rows) ? getCachedDataset(tournamentId) : null]);
+/** Everything the race is built from, the season's dataset included when a prize is decided by it. */
+export function raceOf(rows: PrizeRow[], view: ContestView, dataset: StatsDataset | null): RaceLine[] {
   return buildRace(rows, {
     contest: view.contest, teams: new Map(view.teams.map((t) => [t.id, t])), outOfPlay: new Set(view.outOfPlay),
     model: dataset?.perfs.length ? deriveModel(dataset) : null,
   });
+}
+
+/**
+ * The race for the prizes; empty when the organizer has listed none. `readDataset` is the stats
+ * feature's cached read (the page passes it), asked only when a prize is decided by the statistics.
+ */
+export async function getPrizeRace(tournamentId: string, readDataset: (tournamentId: string) => Promise<StatsDataset | null>): Promise<RaceLine[]> {
+  const rows = await getPrizes(tournamentId);
+  if (!rows.length) return [];
+  const [view, dataset] = await Promise.all([getContest(tournamentId), needsStatistics(rows) ? readDataset(tournamentId) : null]);
+  return raceOf(rows, view, dataset);
 }

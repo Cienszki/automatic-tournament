@@ -64,6 +64,11 @@ describe('the rest of the index', () => {
     expect(source.matches.map((m) => m.sub)).toEqual(['2:0, wtorek, 20 paź', 'środa, 21 paź', '']);
   });
 
+  it('names a rules section by its word in the address', () => {
+    expect(searchSourceOf(rows({ rules: [{ id: '2f2h', title: 'Spóźnienia' }, { id: 'x9', title: '3. Kary' }] }), ctx(), t).rules)
+      .toEqual([{ id: 'spoznienia', title: 'Spóźnienia' }, { id: 'kary', title: 'Kary' }]);
+  });
+
   it('lists the stats pages only once a match is played', () => {
     expect(searchSourceOf(rows({ matches: [match({ id: '1' })] }), ctx(), t).statsPages).toEqual([]);
     const played = searchSourceOf(rows({ matches: [match({ id: '1', status: 'completed', scoreA: 1, scoreB: 0 })] }), ctx({ format: 'league' }), t).statsPages;

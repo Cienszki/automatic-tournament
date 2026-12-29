@@ -29,7 +29,10 @@ export interface PrizeItem {
   id: string;
   /** The prize's name; null for money. */
   name: string | null;
+  /** What the organizer adds about the thing: a hint on the page. */
   note: string | null;
+  /** The note of a row from the old platform, which has no rule yet: part of what the page says. */
+  written: boolean;
   quantity: number | null;
   money: { amount: number; currency: string } | null;
   imageUrl: string | null;
@@ -81,7 +84,7 @@ function itemOf(row: PrizeRow): PrizeItem {
   // Rows from the old platform may hold the prize itself in the description.
   const name = row.details?.trim() || (money ? null : row.description.trim());
   const note = row.details?.trim() || money ? row.description.trim() : '';
-  return { id: row.id, name: name || null, note: note || null, quantity: row.quantity, money, imageUrl: row.imageUrl };
+  return { id: row.id, name: name || null, note: note || null, written: row.rule === null, quantity: row.quantity, money, imageUrl: row.imageUrl };
 }
 
 const teamsOf = (facts: RaceFacts, ids: readonly string[]): PrizeTeam[] => ids.flatMap((id) => facts.teams.get(id) ?? []);

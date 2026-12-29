@@ -68,8 +68,3 @@ function toNumbered(p: RuleParagraph, section: RuleSection, ref: string, isSubPa
     isSubParagraph,
   };
 }
-
-/** DOM id of a paragraph row on the rules page — the scroll target for citations. */
-export function ruleAnchorId(paragraphId: string): string {
-  return `rule-${paragraphId}`;
-}

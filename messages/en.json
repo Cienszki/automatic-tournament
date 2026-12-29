@@ -1244,5 +1244,83 @@
       "up": "Close, one level up",
       "help": "Shortcuts"
     }
+  },
+  "rulesPage": {
+    "title": "Rules",
+    "onDiscord": "The rules are on Discord",
+    "none": "This tournament has no rulebook.",
+    "commentary": "Organizer’s comment",
+    "ask": {
+      "title": "Ask about the rules",
+      "submit": "Ask",
+      "placeholder": "Your question",
+      "followUp": "Ask more",
+      "newTalk": "New conversation",
+      "thinking": "Looking in the rules",
+      "notCovered": "The rules do not settle this fully, so ask the admins <discord>on Discord</discord>.",
+      "left": "Questions left today: {n}",
+      "noneLeft": "That is all for today, come back tomorrow",
+      "needsAccount": "Answers are for signed-in visitors.",
+      "signInAnswer": "Sign in and the answer will show up here.",
+      "changeQuestion": "Change the question",
+      "discord": "Discord",
+      "google": "Google",
+      "mistakes": "AI can be wrong, so in important matters ask <discord>on Discord</discord>.",
+      "off": "The assistant is switched off right now. Ask the admins <discord>on Discord</discord>.",
+      "failed": "No answer came back. Try again in a moment.",
+      "examples": {
+        "late": "How late can we be for a match?",
+        "standin": "Who agrees to a stand-in?",
+        "disconnect": "What if a player disconnects during the game?",
+        "lan": "Who goes through to the LAN finals?",
+        "advance": "Who goes through?"
+      }
+    }
+  },
+  "prizesPage": {
+    "title": "Prizes",
+    "none": "The prizes will be announced soon.",
+    "place": "Place {from}",
+    "places": "Places {from}–{to}",
+    "item": "{n}× {name}",
+    "afterFinal": "after the final",
+    "running": "{n, plural, one {1 team still in} other {still in: {n} of {of} teams}}",
+    "finalMvp": "Most fantasy points in the final",
+    "inRole": "{how} {role, select, carry {among carries} mid {among mids} offlane {among offlaners} soft_support {among soft supports} hard_support {among hard supports} other {among supports}}",
+    "statistic": {
+      "kills": "{by, select, game {Most kills in one game} other {Highest average kills per game}}",
+      "deaths": "{by, select, game {Most deaths in one game} other {Fewest deaths per game on average}}",
+      "assists": "{by, select, game {Most assists in one game} other {Highest average assists per game}}",
+      "kda": "{by, select, game {Highest KDA in one game} other {Highest average KDA}}",
+      "kp": "{by, select, game {Highest kill participation in one game} other {Highest average kill participation}}",
+      "streak": "{by, select, game {Longest kill streak without a death} other {Highest average kill streak}}",
+      "heroDamage": "{by, select, game {Most hero damage in one game} other {Highest average hero damage per game}}",
+      "hdpm": "{by, select, game {Most hero damage per minute in one game} other {Highest average hero damage per minute}}",
+      "gpm": "{by, select, game {Highest GPM in one game} other {Highest average GPM}}",
+      "xpm": "{by, select, game {Highest XPM in one game} other {Highest average XPM}}",
+      "lastHits": "{by, select, game {Most last hits in one game} other {Highest average last hits per game}}",
+      "lhpm": "{by, select, game {Most last hits per minute in one game} other {Highest average last hits per minute}}",
+      "denies": "{by, select, game {Most denies in one game} other {Highest average denies per game}}",
+      "netWorth": "{by, select, game {Highest net worth in one game} other {Highest average net worth}}",
+      "neutralKills": "{by, select, game {Most neutrals killed in one game} other {Highest average neutrals killed per game}}",
+      "wards": "{by, select, game {Most wards placed in one game} other {Highest average wards placed per game}}",
+      "obsPlaced": "{by, select, game {Most Observer Wards placed in one game} other {Highest average Observer Wards placed per game}}",
+      "senPlaced": "{by, select, game {Most Sentry Wards placed in one game} other {Highest average Sentry Wards placed per game}}",
+      "dewards": "{by, select, game {Most wards destroyed in one game} other {Highest average wards destroyed per game}}",
+      "runes": "{by, select, game {Most runes picked up in one game} other {Highest average runes picked up per game}}",
+      "stacks": "{by, select, game {Most camps stacked in one game} other {Highest average camps stacked per game}}",
+      "heroHealing": "{by, select, game {Most hero healing in one game} other {Highest average hero healing per game}}",
+      "towerDamage": "{by, select, game {Most building damage in one game} other {Highest average building damage per game}}",
+      "towerKills": "{by, select, game {Most towers destroyed in one game} other {Highest average towers destroyed per game}}",
+      "roshanKills": "{by, select, game {Most Roshan kills in one game} other {Highest average Roshan kills per game}}",
+      "courierKills": "{by, select, game {Most couriers killed in one game} other {Highest average couriers killed per game}}",
+      "score": "{by, select, game {Most fantasy points in one game} other {Highest average fantasy points}}",
+      "buybacks": "{by, select, game {Most buybacks in one game} other {Highest average buybacks per game}}",
+      "multi": "{by, select, game {Most multi-kills in one game} other {Highest average multi-kills per game}}",
+      "rampages": "{by, select, game {Most rampages in one game} other {Highest average rampages per game}}"
+    }
+  },
+  "privacyPage": {
+    "title": "Privacy"
   }
 }

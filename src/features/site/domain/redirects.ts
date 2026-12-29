@@ -13,18 +13,20 @@ import { pathOf, type Place, type PlaceKind } from './places';
 
 /**
  * The places with a page of their own in the frame (`src/app/[tournamentSlug]/(site)`): S12's
- * Terminarz (without steps until WP-09c) and Drużyny (without a team page until WP-09e).
+ * Terminarz (without steps until WP-09c) and Drużyny (without a team page until WP-09e); Regulamin
+ * with its sections, Nagrody and Prywatność (WP-09g).
  */
 export function isBuilt(place: Place): boolean {
   switch (place.kind) {
     case 'schedule': return !place.step;
     case 'teams': return true;
+    case 'rules': case 'prizes': case 'privacy': return true;
     default: return false;
   }
 }
 
 /** The kinds of place that have a page in the frame in some form. */
-export const BUILT_KINDS: readonly PlaceKind[] = ['schedule', 'teams'];
+export const BUILT_KINDS: readonly PlaceKind[] = ['schedule', 'teams', 'rules', 'prizes', 'privacy'];
 
 const view = (key: string, extra: Record<string, string> = {}) => `?${new URLSearchParams({ view: key, ...extra }).toString()}`;
 
@@ -47,8 +49,7 @@ function standIn(place: Place): string {
     case 'prep': return view('prep');
     case 'pickem': return view('pickem');
     case 'cards': case 'card-game': return view('cards');
-    // The old rules page and account have no sub-pages: a section or a tab opens the page.
-    case 'rules': return pathOf({ kind: 'rules' });
+    // The old account has no sub-pages: a tab opens the page.
     case 'account': return pathOf({ kind: 'account' });
     // These old pages exist at their own addresses already.
     default: return pathOf(place);
