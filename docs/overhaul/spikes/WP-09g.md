@@ -6,7 +6,7 @@ Written on 2026-12-29 by Opus, on branch `wp/09g-content`. The three pages left 
 
 - **`src/features/content/domain`** (pure, tested): `rulebook.ts` (sections with an address, rules numbered by the function the assistant's route uses, "pkt. 2.4" as a link), `examples.ts` (which example questions the rulebook can answer), `prize-rule.ts` (the four rules, their zod schema, the place read off an old row's category), `contest.ts`, `bracket.ts` and `placings.ts` (teams in the running, final places from the brackets and tables), `leaders.ts` (the best of a statistic, from the stats feature's metrics), `race.ts` (the lines).
 - **`queries.ts`**: `getRulebook`, `getPrizeRace`. The statistics come in from the page's `load.ts` (the cached dataset), because only `src/app` may read another feature's queries; they are asked for only when a rule needs them.
-- **`components/`**: `rules/` (contents, folding, commentary, the assistant's panel), `prizes/`, `privacy/` (the policy's text; the prototype's screen now shows the same component). Entries: `index.ts` (pure), `view.ts` (components).
+- **`components/`**: `rules/` (contents, folding, commentary, the assistant's panel), `prizes/`, `privacy/` (the policy's text; the prototype's screen now shows the same component). Entries: `index.ts` (pure), and one for each page's components (`view-rules.ts`, `view-prizes.ts`, `view-privacy.ts`), so no page loads another's.
 - **Pages** in `src/app/[tournamentSlug]/(site)/`: `rules`, `rules/[section]`, `prizes`, `privacy`, all `force-static` and refreshed by tags. Old `?rule=` and home addresses of the three places lead here.
 - **Database, migration `0002`** (additive): `prizes` got `rule`, `quantity`, `amount`, `currency`, `image_url`, `winner_team_id`, `winner_steam_id64`, `winner_name`, with checks (money has a currency, one winner at most). SCHEMA.md updated. **WP-09c and WP-09e also have a migration 0002: whoever merges later renumbers.**
 - **Wiosenna's seven prizes** are an owner correction of the import (`owner-corrections.json`, kind `prizes`), pictures in `public/logos/wiosenna/prizes/`. A database imported earlier gets them with `npx tsx scripts/import/local-prizes.ts` (local databases only; it refuses a remote one). Staging gets them with its next import.
@@ -28,6 +28,10 @@ Written on 2026-12-29 by Opus, on branch `wp/09g-content`. The three pages left 
 
 - **Ties.** Players with the same value share the place and stand in order of name, then account. Three are shown; more only when they all share the first place. All first ones are marked.
 - **When a place has no holder.** A place shows its team only when the format decides it. Two teams that share 3–4 fill a prize for "3–4"; a prize for "3" alone stays "po finale". In a league only the highest division counts. Group tables are not projected mathematically: a team is out when it is eliminated, rejected or banned, or lost its last bracket match.
+- **A rejected or banned team wins no place.** Its place stays "po finale" until the organizer names a winner, and nobody moves up (question 4). A team that was only knocked out keeps its place.
+- **A winner the organizer names** belongs to the prizes they named it on: prizes with different winners are different lines, a prize without one stands apart. An account without a name shows as "Nieznany (ID: …)".
+- **The final** is the last of the bracket's regular matches. A grand-final reset nobody needed is passed over; a rematch stands for the match it replaces; matches added beside the bracket count nowhere.
+- **The organizer's addresses** (pictures, the graphic, Discord) are shown only over https, or as a file of this site.
 - **After the final a statistic keeps its best three,** the winner large and marked, as the prototype draws it.
 - **MVP of the final** is the most fantasy points in the whole final, as PRIZES.md says; the prototype showed the average of its games.
 - **"Deaths" and other statistics where less is better:** the single game counts the most, the average the fewest. A zero is not shown where more is better.
@@ -41,7 +45,7 @@ Written on 2026-12-29 by Opus, on branch `wp/09g-content`. The three pages left 
 
 - Statements on a cold cache: rulebook 2; prizes 1, and the contest 7, whatever the size (tested), plus the dataset's own reads when a rule needs a statistic. Warm: none.
 - HTML: `/pdl-s2/rules` 166 kB, `/wiosenna/prizes` 75 kB, `/letnia/privacy` 84 kB. A warm page answers in 3 to 5 ms.
-- First-load JS: Next prints 304 kB for the three pages, against 132 kB for Drużyny, but the difference is the sign-in code the root layout loads on every page. Their own share is about 12 kB.
+- First-load JS: Next prints 303 kB for Regulamin, 135 kB for Nagrody and 130 kB for Prywatność (Drużyny 132 kB). Regulamin's number includes the sign-in code, which the root layout loads on every page anyway. What a page adds to its layouts, gzipped: 7, 4 and 3 kB of code.
 - Filmstrip (cold phone, slow 4G): first paint 0.9 to 1.2 s; layout shift 0; every font of the first screen preloaded.
 - Parity (`_parity/content.parity.db.test.ts`): every section and rule of PDL, PDL S2 and Wiosenna has the number, text and commentary the old page printed (Letnia has no rules); every listed prize is there. The policy's text was compared with the old file by a script: no word differs.
 
@@ -50,4 +54,5 @@ Written on 2026-12-29 by Opus, on branch `wp/09g-content`. The three pages left 
 1. **The assistant answers from the old rulebook.** Its route still reads Firestore, while the page reads PostgreSQL. They agree as long as the rules are edited on the old site and imported. Recommended: move the route's reading with WP-18, when organizers edit the rules on the new platform.
 2. **Should the MVP of the final be the total or the average?** Now the total, so a player who played every game has the advantage. Recommended: keep.
 3. **Should the notes of prizes be visible** ("Mysz bezprzewodowa, po jednej dla gracza")? Now a tooltip, which a phone cannot show. Recommended: keep hidden; put what matters in the name.
-4. **Letnia, PDL and PDL S2 have no Nagrody page,** because prizes are switched off there, so their address answers 404. Recommended: keep.
+4. **Should the teams below move up when a winning team was banned?** Now they keep their places and the empty one waits for the organizer. Statistics still count a banned team's players. Recommended: keep; the organizer decides each case.
+5. **Letnia, PDL and PDL S2 have no Nagrody page,** because prizes are switched off there, so their address answers 404. Recommended: keep.
