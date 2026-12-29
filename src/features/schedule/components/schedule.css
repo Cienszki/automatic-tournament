@@ -20,7 +20,8 @@
   zoom: var(--site-z); min-height: var(--room); display: flex; flex-direction: column; padding-bottom: 20px;
 }
 @media (max-width: 1023px) {
-  .sch { --room: calc(100dvh - var(--site-top) - 50px); min-height: calc(var(--room) - var(--site-bottom)); }
+  /* The smallest window: nothing changes its size while the browser's address bar goes. */
+  .sch { --room: calc(100svh - 58px); min-height: calc(var(--room) - var(--site-bottom)); }
 }
 
 /* -- A name as large as its room lets it be (TeamName.tsx) ------------------------------------------ */
@@ -95,6 +96,8 @@
 .facts-act.facts-strong { color: var(--title); }
 .facts-act:hover { text-decoration: underline; }
 .facts-act:focus-visible { box-shadow: 0 0 0 2px var(--site-accent); }
+/* A finger's target of 44 px around the word. */
+@media (max-width: 1023px) { .facts-act::after { content: ""; position: absolute; inset: -13px -6px -15px; } }
 .pl-facts { grid-area: f; flex-wrap: nowrap; justify-content: center; column-gap: 11px; max-width: 100%; height: 18px; white-space: nowrap; }
 
 /* -- The days of a page (Poster.tsx, DaysPoster) ------------------------------------------------------ */
@@ -117,6 +120,7 @@
 .divs { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 28px 44px; }
 .div-col { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 6px; }
 .div-head { display: flex; align-items: center; gap: 10px; min-height: 40px; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 2px solid var(--tier); color: color-mix(in srgb, var(--tier) 72%, var(--ink)); outline: none; }
+@media (max-width: 1023px) { .div-head { min-height: 44px; } }
 .div-head img { width: 32px; height: 32px; object-fit: contain; }
 .div-head h2 { font-size: 20px; line-height: 1; text-transform: uppercase; color: inherit; }
 .div-head:hover h2, .div-head:focus-visible h2 { text-decoration: underline; text-underline-offset: 4px; }
@@ -188,6 +192,8 @@
 /* -- A poster narrower than 640 px: a phone ------------------------------------------------------------ */
 
 @container (max-width: 1000px) { .divs { grid-template-columns: repeat(min(var(--columns), 2), minmax(0, 1fr)); } }
+/* The narrowest phones: a live match's line with its group and "Oglądaj" fits. */
+@container (max-width: 300px) { .pl-facts { column-gap: 7px; } .facts > .facts-live { gap: 6px; letter-spacing: .06em; } }
 @container (max-width: 639px) {
   .poster-in { gap: 0; }
   .pl { height: auto; padding: 12px 4px; border-radius: 0; }

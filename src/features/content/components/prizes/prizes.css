@@ -2,7 +2,7 @@
    the window on a computer and standing one under another in a narrow one. --m: a place's metal. */
 
 .pz { --h: 100dvh; }
-@media (max-width: 1023px) { .pz { --h: calc(100dvh - var(--site-top) - var(--site-bottom)); } }
+@media (max-width: 1023px) { .pz { --h: calc(100svh - var(--site-bottom)); } }
 .pz [data-metal="gold"] { --m: #e3b23c; }
 .pz [data-metal="silver"] { --m: #b9c2cc; }
 .pz [data-metal="bronze"] { --m: #cd8145; }

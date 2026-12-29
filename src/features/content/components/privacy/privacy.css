@@ -17,9 +17,11 @@
 .pv-contents a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pv-contents svg { flex: none; width: 14px; height: 14px; margin-top: 3px; }
 .pv > section { margin-top: 36px; scroll-margin-top: 20px; }
-@media (max-width: 1023px) { .pv > section { scroll-margin-top: calc(var(--site-top, 0px) + 16px); } }
 .pv h2 { padding-bottom: 12px; border-bottom: 1px solid var(--line, currentColor); font-size: 21px; font-weight: 700; line-height: 1.4; color: var(--ink-heading, inherit); }
 .pv h4 { padding-top: 8px; font-size: 14px; font-weight: 600; }
 .pv section ul { list-style: disc; padding-left: 24px; }
 .pv section li + li { margin-top: 6px; }
 .pv > .pv-end { margin-top: 36px; font-size: 14px; color: var(--ink-muted, inherit); }
+
+/* A finger's target of 44 px. */
+@media (max-width: 1023px) { .pv-contents a { padding-block: 12px; } }

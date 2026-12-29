@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PAGES } from '@/components/stats-hub/catalog';
 import {
-  CATEGORY_IDS, CATEGORY_PAGES, categoryOf, GUEST, navigationModel, railPlaces, shownWords, statsOrder, wordOf, wordPlace,
+  CATEGORY_IDS, CATEGORY_PAGES, categoryOf, GUEST, navigationModel, phonePlaces, railPlaces, shownWords, statsOrder, wordOf, wordPlace,
   type NavigationInput, type SiteFeatures,
 } from './navigation';
 import type { Place } from './places';
@@ -67,6 +67,15 @@ describe('the model', () => {
     expect(noLogo.home.key).toBe('1');
     expect(noLogo.places[0]).toMatchObject({ id: 'start', key: '1' });
     expect(railPlaces(noLogo).map((p) => p.id)).toEqual(['schedule', 'tables', 'teams', 'stats']);
+  });
+
+  it('gives the phone Start and the rail’s places, with an inline logo or without', () => {
+    const expected = ['start', 'schedule', 'tables', 'teams', 'stats'];
+    for (const inlineLogo of [true, false]) {
+      const phone = phonePlaces(navigationModel({ kind: 'start' }, input({ inlineLogo })));
+      expect(phone.map((p) => p.id)).toEqual(expected);
+      expect(phone.filter((p) => p.current).map((p) => p.id)).toEqual(['start']);
+    }
   });
 
   it('marks the current word, Start included', () => {

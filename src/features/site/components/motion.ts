@@ -1,6 +1,6 @@
 // "Mgła" (NAVIGATION.md section 8): a move between pages of the frame is a cross-fade through a blur,
 // with its smaller version for a tab of the same place, as a View Transition around Next's client
-// navigation. The rail, the phone's bars and the folder tabs are groups of their own that never
+// navigation. The rail, the phone's bar and the folder tabs are groups of their own that never
 // animate (site.css). Reduced motion, or a browser without View Transitions: the page is swapped at
 // once. A move never waits for data before it starts: when the new page is not on screen within
 // 150 ms (it was not prefetched), the transition is skipped, the old page stays usable and the frame

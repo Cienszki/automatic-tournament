@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { search, type SearchIndex, type SearchItem } from '../domain/search';
 import { useFrame } from './frame-context';
+import { useLayer } from './layers';
 
 /** The index, asked for once per tournament and kept while the frame is mounted. */
 const loaded = new Map<string, Promise<SearchIndex>>();
@@ -79,6 +80,7 @@ export default function SearchDialog() {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const close = () => setSearchOpen(false);
+  useLayer(searchOpen, close);
 
   useEffect(() => {
     loadIndex(data.tournamentId).then(setIndex, () => setFailed(true));

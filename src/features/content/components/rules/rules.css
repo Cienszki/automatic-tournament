@@ -12,8 +12,6 @@
 .rl-contents { display: none; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 .rl-side { order: -1; }
 .rl-text { min-width: 0; }
-/* A phone's top bar covers the start of what is scrolled to. */
-@media (max-width: 1023px) { .rl { --rl-over: var(--site-top); } }
 
 @container content (min-width: 1024px) {
   .rl { grid-template-columns: minmax(200px, 240px) minmax(0, 780px); justify-content: center; gap: 40px 56px; --rl-n: 3.7rem; }
@@ -33,7 +31,7 @@
 .rl-contents a[data-on] { color: var(--ink-heading); font-weight: 600; }
 .rl-contents a[data-on]::before { transform: none; }
 
-.rl-section { scroll-margin-top: calc(var(--rl-over, 0px) + 16px); border-top: 1px solid var(--line); }
+.rl-section { scroll-margin-top: 16px; border-top: 1px solid var(--line); }
 .rl-section:last-child { border-bottom: 1px solid var(--line); }
 .rl-section h2 button { display: flex; width: 100%; align-items: baseline; padding: 20px 4px 18px 0; font-size: 21px; line-height: 1.2; color: var(--ink-heading); outline-offset: 2px; }
 .rl-section h2 .rl-n { font-size: .82em; text-align: left; }
@@ -120,3 +118,13 @@
 /* Its line is kept while it is not known who is looking, so nothing below it moves. */
 .rl-note [data-unknown] { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .rl-a, .rl-think i { animation: none; } .rl-rule::before, .rl-chevron, .rl-contents a::before { transition: none; } }
+
+/* A finger's target of 44 px. The words of a link keep their place: only the area around them grows. */
+@media (max-width: 1023px) {
+  .rl-rule a.rl-n { z-index: 1; margin-block: -9px; padding-block: 9px; }
+  .rl-mark { width: 44px; height: 44px; margin: -8px -6px; }
+  .rl :is(.rl-body, .rl-note-text, .rl-note, .rl-a) a, .rl-ref { position: relative; margin-inline: -11px; padding: 15px 11px; }
+  .rl-examples button, .rl-a li button, .rl-change { min-height: 44px; }
+  .rl-a li button { padding-block: 12px; }
+  .rl-again { margin: -14px -14px -14px auto; padding: 14px; }
+}

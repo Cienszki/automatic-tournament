@@ -1307,6 +1307,21 @@
       "label": "Sekcje",
       "start": "Start: {name}"
     },
+    "phone": {
+      "places": "Miejsca",
+      "open": "{here}. Otwórz nawigację",
+      "close": "Zamknij",
+      "discord": "Zaloguj przez Discord",
+      "google": "Zaloguj przez Google",
+      "live": "Na żywo",
+      "manyLive": "{n} na żywo",
+      "liveMatches": "Mecze na żywo",
+      "next": "Następny mecz",
+      "myNext": "Twój następny mecz",
+      "signUps": "Zapisy",
+      "days": "{n, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+      "hours": "{n} godz."
+    },
     "places": {
       "schedule": "Terminarz",
       "table": "Tabela",

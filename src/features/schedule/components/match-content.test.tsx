@@ -13,7 +13,7 @@ import { MatchContent } from './match/MatchContent';
 
 const visitor = vi.hoisted(() => ({ places: { team: null, caster: false } }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ prefetch: vi.fn() }) }));
-vi.mock('@/features/site/frame', () => ({ useFrame: () => ({ visitor, href: () => '/liga/caster' }) }));
+vi.mock('@/features/site/frame', async (real) => ({ ...(await real<typeof import('@/features/site/frame')>()), useFrame: () => ({ visitor, href: () => '/liga/caster' }) }));
 vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
 
 const member = (id: string, teamId: string, nickname: string, over: Partial<DetailRows['members'][number]> = {}): DetailRows['members'][number] =>

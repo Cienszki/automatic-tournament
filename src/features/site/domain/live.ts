@@ -23,6 +23,44 @@ export interface LiveState {
   next: number | null;
 }
 
+/** A match to come whose time is agreed, as the phone's bar shows it. Its words are the server's: they do not change. */
+export interface ComingMatch {
+  id: string;
+  at: number;
+  /** "śr 20:00". */
+  when: string;
+  /** "środa 23 grudnia, 20:00". */
+  whenLong: string;
+  /** Null: nobody knows yet who. */
+  teams: [ComingTeam | null, ComingTeam | null];
+}
+export interface ComingTeam { id: string; name: string; logoUrl: string | null }
+
+/** What the phone's bar says while nothing is live, before anybody's clock and team are known. */
+export interface Ahead {
+  /** When the sign-ups end, in epoch milliseconds; null when they are closed or have no end. */
+  closes: number | null;
+  /** The next match, then the next one of each team that has a later one, by time. */
+  matches: ComingMatch[];
+}
+
+export type Soon = { kind: 'signups'; closes: number } | { kind: 'next'; match: ComingMatch; mine: boolean };
+
+/** What the bar has at `now` for a visitor of `team`: the end of the sign-ups, else their own next match, else the next one. */
+export function soonOf({ closes, matches }: Ahead, team: string | null, now: number): Soon | null {
+  if (closes !== null && now < closes) return { kind: 'signups', closes };
+  const mine = team ? matches.find((m) => m.teams.some((t) => t?.id === team)) : undefined;
+  const match = mine ?? matches[0];
+  // One that nobody started is no longer the next, as for the live endpoint.
+  return match && now <= match.at + ASK_AFTER ? { kind: 'next', match, mine: match === mine } : null;
+}
+
+/** The time left until `at`, counted as Terminarz and Drużyny do beside the bar (`untilStart`, `useUntil`): the nearest day, under a day and a half hours. */
+export function timeLeft(at: number, now: number): { unit: 'days' | 'hours'; n: number } {
+  const hours = (at - now) / 3_600_000;
+  return hours >= 36 ? { unit: 'days', n: Math.round(hours / 24) } : { unit: 'hours', n: Math.max(1, Math.round(hours)) };
+}
+
 /** The page asks from a quarter before the next match, and gives up on one that nobody started. */
 export const ASK_BEFORE = 15 * 60_000;
 export const ASK_AFTER = 3 * 3_600_000;

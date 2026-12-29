@@ -19,11 +19,10 @@
   /* A live match's mark. The theme has no colour for it; the prototype's red, as the live site's. */
   --site-live: #e5534b;
   --site-ease: cubic-bezier(.2, .8, .2, 1);
-  /* The large-window zoom (as the live site's pages), the rail's width, the phone's bars. */
+  /* The large-window zoom (as the live site's pages), the rail's width, the phone's bar (phone.css). */
   --site-z: 1;
   --site-rail: 72px;
-  --site-top: 52px;
-  --site-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  --site-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
   --site-colmax: 1440px;
   --site-gut: 1rem;
 }
@@ -50,14 +49,13 @@ html.site-locked { overflow: hidden; }
 .site-scene { position: relative; z-index: 10; min-width: 0; }
 .site-page { position: relative; min-width: 0; }
 
-/* -- The layouts: the rail from 1024 px, the phone's bars below it ------------------------------- */
+/* -- The layouts: the rail from 1024 px, the phone's bar below it -------------------------------- */
 
 @media (min-width: 1024px) {
   .site { padding-left: calc(var(--site-rail) * var(--site-z)); }
-  .site-top, .site-tabbar { display: none; }
 }
 @media (max-width: 1023px) {
-  .site { padding-bottom: var(--site-bottom); }
+  .site { padding: 0 env(safe-area-inset-right, 0px) var(--site-bottom) env(safe-area-inset-left, 0px); }
   .site-rail { display: none; }
 }
 
@@ -131,31 +129,6 @@ html.site-locked { overflow: hidden; }
 }
 .site-dot { position: absolute; top: -4px; right: -6px; width: 8px; height: 8px; border-radius: 999px; background: var(--site-accent); box-shadow: 0 0 0 2px var(--site-surface); }
 
-/* -- The phone's stand-in (WP-09h replaces it) ------------------------------------------------------ */
-
-.site-top { position: sticky; top: 0; z-index: 30; height: var(--site-top); background: var(--site-surface); border-bottom: 1px solid var(--site-line); }
-.site-topbar { display: flex; align-items: center; gap: 4px; height: 100%; padding-inline: 8px 4px; }
-.site-toplogo { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding-inline: 8px; color: var(--site-heading); outline: none; }
-.site-toplogo-img { height: 22px; width: auto; max-width: 180px; object-fit: contain; }
-.site-toplogo-mark { height: 32px; width: 32px; object-fit: contain; border-radius: 6px; }
-.site-topname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
-.site-topbtn { display: grid; place-items: center; width: 44px; height: 44px; color: var(--site-ink); outline: none; }
-.site-topbtn .site-slot { width: 44px; height: 44px; }
-.site-topbtn:focus-visible .site-slot { box-shadow: inset 0 0 0 2px var(--site-accent); }
-
-.site-tabbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 30; background: var(--site-surface); border-top: 1px solid var(--site-line); padding-bottom: env(safe-area-inset-bottom, 0px); }
-.site-tabbar-in { display: grid; overflow-x: auto; scrollbar-width: none; }
-.site-tabbar-in::-webkit-scrollbar { display: none; }
-.site-tab-item {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-width: 48px; height: 58px; padding: 9px 2px 0;
-  color: var(--site-muted); outline: none; -webkit-tap-highlight-color: transparent; transition: color 150ms;
-}
-.site-tab-item[aria-current="page"] { color: var(--site-heading); }
-.site-tab-item::before { content: ""; position: absolute; top: -1px; left: 50%; width: 28px; height: 2px; margin-left: -14px; background: var(--site-accent); transform: scaleX(0); transition: transform 200ms var(--site-ease); }
-.site-tab-item[aria-current="page"]::before { transform: scaleX(1); }
-.site-tab-item:focus-visible { background: var(--site-wash); }
-.site-tab-word { font-size: 10px; font-weight: 600; line-height: 1.05; text-align: center; max-width: 100%; overflow-wrap: anywhere; }
-
 /* -- The page column and its folder tabs ------------------------------------------------------------ */
 
 /* An address that names nothing. */
@@ -177,8 +150,9 @@ html.site-locked { overflow: hidden; }
 .site[data-light] .site-ftabs { --ft-back: color-mix(in srgb, var(--site-text) 3%, transparent); --ft-hover: color-mix(in srgb, var(--site-text) 6%, transparent); }
 .site-ftabs[data-level="2"] { --ft-r: 8px; --ft-h: 36px; --ft-drop: 5px; --ft-pad: 13px; --ft-size: 11.5px; margin-top: 6px; }
 @media (max-width: 1023px) {
-  .site-ftabs { --ft-h: 40px; --ft-drop: 5px; --ft-pad: 12px; --ft-size: 11.5px; --ft-fade: 28px; }
-  .site-ftabs[data-level="2"] { --ft-h: 34px; --ft-drop: 4px; --ft-pad: 10px; --ft-size: 11px; }
+  /* A tab is a target of 44 px. */
+  .site-ftabs { --ft-h: 48px; --ft-drop: 4px; --ft-pad: 12px; --ft-size: 11.5px; --ft-fade: 28px; }
+  .site-ftabs[data-level="2"] { --ft-h: 46px; --ft-drop: 2px; --ft-pad: 10px; --ft-size: 11px; }
 }
 .site-ftabs-strip { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .site-ftabs-strip::-webkit-scrollbar { display: none; }
@@ -272,18 +246,18 @@ html.site-locked { overflow: hidden; }
 
 /* -- "Mgła" (motion.ts) ------------------------------------------------------------------------------- */
 
-/* Named groups: the scene (the page) moves; the rail, the phone's bars and the folder tabs never do. */
+/* Named groups: the scene (the page) moves; the rail, the phone's bar and the folder tabs never do. */
 .site-scene { view-transition-name: site-main; }
 .site-band { view-transition-name: site-band; }
 @media (min-width: 1024px) { .site-rail { view-transition-name: site-rail; } }
-@media (max-width: 1023px) { .site-top { view-transition-name: site-top; } .site-tabbar { view-transition-name: site-tabbar; } }
+@media (max-width: 1023px) { .site-bar { view-transition-name: site-bar; } }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 ::view-transition-group(site-main) { z-index: 1; animation: none; }
 ::view-transition-group(site-band) { z-index: 2; animation: none; }
-::view-transition-group(site-rail), ::view-transition-group(site-top), ::view-transition-group(site-tabbar) { z-index: 6; animation: none; }
-::view-transition-old(site-rail), ::view-transition-old(site-top), ::view-transition-old(site-tabbar) { animation: none; opacity: 0; }
-::view-transition-new(site-rail), ::view-transition-new(site-top), ::view-transition-new(site-tabbar) { animation: none; }
+::view-transition-group(site-rail), ::view-transition-group(site-bar) { z-index: 6; animation: none; }
+::view-transition-old(site-rail), ::view-transition-old(site-bar) { animation: none; opacity: 0; }
+::view-transition-new(site-rail), ::view-transition-new(site-bar) { animation: none; }
 ::view-transition-old(site-main), ::view-transition-new(site-main) { transform-origin: 50% 30vh; }
 
 @keyframes site-blur-out { to { opacity: 0; filter: blur(12px); } }

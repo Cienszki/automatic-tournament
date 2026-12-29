@@ -4,6 +4,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../messages/pl.json';
 import { bandTeams, nameFits } from '../domain/band';
@@ -14,6 +15,7 @@ import { teamPage } from '../domain/team-page';
 import { aMatchRow, aMemberRow, aModel, aSeason, aTeamRow, five, someRows, WORDS } from '../domain/testing';
 import { scaleOf, seriesOf } from './HistoryChart';
 import { PlayerPanel } from './PlayerPanel';
+import { SignUpsStrip } from './SignUpsStrip';
 import { Style } from './Style';
 import { TeamColumns } from './TeamColumns';
 import { TeamsSection } from './TeamsSection';
@@ -162,6 +164,25 @@ describe('← and →, and a swipe', () => {
     swipe(-100, 10);
     expect(frame.go).toHaveBeenCalledWith('/liga/teams/beta');
   });
+
+  it('is left to what scrolls sideways under the finger, and a touch the browser took is none', () => {
+    const { container } = show();
+    const root = container.querySelector<HTMLElement>('.tm-cols')!;
+    const swipe = (cancelled = false) => {
+      fireEvent.touchStart(root, { touches: [{ clientX: 300, clientY: 300 }] });
+      if (cancelled) fireEvent.touchCancel(root);
+      fireEvent.touchEnd(root, { changedTouches: [{ clientX: 200, clientY: 300 }] });
+    };
+    swipe(true);
+    root.style.overflowX = 'auto';
+    vi.spyOn(root, 'scrollWidth', 'get').mockReturnValue(900);
+    vi.spyOn(root, 'clientWidth', 'get').mockReturnValue(300);
+    swipe();
+    expect(frame.go).not.toHaveBeenCalled();
+    root.style.overflowX = '';
+    swipe();
+    expect(frame.go).toHaveBeenCalledOnce();
+  });
 });
 
 describe('the line-up', () => {
@@ -240,6 +261,22 @@ describe('the sign-ups', () => {
     vi.setSystemTime(Date.parse('2026-05-01T18:00:01.000Z'));
     show({ season, signUps });
     expect(screen.queryByRole('link', { name: /Zgłoś|Zapisz/ })).toBeNull();
+  });
+});
+
+describe('the time left of the sign-ups', () => {
+  const signUps = { taken: 3, places: 16, open: true, closes: { at: '2026-05-01T18:00:00.000Z', when: 'pt 01.05, 20:00' } };
+  const strip = <NextIntlClientProvider locale="pl" messages={{ teamPage: messages.teamPage }}><SignUpsStrip signUps={signUps} registerHref="/liga/register" /></NextIntlClientProvider>;
+
+  it('is the browser’s, in a room the server’s page keeps for it', () => {
+    vi.useFakeTimers({ now: Date.parse('2026-04-28T18:00:00.000Z') });
+    expect(renderToString(strip)).toContain('<span class="tm-signups-left">\u00a0</span>');
+    render(strip);
+    const room = () => document.querySelector('.tm-signups-left')!.textContent;
+    expect(room()).toBe('· za 3 dni');
+    expect(document.querySelector('.tm-signups-until')!.textContent).toBe('Zapisy do pt 01.05, 20:00 · za 3 dni');
+    act(() => { vi.setSystemTime(Date.parse('2026-05-01T16:59:59.000Z')); vi.advanceTimersByTime(1000); });
+    expect(room()).toBe('· 1:00:00');
   });
 });
 

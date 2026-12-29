@@ -8,7 +8,8 @@
 //   npm run dev:local -- --start --port 3108
 //   SHELL_BASE_URL=http://localhost:3108 SMOKE_BROWSER_CHANNEL=msedge npm run flow:shell
 //
-// SHELL_TOURNAMENTS names two tournaments (default: seed-liga,seed-swiss).
+// SHELL_TOURNAMENTS names two tournaments (default: seed-liga,seed-swiss). SHELL_SIGNUPS names one whose
+// sign-ups are open and have an end; without it the test of the time left is skipped.
 
 import { defineConfig, devices } from '@playwright/test';
 

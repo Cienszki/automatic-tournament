@@ -2,7 +2,7 @@
 // names are in the tournament's fonts (so that each is drawn as large as its box allows from the first
 // paint, before any font has loaded), and the sign-ups' numbers. Pure; plain JSON.
 
-import { asText, nameWidths } from '@/features/tournaments';
+import { asText, nameWidths, signUpsOpen, type Registration } from '@/features/tournaments';
 import type { Theme } from '@/platform/db/schema/json';
 import { teamDirectory, type TeamHeader } from './directory';
 import type { Season } from './season';
@@ -68,13 +68,11 @@ export interface SignUps {
   open: boolean;
 }
 
-export interface Registration { enabled: boolean; maxTeams?: number; closesAt?: string }
-
 /** The sign-ups, until the first matches are paired. A page is kept between visits, so what depends on the clock is left to the browser. */
 export function signUps(season: Season, registration: Registration, when: (iso: string) => string): SignUps | null {
   if (season.drawn) return null;
-  const { enabled, maxTeams, closesAt } = registration;
-  const open = enabled && season.status === 'registration';
+  const { maxTeams, closesAt } = registration;
+  const open = signUpsOpen(season.status, registration);
   return {
     taken: season.rows.teams.filter(takesPart).length, places: maxTeams ?? null, open,
     closes: open && closesAt ? { at: closesAt, when: when(closesAt) } : null,
