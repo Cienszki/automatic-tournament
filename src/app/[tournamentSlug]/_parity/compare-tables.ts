@@ -5,7 +5,7 @@ import { bracketShape } from '@/features/formats';
 import { chartOf, meeting, qualifierSections, type TablesView } from '@/features/tables';
 import type { Difference } from './compare';
 import type { OldCapture } from './old-capture';
-import { oldBracket, oldMeetings, oldRounds, oldTables } from './old-tables';
+import { oldBracket, oldMeetings, oldQualifier, oldRounds, oldTables } from './old-tables';
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -76,13 +76,22 @@ function swiss(out: Differences, capture: OldCapture, view: TablesView) {
     out.check('chart match', m.id, [m.round, m.stage, m.teams, m.score, records, m.stage === 'A' ? 'top' : 'bottom'], now && [now.col, now.stage, [now.a, now.b], now.state === 'played' ? [now.sa, now.sb] : null, now.record, now.band]);
   }
   out.check('chart matches', capture.slug, old.map((m) => m.id).sort(), cells.filter((c) => c.state !== 'future').map((c) => c.id).sort());
-  // The tables of the qualifier: each team's series and games over the committed rounds.
-  for (const row of qualifierSections(view).flatMap((s) => s.rows)) {
+  // The tables of the qualifier: which there are, in which order their teams stand, where the line is.
+  const sections = qualifierSections(view);
+  const expected = oldQualifier(capture);
+  out.check('qualifier tables', capture.slug, expected.map((s) => s.id), sections.map((s) => s.id));
+  for (const s of expected) {
+    const now = sections.find((x) => x.id === s.id);
+    out.check('qualifier order', s.id, s.rows, now?.rows.map((r) => r.teamId));
+    out.check('qualifier line', s.id, s.lines, now?.lines.map((l) => [l.after, l.kind]));
+  }
+  // Each team's series and games over the committed rounds.
+  for (const row of sections.flatMap((s) => s.rows)) {
     const mine = old.filter((m) => m.score && m.teams.includes(row.teamId)).map((m) => { const own = m.teams.indexOf(row.teamId); return [m.score![own], m.score![1 - own]]; });
     const sum = (i: number) => mine.reduce((n, s) => n + s[i], 0);
     out.check('qualifier row', row.teamId, [mine.filter(([a, b]) => a > b).length, mine.filter(([a, b]) => a < b).length, sum(0), sum(1)], [row.wins, row.losses, row.gamesWon, row.gamesLost]);
   }
-  out.check('qualifier teams', capture.slug, oldTables(capture)[0].rows.map((r) => r.teamId).sort(), qualifierSections(view).flatMap((s) => s.rows.map((r) => r.teamId)).sort());
+  out.check('qualifier teams', capture.slug, oldTables(capture)[0].rows.map((r) => r.teamId).sort(), sections.flatMap((s) => s.rows.map((r) => r.teamId)).sort());
 }
 
 export function compareTables(capture: OldCapture, view: TablesView): Difference[] {

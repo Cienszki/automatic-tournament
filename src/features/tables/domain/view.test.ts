@@ -52,6 +52,11 @@ describe('the tables of a season', () => {
     expect(groupProgress(world({ matches: days }).view, 'g1')).toEqual({ kind: 'played', n: 1, of: 3 });
     expect(groupProgress(world({ format: 'league', matches: days }).view, 'g1')).toEqual({ kind: 'matchday', n: 2, of: 3 });
     expect(groupProgress(world().view, 'g2')).toBeNull();
+    // A free pass, a tiebreak and a showmatch are none of the group's matches.
+    const more = [...days, inGroup('bye', 'c', 'd', { teamBId: null, status: 'bye' }), inGroup('tb', 'a', 'b', { kind: 'tiebreak', ...played(1, 0) }), inGroup('show', 'c', 'd', { kind: 'showmatch' }), matchRow({ id: 'other', groupId: 'g2', teamAId: 'e', teamBId: 'f' })];
+    expect(groupProgress(world({ matches: more }).view, 'g1')).toEqual({ kind: 'played', n: 1, of: 3 });
+    expect(groupProgress(world({ format: 'league', matches: more }).view, 'g1')).toEqual({ kind: 'matchday', n: 2, of: 3 });
+    expect(groupProgress(world({ matches: days.map((m) => ({ ...m, ...played(1, 1) })) }).view, 'g1')).toEqual({ kind: 'played', n: 3, of: 3 });
   });
 
   it('finds the match of two teams whichever of them is at home, a replay over the one it replaced, never a showmatch', () => {
@@ -59,6 +64,26 @@ describe('the tables of a season', () => {
       inGroup('first', 'a', 'b', { ...played(1, 0), status: 'void' }), inGroup('again', 'b', 'a', { replacesMatchId: 'first' }), inGroup('show', 'c', 'd', { kind: 'showmatch' }),
     ] });
     expect([meeting(view, 'g1', 'a', 'b')?.id, meeting(view, 'g1', 'b', 'a')?.id, meeting(view, 'g1', 'c', 'd'), meeting(view, 'g2', 'a', 'b')]).toEqual(['again', 'again', null, null]);
+  });
+});
+
+describe('the lines of the groups once the bracket is drawn', () => {
+  // Sixteen places; the first free passes go to the best of the two groups.
+  const real = (byes: number) => [1, 2, 3, 4].flatMap((round) => Array.from({ length: 2 ** (4 - round) }, (_, i) => matchRow({
+    id: `r${round}-${i + 1}`, stageId: 'playoffs', bracketSide: round === 4 ? 'final' : 'upper', round, bracketPosition: i + 1, teamAId: round === 1 ? 'a' : null, teamBId: round === 1 && i >= byes ? 'b' : null,
+    status: round === 1 && i < byes ? 'bye' : 'scheduled', nextWinnerMatchId: round === 4 ? null : `r${round + 1}-${Math.ceil((i + 1) / 2)}`, nextWinnerSlot: i % 2 ? 'b' : 'a',
+  })));
+  const sixteen: StageSettings[] = [{ kind: 'round_robin', settings: {} }, { kind: 'bracket', settings: { type: 'single', teams: 16, visible: true } }];
+  const highlights = [TOP2[0], { ...TOP2[1], count: 2 }];
+  const lines = (byes: number) => world({ stages: sixteen, highlights, matches: real(byes) }).view.groups[0].lines.map((l) => [l.after, l.kind === 'round' ? l.round.kind : l.kind, l.tone]);
+
+  it('say in which round each part enters it, when the free passes are as many as the first of the groups', () => {
+    expect(lines(2)).toEqual([[1, 'quarterfinal', 'step'], [3, 'eighthfinal', 'in']]);
+  });
+
+  it('say only who goes on when they are not', () => {
+    expect(lines(6)).toEqual([[3, 'playoffs', 'in']]);
+    expect(lines(0)).toEqual([[3, 'playoffs', 'in']]);
   });
 });
 

@@ -73,6 +73,46 @@ describe('the chart of a Swiss', () => {
   });
 });
 
+describe('an end shown in the chart', () => {
+  /** A qualifier stopped in the middle of a round, and the ways it can go on from there. */
+  function stopped(seed: number, rounds: number, open: number) {
+    const ids = field(12);
+    const cfg: LQConfig = { groupA: ids.slice(0, 4), groupB: ids.slice(4), seed: Object.fromEntries(ids.map((id, i) => [id, i + 1])), placementRounds: 3 };
+    const go = (real: LQMatch[], to: number, by: number, advanced: string[] | null) => {
+      const sim = seedSim({}, 12, mulberry32(by));
+      const out = real.map((m) => { if (m.done) return m; const [sa, sb] = sim.play(m.a, m.b!); return { ...m, sa, sb, done: true, winner: sa > sb ? m.a : m.b }; });
+      let on = advanced;
+      for (let round = Math.max(0, ...out.map((m) => m.round)) + 1; round <= to; round++) {
+        let p = plan(cfg, out, { advanced: on }, round);
+        if (p.kind === 'decide') { on = sim.pick(p.teams, p.spots); p = plan(cfg, out, { advanced: on }, round); }
+        if (p.kind !== 'pairings') break;
+        out.push(...p.pairings.map((pr, i): LQMatch => { const [sa, sb] = pr.b ? sim.play(pr.a, pr.b) : [2, 0]; return { id: `r${round}-${i}`, stage: pr.stage, slot: pr.slot, round, a: pr.a, b: pr.b, sa, sb, done: true, winner: sa > sb ? pr.a : pr.b }; }));
+      }
+      return { real: out, advanced: on };
+    };
+    const { real, advanced } = go([], rounds, seed, null);
+    // The last matches of the round are still to be played.
+    const last = real.filter((m) => m.round === rounds && m.b).slice(-open).map((m) => m.id);
+    const now = real.map((m): LQMatch => (last.includes(m.id) ? { ...m, sa: 0, sb: 0, done: false, winner: null } : m));
+    return { ends: chartOf(buildQualifier(ids, cfg.groupA, now, { advanced })).ends, finals: [1, 2, 3, 4].map((by) => { const over = go(now, 30, by, advanced); return buildQualifier(ids, cfg.groupA, over.real, { advanced: over.advanced }).placements; }) };
+  }
+
+  it('is never taken back, however the open matches end', () => {
+    let shown = 0;
+    let hidden = 0;
+    for (let seed = 0; seed < 6; seed++) for (const rounds of [2, 3, 4, 5, 6, 7]) for (const open of [1, 2]) {
+      const { ends, finals } = stopped(seed, rounds, open);
+      for (const [key, end] of ends) {
+        const team = key.slice(key.lastIndexOf(':') + 1);
+        for (const places of finals) expect(places.find((p) => p.teamId === team), `${seed} ${rounds} ${open} ${key}`).toMatchObject({ place: end.place, lan: end.lan });
+        shown++;
+      }
+      if (ends.size < 12) hidden++;
+    }
+    expect([shown > 50, hidden > 20]).toEqual([true, true]);
+  });
+});
+
 describe('how tall a row of the chart may be', () => {
   /** The tallest pair of columns with rows of a height, laid out one by one. */
   const height = (chart: ReturnType<typeof chartOf>, row: number) => {

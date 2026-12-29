@@ -132,3 +132,28 @@ export function oldRounds(capture: OldCapture) {
     return { id: p.matchId as string, round: data.round as number, stage: p.stage as string, teams: [p.teamAId, p.teamBId] as [string, string], score: done ? [m.teamA.score, m.teamB.score] as [number, number] : null };
   }));
 }
+
+/**
+ * The two tables of the qualifier while its first part is played, worked out from the committed
+ * rounds alone: series won, series lost, the difference of games, the seeding MMR, and the line after
+ * the two that go on. The old site had only the final order, empty until its end; the rules are its
+ * chart's. A capture from after the Swiss part needs its own words here.
+ */
+export function oldQualifier(capture: OldCapture): { id: string; rows: string[]; lines: [number, string][] }[] {
+  const rounds = oldRounds(capture);
+  if (!rounds.length) return [];
+  const swiss = rounds.filter((m) => m.stage === 'B');
+  if (rounds.some((m) => m.stage === 'F' || m.stage === 'P') || swiss.every((m) => m.score)) throw new Error(`${capture.slug}: the Swiss part is over in this capture`);
+  const teams = capture.docs('teams');
+  const four = capture.docs('tournaments')[0].data.swiss.lanQualifier.groupA as string[];
+  const key = (id: string, stage: string) => {
+    const mine = rounds.filter((m) => m.stage === stage && m.score && m.teams.includes(id)).map((m) => (m.teams[0] === id ? m.score! : [m.score![1], m.score![0]]));
+    return [mine.filter(([own, other]) => own > other).length, -mine.filter(([own, other]) => own < other).length, mine.reduce((n, [own, other]) => n + own - other, 0), Number(teams.find((t) => t.id === id)!.data.seedMmr)];
+  };
+  const table = (id: string, stage: string, ids: string[], line: string) => {
+    const keys = new Map(ids.map((team) => [team, key(team, stage)]));
+    const by = (a: string, b: string) => keys.get(b)!.map((v, i) => v - keys.get(a)![i]).find((d) => d !== 0) ?? 0;
+    return { id, rows: [...ids].sort(by), lines: [[2, line]] as [number, string][] };
+  };
+  return [table('seeded', 'A', four, 'lan'), table('swiss', 'B', teams.map((t) => t.id).filter((id) => !four.includes(id)), 'qualifierFinal')];
+}

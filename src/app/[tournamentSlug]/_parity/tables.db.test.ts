@@ -100,6 +100,13 @@ const MISTAKES: Mistake[] = [
   ['a paired Swiss match not drawn', ['pdl-s2'], ['chart matches', 'chart match'], (p) => edit(p, ({ qualifier }) => { qualifier!.view!.matches.shift(); })],
   ['the qualifier not drawn', ['pdl-s2'], ['qualifier'], (p) => edit(p, ({ qualifier }) => { qualifier!.view = null; })],
   ['a match of the seeded four without its slot', ['pdl-s2'], ['qualifier row', 'chart match'], (p) => p.view(({ schedule }) => { schedule.matches.find((m) => m.code === 'o1')!.code = null; })],
+  ['the seeds upside down', ['pdl-s2'], ['qualifier order'], (p) => p.view(({ tables }) => { tables.seeds = tables.seeds.map((s) => ({ ...s, mmr: s.mmr && 10_000 - s.mmr })); })],
+  ['the line of the qualifier after another team', ['pdl-s2'], ['qualifier line'], (p) => edit(p, ({ qualifier }) => {
+    // The Swiss part taken for over, with three teams level at its cut.
+    const q = qualifier!.view!;
+    q.matches = q.matches.map((m) => (m.stage === 'B' ? { ...m, state: 'played' } : m));
+    q.tiebreak = { teams: qualifier!.field.filter((id) => !q.groupA.includes(id)).slice(0, 3), advanced: [], record: [2, 1], round: 3, decided: false };
+  })],
   ['other seeded teams', ['pdl-s2'], ['qualifier row'], (p) => p.view(({ tables }) => { tables.stages = tables.stages.map((s) => ({ ...s, qualifier: s.qualifier && { ...s.qualifier, groupA: tables.groupTeams.map((x) => x.teamId).filter((id) => !s.qualifier!.groupA.includes(id)).slice(0, 4) } })); })],
 ];
 

@@ -3,7 +3,7 @@
 // the record their teams came with ("1–0"). Says what stands where, how tall a row may be, and the
 // roads of every team from match to match. A Swiss without a LAN is the lower half alone. Pure.
 
-import type { Qualifier, QualifierMatch, QualifierTie, SeriesRecord } from '@/features/formats';
+import { swissOver, type Qualifier, type QualifierMatch, type QualifierTie, type SeriesRecord } from '@/features/formats';
 import { recordBefore, type Season } from '@/features/schedule';
 import { TIE } from './chart-ids';
 
@@ -80,13 +80,13 @@ export function chartOf(q: ChartInput): Chart {
   return { cols: q.totalRounds, after: q.after, cells, bands, ends: endsOf(q) };
 }
 
-/** Beside a team's last match, once it is played and the place certain. */
+/** Beside a team's last match, once every match of the round that settles its place is over. */
 function endsOf({ matches, placements, after }: ChartInput): Chart['ends'] {
   const last = new Map<string, QualifierMatch>();
   for (const m of [...matches].sort((a, b) => a.round - b.round)) for (const id of [m.a, m.b]) if (id) last.set(id, m);
   return new Map(placements.flatMap((p) => {
     const m = last.get(p.teamId);
-    return m && p.round <= after && m.state === 'played' ? [[`${m.id}:${p.teamId}`, { lan: p.lan, place: p.place }] as const] : [];
+    return m && p.round <= after ? [[`${m.id}:${p.teamId}`, { lan: p.lan, place: p.place }] as const] : [];
   }));
 }
 
@@ -132,7 +132,8 @@ export interface Move { team: string; from: string; to: string; tone: Tone; show
 /** Whether a match shows this team: a match not paired yet shows only the certain ones. */
 export const showsTeam = (m: QualifierMatch, side: 0 | 1): boolean => m.state !== 'future' || !!m.known?.[side];
 
-export function movesOf({ matches, tiebreak, after }: ChartInput): Move[] {
+export function movesOf({ matches, tiebreak }: ChartInput): Move[] {
+  const reached = swissOver(matches);
   const byTeam = new Map<string, QualifierMatch[]>();
   for (const m of [...matches].sort((a, b) => a.round - b.round)) for (const id of [m.a, m.b]) if (id) byTeam.set(id, [...(byTeam.get(id) ?? []), m]);
   return [...byTeam].flatMap(([team, list]) => list.slice(0, -1).flatMap((m, i): Move[] => {
@@ -141,9 +142,9 @@ export function movesOf({ matches, tiebreak, after }: ChartInput): Move[] {
     const tone: Tone = m.state !== 'played' ? 'open' : won ? 'won' : 'lost';
     const to = { to: next.id, shown: showsTeam(next, next.a === team ? 0 : 1) };
     if (!tiebreak?.teams.includes(team) || m.round !== tiebreak.round) return [{ team, from: m.id, tone, ...to }];
-    const settled = tiebreak.decided && after >= tiebreak.round;
+    const settled = tiebreak.decided && reached;
     return [
-      { team, from: m.id, to: TIE, tone, shown: after >= tiebreak.round },
+      { team, from: m.id, to: TIE, tone, shown: reached },
       { team, from: TIE, tone: settled ? (tiebreak.advanced.includes(team) ? 'won' : 'lost') : 'open', ...to },
     ];
   }));

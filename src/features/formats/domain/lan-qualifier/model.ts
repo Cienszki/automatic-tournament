@@ -33,6 +33,15 @@ export interface QualifierMatch {
   known?: [boolean, boolean];
 }
 
+/**
+ * Whether every match of the Swiss part is over. Until then the teams level at its cut are only the
+ * projection's guess; from then on they are the real ones, chosen among by the organizer.
+ */
+export const swissOver = (matches: readonly Pick<QualifierMatch, 'stage' | 'state'>[]): boolean => {
+  const swiss = matches.filter((m) => m.stage === 'B');
+  return swiss.length > 0 && swiss.every((m) => m.state === 'played');
+};
+
 /** `round`: the round after which this place is certain. */
 export interface QualifierPlace { place: number; teamId: string; round: number; lan: boolean }
 

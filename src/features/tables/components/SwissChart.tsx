@@ -7,7 +7,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
-import type { QualifierMatch } from '@/features/formats';
+import { swissOver, type QualifierMatch } from '@/features/formats';
 import { matchPlace, type ScheduleView } from '@/features/schedule';
 import { hrefOf } from '@/features/site';
 import { CHART, chartOf, labelRoom, movesOf, rowLimits, showsTeam, type Bucket, type Chart, type ChartInput } from '../domain/chart';
@@ -16,7 +16,8 @@ import { MatchBox, type BoxSide, type BoxStyle } from './MatchBox';
 import { Roads } from './Roads';
 import './chart.css';
 
-interface Context { view: ScheduleView; chart: Chart; box: BoxStyle }
+/** `reached`: the Swiss part is over, so the teams at its cut are the real ones. */
+interface Context { view: ScheduleView; chart: Chart; reached: boolean; box: BoxStyle }
 
 function ChartMatch({ view, chart, box, m }: Context & { m: QualifierMatch }) {
   const t = useTranslations('tables');
@@ -38,9 +39,8 @@ function ChartMatch({ view, chart, box, m }: Context & { m: QualifierMatch }) {
 }
 
 /** The teams level on record for the last places that go on; the organizer decided who went. */
-function TieBox({ view, chart, box, bucket }: Context & { bucket: Bucket }) {
+function TieBox({ view, reached, box, bucket }: Context & { bucket: Bucket }) {
   const tie = bucket.tie!;
-  const reached = chart.after >= tie.round;
   const sides = tie.teams.map((id): BoxSide => {
     const on = reached && tie.decided && tie.advanced.includes(id);
     return { team: reached ? view.season.teams.get(id) ?? null : null, won: on, lost: reached && tie.decided && !on };
@@ -51,7 +51,7 @@ function TieBox({ view, chart, box, bucket }: Context & { bucket: Bucket }) {
 export function SwissChart({ view, input }: { view: ScheduleView; input: ChartInput }) {
   const t = useTranslations('tables');
   const chart = chartOf(input);
-  const context: Context = { view, chart, box: { theme: view.theme, locale: view.season.locale, heading: false } };
+  const context: Context = { view, chart, reached: swissOver(input.matches), box: { theme: view.theme, locale: view.season.locale, heading: false } };
   const limits = rowLimits(chart).map((h) => `(100cqh - ${h.fixed} * var(--u)) / ${h.rows}`);
   const style = { '--cols': chart.cols, '--label': labelRoom(chart), '--limit': limits.length ? `min(${limits.join(', ')})` : '100cqh', '--row-min': CHART.minRow, '--row-max': CHART.maxRow } as CSSProperties;
   return (

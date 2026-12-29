@@ -31,7 +31,7 @@ export { isClosedSlot, isOpenSlot, slotCandidates, type SlotMatch } from './doma
 export { advancing, cutLines, placeMarks, type BracketAhead, type CutLine, type Highlight, type LineMeaning, type PlaceMark } from './domain/table/marks';
 export { tieNotes, type TieNote } from './domain/table/ties';
 export {
-  buildQualifier, lanSeed, type Qualifier, type QualifierDecisions, type QualifierMatch, type QualifierPlace, type QualifierResult, type QualifierStage, type QualifierState,
+  buildQualifier, lanSeed, swissOver, type Qualifier, type QualifierDecisions, type QualifierMatch, type QualifierPlace, type QualifierResult, type QualifierStage, type QualifierState,
   type QualifierTie, type SeriesRecord,
 } from './domain/lan-qualifier/model';
 export { qualifierResults, sentOn, type QualifierRow } from './domain/lan-qualifier/results';
