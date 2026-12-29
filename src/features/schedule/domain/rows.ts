@@ -56,6 +56,7 @@ export interface StageRow {
 }
 export interface CasterRow { matchId: string; name: string | null; streamUrl: string | null; isMain: boolean }
 /** A new time a captain proposed and nobody has answered; `originalAt` null: the first time proposed. */
+/** `name` null: the caster has set no nickname. */
 export interface ProposalRow { matchId: string; originalAt: string | null; proposedAt: string }
 export interface StandinRow { matchId: string; teamId: string; nickname: string }
 

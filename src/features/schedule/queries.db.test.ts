@@ -98,13 +98,14 @@ describe('readMatchDetail', () => {
       { ...request, id: 'r2', standinNickname: 'Odwołany', status: 'appeal_approved' },
       { ...request, id: 'r3', standinNickname: 'Odrzucony', status: 'rejected' },
     ]);
-    await t.db.insert(users).values([aUser({ id: 'caster-1', nickname: 'Komentator', streamUrl: 'https://twitch.tv/x', email: 'private@example.test' }), aUser({ id: 'caster-2', nickname: null })]);
+    await t.db.insert(users).values([aUser({ id: 'caster-1', nickname: 'Komentator', streamUrl: 'https://twitch.tv/x', email: 'private@example.test' }), aUser({ id: 'caster-2', nickname: null, displayName: 'Jan Kowalski' })]);
     await t.db.insert(matchCasters).values([{ tournamentId: 'seed-liga', matchId: m.id, userId: 'caster-1', isMain: true }, { tournamentId: 'seed-liga', matchId: m.id, userId: 'caster-2' }]);
     const detail = (await readMatchDetail(t.db, 'seed-liga', m.id))!;
     expect(detail.rosters[m.teamAId!].slice(0, 5).map((p) => p.position)).toEqual(['carry', 'mid', 'offlane', 'soft_support', 'hard_support']);
     expect(detail.rosters[m.teamAId!].find((p) => p.position === 'mid')!.standins.map((s) => [s.nickname, s.games])).toEqual([['Odwołany', []], ['Zastępca', [2]]]);
-    expect(detail.casters).toEqual([{ name: 'Komentator', avatarUrl: null, streamUrl: 'https://twitch.tv/x', main: true }]);
-    expect(JSON.stringify(detail)).not.toContain('private@example.test');
+    expect(detail.casters).toEqual([{ name: 'Komentator', avatarUrl: null, streamUrl: 'https://twitch.tv/x', main: true }, { name: null, avatarUrl: null, streamUrl: null, main: false }]);
+    // A name from the account may be a real one: it never leaves the query.
+    expect(JSON.stringify(detail)).not.toMatch(/private@example|Kowalski/);
     expect(detail.games).toEqual([]);
   });
 

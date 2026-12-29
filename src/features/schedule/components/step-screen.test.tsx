@@ -34,6 +34,18 @@ describe('a step of Terminarz', () => {
     expect(screen.getByRole('link', { name: 'Oglądaj' })).toHaveAttribute('href', 'https://twitch.tv/dz');
   });
 
+  it('calls a caster without a nickname “Caster”, and marks a stream elsewhere than on Twitch neutrally', () => {
+    const live = (streamUrl: string) => testView('swiss', [matchRow({ id: 'm1', status: 'live', scoreA: 1, scoreB: 0 })], { casters: [{ matchId: 'm1', name: null, streamUrl, isMain: true }] });
+    const { container, unmount } = show(live('https://youtube.com/@nick'));
+    expect(screen.getByText('Caster')).toBeInTheDocument();
+    const mark = () => screen.getByRole('link', { name: 'Oglądaj' }).querySelector('svg')!.getAttribute('class') ?? '';
+    expect(mark()).toContain('lucide-tv');
+    unmount();
+    expect(container).toBeEmptyDOMElement();
+    show(live('https://twitch.tv/nick'));
+    expect(mark()).not.toContain('lucide-tv');
+  });
+
   it('says that a new time was proposed for an agreed match', () => {
     show(testView('mmr-limited', [matchRow({ id: 'm1', scheduleState: 'proposed' })], { proposals: [{ matchId: 'm1', originalAt: day(0), proposedAt: day(1) }] }));
     expect(screen.getByText('Zmiana terminu')).toBeInTheDocument();

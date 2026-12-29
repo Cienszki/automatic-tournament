@@ -1,3 +1,6 @@
+/** Whether a stream is on Twitch: only then do the pages say so. */
+export const isTwitch = (address: string): boolean => /^(.+\.)?twitch\.tv$/.test(new URL(address).hostname);
+
 /**
  * A person's own address for a picture or a stream: shown only when it is a web address, never
  * `javascript:`. A stream typed without its scheme (`twitch.tv/nick`) gets https. Pure.

@@ -51,7 +51,8 @@ export interface RosterPlayer {
 }
 export interface StandinLine { teamId: string; nickname: string; replaces: string | null; games: number[] }
 export interface PenaltyLine { teamId: string; level: 1 | 2 | 3; games: number[]; reason: string | null }
-export interface CasterLine { name: string; avatarUrl: string | null; streamUrl: string | null; main: boolean }
+/** `name` null: the caster has set no nickname. */
+export interface CasterLine { name: string | null; avatarUrl: string | null; streamUrl: string | null; main: boolean }
 
 export interface MatchDetail {
   id: string;
@@ -162,11 +163,11 @@ function roster(rows: DetailRows, teamId: string): RosterPlayer[] {
     }));
 }
 
-/** The main caster first; with none marked, whoever took the match first. A caster without a public name is left out. */
+/** The main caster first; with none marked, whoever took the match first. */
 function casters(rows: DetailRows): CasterLine[] {
-  const named = rows.casters.flatMap((c) => (c.name ? [{ name: c.name, avatarUrl: webAddress(c.avatarUrl), streamUrl: webAddress(c.streamUrl), main: c.isMain }] : []));
-  const main = named.find((c) => c.main) ?? named[0];
-  return main ? [{ ...main, main: true }, ...named.filter((c) => c !== main).map((c) => ({ ...c, main: false }))] : [];
+  const main = rows.casters.find((c) => c.isMain) ?? rows.casters[0];
+  const line = (c: DetailRows['casters'][number]) => ({ name: c.name, avatarUrl: webAddress(c.avatarUrl), streamUrl: webAddress(c.streamUrl), main: c === main });
+  return main ? [line(main), ...rows.casters.filter((c) => c !== main).map(line)] : [];
 }
 
 /** A stand-in requested twice for the same player is one line: the games of both, or the whole series. */

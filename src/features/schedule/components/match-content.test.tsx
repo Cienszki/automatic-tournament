@@ -90,6 +90,19 @@ describe('a match to be played', () => {
     expect(text()).toContain('Kara draftu dla Team A: −130 s, cała seria');
   });
 
+  it('names Twitch only for a stream on Twitch, and a caster without a nickname “Caster”', () => {
+    const cast = (streamUrl: string) => ({ casters: [{ name: null, avatarUrl: 'https://example.test/me.jpg', streamUrl, isMain: true }] });
+    const live = testView('mmr-limited', [matchRow({ id: 'm1', status: 'live' })]);
+    const { unmount } = show(live, 'm1', cast('https://youtube.com/@nick'));
+    expect(href('Oglądaj transmisję')).toBe('https://youtube.com/@nick');
+    expect(screen.queryByText(/Twitch/)).toBeNull();
+    expect(screen.getByRole('list', { name: 'Komentują' })).toHaveTextContent('Caster');
+    expect(document.querySelector('img[src*="me.jpg"]')).toBeNull();
+    unmount();
+    show(live, 'm1', cast('https://twitch.tv/nick'));
+    expect(href('Oglądaj na Twitchu')).toBe('https://twitch.tv/nick');
+  });
+
   it('shows the organizer’s deadline while the captains have not agreed on a time', () => {
     show(testView('mmr-limited', [matchRow({ id: 'm1', scheduleState: 'unscheduled', deadlineAt: day(23) })]), 'm1');
     expect(text()).toContain('do 15 lip');

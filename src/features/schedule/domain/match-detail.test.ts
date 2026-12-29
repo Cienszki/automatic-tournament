@@ -97,12 +97,12 @@ describe('penalties, stand-ins and casters', () => {
       .toEqual([['Ann', [1, 2]], ['Bob', []]]);
   });
 
-  it('put the main caster first, else whoever came first, and leave out casters without a name', () => {
+  it('put the main caster first, else whoever came first, and keep one without a nickname', () => {
     const c = (name: string | null, isMain = false) => ({ name, avatarUrl: null, streamUrl: null, isMain });
     const names = (casters: DetailRows['casters']) => build({ match: { status: 'scheduled' }, casters }).casters.map((x) => [x.name, x.main]);
-    expect(names([c('A'), c(null), c('B', true)])).toEqual([['B', true], ['A', false]]);
-    expect(names([c(null, true), c('A'), c('B')])).toEqual([['A', true], ['B', false]]);
-    expect(names([c(null, true)])).toEqual([]);
+    expect(names([c('A'), c(null), c('B', true)])).toEqual([['B', true], ['A', false], [null, false]]);
+    expect(names([c(null, true), c('A'), c('B')])).toEqual([[null, true], ['A', false], ['B', false]]);
+    expect(names([c(null)])).toEqual([[null, true]]);
     expect(build({ casters: [c('A', true)] }).casters).toHaveLength(1);
   });
 

@@ -9,7 +9,8 @@ import type { MatchWindow } from '../../domain/match-window';
 import { recordOf } from '../../domain/past';
 import type { Side } from '../../domain/season';
 import { kindWords, momentWords, sideWords, timeWords, untilWords, weekday } from '../../domain/words';
-import { TwitchIcon } from '../icons';
+import { isTwitch } from '../../domain/web-address';
+import { StreamIcon } from '../icons';
 import { LiveLabel } from '../schedule/Facts';
 import { toneOf } from '../schedule/PosterLine';
 import { TeamName } from '../schedule/TeamName';
@@ -62,13 +63,15 @@ function Middle({ w: { view, m } }: { w: MatchWindow }) {
 /** Who casts it, each a link to their stream; the one whose stream it is stands first. */
 function Casters({ w: { detail } }: { w: MatchWindow }) {
   const t = useTranslations('match');
+  const s = useTranslations('schedule');
   if (!detail.casters.length) return null;
   return (
     <ul className="mx-casters" aria-label={t('castedBy')}>
       <li aria-hidden className="mx-mic"><Mic /></li>
-      {detail.casters.map((c) => {
-        const who = <><Face name={c.name} src={c.avatarUrl} className="mx-face-s" /><span className={c.main ? 'font-bold' : undefined}>{c.name}</span>{c.main && c.streamUrl && <TwitchIcon />}</>;
-        return <li key={c.name}>{c.streamUrl ? <a href={c.streamUrl} target="_blank" rel="noopener noreferrer" title={c.main ? t('leads') : undefined}>{who}</a> : <span>{who}</span>}</li>;
+      {detail.casters.map((c, i) => {
+        const name = c.name ?? s('caster');
+        const who = <><Face name={name} src={c.name && c.avatarUrl} className="mx-face-s" /><span className={c.main ? 'font-bold' : undefined}>{name}</span>{c.main && c.streamUrl && <StreamIcon href={c.streamUrl} />}</>;
+        return <li key={i}>{c.streamUrl ? <a href={c.streamUrl} target="_blank" rel="noopener noreferrer" title={c.main ? t('leads') : undefined}>{who}</a> : <span>{who}</span>}</li>;
       })}
     </ul>
   );
@@ -86,7 +89,7 @@ function Doors({ w }: { w: MatchWindow }) {
   return (
     <div className="mx-doors">
       <Casters w={w} />
-      {m.status === 'live' && stream && <a href={stream} target="_blank" rel="noopener noreferrer" className="mx-door"><TwitchIcon size={16} />{t('watch')}</a>}
+      {m.status === 'live' && stream && <a href={stream} target="_blank" rel="noopener noreferrer" className="mx-door"><StreamIcon href={stream} size={16} />{t(isTwitch(stream) ? 'watch' : 'watchStream')}</a>}
       {m.status === 'upcoming' && m.at !== null && <a href={googleCalendarUrl(title, m.at, stream)} target="_blank" rel="noopener noreferrer" className="mx-door"><CalendarPlus aria-hidden />{t('calendar')}</a>}
       {a && b && m.status !== 'done' && <ToPlace view={view} to={{ kind: 'prep', pair: [a.id, b.id] }} className="mx-door"><ClipboardList aria-hidden />{t('prep')}</ToPlace>}
       {a && b && m.status === 'upcoming' && !detail.casters.length && <CastLink matchId={m.id} className="mx-door" />}

@@ -16,7 +16,8 @@ import { webAddress } from './domain/web-address';
 
 /** The states of a stand-in request that let the player in. */
 const ACCEPTED = ['approved', 'appeal_approved'] as const;
-const casterName = (c: { nickname: string | null; displayName: string | null }) => c.nickname?.trim() || c.displayName?.trim() || null;
+/** The nickname a caster set. An account's own name may be a person's real one (Google's is): it is never shown. */
+const casterName = (c: { nickname: string | null }) => c.nickname?.trim() || null;
 
 /** Statements `listSchedule` runs, whatever the number of matches. */
 export const SCHEDULE_READS = 7;
@@ -45,7 +46,7 @@ export async function listSchedule(db: Db, tournamentId: string): Promise<Schedu
     t.select({ id: teams.id, name: teams.name, logoUrl: teams.logoUrl, status: teams.status }).from(teams).orderBy(asc(teams.id)),
     t.select({ id: groups.id, name: groups.name, tier: groups.tier, color: groups.color, position: groups.position, settings: groups.settings }).from(groups).orderBy(asc(groups.position)),
     t.select({ id: stages.id, kind: stages.kind, name: stages.name, position: stages.position, bestOf: stages.defaultBestOf, settings: stages.settings }).from(stages).orderBy(asc(stages.position)),
-    t.select({ matchId: matchCasters.matchId, nickname: users.nickname, displayName: users.displayName, streamUrl: users.streamUrl, isMain: matchCasters.isMain })
+    t.select({ matchId: matchCasters.matchId, nickname: users.nickname, streamUrl: users.streamUrl, isMain: matchCasters.isMain })
       .from(matchCasters).innerJoin(users, eq(users.id, matchCasters.userId)).orderBy(asc(matchCasters.addedAt), asc(matchCasters.userId)),
     t.select({ matchId: rescheduleRequests.matchId, originalAt: rescheduleRequests.originalAt, proposedAt: rescheduleRequests.proposedAt })
       .from(rescheduleRequests, eq(rescheduleRequests.status, 'pending')),
@@ -131,7 +132,7 @@ export async function readMatchDetail(db: Db, tournamentId: string, matchId: str
       .leftJoin(players, eq(players.steamId64, standinRequests.standinSteamId64))
       .orderBy(asc(standinRequests.createdAt), asc(standinRequests.id)),
     t.select({
-      nickname: users.nickname, displayName: users.displayName, avatarUrl: users.avatarUrl, photoUrl: users.photoUrl,
+      nickname: users.nickname, avatarUrl: users.avatarUrl, photoUrl: users.photoUrl,
       streamUrl: users.streamUrl, isMain: matchCasters.isMain,
     }).from(matchCasters, eq(matchCasters.matchId, matchId)).innerJoin(users, eq(users.id, matchCasters.userId))
       .orderBy(asc(matchCasters.addedAt), asc(matchCasters.userId)),

@@ -5,7 +5,7 @@
 
 import { CalendarClock, Mic, UserRoundPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { TwitchIcon } from '../icons';
+import { StreamIcon } from '../icons';
 import { liveGame } from '../../domain/live';
 import { isReplayed, type SeasonMatch } from '../../domain/season';
 import type { ScheduleView } from '../../domain/view';
@@ -50,7 +50,7 @@ function Marks({ view, m, crowded }: { view: ScheduleView; m: SeasonMatch; crowd
   const t = useTranslations('schedule');
   const { season } = view;
   const live = m.status === 'live';
-  const names = m.casters.map((c) => c.name).join(', ');
+  const names = m.casters.map((c) => c.name ?? t('caster')).join(', ');
   const standins = season.format === 'mmr-limited' && m.status !== 'done' ? m.standins : [];
   const who = standins.map((s) => t('standinFor', { name: s.name, team: season.teams.get(s.teamId)?.name ?? '' })).join(', ');
   return (
@@ -82,7 +82,7 @@ export function Facts(props: FactsProps) {
       {plain && <span className="tabular-nums">{plain}</span>}
       {kind && <span className={isReplayed(m) ? 'font-bold' : 'facts-strong'}>{kind}</span>}
       <Marks view={view} m={m} crowded={crowded} />
-      {live && watch && <a href={watch} target="_blank" rel="noopener noreferrer" className="facts-act facts-strong"><TwitchIcon />{t('watch')}</a>}
+      {live && watch && <a href={watch} target="_blank" rel="noopener noreferrer" className="facts-act facts-strong"><StreamIcon href={watch} />{t('watch')}</a>}
     </span>
   );
 }

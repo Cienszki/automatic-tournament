@@ -13,7 +13,8 @@ export type MatchState = 'upcoming' | 'live' | 'done' | 'bye';
 
 /** Where a team comes from into a slot of a bracket: the winner or the loser of an earlier match. */
 export interface Feeder { matchId: string; result: 'winner' | 'loser' }
-export interface MatchCaster { name: string; streamUrl: string | null; isMain: boolean }
+/** `name` null: a caster without a nickname, whom the pages call just that. */
+export interface MatchCaster { name: string | null; streamUrl: string | null; isMain: boolean }
 
 export interface SeasonMatch {
   id: string;
@@ -104,11 +105,11 @@ function winnerOf(m: MatchRow): string | null {
   return a === b ? null : a > b ? m.teamAId : m.teamBId;
 }
 
-/** The main caster first; with none marked, whoever took the match first. One without a public name is left out. */
+/** The main caster first; with none marked, whoever took the match first. */
 function castersOf(rows: readonly CasterRow[]): MatchCaster[] {
-  const named = rows.flatMap((c) => (c.name ? [{ name: c.name, streamUrl: c.streamUrl, isMain: c.isMain }] : []));
-  const main = named.find((c) => c.isMain) ?? named[0];
-  return main ? [{ ...main, isMain: true }, ...named.filter((c) => c !== main).map((c) => ({ ...c, isMain: false }))] : [];
+  const main = rows.find((c) => c.isMain) ?? rows[0];
+  const line = (c: CasterRow) => ({ name: c.name, streamUrl: c.streamUrl, isMain: c === main });
+  return main ? [line(main), ...rows.filter((c) => c !== main).map(line)] : [];
 }
 
 function by<T extends { matchId: string }>(rows: readonly T[]): Map<string, T[]> {
