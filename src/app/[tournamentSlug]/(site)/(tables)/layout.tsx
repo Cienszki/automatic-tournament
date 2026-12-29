@@ -14,7 +14,8 @@ export default async function TablesLayout({ children, params }: Props) {
   const data = await loadTables((await params).tournamentSlug);
   if (!data) notFound();
   setRequestLocale(data.shell.locale);
-  preloadBold(data.view.schedule);
+  // The heads of the tables and of the rounds are semi-bold, which some fonts keep in a file of its own.
+  preloadBold(data.view.schedule, [600, 700]);
   // The tables' words stay on the server: nothing the browser completes here needs one.
   return <PageColumn tabs={await tablesTabs(data.view)}>{children}</PageColumn>;
 }
