@@ -33,7 +33,8 @@
 .tm-fill { position: absolute; inset: 0; overflow: hidden; background: rgba(0, 0, 0, .28); }
 .tm-fill-in { position: absolute; top: 0; bottom: 0; left: calc(var(--h) * -.14337); width: calc(var(--w) + var(--h) * .28675); transform: skewX(16deg); }
 .tm-fill-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; user-select: none; }
-.tm-fill-none { position: absolute; inset: 0; display: grid; place-items: center; text-transform: uppercase; color: rgba(255, 255, 255, .85); font-size: min(var(--h) * .34, var(--w) * .36); }
+/* `--em`: the letters' width; a stripe's slant takes about .3 of a line's height off it. */
+.tm-fill-none { position: absolute; inset: 0; display: grid; place-items: center; white-space: nowrap; color: rgba(255, 255, 255, .85); font-size: min(var(--h) * .34, var(--w) * .36, var(--w) * .88 / (var(--em) + .3)); }
 .tm [data-out] .tm-fill { filter: grayscale(1) brightness(.75); }
 
 /* -- The header --------------------------------------------------------------------------------------- */

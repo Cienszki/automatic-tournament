@@ -66,7 +66,7 @@
 .tm-avatar-none { display: inline-grid; place-items: center; font-weight: 700; font-size: max(9px, var(--size) * .36); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); }
 .tm-best { box-shadow: 0 0 0 2px var(--team); }
 .tm-crest { flex: none; width: var(--crest); height: var(--crest); object-fit: contain; }
-.tm-crest-none { display: inline-grid; place-items: center; font-weight: 700; font-size: max(8px, var(--crest) * .34); background: var(--wash); color: var(--ink-muted); }
+.tm-crest-none { display: inline-grid; place-items: center; font-weight: 700; font-size: min(max(8px, var(--crest) * .34), var(--crest) * .94 / var(--em)); background: var(--wash); color: var(--ink-muted); }
 .tm-hero { display: block; flex: none; width: var(--hero); aspect-ratio: 16 / 9; object-fit: cover; background: var(--wash); }
 .tm-picture { display: contents; }
 .tm-picture > source { display: none; }

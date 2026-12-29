@@ -12,11 +12,13 @@ import { vars } from './teams-context';
 /** A share of the games: two numbers over a bar cut by the band's slant. */
 function Split({ n, of, names, tip }: { n: number; of: number; names: [string, string]; tip: string }) {
   const share = n / of;
+  // Rounded one by one, 12.5% and 87.5% would add up to 101.
+  const first = Math.round(share * 100);
   return (
     <button type="button" className="tm-stat" data-tip={tip}>
       <span className="tm-split-names">
-        {[share, 1 - share].map((value, i) => (
-          <span key={i} data-lit={value >= 0.5 ? '' : undefined}><b className="font-logik-extended-bold">{percent(value)}</b><small>{names[i]}</small></span>
+        {[first, 100 - first].map((value, i) => (
+          <span key={i} data-lit={(i ? 1 - share : share) >= 0.5 ? '' : undefined}><b className="font-logik-extended-bold">{value}%</b><small>{names[i]}</small></span>
         ))}
       </span>
       <span aria-hidden className="tm-split"><i style={{ width: `calc(${share * 100}% + 4px)` }} /><i /></span>

@@ -14,6 +14,7 @@ import { teamPage } from '../domain/team-page';
 import { aMatchRow, aMemberRow, aModel, aSeason, aTeamRow, five, someRows, WORDS } from '../domain/testing';
 import { scaleOf, seriesOf } from './HistoryChart';
 import { PlayerPanel } from './PlayerPanel';
+import { Style } from './Style';
 import { TeamColumns } from './TeamColumns';
 import { TeamsSection } from './TeamsSection';
 
@@ -158,6 +159,14 @@ describe('the line-up', () => {
     expect(scores).toHaveLength(5);
     expect(scores[4]).toBe('–');
     expect(scores[0]).toMatch(/^\d+\.\d$/);
+  });
+});
+
+describe('Styl gry', () => {
+  it('has shares that add up to 100', () => {
+    const style = { ...teamPage(SEASON, WORDS, 'a').style!, games: 8, radiant: 1, firstPick: { n: 3, of: 8 } };
+    render(<NextIntlClientProvider locale="pl" messages={{ teamPage: messages.teamPage }}><Style style={style} faces={{}} /></NextIntlClientProvider>);
+    expect([...document.querySelectorAll('.tm-split-names b')].map((x) => x.textContent)).toEqual(['13%', '87%', '38%', '62%']);
   });
 });
 

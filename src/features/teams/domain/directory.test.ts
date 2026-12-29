@@ -101,6 +101,10 @@ describe('what the browser gets of a team', () => {
     const [long, brief] = bandTeams(aSeason({ rows }), 'pl', theme);
     expect([long.short, brief.short, long.players]).toEqual(['BDN', 'OGC', ['a1', 'a2', 'a3', 'a4', 'a5']]);
     expect(long.fit.line).toBeGreaterThan(brief.fit.line);
+    // The letters for a missing logo are the widest in a wide heading font.
+    const [plain, wide] = ['local-logik-2', 'local-logik-extended-9'].map((header) => bandTeams(aSeason({ rows }), 'pl', { fonts: { header, body: 'Inter' } } as unknown as typeof theme)[0].fit);
+    expect(wide.letters).toBeGreaterThan(plain.letters);
+    expect(wide.lettersText).toBe(plain.lettersText);
     // On two lines the box may be narrower than on one.
     expect(long.fit.title).toBeLessThan(long.fit.line);
   });

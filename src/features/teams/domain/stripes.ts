@@ -67,6 +67,9 @@ export function shortName(name: string, tag: string | null): string {
   return words.length > 1 ? words.map((w) => [...w][0]).join('').slice(0, 4) : [...name].slice(0, 4).join('');
 }
 
+/** The letters that stand for a missing logo, from the short form. */
+export const lettersOf = (short: string): string => [...short].slice(0, 3).join('').toUpperCase();
+
 /** How far each stripe moved when the chosen one changed from `from` to `to` (for the slide). */
 export function shiftOf(widths: { wide: number; narrow: number }, k: number, from: number, to: number): number {
   const d = widths.wide - widths.narrow;

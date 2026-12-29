@@ -10,7 +10,9 @@ import { imageCopies, isResizable, teamLogoSource } from '@/ui/image-copies';
 import { ResizedImage, type ImageSource } from '@/ui/resized-image';
 import { SLANT } from '../domain/crest';
 import type { BandTeam } from '../domain/band';
+import { lettersOf } from '../domain/stripes';
 import type { CrestShape } from '../domain/directory';
+import { vars } from './teams-context';
 
 /** How much of the space's width and height the drawing may take. */
 const REACH = { big: 0.88, small: 1.02, height: 0.94 };
@@ -32,7 +34,7 @@ function largeSource(src: string): ImageSource | null {
 }
 
 /** The other teams' logos, twenty and more, load after the page's background and the shown team's own. */
-export function CrestFill({ team, big = false }: { team: Pick<BandTeam, 'short' | 'logo' | 'shape'>; big?: boolean }) {
+export function CrestFill({ team, big = false }: { team: Pick<BandTeam, 'short' | 'logo' | 'shape' | 'fit'>; big?: boolean }) {
   const [failed, setFailed] = useState<string | null>(null);
   const { logo, shape } = team;
   const shown = logo !== null && failed !== logo;
@@ -43,7 +45,7 @@ export function CrestFill({ team, big = false }: { team: Pick<BandTeam, 'short' 
       <span className="tm-fill-in">
         {shown && <ResizedImage source={teamLogoSource(logo)} alt="" draggable={false} decoding="async" fetchPriority={big ? undefined : 'low'} onError={() => setFailed(logo)} className="tm-fill-img" style={style} />}
         {shown && large && <ResizedImage source={large} alt="" draggable={false} decoding="async" className="tm-fill-img" style={style} />}
-        {!shown && <span className="tm-fill-none font-logik-extended-bold">{team.short.slice(0, 3)}</span>}
+        {!shown && <span className="tm-fill-none font-logik-extended-bold" style={vars({ '--em': team.fit.letters })}>{lettersOf(team.short)}</span>}
       </span>
     </span>
   );

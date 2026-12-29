@@ -6,7 +6,7 @@ import { asText, textWidth } from '@/features/tournaments';
 import type { Theme } from '@/platform/db/schema/json';
 import { teamDirectory, type TeamHeader } from './directory';
 import type { Season } from './season';
-import { shortName } from './stripes';
+import { lettersOf, shortName } from './stripes';
 
 /** The narrowest box a text fits, in ems (a multiple of its font size). */
 export interface TeamFit {
@@ -18,6 +18,9 @@ export interface TeamFit {
   /** The name along a stripe: bold capitals, spaced. */
   stripe: number;
   motto: number;
+  /** The letters that stand for a missing logo: in the heading font (a stripe), and in bold text (a small crest). */
+  letters: number;
+  lettersText: number;
 }
 
 export interface BandTeam extends TeamHeader {
@@ -29,20 +32,21 @@ export interface BandTeam extends TeamHeader {
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-function fitOf(theme: Theme, team: TeamHeader): TeamFit {
+function fitOf(theme: Theme, team: TeamHeader, short: string): TeamFit {
   const caps = team.name.toUpperCase();
   const text = asText(theme);
   return {
     title: round(textWidth(theme, 'name', caps, { lines: 2 })), line: round(textWidth(theme, 'name', caps)), text: round(textWidth(text, 'name', team.name)),
     stripe: round(textWidth(text, 'name', caps, { spacing: 0.1 })), motto: round(textWidth(text, 'name', team.motto ?? '')),
+    letters: round(textWidth(theme, 'name', lettersOf(short))), lettersText: round(textWidth(text, 'name', lettersOf(short))),
   };
 }
 
 export function bandTeams(season: Season, locale: string, theme: Theme): BandTeam[] {
-  return teamDirectory(season, locale).map((team) => ({
-    ...team, short: shortName(team.name, team.tag), fit: fitOf(theme, team),
-    players: (season.rosters.get(team.id) ?? []).map((m) => season.playerSlugOf.get(m.id)!),
-  }));
+  return teamDirectory(season, locale).map((team) => {
+    const short = shortName(team.name, team.tag);
+    return { ...team, short, fit: fitOf(theme, team, short), players: (season.rosters.get(team.id) ?? []).map((m) => season.playerSlugOf.get(m.id)!) };
+  });
 }
 
 /** How wide the names of the people on a page are, by name: in bold text, and in the heading font's capitals. */
