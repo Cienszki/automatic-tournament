@@ -12,8 +12,12 @@ export interface DateContext {
 const STYLES = {
   /** "środa, 5 lut" */
   weekday: { weekday: 'long', day: 'numeric', month: 'short' },
+  /** "śr." */
+  weekdayShort: { weekday: 'short' },
   /** "5 lut" */
   day: { day: 'numeric', month: 'short' },
+  /** "05.02" */
+  dayNumeric: { day: '2-digit', month: '2-digit' },
   /** "18:00" */
   time: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
   /** "5 lutego 2026, 18:00" */

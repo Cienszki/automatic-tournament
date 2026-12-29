@@ -111,6 +111,12 @@ const CASES: Case[] = [
     good: "import { buildTeamList } from '../domain/team-list';\nexport const x = buildTeamList;\n",
   },
   {
+    rule: 'boundaries/feature-imports-other-feature-index-only',
+    file: 'src/features/schedule/components/schedule/visitor.tsx',
+    bad: "import { useFrame } from '@/features/site/components/frame-context';\nexport const x = useFrame;\n",
+    good: "import { useFrame } from '@/features/site/frame';\nexport const x = useFrame;\n",
+  },
+  {
     rule: 'boundaries/domain-is-pure',
     file: 'src/features/formats/domain/x.ts',
     bad: "import { getDb } from '@/platform/db';\nexport const x = getDb;\n",

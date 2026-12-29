@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { themeSchema } from '@/platform/db/schema/json';
 import { defaultTheme } from '../../../../scripts/seed/defaults';
-import { longestPiece } from './heading-width';
+import { asText, longestPiece, textWidth } from './heading-width';
 
 const theme = (header: string, custom: { id: string; family: string; type: 'local' | 'google'; category: string; variants: string[]; path?: string }[] = []) =>
   themeSchema.parse({ ...defaultTheme(), fonts: { header, body: 'Inter', custom } });
@@ -42,6 +42,27 @@ describe('longestPiece', () => {
   });
 
   it('never divides by nothing', () => {
+    expect(textWidth(theme('Inter'), 'name', '  ', { lines: 2 })).toBeGreaterThan(0);
     expect(longestPiece(theme('Inter'), 'name', '  ')).toBeGreaterThan(0);
+  });
+});
+
+describe('textWidth', () => {
+  const t = theme('local-oxanium-extrabold');
+  const one = (text: string) => textWidth(t, 'name', text);
+
+  it('is the whole line, spaces included', () => {
+    expect(one('Randomowe Jasie')).toBeGreaterThan(one('Randomowe') + one('Jasie'));
+    expect(one('Bociarnia')).toBe(longestPiece(t, 'name', 'Bociarnia'));
+  });
+
+  it('breaks two lines where the longer of them is shortest, only between words', () => {
+    expect(textWidth(t, 'name', 'Klub Smakoszy Dota', { lines: 2 })).toBe(one('Klub Smakoszy'));
+    expect(textWidth(t, 'name', 'Bociarnia', { lines: 2 })).toBe(one('Bociarnia'));
+    expect(textWidth(t, 'name', 'LATE-GAMING', { lines: 2 })).toBe(one('LATE-GAMING'));
+  });
+
+  it("measures the theme's text font when asked for text", () => {
+    expect(textWidth(asText(t), 'name', 'Doge')).toBe(textWidth(theme('Inter'), 'name', 'Doge'));
   });
 });

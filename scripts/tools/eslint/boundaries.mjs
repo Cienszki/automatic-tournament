@@ -84,13 +84,15 @@ export const BOUNDARIES = {
     forbids: isOutsideKernel,
     message: 'platform is the kernel: it imports no feature and no old code (src/features, src/lib, src/components, src/server, src/hooks, src/context, src/app)',
   },
+  // index.ts, or its component entries beside it (`frame.ts`, `view.ts`): those hold React and its
+  // style sheets apart from index.ts, which scripts and route handlers load.
   'feature-imports-other-feature-index-only': {
     applies: (f) => featureOf(f) !== null,
     forbids: (t, f) => {
       const match = /^src\/features\/([^/]+)\/(.+)$/.exec(t);
-      return match !== null && match[1] !== featureOf(f) && match[2] !== 'index';
+      return match !== null && match[1] !== featureOf(f) && !['index', 'frame', 'view'].includes(match[2]);
     },
-    message: 'A feature imports another feature only through its index.ts (@/features/<name>)',
+    message: 'A feature imports another feature only through its index.ts (@/features/<name>), or its components through frame.ts or view.ts',
   },
   'no-prototype-imports': {
     // The prototypes are a reference, never a source: their code is ported with its tests, so that

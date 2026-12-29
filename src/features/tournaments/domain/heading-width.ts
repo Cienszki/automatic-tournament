@@ -5,7 +5,7 @@
 import type { Theme } from '@/platform/db/schema/json';
 import { faceFor } from './font-files';
 import { FONT_WIDTHS, MEASURED } from './font-widths';
-import { fontFamily, primaryFamily } from './fonts';
+import { DEFAULT_FONT, fontFamily, primaryFamily } from './fonts';
 import { GEIST_WIDTHS } from './geist-widths';
 
 /** The two heading styles: a page's title (its font class and weight 900) and a name (bold). */
@@ -63,7 +63,27 @@ const pieces = (text: string): string[] => text.trim().split(/\s+|(?<=[-–—/]
  * `spacing`: letter spacing in ems.
  */
 export function longestPiece(theme: Theme, style: HeadingStyle, text: string, spacing = 0): number {
-  const { widths, factor } = headingLetters(theme, style);
-  const width = (piece: string) => [...piece].reduce((sum, c) => sum + characterWidth(c, widths) * factor + spacing, 0);
+  const width = measure(theme, style, spacing);
   return Math.max(0.5, ...pieces(text).map(width)) * MARGIN;
 }
+
+const measure = (theme: Theme, style: HeadingStyle, spacing: number) => {
+  const { widths, factor } = headingLetters(theme, style);
+  return (piece: string) => [...piece].reduce((sum, c) => sum + characterWidth(c, widths) * factor + spacing, 0);
+};
+
+/**
+ * The narrowest box, in ems, that `text` fits in on at most `lines` lines (1 or 2), broken only
+ * between words: a page sets `font-size: min(largest, 100cqw / this)` and the text always fits,
+ * from the first paint.
+ */
+export function textWidth(theme: Theme, style: HeadingStyle, text: string, { lines = 1, spacing = 0 }: { lines?: 1 | 2; spacing?: number } = {}): number {
+  const width = measure(theme, style, spacing);
+  const words = text.trim().split(/\s+/);
+  const whole = width(words.join(' '));
+  const broken = lines === 1 ? [] : words.slice(1).map((_, i) => Math.max(width(words.slice(0, i + 1).join(' ')), width(words.slice(i + 1).join(' '))));
+  return Math.max(0.5, Math.min(whole, ...broken)) * MARGIN;
+}
+
+/** The theme with its text font as the heading font, to measure text that is not a heading. */
+export const asText = (theme: Theme): Theme => ({ ...theme, fonts: { ...theme.fonts, header: theme.fonts.text?.trim() || theme.fonts.body?.trim() || DEFAULT_FONT } });
