@@ -6,6 +6,8 @@ Every session updates this file as it works, not only at the end. A new session,
 
 **Work in steps (owner, 2026-11-23):** one step per session, each with its prompt in `PROMPTS.md`; its step log says which step is next and is updated by every session before it ends.
 
+**WP-93, the owner's corrections on those pages, done (2026-12-29, Opus).** Match window, animations, Swiss and LAN sizes in Firefox, table lines, background lights (`NAVIGATION.md`, end of section 15). Waiting for the owner: which of the five versions of the groups' tables to build. Then S17.
+
 **S14, S15 and S16 done (2026-12-29, Opus): five places of the public site are real pages.** The owner approved the designs of round 8 (`NAVIGATION.md` section 15), and the same session built them: Terminarz and the match window (WP-09c), Drużyny with the team and the player (WP-09e), Tabela and Drabinka (WP-09d), Regulamin, Nagrody and Prywatność (WP-09g), and the phone's navigation "Arkusz" (WP-09h). Each branch had an Opus review, its fixes and full checks before its merge; the reports are in `spikes/`. Migrations 0002 (match slugs), 0003 (`teams.crest`) and 0004 (prize rules) are additive and have run on local databases only, not on staging. Statystyki, Pick'em, Fantasy, the card game, Moja drużyna and Start still open today's pages. The `overhaul` worktree holds a fresh production build and a local database with everything. **Next: the owner looks at the real pages and answers question 49; then S17 (design round 9: Statystyki and Start).**
 
 **Standing rules from earlier steps** (their full notes are in [STATUS-HISTORY.md](STATUS-HISTORY.md)):
