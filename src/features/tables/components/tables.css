@@ -57,7 +57,9 @@ a.st-head:is(:hover, :focus-visible) h2 { text-decoration: underline; text-under
 .st-link:focus-visible::after { box-shadow: inset 0 0 0 2px var(--site-accent); }
 .st-crest { flex: none; width: calc(30px + 14 * var(--big) + 12 * var(--huge)); height: calc(30px + 14 * var(--big) + 12 * var(--huge)); }
 .st-link .tname-in { display: block; }
-.st-link .tname { --m: calc(16px + 5 * var(--big) + 4 * var(--huge)); --wrap: .8; --two: .85; line-height: 1.15; }
+.st-link .tname { --m: calc(16px + 5 * var(--big) + 4 * var(--huge)); --wrap: .8; --two: .85; --least: 12px; line-height: 1.15; }
+/* The large names of a group's page keep one line: they have the size to give. */
+@media (min-width: 1024px) { .st-grid[data-n="group"] .tname { --wrap: .6; } }
 
 /* What a table has no room for stays out of it; a wide one spreads its numbers. */
 .st [data-show] { display: none; }
