@@ -59,9 +59,10 @@ describe('what is next while nothing is live', () => {
     expect(soonOf({ closes: NOW, matches: [] }, null, NOW)).toBeNull();
   });
 
-  it('counts whole days, and hours on the last day, both rounded up', () => {
-    expect([49, 48, 24.1, 24, 23.5, 0.2].map((h) => timeLeft(NOW + h * HOUR, NOW))).toEqual([
-      { unit: 'days', n: 3 }, { unit: 'days', n: 2 }, { unit: 'days', n: 2 }, { unit: 'days', n: 1 }, { unit: 'hours', n: 24 }, { unit: 'hours', n: 1 },
+  it('counts the time left as the pages beside the bar do', () => {
+    const left = [84, 81, 49, 36, 35.9, 24, 0.2].map((h) => timeLeft(NOW + h * HOUR, NOW));
+    expect(left).toEqual([
+      { unit: 'days', n: 4 }, { unit: 'days', n: 3 }, { unit: 'days', n: 2 }, { unit: 'days', n: 2 }, { unit: 'hours', n: 36 }, { unit: 'hours', n: 24 }, { unit: 'hours', n: 1 },
     ]);
   });
 });

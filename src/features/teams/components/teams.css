@@ -62,7 +62,7 @@
 .tm-label > :not(h2) { margin-left: auto; font-size: 11px; color: var(--ink-muted); }
 .tm-label-note { position: relative; margin-right: 8px; }
 /* A finger's room, over the heading: the rows below keep their own. */
-.tm-label-note::after { content: ""; position: absolute; inset: -28px -8px -3px; }
+.tm-label-note::after { content: ""; position: absolute; inset: -28px -8px -5px; }
 
 /* -- Pictures ----------------------------------------------------------------------------------------- */
 

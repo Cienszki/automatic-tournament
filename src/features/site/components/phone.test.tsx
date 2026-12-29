@@ -285,7 +285,7 @@ describe('what is next, in the bar while nothing is live', () => {
 
   it('is how long the sign-ups last, a link to them', () => {
     render(phone({ ahead: { closes: Date.now() + 50 * HOUR, matches: [] } }));
-    expect(beside()).toHaveTextContent('Zapisy· 3 dni');
+    expect(beside()).toHaveTextContent('Zapisy· 2 dni');
     expect(beside()).toHaveAttribute('href', '/pdl-s2/register');
   });
 

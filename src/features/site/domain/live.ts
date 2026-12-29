@@ -55,10 +55,10 @@ export function soonOf({ closes, matches }: Ahead, team: string | null, now: num
   return match && now <= match.at + ASK_AFTER ? { kind: 'next', match, mine: match === mine } : null;
 }
 
-/** The time left until `at`: whole days, on the last day hours, both rounded up. */
+/** The time left until `at`, counted as Terminarz and Drużyny do beside the bar (`untilStart`, `useUntil`): the nearest day, under a day and a half hours. */
 export function timeLeft(at: number, now: number): { unit: 'days' | 'hours'; n: number } {
   const hours = (at - now) / 3_600_000;
-  return hours >= 24 ? { unit: 'days', n: Math.ceil(hours / 24) } : { unit: 'hours', n: Math.max(1, Math.ceil(hours)) };
+  return hours >= 36 ? { unit: 'days', n: Math.round(hours / 24) } : { unit: 'hours', n: Math.max(1, Math.round(hours)) };
 }
 
 /** The page asks from a quarter before the next match, and gives up on one that nobody started. */
