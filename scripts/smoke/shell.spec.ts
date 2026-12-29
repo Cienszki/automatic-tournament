@@ -1,6 +1,6 @@
 // Flow 1 of the new platform (ROADMAP WP-08, WP-09a and WP-09b, TEST_STRATEGY.md): the teams page and
 // the schedule of a tournament arrive complete from the server in the frame (the rail, the phone's
-// bars), each place's address opens it, the rail marks it and Back restores it, old home addresses go
+// bars), each place's address opens it, Tabela's old addresses lead to its new ones, the rail marks it and Back restores it, old home addresses go
 // to the place that replaces them, the match window opens over the page and closes again, its address
 // draws it over Terminarz, an old address by id leads there, a team's address leads
 // to Drużyny with the team lit, an unknown slug, team or match is a 404, moving
@@ -141,7 +141,7 @@ test('the first HTML of a schedule has the matches of its step, shown without a 
   }
 });
 
-for (const path of ['teams', 'schedule']) {
+for (const path of ['teams', 'schedule', 'tables']) {
   test(`the ${path} page loads without Firestore, hydration errors or a loading screen, and fits its width`, async ({ page }) => {
     for (const slug of [FIRST, SECOND]) {
       const seen = watchPage(page);
@@ -359,8 +359,70 @@ test("an old address of the one-page home goes to the place that replaces it", a
   expect(await to(`/${FIRST}?view=teams`)).toEqual([307, `/${FIRST}/teams`]);
   expect(await to(`/${FIRST}?view=teams&team=x`)).toEqual([307, `/${FIRST}/teams?team=x`]);
   expect(await to(`/${FIRST}?view=schedule`)).toEqual([307, `/${FIRST}/schedule`]);
+  expect(await to(`/${FIRST}?view=groups`)).toEqual([307, `/${FIRST}/tables`]);
+  expect((await to(`/${FIRST}?view=playoffs`))[0]).toBe(307);
   // The places not built yet stay on the home page's section.
-  for (const view of ['groups', 'playoffs', 'stats', 'cards']) expect((await to(`/${FIRST}?view=${view}`))[0], view).toBe(200);
+  for (const view of ['stats', 'cards']) expect((await to(`/${FIRST}?view=${view}`))[0], view).toBe(200);
+});
+
+/** The folder tabs of a page, as addresses. */
+const tabsOf = (page: Page) => page.locator('.site-page .site-ftab').evaluateAll((all) => all.map((a) => a.getAttribute('href')).filter((h): h is string => h !== null));
+
+test('the old addresses of the tables and the playoffs lead to Tabela, each with one Location header', async ({ request }) => {
+  for (const slug of [FIRST, SECOND]) {
+    const html = await (await request.get(`${BASE}/${slug}/tables`)).text();
+    const group = new RegExp(`href="/${slug}/tables/([^"]+)"`).exec(html)?.[1];
+    const to = async (path: string) => {
+      const res = await request.get(`${BASE}/${slug}${path}`, { maxRedirects: 0 });
+      expect(res.status(), path).toBe(307);
+      const names = res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value);
+      expect(names, `${slug}${path}: one address`).toHaveLength(1);
+      expect(names[0], `${slug}${path}: relative, so it works behind any host`).toMatch(new RegExp(`^/${slug}/(tables|bracket|lan|swiss)(/|$)`));
+      expect((await request.get(`${BASE}${names[0]}`)).status(), `${slug}${path}: ${names[0]}`).toBe(200);
+      return names[0];
+    };
+    expect(await to('/groups')).toBe(`/${slug}/tables`);
+    expect(await to('/divisions')).toBe(`/${slug}/tables`);
+    await to('/playoffs');
+    // A group's old address is by its id, which every page may still get by; its new one is a name.
+    if (group) expect(await to(`/divisions/${group}`)).toBe(`/${slug}/tables/${group}`);
+  }
+  for (const path of ['/groups', '/divisions/x', '/playoffs', '/tables', '/bracket']) expect((await request.get(`${BASE}/no-such-tournament${path}`, { maxRedirects: 0 })).status(), path).toBe(404);
+  expect((await request.get(`${BASE}/${FIRST}/tables/no-such-group`)).status()).toBe(404);
+});
+
+test("Tabela's pages are whole without a script, mark its place, and a match opens over them", async ({ page, browser }) => {
+  const noScript = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await noScript.newPage();
+  for (const slug of [FIRST, SECOND]) {
+    await page.goto(`${BASE}/${slug}/tables`);
+    const pages = [`/${slug}/tables`, ...await tabsOf(page)];
+    const group = page.locator(`main a[href^="/${slug}/tables/"]`);
+    if (await group.count()) pages.push((await group.first().getAttribute('href'))!);
+    for (const path of new Set(pages)) {
+      const seen = watchPage(page);
+      await page.goto(`${BASE}${path}`);
+      await page.waitForLoadState('networkidle');
+      await expect(places(page).locator('a[aria-current="page"]'), path).toHaveAttribute('href', new RegExp(`^/${slug}/(tables|bracket|swiss|lan)$`));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path}: wider than the window`).toBeLessThanOrEqual(0);
+      await plain.goto(`${BASE}${path}`);
+      // The same boxes and rows, at the same places, as the server wrote them.
+      const drawn = (p: Page) => p.evaluate(() => [...document.querySelectorAll('.mb, .st-row')].map((el) => { const b = el.getBoundingClientRect(); return [b.x, b.y, b.width].map(Math.round).join(); }));
+      await plain.setViewportSize(page.viewportSize()!);
+      expect(await drawn(page), `${path}: a script moves nothing`).toEqual(await drawn(plain));
+      const match = page.locator(`main a[href^="/${slug}/matches/"]`).filter({ visible: true }).first();
+      if (await match.count()) {
+        await match.click();
+        await page.waitForURL(/\/matches\//);
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await page.goBack();
+        await page.waitForURL(`${BASE}${path}`);
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+      }
+      expect([seen.firestore, seen.errors], path).toEqual([[], []]);
+    }
+  }
+  await noScript.close();
 });
 
 /** Where the frame's fixed parts stand on a page: every rail icon (a computer) or tab bar item (a phone), and the first folder tab where the page has tabs. */
@@ -401,9 +463,12 @@ test('the rail and the folder tabs stand at the same pixel on every page of the 
     await page.setViewportSize(size);
     // Every place of the frame, and every step of Terminarz: its tabs are the band the tabbed sections share.
     await page.goto(`${BASE}/${FIRST}/schedule`);
-    const steps = await page.locator('.site-page .site-ftab').evaluateAll((all) => all.map((a) => a.getAttribute('href')).filter((h): h is string => h !== null));
+    const steps = await tabsOf(page);
+    // Tabela with its own tabs, and a group's page, which keeps the tab of the tables.
+    await page.goto(`${BASE}/${FIRST}/tables`);
+    const tables = [`/${FIRST}/tables`, ...await tabsOf(page), ...await page.locator(`main a[href^="/${FIRST}/tables/"]`).evaluateAll((all) => all.slice(0, 1).map((a) => a.getAttribute('href')!))];
     const seen: Awaited<ReturnType<typeof framePositions>>[] = [];
-    for (const place of [`/${FIRST}/teams`, ...steps]) {
+    for (const place of [`/${FIRST}/teams`, ...steps, ...new Set(tables)]) {
       await page.goto(`${BASE}${place}`);
       await page.waitForLoadState('load');
       await page.evaluate(() => document.fonts.ready);

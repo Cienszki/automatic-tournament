@@ -99,7 +99,8 @@ a.st-head:is(:hover, :focus-visible) h2 { text-decoration: underline; text-under
 
 /* -- "Kto z kim" ---------------------------------------------------------------------------------------- */
 
-.xb-scroll { overflow-x: auto; scrollbar-width: thin; }
+/* Positioned, so that the words for screen readers scroll with it and do not widen the page. */
+.xb-scroll { position: relative; overflow-x: auto; scrollbar-width: thin; }
 .xb { width: 100%; border-collapse: collapse; }
 .xb :is(th, thead td) { width: 48px; min-width: 44px; padding: 4px; text-align: center; }
 .xb tbody th, .xb thead td { position: sticky; left: 0; z-index: 1; }

@@ -29,7 +29,9 @@ const AWAY = '{opacity:.38}';
 const LINE_AWAY = '{opacity:.3}';
 const LINE_OWN = '{--line:var(--mark);--thick:2.5px}';
 const NEAR = '{--lift:20%;--edge:88%}';
-const TEAM = '{background:color-mix(in srgb,var(--site-accent) 42%,transparent)}';
+const TEAM = '{background:color-mix(in srgb,var(--site-accent) 36%,transparent)}';
+/** A beaten team's grey would be lost on its light. */
+const NAME = '{color:var(--ink)}';
 
 function litCss(scope: string, at: At, near: Props['near'], next: Props['next']): string | null {
   if (!at) return null;
@@ -39,7 +41,7 @@ function litCss(scope: string, at: At, near: Props['near'], next: Props['next'])
     if (!ids) return null;
     const own = `[data-from=${quote(at.match)}],[data-to=${quote(at.match)}]`;
     return [
-      `${s} .mb:not(${matches(ids)})${AWAY}`, `${s} .mb:is(${matches(ids)})${NEAR}`,
+      `${s} .mb:not(${matches(ids)})${AWAY}`, `${s} .mb:is(${matches(ids)})${NEAR}`, `${s} .bk-bye${AWAY}`,
       `${s} .bk-line:not(${own})${LINE_AWAY}`, `${s} .bk-line:is(${own})${LINE_OWN}`,
     ].join('');
   }
@@ -47,7 +49,7 @@ function litCss(scope: string, at: At, near: Props['near'], next: Props['next'])
   const won = `[data-won=${quote(at.team)}]`;
   const open = next?.[at.team] ?? [];
   return [
-    `${s} .mb:not(:has(${team})${open.length ? `,${matches(open)}` : ''})${AWAY}`, `${s} .mb-side${team}${TEAM}`,
+    `${s} .mb:not(:has(${team})${open.length ? `,${matches(open)}` : ''})${AWAY}`, `${s} .bk-bye${AWAY}`, `${s} .mb-side${team}${TEAM}`, `${s} .mb-side${team} :is(.mb-name,.mb-score)${NAME}`,
     open.length ? `${s} .mb:is(${matches(open)})${NEAR}` : '',
     `${s} .bk-line:not(${won})${LINE_AWAY}`, `${s} .bk-line${won}${LINE_OWN}`,
   ].join('');

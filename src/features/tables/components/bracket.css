@@ -10,7 +10,9 @@
 .bk-pane { container: bracket / inline-size; min-width: 0; padding-top: 14px; }
 @media (min-width: 640px) { .bk-pane { container-type: size; height: var(--pane); padding-top: 8px; } }
 
-.bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); overflow-clip-margin: 48px; scrollbar-width: thin; }
+.bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); overflow-clip-margin: 24px; scrollbar-width: thin; }
+/* The final's glow may reach into the page's margin, no further. */
+@media (min-width: 1280px) { .bk { overflow-clip-margin: 48px; } }
 
 .bk-tree {
   /* The list's measures, until a rule of the tree's says others. */
