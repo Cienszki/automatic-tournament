@@ -24,7 +24,8 @@ const Mark = ({ mark }: { mark: PlaceMark | null | undefined }) =>
 export function LineRow({ line, span }: { line: CutLine; span: number }) {
   const t = useTranslations('tables');
   const r = useTranslations('rounds');
-  return <tr className="st-line" data-tone={line.tone}><td colSpan={span}><div><span>{line.kind === 'round' ? columnName(r, line.round) : t(`lines.${line.kind}`)}</span></div></td></tr>;
+  const words = line.kind === 'stay' ? null : line.kind === 'round' ? columnName(r, line.round) : t(`lines.${line.kind}`);
+  return <tr className="st-line" data-tone={line.tone}><td colSpan={span}><div>{words && <span>{words}</span>}</div></td></tr>;
 }
 
 export function TableHead<R>({ columns }: { columns: readonly Pick<Column<R>, 'key' | 'head' | 'show'>[] }) {
@@ -72,7 +73,7 @@ export function StandingsTable<R extends Row>({ view, label, rows, columns, line
                   </td>
                   {columns.map((c) => <td key={c.key} data-show={c.show} data-tone={c.tone} className={`st-num ${c.tone === 'strong' ? 'font-logik-extended-bold' : ''}`}>{c.cell(row)}</td>)}
                 </tr>
-                {lines.filter((l) => l.after === i + 1 && i + 1 < rows.length).map((l) => <LineRow key={l.after} line={l} span={2 + columns.length} />)}
+                {lines.filter((l) => l.after === i + 1).map((l) => <LineRow key={l.after} line={l} span={2 + columns.length} />)}
               </Fragment>
             );
           })}

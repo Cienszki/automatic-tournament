@@ -65,8 +65,8 @@ export function formatPreview(view: TablesView, data: TablesData, { open, signed
       const rest = limit || signedUp >= LAN_FIELD ? places - LAN_TEAMS : LAN_FIELD - LAN_TEAMS;
       stages.push({ ...base, kind: 'qualifier', seeded: LAN_TEAMS, rest }, { id: 'lan', now: false, kind: 'lan', teams: LAN_TEAMS });
       tables.push(
-        { id: 'seeded', name: null, rows: LAN_TEAMS, marks: [], lines: [{ after: 2, kind: 'lan', tone: 'in' }] },
-        { id: 'swiss', name: null, rows: rest, marks: [], lines: rest > 2 ? [{ after: 2, kind: 'qualifierFinal', tone: 'in' }] : [] },
+        { id: 'seeded', name: null, rows: LAN_TEAMS, marks: [], lines: [{ after: 2, kind: 'lan', tone: 'in' }, { after: LAN_TEAMS, kind: 'qualifierFinal', tone: 'step' }] },
+        { id: 'swiss', name: null, rows: rest, marks: [], lines: rest > 2 ? [{ after: 2, kind: 'qualifierFinal', tone: 'in' }, { after: rest, kind: 'places', tone: 'step' }] : [] },
       );
     } else {
       const each = eachOf(groups);

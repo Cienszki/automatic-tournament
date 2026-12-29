@@ -38,13 +38,13 @@ describe('the tables of a season', () => {
     expect(view.groups.map((g) => [g.slug, g.name, g.color])).toEqual([['grupa-zolta', 'Grupa Żółta', null], ['grupa-b', 'Grupa B', null]]);
     expect(view.groups[0].rows.map((r) => [r.teamId, r.place, r.record.points])).toEqual([['b', 1, 2], ['c', 2, 1], ['d', 2, 1], ['a', 4, 0]]);
     expect(view.groups[0].marks.map((m) => m?.color ?? null)).toEqual(['#ffff00', '#ffffff', null, '#880000']);
-    expect(view.groups[0].lines).toEqual([{ after: 2, kind: 'playoffs', tone: 'in' }, { after: 3, kind: 'out', tone: 'out' }]);
+    expect(view.groups[0].lines).toEqual([{ after: 2, kind: 'playoffs', tone: 'in' }, { after: 3, kind: 'stay', tone: 'out' }, { after: 4, kind: 'out', tone: 'out' }]);
   });
 
   it("keeps a division's colour and says promotion and relegation in a league", () => {
     const { view } = world({ format: 'league', stages: [{ kind: 'round_robin', settings: {} }] });
     expect([view.kind, view.groups[0].color]).toEqual(['divisions', '#c00']);
-    expect(view.groups[1].lines.map((l) => [l.after, l.kind])).toEqual([[2, 'promotion'], [3, 'relegation']]);
+    expect(view.groups[1].lines.map((l) => [l.after, l.kind])).toEqual([[2, 'promotion'], [3, 'stay'], [4, 'relegation']]);
   });
 
   it('says how far a group is: its matches in groups, its matchday in a league', () => {
@@ -78,12 +78,12 @@ describe('the lines of the groups once the bracket is drawn', () => {
   const lines = (byes: number) => world({ stages: sixteen, highlights, matches: real(byes) }).view.groups[0].lines.map((l) => [l.after, l.kind === 'round' ? l.round.kind : l.kind, l.tone]);
 
   it('say in which round each part enters it, when the free passes are as many as the first of the groups', () => {
-    expect(lines(2)).toEqual([[1, 'quarterfinal', 'step'], [3, 'eighthfinal', 'in']]);
+    expect(lines(2)).toEqual([[1, 'quarterfinal', 'step'], [3, 'eighthfinal', 'in'], [4, 'out', 'out']]);
   });
 
   it('say only who goes on when they are not', () => {
-    expect(lines(6)).toEqual([[3, 'playoffs', 'in']]);
-    expect(lines(0)).toEqual([[3, 'playoffs', 'in']]);
+    expect(lines(6)).toEqual([[3, 'playoffs', 'in'], [4, 'out', 'out']]);
+    expect(lines(0)).toEqual([[3, 'playoffs', 'in'], [4, 'out', 'out']]);
   });
 });
 
@@ -128,8 +128,8 @@ describe('before the draw', () => {
   it('says from the marks alone how far the first of a group go: past the round in which they are free', () => {
     const [first, second, last] = TOP2;
     const lines = (count: number) => world({ groupTeams: [], highlights: [first, { ...second, count }, last] }).preview.tables[0].lines.map((l) => [l.after, l.kind, l.kind === 'round' ? l.round.kind : null]);
-    expect(lines(2)).toEqual([[1, 'round', 'semifinal'], [3, 'round', 'quarterfinal']]);
-    expect(lines(1)).toEqual([[2, 'playoffs', null], [3, 'out', null]]);
+    expect(lines(2)).toEqual([[1, 'round', 'semifinal'], [3, 'round', 'quarterfinal'], [4, 'out', null]]);
+    expect(lines(1)).toEqual([[2, 'playoffs', null], [3, 'stay', null], [4, 'out', null]]);
   });
 
   it('is waiting for the draw once registration has closed', () => {

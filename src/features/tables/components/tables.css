@@ -7,10 +7,12 @@
   --title: var(--tournament-title, var(--site-text));
   --mark: var(--tournament-mark, var(--site-heading));
 }
-.tb, .tb-draw { zoom: var(--site-z); }
+.tb { zoom: var(--site-z); }
 .tb { padding: 14px 0 20px; }
-/* The chart and the brackets take what is left of the window under the band of tabs. */
-.tb-draw { --pane: calc(100dvh / var(--site-z) - 58px - 20px); padding-block: 8px 12px; }
+/* The chart and the brackets take what is left of the window under the band of tabs. They are not
+   zoomed as the other pages: they size themselves by their pane, and Firefox counts a zoom twice in a
+   registered length made of `cqw` (`--u`), so they came out larger than their pane there. */
+.tb-draw { --pane: calc(100dvh - 58px * var(--site-z) - 20px); padding-block: 8px 12px; }
 @media (max-width: 1023px) { .tb-draw { --pane: calc(100svh - var(--site-bottom) - 78px); } }
 
 /* -- Several tables side by side ---------------------------------------------------------------------- */
@@ -74,14 +76,14 @@ a.st-head:is(:hover, :focus-visible) h2 { text-decoration: underline; text-under
 .st-mark[data-last] { bottom: 5px; border-radius: 0 0 2px 2px; clip-path: inset(0 -1px -1px); }
 .st-mark[data-first][data-last] { border-radius: 2px; clip-path: none; }
 
-/* The line under the last team that goes on (in the accent), or over the first that drops (dashed). */
+/* The line under the last team that goes on (in the accent), and under those that drop (dashed). */
 .st-row:has(+ .st-line) { border-bottom: 0; }
 .st-line td { height: 22px; padding: 0; }
 .st-line td > div { display: flex; align-items: center; gap: 10px; }
 .st-line td > div::before { content: ""; flex: 1; height: 2px; background: var(--site-accent); }
 .st-line span { order: 2; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap; color: var(--mark); }
 .st-line[data-tone="step"] td > div::before { height: 1px; background: var(--site-line-strong); }
-.st-line[data-tone="out"] td > div::before { height: 0; border-top: 1px dashed var(--site-line-strong); }
+.st-line[data-tone="out"] td > div::before { height: 0; border-top: 1px dashed var(--site-line-strong); background: none; }
 .st-line:is([data-tone="step"], [data-tone="out"]) span { color: var(--site-muted); }
 
 /* Points shared with another team: a dotted line says there is more; the note says why the order. */

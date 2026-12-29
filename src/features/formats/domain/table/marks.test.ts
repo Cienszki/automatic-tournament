@@ -30,34 +30,34 @@ describe('the lines of a group’s table', () => {
 
   it('share the bracket’s size between the groups when the organizer marked nothing', () => {
     const bracket = { teams: 6, first: null };
-    expect(lines({ rows: 5, bracket })).toEqual([{ after: 3, kind: 'playoffs', tone: 'in' }]);
+    expect(lines({ rows: 5, bracket })).toEqual([{ after: 3, kind: 'playoffs', tone: 'in' }, { after: 5, kind: 'out', tone: 'out' }]);
     // A group that sends everybody on has no line.
     expect(lines({ rows: 3, bracket })).toEqual([]);
     expect(advancing({ highlights: [], groups: 2, bracket })).toBe(3);
   });
 
-  it('follow the marks before the bracket’s size: the last place that goes on, the first that drops', () => {
+  it('follow the marks before the bracket’s size; each line speaks of the teams above it, the last under the whole table', () => {
     const highlights = [top(2), top(4), bottom(3)];
     const bracket = { teams: 6, first: null };
-    expect(lines({ rows: 11, highlights, bracket })).toEqual([{ after: 6, kind: 'playoffs', tone: 'in' }, { after: 8, kind: 'out', tone: 'out' }]);
+    expect(lines({ rows: 11, highlights, bracket })).toEqual([{ after: 6, kind: 'playoffs', tone: 'in' }, { after: 8, kind: 'stay', tone: 'out' }, { after: 11, kind: 'out', tone: 'out' }]);
     // When the two meet, one line says it.
-    expect(lines({ rows: 9, highlights })).toEqual([{ after: 6, kind: 'playoffs', tone: 'in' }]);
+    expect(lines({ rows: 9, highlights })).toEqual([{ after: 6, kind: 'playoffs', tone: 'in' }, { after: 9, kind: 'out', tone: 'out' }]);
     // Marks at the bottom alone say nothing about who goes on.
-    expect(lines({ rows: 11, highlights: [bottom(3)], bracket })).toEqual([{ after: 8, kind: 'out', tone: 'out' }]);
+    expect(lines({ rows: 11, highlights: [bottom(3)], bracket })).toEqual([{ after: 8, kind: 'stay', tone: 'out' }, { after: 11, kind: 'out', tone: 'out' }]);
   });
 
   it('are two when the first mark skips the bracket’s first round', () => {
     const [eighth, quarter] = [round('eighthfinal', 1), round('quarterfinal', 2)];
     const bracket = { teams: 16, first: { byes: 4, round: eighth, next: quarter } };
     expect(lines({ rows: 11, highlights: [top(2), top(4)], bracket })).toEqual([
-      { after: 2, kind: 'round', round: quarter, tone: 'step' }, { after: 6, kind: 'round', round: eighth, tone: 'in' },
+      { after: 2, kind: 'round', round: quarter, tone: 'step' }, { after: 6, kind: 'round', round: eighth, tone: 'in' }, { after: 11, kind: 'out', tone: 'out' },
     ]);
     // Free passes for somebody else: the marks are one line.
-    expect(lines({ rows: 11, highlights: [top(1), top(5)], bracket })).toEqual([{ after: 6, kind: 'playoffs', tone: 'in' }]);
+    expect(lines({ rows: 11, highlights: [top(1), top(5)], bracket })).toEqual([{ after: 6, kind: 'playoffs', tone: 'in' }, { after: 11, kind: 'out', tone: 'out' }]);
   });
 
   it('go up and down in a league, whatever bracket follows', () => {
-    expect(lines({ rows: 8, league: true, highlights: [top(2), bottom(2)] })).toEqual([{ after: 2, kind: 'promotion', tone: 'in' }, { after: 6, kind: 'relegation', tone: 'out' }]);
+    expect(lines({ rows: 8, league: true, highlights: [top(2), bottom(2)] })).toEqual([{ after: 2, kind: 'promotion', tone: 'in' }, { after: 6, kind: 'stay', tone: 'out' }, { after: 8, kind: 'relegation', tone: 'out' }]);
     expect(lines({ rows: 8, league: true, bracket: { teams: 8, first: null } })).toEqual([]);
   });
 });

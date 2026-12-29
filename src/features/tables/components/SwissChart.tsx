@@ -10,7 +10,7 @@ import type { CSSProperties } from 'react';
 import { swissOver, type QualifierMatch } from '@/features/formats';
 import { matchPlace, type ScheduleView } from '@/features/schedule';
 import { hrefOf } from '@/features/site';
-import { CHART, chartOf, labelRoom, movesOf, rowLimits, showsTeam, type Bucket, type Chart, type ChartInput } from '../domain/chart';
+import { CHART, chartOf, labelRoom, movesOf, rowLimits, showsTeam, spread, type Bucket, type Chart, type ChartInput } from '../domain/chart';
 import { TIE } from '../domain/chart-ids';
 import { MatchBox, type BoxSide, type BoxStyle } from './MatchBox';
 import { Roads } from './Roads';
@@ -56,7 +56,7 @@ export function SwissChart({ view, input }: { view: ScheduleView; input: ChartIn
   const style = { '--cols': chart.cols, '--label': labelRoom(chart), '--limit': limits.length ? `min(${limits.join(', ')})` : '100cqh', '--row-min': CHART.minRow, '--row-max': CHART.maxRow } as CSSProperties;
   return (
     <div className="sw-pane">
-      <Roads style={style} moves={movesOf(input)}>
+      <Roads style={style} moves={spread(chart, movesOf(input))}>
         {Array.from({ length: chart.cols }, (_, i) => i + 1).map((col) => (
           <section key={col} className="sw-round" style={{ '--col': col } as CSSProperties}>
             <h2 className="sw-name" data-now={col === chart.after + 1 ? '' : undefined}>{t('round', { n: col })}</h2>

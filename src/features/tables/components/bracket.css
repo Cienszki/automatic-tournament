@@ -12,16 +12,15 @@
 @media (min-width: 640px) { .bk-pane { container-type: size; height: var(--pane); padding-top: 8px; } .bk-tree { padding-bottom: calc((1 - var(--tree, 0)) * var(--foot, 20px)); } }
 @media (min-width: 640px) and (max-width: 1023px) { .bk-tree { --foot: calc(var(--site-bottom) + 20px); } }
 
-.bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); --margin: calc(24px / var(--site-z)); overflow-clip-margin: content-box var(--margin); scrollbar-width: thin; }
-/* The final's glow may reach into the page's margin, which is not zoomed as the drawing is, and fades out there.
-   Named with its box: Chrome reads a calc() there only so. */
-@media (min-width: 1280px) { .bk { --margin: calc(48px / var(--site-z)); } }
+.bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); --margin: 24px; overflow-clip-margin: content-box var(--margin); scrollbar-width: thin; }
+/* The final's glow may reach into the page's margin, and fades out there. */
+@media (min-width: 1280px) { .bk { --margin: 48px; } }
 
 .bk-tree {
   /* The list's measures, until a rule of the tree's says others. */
   --card: var(--c-card, var(--l-card)); --cg: var(--c-gap, var(--l-gap)); --chead: var(--c-head, var(--l-head)); --crow: var(--c-row, var(--l-row));
   --ch: calc(var(--chead) + 2 * var(--crow) + 3);
-  --z-top: clamp(1.8px, 100cqw / 800, 2.43px);
+  --z-top: clamp(1.4px, 100cqw / 1100, 2px);
   --u: min(var(--z-max, 1px), 100cqw / var(--c-w, 1), var(--z-tall, 1px));
   --row: calc(var(--crow) * var(--u)); --head: calc(var(--chead) * var(--u)); --font: calc(var(--c-font, var(--l-font)) * var(--u));
   /* The slots and the columns take the room that is left, up to a limit. `--each`: a slot's share of the pane. */

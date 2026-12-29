@@ -83,7 +83,8 @@ function swiss(out: Differences, capture: OldCapture, view: TablesView) {
   for (const s of expected) {
     const now = sections.find((x) => x.id === s.id);
     out.check('qualifier order', s.id, s.rows, now?.rows.map((r) => r.teamId));
-    out.check('qualifier line', s.id, s.lines, now?.lines.map((l) => [l.after, l.kind]));
+    // The line under the whole table (owner, 2026-12-29) is new: the published tables had none.
+    out.check('qualifier line', s.id, s.lines, now?.lines.filter((l) => l.after < now.rows.length).map((l) => [l.after, l.kind]));
   }
   // Each team's series and games over the committed rounds.
   for (const row of sections.flatMap((s) => s.rows)) {

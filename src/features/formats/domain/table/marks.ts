@@ -23,11 +23,13 @@ export function placeMarks(highlights: readonly Highlight[], rows: number): (Pla
 }
 
 /** What a line of a table says. `round`: the teams above it enter the bracket in this round. */
-export type LineMeaning = { kind: 'playoffs' | 'promotion' | 'relegation' | 'out' | 'lan' | 'qualifierFinal' } | { kind: 'round'; round: BracketRound };
+export type LineMeaning = { kind: 'playoffs' | 'promotion' | 'relegation' | 'out' | 'lan' | 'qualifierFinal' | 'places' | 'stay' } | { kind: 'round'; round: BracketRound };
 
 /**
- * A line under row `after` (1-based): the teams above it go on (`in`), go on a round further than the
- * next ones (`step`), or the ones below drop (`out`).
+ * A line under row `after` (1-based) says what happens to the teams above it, up to the line before:
+ * they go on (`in`), go on a round further than the next ones or another way (`step`), or drop
+ * (`out`). So the last one stands under the whole table. `stay`: nothing happens to them, a line
+ * without words.
  */
 export type CutLine = LineMeaning & { after: number; tone: 'in' | 'step' | 'out' };
 
@@ -76,8 +78,11 @@ export function cutLines(input: LinesInput): CutLine[] {
   const [top, bottom] = [count(highlights, 'top'), count(highlights, 'bottom')];
   const out: CutLine[] = [];
   if (top > 0 && top < rows) out.push(...(twoSteps(input) ?? [{ after: top, kind: league ? 'promotion' as const : 'playoffs' as const, tone: 'in' as const }]));
-  if (bottom > 0 && bottom < rows && rows - bottom !== top) out.push({ after: rows - bottom, kind: league ? 'relegation' : 'out', tone: 'out' });
+  if (bottom > 0 && bottom < rows) {
+    if (rows - bottom > top) out.push({ after: rows - bottom, kind: 'stay', tone: 'out' });
+    out.push({ after: rows, kind: league ? 'relegation' : 'out', tone: 'out' });
+  } else if (out.length && !league) out.push({ after: rows, kind: 'out', tone: 'out' });
   if (highlights.length || league) return out;
   const on = advancing(input);
-  return on > 0 && on < rows ? [{ after: on, kind: 'playoffs', tone: 'in' }] : [];
+  return on > 0 && on < rows ? [{ after: on, kind: 'playoffs', tone: 'in' }, { after: rows, kind: 'out', tone: 'out' }] : [];
 }

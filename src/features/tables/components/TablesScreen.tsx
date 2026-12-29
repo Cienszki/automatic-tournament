@@ -102,7 +102,7 @@ function EmptyTable({ table }: { table: PreviewTable }) {
           {/* One body a part, so that a line can stand between them. */}
           {Array.from({ length: table.rows }, (_, i) => {
             const mark = table.marks[i];
-            const line = table.lines.find((l) => l.after === i + 1 && i + 1 < table.rows);
+            const line = table.lines.find((l) => l.after === i + 1);
             return (
               <tbody key={i}>
                 <tr className="st-row">

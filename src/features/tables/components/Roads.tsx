@@ -1,7 +1,7 @@
 'use client';
 
 // The roads of the match under the pointer (or with the keyboard on it) in the Swiss chart: where
-// its two teams came from and where they go next, a winner's in the mark's colour, a loser's grey,
+// its two teams came from (or can still come from) and where they go next, a winner's in the mark's colour, a loser's grey,
 // dashed where it is not played yet. The lines are read off the boxes themselves when they are
 // asked for, so nothing is measured before that and nothing at all on a phone.
 
@@ -28,8 +28,7 @@ function roadsOf(root: HTMLElement, moves: readonly Move[], at: string): Road[] 
   const out = new Map<string, Road>();
   const gap = parseFloat(getComputedStyle(root).columnGap) || 40;
   for (const mv of moves) {
-    // A match not played yet shows only where its teams will go; who came to it is not known.
-    if (mv.from !== at && (mv.to !== at || mv.tone === 'open')) continue;
+    if (mv.from !== at && mv.to !== at) continue;
     const a = spotOf(root, mv.from, mv.tone === 'open' ? null : mv.team);
     const b = spotOf(root, mv.to, mv.shown && mv.tone !== 'open' ? mv.team : null);
     if (!a || !b) continue;
@@ -48,12 +47,12 @@ export function Roads({ moves, style, children }: { moves: readonly Move[]; styl
   const root = useRef<HTMLDivElement>(null);
   const [roads, setRoads] = useState<Road[]>([]);
   const near = useMemo(() => {
-    const out: Record<string, string[]> = {};
+    const out: Record<string, Set<string>> = {};
     for (const mv of moves) {
-      (out[mv.from] ??= [mv.from]).push(mv.to);
-      if (mv.tone !== 'open') (out[mv.to] ??= [mv.to]).push(mv.from);
+      (out[mv.from] ??= new Set([mv.from])).add(mv.to);
+      (out[mv.to] ??= new Set([mv.to])).add(mv.from);
     }
-    return out;
+    return Object.fromEntries(Object.entries(out).map(([id, ids]) => [id, [...ids]]));
   }, [moves]);
   const shown = useRef<string | null>(null);
   const show = useCallback((id: string | null) => {

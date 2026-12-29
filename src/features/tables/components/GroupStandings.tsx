@@ -1,12 +1,11 @@
-// One group's or division's table: matches, series, game difference, games and points, with the
-// organizer's marks and lines, and beside level points why the teams stand in this order.
+// One group's or division's table: matches, series, games and points, with the lines that say who
+// goes where (the organizer's coloured marks only where no line says it), and beside level points why the teams stand in this order.
 
 import { useTranslations } from 'next-intl';
 import type { GroupView, TablesView } from '../domain/view';
 import { dash } from '../domain/chart';
 import { StandingsTable, type Column } from './StandingsTable';
 import { TiedPoints, Ties, type Tie } from './Ties';
-import { signed } from './words';
 
 type StandingRow = GroupView['rows'][number];
 
@@ -33,12 +32,11 @@ export function GroupStandings({ view, group }: { view: TablesView; group: Group
   const columns: Column<StandingRow>[] = [
     { key: 'played', head: t('played'), cell: (r) => r.record.played },
     { key: 'record', head: t('record'), cell: ({ record: x }) => (draws ? `${x.wins}–${x.draws}–${x.losses}` : dash(x.wins, x.losses)) },
-    { key: 'difference', head: t('difference'), show: 'medium', tone: 'muted', cell: (r) => signed(r.record.gamesWon - r.record.gamesLost) },
     { key: 'games', head: t('games'), show: 'wide', tone: 'muted', cell: (r) => dash(r.record.gamesWon, r.record.gamesLost) },
     {
       key: 'points', head: t('points'), tone: 'strong',
       cell: (r) => { const tie = ties.of.get(r.teamId); return tie === undefined ? r.record.points : <TiedPoints tie={tie} team={r.teamId} label={t('tiedPoints', { n: r.record.points })}>{r.record.points}</TiedPoints>; },
     },
   ];
-  return <Ties ties={ties.list}><StandingsTable view={view.schedule} label={group.name} rows={group.rows} columns={columns} lines={group.lines} marks={group.marks} /></Ties>;
+  return <Ties ties={ties.list}><StandingsTable view={view.schedule} label={group.name} rows={group.rows} columns={columns} lines={group.lines} marks={group.lines.length ? undefined : group.marks} /></Ties>;
 }

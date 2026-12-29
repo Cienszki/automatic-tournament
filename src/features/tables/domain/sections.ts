@@ -52,7 +52,7 @@ function ranked(rows: readonly Record[], from = 1): QualifierRow[] {
  * stand over the line and the rest share the place under it.
  */
 function atCut(q: Qualifier, rows: QualifierRow[]): Pick<QualifierSection, 'rows' | 'lines'> {
-  const lines = [line(ON, 'qualifierFinal')];
+  const lines = [line(ON, 'qualifierFinal'), last(rows.length, 'places')];
   const tie = swissOver(q.matches) ? q.tiebreak : null;
   if (!tie) return { rows, lines };
   const first = rows.findIndex((r) => tie.teams.includes(r.teamId));
@@ -92,13 +92,15 @@ function places(q: Qualifier, ids: readonly string[], record: (id: string) => Re
 }
 
 const line = (after: number, kind: 'lan' | 'qualifierFinal'): CutLine => ({ after, kind, tone: 'in' });
+/** Under the whole table: what waits for the teams that do not go on. */
+const last = (rows: number, kind: 'qualifierFinal' | 'places' | 'out'): CutLine => ({ after: rows, kind, tone: kind === 'out' ? 'out' : 'step' });
 /** The seeded four and the final each send two on; places 7 and on follow the six of the two groups of four. */
 const ON = 2;
 const FIRST_OF_PLACES = 7;
 
 function finalOrder(q: Qualifier, record: (id: string) => Record): QualifierSection {
   const lan = q.placements.filter((p) => p.lan).length;
-  return { id: 'order', rows: q.placements.map((p) => ({ ...record(p.teamId), place: p.place })), lines: lan ? [line(lan, 'lan')] : [] };
+  return { id: 'order', rows: q.placements.map((p) => ({ ...record(p.teamId), place: p.place })), lines: lan ? [line(lan, 'lan'), last(q.placements.length, 'out')] : [] };
 }
 
 export function qualifierSections({ schedule: { season }, qualifier }: TablesView): QualifierSection[] {
@@ -110,12 +112,12 @@ export function qualifierSections({ schedule: { season }, qualifier }: TablesVie
   if (q.placements.length === field.length && q.placements.every((p) => p.round <= q.after)) return [finalOrder(q, (id) => records([id], 'A', 'B', 'F', 'P')[0])];
 
   const others = field.filter((id) => !q.groupA.includes(id));
-  const seeded: QualifierSection = { id: 'seeded', rows: ranked(records(field.filter((id) => q.groupA.includes(id)), 'A')), lines: [line(ON, 'lan')] };
+  const seeded: QualifierSection = { id: 'seeded', rows: ranked(records(field.filter((id) => q.groupA.includes(id)), 'A')), lines: [line(ON, 'lan'), last(q.groupA.length, 'qualifierFinal')] };
   const finalists = new Set(of('F').flatMap((m) => [m.a, m.b]));
   if (!finalists.size && !of('P').length) return [seeded, { id: 'swiss', ...atCut(q, ranked(records(others, 'B'))) }];
   return [
     seeded,
-    { id: 'final', rows: ranked(records(field.filter((id) => finalists.has(id)), 'F')), lines: [line(ON, 'lan')] },
+    { id: 'final', rows: ranked(records(field.filter((id) => finalists.has(id)), 'F')), lines: [line(ON, 'lan'), last(finalists.size, 'out')] },
     { id: 'places', rows: places(q, others.filter((id) => !finalists.has(id)), (id) => records([id], 'B', 'P')[0]), lines: [] },
   ];
 }
