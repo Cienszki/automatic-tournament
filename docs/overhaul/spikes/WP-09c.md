@@ -31,14 +31,19 @@ Written on 2026-12-29 by Opus, on branch `wp/09c-schedule`. S12's schedule view,
 | 16, 17, 18, 19, 20, 21, 22 | Built (18: divisions side by side; 20: the record before the round) |
 | 23, 24, 26, 27 | Built |
 | 28 | Built with tower damage instead of GPM and XPM (the approved design); MMR is in the line-ups, not in the games |
-| 29, 30 | Built: a stand-in with "za X" and both MMRs, "Rezerwowi" only with registered substitutes; private MMR never leaves the query |
+| 29, 30 | Built: a stand-in with "za X" and both MMRs, "Rezerwowi" only with registered substitutes |
 | 31 | Built, except a running game's own board: no data for it exists (WP-13b) |
 
 ## Changes of behaviour
 
 - The old navbar's Terminarz opens `/schedule`; the one-page home has no schedule section (its sections after it move up by one). `?view=schedule` still redirects.
 - `/schedule` is in the site map.
-- Matches played though stored without a time are listed on their day by when they ended (two in Wiosenna). Walkovers without any time are not on the pages of days (26).
+- **The day of a finished match** is the day it was played: its planned time when its first game was on that day, else the first game's start (`playedAt` in `domain/played-at.ts`; forfeited games do not count, a walkover keeps the day it was set for). Moved by it: Sparta Orzechowo – Siusiaczki to 23 June, PDL S2's LATE-GAMING – KS Bystra to 26 October, nine matches of PDL and one of Letnia. The parity test names the cause (`playedDay`) and checks every finished match against the statistics' games, from which WP-09e's team page takes its day; WP-09e can take over `playedAt`.
+- Two matches of Wiosenna whose times were never agreed on the old site were played; they are listed at their stored time. Walkovers without any time are not on the pages of days (26).
+- A result counts from when it was there, so a walkover given weeks ahead overtakes nothing (`matchesAhead`): the opening step, the next match, each team's next match and the polling all follow it.
+- A day that is not the first of its page leads there with a 307, because pages of days change their first day; only a match's id leads for good (308).
+- A caster without a nickname is called "Caster": the account's own name may be a real one and is never read. "Oglądaj na Twitchu" only for a channel on Twitch, else "Oglądaj transmisję".
+- A second import keeps the addresses stored and gives new matches free ones.
 - A planned time is shown for captain-scheduled tournaments only when both teams are known and it is agreed, or while a request to move an agreed time waits.
 - A match window opened on one page and left open updates itself while the match is live.
 - An unknown match is a 404 page (S12 opened Terminarz).
@@ -46,7 +51,7 @@ Written on 2026-12-29 by Opus, on branch `wp/09c-schedule`. S12's schedule view,
 ## Deviations from the prototype, and why
 
 - A live match shows its finished games and "Na żywo · gra n"; the prototype's running board and live kills were invented. No MVP on games of a match still played: the statistics count finished matches.
-- A match's stored time is kept; the prototype replaced one that was more than three hours off its first game.
+- A match's stored time is kept while it was played on that day; the prototype replaced one that was more than three hours off its first game.
 - A Swiss shows the rounds that are known plus the stored `plannedRounds`; the LAN's tab comes with its matches. The prototype drew seven rounds.
 - Stand-ins have no page to link to. A walkover inside a series is said in words ("Gra 3: walkower, wygrywa X").
 
@@ -55,9 +60,9 @@ Written on 2026-12-29 by Opus, on branch `wp/09c-schedule`. S12's schedule view,
 - Routes: `/schedule`, `/schedule/[step]`, `/matches/[matchId]` and the intercepted one are static (○). A cached page answers in 3 to 5 ms; HTML of PDL S2: Terminarz 97 kB, a match 221 kB (before compression).
 - Opening a match from Terminarz: 132 ms, 2 requests (103 kB of page data before compression, 0.8 kB of script), no request to an API.
 - JavaScript of a cold Terminarz: 310 kB gzip, of which 306 kB is the frame's (Firebase sign-in, Radix and the rest; not compared with the base branch). `next build` prints 302 kB for these pages and 139 kB for the old one because it now lists the frame's chunks with the page; the pages add 4 kB.
-- Statements on a cold cache: the schedule 7, a match 7 more plus the statistics' dataset (11, shared by the tournament); 0 warm. The search 4 plus the schedule's; the live endpoint none of its own.
+- Statements on a cold cache: the schedule 8, a match 7 more plus the statistics' dataset (11, shared by the tournament); 0 warm. The search 4 plus the schedule's; the live endpoint none of its own.
 - Throttled phone (4G, CPU ×4), one or two cold runs each: FCP 1.0 to 1.4 s, CLS 0 on Terminarz and on a match, no preload warnings.
-- First folder tab: 165.9, 16.1 at 1920×1080; 239.3, 20.3 at 3440×1440 (Terminarz has the prototype's wide column); 16, 62 at 390 px. Flow 1 measures the real tabs on every step.
+- First folder tab: 173.4, 16.1 at 1920×1080; 246.8, 20.3 at 3440×1440 (Terminarz has the prototype's wide column); 16, 62 at 390 px. No page keeps room for a scrollbar (owner, 2026-12-29), so on a page that scrolls the centred column stands half the bar further left (5 px with Windows' thin bar). Flow 1 measures the real tabs on every step, with a computer's scrollbars, and that nothing moves when a match opens or closes: the bar's place is kept only meanwhile.
 
 ## Questions (nothing waits for them)
 
