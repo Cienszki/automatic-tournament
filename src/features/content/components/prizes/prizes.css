@@ -14,7 +14,8 @@
 .pz-none { min-height: var(--h); display: grid; place-items: center; }
 
 .wy { min-height: var(--h); max-width: 1640px; margin-inline: auto; padding: 18px 48px; display: flex; flex-direction: column; justify-content: center; }
-.wy-row { flex: 1 1 0; min-height: 88px; max-height: 210px; display: grid; grid-template-columns: 130px minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 28px; border-bottom: 1px solid var(--line); }
+/* Never lower than its words, however long the organizer's are: a smallest height beats the largest. */
+.wy-row { flex: 1 1 0; min-height: min-content; max-height: 210px; display: grid; grid-template: minmax(88px, auto) / 130px minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 28px; border-bottom: 1px solid var(--line); }
 .wy-row:last-child { border: 0; }
 .wy-row[data-metal] { flex-grow: 1.25; }
 .wy-row[data-metal="gold"] { flex-grow: 1.6; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--m) 16%, transparent) 30%, transparent); }
@@ -55,9 +56,22 @@
 .wy-leader[data-first] { font-size: 19px; font-weight: 700; color: var(--ink); }
 .wy-leader[data-first] b { font-size: 24px; color: var(--mark); }
 
+/* A tablet, or a small window on a computer. */
+@container content (min-width: 900.02px) and (max-width: 1340px) {
+  .wy { padding-inline: 24px; }
+  .wy-row { grid-template-columns: 96px minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; padding-block: 12px; }
+  .wy-mark[data-wide] { font-size: 34px; }
+  .wy-mark[data-wide="2"] { font-size: 24px; }
+  .wy-prizes { gap: 18px; }
+  .wy-pics { width: 34%; }
+  .wy-pics img { flex: 0 1 auto; min-width: 0; }
+  .wy-row[data-metal] .wy-words b { font-size: 26px; }
+  .wy-top { flex-wrap: wrap; gap: 8px 18px; }
+}
+
 @container content (max-width: 900px) {
   .wy { padding: 8px 16px 24px; }
-  .wy-row, .wy-row[data-metal] { flex: none; max-height: none; grid-template-columns: 64px minmax(0, 1fr); gap: 10px 14px; padding: 18px 0; }
+  .wy-row, .wy-row[data-metal] { flex: none; max-height: none; grid-template: none / 64px minmax(0, 1fr); gap: 10px 14px; padding: 18px 0; }
   .wy-mark { font-size: 46px; }
   .wy-mark[data-wide] { font-size: 23px; }
   .wy-mark[data-wide="2"] { font-size: 16px; }

@@ -62,7 +62,7 @@ export function Rulebook({ book, sectionId, examples, discord }: Props) {
         {book.map((s) => (
           <section key={s.id} id={s.slug} data-section="" className="rl-section" data-open={folds[s.id]}>
             <h2>
-              <button type="button" className="font-logik-extended-bold" onClick={(e) => toggle(e, s)}>
+              <button type="button" className="font-logik-extended-bold" aria-expanded={folds[s.id]} onClick={(e) => toggle(e, s)}>
                 <span className="rl-n">{s.number}</span><span className="min-w-0 flex-1 text-left">{s.title}</span><ChevronDown aria-hidden className="rl-chevron h-5 w-5 shrink-0" />
               </button>
             </h2>
