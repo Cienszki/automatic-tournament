@@ -9,11 +9,11 @@
       "lintWarnings": 0
     },
     "src/components": {
-      "files": 173,
-      "lines": 37132,
-      "any": 44,
-      "useClient": 149,
-      "lintWarnings": 32
+      "files": 159,
+      "lines": 33897,
+      "any": 42,
+      "useClient": 136,
+      "lintWarnings": 27
     },
     "src/server": {
       "files": 19,
@@ -23,22 +23,22 @@
       "lintWarnings": 0
     },
     "src/hooks": {
-      "files": 6,
-      "lines": 1262,
-      "any": 7,
-      "useClient": 4,
-      "lintWarnings": 1
+      "files": 4,
+      "lines": 440,
+      "any": 0,
+      "useClient": 2,
+      "lintWarnings": 0
     },
     "src/context": {
       "files": 5,
-      "lines": 466,
+      "lines": 435,
       "any": 1,
       "useClient": 5,
       "lintWarnings": 0
     },
     "src/app": {
-      "files": 151,
-      "lines": 31711,
+      "files": 147,
+      "lines": 31685,
       "any": 60,
       "useClient": 56,
       "lintWarnings": 23

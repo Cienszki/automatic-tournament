@@ -8,7 +8,7 @@
 import type { StatsDataset } from '@/features/stats';
 import { standingsPerGroup } from '@/features/stats';
 import { mulberry32, project, seedSim, PLACEMENT_ROUNDS, type LQConfig, type LQMatch } from '@/lib/lan-qualifier/engine';
-import { realFormat } from '@/components/format-preview/model';
+import { realFormat } from '../season/qualifier-model';
 import type { Bundle, BundleStage } from '../types';
 import type { MatchDraft, Team } from '../season/world';
 import { inventGames } from './games';

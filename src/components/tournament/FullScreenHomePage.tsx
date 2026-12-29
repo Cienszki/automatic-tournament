@@ -11,18 +11,13 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useTournament, useTournamentType } from '@/context/TournamentContext';
 import { useAuth } from '@/context/AuthContext';
-import { usePDLData } from '@/hooks/usePDLData';
 import { useSnapScroll } from '@/hooks/useSnapScroll';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useHomeNavigation, getHomeSections, getHomeSectionIndex, STATS_VIEW_KEYS, type HomeSectionKey } from '@/context/HomeNavigationContext';
-import type { Match, Team, Player, PlayoffMatch } from '@/lib/definitions';
+import type { Match, Team, Player } from '@/lib/definitions';
 import { organizationConfig } from '@/config/organization';
 
 // Components
-import { DivisionTable } from '@/components/pdl/DivisionTable';
-import { InlineDivisionView } from '@/components/divisions/InlineDivisionView';
-import { MirroredPlayoffBracket } from '@/components/playoffs/MirroredPlayoffBracket';
-import { SeasonPointsTable } from '@/components/playoffs/SeasonPointsTable';
 import { HeroVideo, type HeroVideoEdge } from '@/components/tournament/HeroVideo';
 import { resolveHeroLayout, slotVideo } from '@/lib/hero-video';
 import type { HeroSlotVideo } from '@/types/tournament';
@@ -37,8 +32,6 @@ import {
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
-// LAN-qualifier Swiss: its Tabela section is the Swiss / Tabela / LAN views (loaded on demand)
-const LanQualifierSection = dynamic(() => import('@/components/format-preview/LanQualifierSection').then(m => m.LanQualifierSection), { ssr: false });
 import { PageAtmosphere } from '@/components/ui/PageAtmosphere';
 import { ScaledStage } from '@/components/ui/ScaledStage';
 import { CHAMFER_CLIP } from '@/components/ui/chamfer';
@@ -124,7 +117,6 @@ function MaybeStage({ on, children }: { on: boolean; children: React.ReactNode }
 
 const SECTION_LABELS: Record<HomeSectionKey, string> = {
   start: 'Start',
-  groups: 'Tabele',
   teams: 'Drużyny',
   stats: 'Statystyki',
   cards: 'Gra karciana',
@@ -256,8 +248,7 @@ function FullScreenSection({
 
 export function TournamentHomePage() {
   const { tournament, getTournamentPath, theme, isLegacyTournament } = useTournament();
-  const { isLeague, isMmrLimited, isSwiss } = useTournamentType();
-  const isLanQualifier = isSwiss && tournament?.swiss?.format === 'lan-qualifier';
+  const { isMmrLimited } = useTournamentType();
   const isMobile = useIsMobile();
   const { user } = useAuth();
   const t = useTranslations('pdlHome');
@@ -266,17 +257,8 @@ export function TournamentHomePage() {
   /** The "Moja drużyna" section (and hero button) shows: a captain here, or one of its casters */
   const [hasTeam, setHasTeam] = useState(false);
 
-  // ── Divisions data (both tournament types via usePDLData) ───
-  const { divisions, loading: pdlLoading } = usePDLData();
-
   // ── Teams data ───
   const [teams, setTeams] = useState<Team[]>([]);
-
-  // ── Playoffs data ───
-  const [playoffMatches, setPlayoffMatches] = useState<PlayoffMatch[]>([]);
-  const [playoffTeams, setPlayoffTeams] = useState<Team[]>([]);
-  // Visibility driven by admin toggle on tournament config
-  const playoffsActive = !!(tournament?.playoffs?.enabled && tournament?.playoffs?.playoffsVisible);
 
   const primaryColor = theme?.primaryColor || '#8B1538';
   // Sections shown for this tournament/user: a disabled Pick'em has no section, the account
@@ -287,10 +269,9 @@ export function TournamentHomePage() {
   const sectionIndex = (key: HomeSectionKey) => sections.indexOf(key);
   const TOTAL_SECTIONS = sections.length;
   const sectionLabels = useMemo(
-    // Swiss has one standings table — no groups or divisions
     // Captains and casters manage their team there; everyone else has their account
-    () => sections.map(key => (key === 'groups' && isSwiss ? 'Tabela' : key === 'my-team' && !hasTeam ? 'Konto' : SECTION_LABELS[key])),
-    [sections, isSwiss, hasTeam],
+    () => sections.map(key => (key === 'my-team' && !hasTeam ? 'Konto' : SECTION_LABELS[key])),
+    [sections, hasTeam],
   );
 
   const {
@@ -303,9 +284,9 @@ export function TournamentHomePage() {
   } = useSnapScroll({ totalSections: TOTAL_SECTIONS, cooldown: 150, transitionDuration: 300 });
 
   // ── Register with HomeNavigationContext so navbar can scroll here ───
-  const { registerGoToSection, selectedGroupId, setSelectedGroupId, highlightedTeamId, setHighlightedTeamId, section1View, setSection1View, setStatsView } = useHomeNavigation();
+  const { registerGoToSection, highlightedTeamId, setHighlightedTeamId, setStatsView } = useHomeNavigation();
   const consumeTeamHighlight = useCallback(() => setHighlightedTeamId(null), [setHighlightedTeamId]);
-  // A team asked for from elsewhere (standings → ?view=teams&team=…) opens selected in the teams section
+  // A team asked for from elsewhere (?view=teams&team=…) opens selected in the teams section
   const [teamFocus, setTeamFocus] = useState<string | null>(null);
   useEffect(() => {
     if (!highlightedTeamId) return;
@@ -337,21 +318,18 @@ export function TournamentHomePage() {
     return () => { registerGoToSection(null); };
   }, [stableGoToSection, registerGoToSection]);
 
-  // Handle ?view=<key>, optional ?group=<id>, and optional ?team=<id> search params
+  // Handle ?view=<key> and optional ?team=<id> search params
   useEffect(() => {
     const view = searchParams.get('view');
-    const group = searchParams.get('group');
     const team = searchParams.get('team');
     // The user may still be loading here — "my-team" is always last, so its index is known anyway
     const viewIndex = view ? getHomeSectionIndex(view, { pickemEnabled }) : undefined;
     if (view && viewIndex !== undefined) {
-      if (view === 'groups' || view === 'playoffs') setSection1View(view);
       // ?view=rankings (old links) and ?view=stats&sv=<id> open a view inside the stats hub
       const statsView = STATS_VIEW_KEYS[view] ?? (view === 'stats' ? searchParams.get('sv') : null);
       if (statsView) setStatsView(statsView);
       const timer = setTimeout(() => {
         stableGoToSection(viewIndex);
-        if (group) setSelectedGroupId(group);
         if (view === 'teams' && team) setHighlightedTeamId(team);
       }, 120);
       return () => clearTimeout(timer);
@@ -436,65 +414,6 @@ export function TournamentHomePage() {
     load();
   }, [tournament?.id, isLegacyTournament]);
 
-  // Fetch playoffs
-  useEffect(() => {
-    const load = async () => {
-      if (!tournament?.id || tournament.playoffs?.enabled === false) return;
-      try {
-        // Fetch playoff matches
-        let pMatches: PlayoffMatch[] = [];
-        try {
-          const ref = collection(db, 'tournaments', tournament.id, 'playoff_matches');
-          const snap = await getDocs(ref);
-          pMatches = snap.docs.map(d => ({ id: d.id, ...d.data() } as PlayoffMatch));
-        } catch { /* collection may not exist */ }
-
-        if (pMatches.length > 0) { /* playoffsActive is driven by config flag */ }
-        setPlayoffMatches(pMatches);
-
-        // For league, compute elite standings for sidebar
-        if (isLeague) {
-          const teamsRef = collection(db, 'tournaments', tournament.id, 'teams');
-          const teamsSnap = await getDocs(teamsRef);
-          const teamsMap = new Map<string, Team>();
-          teamsSnap.docs.forEach(d => {
-            teamsMap.set(d.id, { id: d.id, ...d.data(), seasonPoints: 0, wins: 0, draws: 0, losses: 0 } as Team);
-          });
-          const matchesRef = collection(db, 'tournaments', tournament.id, 'matches');
-          const matchesSnap = await getDocs(matchesRef);
-          const eliteTeamIds = new Set<string>();
-          matchesSnap.docs.forEach(d => {
-            const m = d.data();
-            if (m.divisionId !== 'elite') return;
-            const aId = m.teamA?.id;
-            const bId = m.teamB?.id;
-            if (aId) eliteTeamIds.add(aId);
-            if (bId) eliteTeamIds.add(bId);
-            if (m.status === 'completed') {
-              const sa = m.teamA?.score || 0;
-              const sb = m.teamB?.score || 0;
-              [
-                { id: aId, s: sa, o: sb },
-                { id: bId, s: sb, o: sa },
-              ].forEach(({ id, s, o }) => {
-                if (!teamsMap.has(id)) return;
-                const tm = teamsMap.get(id)!;
-                if (s > o) { tm.seasonPoints = (tm.seasonPoints || 0) + 2; tm.wins = (tm.wins || 0) + 1; }
-                else if (s === o) { tm.seasonPoints = (tm.seasonPoints || 0) + 1; tm.draws = (tm.draws || 0) + 1; }
-                else { tm.losses = (tm.losses || 0) + 1; }
-                teamsMap.set(id, tm);
-              });
-            }
-          });
-          setPlayoffTeams(Array.from(teamsMap.values()).filter(tm => eliteTeamIds.has(tm.id)));
-        }
-      } catch (err) {
-        console.error('Failed to load playoffs:', err);
-      }
-    };
-    load();
-  }, [tournament?.id, isLeague]);
-
   if (!tournament) return null;
 
   const logoUrl = theme?.logoUrl;
@@ -511,13 +430,6 @@ export function TournamentHomePage() {
   // Without a promo panel the logo centres instead of hugging the left edge.
   const hasPromoPanel = !!(promoVideo || promoImageUrl);
   const heroVideoCrt = tournament.heroVideoCrt !== false;
-
-  // Determine if we show playoffs instead of groups in view 2. Playoffs default
-  // once visible, but the user can toggle back to the groups/divisions tables.
-  const showPlayoffs = playoffsActive && section1View === 'playoffs';
-  // Empty tables (e.g. during registration) would render as bare headers — show the
-  // "tables appear after the start" message until at least one team is placed.
-  const showStandings = !showPlayoffs && divisions.some(d => d.teams.length > 0);
 
   // Title/description, CTAs and social links under the hero media — shared by
   // all three layouts. A render function rather than a nested component so
@@ -897,133 +809,28 @@ export function TournamentHomePage() {
         </FullScreenSection>
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 2: Groups / Divisions Tables  OR  Playoffs Bracket
-                    OR individual division view when selectedGroupId set
+            VIEW 2: Teams
            ═══════════════════════════════════════════════════════════ */}
         <FullScreenSection isActive={currentSection === 1} isMobile={isMobile} id="home-section-1">
-          {/* Division / Group detail view (both tournament types) */}
-          {selectedGroupId ? (
-            <InlineDivisionView
-              divisionId={selectedGroupId}
-              onBack={() => setSelectedGroupId(null)}
-            />
-          ) : (
-          // The LAN-qualifier chart uses the whole width (a plain gutter, not the site's max width)
-          <div className={cn('h-full w-full flex flex-col overflow-y-auto py-8', isLanQualifier ? 'px-[var(--site-gutter)]' : 'site-gutter')}>
-            {isLanQualifier ? (
-              // Header + views (the LAN bracket is one of them), fitted to the section
-              <div className="flex-1 min-h-0 -mt-4"><LanQualifierSection /></div>
-            ) : showPlayoffs ? (
-              <>
-                {/* Playoffs view — hero header matching the /playoffs page */}
-                <div className="text-center space-y-4 mb-6 relative shrink-0">
-                  <div
-                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1/3 h-24 blur-[100px] rounded-full pointer-events-none"
-                    style={{ background: `${primaryColor}0D` }}
-                  />
-                  <h2
-                    className="text-4xl md:text-5xl 2xl:text-6xl font-logik-wide-black tracking-tighter uppercase relative z-10 drop-shadow-2xl"
-                    style={{ color: theme?.titleColor || 'white' }}
-                  >
-                    Playoffs
-                  </h2>
-                  <div className="flex items-center justify-center gap-4 opacity-60">
-                    <div className="h-[1px] w-12" style={{ background: `linear-gradient(to right, transparent, ${primaryColor})` }} />
-                    <div className="w-2 h-2 rotate-45 border" style={{ borderColor: primaryColor }} />
-                    <div className="h-[1px] w-12" style={{ background: `linear-gradient(to left, transparent, ${primaryColor})` }} />
-                  </div>
-                </div>
-                <div className={cn('flex-1 grid grid-cols-1 gap-8 min-h-0', isLeague ? 'xl:grid-cols-12' : '')}>
-                  {isLeague && (
-                    <div className="xl:col-span-4 overflow-y-auto">
-                      <SeasonPointsTable teams={playoffTeams} />
-                    </div>
-                  )}
-                  <div className={cn('min-h-0 h-full', isLeague ? 'xl:col-span-8' : '')}>
-                    {/* Definite height so the bracket can contain-fit: section is
-                        calc(100vh - 3.5rem); subtract the section padding + hero. */}
-                    <MirroredPlayoffBracket matches={playoffMatches} maxHeight="calc(100vh - 16rem)" />
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                {/* Groups / Divisions view */}
-                <div className="text-center mb-6">
-                  <h2
-                    className="text-4xl md:text-6xl font-logik-extended-bold uppercase tracking-tight"
-                    style={{ color: theme?.titleColor || 'white', fontFamily: theme?.headerFont ? `var(${theme.headerFont})` : undefined }}
-                  >
-                    {isSwiss ? 'Tabela' : isMmrLimited ? 'Grupy' : 'Dywizje'}
-                  </h2>
-                  <div className="flex items-center justify-center gap-4 mt-2 opacity-60">
-                    <div className="h-[1px] w-12" style={{ background: `linear-gradient(to right, transparent, ${primaryColor})` }} />
-                    <div className="w-2 h-2 rotate-45 border" style={{ borderColor: primaryColor }} />
-                    <div className="h-[1px] w-12" style={{ background: `linear-gradient(to left, transparent, ${primaryColor})` }} />
-                  </div>
-                </div>
-
-                <div className="flex-1 overflow-y-auto min-h-0">
-                  {showStandings && (
-                    <div className={cn(
-                      'grid gap-8',
-                      divisions.length === 1 && (isSwiss ? 'grid-cols-1 max-w-3xl mx-auto' : 'grid-cols-1 max-w-lg mx-auto'),
-                      divisions.length === 2 && 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto',
-                      divisions.length >= 3 && 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
-                    )}>
-                      {divisions.map((division) => (
-                        <DivisionTable
-                          key={division.id || division.name}
-                          divisionName={division.name}
-                          divisionColor={division.color}
-                          teams={division.teams}
-                          divisionId={division.id}
-                          divisionTheme={division.theme}
-                          medalUrl={division.medalUrl}
-                          hideHeader={isSwiss}
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  {!showStandings && (
-                    <div className="flex-1 flex items-center justify-center">
-                      <p
-                        className="font-logik text-lg text-center"
-                        style={{ color: 'var(--tournament-heading)', fontFamily: theme?.headerFont ? `var(${theme.headerFont})` : undefined }}
-                      >{isSwiss ? 'Tabela pojawi się' : 'Tabele pojawią się'} po rozpoczęciu turnieju.</p>
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-          )}
-        </FullScreenSection>
-
-        {/* ═══════════════════════════════════════════════════════════
-            VIEW 3: Teams
-           ═══════════════════════════════════════════════════════════ */}
-        <FullScreenSection isActive={currentSection === 2} isMobile={isMobile} id="home-section-2">
           <TeamsSection key={teamFocus ?? ''} teams={teams} initialTeamId={teamFocus} />
         </FullScreenSection>
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 4: Stats (rankings, match prep and the rest are views inside the hub)
+            VIEW 3: Stats (rankings, match prep and the rest are views inside the hub)
            ═══════════════════════════════════════════════════════════ */}
         <FullScreenSection isActive={currentSection === sectionIndex('stats')} isMobile={isMobile} id={`home-section-${sectionIndex('stats')}`}>
           <StatsHub active={currentSection === sectionIndex('stats')} />
         </FullScreenSection>
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 6: The card game (desktop; phones get a notice)
+            VIEW 4: The card game (desktop; phones get a notice)
            ═══════════════════════════════════════════════════════════ */}
         <FullScreenSection isActive={currentSection === sectionIndex('cards')} isMobile={isMobile} id={`home-section-${sectionIndex('cards')}`}>
           <CardsSection active={currentSection === sectionIndex('cards')} />
         </FullScreenSection>
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 7: Pick'em (only when enabled — no "unavailable" placeholder view)
+            VIEW 5: Pick'em (only when enabled — no "unavailable" placeholder view)
            ═══════════════════════════════════════════════════════════ */}
         {pickemEnabled && (
           <FullScreenSection isActive={currentSection === sectionIndex('pickem')} isMobile={isMobile} id={`home-section-${sectionIndex('pickem')}`} allowOverflow>
@@ -1037,7 +844,7 @@ export function TournamentHomePage() {
         )}
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 8: The account page (everyone signed in; captains' team views) — always the last section
+            VIEW 6: The account page (everyone signed in; captains' team views) — always the last section
            ═══════════════════════════════════════════════════════════ */}
         {signedIn && (
           <FullScreenSection isActive={currentSection === sectionIndex('my-team')} isMobile={isMobile} id={`home-section-${sectionIndex('my-team')}`}>
