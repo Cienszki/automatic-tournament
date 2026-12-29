@@ -21,11 +21,11 @@ export function MineMark({ teams, fallback }: { teams: readonly string[]; fallba
 }
 
 /** Beside a match nobody casts yet, for a caster: to the caster's corner with this match chosen. */
-export function CastLink({ matchId }: { matchId: string }) {
+export function CastLink({ matchId, className = 'facts-act facts-mark' }: { matchId: string; className?: string }) {
   const { visitor, href } = useFrame();
   const t = useTranslations('schedule');
   if (!visitor.places.caster) return null;
-  return <a href={`${href({ kind: 'caster' })}?${new URLSearchParams({ match: matchId })}`} className="facts-act facts-mark"><Mic aria-hidden />{t('cast')}</a>;
+  return <a href={`${href({ kind: 'caster' })}?${new URLSearchParams({ match: matchId })}`} className={className}><Mic aria-hidden />{t('cast')}</a>;
 }
 
 export interface NextLine { href: string; opponent: string; logoUrl: string | null; when: string }

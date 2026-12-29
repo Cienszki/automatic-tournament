@@ -81,11 +81,11 @@ describe('readMatchDetail', () => {
     const detail = (await readMatchDetail(t.db, 'seed-liga', m.id))!;
     expect(detail.games.length).toBeGreaterThanOrEqual(2);
     for (const g of detail.games) {
-      expect([g.a.length, g.b.length]).toEqual([5, 5]);
+      expect([g.a.players.length, g.b.players.length]).toEqual([5, 5]);
       expect([m.teamAId, m.teamBId]).toContain(g.winnerTeamId);
-      expect([...g.a, ...g.b].every((p) => p.nickname && p.hero && p.role === 'registered')).toBe(true);
+      expect([...g.a.players, ...g.b.players].every((p) => p.nickname && p.heroId && p.role === 'registered')).toBe(true);
     }
-    expect(detail.rosters).toBeNull();
+    expect(Object.keys(detail.rosters).sort()).toEqual([m.teamAId, m.teamBId].sort());
     expect(JSON.parse(JSON.stringify(detail))).toEqual(detail);
   });
 
@@ -101,20 +101,20 @@ describe('readMatchDetail', () => {
     await t.db.insert(users).values([aUser({ id: 'caster-1', nickname: 'Komentator', streamUrl: 'https://twitch.tv/x', email: 'private@example.test' }), aUser({ id: 'caster-2', nickname: null })]);
     await t.db.insert(matchCasters).values([{ tournamentId: 'seed-liga', matchId: m.id, userId: 'caster-1', isMain: true }, { tournamentId: 'seed-liga', matchId: m.id, userId: 'caster-2' }]);
     const detail = (await readMatchDetail(t.db, 'seed-liga', m.id))!;
-    expect(detail.rosters!.a.slice(0, 5).map((p) => p.position)).toEqual(['carry', 'mid', 'offlane', 'soft_support', 'hard_support']);
-    expect(detail.rosters!.a.find((p) => p.position === 'mid')!.standins.map((s) => [s.nickname, s.games])).toEqual([['Odwołany', []], ['Zastępca', [2]]]);
+    expect(detail.rosters[m.teamAId!].slice(0, 5).map((p) => p.position)).toEqual(['carry', 'mid', 'offlane', 'soft_support', 'hard_support']);
+    expect(detail.rosters[m.teamAId!].find((p) => p.position === 'mid')!.standins.map((s) => [s.nickname, s.games])).toEqual([['Odwołany', []], ['Zastępca', [2]]]);
     expect(detail.casters).toEqual([{ name: 'Komentator', avatarUrl: null, streamUrl: 'https://twitch.tv/x', main: true }]);
     expect(JSON.stringify(detail)).not.toContain('private@example.test');
     expect(detail.games).toEqual([]);
   });
 
-  it('runs the same number of statements whatever the number of games, one for a match it does not find', async () => {
+  it('runs the same number of statements whatever the number of games, two for a match it does not find', async () => {
     const m = await aMatchOf('seed-liga', 'completed');
     const upcoming = await aMatchOf('seed-liga', 'scheduled');
     expect(await t.db.select().from(performances).where(eq(performances.tournamentId, 'seed-liga'))).not.toHaveLength(0);
     expect(await statements(() => readMatchDetail(t.db, 'seed-liga', m.id))).toBe(MATCH_DETAIL_READS);
     expect(await statements(() => readMatchDetail(t.db, 'seed-liga', upcoming.id))).toBe(MATCH_DETAIL_READS);
-    expect(await statements(() => readMatchDetail(t.db, 'seed-liga', 'nope'))).toBe(1);
+    expect(await statements(() => readMatchDetail(t.db, 'seed-liga', 'nope'))).toBe(2);
   });
 
   it('finds no match of another tournament, no cancelled one, and nothing of a draft', async () => {

@@ -7,6 +7,7 @@ import type { OldCapture } from './old-capture';
 import { oldDialog, type OldDialog, type OldGame, type OldPlayer } from './old-dialog';
 import { oldSchedulePage, type OldCard, type OldSet } from './old-schedule';
 import { oldTeamsPage } from './old-teams';
+import { getHeroName } from '@/lib/hero-mapping';
 import type { MatchDetail, PlayerLine } from '@/features/schedule/domain/match-detail';
 import type { ScheduleView, Season, SeasonMatch, Step } from '@/features/schedule';
 import { longDay, timeWords } from '@/features/schedule/domain/words';
@@ -104,12 +105,12 @@ function compareCard(card: OldCard, n: SeasonMatch | undefined, season: Season, 
 }
 
 const newLine = (p: PlayerLine) => ({
-  steam: p.steamId64, name: p.nickname, role: p.role === 'guest' ? 'unknown' : p.role, replaces: p.replaces, mmr: p.mmr, hero: p.hero,
-  line: `${p.kills}/${p.deaths}/${p.assists}`, perMinute: p.gpm > 0 ? `${p.gpm}/${p.xpm}` : null,
+  steam: p.steamId64, name: p.nickname, role: p.role === 'guest' ? 'unknown' : p.role, replaces: p.replaces, hero: getHeroName(p.heroId as number),
+  line: `${p.kills}/${p.deaths}/${p.assists}`,
 });
 /** Players level on kills and assists have no order of their own. */
 const sortedLines = (list: object[]) => list.map((x) => JSON.stringify(x)).sort();
-const played = (p: OldPlayer | ReturnType<typeof newLine>) => ({ hero: p.hero, line: p.line, perMinute: p.perMinute });
+const played = (p: OldPlayer | ReturnType<typeof newLine>) => ({ hero: p.hero, line: p.line });
 
 export function compareDialog(capture: OldCapture, card: OldCard, n: SeasonMatch, detail: MatchDetail, options: { asScoped?: boolean } = {}): Difference[] {
   const old = oldDialog(capture, card, options);
@@ -120,26 +121,28 @@ export function compareDialog(capture: OldCapture, card: OldCard, n: SeasonMatch
   };
   push('dialog length', old.bestOf, n.bestOf);
   push('dialog penalties', old.penalties, detail.penalties);
-  push('dialog casters', old.casters, detail.casters.map((c) => c.name));
+  // The old dialog named the casters of a match to come only; the window keeps them.
+  if (old.casters.length) push('dialog casters', old.casters, detail.casters.map((c) => c.name));
   const order = (list: OldDialog['standins']) => list.map((s) => [s.teamId, s.nickname, s.replaces, [...s.games].sort()].join('|')).sort();
   push('dialog stand-ins', order(old.standins), card.status === 'completed' ? order(detail.standins) : []);
-  compareRosters(old, detail, push);
+  compareRosters(old, n, detail, push);
   const real = (list: OldGame[]) => list.filter((g) => !g.forfeit).map((g) => g.id).sort();
-  const mine = detail.games.filter((g) => !g.forfeit);
+  const games = card.status === 'completed' ? detail.games : [];
+  const mine = games.filter((g) => !g.forfeit);
   push('dialog games', real(old.games), mine.map((g) => String(g.dotaMatchId)).sort());
   const winners = (list: ('a' | 'b' | null)[]) => [...list].sort();
   const sideOf = (teamId: string | null) => (teamId === null ? null : teamId === n.a ? 'a' as const : teamId === n.b ? 'b' as const : null);
-  push('dialog forfeited games', winners(old.games.filter((g) => g.forfeit).map((g) => (g.winnerIsA ? 'a' : 'b'))), winners(detail.games.filter((g) => g.forfeit).map((g) => sideOf(g.winnerTeamId))));
+  push('dialog forfeited games', winners(old.games.filter((g) => g.forfeit).map((g) => (g.winnerIsA ? 'a' : 'b'))), winners(games.filter((g) => g.forfeit).map((g) => sideOf(g.winnerTeamId))));
   for (const g of old.games.filter((x) => !x.forfeit)) {
     const m = mine.find((x) => String(x.dotaMatchId) === g.id);
     if (!m) continue;
     const suffix = `, game ${m.number} (${g.id})`;
     push('game length', g.duration, m.durationSeconds ?? 0, suffix);
     // Nobody who played is missing, whatever side the old documents put them on.
-    push('game players captured', g.captured, [...m.a, ...m.b].map((p) => `${p.kills}/${p.deaths}/${p.assists}`).sort(), suffix);
+    push('game players captured', g.captured, [...m.a.players, ...m.b.players].map((p) => `${p.kills}/${p.deaths}/${p.assists}`).sort(), suffix);
     push('game winner', g.winnerIsA ? 'a' : 'b', sideOf(m.winnerTeamId), suffix);
     for (const side of ['a', 'b'] as const) {
-      const [o, p] = [g[side], m[side].map(newLine)];
+      const [o, p] = [g[side], m[side].players.map(newLine)];
       push('game lines', sortedLines(o.map(played)), sortedLines(p.map(played)), suffix);
       for (const x of o) {
         const y = p.find((q) => same(played(q), played(x)));
@@ -148,7 +151,6 @@ export function compareDialog(capture: OldCapture, card: OldCard, n: SeasonMatch
         push('game player name', x.name, y.name, ...who);
         push('game player role', x.role, y.role, ...who);
         push('game player replaced', x.replaces, y.replaces, ...who);
-        push('game player MMR', x.mmr, y.mmr, ...who);
       }
     }
   }
@@ -157,10 +159,13 @@ export function compareDialog(capture: OldCapture, card: OldCard, n: SeasonMatch
   return out;
 }
 
-function compareRosters(old: OldDialog, detail: MatchDetail, push: (kind: string, a: unknown, b: unknown) => void): void {
+function compareRosters(old: OldDialog, n: SeasonMatch, detail: MatchDetail, push: (kind: string, a: unknown, b: unknown) => void): void {
+  // The old dialog showed the rosters of a match to come only.
+  if (!old.rosters) return;
   for (const side of ['a', 'b'] as const) {
-    push('dialog roster', old.rosters?.[side].map((p) => [p.name, ROLES[p.role] ?? null, p.mmr]) ?? null, detail.rosters?.[side].map((p) => [p.nickname, p.position, p.mmr]) ?? null);
-    push('dialog roster stand-ins', old.rosters?.[side].map((p) => [...p.standins].sort()) ?? null, detail.rosters?.[side].map((p) => p.standins.map((s) => s.nickname).sort()) ?? null);
+    const [was, now] = [old.rosters[side], detail.rosters[n[side] ?? ''] ?? []];
+    push('dialog roster', was.map((p) => [p.name, ROLES[p.role] ?? null, p.mmr]), now.map((p) => [p.nickname, p.position, p.mmr]));
+    push('dialog roster stand-ins', was.map((p) => [...p.standins].sort()), now.map((p) => p.standins.map((s) => s.nickname).sort()));
   }
 }
 

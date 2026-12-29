@@ -1,17 +1,37 @@
-// A match's address, opened from a link (the sheet over its step of Terminarz, WP-09c). Until WP-09c
-// fills it, the address sends the visitor to Terminarz with a temporary redirect that nothing stores.
+// The page under a match opened from a shared link: its step of Terminarz (the match itself is the
+// sheet's, @sheet/matches). An address with the match's id leads for good to the readable one.
 
-import { notFound, redirect } from 'next/navigation';
-import { matchHref } from '../match-address';
+import type { Metadata } from 'next';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { matchTitle, stepOf } from '@/features/schedule';
+import { hrefOf } from '@/features/site';
+import { loadMatch } from '../load';
+import type { MatchProps } from '../sheet';
+import { StepPage } from '../../step-page';
 
-// Answered per request, so that no cache keeps the redirect or the 404 of a made-up match.
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
+export const revalidate = false;
+export const dynamicParams = true;
+export function generateStaticParams(): { tournamentSlug: string; matchId: string }[] {
+  return [];
+}
 
-type Props = { params: Promise<{ tournamentSlug: string; matchId: string }> };
-
-export default async function MatchPage({ params }: Props) {
+/** "Meld z Zaskoczenia – Ja w sprawie pumy – Letnia Batalia". */
+export async function generateMetadata({ params }: MatchProps): Promise<Metadata> {
   const { tournamentSlug, matchId } = await params;
-  const href = await matchHref(tournamentSlug, matchId);
-  if (!href) notFound();
-  redirect(href);
+  const found = await loadMatch(tournamentSlug, matchId);
+  if (!found) return {};
+  setRequestLocale(found.shell.locale);
+  const words = { t: await getTranslations('schedule'), r: await getTranslations('rounds') };
+  return { title: `${matchTitle(words, found.view.season, found.m)} – ${found.shell.name}` };
+}
+
+export default async function UnderMatchPage({ params }: MatchProps) {
+  const { tournamentSlug, matchId } = await params;
+  const found = await loadMatch(tournamentSlug, matchId);
+  if (!found) notFound();
+  const { view, m } = found;
+  if (m.slug !== matchId) permanentRedirect(hrefOf(view.base, { kind: 'match', id: m.slug }));
+  return <StepPage data={found} step={stepOf(view.season, view.steps, m)} />;
 }

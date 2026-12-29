@@ -58,6 +58,10 @@ export function stageWords({ r }: Words, season: Season, m: SeasonMatch): string
   return season.groups.find((g) => g.id === m.groupId)?.name ?? null;
 }
 
+/** "Meld z Zaskoczenia – Ja w sprawie pumy", or what is known of its sides. */
+export const matchTitle = (words: Words, season: Season, m: SeasonMatch): string =>
+  `${sideWords(words, season, m, 'a').text} – ${sideWords(words, season, m, 'b').text}`;
+
 /** Where a match stands, out of any step: "Grupa A", "Runda 3", "Elite, Kolejka 2", "Półfinał". */
 export function matchContext(words: Words, season: Season, m: SeasonMatch, steps: readonly Step[]): string {
   if (m.bracket) return roundName(words.r, m.bracket);

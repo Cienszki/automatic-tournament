@@ -25,8 +25,6 @@ export const CAUSES = {
   standinRequest: 'the old dialog read only the copy of approved requests on the match, which lacks this one; the new dialog reads the requests',
   unknownPlayer: 'the old dialog did not know the account ("Nieznany (ID: …)": a former member, a guest or a stand-in without a copy); the new one has the player',
   rosterName: 'the old dialog took the name of the global Steam profile, because roster documents keep no nickname; the new one uses the roster\'s name, as the teams page does',
-  mmrByAccount: 'the old dialog matched MMR by nickname and missed players whose profile name differs from the roster\'s; the new one matches the account',
-  rosterDocument: 'the team copy of the roster and the roster document have different MMR for the player; the import takes the document (SCHEMA.md 7.6), the old dialog read the copy',
   noHero: 'the old dialog printed "Hero 0" or "Hero null" for a game without hero data; the new one prints nothing',
   gameTeams: 'the game\'s documents name no team or the wrong one; the import placed the sides by the rosters (WP-33b), and the series score agrees',
 } as const;
@@ -95,9 +93,6 @@ function dialogCause(d: Difference, capture: OldCapture): Cause | null {
     case 'game player name': return nameCause(d, capture);
     case 'game player role': return d.old === 'unknown' && d.now === 'standin' && requestsOf(d, capture).length ? 'standinRequest' : null;
     case 'game player replaced': return d.old === null && requestsOf(d, capture).some((r) => r.replaces.includes(d.now as string)) ? 'standinRequest' : null;
-    case 'game player MMR':
-      if (d.old === null) return rosterValues(capture, d, 'mmr').includes(d.now) ? 'mmrByAccount' : null;
-      return rosterValues(capture, d, 'mmr', 'copy').includes(d.old) && rosterValues(capture, d, 'mmr', 'document').includes(d.now) ? 'rosterDocument' : null;
     default: return null;
   }
 }
@@ -180,13 +175,13 @@ function nameCause(d: Difference, capture: OldCapture): Cause | null {
   return rosterValues(capture, d, 'nickname').includes(d.now) ? 'rosterName' : null;
 }
 
-/** A field of the player's roster entries on the match's two teams: the copy on the team, the roster document, or both. */
-function rosterValues(capture: OldCapture, d: Difference, field: string, source: 'copy' | 'document' | 'both' = 'both'): unknown[] {
+/** A field of the player's roster entries on the match's two teams: the copies on the teams and the roster documents. */
+function rosterValues(capture: OldCapture, d: Difference, field: string): unknown[] {
   const doc = capture.docs('matches').find((m) => m.id === d.id)!.data;
   const isPlayer = (id: string, data: Data) => [id, data.steamId64, data.steamId].some((x) => String(x ?? '') === d.player);
   return [doc.teamA.id, doc.teamB.id].flatMap((id) => [
-    ...(source === 'document' ? [] : Object.entries((capture.docs('teams').find((t) => t.id === id)?.data.roster ?? {}) as Record<string, Data>)),
-    ...(source === 'copy' ? [] : capture.docs('teams.players').filter((p) => p.parent === id).map((p) => [p.id, p.data] as [string, Data])),
+    ...Object.entries((capture.docs('teams').find((t) => t.id === id)?.data.roster ?? {}) as Record<string, Data>),
+    ...capture.docs('teams.players').filter((p) => p.parent === id).map((p) => [p.id, p.data] as [string, Data]),
   ]).filter(([id, data]) => isPlayer(id, data)).map(([, data]) => data[field]);
 }
 

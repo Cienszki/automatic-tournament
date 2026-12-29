@@ -1,14 +1,13 @@
 // Reads of the schedule (server only): the page's rows, and the details of one match for its
-// dialog. The functions that take the database handle run on PGlite in tests.
+// window. The functions that take the database handle run on PGlite in tests.
 
 import 'server-only';
-import { and, asc, eq, inArray, ne } from 'drizzle-orm';
+import { and, asc, eq, inArray, ne, or, sql } from 'drizzle-orm';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
 import {
   games, getDb, groups, matchCasters, matches, performances, players, rescheduleRequests, scoped, stages, standinRequests, teamMembers, teams, tournaments, users,
   type Db,
 } from '@/platform/db';
-import { getHeroName } from '@/lib/hero-mapping';
 import { buildMatchDetail, type MatchDetail } from './domain/match-detail';
 import type { ScheduleRows, StageRow } from './domain/rows';
 import { webAddress } from './domain/web-address';
@@ -73,41 +72,52 @@ export const getSchedule = cachedQuery(
   },
 );
 
+/** A player's picture on Steam: the medium one, as the statistics take it. */
+const STEAM_PICTURE = sql<string | null>`coalesce(${players.avatarMediumUrl}, ${players.avatarFullUrl}, ${players.avatarUrl})`;
+
 /** Statements `readMatchDetail` runs for a match it finds, whatever its number of games. */
-export const MATCH_DETAIL_READS = 6;
+export const MATCH_DETAIL_READS = 7;
 
 /**
- * Everything the dialog of one match shows. Null when the tournament has no such match (a match of
- * another tournament included), it was cancelled, or the tournament is a draft.
+ * Everything the window of one match shows beyond its row in the schedule. Null when the tournament
+ * has no such match (a match of another tournament included), it was cancelled, or the tournament is
+ * a draft.
  */
 export async function readMatchDetail(db: Db, tournamentId: string, matchId: string): Promise<MatchDetail | null> {
   const t = scoped(db, tournamentId);
-  const [match] = await t.select({
-    id: matches.id, teamAId: matches.teamAId, teamBId: matches.teamBId, status: matches.status, draftPenalties: matches.draftPenalties,
-  }).from(matches, eq(matches.id, matchId), ne(matches.status, 'void'))
-    .innerJoin(tournaments, and(eq(tournaments.id, matches.tournamentId), ne(tournaments.status, 'draft')));
+  const [[match], feeders] = await Promise.all([
+    t.select({ id: matches.id, teamAId: matches.teamAId, teamBId: matches.teamBId, status: matches.status, draftPenalties: matches.draftPenalties })
+      .from(matches, eq(matches.id, matchId), ne(matches.status, 'void'))
+      .innerJoin(tournaments, and(eq(tournaments.id, matches.tournamentId), ne(tournaments.status, 'draft'))),
+    // The matches an open slot waits for: the window shows who may come from them.
+    t.select({ a: matches.teamAId, b: matches.teamBId }).from(matches, or(eq(matches.nextWinnerMatchId, matchId), eq(matches.nextLoserMatchId, matchId))),
+  ]);
   if (!match) return null;
-  const teamIds = [match.teamAId, match.teamBId].filter((id): id is string => id !== null);
+  const open = !match.teamAId || !match.teamBId;
+  const teamIds = [match.teamAId, match.teamBId, ...(open ? feeders.flatMap((f) => [f.a, f.b]) : [])].filter((id): id is string => id !== null);
   const [gameRows, performanceRows, memberRows, standinRows, casterRows] = await Promise.all([
     t.select({
       id: games.id, number: games.number, dotaMatchId: games.dotaMatchId, radiantTeamId: games.radiantTeamId, direTeamId: games.direTeamId,
-      radiantWin: games.radiantWin, isForfeit: games.isForfeit, forfeitTeamId: games.forfeitTeamId, durationSeconds: games.durationSeconds,
+      radiantWin: games.radiantWin, isForfeit: games.isForfeit, forfeitTeamId: games.forfeitTeamId, durationSeconds: games.durationSeconds, picksBans: games.picksBans,
     }).from(games, eq(games.matchId, matchId)),
     t.select({
       gameId: performances.gameId, steamId64: performances.steamId64, teamId: performances.teamId, heroId: performances.heroId,
-      kills: performances.kills, deaths: performances.deaths, assists: performances.assists, gpm: performances.gpm, xpm: performances.xpm,
+      kills: performances.kills, deaths: performances.deaths, assists: performances.assists, lastHits: performances.lastHits,
+      heroDamage: performances.heroDamage, towerDamage: performances.towerDamage, netWorth: performances.netWorth,
       nickname: players.nickname, personaName: players.personaName,
     }).from(performances)
       .innerJoin(games, and(t.own(games), eq(games.id, performances.gameId), eq(games.matchId, matchId)))
       .innerJoin(players, eq(players.steamId64, performances.steamId64)),
     t.select({
       id: teamMembers.id, teamId: teamMembers.teamId, steamId64: teamMembers.steamId64, nickname: teamMembers.nickname, kind: teamMembers.kind,
-      position: teamMembers.position, mmr: teamMembers.mmr, leftAt: teamMembers.leftAt,
-    }).from(teamMembers, inArray(teamMembers.teamId, teamIds)).orderBy(asc(teamMembers.joinedAt), asc(teamMembers.id)),
+      position: teamMembers.position, mmr: teamMembers.mmr, leftAt: teamMembers.leftAt, avatarUrl: STEAM_PICTURE,
+    }).from(teamMembers, inArray(teamMembers.teamId, teamIds)).leftJoin(players, eq(players.steamId64, teamMembers.steamId64))
+      .orderBy(asc(teamMembers.joinedAt), asc(teamMembers.id)),
     t.select({
       teamId: standinRequests.teamId, steamId64: standinRequests.standinSteamId64, nickname: standinRequests.standinNickname,
-      mmr: standinRequests.standinMmr, replacedMemberId: standinRequests.replacedMemberId, games: standinRequests.gameNumbers,
+      mmr: standinRequests.standinMmr, replacedMemberId: standinRequests.replacedMemberId, games: standinRequests.gameNumbers, avatarUrl: STEAM_PICTURE,
     }).from(standinRequests, eq(standinRequests.matchId, matchId), inArray(standinRequests.status, [...ACCEPTED]))
+      .leftJoin(players, eq(players.steamId64, standinRequests.standinSteamId64))
       .orderBy(asc(standinRequests.createdAt), asc(standinRequests.id)),
     t.select({
       nickname: users.nickname, displayName: users.displayName, avatarUrl: users.avatarUrl, photoUrl: users.photoUrl,
@@ -118,21 +128,17 @@ export async function readMatchDetail(db: Db, tournamentId: string, matchId: str
   return buildMatchDetail({
     match,
     games: gameRows,
-    performances: performanceRows.map(({ heroId, nickname, personaName, ...p }) => ({
-      ...p, heroName: heroId ? getHeroName(heroId) : null, profileName: nickname ?? personaName,
-    })),
+    performances: performanceRows.map(({ nickname, personaName, ...p }) => ({ ...p, profileName: nickname ?? personaName })),
     members: memberRows.map(({ leftAt, ...m }) => ({ ...m, left: leftAt !== null })),
     standins: standinRows,
-    casters: casterRows.map((c) => ({
-      name: casterName(c), avatarUrl: c.avatarUrl ?? c.photoUrl, streamUrl: c.streamUrl, isMain: c.isMain,
-    })),
+    casters: casterRows.map((c) => ({ name: casterName(c), avatarUrl: c.avatarUrl ?? c.photoUrl, streamUrl: c.streamUrl, isMain: c.isMain })),
   });
 }
 
 /**
- * The public read of one match's details (/api/v1/matches/detail), built on the given `cachedQuery`
- * so a test can run the production wiring on a fake cache. A null is not stored: ids a crawler
- * makes up never fill the cache, and a draft is public as soon as it is published.
+ * The public read of one match's window, built on the given `cachedQuery` so a test can run the
+ * production wiring on a fake cache. A null is not stored: ids a crawler makes up never fill the
+ * cache, and a draft is public as soon as it is published.
  */
 export function createMatchDetailQuery(cached: typeof cachedQuery): (tournamentId: string, matchId: string) => Promise<MatchDetail | null> {
   return cached((tournamentId: string, matchId: string) => readMatchDetail(getDb(), tournamentId, matchId), {

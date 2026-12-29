@@ -26,8 +26,8 @@ vi.mock('../../load-shell', async () => ({ loadShell: (await import('@/features/
 const { tagsForChange } = await import('@/platform/cache/changes');
 const { insertPermissionWorld } = await import('@/platform/auth/testing');
 const { getCachedDataset } = await import('@/features/stats/queries');
-const { getMatchDetail } = await import('@/features/schedule/queries');
 const { loadSchedule } = await import('../schedule/load');
+const { loadMatch } = await import('../matches/load');
 const { loadTeamsPage } = await import('./load');
 const { teamSectionHref } = await import('./team-address');
 const { aMatch, aStage } = await import('../../../../../scripts/seed');
@@ -51,7 +51,7 @@ const publicReads = async () => ({
   schedule: await loadSchedule('t-one'),
   team: await teamSectionHref('t-one', 'team-a'),
   dataset: await getCachedDataset('t-one'),
-  match: await getMatchDetail('t-one', 'm1'),
+  match: await loadMatch('t-one', 'm1'),
 });
 
 describe('unpublishing a tournament', () => {
@@ -62,7 +62,7 @@ describe('unpublishing a tournament', () => {
     expect(before.schedule?.view.season.matches.map((m) => m.id)).toEqual(['m1']);
     expect(before.team).toBe('/t-one/teams?team=team-a');
     expect(before.dataset).not.toBeNull();
-    expect(before.match?.id).toBe('m1');
+    expect(before.match?.m.id).toBe('m1');
 
     await setStatus('draft');
     try {
@@ -110,6 +110,7 @@ describe('a change of one kind of data', () => {
     cache().invalidate(tagsForChange('t-one', 'results'));
     expect((await loadTeamsPage('t-one'))!.teams.map((x) => x.form)).toEqual([['W'], ['L']]);
     expect((await loadSchedule('t-one'))!.view.season.byId.get('m1')).toMatchObject({ status: 'done', scoreA: 2, winnerId: 'team-a' });
-    expect((await getMatchDetail('t-one', 'm1'))!.rosters).toBeNull();
+    expect((await loadMatch('t-one', 'm1'))!.window.m).toMatchObject({ status: 'done', scoreA: 2 });
+    expect(await loadMatch('t-one', 'm2')).toBeNull();
   });
 });

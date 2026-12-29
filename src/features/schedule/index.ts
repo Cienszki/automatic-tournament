@@ -12,7 +12,8 @@ export { buildSteps, isDated, openingStep, stepAt, stepOf, type Step } from './d
 export { stepTabs, type StepTab } from './domain/step-tabs';
 export { seasonCalendar } from './domain/calendar';
 export { buildView, type ScheduleView } from './domain/view';
-export { matchContext, stepName } from './domain/words';
+export { matchContext, matchTitle, stepName } from './domain/words';
 export { matchSlugs, type SluggedMatch, type SlugContext } from './domain/match-slugs';
 export { matchPlace } from './domain/match-place';
 export { buildMatchDetail, type MatchDetail } from './domain/match-detail';
+export { buildMatchWindow, comesFromTables, type MatchWindow } from './domain/match-window';

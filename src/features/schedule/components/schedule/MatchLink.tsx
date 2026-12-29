@@ -6,8 +6,9 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-export function MatchLink({ href, label, className, children }: { href: string; label?: string; className?: string; children?: React.ReactNode }) {
+/** `way`: the match window's arrow keys follow this link (match/MatchSheet.tsx). */
+export function MatchLink({ href, label, className, way, children }: { href: string; label?: string; className?: string; way?: 'prev' | 'next'; children?: React.ReactNode }) {
   const router = useRouter();
   const ask = () => router.prefetch(href);
-  return <Link href={href} prefetch={false} scroll={false} onPointerEnter={ask} onFocus={ask} onTouchStart={ask} aria-label={label} className={className}>{children}</Link>;
+  return <Link href={href} prefetch={false} scroll={false} onPointerEnter={ask} onFocus={ask} onTouchStart={ask} aria-label={label} data-way={way} className={className}>{children}</Link>;
 }
