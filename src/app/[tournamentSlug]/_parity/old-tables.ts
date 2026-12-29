@@ -1,0 +1,134 @@
+// Test helper: the tables, the crossbox and the brackets the old site showed, from the captured
+// documents. The tables are the old hook's own code (scripts/tools/capture/published/old-home-tables.ts,
+// usePDLData.ts at ce108a7); a row's mark is ported from DivisionStandingsTable.tsx, the bracket from
+// what MirroredPlayoffBracket.tsx read (`playoff_matches`; Letnia's from `playoffs/main-playoffs`).
+
+import { OWNER_CORRECTIONS } from '../../../../scripts/import/corrections';
+import { homeTables } from '../../../../scripts/tools/capture/published/old-home-tables';
+import type { Data, OldCapture } from './old-capture';
+
+export interface OldRow { teamId: string; played: number; wins: number; draws: number; losses: number; points: number; schedule: number; games: [number, number]; mark: string | null }
+export interface OldTable { id: string; name: string; rows: OldRow[] }
+export interface OldBracketMatch {
+  id: string;
+  side: string;
+  round: number;
+  position: number;
+  teams: [string | null, string | null];
+  score: [number, number] | null;
+  winner: string | null;
+  /** The match and the slot its winner and its loser go to. */
+  winnerTo: [string, 'a' | 'b'] | null;
+  loserTo: [string, 'a' | 'b'] | null;
+}
+
+/** The captured documents with the owner's corrected scores, which the old site never had. */
+export function withCorrections(capture: OldCapture): OldCapture {
+  const fixed = new Map(OWNER_CORRECTIONS.flatMap((c) => (c.kind === 'match' && c.tournament === capture.slug && c.set.scoreA !== undefined ? [[c.matchId, c.set] as const] : [])));
+  const docs = (kind: string) => capture.docs(kind).map((d) => {
+    const set = kind === 'matches' || kind === 'playoff_matches' ? fixed.get(d.id) : undefined;
+    if (!set) return d;
+    const { teamA, teamB, result } = d.data;
+    const data = { ...d.data, teamA: { ...teamA, score: set.scoreA }, teamB: { ...teamB, score: set.scoreB }, ...(result ? { result: { ...result, teamAScore: set.scoreA, teamBScore: set.scoreB } } : {}) };
+    return { ...d, data };
+  });
+  return { ...capture, docs };
+}
+
+/** Ported from DivisionStandingsTable.tsx (`computeRowHighlightColor`). */
+function oldMark(position: number, total: number, highlights: { color: string; count: number; from: string }[]): string | null {
+  let topOffset = 0;
+  let bottomOffset = 0;
+  for (const h of highlights) {
+    if (h.from === 'top') {
+      if (position > topOffset && position <= topOffset + h.count) return h.color;
+      topOffset += h.count;
+    } else {
+      const start = total - bottomOffset - h.count + 1;
+      if (position >= start && position <= total - bottomOffset) return h.color;
+      bottomOffset += h.count;
+    }
+  }
+  return null;
+}
+
+/** The matches a group's table counts. */
+const ofGroup = (capture: OldCapture, id: string) => capture.docs('matches').filter((m) => (m.data.divisionId || m.data.group_id) === id);
+
+/**
+ * Letnia lived in root collections: its groups list their teams, and a team's MMR is that of its
+ * players. The table of its kind of tournament ("mmr-limited") is the same code.
+ */
+function documents(capture: OldCapture) {
+  const teams = capture.docs('teams');
+  if (!capture.legacy) return { divisions: capture.docs('divisions'), teams };
+  const groups = capture.docs('groups');
+  const groupOf = new Map(groups.flatMap((g) => Object.keys(g.data.standings).map((team) => [team, g.id] as const)));
+  const mmr = (id: string) => capture.docs('teams.players').filter((p) => p.parent === id).reduce((s, p) => s + (Number(p.data.mmr) || 0), 0);
+  return { divisions: groups.map((g) => ({ ...g, data: { name: g.data.name } as Data })), teams: teams.map((t) => ({ ...t, data: { ...t.data, divisionId: groupOf.get(t.id) ?? null, totalMMR: mmr(t.id) } as Data })) };
+}
+
+/** Every table of the tournament, a Swiss's own included. */
+export function oldTables(capture: OldCapture): OldTable[] {
+  const { divisions, teams } = documents(capture);
+  return homeTables({ id: capture.slug, type: capture.type }, divisions, teams, capture.docs('matches')).map((d) => {
+    const highlights = divisions.find((x) => x.id === d.id)!.data.highlights ?? [];
+    const done = ofGroup(capture, d.id).filter((m) => m.data.status === 'completed');
+    // The old hook read games won and lost from a stored total nobody wrote for groups; these are the matches' own.
+    const games = (id: string): [number, number] => done.reduce<[number, number]>(([won, lost], { data: { teamA, teamB } }) => {
+      const [own, other] = teamA.id === id ? [teamA, teamB] : teamB.id === id ? [teamB, teamA] : [{ score: 0 }, { score: 0 }];
+      return [won + (own.score ?? 0), lost + (other.score ?? 0)];
+    }, [0, 0]);
+    return {
+      id: d.id, name: d.name,
+      rows: d.teams.map((t) => ({
+        teamId: t.teamId, played: t.matchesPlayed, wins: t.wins, draws: t.draws, losses: t.losses, points: t.points, schedule: t.neustadtlScore,
+        games: games(t.teamId), mark: oldMark(t.position, d.teams.length, highlights),
+      })),
+    };
+  });
+}
+
+/** Who met whom in each group, with the score of a finished match (FixtureCrossbox.tsx): `[team, team, score | null]`. */
+export const oldMeetings = (capture: OldCapture, groupId: string) => ofGroup(capture, groupId).filter((m) => m.data.teamA?.id && m.data.teamB?.id).map(({ id, data }) => ({
+  id, teams: [data.teamA.id, data.teamB.id] as [string, string], score: data.status === 'completed' ? [data.teamA.score, data.teamB.score] as [number, number] : null,
+}));
+
+const SLOT = { teamA: 'a', teamB: 'b' } as const;
+const link = (id: unknown, slot: unknown, fallback: 'teamA' | 'teamB'): [string, 'a' | 'b'] | null => (id ? [String(id), SLOT[(slot ?? fallback) as 'teamA' | 'teamB']] : null);
+
+function legacyBracket(capture: OldCapture): OldBracketMatch[] {
+  const doc = capture.docs('playoffs')[0]?.data;
+  if (!doc) return [];
+  const structure = (doc.brackets as Data[]).flatMap((b) => b.matches as Data[]);
+  const played = new Map(capture.docs('matches').filter((m) => m.data.playoff_match_id).map((m) => [m.data.playoff_match_id as string, m]));
+  const slots = new Map(structure.flatMap((m) => [[m.teamASlotId, [played.get(m.id)!.id, 'a']], [m.teamBSlotId, [played.get(m.id)!.id, 'b']]] as [string, [string, 'a' | 'b']][]));
+  return structure.map((s) => {
+    const { id, data } = played.get(s.id)!;
+    return {
+      id, side: s.bracketType, round: s.round, position: s.position, teams: [data.teamA.id, data.teamB.id], score: [data.teamA.score, data.teamB.score],
+      winner: data.winnerId, winnerTo: slots.get(s.winnerSlotId) ?? null, loserTo: slots.get(s.loserSlotId) ?? null,
+    };
+  });
+}
+
+/** The bracket's matches; a side that a free pass stood on has no team. */
+export function oldBracket(capture: OldCapture): OldBracketMatch[] {
+  if (capture.legacy) return legacyBracket(capture);
+  const team = (t: Data | undefined) => (t?.id && !String(t.id).startsWith('__PLAYOFF_BYE__') ? String(t.id) : null);
+  return capture.docs('playoff_matches').map(({ id, data }) => ({
+    id, side: data.bracketType, round: data.round, position: data.position, teams: [team(data.teamA), team(data.teamB)],
+    score: data.result && data.status !== 'bye' ? [data.result.teamAScore, data.result.teamBScore] : null, winner: data.result?.winnerId ?? null,
+    winnerTo: link(data.nextWinnerMatchId, data.nextWinnerSlot, 'teamA'), loserTo: link(data.nextLoserMatchId, data.nextLoserSlot, 'teamB'),
+  }));
+}
+
+/** The rounds the organizer committed, pairing by pairing, with the result of each match (`swissRounds`). */
+export function oldRounds(capture: OldCapture) {
+  const matches = new Map(capture.docs('matches').map((m) => [m.id, m.data]));
+  return capture.docs('swissRounds').flatMap(({ data }) => (data.pairings as Data[]).map((p) => {
+    const m = matches.get(p.matchId)!;
+    const done = m.status === 'completed';
+    return { id: p.matchId as string, round: data.round as number, stage: p.stage as string, teams: [p.teamAId, p.teamBId] as [string, string], score: done ? [m.teamA.score, m.teamB.score] as [number, number] : null };
+  }));
+}
