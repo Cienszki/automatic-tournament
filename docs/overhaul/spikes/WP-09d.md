@@ -1,6 +1,6 @@
 # WP-09d: Tabela and Drabinka
 
-Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group with "Kto z kim", the Swiss chart, the LAN and the playoffs stand in the frame, drawn on the server from PostgreSQL. The old home's section, the old tables and brackets and their two Firestore hooks are gone. Built on WP-09c; no migration. WP-09e (Drużyny) and WP-09g (Regulamin, Nagrody, Prywatność) are merged in.
+Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group with "Kto z kim", the Swiss chart, the LAN and the playoffs stand in the frame, drawn on the server from PostgreSQL. The old home's section, the old tables and brackets and their two Firestore hooks are gone. Built on WP-09c; no migration. WP-09e (Drużyny), WP-09g (Regulamin, Nagrody, Prywatność) and WP-09h (the phone's bar and sheet) are merged in.
 
 ## What was built, and where
 
@@ -20,6 +20,14 @@ Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group wi
 - **Who is sent on in the LAN qualifier.** `features/formats/domain/lan-qualifier/results.ts`, read by the tables and by Nagrody. A match's part of the qualifier comes from its slot and round, so the seed's LAN tournament draws its chart too.
 - **Dates** come from one helper (`momentWords`): "niedz 12 lip, 21:00" in a bracket and the season's calendar, "niedz 12.07, 21:00" in Terminarz and the match window. Team links carry the team's slug.
 - `_parity/places.db.test.ts` holds them together: places in the tables, the champion and the final, and who is out of the LAN race, on the four tournaments and the seed in five phases.
+
+## On a phone, under WP-09h's bar
+
+- The bar and the sheet call the place Drabinka in a Swiss tournament and Tabela elsewhere (`name` in the navigation model, the same as the rail's); under it stands the current tab.
+- Nothing ends under the bar, at 390×844, 844×390 and 768×1024. Under 640 px a bracket is a list of rounds. On a phone on its side it is a tree in a pane of its own (it scrolls up and down in the pane, never sideways), or a list when its columns do not fit.
+- Only "Kto z kim" scrolls sideways; it keeps the swipe to itself.
+- Every target is at least 44 px: rows, heads, points of tied teams and crests are larger to a finger than they look. The one exception: the crests of teams that can still come, in a tree on a phone on its side or a tablet, where the cards have no room.
+- The live state carries a team's tag, so the bar's crests without a logo are the same letters as everywhere.
 
 ## FEATURES "Tabela, groups, brackets, Swiss and LAN"
 
@@ -69,16 +77,16 @@ Written on 2026-12-29 by Opus, on branch `wp/09d-tables`. The tables, a group wi
 
 ## Measured (production build, Edge)
 
-- A stored page answers in 4 to 6 ms. Compressed HTML: Wiosenna's tables 23 kB, Grupa A 25 kB, its bracket 23 kB; PDL S2's chart 21 kB, its LAN 15 kB; Letnia's bracket 24 kB. First-load script 306 kB, Terminarz's 303 kB.
+- A stored page answers in 4 to 6 ms. Compressed HTML: Wiosenna's tables 23 kB, Grupa A 25 kB, its bracket 23 kB; PDL S2's chart 21 kB, its LAN 15 kB; Letnia's bracket 24 kB. First-load script 309 kB with WP-09h's navigation.
 - `scripts/measure/filmstrip.ts`, two cold runs on a slow line: first paint 1.16 s (Wiosenna's tables), 1.14 s (its bracket), 1.16 s (PDL S2's chart), 1.04 s (its tables); no layout shift. The semi-bold Oxanium of the tables' heads is preloaded with the bold; before that it came 0.5 s after the paint and moved the numbers by 2 px.
 - Edge warns of a preload it did not use on every place of the frame: Next fetches ahead what the rail's links need (Drużyny's style sheet; on PDL S2's Terminarz also the tables' style sheet and their semi-bold Oxanium). The next click uses them. This was put down to the old teams section before; it does not leave with it.
 - A page's first render after a change costs 5 SQL statements beside the schedule's 8; none when stored.
 
 ## Tests
 
-Full vitest 2790 passed, 8 skipped; flow 1 (seed tournaments) 55 passed, 1 skipped, on the final build after the merge; typecheck, lint, ratchet and `check:unreachable` clean. Before the merge flow 1's Tabela test also passed with PDL S2, Wiosenna, Letnia and the match day copy.
+Full vitest 2898 passed, 8 skipped; flow 1 (seed tournaments) 65 passed, 13 skipped (the phone's tests on a computer, the keys on a phone, the sign-ups), on the final build with WP-09h; its Tabela tests on a phone also with Wiosenna and PDL S2. Typecheck, lint, ratchet and `check:unreachable` clean. On a busy machine a few slow tests of other places run into their own time limit (5 or 30 s); with eight workers all pass.
 
-Not checked: the mark on the visitor's own team while signed in; the LAN's page with real LAN matches (only its tests); a score that changes while the page is open (only a live match as the server draws it).
+Not checked: a real phone; the mark on the visitor's own team while signed in; the LAN's page with real LAN matches (only its tests); a score that changes while the page is open (only a live match as the server draws it).
 
 ## Questions (nothing waits for them)
 
