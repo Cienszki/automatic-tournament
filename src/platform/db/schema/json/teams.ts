@@ -18,6 +18,8 @@ export const teamCrestSchema = z.object({
   x: range.optional(),
   /** …and from top to bottom. */
   y: range.optional(),
+  /** Only without a background: whether the logo is a flag, a few even areas, rather than a photo. */
+  flag: z.boolean().optional(),
 }).strict();
 
 export type TeamCrest = z.infer<typeof teamCrestSchema>;

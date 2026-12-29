@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { and, eq } from 'drizzle-orm';
+import { teams } from '@/platform/db/schema';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { aMember, aTeam, buildSeed, insertWorld } from '../../../scripts/seed';
 import { teamsSeason } from './domain/season';
@@ -42,6 +44,18 @@ describe('readTeams', () => {
     const rosters = [...season.rosters.values()];
     expect(rosters.flat().some((m) => m.nickname === 'Gone' || m.nickname === 'Trener')).toBe(false);
     expect(rosters.every((list) => list.slice(0, 5).map((m) => m.position).join() === 'carry,mid,offlane,soft_support,hard_support')).toBe(true);
+  });
+
+  it('takes a stored logo colour that is no colour for a missing one: it goes into the page’s styles', async () => {
+    const [first, second] = (await readTeams(t.db, 'seed-swiss')).teams;
+    const crest = { logo: 'https://x/a.png', ratio: 1, color: 'hsl(20 60% 50%)', flag: false };
+    const set = (id: string, value: unknown) => t.db.update(teams).set({ crest: value as typeof crest }).where(and(eq(teams.tournamentId, 'seed-swiss'), eq(teams.id, id)));
+    await set(first.id, crest);
+    for (const bad of [{ ...crest, color: 'red;background:url(https://evil.example/x)' }, { ...crest, background: 'url(x)' }, { ...crest, more: 1 }, 'text', []]) {
+      await set(second.id, bad);
+      const rows = (await readTeams(t.db, 'seed-swiss')).teams;
+      expect([rows[0].crest, rows[1].crest]).toEqual([crest, null]);
+    }
   });
 
   it('leaves private data in the database', async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { teamCrestSchema } from '@/platform/db/schema/json';
-import { crestOf, drawingReach, logoBackground, logoColor, SLANT, type Pixels } from './crest';
+import { crestOf, drawingReach, isFlag, logoBackground, logoColor, SLANT, type Pixels } from './crest';
 
 type Rgba = [number, number, number, number?];
 
@@ -43,6 +43,18 @@ describe('logoBackground', () => {
   });
 });
 
+describe('isFlag', () => {
+  it('is a few even areas, noise included; not a photo, nor a drawing on them', () => {
+    const noise = (x: number, y: number) => ((x * 7 + y * 13) % 5) - 2;
+    const flag = (x: number, y: number): Rgba => (y < 50 ? [250 + noise(x, y), 250, 250] : [220, 20 + noise(x, y), 60]);
+    expect(isFlag(paint(160, 100, flag))).toBe(true);
+    expect(isFlag(paint(150, 100, (x) => (x < 50 ? BLUE : x < 100 ? WHITE : [200, 30, 30])))).toBe(true);
+    expect(isFlag(paint(100, 100, (x, y) => [x * 2, y * 2, (x + y) % 200]))).toBe(false);
+    const dog = (x: number, y: number): Rgba => (box(x, y, [40, 20, 120, 90]) ? [x * 2, y * 2, (x * y) % 200] : flag(x, y));
+    expect(isFlag(paint(160, 100, dog))).toBe(false);
+  });
+});
+
 describe('drawingReach', () => {
   it('measures between slanted lines and from top to bottom, in logo widths', () => {
     const r = drawingReach(paint(200, 200, (x, y) => (box(x, y, [50, 40, 150, 160]) ? BLUE : WHITE)), '#ffffff')!;
@@ -71,9 +83,9 @@ describe('crestOf', () => {
   it('gives a photo only its ratio and colour, taken from the original size', () => {
     const crest = crestOf('flag.png', paint(160, 100, (_, y) => (y < 50 ? WHITE : [220, 20, 60])), { width: 1200, height: 750 });
     expect(teamCrestSchema.parse(crest)).toEqual(crest);
-    expect(crest).toEqual({ logo: 'flag.png', ratio: 1.6, color: 'hsl(348 83% 50%)' });
+    expect(crest).toEqual({ logo: 'flag.png', ratio: 1.6, color: 'hsl(348 83% 50%)', flag: true });
   });
   it('leaves a wholly empty picture without a reach', () => {
-    expect(crestOf('empty.png', paint(20, 20, () => [0, 0, 0, 0]))).toEqual({ logo: 'empty.png', ratio: 1 });
+    expect(crestOf('empty.png', paint(20, 20, () => [0, 0, 0, 0]))).toEqual({ logo: 'empty.png', ratio: 1, flag: false });
   });
 });

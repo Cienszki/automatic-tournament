@@ -104,7 +104,7 @@ export function logoBackground(px: Pixels): string | null {
   return same >= edge.length * EVEN_EDGE ? `#${mid.map(hex).join('')}` : null;
 }
 
-const distance = (data: Pixels['data'], i: number, [r, g, b]: number[]) => Math.max(Math.abs(data[i] - r), Math.abs(data[i + 1] - g), Math.abs(data[i + 2] - b));
+const distance = (data: ArrayLike<number>, i: number, [r, g, b]: number[]) => Math.max(Math.abs(data[i] - r), Math.abs(data[i + 1] - g), Math.abs(data[i + 2] - b));
 
 /**
  * How far the drawing reaches on its background, in widths of the logo: `x` between two lines leaning
@@ -145,6 +145,28 @@ function reach(counts: readonly number[]): [number, number] | null {
   return [edge(counts), counts.length - edge([...counts].reverse())];
 }
 
+/** This many colours, covering this share of the picture, make a flag; a photo has dozens. */
+const FLAG = { colors: 3, share: 0.9 };
+
+/** Whether a picture without a background is a flag: a few even areas that run to its edges. */
+export function isFlag(px: Pixels): boolean {
+  const data = shrink(px, COLOR_SIDE);
+  let left = Array.from({ length: data.length / 4 }, (_, i) => i * 4);
+  const all = left.length;
+  for (let n = 0; n < FLAG.colors; n++) {
+    const counts = new Map<number, number[]>();
+    for (const i of left) {
+      const key = ((data[i] >> 5) << 6) | ((data[i + 1] >> 5) << 3) | (data[i + 2] >> 5);
+      counts.set(key, [...(counts.get(key) ?? []), i]);
+    }
+    const most = [...counts.values()].reduce((a, b) => (b.length > a.length ? b : a), []);
+    if (!most.length) break;
+    const mid = [0, 1, 2].map((c) => median(most.map((i) => data[i + c])));
+    left = left.filter((i) => distance(data, i, mid) >= SAME);
+  }
+  return left.length <= all * (1 - FLAG.share);
+}
+
 /** Everything `teams.crest` holds, from the logo's pixels and its own size. */
 export function crestOf(logo: string, px: Pixels, size: { width: number; height: number } = px): TeamCrest {
   const crest: TeamCrest = { logo, ratio: Math.round((size.width / size.height) * 1000) / 1000 };
@@ -153,5 +175,6 @@ export function crestOf(logo: string, px: Pixels, size: { width: number; height:
   const background = logoBackground(px);
   const drawing = background === null ? null : drawingReach(px, background);
   if (background !== null && drawing) Object.assign(crest, { background, x: drawing.x, y: drawing.y });
+  else crest.flag = background === null && isFlag(px);
   return crest;
 }

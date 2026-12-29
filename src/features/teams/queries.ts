@@ -6,6 +6,7 @@ import 'server-only';
 import { asc, eq, sql } from 'drizzle-orm';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
 import { getDb, groups, groupTeams, matches, players, scoped, stages, teamMembers, teams, type Db } from '@/platform/db';
+import { teamCrestSchema } from '@/platform/db/schema/json';
 import type { TeamsRows } from './domain/season';
 
 /** Statements `readTeams` runs, whatever the number of teams and matches. */
@@ -46,7 +47,8 @@ export async function readTeams(db: Db, tournamentId: string): Promise<TeamsRows
     t.select(MATCH_COLUMNS).from(matches).orderBy(asc(matches.id)),
   ]);
   return {
-    teams: teamRows.map((x) => ({ ...x, registeredAt: x.registeredAt.toISOString() })),
+    // The colour goes into the page's styles, so a value the schema does not know counts as missing.
+    teams: teamRows.map((x) => ({ ...x, crest: teamCrestSchema.safeParse(x.crest).data ?? null, registeredAt: x.registeredAt.toISOString() })),
     members: memberRows.map(({ topHeroes, ...m }) => ({
       ...m, joinedAt: m.joinedAt.toISOString(), leftAt: iso(m.leftAt), pubs: topHeroes && { overall: topHeroes.overall, recent: topHeroes.recent },
     })),
