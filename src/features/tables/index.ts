@@ -9,7 +9,7 @@
 
 export type { TablesRows } from './domain/rows';
 export { tablesData, type GroupTable, type TablesData } from './domain/standings';
-export { buildTablesView, groupProgress, meeting, type GroupView, type TablesView } from './domain/view';
+export { buildTablesView, meeting, type GroupView, type TablesView } from './domain/view';
 export { qualifierSections, type QualifierRow, type QualifierSection, type SectionId } from './domain/sections';
 export { formatPreview, type FormatPreview, type Registration } from './domain/preview';
 export { playoffsStarted, shapeOf, tablesDoor, tablesPlaces, type StageSettings, type TablesShape } from './domain/door';

@@ -1572,10 +1572,6 @@
       "qualifierFinal": "Qualifier final",
       "places": "Placement matches"
     },
-    "progress": {
-      "matchday": "Matchday {n} of {of}",
-      "played": "{n} of {of} matches"
-    },
     "bracket": {
       "upper": "Upper bracket",
       "lower": "Lower bracket"

@@ -18,7 +18,7 @@ import { t } from '../text';
 import './groups.css';
 
 const NAMES = ['Obok siebie', 'Jedna tabela', 'Paski punktów', 'Strefy', 'Wybrana drużyna'];
-export const useGroupVersion = () => useVariant('tables', 'Tabele grup', NAMES);
+export const useGroupVersion = () => useVariant('tables', 'Tabele grup', NAMES, 4);
 
 interface Zone { label: string | null; tone: 'in' | 'step' | 'out'; rows: TableRow[] }
 

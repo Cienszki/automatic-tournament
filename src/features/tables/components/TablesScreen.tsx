@@ -1,17 +1,18 @@
 // Tabela's pages: every group side by side, the qualifier's tables stage by stage, one group with
-// its crossbox, and before the draw the season's format with its tables empty.
+// every number and result, and before the draw the season's format with its tables empty.
 
 import { useTranslations } from 'next-intl';
 import { hrefOf } from '@/features/site';
 import { dash } from '../domain/chart';
 import type { FormatPreview, PreviewStage, PreviewTable } from '../domain/preview';
 import { qualifierSections, type QualifierRow } from '../domain/sections';
-import { groupProgress, type GroupView, type TablesView } from '../domain/view';
-import { Crossbox } from './Crossbox';
+import type { GroupView, TablesView } from '../domain/view';
+import { zonesOf } from '../domain/zones';
+import { Crossbox, hasResults } from './Crossbox';
 import { GroupStandings } from './GroupStandings';
 import { OwnRows } from './OwnRows';
-import { LineRow, StandingsTable, TableHead, type Column } from './StandingsTable';
-import { TableGrid, TableHeading } from './TableGrid';
+import { StandingsTable, TableHead, ZoneRow, type Column } from './StandingsTable';
+import { TableGrid, TableHeading, type TableSize } from './TableGrid';
 import './tables.css';
 
 /** The page's name for the reader of a screen: the folder tab already shows it. */
@@ -29,18 +30,20 @@ export function TablesScreen({ view, preview }: { view: TablesView; preview: For
     <div className="tb">
       <PageTitle>{t(tablesWord(view))}</PageTitle>
       <OwnRows />
-      {!view.drawn ? <Preview preview={preview} /> : sections.length ? <Qualifier view={view} sections={sections} /> : <Groups view={view} />}
+      {!view.drawn ? <Preview preview={preview} /> : sections.length ? <Qualifier view={view} sections={sections} /> : view.groups.length === 1 ? <OneGroup view={view} group={view.groups[0]} /> : <Groups view={view} />}
     </div>
   );
 }
 
+const sizeOf = (rows: number, lines: GroupView['lines']): TableSize => ({ rows, zones: lines.length ? zonesOf(rows, lines).length : 0 });
+
 function Groups({ view }: { view: TablesView }) {
   const { base } = view.schedule;
   return (
-    <TableGrid tables={view.groups.map((g) => g.rows.length)}>
+    <TableGrid tables={view.groups.map((g) => sizeOf(g.rows.length, g.lines))}>
       {view.groups.map((g) => (
         <section key={g.id} className="st-one">
-          {view.groups.length > 1 && <TableHeading name={g.name} href={hrefOf(base, { kind: 'group', id: g.slug })} color={g.color} medalUrl={g.medalUrl} />}
+          <TableHeading name={g.name} href={hrefOf(base, { kind: 'group', id: g.slug })} color={g.color} medalUrl={g.medalUrl} />
           <GroupStandings view={view} group={g} />
         </section>
       ))}
@@ -55,7 +58,7 @@ function Qualifier({ view, sections }: { view: TablesView; sections: ReturnType<
     { key: 'games', head: t('games'), tone: 'muted', cell: (r) => dash(r.gamesWon, r.gamesLost) },
   ];
   return (
-    <TableGrid tables={sections.map((s) => s.rows.length)}>
+    <TableGrid tables={sections.map((s) => sizeOf(s.rows.length, s.lines))}>
       {sections.map((s) => (
         <section key={s.id} className="st-one">
           <TableHeading name={t(`sections.${s.id}`)} />
@@ -68,20 +71,23 @@ function Qualifier({ view, sections }: { view: TablesView; sections: ReturnType<
 
 // -- One group ------------------------------------------------------------------------------------
 
-export function GroupScreen({ view, group }: { view: TablesView; group: GroupView }) {
+function OneGroup({ view, group }: { view: TablesView; group: GroupView }) {
   const t = useTranslations('tables');
-  const progress = groupProgress(view, group.id);
+  return (
+    <TableGrid tables={[sizeOf(Math.max(1, group.rows.length), group.lines)]} group>
+      <section className="st-one"><GroupStandings view={view} group={group} full /></section>
+      {/* The phone's: a computer has the results in the table itself. */}
+      {hasResults(view, group) && <section className="st-one xb-alone"><TableHeading name={t('crossbox')} /><Crossbox view={view} group={group} /></section>}
+    </TableGrid>
+  );
+}
+
+export function GroupScreen({ view, group }: { view: TablesView; group: GroupView }) {
   return (
     <div className="tb">
       <PageTitle>{group.name}</PageTitle>
       <OwnRows />
-      <TableGrid tables={[Math.max(1, group.rows.length)]} group>
-        <section className="st-one">
-          <TableHeading name={group.name} color={group.color} medalUrl={group.medalUrl} right={progress ? t(`progress.${progress.kind}`, { n: progress.n, of: progress.of }) : undefined} />
-          <GroupStandings view={view} group={group} />
-        </section>
-        {progress && <section className="st-one"><TableHeading name={t('crossbox')} /><Crossbox view={view} group={group} /></section>}
-      </TableGrid>
+      <OneGroup view={view} group={group} />
     </div>
   );
 }
@@ -90,30 +96,31 @@ export function GroupScreen({ view, group }: { view: TablesView; group: GroupVie
 
 function EmptyTable({ table }: { table: PreviewTable }) {
   const t = useTranslations('tables');
-  const columns = [{ key: 'played', head: t('played') }, { key: 'record', head: t('record') }, { key: 'points', head: t('points') }];
+  const columns = [{ key: 'played', head: t('played') }, { key: 'points', head: t('points') }];
   const name = table.name ?? t(`sections.${table.id}`);
-  const marked = table.marks.some(Boolean) ? '' : undefined;
+  const marked = !table.lines.length && table.marks.some(Boolean) ? '' : undefined;
   return (
     <section className="st-one">
       <TableHeading name={name} />
       <div className="st">
         <table aria-label={name}>
           <TableHead columns={columns} />
-          {/* One body a part, so that a line can stand between them. */}
-          {Array.from({ length: table.rows }, (_, i) => {
-            const mark = table.marks[i];
-            const line = table.lines.find((l) => l.after === i + 1);
-            return (
-              <tbody key={i}>
-                <tr className="st-row">
+          {zonesOf(table.rows, table.lines).map((zone) => (
+            <tbody key={zone.from} data-tone={zone.line?.tone}>
+              {table.lines.length > 0 && <ZoneRow line={zone.line} span={2 + columns.length} />}
+              {Array.from({ length: zone.to - zone.from }, (_, k) => {
+                const i = zone.from + k;
+                const mark = table.lines.length ? null : table.marks[i];
+                return (
+                <tr key={i} className="st-row">
                   <td className="st-place" data-marked={marked}>{mark && <span aria-hidden className="st-mark" data-first={mark.first ? '' : undefined} data-last={mark.last ? '' : undefined} style={{ background: mark.color }} />}{i + 1}</td>
                   <td className="st-name"><span className="st-empty" style={{ width: `${30 + ((i * 37) % 30)}%` }} /></td>
                   {columns.map((c) => <td key={c.key} className="st-num" data-tone="muted">–</td>)}
                 </tr>
-                {line && <LineRow line={line} span={2 + columns.length} />}
-              </tbody>
-            );
-          })}
+                );
+              })}
+            </tbody>
+          ))}
         </table>
       </div>
     </section>
@@ -147,7 +154,7 @@ export function Preview({ preview }: { preview: FormatPreview }) {
   return (
     <>
       <ol className="st-stages">{preview.stages.map((s) => <Stage key={s.id} stage={s} />)}</ol>
-      {preview.tables.length > 0 && <TableGrid tables={preview.tables.map((x) => x.rows)} empty>{preview.tables.map((x) => <EmptyTable key={x.id} table={x} />)}</TableGrid>}
+      {preview.tables.length > 0 && <TableGrid tables={preview.tables.map((x) => sizeOf(x.rows, x.lines))} empty>{preview.tables.map((x) => <EmptyTable key={x.id} table={x} />)}</TableGrid>}
     </>
   );
 }

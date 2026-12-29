@@ -5,7 +5,7 @@ import { tablesDoor, tablesPlaces, shapeOf, type StageSettings } from './door';
 import { formatPreview } from './preview';
 import type { TablesRows } from './rows';
 import { tablesData } from './standings';
-import { buildTablesView, groupProgress, meeting } from './view';
+import { buildTablesView, meeting } from './view';
 
 const TEAMS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const group = (id: string, name: string, position: number) => ({ id, name, tier: position, color: '#c00', position, medalUrl: null });
@@ -45,18 +45,6 @@ describe('the tables of a season', () => {
     const { view } = world({ format: 'league', stages: [{ kind: 'round_robin', settings: {} }] });
     expect([view.kind, view.groups[0].color]).toEqual(['divisions', '#c00']);
     expect(view.groups[1].lines.map((l) => [l.after, l.kind])).toEqual([[2, 'promotion'], [3, 'stay'], [4, 'relegation']]);
-  });
-
-  it('says how far a group is: its matches in groups, its matchday in a league', () => {
-    const days = [1, 2, 3].map((n) => inGroup(`m${n}`, 'a', TEAMS[n], { matchday: n, ...(n === 1 ? played() : {}) }));
-    expect(groupProgress(world({ matches: days }).view, 'g1')).toEqual({ kind: 'played', n: 1, of: 3 });
-    expect(groupProgress(world({ format: 'league', matches: days }).view, 'g1')).toEqual({ kind: 'matchday', n: 2, of: 3 });
-    expect(groupProgress(world().view, 'g2')).toBeNull();
-    // A free pass, a tiebreak and a showmatch are none of the group's matches.
-    const more = [...days, inGroup('bye', 'c', 'd', { teamBId: null, status: 'bye' }), inGroup('tb', 'a', 'b', { kind: 'tiebreak', ...played(1, 0) }), inGroup('show', 'c', 'd', { kind: 'showmatch' }), matchRow({ id: 'other', groupId: 'g2', teamAId: 'e', teamBId: 'f' })];
-    expect(groupProgress(world({ matches: more }).view, 'g1')).toEqual({ kind: 'played', n: 1, of: 3 });
-    expect(groupProgress(world({ format: 'league', matches: more }).view, 'g1')).toEqual({ kind: 'matchday', n: 2, of: 3 });
-    expect(groupProgress(world({ matches: days.map((m) => ({ ...m, ...played(1, 1) })) }).view, 'g1')).toEqual({ kind: 'played', n: 3, of: 3 });
   });
 
   it('finds the match of two teams whichever of them is at home, a replay over the one it replaced, never a showmatch', () => {

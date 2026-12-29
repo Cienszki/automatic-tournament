@@ -610,6 +610,14 @@ Format
 
 **A bracket stage** shows the bracket itself where the groups are, with its entry slots labelled by source until they are filled, and round formats (BO3, final BO5) set on the round headings. **A Swiss stage** shows the standings, the current round's pairings with `[ Opublikuj rundę 3 ]` when a round waits, the number of rounds, and under "więcej" the MMR pairing band.
 
+**The plan of rounds (owner, 2026-12-30; to design as clickable versions before WP-18 builds it).** The live panel's Swiss tab grew in a hurry and the owner asked for a better way. The recommendation: the whole season is one list from the first day, a row for each round and one for the LAN.
+
+- Setting up the tournament writes every row at once from the format, the start and the usual evening: name ("Runda 4"), the evening or the days for it, the latest time captains may move a match to, and the match format. The organizer changes any of them in the row, for one round or "ta i następne".
+- A row is in one of four states: planned, waiting for results ("brakuje 2 wyników", each a link), ready to publish, or played. Pairings appear in the row by themselves when the round before is over; the organizer swaps two teams by dragging and publishes. No separate steps for generating, saving, confirming and marking a round as finished.
+- Before that, a row says what is known ("wygrany A1 – wygrany A2", "4 pary Swiss").
+- A published round can be taken back until its first match starts. A result corrected later shows which following pairs it would change, before anything changes.
+- The public Terminarz reads the same list, so its tabs (all planned rounds and the LAN) are there from the first day, with the days and "pary po rundzie 3".
+
 **Ties.** An open tie is a mark on the tied rows and a decision on Przegląd. Its action opens the two ways out next to the table: "Zagrajcie mecz dodatkowy" (creates the match or, for three or more teams, a small round robin) and "Ustal kolejność" (drag the tied teams, give a reason). Both show which places and bracket slots depend on the outcome.
 
 **The tie-breaker catalogue**, with the names an organizer sees (the keys are WP-13a's):
