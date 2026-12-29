@@ -107,25 +107,28 @@ export function buildSteps(season: Season): Step[] {
  * `playoffs` opens their first round.
  */
 export function stepAt(steps: readonly Step[], key: string): Step | null {
-  const day = /^\d{4}-\d{2}-\d{2}/.exec(key)?.[0];
-  if (day) {
-    if (Number.isNaN(Date.parse(day)) || !steps.some((s) => s.days)) return null;
-    return steps.find((s) => s.days!.at(-1)!.key >= day) ?? steps[steps.length - 1];
+  if (/^\d{4}-\d{2}-\d{2}$/.test(key)) {
+    if (Number.isNaN(Date.parse(key)) || !steps.some((s) => s.days)) return null;
+    return steps.find((s) => s.days!.at(-1)!.key >= key) ?? steps[steps.length - 1];
   }
   if (key === 'playoffs') return steps.find((s) => s.group.kind === 'playoffs') ?? null;
   return steps.find((s) => s.key === key) ?? null;
 }
 
-/** The matches to come that a later result has not overtaken: one nobody played or moved is not the next one. */
-function ahead(season: Season): SeasonMatch[] {
-  const played = season.matches.filter((m) => m.at !== null && (m.status === 'done' || m.status === 'live')).map((m) => m.at!);
+/**
+ * The matches to come, by time, that a later result has not overtaken: one nobody played or moved is
+ * not the next one. A result counts from when it was there: a walkover given weeks before the
+ * match's day overtakes nothing.
+ */
+export function matchesAhead(season: Season): SeasonMatch[] {
+  const played = season.matches.filter((m) => m.at !== null && (m.status === 'done' || m.status === 'live')).map((m) => Math.min(m.at!, m.end));
   const frontier = played.length ? dayKey(Math.max(...played), season.timeZone) : '';
   return season.matches.filter((m) => m.status === 'upcoming' && m.at !== null && dayKey(m.at, season.timeZone) >= frontier).sort(inDay);
 }
 
 /** The next match to be played, and those that start with it. */
 export function nextMatches(season: Season): SeasonMatch[] {
-  const list = ahead(season);
+  const list = matchesAhead(season);
   return list.filter((m) => m.at === list[0].at);
 }
 
@@ -139,8 +142,9 @@ export function openingStep(season: Season, steps: readonly Step[]): Step | null
   const next = nextMatches(season)[0];
   const withNext = next && steps.find((s) => s.matches.some((m) => m.id === next.id));
   if (withNext) return withNext;
-  const last = steps.reduce((at, s, i) => (s.matches.length ? i : at), -1);
-  return steps.slice(Math.max(0, last)).find((s) => s.undated > 0) ?? steps[Math.max(0, last)] ?? null;
+  const last = (has: (m: SeasonMatch) => boolean) => Math.max(0, steps.reduce((at, s, i) => (s.matches.some(has) ? i : at), -1));
+  // Played, not given up: a walkover may be given rounds ahead.
+  return steps.slice(last((m) => m.status === 'done' && !m.forfeitTeamId)).find((s) => s.undated > 0) ?? steps[last(() => true)] ?? null;
 }
 
 /** The step a match stands in, or the one Terminarz opens on for a match that stands in none. */

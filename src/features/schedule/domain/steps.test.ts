@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildSteps, nextMatches, openingStep, stepAt, stepOf, type Step } from './steps';
-import { day, matchRow, PLAYOFFS, played, season, stageRow } from './testing';
+import { liveOf } from './live';
+import { day, matchRow, PLAYOFFS, played, season, stageRow, testView } from './testing';
 
 const keys = (steps: Step[]) => steps.map((s) => s.key);
 
@@ -76,10 +77,10 @@ describe('the pages of a tournament whose captains set the times', () => {
 
   it('opens any day on its page, a day without matches on the next one, and the last page after the end', () => {
     const steps = buildSteps(season('mmr-limited', calendar));
-    expect(['2026-06-24', '2026-06-26-2', '2026-06-28', '2026-07-05', '2026-12-01'].map((k) => stepAt(steps, k)?.key))
+    expect(['2026-06-24', '2026-06-26', '2026-06-28', '2026-07-05', '2026-12-01'].map((k) => stepAt(steps, k)?.key))
       .toEqual(['2026-06-22', '2026-06-22', '2026-06-29', '2026-07-07', '2026-07-07']);
     expect(stepAt(steps, 'round-1')).toBeNull();
-    expect(stepAt(steps, '2026-13-45')).toBeNull();
+    for (const wrong of ['2026-13-45', '2026-06-22zzz', '2026-06-22-2', 'x2026-06-22']) expect(stepAt(steps, wrong), wrong).toBeNull();
   });
 });
 
@@ -116,6 +117,29 @@ describe('the step Terminarz opens on, without a clock', () => {
     expect(opens([matchRow({ id: 'x', ...none }), matchRow({ id: 'y', round: 2, ...none })], 'swiss')).toBe('round-1');
     expect(opens([matchRow({ id: 'x', ...played() }), matchRow({ id: 'y', round: 2, scheduledAt: day(3), ...played() })], 'swiss')).toBe('round-2');
     expect(opens([])).toBeNull();
+  });
+
+  // Given on day 1 for a match of day 14, before most of the season was played.
+  const early = { ...played(), scheduledAt: day(14), completedAt: day(1), forfeitTeamId: 'b' };
+
+  it('is not carried ahead by a walkover given before its day', () => {
+    expect(opens([matchRow({ id: 'x', matchday: 1, ...played() }), matchRow({ id: 'y', matchday: 2, scheduledAt: day(7) }), matchRow({ id: 'given', matchday: 3, ...early }), matchRow({ id: 'z', matchday: 3, scheduledAt: day(15) })])).toBe('matchday-2');
+    // Nor when the round in between waits for its times.
+    expect(opens([matchRow({ id: 'x', matchday: 1, ...played() }), matchRow({ id: 'y', matchday: 2, scheduledAt: null, scheduleState: 'unscheduled' }), matchRow({ id: 'given', matchday: 3, ...early }), matchRow({ id: 'z', matchday: 3, scheduledAt: null, scheduleState: 'unscheduled' })])).toBe('matchday-2');
+    // When everything is over, the last step stays the last, walkover or not.
+    expect(opens([matchRow({ id: 'x', matchday: 1, ...played() }), matchRow({ id: 'given', matchday: 3, ...early })])).toBe('matchday-3');
+  });
+
+  it('nor are the next match, each team’s own and the polling', () => {
+    const view = testView('mmr-limited', [matchRow({ id: 'x', ...played() }), matchRow({ id: 'given', ...early }), matchRow({ id: 'y', teamAId: 'a', teamBId: 'c', scheduledAt: day(7) })]);
+    expect([...view.next]).toEqual(['y']);
+    expect([...view.nextOf].map(([team, m]) => [team, m.id])).toEqual([['a', 'y'], ['c', 'y']]);
+    expect(liveOf(view).next).toBe(Date.parse(day(7)));
+  });
+
+  it('gives a team no next match that later results have overtaken, as the schedule names none', () => {
+    const { nextOf, next } = testView('mmr-limited', [matchRow({ id: 'stuck' }), matchRow({ id: 'x', teamAId: 'c', teamBId: 'd', scheduledAt: day(7), ...played() }), matchRow({ id: 'y', teamAId: 'a', teamBId: 'c', scheduledAt: day(8) })]);
+    expect([nextOf.get('a')?.id, nextOf.get('b')?.id, [...next]]).toEqual(['y', undefined, ['y']]);
   });
 
   it('names the next match, and those that start with it', () => {
