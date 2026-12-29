@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bracketShape, type BracketShape } from '@/features/formats';
 import { CARDS, cardHeight, firstRow, fitCss, fitRules, fixedHeight, JUMP, slotsOf } from './fit';
@@ -13,7 +14,23 @@ const SHAPES: [string, BracketShape][] = [
 /** The panes of the usual windows, without the frame, and some between them. */
 const PANES = [640, 760, 900, 1100, 1250, 1340, 1440, 1600].flatMap((w) => [480, 560, 700, 820, 860, 1000, 1200].map((h) => ({ w, h })));
 
-/** What the browser does with the rules, in numbers: the last one that applies, and the size of a unit. */
+/** What bracket.css computes for a drawing, from its own formulas: a length in px, by the variables it is given. */
+const CSS = readFileSync('src/features/tables/components/bracket.css', 'utf8');
+function computed(name: string, given: Record<string, number>, third: boolean): number {
+  const rule = (selector: string) => CSS.slice(CSS.indexOf(`\n${selector} {`)).split('}')[0];
+  const own = [...(third ? [rule('.bk-tree[data-third]')] : []), rule('.bk-tree')];
+  const value = (key: string, fallback?: string): string => {
+    if (key in given) return String(given[key]);
+    const found = own.map((css) => new RegExp(`--${key}: ([^;]+);`).exec(css)?.[1]).find(Boolean) ?? fallback;
+    if (!found) throw new Error(`--${key} is nowhere`);
+    return `(${found.replace(/var\(--([a-z0-9-]+)(?:, ([^()]+))?\)/g, (_, k: string, f?: string) => value(k, f))})`;
+  };
+  const sum = value(name).replace(/calc\(/g, '(').replace(/\b(min|max)\(/g, 'Math.$1(').replace(/100cqh/g, String(given.cqh)).replace(/px/g, '');
+  if (!/^(?:Math\.(?:min|max)|[\d\s.,()+*/-])+$/.test(sum)) throw new Error(`cannot count ${sum}`);
+  return Number(new Function(`return ${sum}`)());
+}
+
+/** What the browser does with the rules, in numbers: the last one that applies, the size of a unit and the drawing's height. */
 function drawn(shape: BracketShape, { w, h }: { w: number; h: number }) {
   const rule = fitRules(shape).filter((r) => r.minWidth <= w && r.minHeight <= h).pop();
   if (!rule) return null;
@@ -23,7 +40,12 @@ function drawn(shape: BracketShape, { w, h }: { w: number; h: number }) {
   const pitch = cardHeight(c) + c.space;
   const tall = Math.max(fixedHeight(shape) + slotsOf(shape) * pitch, third ? firstRow(shape) + third.y * pitch + third.drop * JUMP + 1.5 * cardHeight(c) + 60 : 0);
   const zoom = rule.scroll ? Math.min(1.1, w / wide) : Math.min(Math.max(1.8, Math.min(w / 800, 2.43)), w / wide, h / tall);
-  return { ...rule, zoom, text: zoom * c.font, wide: wide * zoom, tall: tall * zoom };
+  const end = shape.placed.find((p) => p.section === 'final')!;
+  const height = computed('tall', {
+    u: zoom, cqh: h, ch: cardHeight(c), 'c-space': c.space, fill: rule.scroll ? 0 : 1, fixed: fixedHeight(shape), slots: slotsOf(shape),
+    first: firstRow(shape), jump: shape.bands ? JUMP : 0, y: end.y, d: end.drop,
+  }, !!third);
+  return { ...rule, zoom, text: zoom * c.font, wide: wide * zoom, tall: height };
 }
 
 /** The prototype's own choice (`fit` in BracketScreens.tsx), which measured the pane in the browser. */

@@ -10,9 +10,10 @@
 .bk-pane { container: bracket / inline-size; min-width: 0; padding-top: 14px; }
 @media (min-width: 640px) { .bk-pane { container-type: size; height: var(--pane); padding-top: 8px; } }
 
-.bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); --margin: 24px; overflow-clip-margin: var(--margin); scrollbar-width: thin; }
-/* The final's glow may reach into the page's margin and fades out there. */
-@media (min-width: 1280px) { .bk { --margin: 48px; } }
+.bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); --margin: calc(24px / var(--site-z)); overflow-clip-margin: content-box var(--margin); scrollbar-width: thin; }
+/* The final's glow may reach into the page's margin, which is not zoomed as the drawing is, and fades out there.
+   Named with its box: Chrome reads a calc() there only so. */
+@media (min-width: 1280px) { .bk { --margin: calc(48px / var(--site-z)); } }
 
 .bk-tree {
   /* The list's measures, until a rule of the tree's says others. */
@@ -21,16 +22,21 @@
   --z-top: clamp(1.8px, 100cqw / 800, 2.43px);
   --u: min(var(--z-max, 1px), 100cqw / var(--c-w, 1), var(--z-tall, 1px));
   --row: calc(var(--crow) * var(--u)); --head: calc(var(--chead) * var(--u)); --font: calc(var(--c-font, var(--l-font)) * var(--u));
-  /* The slots and the columns take the room that is left, up to a limit. */
-  --p: min(2.05 * var(--ch) * var(--u), max((var(--ch) + var(--c-space, 0)) * var(--u), var(--fill, 0) * (100cqh - var(--fixed) * var(--u)) / var(--slots)));
+  /* The slots and the columns take the room that is left, up to a limit. `--each`: a slot's share of the pane. */
+  --each: calc((100cqh - var(--fixed) * var(--u)) / var(--slots));
+  --p: min(2.05 * var(--ch) * var(--u), max((var(--ch) + var(--c-space, 0)) * var(--u), var(--fill, 0) * var(--each)));
   --g: min(2.6 * var(--cg) * var(--u), max(var(--cg) * var(--u), (100cqw - var(--cols) * var(--card) * var(--u)) / var(--spaces)));
   --cw: calc(var(--card) * var(--u)); --step: calc(var(--cw) + var(--g)); --turn: calc(min(var(--g), var(--cg) * var(--u)) / 2);
   --tall: calc(var(--fixed) * var(--u) + var(--slots) * var(--p));
   position: var(--tree-rel, static); margin-inline: auto;
   width: var(--tree-w, auto); height: var(--tree-h, auto); top: calc(max(0px, 100cqh - var(--tall)) / 2 * var(--fill, 0));
 }
-/* With a match for third place the drawing reaches one card and its name under the final. */
-.bk-tree[data-third] { --tall: max(var(--fixed) * var(--u) + var(--slots) * var(--p), (var(--first) + var(--d) * var(--jump) + 1.5 * var(--ch) + 60) * var(--u) + var(--y) * var(--p)); }
+/* With a match for third place the drawing reaches one card and its name under the final, and the slots leave room for them. */
+.bk-tree[data-third] {
+  --under: calc((var(--first) + var(--d) * var(--jump) + 1.5 * var(--ch) + 60) * var(--u));
+  --each: min((100cqh - var(--fixed) * var(--u)) / var(--slots), (100cqh - var(--under)) / var(--y));
+  --tall: max(var(--fixed) * var(--u) + var(--slots) * var(--p), var(--under) + var(--y) * var(--p));
+}
 
 /* The middle of a match: its slot, and how much of the space between the bands lies above it. */
 .bk-at, .bk-summit, .bk-glow, .bk-line { --mid: calc((var(--first) + var(--d) * var(--jump)) * var(--u) + var(--y) * var(--p)); }
