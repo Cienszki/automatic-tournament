@@ -52,13 +52,14 @@ export const historyOf = (turns: readonly Turn[]): ChatTurn[] =>
 type Reply = Pick<Turn, 'answer' | 'sources' | 'covered' | 'state'> & { left?: number };
 const without = (state: 'off' | 'failed', answer: string | null = null): Reply => ({ answer, sources: [], covered: true, state });
 
-let enabled: Promise<boolean> | null = null;
-/** Whether the assistant has its key here; asked once, when somebody turns to it. */
-export function assistantEnabled(): Promise<boolean> {
-  enabled ??= fetch(ROUTE).then((r) => (r.ok ? r.json() : null)).then((x: { enabled?: boolean } | null) => x?.enabled === true).catch(() => {
-    enabled = null;
-    return false;
-  });
+let enabled: boolean | null = null;
+/** Whether the assistant has its key here. Asked when somebody turns to it, until it answers: a failed request says nothing, so it throws. */
+export async function assistantEnabled(): Promise<boolean> {
+  if (enabled !== null) return enabled;
+  const response = await fetch(ROUTE);
+  const data = (response.ok ? await response.json() : null) as { enabled?: unknown } | null;
+  if (typeof data?.enabled !== 'boolean') throw new Error('The assistant did not say whether it is on');
+  enabled = data.enabled;
   return enabled;
 }
 

@@ -30,8 +30,8 @@ export function Rulebook({ book, sectionId, examples, discord }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const [start] = useState(() => book.find((s) => s.id === sectionId));
   const [notes, setNotes] = useState<ReadonlySet<string>>(new Set());
-  const { folds, fold, lit, openSection, openRule } = useFolds(root, book, start);
-  const reading = useReading(root);
+  const { reading, choose } = useReading(root);
+  const { folds, isOpen, fold, lit, openSection, openRule } = useFolds({ root, book, start, onGo: choose });
   const onNote = useCallback((id: string) => setNotes((x) => { const y = new Set(x); if (!y.delete(id)) y.add(id); return y; }), []);
   const all = href({ kind: 'rules' });
 
@@ -41,10 +41,6 @@ export function Rulebook({ book, sectionId, examples, discord }: Props) {
     if (!to?.startsWith(`#${ruleAnchor('')}`) || newWindow(e)) return;
     e.preventDefault();
     openRule(to.slice(ruleAnchor('').length + 1));
-  };
-  const toggle = (e: MouseEvent<HTMLButtonElement>, s: RulebookSection) => {
-    const rules = e.currentTarget.closest('section')?.querySelector<HTMLElement>('.rl-rules');
-    fold(s.id, !(folds[s.id] ?? (rules?.offsetHeight ?? 0) > 0));
   };
   return (
     <div ref={root} className="rl">
@@ -62,7 +58,7 @@ export function Rulebook({ book, sectionId, examples, discord }: Props) {
         {book.map((s) => (
           <section key={s.id} id={s.slug} data-section="" className="rl-section" data-open={folds[s.id]}>
             <h2>
-              <button type="button" className="font-logik-extended-bold" aria-expanded={folds[s.id]} onClick={(e) => toggle(e, s)}>
+              <button type="button" className="font-logik-extended-bold" aria-expanded={isOpen(s.id)} onClick={() => fold(s.id, !isOpen(s.id))}>
                 <span className="rl-n">{s.number}</span><span className="min-w-0 flex-1 text-left">{s.title}</span><ChevronDown aria-hidden className="rl-chevron h-5 w-5 shrink-0" />
               </button>
             </h2>

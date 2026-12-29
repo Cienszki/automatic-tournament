@@ -31,7 +31,7 @@ async function show({ section, discord = DISCORD, book = BOOK }: { section?: str
 }
 
 const scrolled = vi.fn();
-let assistant: { enabled: boolean; answer: { status: number; body: unknown } };
+let assistant: { enabled: boolean; down?: boolean; answer: { status: number; body: unknown } };
 const asked: { body: { question: string; history: unknown[]; tournamentId: string }; token: string }[] = [];
 beforeEach(() => {
   auth.user = null;
@@ -42,6 +42,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = function scroll(this: Element) { scrolled(this.id); };
   assistant = { enabled: true, answer: { status: 200, body: { answer: 'Piętnaście minut [4.1].', covered: true, remainingToday: 9, citations: [{ ref: '4.1', paragraphId: 'a', sectionId: 's1', sectionTitle: 'x', quote: 'Można' }] } } };
   vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+    if (!init && assistant.down) throw new TypeError('Failed to fetch');
     if (!init) return { ok: true, json: async () => ({ enabled: assistant.enabled }) };
     asked.push({ body: JSON.parse(String(init.body)), token: (init.headers as Record<string, string>).Authorization });
     return { ok: assistant.answer.status < 400, json: async () => assistant.answer.body };
@@ -69,6 +70,44 @@ describe('the rulebook', () => {
     await show();
     await act(() => new Promise<void>((done) => { requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
     expect([...document.querySelectorAll('.rl-contents a')].map((a) => a.hasAttribute('data-on'))).toEqual([true, false]);
+  });
+
+  it('keeps the section the visitor went to marked, however short, until they scroll', async () => {
+    await show();
+    const settle = () => act(() => new Promise<void>((done) => { requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
+    const marked = () => document.querySelector('.rl-contents a[data-on]')?.textContent;
+    await settle();
+    // Every section is above the reading line here, so what is read is the last one.
+    vi.stubGlobal('scrollY', 100);
+    fireEvent.click(document.querySelector('.rl-contents a')!);
+    fireEvent.scroll(window);
+    await settle();
+    expect(marked()).toBe('4Spóźnienia');
+    fireEvent.wheel(window);
+    fireEvent.scroll(window);
+    await settle();
+    expect(marked()).toBe('5Kary');
+    fireEvent.click(document.querySelector('#rule-4\\.1 a.rl-n')!);
+    fireEvent.scroll(window);
+    await settle();
+    expect(marked()).toBe('4Spóźnienia');
+    vi.stubGlobal('scrollY', 0);
+  });
+
+  it('says which sections are open once the page is there, and after each fold', async () => {
+    const tall = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300);
+    await show();
+    const heads = () => ['spoznienia', 'kary'].map((x) => section(x).querySelector('h2 button')!.getAttribute('aria-expanded'));
+    expect(heads()).toEqual(['true', 'true']);
+    fireEvent.click(section('kary').querySelector('h2 button')!);
+    expect(heads()).toEqual(['true', 'false']);
+    expect(section('kary')).toHaveAttribute('data-open', 'false');
+    tall.mockRestore();
+    // A phone: the style folds them.
+    fireEvent(window, new Event('resize'));
+    expect(heads()).toEqual(['false', 'false']);
+    fireEvent.click(section('spoznienia').querySelector('h2 button')!);
+    expect(heads()).toEqual(['true', 'false']);
   });
 
   it("lets nothing of an organizer's text become markup or a script", async () => {
@@ -175,6 +214,17 @@ describe('asking the rules', () => {
     await show();
     ask('Halo?');
     expect(await screen.findByText(/Nie udało się uzyskać odpowiedzi/)).toBeInTheDocument();
+  });
+
+  it('asks again whether it is on after a failed check, and is not off for the visit', async () => {
+    auth.user = { getIdToken: async () => 'token' };
+    assistant.down = true;
+    await show();
+    ask('Halo?');
+    expect(await screen.findByText(/Nie udało się uzyskać odpowiedzi/)).toBeInTheDocument();
+    assistant.down = false;
+    ask('A teraz?');
+    expect(await screen.findByText(/Piętnaście minut/)).toBeInTheDocument();
   });
 
   it('offers questions this rulebook can answer, in every language', async () => {
