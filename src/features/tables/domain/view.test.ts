@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ScheduleRows } from '@/features/schedule';
-import { matchRow, played, PLAYOFFS, stageRow, testView } from '@/features/schedule/domain/testing';
-import type { ScheduleFormat } from '@/features/schedule/domain/rows';
+import { matchRow, played, PLAYOFFS, stageRow, testView } from '@/features/schedule/testing';
 import { tablesDoor, tablesPlaces, shapeOf, type StageSettings } from './door';
 import { formatPreview } from './preview';
 import type { TablesRows } from './rows';
@@ -13,7 +12,7 @@ const group = (id: string, name: string, position: number) => ({ id, name, tier:
 const BRACKET: StageSettings = { kind: 'bracket', settings: { type: 'single', teams: 4, visible: true } };
 const TOP2 = [{ color: '#ffff00', count: 1, from: 'top' as const }, { color: '#ffffff', count: 1, from: 'top' as const }, { color: '#880000', count: 1, from: 'bottom' as const }];
 
-interface World { format?: ScheduleFormat; matches?: ScheduleRows['matches']; groupTeams?: [string, string[]][]; stages?: StageSettings[]; open?: boolean }
+interface World { format?: 'league' | 'mmr-limited' | 'swiss'; matches?: ScheduleRows['matches']; groupTeams?: [string, string[]][]; stages?: StageSettings[]; open?: boolean }
 
 /** Two groups of four, the first two of each into a bracket of four. */
 function world({ format = 'mmr-limited', matches = [], groupTeams = [['g1', TEAMS.slice(0, 4)], ['g2', TEAMS.slice(4)]], stages = [{ kind: 'round_robin', settings: {} }, BRACKET], open = false }: World = {}) {

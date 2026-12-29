@@ -2,7 +2,7 @@
 // compares the numbers): which tables there are, in which order their teams stand, who goes on.
 import { describe, expect, it } from 'vitest';
 import { buildQualifier, type QualifierResult } from '@/features/formats';
-import { matchRow, stageRow, testView } from '@/features/schedule/domain/testing';
+import { matchRow, stageRow, testView } from '@/features/schedule/testing';
 import { mulberry32, plan, seedSim, type LQConfig, type LQMatch } from '@/lib/lan-qualifier/engine';
 import { qualifierSections } from './sections';
 import type { TablesView } from './view';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SeasonMatch } from '@/features/schedule';
-import { matchRow, played, season } from '@/features/schedule/domain/testing';
+import { matchRow, played, season } from '@/features/schedule/testing';
 import { emptyBracket, nearMatches, nextSlots, openSlot } from './bracket';
 
 /** Four teams, double elimination: two openers, the upper final, the losers' match, the lower final, the grand final. */
