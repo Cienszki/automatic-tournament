@@ -1,0 +1,149 @@
+// The Swiss part of the season as one chart: a column per round; the seeded four and their final
+// above, the Swiss field and its matches for places below; in each column the matches grouped by
+// the record their teams came with ("1–0"). Says what stands where, how tall a row may be, and the
+// roads of every team from match to match. A Swiss without a LAN is the lower half alone. Pure.
+
+import type { Qualifier, QualifierMatch, QualifierTie, SeriesRecord } from '@/features/formats';
+import { recordBefore, type Season } from '@/features/schedule';
+
+export type Band = 'top' | 'bottom';
+export type ChartLabel = 'seeded' | 'final' | 'swiss' | 'places';
+
+export interface Bucket {
+  id: string;
+  /** "1–0", or "1–0 / 0–1" for a match between two records. */
+  record: string;
+  matches: QualifierMatch[];
+  /** The box of the teams level for the last places that go on. */
+  tie: QualifierTie | null;
+}
+
+/** One band of one round: what it is called where a part of the qualifier starts, and its groups of matches. */
+export interface ChartCell { band: Band; col: number; label: ChartLabel | null; buckets: Bucket[] }
+
+export interface Chart {
+  cols: number;
+  /** Rounds that are completely played. */
+  after: number;
+  cells: ChartCell[];
+  /** Whether the chart has its upper half (a Swiss without a LAN has none). */
+  bands: Band[];
+  /** Where each team's qualifier ends, by `match:team`: the LAN, or its place. */
+  ends: Map<string, { lan: boolean; place: number }>;
+}
+
+export const dash = (a: number, b: number): string => `${a}–${b}`;
+const text = (r: SeriesRecord) => dash(r[0], r[1]);
+const bandOf = (stage: QualifierMatch['stage']): Band => (stage === 'A' || stage === 'F' ? 'top' : 'bottom');
+const LABELS = { A: 'seeded', F: 'final', B: 'swiss', P: 'places' } as const;
+
+/** What the chart needs of a qualifier; a Swiss without a LAN fills the same shape. */
+export type ChartInput = Pick<Qualifier, 'matches' | 'totalRounds' | 'after' | 'tiebreak' | 'placements'>;
+
+/** A Swiss without a LAN: its paired rounds, and room for those the organizer planned. */
+export function plainSwiss(season: Season): ChartInput {
+  const matches = season.matches.filter((m) => m.stageKind === 'swiss' && m.a && m.kind === 'regular').map((m): QualifierMatch => {
+    const over = m.status === 'done' || m.status === 'bye';
+    const rec = (side: 'a' | 'b'): SeriesRecord => { const r = recordBefore(season, m, side); return [r?.won ?? 0, r?.lost ?? 0]; };
+    return { id: m.id, stage: 'B', round: m.round, a: m.a!, b: m.status === 'bye' ? null : m.b, sa: over ? m.scoreA ?? 0 : 0, sb: over ? m.scoreB ?? 0 : 0, recA: rec('a'), recB: rec('b'), state: over ? 'played' : 'next' };
+  });
+  const last = Math.max(0, ...matches.map((m) => m.round));
+  const planned = season.stages.find((s) => s.kind === 'swiss')?.plannedRounds ?? 0;
+  const open = matches.filter((m) => m.state !== 'played').map((m) => m.round);
+  return { matches, totalRounds: Math.max(last, planned), after: open.length ? Math.min(...open) - 1 : last, tiebreak: null, placements: [] };
+}
+
+function buckets(list: readonly QualifierMatch[]): Bucket[] {
+  const out = new Map<string, Bucket & { best: SeriesRecord; mixed: boolean }>();
+  for (const m of list) {
+    const mixed = !!m.b && text(m.recA) !== text(m.recB);
+    const record = mixed ? `${text(m.recA)} / ${text(m.recB)}` : text(m.recA);
+    const id = `${m.stage}-${m.round}-${record}`;
+    const b = out.get(id) ?? { id, record, matches: [], tie: null, best: m.recA, mixed };
+    b.matches.push(m);
+    out.set(id, b);
+  }
+  return [...out.values()].sort((a, b) => b.best[0] - a.best[0] || a.best[1] - b.best[1] || Number(a.mixed) - Number(b.mixed)).map(({ id, record, matches, tie }) => ({ id, record, matches, tie }));
+}
+
+export function chartOf(q: ChartInput): Chart {
+  const firstOf = (stage: QualifierMatch['stage']) => Math.min(...q.matches.filter((m) => m.stage === stage).map((m) => m.round));
+  const starts = new Map((['A', 'F', 'B', 'P'] as const).map((stage) => [`${bandOf(stage)}-${firstOf(stage)}`, LABELS[stage]] as const));
+  const bands = (['top', 'bottom'] as const).filter((band) => q.matches.some((m) => bandOf(m.stage) === band));
+  const cells = bands.flatMap((band) => Array.from({ length: q.totalRounds }, (_, i): ChartCell => {
+    const col = i + 1;
+    const list = buckets(q.matches.filter((m) => m.round === col && bandOf(m.stage) === band));
+    if (band === 'top' && q.tiebreak?.round === col) list.push({ id: TIE, record: text(q.tiebreak.record), matches: [], tie: q.tiebreak });
+    return { band, col, label: starts.get(`${band}-${col}`) ?? null, buckets: list };
+  }));
+  return { cols: q.totalRounds, after: q.after, cells, bands, ends: endsOf(q) };
+}
+
+/** Beside a team's last match, once it is played and the place certain. */
+function endsOf({ matches, placements, after }: ChartInput): Chart['ends'] {
+  const last = new Map<string, QualifierMatch>();
+  for (const m of [...matches].sort((a, b) => a.round - b.round)) for (const id of [m.a, m.b]) if (id) last.set(id, m);
+  return new Map(placements.flatMap((p) => {
+    const m = last.get(p.teamId);
+    return m && p.round <= after && m.state === 'played' ? [[`${m.id}:${p.teamId}`, { lan: p.lan, place: p.place }] as const] : [];
+  }));
+}
+
+// -- How tall a row may be ------------------------------------------------------------------------
+
+/** The chart's sizes in its own units: a record's heading, the gaps, a round's and a band's name. */
+export const CHART = { record: 20, cardGap: 6, bucketGap: 14, bandGap: 30, head: 26, label: 20, between: 3, width: 1440, height: 940, minRow: 24, maxRow: 52 } as const;
+
+/** A column's height is `fixed + rows × row`. */
+interface Height { fixed: number; rows: number }
+
+function heightOf(cell: ChartCell): Height {
+  const parts = cell.buckets.map((b): Height => {
+    const n = b.matches.length;
+    return b.tie ? { rows: b.tie.teams.length, fixed: CHART.record + 2 } : { rows: n * 2, fixed: CHART.record + n * CHART.between + (n - 1) * CHART.cardGap };
+  });
+  return { rows: parts.reduce((s, p) => s + p.rows, 0), fixed: parts.reduce((s, p) => s + p.fixed, 0) + Math.max(0, parts.length - 1) * CHART.bucketGap };
+}
+
+/** Drops every height another one is never smaller than. */
+const tallest = (list: readonly Height[]): Height[] =>
+  list.filter((h, i) => !list.some((o, k) => k !== i && o.rows >= h.rows && o.fixed >= h.fixed && (o.rows > h.rows || o.fixed > h.fixed || k < i)));
+
+/**
+ * What limits a row: the chart fits when `fixed + rows × row` is no more than its page for every
+ * entry. One for each pair of a tall column above and a tall one below; usually a single pair.
+ */
+export function rowLimits(chart: Chart): Height[] {
+  const per = chart.bands.map((band) => tallest(chart.cells.filter((c) => c.band === band).map(heightOf)));
+  const base = CHART.head + chart.bands.length * CHART.label + (chart.bands.length - 1) * CHART.bandGap;
+  const pairs = per.reduce<Height[]>((all, list) => all.flatMap((a) => list.map((b) => ({ rows: a.rows + b.rows, fixed: a.fixed + b.fixed }))), [{ rows: 0, fixed: base }]);
+  return tallest(pairs).filter((h) => h.rows > 0);
+}
+
+// -- The roads of the teams -----------------------------------------------------------------------
+
+/** The tiebreak box's id among the matches. */
+export const TIE = 'tiebreak';
+export type Tone = 'won' | 'lost' | 'open';
+/** One team going from one match (or the tiebreak box) to its next. `shown`: whether the next match already shows it. */
+export interface Move { team: string; from: string; to: string; tone: Tone; shown: boolean }
+
+/** Whether a match shows this team: a match not paired yet shows only the certain ones. */
+export const showsTeam = (m: QualifierMatch, side: 0 | 1): boolean => m.state !== 'future' || !!m.known?.[side];
+
+export function movesOf({ matches, tiebreak, after }: ChartInput): Move[] {
+  const byTeam = new Map<string, QualifierMatch[]>();
+  for (const m of [...matches].sort((a, b) => a.round - b.round)) for (const id of [m.a, m.b]) if (id) byTeam.set(id, [...(byTeam.get(id) ?? []), m]);
+  return [...byTeam].flatMap(([team, list]) => list.slice(0, -1).flatMap((m, i): Move[] => {
+    const next = list[i + 1];
+    const won = m.a === team ? m.sa > m.sb || !m.b : m.sb > m.sa;
+    const tone: Tone = m.state !== 'played' ? 'open' : won ? 'won' : 'lost';
+    const to = { to: next.id, shown: showsTeam(next, next.a === team ? 0 : 1) };
+    if (!tiebreak?.teams.includes(team) || m.round !== tiebreak.round) return [{ team, from: m.id, tone, ...to }];
+    const settled = tiebreak.decided && after >= tiebreak.round;
+    return [
+      { team, from: m.id, to: TIE, tone, shown: after >= tiebreak.round },
+      { team, from: TIE, tone: settled ? (tiebreak.advanced.includes(team) ? 'won' : 'lost') : 'open', ...to },
+    ];
+  }));
+}

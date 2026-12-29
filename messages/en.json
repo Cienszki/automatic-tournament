@@ -1112,6 +1112,7 @@
       "start": "Home",
       "schedule": "Schedule",
       "tables": "Standings",
+      "bracket": "Bracket",
       "teams": "Teams",
       "stats": "Stats",
       "pickem": "Pick’em",
@@ -1129,6 +1130,8 @@
       "table": "Standings",
       "groups": "Groups",
       "divisions": "Divisions",
+      "playoffs": "Playoffs",
+      "lan": "LAN",
       "teams": "Teams",
       "stats": "Stats",
       "prep": "Match preparation",
@@ -1353,5 +1356,80 @@
     "heroDamage": "Hero damage",
     "towerDamage": "Tower damage",
     "netWorth": "Net worth"
+  },
+  "tables": {
+    "live": "Live",
+    "unknown": "This team is not known yet",
+    "bye": "bye",
+    "champion": "Winner: {team}",
+    "place": "Place",
+    "team": "Team",
+    "played": "M",
+    "record": "Record",
+    "difference": "+/−",
+    "games": "Games",
+    "points": "Pts",
+    "tiedPoints": "{n} pts, see what decided the order",
+    "crossbox": "Head to head",
+    "round": "Round {n}",
+    "tiebreak": "Tiebreak to go on",
+    "playoffs": "Playoffs",
+    "noBracket": "The bracket appears after the draw.",
+    "kinds": {
+      "table": "Table",
+      "groups": "Groups",
+      "divisions": "Divisions"
+    },
+    "sections": {
+      "seeded": "Seeded",
+      "swiss": "Swiss",
+      "final": "Qualifier final",
+      "places": "Placement matches",
+      "order": "Final order"
+    },
+    "lines": {
+      "playoffs": "To the playoffs",
+      "promotion": "Promotion",
+      "relegation": "Relegation",
+      "out": "Out",
+      "lan": "LAN",
+      "qualifierFinal": "Qualifier final"
+    },
+    "progress": {
+      "matchday": "Matchday {n} of {of}",
+      "played": "{n} of {of} matches"
+    },
+    "bracket": {
+      "upper": "Upper bracket",
+      "lower": "Lower bracket"
+    },
+    "lan": {
+      "fromSeeded": "Seeded, place {n}",
+      "fromFinal": "Qualifier final, place {n}"
+    },
+    "preview": {
+      "registration": "Registration",
+      "draw": "Draw",
+      "taken": "{n} of {of} places taken",
+      "teams": "{n, plural, one {# team} other {# teams}}",
+      "groups": "{n, plural, one {# group} other {# groups}}",
+      "each": "{n, plural, one {the best of each goes on} other {the best # of each go on}}",
+      "single": "single elimination",
+      "double": "double elimination",
+      "qualifier": "{seeded} seeded, {rest} in the Swiss",
+      "lan": "{n, plural, one {the best team} other {the best # teams}}"
+    },
+    "ties": {
+      "head_to_head": "Head to head",
+      "head_to_head_wins": "Head to head",
+      "neustadtl": "Neustadtl",
+      "buchholz": "Buchholz",
+      "lower_mmr": "Lower MMR",
+      "game_difference": "Game difference",
+      "games_won": "Games won",
+      "match_wins": "Series won",
+      "tiebreak_match": "Tiebreak",
+      "manual": "Organizer’s decision"
+    }
   }
 }

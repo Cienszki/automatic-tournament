@@ -1,0 +1,61 @@
+/* A match in the Swiss chart and in the brackets (MatchBox.tsx), ported from the prototype's box.css:
+   the sixth shape, cut corners. The drawing around it sets `--u` (one unit of the drawing), `--row`
+   (a team's row), `--head` (the head over the box) and `--font`. Colours only through the theme's. */
+
+.mb {
+  --lift: 8%; --edge: 26%; --between: calc(3 * var(--u));
+  --bg: color-mix(in srgb, var(--ink) var(--lift), var(--site-surface)); --bl: color-mix(in srgb, var(--ink) var(--edge), var(--site-surface));
+  --lost: color-mix(in srgb, var(--ink) 46%, var(--site-surface));
+  position: relative; width: 100%; color: var(--ink); transition: opacity 160ms;
+}
+.site[data-light] .mb { --lift: 7%; }
+.mb[data-open] { --lift: 6%; --edge: 15%; }
+.mb:has(> .mb-link:is(:hover, :focus-visible)) { --lift: 17%; --edge: 55%; }
+.mb[data-final] { --bg: color-mix(in srgb, var(--site-accent) 16%, color-mix(in srgb, var(--ink) 5%, var(--site-surface))); --bl: color-mix(in srgb, var(--site-accent) 60%, var(--site-surface)); }
+.mb[data-live] { --bg: color-mix(in srgb, var(--site-live) 30%, var(--site-surface)); --bl: var(--site-live); }
+.mb-link { display: block; outline: none; }
+.mb-link:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 3px; }
+
+.mb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: var(--head, 0px); padding-inline: calc(2 * var(--u)); overflow: hidden; font-size: calc(11 * var(--u)); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--site-muted); }
+.mb-live { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--site-live); }
+
+.mb-body {
+  position: relative; display: flex; flex-direction: column; gap: var(--between); background: var(--bg);
+  --cut: clamp(8 * var(--u), (var(--n) * var(--row) + (var(--n) - 1) * var(--between)) * .15, 14 * var(--u));
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+/* The outline, drawn inside the cut shape. */
+.mb-ring {
+  --in: calc(var(--cut) + .9px); position: absolute; inset: 0; pointer-events: none; background: var(--bl);
+  clip-path: polygon(evenodd, var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut), var(--cut) 0,
+    var(--in) 1.5px, calc(100% - 1.5px) 1.5px, calc(100% - 1.5px) calc(100% - var(--in)), calc(100% - var(--in)) calc(100% - 1.5px), 1.5px calc(100% - 1.5px), 1.5px var(--in), var(--in) 1.5px);
+}
+.mb[data-live] .mb-ring { animation: mb-live 1.8s ease-in-out infinite; }
+@keyframes mb-live { 50% { opacity: .45; } }
+
+.mb-side { position: relative; display: flex; align-items: center; gap: calc(10 * var(--u)); height: var(--row); padding-inline: calc(12 * var(--u)); min-width: 0; }
+.mb-side[data-won] { background: color-mix(in srgb, var(--mark) 20%, transparent); }
+.mb-side[data-won] :is(.mb-name, .mb-score) { color: var(--mark); }
+.mb-side[data-lost] :is(.mb-name, .mb-score, .mb-end) { color: var(--lost); }
+.mb-side[data-lost] .mb-crest { filter: grayscale(1); opacity: .45; }
+
+.mb-crest { flex: none; display: grid; place-items: center; width: calc(var(--row) * .68); height: calc(var(--row) * .68); font-size: calc(var(--row) * .3); overflow: hidden; }
+.mb-crest[data-open] { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--site-muted); clip-path: polygon(28% 0, 100% 0, 100% 72%, 72% 100%, 0 100%, 0 28%); }
+.mb-initial { border-radius: 4px; background: var(--site-wash); color: var(--site-muted); font-weight: 700; }
+.mb-name { flex: 1; min-width: 0; }
+.mb-name .tname { --m: var(--font); --wrap: .8; --two: .82; }
+.mb-score, .mb-when, .mb-end { flex: none; font-variant-numeric: tabular-nums; }
+.mb-score { font-size: calc(var(--font) + 3 * var(--u)); line-height: 1; color: var(--site-muted); }
+.mb[data-live] .mb-score { color: var(--title); }
+.mb-when { display: var(--when-d, none); font-size: calc(10.5 * var(--u)); color: var(--site-muted); }
+.mb-end { font-size: calc(9.5 * var(--u)); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--site-muted); }
+.mb-side .mb-end[data-lan] { color: var(--mark); }
+
+/* An open place: the crests of the teams that can still come, or where the team will come from. */
+.mb-cands { display: flex; align-items: center; gap: calc(5 * var(--u)); min-width: 0; color: var(--site-muted); }
+.mb-cand { flex: none; width: min(var(--row) * .72, 30 * var(--u)); height: min(var(--row) * .72, 30 * var(--u)); font-size: calc(var(--row) * .3); opacity: .9; }
+.mb-slash { font-size: calc(10 * var(--u)); }
+.mb-from { display: block; font-size: calc(11.5 * var(--u)); line-height: 1.15; color: var(--site-muted); }
+.mb-down { width: 62%; height: 62%; }
+
+@media (prefers-reduced-motion: reduce) { .mb { transition: none; } .mb[data-live] .mb-ring { animation: none; } }

@@ -1,0 +1,47 @@
+/* The Swiss chart (SwissChart.tsx). Drawn for a page of 1440 by 940 and larger on a larger one;
+   `--limit` is the tallest row with which every column fits the page's height. */
+
+@property --u { syntax: '<length>'; inherits: true; initial-value: 1px; }
+@property --row { syntax: '<length>'; inherits: true; initial-value: 40px; }
+
+.sw-pane { min-width: 0; }
+.sw-chart { --row: 40px; --head: 0px; --font: calc(14 * var(--u)); position: relative; }
+.sw-round + .sw-round { margin-top: 20px; }
+.sw-name { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--site-line); font-size: 12px; line-height: 1; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: var(--site-muted); }
+.sw-name[data-now] { color: var(--title); }
+.sw-cell[data-empty] { display: none; }
+.sw-cell { margin-bottom: 16px; }
+.sw-label { margin-bottom: 8px; font-size: calc(11 * var(--u)); line-height: 1; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; color: var(--title); }
+.sw-stack { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.sw-bucket { min-width: 0; }
+.sw-record { display: flex; align-items: baseline; gap: 8px; height: calc(20 * var(--u)); font-size: calc(13 * var(--u)); line-height: 1; font-variant-numeric: tabular-nums; color: var(--mark); }
+.sw-tie-name { font-size: calc(10 * var(--u)); letter-spacing: .12em; text-transform: uppercase; color: var(--title); }
+.sw-matches { display: grid; gap: calc(6 * var(--u)); }
+/* The rows of a tiebreak stand closer: two units for all of them. */
+.sw-tie .mb-body { --between: calc(2 * var(--u) / max(1, var(--n) - 1)); }
+.sw-roads { display: none; }
+
+@media (min-width: 1024px) {
+  .sw-pane { container: chart / size; height: var(--pane); overflow-x: clip; overflow-y: auto; scrollbar-width: thin; }
+  .sw-chart {
+    --u: max(1px, min(100cqw / 1440, 100cqh / 940, 2px));
+    --row: clamp(var(--row-min) * var(--u), var(--limit), var(--row-max) * var(--u));
+    display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: clamp(20 * var(--u), 3cqw, 76 * var(--u));
+    grid-template-rows: calc(26 * var(--u)) auto calc(30 * var(--u)) auto; align-items: center;
+  }
+  .sw-round { display: contents; }
+  .sw-name { grid-column: var(--col); grid-row: 1; align-self: start; padding: 0; margin: 0; border: 0; font-size: calc(12 * var(--u)); }
+  .sw-cell { grid-column: var(--col); position: relative; margin: 0; align-self: stretch; display: flex; flex-direction: column; min-width: 0; padding-top: calc(20 * var(--u)); }
+  .sw-cell[data-band="top"] { grid-row: 2; }
+  .sw-cell[data-band="bottom"] { grid-row: 4; }
+  .sw-label { position: absolute; top: 0; left: 0; margin: 0; }
+  .sw-stack { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: calc(14 * var(--u)); }
+  .sw-roads { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+}
+.sw-roads path { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+.sw-roads [data-tone="won"] { --tone: var(--mark); }
+.sw-roads [data-tone="lost"] { --tone: color-mix(in srgb, var(--ink) 50%, var(--site-surface)); }
+.sw-roads [data-tone="open"] { --tone: color-mix(in srgb, var(--ink) 55%, var(--site-surface)); }
+.sw-roads path { stroke: var(--tone); }
+.sw-roads circle { fill: var(--tone); }
+.sw-roads [data-tone="open"] path { stroke-width: 1.75; stroke-dasharray: 3 6; }
