@@ -118,6 +118,33 @@ function watchPage(page: Page) {
   return { firestore, errors };
 }
 
+test('Regulamin arrives whole from the server, and each section and rule has its address', async ({ page, request }) => {
+  expect((await request.get(`${BASE}/${FIRST}/rules/no-such-section`)).status()).toBe(404);
+  for (const slug of [FIRST, SECOND]) {
+    const res = await request.get(`${BASE}/${slug}/rules`);
+    expect(res.status(), slug).toBe(200);
+    expect(res.headers()['cache-control'] ?? '', `${slug}: cacheable`).toMatch(/s-maxage=/);
+    const html = await res.text();
+    // The seed tournaments have no rulebook; run it against an imported one to check the rest.
+    const section = [...html.matchAll(new RegExp(`href="/${slug}/rules/([^"]+)"`, 'g'))].at(-1)?.[1];
+    if (!section) continue;
+    await page.goto(`${BASE}/${slug}/rules/${section}`);
+    await expect(page.locator(`section[id="${section}"] .rl-rules`)).toBeVisible();
+    await expect(page.locator(`section[id="${section}"] h2`)).toBeInViewport();
+    const rule = [...html.matchAll(/id="rule-([\d.]+)"/g)].at(-1)![1];
+    await page.goto(`${BASE}/${slug}/rules?rule=${rule}`);
+    await expect(page.locator(`[id="rule-${rule}"]`)).toHaveAttribute('data-lit', '');
+    await expect(page.locator(`[id="rule-${rule}"]`)).toBeInViewport();
+  }
+});
+
+test('Nagrody is a page only where the organizer switched it on', async ({ request }) => {
+  for (const slug of [FIRST, SECOND]) {
+    const listed = (await (await request.get(`${BASE}/sitemap.xml`)).text()).includes(`/${slug}/prizes<`);
+    expect((await request.get(`${BASE}/${slug}/prizes`)).status(), slug).toBe(listed ? 200 : 404);
+  }
+});
+
 /** The match dialog's name (messages/pl.json, matchDialog.title). */
 const MATCH_DIALOG = 'Szczegóły meczu';
 
@@ -142,7 +169,7 @@ test('the first HTML of a schedule has every match, and shows the open round wit
   }
 });
 
-for (const path of ['teams', 'schedule']) {
+for (const path of ['teams', 'schedule', 'rules', 'privacy']) {
   test(`the ${path} page loads without Firestore, hydration errors or a loading screen, and fits its width`, async ({ page }) => {
     for (const slug of [FIRST, SECOND]) {
       const seen = watchPage(page);
