@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { preload } from 'react-dom';
-import { RulesView } from '@/features/content/view';
+import { RulesView } from '@/features/content/view-rules';
 import { loadRulesPage as load } from './load';
 
 interface Address { tournamentSlug: string; section?: string }

@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { preload } from 'react-dom';
-import { PrizesView } from '@/features/content/view';
+import { PrizesView } from '@/features/content/view-prizes';
 import { loadPrizesPage as load } from './load';
 
 // Rendered on the first request, then served from the cache until a tag of its data is invalidated

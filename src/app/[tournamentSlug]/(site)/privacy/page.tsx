@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { preload } from 'react-dom';
-import { PrivacyView } from '@/features/content/view';
+import { PrivacyView } from '@/features/content/view-privacy';
 import { textFonts } from '@/features/tournaments';
 import { assetOrigin } from '@/platform/origins';
 import { loadShell } from '../../load-shell';

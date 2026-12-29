@@ -3,7 +3,7 @@
 // The privacy policy; the rules are in RulesScreen.tsx and the prizes in PrizesScreen.tsx.
 
 import React from 'react';
-import { PrivacyPolicy } from '@/features/content/view';
+import { PrivacyPolicy } from '@/features/content/view-privacy';
 import { t } from '../text';
 import { Screen, type ScreenProps } from './Screen';
 
