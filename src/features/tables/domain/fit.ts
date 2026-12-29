@@ -78,7 +78,7 @@ function declarations(shape: BracketShape, { cards, scroll }: FitRule): string {
   const measures = { card: c.card, gap: c.gap, head: c.head, row: c.row, space: c.space, font: c.font, w: width(shape, c) };
   return [
     ...Object.entries(measures).map(([k, v]) => `--c-${k}:${v}`),
-    ...(scroll ? [`--z-max:${SCROLL.zoom}px`, '--z-tall:100px', '--fill:0', '--tree-over:auto'] : ['--z-max:var(--z-top)', `--z-tall:calc(100cqh/${height(shape, c)})`, '--fill:1', '--tree-over:clip']),
+    ...(scroll ? [`--z-max:${SCROLL.zoom}px`, '--z-tall:100px', '--fill:0', '--tree-over:auto', '--margin:0px'] : ['--z-max:var(--z-top)', `--z-tall:calc(100cqh/${height(shape, c)})`, '--fill:1', '--tree-over:clip']),
     `--when-d:${c.head ? 'none' : 'block'}`, `--slash-d:${c.head ? 'inline' : 'none'}`, `--cand-gap:${c.head ? 5 : 3}`,
   ].join(';');
 }

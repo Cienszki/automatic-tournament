@@ -55,7 +55,8 @@
 /* An open place: the crests of the teams that can still come, or where the team will come from. Where
    the date shares the row (a card without a head) three and four of them stand closer, to fit beside it. */
 .mb-cands { display: flex; align-items: center; gap: calc(5 * var(--u)); min-width: 0; color: var(--site-muted); }
-.mb-cand { flex: none; width: min(var(--row) * .72, 30 * var(--u)); height: min(var(--row) * .72, 30 * var(--u)); font-size: calc(var(--row) * .3); outline: none; }
+/* In a list there is room around a crest for a finger (44 px); in a tree the cards are too small for it. */
+.mb-cand { --crest: min(var(--row) * .72, 30 * var(--u)); --round: calc((1 - var(--tree, 0)) * 7px); flex: none; box-sizing: border-box; width: calc(var(--crest) + 2 * var(--round)); height: calc(var(--crest) + 2 * var(--round)); padding: var(--round); margin-inline: calc(-1 * var(--round)); font-size: calc(var(--row) * .3); outline: none; }
 .mb-cand > * { opacity: .9; }
 .mb-cand:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 1px; }
 /* The name a finger or the keyboard asks for stands over the rest of the row; a mouse gets it as a title. */

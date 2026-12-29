@@ -8,7 +8,9 @@
 @property --g { syntax: '<length>'; inherits: true; initial-value: 40px; }
 
 .bk-pane { container: bracket / inline-size; min-width: 0; padding-top: 14px; }
-@media (min-width: 640px) { .bk-pane { container-type: size; height: var(--pane); padding-top: 8px; } }
+/* The pane is as high as the window lets it be; a list is higher, and keeps its own foot over the phone's bar. */
+@media (min-width: 640px) { .bk-pane { container-type: size; height: var(--pane); padding-top: 8px; } .bk-tree { padding-bottom: calc((1 - var(--tree, 0)) * var(--foot, 20px)); } }
+@media (min-width: 640px) and (max-width: 1023px) { .bk-tree { --foot: calc(var(--site-bottom) + 20px); } }
 
 .bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); --margin: calc(24px / var(--site-z)); overflow-clip-margin: content-box var(--margin); scrollbar-width: thin; }
 /* The final's glow may reach into the page's margin, which is not zoomed as the drawing is, and fades out there.
