@@ -166,7 +166,7 @@ function Week({ step }: { step: Step }) {
   const t = useTranslations('v9');
   const ref = useRef<HTMLDivElement>(null);
   const room = useRoom(ref);
-  const h = clamp(30, (room.h - 40 - step.days.length * 13) / step.matches.length, 104);
+  const h = clamp(30, (room.h - 40 - step.days.length * 14) / step.matches.length, 104);
   return (
     <div ref={ref} className="v9-poster flex-1 min-w-0 flex flex-col">
       <div className="v9-zoom w-full">

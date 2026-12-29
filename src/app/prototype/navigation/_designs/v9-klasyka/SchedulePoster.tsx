@@ -128,7 +128,7 @@ function Poster({ unit }: { unit: Unit }) {
     <div ref={ref} className="v9-poster flex-1 min-h-0 min-w-0 flex flex-col">
       <div className="v9-zoom w-full flex flex-col items-center">
       <h1 data-screen-title tabIndex={-1} className="sr-only">{unit.label}</h1>
-      <div className="v9-poster-wide w-full max-w-[1440px] grid gap-1">
+      <div className="v9-poster-wide w-full gap-1">
         {unit.matches.map((m) => <PosterLine key={m.id} m={m} size={size} narrow={false} />)}
       </div>
       <div className="v9-poster-narrow w-full grid [&>*+*]:border-t [&>*+*]:border-[var(--line)]">
