@@ -166,12 +166,14 @@ describe('the matches', () => {
     show();
     const series = () => [...document.querySelectorAll('.tm-series')].map((x) => x.hasAttribute('data-open'));
     expect(series()).toEqual([true, false]);
-    const [open, closed] = [...document.querySelectorAll<HTMLAnchorElement>('.tm-series .tm-over-all')];
-    expect(open.getAttribute('aria-expanded')).toBe('true');
-    // The open one leads on to its match, so its click is not stopped; the closed one opens instead.
-    expect(fireEvent.click(closed)).toBe(false);
+    // The open one leads to its match. The closed one is no link: the frame takes a link's click before
+    // the page does (Frame.tsx) and would go to the match.
+    const rows = () => [...document.querySelectorAll<HTMLElement>('.tm-series .tm-over-all')].map((x) => x.getAttribute('href') ?? x.getAttribute('aria-expanded'));
+    expect(rows()).toEqual(['/liga/matches/m2', 'false']);
+    fireEvent.click(document.querySelector('.tm-series button.tm-over-all')!);
     expect(series()).toEqual([false, true]);
-    expect(closed.getAttribute('href')).toBe('/liga/matches/m1');
+    expect(rows()).toEqual(['false', '/liga/matches/m1']);
+    expect(document.activeElement?.getAttribute('href')).toBe('/liga/matches/m1');
   });
 
   it('say how long until the next one, for as long as it can still be starting', () => {

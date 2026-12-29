@@ -142,8 +142,8 @@
 
 /* -- Mecze ---------------------------------------------------------------------------------------------- */
 
-/* A link that covers its row, under the links the row holds. */
-.tm-over-all { position: absolute; inset: 0; outline: none; transition: background-color 150ms; }
+/* A link, or the button of a closed series, that covers its row, under the links the row holds. */
+.tm-over-all { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; transition: background-color 150ms; }
 .tm-over-all:hover { background: var(--wash); }
 .tm-over-all:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .tm-mark { flex: none; width: 16px; height: 16px; color: var(--ink-muted); opacity: .55; pointer-events: none; }
@@ -289,5 +289,6 @@ a:is(.tm-next-crest, .tm-series-crest):focus-visible { outline: 2px solid var(--
 .tm-button:hover, .tm-button:focus-visible { filter: brightness(1.1); }
 @media (max-width: 639px) { .tm-button { width: 100%; justify-content: center; } }
 
-@media (prefers-reduced-motion: reduce) { .tm *, .tm-tip { animation: none !important; } }
+/* The frame shortens a movement to 1 ms, which would still show the stripe's old width for a frame. */
+@media (prefers-reduced-motion: reduce) { .site .tm *, .site .tm *::before, .site .tm *::after, .tm-tip { animation: none !important; transition: none !important; } }
 

@@ -183,6 +183,16 @@ test('a team is a page of its own: its address opens it, the keys move to the ne
   await expect(title).toHaveText(first.name);
   await expect(places(page).locator('a[aria-current="page"]')).toHaveAttribute('href', `/${SECOND}/teams`);
   await page.waitForLoadState('networkidle');
+  // A closed series opens in its place, and the address stays. A phone shows one open at a time.
+  const closed = page.locator('main .tm-series button:visible').first();
+  if (info.project.name === 'phone' || (await closed.count())) {
+    const series = page.locator('main .tm-series').filter({ has: page.locator('button.tm-over-all:visible') }).first();
+    const at = await series.evaluate((el) => [...el.parentElement!.children].indexOf(el));
+    await closed.click();
+    await expect(page.locator('main .tm-series').nth(at).locator('.tm-series-games')).toBeVisible();
+    await expect(page.locator('main .tm-series[data-open]')).toHaveCount(1);
+    expect(page.url()).toBe(`${BASE}/${SECOND}/teams/${first.slug}`);
+  }
   await page.locator('main a[href*="/players/"]:visible').first().click();
   await page.waitForURL(`${BASE}/${SECOND}/teams/${first.slug}/players/*`);
   await expect(title).toHaveText(first.name);

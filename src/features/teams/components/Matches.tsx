@@ -9,7 +9,7 @@
 
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { HeroFaces } from '../domain/heroes';
 import type { GameView, LineupHero, MatchList, MatchView } from '../domain/matches';
 import { Crest, Fit, Hero, Label, matchPlace, PlaceLink } from './parts';
@@ -94,11 +94,18 @@ function Series({ match, faces, open, all, onOpen }: { match: MatchView; faces: 
   const games = match.games.length;
   // Only a series with games has something to open; any other line leads to its match at once.
   const opens = games > 0 && !open && !all;
-  const onClick = (e: MouseEvent) => { if (opens && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); onOpen(); } };
+  // The button that opened the series is gone then: the focus goes on to the link in its place.
+  const link = useRef<HTMLAnchorElement>(null);
+  const clicked = useRef(false);
+  useEffect(() => {
+    if (open && clicked.current) link.current?.focus({ preventScroll: true });
+    clicked.current = false;
+  }, [open]);
   return (
     <li className="tm-series" data-open={open ? '' : undefined} style={vars({ '--games': games })}>
       <div className="tm-series-line">
-        <PlaceLink to={matchPlace(match)} aria-expanded={all || !games ? undefined : open} aria-label={opens ? name : t('toMatch', { team: name })} className="tm-over-all" onClick={onClick} />
+        {opens ? <button type="button" aria-expanded={false} aria-label={name} className="tm-over-all" onClick={() => { clicked.current = true; onOpen(); }} />
+          : <PlaceLink ref={link} to={matchPlace(match)} aria-label={t('toMatch', { team: name })} className="tm-over-all" />}
         {rival ? <PlaceLink to={{ kind: 'team', id: rival.slug }} aria-label={t('toTeam', { team: name })} className="tm-series-crest"><Crest team={rival} /></PlaceLink> : <span className="tm-series-crest"><Crest team={undefined} /></span>}
         <span className="tm-series-words">
           <Fit text={name} em={rival?.fit.text} max="18px" min="12px" />

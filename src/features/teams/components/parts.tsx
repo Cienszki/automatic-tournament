@@ -5,7 +5,7 @@
 import { Eye, HandHelping, Shield, Sparkles, Swords, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from 'react';
+import { forwardRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from 'react';
 import { useFrame } from '@/features/site/frame';
 import type { Place } from '@/features/site';
 import { teamLogoSource } from '@/ui/image-copies';
@@ -29,17 +29,18 @@ export function Label({ children, right }: { children: ReactNode; right?: ReactN
  * A link to a place of Drużyny. Its page is fetched when the pointer or the focus reaches it, not when
  * it comes into view: a page has dozens of these. `replace`: from player to player there is one step back.
  */
-export function PlaceLink({ to, replace, children, ...rest }: { to: Place; replace?: boolean } & Omit<ComponentPropsWithoutRef<typeof Link>, 'href' | 'replace'>) {
+type PlaceLinkProps = { to: Place; replace?: boolean } & Omit<ComponentPropsWithoutRef<typeof Link>, 'href' | 'replace'>;
+export const PlaceLink = forwardRef<HTMLAnchorElement, PlaceLinkProps>(function PlaceLink({ to, replace, children, ...rest }, ref) {
   const { href } = useFrame();
   const router = useRouter();
   const address = href(to);
   const fetchPage = () => router.prefetch(address);
   return (
-    <Link href={address} prefetch={false} scroll={false} replace={replace} data-site-replace={replace ? '' : undefined} onPointerEnter={fetchPage} onFocus={fetchPage} {...rest}>
+    <Link ref={ref} href={address} prefetch={false} scroll={false} replace={replace} data-site-replace={replace ? '' : undefined} onPointerEnter={fetchPage} onFocus={fetchPage} {...rest}>
       {children}
     </Link>
   );
-}
+});
 
 /** A match's address. WP-09c gives matches readable names; until its branch is merged the id is the name. */
 export const matchPlace = (match: { id: string }): Place => ({ kind: 'match', id: match.id });
