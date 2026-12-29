@@ -150,7 +150,7 @@ The look of every page is the prototype's after Round 7; what each page does is 
 
 **How these tournaments are scheduled (owner):** the admin sets only a deadline; the captains agree on the time of each match, and only then does it appear in Terminarz. So the calendar is very irregular: some days have many matches, then there may be none for three days. Tournaments mostly take 1 to 1.5 months, so grouping by months is pointless. The live site's three columns, with the next match day in the middle one, make sense but are not polished. In the data, Wiosenna has 1 to 5 matches on a match day and gaps of up to four days, over 60 days.
 
-**The design in the prototype, "Strony" (the owner's pick of five, 2026-12-30: "closest to what i like"; still being polished, not approved):**
+**The design in the prototype, "Strony" (the owner's pick of five, 2026-12-30: "closest to what i like"; approved 2026-12-29):**
 
 - **A tab is a page of whole days** ("22–24 cze"). A page is a week, Monday to Sunday; a week with more than 11 matches is split into the fewest pages, as even as possible. So a new time changes only its own week's pages. A week without matches has no tab. It opens on the page of the live or next match.
 - **Inside a page, the days stand one under another**, each under its date, with its matches as the poster's rows.
@@ -253,9 +253,22 @@ What they lack:
 
 A page is built for real only after its design is approved here (owner, 2026-12-21; `PROMPTS.md`, "Design first, then build"). The design rounds S14 (WP-90) and S17 (WP-91) add an entry per page when the owner writes "approved": the prototype address and picker state, the date, each kept row of `inventory/FEATURES.md` and how it is shown, and the screenshots' paths. Already settled without a new round: the frame on a computer (rounds 1 to 7, sections 2 to 5 and 8).
 
-No page is approved yet.
+**Approved by the owner on 2026-12-29 (S14).** Picker state for all: design 10, every variant at its default. Addresses are under `/prototype/navigation`, screenshots in `prototypes/navigation/approved/`. The rows are those of `inventory/FEATURES.md`; the owner left them all to the session's suggestions.
 
-**Settled while the pages are still being corrected (owner, 2026-12-30):**
+| Page | Address (`?v=10&t=…&s=…`) | How its rows are shown | Screenshots |
+|---|---|---|---|
+| Terminarz | `/schedule`, `t=pdl-s2`, `t=wiosenna`, `t=pdl` | Rounds or matchdays as folder tabs over a poster of matches; where captains set the times, pages of whole days (section 9); marks for live, next, stand-in, new time, casters and replays | `terminarz-pdl-s2`, `terminarz-wiosenna` |
+| Match window | `/matches/<slug>` | Before: line-ups by role, MMR, stand-ins, last results. During and after: the games side by side with kills, MVP, bans, K/D/A, tower damage and net worth. Arrows follow time | `mecz-przed`, `mecz-po` |
+| Tabela and Drabinka | `/swiss`, `/table`, `/bracket`, `/lan` | Cut-corner match boxes; crests of the teams that can still come; deadlines where there is no time yet | `drabinka-swiss`, `drabinka-playoffy` |
+| Drużyny, team and player | `/teams`, `/teams/<slug>`, `/teams/<slug>/players/<slug>` | Slanted stripes, the crest flies into the header (Herb); line-up, matches, "Styl gry"; the player's panel with the chart | `druzyna`, `gracz` |
+| Regulamin | `/rules` | As drawn: contents, numbered rules with links, commentary, questions to the rules | `regulamin` |
+| Prywatność | `/privacy` | The live page's text at a reading size | `prywatnosc` |
+
+**Not approved: Nagrody.** It is being remade from the ground up, with the way organizers fill it: five ideas in [prototypes/navigation/PRIZES.md](prototypes/navigation/PRIZES.md) wait for the owner's choice.
+
+The scroll bar stands only on pages that scroll, thin and in the page's colours (owner, 2026-12-29); no space is reserved for it elsewhere.
+
+**Settled in the rounds of corrections (owner, 2026-12-30):**
 
 - Every match box and the match window have cut corners (top left and bottom right). The window ends above the bottom edge on a computer; on a light theme its face is the tournament's own picture under a thin veil.
 - A game's table in the match window shows tower damage instead of GPM.
