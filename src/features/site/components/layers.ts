@@ -13,7 +13,8 @@ const KEY = 'siteLayer';
 
 /** `moved`: a move closes it, so it goes at once; else it may go in its own way. */
 type Close = (moved: boolean) => void;
-interface Layer { id: string; url: string; close: Close }
+/** `entered`: its entry is in the history. */
+interface Layer { id: string; url: string; close: Close; entered: boolean }
 
 /** What is open, the newest last. */
 const open: Layer[] = [];
@@ -30,6 +31,13 @@ function back(by: number, then: () => void) {
   window.history.go(-by);
 }
 
+/** Runs `then` at once, or after our own step back that is under way: that step counts from where the history is when the browser gets to it. */
+function whenStill(then: () => void) {
+  if (!own) { then(); return; }
+  const before = own;
+  own = () => { before(); whenStill(then); };
+}
+
 function onPopState() {
   if (own) {
     // After Next has heard of the step as well: it would drop a move that is already on its way.
@@ -44,11 +52,16 @@ function onPopState() {
 }
 
 function enter(close: Close): Layer {
-  const layer: Layer = { id: `${Math.round(performance.timeOrigin)}-${(count += 1)}`, url: window.location.href, close };
+  const layer: Layer = { id: `${Math.round(performance.timeOrigin)}-${(count += 1)}`, url: window.location.href, close, entered: false };
   open.push(layer);
-  // Next keeps its page in the entry's state; with it Next leaves the entry alone.
-  const state = { ...(window.history.state as object | null), [KEY]: layer.id };
-  if (leaving > 0) { leaving -= 1; window.history.replaceState(state, ''); } else window.history.pushState(state, '');
+  whenStill(() => {
+    // Closed before the history had come to rest: it never had an entry.
+    if (!open.includes(layer)) return;
+    layer.entered = true;
+    // Next keeps its page in the entry's state; with it Next leaves the entry alone.
+    const state = { ...(window.history.state as object | null), [KEY]: layer.id };
+    if (leaving > 0) { leaving -= 1; window.history.replaceState(state, ''); } else window.history.pushState(state, '');
+  });
   return layer;
 }
 
@@ -57,32 +70,29 @@ function leave(layer: Layer) {
   const i = open.indexOf(layer);
   if (i < 0) return;
   open.splice(i, 1);
-  if (window.location.href !== layer.url) return;
+  if (!layer.entered || window.location.href !== layer.url) return;
   leaving += 1;
   // Several closed at once go in one step.
-  queueMicrotask(() => {
+  queueMicrotask(() => whenStill(() => {
     if (leaving === 0) return;
     const by = leaving;
     leaving = 0;
     back(by, () => {});
-  });
+  }));
 }
 
 /** Closes everything that is open, then runs `move`, told whether its page takes the place of an entry of theirs. */
 export function moveFromLayers(move: (replace: boolean) => void): void {
   // Something was closed this very moment: the move waits for the history to be back at the page.
-  if (own) {
-    const before = own;
-    own = () => { before(); moveFromLayers(move); };
-    return;
-  }
-  const closed = open.splice(0).reverse();
-  for (const layer of closed) layer.close(true);
-  // With them the entries of what was closed in this same step, which are still in the history.
-  const entries = closed.length + leaving;
-  leaving = 0;
-  if (entries <= 1) move(entries === 1);
-  else back(entries - 1, () => move(true));
+  whenStill(() => {
+    const closed = open.splice(0).reverse();
+    for (const layer of closed) layer.close(true);
+    // With them the entries of what was closed in this same step, which are still in the history.
+    const entries = closed.length + leaving;
+    leaving = 0;
+    if (entries <= 1) move(entries === 1);
+    else back(entries - 1, () => move(true));
+  });
 }
 
 /** Closes everything that is open and stays on the page; false when nothing was. */

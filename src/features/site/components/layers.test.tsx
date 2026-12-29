@@ -1,7 +1,7 @@
 // What is open over the page on a phone and the history: Back closes the newest first, closing in any
 // other way leaves no entry behind, and a move takes the entry's place. And the drag that closes a sheet.
 import { act, fireEvent, render, renderHook } from '@testing-library/react';
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeLayers, moveFromLayers, useBackCloses, useLayer } from './layers';
 import { useSheetDrag } from './use-sheet-drag';
@@ -24,7 +24,7 @@ const back = async () => { window.history.back(); await settled(); };
 function layers() {
   const [a, b] = [vi.fn(), vi.fn()];
   const view = renderHook(({ on }: { on: [boolean, boolean] }) => { useBackCloses(); useLayer(on[0], a); useLayer(on[1], b); }, { initialProps: { on: [false, false] } });
-  return { a, b, show: async (...on: [boolean, boolean]) => { view.rerender({ on }); await settled(); }, unmount: view.unmount };
+  return { a, b, set: (...on: [boolean, boolean]) => view.rerender({ on }), show: async (...on: [boolean, boolean]) => { view.rerender({ on }); await settled(); }, unmount: view.unmount };
 }
 
 describe('Back', () => {
@@ -51,6 +51,32 @@ describe('Back', () => {
     await show(true, false);
     await show(true, true);
     await show(false, false);
+    expect(at()).toEqual({ page });
+    unmount();
+  });
+
+  it('closes what opens while the entry of something just closed is still leaving', async () => {
+    const { a, b, set, show, unmount } = layers();
+    await show(true, false);
+    // Closed, and the step back is asked for; the browser has not gone it yet.
+    set(false, false);
+    await Promise.resolve();
+    set(false, true);
+    await settled();
+    expect(at()).toMatchObject({ page, siteLayer: expect.any(String) });
+    await back();
+    expect([a.mock.calls, b.mock.calls]).toEqual([[], [[false]]]);
+    expect(at()).toEqual({ page });
+    expect(window.location.pathname).toBe(`/liga/p${page}`);
+    unmount();
+  });
+
+  it('finds nothing of what opened and closed while the history was moving', async () => {
+    const { a, b, set, show, unmount } = layers();
+    await show(true, false);
+    for (const on of [false, true, false]) { set(false, on); await Promise.resolve(); }
+    await settled();
+    expect([a.mock.calls, b.mock.calls]).toEqual([[], []]);
     expect(at()).toEqual({ page });
     unmount();
   });
@@ -181,6 +207,35 @@ describe('a finger on a sheet', () => {
     body.scrollTop = 0;
     expect(pull(view, 'treść', [[0, 120]]).pulled).toBe('120px');
     expect(close).toHaveBeenCalledOnce();
+  });
+
+  it('is the upper sheet’s alone when that is drawn in the head of another, and there the list’s while it is scrolled', () => {
+    const [lower, upper] = [vi.fn(), vi.fn()];
+    function Nested({ name, onClose, children }: { name: string; onClose: () => void; children?: ReactNode }) {
+      const sheet = useRef<HTMLDivElement>(null);
+      useSheetDrag(sheet, '.head', onClose);
+      return <dialog open><div ref={sheet} data-testid={name}><div className="head">{`głowa ${name}`}{children}</div><div className="body"><p>{`lista ${name}`}</p></div></div></dialog>;
+    }
+    const view = render(<Nested name="dolny" onClose={lower}><Nested name="górny" onClose={upper} /></Nested>);
+    const pulled = (text: string, by: number) => {
+      const el = view.getByText(text);
+      fireEvent.touchStart(el, { touches: [{ clientX: 100, clientY: 100 }] });
+      fireEvent.touchMove(el, { touches: [{ clientX: 100, clientY: 100 + by }] });
+      const both = ['dolny', 'górny'].map((x) => view.getByTestId(x).style.getPropertyValue('--pulled'));
+      now += 1000;
+      fireEvent.touchEnd(el);
+      return both;
+    };
+    const list = view.getByText('lista górny').parentElement!;
+    list.scrollTop = 40;
+    expect(pulled('lista górny', 120)).toEqual(['', '']);
+    list.scrollTop = 0;
+    expect(pulled('lista górny', 120)).toEqual(['', '120px']);
+    expect(pulled('głowa górny', 120)).toEqual(['', '120px']);
+    expect(upper).toHaveBeenCalledTimes(2);
+    expect(lower).not.toHaveBeenCalled();
+    expect(pulled('lista dolny', 120)[0]).toBe('120px');
+    expect(lower).toHaveBeenCalledOnce();
   });
 
   it('pulls nothing on a computer', () => {
