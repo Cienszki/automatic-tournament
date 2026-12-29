@@ -264,9 +264,12 @@ function cutReschedules({ rows, at, states, teamIds, matchIds }: Cutting, matche
 }
 
 /** The tournament row: its status and sign-up dates at the moment. */
+const allPlayed = (rows: TournamentRows, states: Map<string, MatchState>) =>
+  rows.matches.every((m) => m.status === 'bye' || m.status === 'void' || (m.status === 'completed' && states.get(m.id) === 'done'));
+
 function cutTournament({ rows, story, at }: CutOptions, states: Map<string, MatchState>): TournamentRows['tournament'] {
   const { window } = story;
-  const finished = rows.matches.every((m) => m.status === 'bye' || m.status === 'void' || (m.status === 'completed' && states.get(m.id) === 'done'));
+  const finished = allPlayed(rows, states);
   const reg = rows.tournament.settings.registration;
   return {
     ...rows.tournament,
@@ -276,6 +279,12 @@ function cutTournament({ rows, story, at }: CutOptions, states: Map<string, Matc
       registration: { ...reg, enabled: at >= window.opens && at < window.closes, opensAt: iso(window.opens), closesAt: iso(window.closes) },
     },
   };
+}
+
+/** The organizer names the winner of a prize once everything is played. */
+function cutPrizes(rows: TournamentRows, states: Map<string, MatchState>): TournamentRows['prizes'] {
+  if (allPlayed(rows, states)) return rows.prizes;
+  return rows.prizes.map((p) => ({ ...p, winnerTeamId: null, winnerSteamId64: null, winnerName: null }));
 }
 
 /**
@@ -318,7 +327,7 @@ export function cutAt(options: CutOptions): TournamentRows {
     announcements: rows.announcements.filter((a) => a.publishedAt.getTime() <= at),
     ruleSections: rows.ruleSections,
     ruleParagraphs: rows.ruleParagraphs,
-    prizes: rows.prizes,
+    prizes: cutPrizes(rows, states),
     scrimSlots: rows.scrimSlots.filter((x) => teamIds.has(x.teamId) && x.createdAt.getTime() <= at),
     fantasyRounds: rows.fantasyRounds,
     fantasyLineups: rows.fantasyLineups.filter((x) => x.submittedAt.getTime() <= at && (x.teamId === null || teamIds.has(x.teamId))),

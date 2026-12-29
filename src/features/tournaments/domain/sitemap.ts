@@ -1,7 +1,8 @@
 // The sitemap's entries for the listed tournaments: their pages, how often they change and how
 // much they matter. Pure, so the rules are tested without a database. The weights are the old
 // site's. Only addresses that show a real screen are listed (WP-70, SCREENS.md): the tournament's
-// home page, which holds the tables, schedule, teams and stats sections, and its rules. Not listed:
+// home page, which holds the tables, schedule, teams and stats sections, its rules, and its prizes
+// where the organizer shows them (elsewhere /prizes answers 404). Not listed:
 // the addresses that redirect to a home-page section (/stats, /groups, /divisions, /playoffs,
 // /about, /faq, /news), and /teams and /schedule, which show S12's retired views until the chosen
 // navigation replaces them (that package adds the addresses it makes real screens).
@@ -13,6 +14,8 @@ export interface ListedTournament {
   formatPreset: 'league' | 'mmr-limited' | 'swiss';
   status: 'draft' | 'registration' | 'active' | 'completed' | 'archived';
   updatedAt: Date;
+  /** The organizer shows the prizes page (`features.prizes.enabled`). */
+  prizesEnabled: boolean;
 }
 
 export interface SitemapEntry {
@@ -23,11 +26,12 @@ export interface SitemapEntry {
   priority: number;
 }
 
-interface PageDef { path: string; changeFrequency: ChangeFrequency; priority: number }
+interface PageDef { path: string; changeFrequency: ChangeFrequency; priority: number; shown?: (t: ListedTournament) => boolean }
 
 const PAGES: PageDef[] = [
   { path: '', changeFrequency: 'weekly', priority: 1.0 },
   { path: '/rules', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/prizes', changeFrequency: 'weekly', priority: 0.5, shown: (t) => t.prizesEnabled },
 ];
 
 /** Running tournaments rank above finished ones. */
@@ -49,6 +53,7 @@ export function sitemapEntries(baseUrl: string, tournaments: readonly ListedTour
     if (t.status === 'draft') continue;
     const weight = statusWeight(t.status);
     for (const page of PAGES) {
+      if (page.shown && !page.shown(t)) continue;
       entries.push({
         url: `${baseUrl}/${t.slug}${page.path}`,
         lastModified: t.updatedAt.toISOString(),

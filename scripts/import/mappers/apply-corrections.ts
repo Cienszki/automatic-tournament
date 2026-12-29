@@ -5,7 +5,7 @@
 // by placement.ts; roster Steam ids by teams.ts.
 
 import * as s from '@/platform/db/schema';
-import type { MatchCorrection } from '../corrections';
+import { correctedPrizes, type MatchCorrection } from '../corrections';
 import type { Row } from '../rows';
 import type { MapState } from './state';
 
@@ -104,6 +104,29 @@ export function applyStandinCorrections(state: MapState): void {
     });
     state.ctx.player(c.steamId64, { nickname: c.nickname });
     state.corrections.applied(c, `approved stand-in added (request owner-${c.id})`);
+  }
+}
+
+/**
+ * The prizes the owner listed: a prize the old platform had takes its new values, the others are
+ * added beside it, and the prizes page is on. Runs after mapContent.
+ */
+export function applyPrizesCorrections(state: MapState): void {
+  const rows = state.rows.get(s.prizes);
+  const tournament = state.rows.get(s.tournaments).find((t) => t.id === state.tournamentId);
+  for (const c of state.corrections.of('prizes')) {
+    if (!tournament) continue;
+    const at = (rows[0]?.createdAt ?? tournament.createdAt) as Date;
+    const listed = correctedPrizes(c);
+    for (const prize of listed) {
+      const row = rows.find((r) => r.id === prize.id);
+      if (row) Object.assign(row, prize);
+      else state.rows.add(s.prizes, { tournamentId: state.tournamentId, ...prize, createdAt: at, updatedAt: at });
+    }
+    const features = tournament.features as { prizes: { enabled: boolean } };
+    const off = !features.prizes.enabled;
+    if (off) tournament.features = { ...features, prizes: { enabled: true } };
+    state.corrections.applied(c, `${listed.length} prizes${off ? ', the prizes page switched on' : ''}`);
   }
 }
 
