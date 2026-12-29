@@ -219,6 +219,7 @@ export function mapMatchSlugs(state: MapState): void {
   const rows = state.rows.get(s.matches) as unknown as (SluggedMatch & { slug?: string })[];
   const slugs = matchSlugs(rows, {
     stages: state.rows.get(s.stages) as unknown as SlugContext['stages'], teams: state.rows.get(s.teams) as unknown as SlugContext['teams'],
+    existing: state.storedSlugs,
   });
   for (const row of rows) row.slug = slugs.get(row.id)!;
   state.rows.keepOnUpdate(s.matches, 'slug');
