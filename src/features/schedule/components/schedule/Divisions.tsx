@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
 import { hrefOf } from '@/features/site';
+import { Medal } from '@/ui/Medal';
 import { TeamLogo } from '@/ui/TeamLogo';
 import { matchPlace } from '../../domain/match-place';
 import { isReplayed, lost, SIDES, type SeasonMatch } from '../../domain/season';
@@ -57,9 +58,7 @@ export function Divisions({ view, step }: { view: ScheduleView; step: Step }) {
           {columns.map(({ group, matches }) => (
             <section key={group.id} className="div-col" style={{ '--tier': group.color ?? 'var(--site-heading)' } as CSSProperties}>
               <Link href={hrefOf(view.base, { kind: 'group', id: group.slug })} prefetch={false} className="div-head">
-                {/* A small mark of the organizer's own. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {group.medalUrl && <img src={group.medalUrl} alt="" width={32} height={32} loading="lazy" />}
+                {group.medalUrl && <Medal src={group.medalUrl} />}
                 <h2 className="font-logik-extended-bold">{group.name}</h2>
               </Link>
               {matches.map((m) => <Fixture key={m.id} view={view} m={m} stage={false} />)}

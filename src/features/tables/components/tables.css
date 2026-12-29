@@ -35,7 +35,6 @@
 .st-head h2 { font-size: 20px; line-height: 1.2; letter-spacing: .04em; text-transform: uppercase; color: color-mix(in srgb, var(--tier, var(--site-heading)) 72%, var(--ink)); }
 .st-head h2:not([style]) { color: var(--site-heading); }
 a.st-head:is(:hover, :focus-visible) h2 { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
-.st-medal { width: 32px; height: 32px; object-fit: contain; }
 .st-right { margin-left: auto; align-self: flex-end; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--site-muted); }
 
 /* -- A table ------------------------------------------------------------------------------------------ */

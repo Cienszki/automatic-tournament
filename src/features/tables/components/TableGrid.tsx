@@ -3,6 +3,7 @@
 
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
+import { Medal } from '@/ui/Medal';
 
 const acrossOf = (n: number) => (n === 4 ? 2 : Math.min(n, 3));
 
@@ -22,8 +23,7 @@ export function TableGrid({ tables, group = false, empty = false, children }: { 
 export function TableHeading({ name, href, color, medalUrl, right }: { name: string; href?: string; color?: string | null; medalUrl?: string | null; right?: string }) {
   const inner = (
     <>
-      {/* eslint-disable-next-line @next/next/no-img-element -- a small mark of the organizer's own */}
-      {medalUrl && <img src={medalUrl} alt="" loading="lazy" className="st-medal" />}
+      {medalUrl && <Medal src={medalUrl} />}
       <h2 className="font-logik-extended-bold" style={color ? ({ '--tier': color } as CSSProperties) : undefined}>{name}</h2>
       {right && <span className="st-right">{right}</span>}
     </>

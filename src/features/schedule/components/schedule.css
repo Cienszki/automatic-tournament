@@ -106,7 +106,6 @@
 .divs { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 28px 44px; }
 .div-col { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 6px; }
 .div-head { display: flex; align-items: center; gap: 10px; min-height: 40px; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 2px solid var(--tier); color: color-mix(in srgb, var(--tier) 72%, var(--ink)); outline: none; }
-.div-head img { width: 32px; height: 32px; object-fit: contain; }
 .div-head h2 { font-size: 20px; line-height: 1; text-transform: uppercase; color: inherit; }
 .div-head:hover h2, .div-head:focus-visible h2 { text-decoration: underline; text-underline-offset: 4px; }
 .div-none { padding-top: 12px; font-size: 14px; color: var(--site-muted); }
