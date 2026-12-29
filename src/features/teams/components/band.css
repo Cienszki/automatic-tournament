@@ -53,6 +53,7 @@
 .tm-head-top { display: flex; flex-direction: column; justify-content: flex-end; height: 122px; }
 .tm-name { flex: none; font-size: clamp(16px, 100cqw / var(--em), var(--title)); line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
 .tm-under { display: flex; align-items: baseline; gap: 12px; height: 24px; margin-top: 10px; font-size: 16px; color: color-mix(in srgb, var(--team) 65%, #fff); }
+.tm [data-out] .tm-under { color: #c9ccd3; }
 .tm-under > b { flex: none; letter-spacing: .12em; }
 .tm-group { flex: none; font-size: 14px; font-weight: 700; color: #fff; }
 .tm-motto { font-size: clamp(11px, 100cqw / var(--em), 16px); }
@@ -84,6 +85,7 @@
 @container (max-width: 400px) {
   .tm-panel-words .tm-facts { flex-wrap: wrap; height: auto; row-gap: 8px; }
   .tm-panel-words .tm-fact-captain > span:last-child { display: none; }
+  .tm-panel-words .tm-facts > .tm-fact-captain { margin-left: 0; }
   .tm-panel-words .tm-head-top { height: 100px; }
 }
 
@@ -113,4 +115,5 @@
 .tm-band .tm-under .tm-fit { flex: 1 1 120px; white-space: normal; container-type: normal; }
 .tm-band .tm-motto { font-size: 13px; line-height: 1.35; }
 .tm-band .tm-captain { height: 44px; }
+.tm-band .tm-facts > .tm-fact-captain { margin-left: 0; }
 .tm-band .tm-facts { grid-column: 1 / -1; flex-wrap: wrap; row-gap: 12px; height: auto; margin-top: 20px; }
