@@ -9,7 +9,7 @@ const listOf = (matches: MatchRow[], team = 'a', o: Parameters<typeof aSeason>[0
 describe('a team’s matches', () => {
   it('start with the next one, then the played ones from the newest', () => {
     const list = listOf([done('m1', 1), done('m2', 8, { teamAId: 'c', teamBId: 'a', scoreA: 1, scoreB: 1 }), aMatchRow({ id: 'm4', scheduledAt: at(20) }), aMatchRow({ id: 'm3', scheduledAt: at(12) }), done('other', 2, { teamAId: 'b', teamBId: 'c' })]);
-    expect(list.next).toMatchObject({ id: 'm3', rival: 'b', status: 'upcoming', when: 'czw 12.03, 19:00', place: { kind: 'match', id: 'm3' }, score: null });
+    expect(list.next).toMatchObject({ id: 'm3', rival: 'b', status: 'upcoming', when: 'czw 12 mar, 19:00', place: { kind: 'match', id: 'm3' }, score: null });
     expect(list.rest.map((m) => [m.id, m.score, m.result])).toEqual([['m4', null, null], ['m2', [1, 1], 'drawn'], ['m1', [2, 0], 'won']]);
   });
 
@@ -33,12 +33,12 @@ describe('a team’s matches', () => {
 
   it('stand on the day of their first game, else on the day they were set for', () => {
     const list = listOf([done('moved', 9, { firstGameAt: at(4) }), done('given', 2, { forfeitTeamId: 'b' })]);
-    expect(list.rest.map((m) => [m.id, m.when])).toEqual([['moved', '04.03'], ['given', '02.03']]);
+    expect(list.rest.map((m) => [m.id, m.when])).toEqual([['moved', '4 mar'], ['given', '2 mar']]);
   });
 
   it('say no day for a walkover nobody had set one for: its result’s date is not a day of play', () => {
     const list = listOf([done('given', 5, { scheduledAt: null, forfeitTeamId: 'b' }), done('m', 1)]);
-    expect(list.rest.map((m) => [m.id, m.when, m.walkover])).toEqual([['given', '', true], ['m', '01.03', false]]);
+    expect(list.rest.map((m) => [m.id, m.when, m.walkover])).toEqual([['given', '', true], ['m', '1 mar', false]]);
   });
 
   it('leave out one without a time, and say that the team still waits', () => {

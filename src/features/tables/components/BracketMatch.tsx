@@ -88,6 +88,6 @@ export function BracketMatch({ m, final, ...context }: BracketContext & { m: Sea
   const time = m.at !== null ? { day: formatDay(m.at, 'short', season), hour: formatDate(m.at, 'time', season) } : until ? { day: until, hour: null } : null;
   return (
     <MatchBox {...context.box} id={m.id} sides={[a, b]} time={time} final={final} live={m.status === 'live' ? m.slug : null} href={m.a && m.b ? hrefOf(base, matchPlace(m)) : null}
-      head={{ when: m.at === null ? until : momentWords(m.at, season, 'named'), bestOf: s('bestOf', { n: m.bestOf }) }} />
+      head={{ when: m.at === null ? until : momentWords(m.at, season), bestOf: s('bestOf', { n: m.bestOf }) }} />
   );
 }

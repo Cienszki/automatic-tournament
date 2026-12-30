@@ -21,15 +21,11 @@ export function stepName(t: Translator, name: StepName, dates: DateContext, leng
 export const weekday = (at: number, dates: DateContext, length: 'short' | 'long' = 'short'): string =>
   formatDate(at, length === 'short' ? 'weekdayShort' : 'weekdayLong', dates).replace(/\.$/, '');
 
-/** How a day is written: "29.10" in the lists of Terminarz, "29 paź" where a date stands alone. */
-export type DayStyle = 'numeric' | 'named';
-
-/** "czw 29.10", `named`: "czw 29 paź". */
-export const dayWords = (at: number, dates: DateContext, style: DayStyle = 'numeric'): string =>
-  `${weekday(at, dates)} ${style === 'named' ? formatDay(at, 'short', dates) : formatDate(at, 'dayNumeric', dates)}`;
+/** "czw 29 paź": a day is written so on the whole site. */
+export const dayWords = (at: number, dates: DateContext): string => `${weekday(at, dates)} ${formatDay(at, 'short', dates)}`;
 export const timeWords = (at: number, dates: DateContext): string => formatDate(at, 'time', dates);
-/** "czw 29.10, 20:00", `named`: "czw 29 paź, 20:00". */
-export const momentWords = (at: number, dates: DateContext, style: DayStyle = 'numeric'): string => `${dayWords(at, dates, style)}, ${timeWords(at, dates)}`;
+/** "czw 29 paź, 20:00". */
+export const momentWords = (at: number, dates: DateContext): string => `${dayWords(at, dates)}, ${timeWords(at, dates)}`;
 /** "czwartek 29 października". */
 export const longDay = (at: number, dates: DateContext): string => `${weekday(at, dates, 'long')} ${formatDay(at, 'long', dates)}`;
 

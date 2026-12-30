@@ -74,7 +74,7 @@ describe('a match to be played', () => {
     // In the head, and once more under the match for a phone.
     const [[prev], [next]] = ['Poprzedni mecz: Team A – Team C', 'Następny mecz: Team C – Team D'].map((name) => screen.getAllByRole('link', { name }));
     expect([prev, next].map((a) => a.getAttribute('data-way'))).toEqual(['prev', 'next']);
-    expect(next.parentElement).toHaveAttribute('data-tip', 'wt 23.06, 18:00');
+    expect(next.parentElement).toHaveAttribute('data-tip', 'wt 23 cze, 18:00');
   });
 
   it('names its casters with their streams, and tells about a new time and a penalty', () => {
@@ -85,7 +85,7 @@ describe('a match to be played', () => {
     });
     expect(within(screen.getByRole('list', { name: 'Komentują' })).getAllByRole('listitem').map((x) => x.textContent)).toEqual(['OOdin', 'RRyuzaki']);
     expect(href(/Odin/)).toBe('https://twitch.tv/odin');
-    expect(text()).toContain('Propozycja nowego terminu: wt 23.06, 18:00');
+    expect(text()).toContain('Propozycja nowego terminu: wt 23 cze, 18:00');
     expect(text()).toContain('Kara draftu dla Team B: −30 s, gra 1, za spóźnienie');
     expect(text()).toContain('Kara draftu dla Team A: −130 s, cała seria');
   });
@@ -179,7 +179,7 @@ describe('a match with games', () => {
   it('that was played again leads to the match that counts', () => {
     const view = testView('swiss', [matchRow({ id: 'm1', ...played() }), matchRow({ id: 'm2', slug: 'again', replacesMatchId: 'm1', scheduledAt: day(2) })]);
     show(view, 'm1');
-    expect(href('Powtórzony 24.06, ten wynik się nie liczy')).toBe('/liga/matches/again');
+    expect(href('Powtórzony 24 cze, ten wynik się nie liczy')).toBe('/liga/matches/again');
   });
 });
 
@@ -195,7 +195,7 @@ describe('a match whose teams are not known', () => {
     expect(screen.getByRole('link', { name: /Team A.*Ann.*Team B/ })).toHaveAttribute('href', '/liga/matches/team-a-vs-team-b');
     unmount();
     show(view, 'semi');
-    expect(href('Zwycięzca gra dalej: Finał, sob 27.06, 18:00')).toBe('/liga/matches/final');
+    expect(href('Zwycięzca gra dalej: Finał, sob 27 cze, 18:00')).toBe('/liga/matches/final');
   });
 
   it('shows the table both teams will come from', () => {

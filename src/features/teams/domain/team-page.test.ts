@@ -62,7 +62,7 @@ describe('a player’s panel', () => {
     const p = playerPage(season, WORDS, findPlayer(season, 'a', 'a1')!);
     expect(p.games.map((g) => [g.id, g.rival, g.round, g.won, g.kda])).toEqual([['g1', 'b', 'Kolejka 3', true, [8, 2, 12]], ['g2', 'b', 'Kolejka 3', true, [8, 2, 12]]]);
     // Each leads to its match, on the day the match stands on everywhere.
-    expect(p.games.map((g) => [g.date, g.place])).toEqual(Array(2).fill(['20.02', { kind: 'match', id: 'a-vs-b' }]));
+    expect(p.games.map((g) => [g.date, g.place])).toEqual(Array(2).fill(['20 lut', { kind: 'match', id: 'a-vs-b' }]));
     expect(p).toMatchObject({ record: [2, 0], kda: [8, 2, 12], season: [{ hero: 10, games: 2, won: 2 }], score: { place: 1, of: 2 } });
     expect(p.games.every((g) => g.points !== null)).toBe(true);
   });

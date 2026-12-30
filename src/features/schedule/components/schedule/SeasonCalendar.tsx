@@ -9,11 +9,11 @@ import { dayWords, momentWords } from '../../domain/words';
 function useEntry(entry: CalendarEntry, dates: DateContext): { when: string | null; title: string; detail: string | null } {
   const t = useTranslations('schedule');
   if (entry.kind === 'registration') {
-    return { title: t('calendar.registration'), when: entry.closes === null ? null : momentWords(entry.closes, dates, 'named'), detail: t('calendar.signedUp', { n: entry.teams }) };
+    return { title: t('calendar.registration'), when: entry.closes === null ? null : momentWords(entry.closes, dates), detail: t('calendar.signedUp', { n: entry.teams }) };
   }
   if (entry.kind === 'draw') return { title: t('calendar.draw'), when: null, detail: entry.swiss ? t('calendar.pairs') : entry.groups > 1 ? t('calendar.split', { n: entry.groups }) : null };
   const facts = [entry.rounds ? t('calendar.rounds', { n: entry.rounds }) : null, entry.groups ? t('calendar.groups', { n: entry.groups }) : null, t('bestOf', { n: entry.bestOf })];
-  const when = [entry.from === null ? null : t('calendar.from', { date: dayWords(entry.from, dates, 'named') }), entry.until === null ? null : t('calendar.until', { date: dayWords(entry.until, dates, 'named') })];
+  const when = [entry.from === null ? null : t('calendar.from', { date: dayWords(entry.from, dates) }), entry.until === null ? null : t('calendar.until', { date: dayWords(entry.until, dates) })];
   return { title: entry.name, when: when.filter(Boolean).join(' ') || null, detail: facts.filter(Boolean).join(' · ') };
 }
 
