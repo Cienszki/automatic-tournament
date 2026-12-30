@@ -73,7 +73,8 @@ export function SwissChart({ view, input }: { view: ScheduleView; input: ChartIn
   const rounds = Array.from({ length: chart.cols }, (_, i) => i + 1);
   // A round nobody of which is known yet: on a phone one line says when it will be.
   const later = (col: number) => col > chart.after && !input.matches.some((m) => m.round === col && (showsTeam(m, 0) || showsTeam(m, 1)));
-  const limits = rowLimits(chart).map((h) => `(100cqh - ${h.fixed} * var(--u)) / ${h.rows}`);
+  // Ten pixels stay free for the bar of a chart that scrolls sideways.
+  const limits = rowLimits(chart).map((h) => `(100cqh - 10px - ${h.fixed} * var(--u)) / ${h.rows}`);
   const style = { '--cols': chart.cols, '--label': labelRoom(chart), '--limit': limits.length ? `min(${limits.join(', ')})` : '100cqh', '--row-min': CHART.minRow, '--row-max': CHART.maxRow } as CSSProperties;
   return (
     <ScrollEdges className="sw-pane">
@@ -85,11 +86,11 @@ export function SwissChart({ view, input }: { view: ScheduleView; input: ChartIn
             {later(col) && <p className="sw-later">{t('later', { n: col - 1 })}</p>}
             {chart.cells.filter((c) => c.col === col).map((cell) => (
               <div key={cell.band} className="sw-cell" data-band={cell.band} data-empty={cell.buckets.length ? undefined : ''}>
-                {cell.label && <div className="sw-label font-logik-extended-bold">{t(`sections.${cell.label}`)}</div>}
+                {cell.part && <div className="sw-label font-logik-extended-bold" data-again={cell.label ? undefined : ''}>{t(`sections.${cell.part}`)}</div>}
                 <div className="sw-stack">
                   {cell.buckets.map((b) => (
                     <div key={b.id} className="sw-bucket">
-                      <h3 className="sw-record font-logik-extended-bold">{b.record}{b.tie && <span className="sw-tie-name">{t('tiebreak')}</span>}{coming.has(b.id) && <Coming view={view} teams={coming.get(b.id)!} />}</h3>
+                      <h3 className="sw-record font-logik-extended-bold">{col === 1 ? t('recordOf', { record: b.record }) : b.record}{b.tie && <span className="sw-tie-name">{t('tiebreak')}</span>}{coming.has(b.id) && <Coming view={view} teams={coming.get(b.id)!} />}</h3>
                       {b.tie ? <TieBox {...context} bucket={b} /> : <div className="sw-matches">{b.matches.map((m) => <ChartMatch key={m.id} {...context} m={m} />)}</div>}
                     </div>
                   ))}

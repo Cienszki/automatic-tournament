@@ -1,7 +1,7 @@
 /* Nagrody as a race ("Wyścig"), ported from the prototype's prizes.css: a row for each rule, filling
    the window on a computer and standing one under another in a narrow one. --m: a place's metal. */
 
-.pz { --title: 74px; --h: calc(100dvh - var(--site-foot, 0px) - var(--title)); }
+.pz { --title: 74px; --h: calc((100dvh - var(--site-foot, 0px)) / var(--site-z) - var(--title)); zoom: var(--site-z); }
 /* Regulamin's title, smaller: the prizes fill the window under it. */
 .ct .pz-title { height: var(--title); padding: 22px 16px 0; font-size: 34px; line-height: 1.1; }
 @media (max-width: 1023px) { .pz { --title: 60px; --h: calc(100svh - var(--site-bottom) - var(--title)); } .ct .pz-title { padding-top: 18px; font-size: 28px; } }
@@ -83,11 +83,16 @@
   .wy-mark[data-wide] { font-size: 23px; }
   .wy-mark[data-wide="2"] { font-size: 16px; }
   .wy-prizes { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .wy-pics { width: auto; max-width: 100%; justify-content: flex-start; gap: 14px; }
-  .wy-pic { justify-items: start; text-align: left; }
+  /* The place and who has it, then the prizes over the whole width: a name of two words fits under its picture. */
+  .wy-mark { grid-area: 1 / 1; }
+  .wy-now { grid-area: 1 / 2; }
+  .wy-prizes { grid-column: 1 / -1; }
+  .wy-pics { width: 100%; max-width: 100%; justify-content: center; gap: 8px; }
+  .wy-pic { font-size: 12.5px; }
+  .wy-won[data-winner] { --win: 13px; }
+  .wy-won[data-winner] .wy-holder { gap: 14px; }
   .wy-won[data-winner] .wy-name { font-size: 24px; }
-  .wy-won[data-winner] .wy-crest { --size: 76px !important; }
-  .wy-now { grid-column: 2; }
+  .wy-won[data-winner] .wy-crest { --size: 72px !important; }
   .wy-top { gap: 12px 18px; }
 }
 

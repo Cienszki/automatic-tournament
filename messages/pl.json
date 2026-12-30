@@ -1660,6 +1660,7 @@
     "team": "Drużyna",
     "played": "M",
     "record": "Bilans",
+    "recordOf": "Bilans {record}",
     "games": "Gry",
     "points": "Pkt",
     "tiedPoints": "{n} pkt, zobacz, co rozstrzygnęło kolejność",

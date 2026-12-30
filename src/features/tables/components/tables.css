@@ -113,8 +113,7 @@ a.st-head:is(:hover, :focus-visible) h2 { text-decoration: underline; text-under
   .st .xb-cell { min-width: 42px; }
   .st :is(.xb-col, .xb-cell)[data-apart] { border-left: 14px solid transparent; background-clip: padding-box; }
   /* The name takes what it needs and no more: the results stand by it, and get the rest. */
-  .st:has(.xb-cell) thead .st-team { width: clamp(150px, 21%, 330px); }
-  .st .st-row:has(.xb-cell) .st-name { width: auto; min-width: 150px; }
+  .st .st-row:has(.xb-cell) .st-name { width: auto; min-width: clamp(150px, 17.6cqw, 290px); }
   .st .xb-link { position: relative; z-index: 1; height: calc(var(--st-row) - 1px); }
 }
 /* Beside the results the numbers stand close together: the names get the room. */

@@ -89,10 +89,22 @@
 }
 /* No room for the button beside the numbers: it takes a line of its own. */
 @container (max-width: 400px) {
-  .tm-panel-words .tm-facts { flex-wrap: wrap; height: auto; row-gap: 8px; }
+  .tm-panel-words .tm-head { --big: 18px; --title: 30px; padding-bottom: 10px; }
+  .tm-panel-words .tm-winner { --win: 13px; margin-bottom: 8px; }
+  .tm-panel-words .tm-under { height: 36px; font-size: 14px; line-height: 18px; }
+  .tm-panel-words .tm-facts { flex-wrap: wrap; height: auto; row-gap: 8px; margin-top: 8px; }
+  .tm-panel-words .tm-fact > b { height: 24px; }
+  .tm-panel-words .tm-fact > span { margin-top: 4px; letter-spacing: .05em; }
+  .tm-panel-words .tm-captain { height: 32px; }
   .tm-panel-words .tm-fact-captain > span:last-child { display: none; }
   .tm-panel-words .tm-facts > .tm-fact-captain { margin-left: 0; }
   .tm-panel-words .tm-head-top, .tm-panel-words .tm-head[data-group] .tm-head-top { height: 100px; }
+}
+
+/* The narrowest header (a window of 1280): all three numbers still stand on one line. */
+@container (max-width: 279px) {
+  .tm-panel-words .tm-head { --big: 16px; --title: 28px; }
+  .tm-panel-words .tm-fact > span { font-size: 9.5px; letter-spacing: .02em; }
 }
 
 /* A change of team: the crest grows out of its stripe (Stripes.tsx), the rest fades in after it. */
@@ -145,5 +157,6 @@
 .tm-band .tm-under { height: auto; flex-wrap: wrap; row-gap: 2px; margin-top: 8px; font-size: 13px; align-self: start; }
 .tm-band .tm-motto { flex: 1 1 120px; font-size: 13px; line-height: 1.35; }
 .tm-band .tm-captain { height: 44px; }
+.tm-band .tm-winner { --win: 13px; }
 .tm-band .tm-facts > .tm-fact-captain { margin-left: 0; }
 .tm-band .tm-facts { grid-column: 1 / -1; flex-wrap: wrap; row-gap: 12px; height: auto; margin-top: 20px; }

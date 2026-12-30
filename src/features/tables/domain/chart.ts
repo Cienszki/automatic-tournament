@@ -20,7 +20,7 @@ export interface Bucket {
 }
 
 /** One band of one round: what it is called where a part of the qualifier starts, and its groups of matches. */
-export interface ChartCell { band: Band; col: number; label: ChartLabel | null; buckets: Bucket[] }
+export interface ChartCell { band: Band; col: number; label: ChartLabel | null; /** The part it belongs to, for a round that stands alone. */ part: ChartLabel | null; buckets: Bucket[] }
 
 export interface Chart {
   cols: number;
@@ -74,12 +74,14 @@ export function chartOf(q: ChartInput): Chart {
   const firstOf = (stage: QualifierMatch['stage']) => Math.min(...q.matches.filter((m) => m.stage === stage).map((m) => m.round));
   const starts = new Map((['A', 'F', 'B', 'P'] as const).map((stage) => [`${bandOf(stage)}-${firstOf(stage)}`, LABELS[stage]] as const));
   const bands = (['top', 'bottom'] as const).filter((band) => q.matches.some((m) => bandOf(m.stage) === band));
-  const cells = bands.flatMap((band) => Array.from({ length: q.totalRounds }, (_, i): ChartCell => {
+  const cells = bands.flatMap((band) => { let part: ChartLabel | null = null; return Array.from({ length: q.totalRounds }, (_, i): ChartCell => {
     const col = i + 1;
+    const label = bands.length > 1 ? starts.get(`${band}-${col}`) ?? null : null;
+    part = label ?? part;
     const list = buckets(q.matches.filter((m) => m.round === col && bandOf(m.stage) === band));
     if (band === 'top' && q.tiebreak?.round === col) list.push({ id: TIE, record: text(q.tiebreak.record), matches: [], tie: q.tiebreak });
-    return { band, col, label: bands.length > 1 ? starts.get(`${band}-${col}`) ?? null : null, buckets: list };
-  }));
+    return { band, col, label, part, buckets: list };
+  }); });
   return { cols: q.totalRounds, after: q.after, cells, bands, ends: endsOf(q) };
 }
 

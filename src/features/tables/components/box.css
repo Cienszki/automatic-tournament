@@ -49,10 +49,10 @@
 .mb-score { font-size: calc(var(--font) + 3 * var(--u)); line-height: 1; color: var(--site-muted); }
 .mb[data-live] .mb-score { color: var(--title); }
 /* The day over the hour in the place of the result, behind a thin line. */
-.mb-body[data-timed] .mb-side { padding-right: calc((12 + var(--time-w, 0)) * var(--u)); }
-.mb-time { display: var(--when-d, none); position: absolute; inset: 0 0 0 auto; width: calc((var(--time-w, 0) + 8) * var(--u)); flex-direction: column; align-items: center; justify-content: center; gap: calc(3 * var(--u)); font-size: calc(11 * var(--u)); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--site-muted); }
+.mb-body[data-timed] .mb-side { padding-right: calc((8 + var(--time-w, 0)) * var(--u)); }
+.mb-time { display: var(--when-d, none); position: absolute; inset: 0 0 0 auto; width: calc((var(--time-w, 0) + 5) * var(--u)); flex-direction: column; align-items: center; justify-content: center; gap: calc(3 * var(--u)); font-size: calc(11 * var(--u)); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--site-muted); }
 .mb-time::before { content: ""; position: absolute; left: 0; top: 24%; bottom: 24%; width: 1px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
-.mb-time b { font-size: calc(var(--font) + var(--u)); color: var(--ink); }
+.mb-time b { font-size: var(--font); color: var(--ink); }
 .mb-end { font-size: max(11px, 9.5 * var(--u)); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--site-muted); }
 .mb-side .mb-end[data-lan] { color: var(--mark); }
 

@@ -1559,6 +1559,7 @@
     "team": "Team",
     "played": "M",
     "record": "Record",
+    "recordOf": "Record {record}",
     "games": "Games",
     "points": "Pts",
     "tiedPoints": "{n} pts, see what decided the order",
