@@ -313,3 +313,19 @@ The scroll bar stands only on pages that scroll, thin and in the page's colours 
 - A low window scrolls and keeps the heroes' names. The round stands over the score's centre on a computer.
 - A winner's colour that comes from the accent is lifted more toward the text (52% instead of 68%), on every page. A heading colour the organizer chose is used as it is.
 - **Left as they are:** the accent on section labels and the picture behind a light window (both are the organizer's choice), bans grey and crossed out (as in Dota), no table markup for screen readers.
+
+**The owner's answers to the critique of the tables, Drużyny, Regulamin and Nagrody (2026-12-30, WP-97).** Where they differ from the lists above, these win:
+
+- **A match nobody came to (a two-way forfeit) gives no points to either team.** The published site still gives one each.
+- Neustadtl stands in every row of a group's table, and its word says what it counts. The accent's line stands over every part whose teams go on.
+- **A bracket is always a tree on a computer.** One that does not fit scrolls sideways, with the soft edge of the folder tabs where there is more; the Swiss chart does the same once its text would be under 11 px. A phone shows one round at a time, from the one being played now, with a row of names and a swipe; a double bracket starts it with Górna, Dolna and Finał.
+- Swiss boxes show the day over the hour where the result will stand. A group nobody has paired yet shows the crests of the teams that can still come (up to six) beside its record; on a phone, a round nobody is known in is one line.
+- **Drużyny opens with who plays next, after the tournament with its winner.** A member of a team is led to their next rival, and to their own team when there is none. On a phone the row of stripes starts with "Lista": every team with its whole name.
+- A team's page adds its final place to its group once its tournament is over. A line of Mecze opens and closes; "Zobacz mecz" in it leads to the match. A motto may take two lines.
+- "Zwycięzca" is one gold mark: over the bracket's final, on Nagrody and on the winner's own page (`src/ui/Winner.tsx`).
+- Regulamin: a rule's number copies its link; the browser's search finds text in folded sections; on a phone only the question's field stands over the rules until it is touched.
+- Nagrody shows every team still in the running, a name under each picture, and a title.
+- Results are written "2:0", records "2–1", days "26 lip". Notes open with a tap as well as under the pointer (`Tips`); a crest's first tap says its name, the second follows it.
+- **Left as they are:** the note on the points of teams level in a table, the three heroes of a player, which seeds meet (the organizer decides), a finished Swiss opens its chart.
+- **For Start (S17, WP-10):** where a tournament has only a prize or two, Nagrody may be a part of Start instead of a page of its own (the owner likes the idea).
+- **Check pages at 2560×1440 and 3440×1440 too.** Many visitors have these screens; few have a laptop under 1920 px.
