@@ -147,7 +147,9 @@ export const isSheet = (place: Place): boolean => place.kind === 'match';
 export function isBoxed(place: Place, season: Season): boolean {
   switch (place.kind) {
     case 'swiss': case 'bracket': case 'lan': return season.drawn;
-    case 'stats': case 'stats-advanced': return season.hasStats;
+    // The overview fits the window by itself (overview.css) and scrolls on a phone or a low one.
+    case 'stats': return false;
+    case 'stats-advanced': return season.hasStats;
     case 'stats-page': return season.hasStats && place.id !== 'rankingi';
     default: return false;
   }

@@ -132,12 +132,19 @@ export const pl = {
   prizes: { none: 'Nagrody ogłosimy wkrótce.' },
   caster: { only: 'Kącik castera jest dla casterów turnieju.', stream: 'Mój stream', pick: '{team} najczęściej wybiera: {hero} ({n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}, wygrane {wins})', ban: 'Rywale najczęściej banują przeciwko {team}: {hero} ({n}×)', lane: '{role}: {a} ({sa}) i {b} ({sb}), na papierze lepszy {better}' },
   // WP-85: the stats hub, the earlier editions, Pick'em, Fantasy and the caster's matches.
-  hub: {
-    perGame: 'pkt na grę', bestTeam: 'Najlepsza drużyna', inDraft: 'w drafcie', thresholds: 'progów zdobytych', elo: 'Elo', open: 'Otwórz',
-    play: 'Zagraj', captains: 'Dla kapitanów', prepLine: 'Kogo zbanuje rywal? Kto czym zagra? Przećwicz draft, zanim siądziesz do gry.', prepGo: 'Zajrzyj do sztabu',
-    advanced: 'Zaawansowane statystyki', cards: 'Zbierz talię i rzuć wyzwanie znajomym', dotadle: 'Gracz, bohater i drużyna dnia', ktoTo: 'Quiz z liczb tego sezonu',
-    higher: 'Która liczba jest większa?', pickem: 'Wytypuj końcowe miejsca drużyn', fantasy: 'Ułóż skład z graczy turnieju',
-    picksBans: '{picks} pick · {bans} ban', winRate: '{n}% wygranych', round: '{label} · {result}',
+  hub: { perGame: 'pkt na grę', bestTeam: 'Najlepsza drużyna', advanced: 'Zaawansowane statystyki' },
+  // WP-91: the overview's stages, its band and its versions.
+  overview: {
+    perGame: 'Punkty fantasy na grę', average: 'średnio na grę', bestSeries: 'Najlepsza seria na każdej pozycji', against: 'vs {team}', inDraft: 'w drafcie',
+    mostContested: 'Najczęściej w drafcie', eloLine: 'Sześć najsilniejszych drużyn', newRecord: 'rekord, {label}', climb: 'awans w Elo', banned: 'najwięcej banów',
+    upset: 'największa niespodzianka', pickRival: 'Wybierz rywala', you: 'Twoje liczby', ofPlayers: 'z {n}', recordPlace: '{n}. wynik turnieju', season: 'Cały sezon',
+    picks: '{n, plural, one {# pick} few {# picki} many {# picków} other {# picku}}', bans: '{n, plural, one {# ban} few {# bany} many {# banów} other {# bana}}',
+    reached: 'Zdobyte progi: {n} z {all}',
+    holders: '{n, plural, one {{metal, select, 0 {jedyny brąz} 1 {jedyne srebro} other {jedyne złoto}} w turnieju} few {# gracze mają {tier}} many {# graczy ma {tier}} other {# gracza ma {tier}}}',
+    tier: { 0: 'brąz', 1: 'srebro', 2: 'złoto' }, multi: { 0: 'Triple kill w jednej grze', 1: 'Ultra kill w jednej grze', 2: 'Rampage w jednej grze' },
+    since: { round: 'Od ostatniej rundy', matchday: 'Od ostatniej kolejki', week: 'Od zeszłego tygodnia', playoffs: 'W playoffach' },
+    to: { rankingi: 'Cały ranking', rekordy: 'Wszystkie rekordy', liderzy: 'Wszyscy liderzy', bohaterowie: 'Wszyscy bohaterowie', druzyna: 'Każda kolejka', tydzien: 'Każdy tydzień', osiagniecia: 'Wszystkie osiągnięcia', elo: 'Cały ranking Elo' },
+    seriesPoints: 'pkt w serii', points: 'pkt na grę', record: '{w}:{l} w grach', kda: 'KDA', won: 'wygrane gry',
   },
   past: {
     edition: 'Poprzednia edycja', allTime: 'Rekordy wszech czasów', best: 'Najlepsi na każdej pozycji', draft: 'Najczęściej w drafcie',
