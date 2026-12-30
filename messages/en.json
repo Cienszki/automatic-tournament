@@ -1582,7 +1582,12 @@
     },
     "bracket": {
       "upper": "Upper bracket",
-      "lower": "Lower bracket"
+      "lower": "Lower bracket",
+      "short": {
+        "upper": "Upper",
+        "lower": "Lower",
+        "final": "Final"
+      }
     },
     "lan": {
       "fromSeeded": "Seeded, place {n}",
@@ -1615,6 +1620,9 @@
     "means": {
       "neustadtl": "The points of the teams beaten, and half the points of the teams drawn with.",
       "buchholz": "The points of every opponent, added up."
-    }
+    },
+    "rounds": "Rounds",
+    "later": "The pairings come after round {n}.",
+    "coming": "Teams that can still come here"
   }
 }

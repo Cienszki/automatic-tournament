@@ -39,7 +39,7 @@ function drawn(shape: BracketShape, { w, h }: { w: number; h: number }) {
   const third = shape.placed.find((p) => p.section === 'third');
   const pitch = cardHeight(c) + c.space;
   const tall = Math.max(fixedHeight(shape) + slotsOf(shape) * pitch, third ? firstRow(shape) + third.y * pitch + third.drop * JUMP + 1.5 * cardHeight(c) + 60 : 0);
-  const zoom = rule.scroll ? Math.min(1.1, w / wide) : Math.min(Math.max(1.8, Math.min(w / 800, 2.43)), w / wide, h / tall);
+  const zoom = rule.scroll ? Math.max(10 / c.font, Math.min(1.1, w / wide)) : Math.min(Math.max(1.8, Math.min(w / 800, 2.43)), w / wide, h / tall);
   const end = shape.placed.find((p) => p.section === 'final')!;
   const height = computed('tall', {
     u: zoom, cqh: h, ch: cardHeight(c), 'c-space': c.space, fill: rule.scroll ? 0 : 1, fixed: fixedHeight(shape), slots: slotsOf(shape),
@@ -61,20 +61,21 @@ function prototypeText(shape: BracketShape, box: { w: number; h: number }): numb
 }
 
 describe('the size of a bracket', () => {
-  it.each(SHAPES)('%s: fits every pane, readable, or scrolls down, or is a list', (_, shape) => {
+  it.each(SHAPES)('%s: fits every pane, readable, or scrolls, or is a list', (_, shape) => {
     for (const pane of PANES) {
       const d = drawn(shape, pane);
       if (!d) continue;
-      expect(d.wide, `${pane.w}x${pane.h}`).toBeLessThanOrEqual(pane.w + 0.5);
+      if (!d.scroll) expect(d.wide, `${pane.w}x${pane.h}`).toBeLessThanOrEqual(pane.w + 0.5);
       if (!d.scroll) expect(d.tall, `${pane.w}x${pane.h}`).toBeLessThanOrEqual(pane.h + 0.5);
-      expect(d.text).toBeGreaterThanOrEqual(d.scroll ? 8.5 : 9.35);
+      expect(d.text).toBeGreaterThanOrEqual(d.scroll ? 9.99 : 9.35);
     }
   });
 
   it.each(SHAPES.filter(([name]) => !name.includes('third')))("%s: the names are as large as the prototype's, which measured the pane", (_, shape) => {
     for (const pane of PANES) {
       const [mine, theirs] = [drawn(shape, pane), prototypeText(shape, pane)];
-      if (theirs === null) { expect(mine, `${pane.w}x${pane.h}`).toBeNull(); continue; }
+      // Where the prototype gave up and drew a list, the tree now scrolls sideways (owner, 2026-12-30).
+      if (theirs === null) { expect(mine!.scroll, `${pane.w}x${pane.h}`).toBe(true); continue; }
       // The style sheet knows four sizes to try; between two of them it may take the next cards.
       expect(mine!.text, `${pane.w}x${pane.h}`).toBeGreaterThan(theirs * 0.92);
     }

@@ -93,6 +93,45 @@ function endsOf({ matches, placements, after }: ChartInput): Chart['ends'] {
   }));
 }
 
+const MOST_COMING = 6;
+
+/**
+ * Who can still come to a group of matches that is not paired yet, by bucket: the teams of its part
+ * whose record can become the group's own. Only where they are few enough to say something.
+ */
+export function comingOf({ matches }: Pick<ChartInput, 'matches'>, { cells }: Pick<Chart, 'cells'>): Map<string, string[]> {
+  const records = new Map<string, { stage: QualifierMatch['stage']; won: number; lost: number }>();
+  for (const m of [...matches].sort((a, b) => a.round - b.round)) {
+    if (m.state === 'future') continue;
+    for (const side of [0, 1] as const) {
+      const id = side ? m.b : m.a;
+      if (!id) continue;
+      const [won, lost] = side ? m.recB : m.recA;
+      const win = !m.b || (side ? m.sb > m.sa : m.sa > m.sb);
+      records.set(id, { stage: m.stage, won: won + (m.state === 'played' && win ? 1 : 0), lost: lost + (m.state === 'played' && !win ? 1 : 0) });
+    }
+  }
+  const out = new Map<string, string[]>();
+  for (const { col, buckets: list } of cells) {
+    const shown = new Set(matches.filter((m) => m.round === col).flatMap((m) => [showsTeam(m, 0) ? m.a : '', showsTeam(m, 1) ? m.b : '']));
+    for (const b of list) {
+      const first = b.matches[0];
+      const open = b.matches.some((m) => !showsTeam(m, 0) || (m.b && !showsTeam(m, 1)));
+      if (!first || !open || (first.stage !== 'A' && first.stage !== 'B') || b.record.includes('/')) continue;
+      const [won, lost] = first.recA;
+      const teams = [...records].flatMap(([id, r]) => (r.stage === first.stage && !shown.has(id) && r.won <= won && r.lost <= lost ? [id] : []));
+      if (teams.length && teams.length <= MOST_COMING) out.set(b.id, teams);
+    }
+  }
+  return out;
+}
+
+/** The round a phone opens at: the one that is played now, else the last one played. */
+export function openRound({ matches, after, totalRounds }: ChartInput): number {
+  const paired = matches.some((m) => m.round === after + 1 && m.state !== 'future');
+  return Math.min(totalRounds, Math.max(1, paired ? after + 1 : after));
+}
+
 // -- How tall a row may be ------------------------------------------------------------------------
 
 /** The chart's sizes in its own units: a record's heading, the gaps, a round's and a band's name. */

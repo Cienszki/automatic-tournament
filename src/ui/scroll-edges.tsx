@@ -10,7 +10,8 @@ export function useScrollEdges(ref: RefObject<HTMLElement | null>): () => void {
   const update = useCallback(() => {
     const el = ref.current;
     if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
+    // What is only cut off (a glow in the page's margin) is not there to scroll to.
+    const max = ['clip', 'hidden'].includes(getComputedStyle(el).overflowX) ? 0 : el.scrollWidth - el.clientWidth;
     el.toggleAttribute('data-more-start', el.scrollLeft > 1);
     el.toggleAttribute('data-more-end', max - el.scrollLeft > 1);
   }, [ref]);

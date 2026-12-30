@@ -1683,7 +1683,12 @@
     },
     "bracket": {
       "upper": "Górna drabinka",
-      "lower": "Dolna drabinka"
+      "lower": "Dolna drabinka",
+      "short": {
+        "upper": "Górna",
+        "lower": "Dolna",
+        "final": "Finał"
+      }
     },
     "lan": {
       "fromSeeded": "Rozstawione, {n}. miejsce",
@@ -1716,6 +1721,9 @@
     "means": {
       "neustadtl": "Punkty pokonanych drużyn i połowa punktów drużyn, z którymi był remis.",
       "buchholz": "Suma punktów wszystkich rywali."
-    }
+    },
+    "rounds": "Rundy",
+    "later": "Pary poznamy po {n}. rundzie.",
+    "coming": "Drużyny, które mogą tu trafić"
   }
 }

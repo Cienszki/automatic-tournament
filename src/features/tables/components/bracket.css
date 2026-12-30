@@ -12,7 +12,7 @@
 @media (min-width: 640px) { .bk-pane { container-type: size; height: var(--pane); padding-top: 8px; } .bk-tree { padding-bottom: calc((1 - var(--tree, 0)) * var(--foot, 20px)); } }
 @media (min-width: 640px) and (max-width: 1023px) { .bk-tree { --foot: calc(var(--site-bottom) + 20px); } }
 
-.bk { height: 100%; overflow-x: clip; overflow-y: var(--tree-over, visible); --margin: 24px; overflow-clip-margin: content-box var(--margin); scrollbar-width: thin; }
+.bk { height: 100%; overflow-x: var(--tree-over, clip); overflow-y: var(--tree-over, visible); --margin: 24px; overflow-clip-margin: content-box var(--margin); scrollbar-width: thin; }
 /* The final's glow reaches a little into the page's margin. */
 @media (min-width: 1280px) { .bk { --margin: 48px; } }
 
@@ -21,7 +21,7 @@
   --card: var(--c-card, var(--l-card)); --cg: var(--c-gap, var(--l-gap)); --chead: var(--c-head, var(--l-head)); --crow: var(--c-row, var(--l-row));
   --ch: calc(var(--chead) + 2 * var(--crow) + 3);
   --z-top: clamp(1.4px, 100cqw / 1100, 2px);
-  --u: min(var(--z-max, 1px), 100cqw / var(--c-w, 1), var(--z-tall, 1px));
+  --u: max(var(--z-min, 0px), min(var(--z-max, 1px), 100cqw / var(--c-w, 1), var(--z-tall, 1px)));
   --row: calc(var(--crow) * var(--u)); --head: calc(var(--chead) * var(--u)); --font: calc(var(--c-font, var(--l-font)) * var(--u));
   /* The slots and the columns take the room that is left, up to a limit. `--each`: a slot's share of the pane. */
   --each: calc((100cqh - var(--fixed) * var(--u)) / var(--slots));
@@ -29,7 +29,8 @@
   --g: min(2.6 * var(--cg) * var(--u), max(var(--cg) * var(--u), (100cqw - var(--cols) * var(--card) * var(--u)) / var(--spaces)));
   --cw: calc(var(--card) * var(--u)); --step: calc(var(--cw) + var(--g)); --turn: calc(min(var(--g), var(--cg) * var(--u)) / 2);
   --tall: calc(var(--fixed) * var(--u) + var(--slots) * var(--p));
-  position: var(--tree-rel, static); margin-inline: auto;
+  display: var(--tree-only, flex); overflow-x: var(--tree-over-x, auto); overflow-y: var(--tree-over-x, hidden);
+  margin-inline: auto;
   width: var(--tree-w, auto); height: var(--tree-h, auto); top: calc(max(0px, 100cqh - var(--tall)) / 2 * var(--fill, 0));
 }
 /* With a match for third place the drawing reaches one card and its name under the final, and the slots leave room for them. */
@@ -46,9 +47,12 @@
 .bk-third { display: var(--tree-only, none); position: absolute; inset-inline: 0; top: calc(-24 * var(--u)); text-align: center; font-size: calc(12 * var(--u)); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--site-muted); }
 
 .bk-round { display: var(--tree-sec, block); }
-.bk-round + .bk-round { margin-top: 32px; }
-.bk-name { display: var(--list-only, block); margin-bottom: 12px; text-align: center; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--site-muted); }
-.bk-name[data-final], .bk-head[data-final] { color: var(--mark); }
+.bk-page { display: var(--tree-sec, block); }
+.bk-round + .bk-round { margin-top: 28px; }
+/* The row over the rounds names them; only the match for third place, on the final's page, says its own. */
+.bk-name { display: none; margin-bottom: 12px; text-align: center; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--site-muted); }
+.bk-name[data-own] { display: var(--list-only, block); }
+.bk-head[data-final] { color: var(--mark); }
 .bk-list { display: var(--tree-sec, grid); gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 
 .bk-head, .bk-band, .bk-glow, .bk-line { display: var(--tree-only, none); position: absolute; }
@@ -78,12 +82,14 @@
 .bk-line[data-state="bye"] { --style: dashed; }
 
 /* Over the final: a cup in outline, then the champion's crest in the accent's light. Too low a room leaves it out. */
-.bk-summit { --above: min(96 * var(--u), var(--mid) - (var(--ch) / 2 + 58) * var(--u));
+.bk-summit { --above: min(96 * var(--u), var(--mid) - (var(--ch) / 2 + 58 + var(--tag, 0)) * var(--u));
   --s: calc(var(--tree, 0) * min(max(0px, var(--above)), max(0px, (var(--above) - 40 * var(--u)) * 1000)) + (1 - var(--tree, 0)) * 84px);
-  position: var(--tree-pos, static); display: grid; place-items: center; left: calc(var(--x) * var(--step)); width: var(--tree-card, auto); top: calc(var(--mid) - (var(--ch) / 2 + 14) * var(--u) - var(--s)); margin-bottom: 16px; color: color-mix(in srgb, var(--mark) 60%, transparent); }
+  position: var(--tree-pos, static); display: grid; place-items: center; left: calc(var(--x) * var(--step)); width: var(--tree-card, auto); top: calc(var(--mid) - (var(--ch) / 2 + 14 + var(--tag, 0)) * var(--u) - var(--s)); margin-bottom: 16px; color: color-mix(in srgb, var(--mark) 60%, transparent); }
 .bk-cup, .bk-crest { width: var(--s); height: var(--s); }
+/* The mark under the crest takes its room from the crest. */
+.bk-summit[data-won] { --tag: 34; row-gap: calc(8 * var(--u)); --win: min(13 * var(--u), var(--s)); }
 /* The light around the final's box: always wider than high, and of one strength whatever the accent (a bright one is toned down). */
-.bk-glow { --light: var(--site-accent); --much: 24%; --wide: calc(var(--cw) + 48px); left: calc(var(--x) * var(--step) + var(--cw) / 2); top: calc(var(--mid) + var(--head) / 2); width: var(--wide); height: min(.8 * var(--wide), 4.4 * var(--row) + 90px); transform: translate(-50%, -50%); pointer-events: none;
+.bk-glow { --light: var(--site-accent); --much: 24%; --wide: calc(var(--cw) + var(--glow, 48px)); left: calc(var(--x) * var(--step) + var(--cw) / 2); top: calc(var(--mid) + var(--head) / 2); width: var(--wide); height: min(.8 * var(--wide), 4.4 * var(--row) + 90px); transform: translate(-50%, -50%); pointer-events: none;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--light) var(--much), transparent), color-mix(in srgb, var(--light) calc(var(--much) * .55), transparent) 45%, color-mix(in srgb, var(--light) calc(var(--much) * .15), transparent) 78%, transparent); }
 @supports (color: oklch(from red l c h)) { .bk-glow { --light: oklch(from var(--site-accent) min(l, .42) min(c, .15) h); } }
 .bk-glow[data-won] { --much: 42%; }

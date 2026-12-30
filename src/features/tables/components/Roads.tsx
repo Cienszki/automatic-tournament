@@ -64,7 +64,7 @@ export function Roads({ moves, style, children }: { moves: readonly Move[]; styl
   }, [moves, near]);
   return (
     <div ref={root}>
-      <Lit scope="sw-chart" style={style} near={near} onMatch={show}>
+      <Lit scope="sw-chart" className="pg" style={style} near={near} onMatch={show}>
         {children}
         {roads.length > 0 && (
           <svg className="sw-roads" aria-hidden>

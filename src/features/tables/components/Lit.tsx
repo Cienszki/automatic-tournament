@@ -5,7 +5,8 @@
 // keyboard stops at matches, and lights the roads of both their teams. The boxes themselves are drawn by the server and never again: this writes one short
 // style sheet for what is lit now.
 
-import { useCallback, useState, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode } from 'react';
+import { useScrollEdges } from '@/ui/scroll-edges';
+import { useCallback, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode } from 'react';
 
 interface Props {
   /** The drawing's own class, which the style sheet is limited to. */
@@ -82,9 +83,11 @@ export function Lit({ scope, near, next, className = '', style, onMatch, childre
     });
   }, [next, onMatch]);
   const leave = useCallback(() => { setAt(null); onMatch?.(null); }, [onMatch]);
+  const root = useRef<HTMLDivElement>(null);
+  useScrollEdges(root);
   const css = litCss(scope, at, near, next);
   return (
-    <div className={`${scope} ${className}`} style={style} onPointerOver={(e) => { if (e.pointerType !== 'touch') look(e); }} onPointerLeave={leave} onFocus={look} onBlur={leave}>
+    <div ref={root} className={`${scope} ${className}`} style={style} onPointerOver={(e) => { if (e.pointerType !== 'touch') look(e); }} onPointerLeave={leave} onFocus={look} onBlur={leave}>
       {css && <style>{css}</style>}
       {children}
     </div>

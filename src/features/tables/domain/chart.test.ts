@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildQualifier } from '@/features/formats';
 import { matchRow, played, season, stageRow } from '@/features/schedule/testing';
 import { mulberry32, plan, seedSim, type LQConfig, type LQMatch } from '@/lib/lan-qualifier/engine';
-import { CHART, chartOf, movesOf, plainSwiss, rowLimits } from './chart';
+import { CHART, chartOf, comingOf, movesOf, openRound, plainSwiss, rowLimits } from './chart';
 import { TIE } from './chart-ids';
 
 const field = (n: number) => Array.from({ length: n }, (_, i) => `t${i + 1}`);
@@ -47,6 +47,23 @@ describe('the chart of a Swiss', () => {
   it('names each part of the qualifier where it starts, once', () => {
     const labels = chart.cells.flatMap((c) => (c.label ? [[c.label, c.band]] : []));
     expect(labels).toEqual([['seeded', 'top'], ['final', 'top'], ['swiss', 'bottom'], ['places', 'bottom']]);
+  });
+
+  it('says who can still come to a group nobody has paired, where they are few', () => {
+    const [early, late] = [qualifier(12, 1), qualifier(12, 2)];
+    const drawn = [chartOf(early), chartOf(late)];
+    const coming = comingOf(early, drawn[0]);
+    // The seeded four can still come to each of their next three matches; eight of the Swiss say nothing.
+    expect(coming.size).toBe(3);
+    expect(comingOf(late, drawn[1]).size).toBeGreaterThan(0);
+    expect(coming.size).toBeGreaterThan(0);
+    for (const [id, teams] of coming) {
+      const bucket = drawn[0].cells.flatMap((c) => c.buckets).find((b) => b.id === id)!;
+      expect(teams.length).toBeLessThanOrEqual(6);
+      // Whoever the projection sends there, and is not certain to play elsewhere, is among them.
+      for (const m of bucket.matches) for (const team of [m.a, m.b]) if (team && !m.known?.[0] && !m.known?.[1]) expect(teams).toContain(team);
+    }
+    expect(openRound(q)).toBe(3);
   });
 
   it("follows every team from its first match to its last, through the tiebreak's box where there is one", () => {

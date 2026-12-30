@@ -36,6 +36,14 @@ const focus = (el: HTMLElement, keyboard: boolean) => {
 };
 
 describe('a bracket', () => {
+  it('has a row of its rounds for a phone: the parts of a double bracket and the rounds of the part that is shown', () => {
+    draw();
+    const row = screen.getByRole('group', { name: 'Rundy' });
+    expect(within(row).getAllByRole('button').map((b) => b.textContent)).toEqual(['Górna', 'Dolna', 'Finał', expect.any(String)]);
+    expect(within(row).getByRole('button', { name: 'Górna' })).toHaveAttribute('aria-current', 'true');
+    expect(document.querySelectorAll('.pg-page')).toHaveLength(3);
+  });
+
   beforeAll(() => { if (!globalThis.CSS?.escape) vi.stubGlobal('CSS', { escape: (s: string) => s }); });
 
   it('writes when a match is played with the month’s name, and the deadline of one without a time', () => {
