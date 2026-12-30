@@ -129,13 +129,14 @@ function MatchStage({ m }: { m: Moment }) {
   }
   if (m.kind === 'champion') {
     const c = teamColor(m.team);
+    const ct = small ? { w: 190, h: 200 } : { w: tile * 1.25, h };
     return (
       <div ref={ref} className="st-stage st-stage-champ" style={{ ['--h' as string]: `${h}px`, ['--tile' as string]: `${tile}px`, ['--c' as string]: c, ['--team' as string]: c }}>
         <span aria-hidden className="st-half-bg" />
-        <PlaceLink to={m.team.place} className="st-half-tile" style={{ width: tile * 1.25, height: h }} aria-label={m.team.name}><CrestFill team={m.team} w={tile * 1.25} h={h} big /></PlaceLink>
+        <PlaceLink to={m.team.place} className="st-half-tile" style={{ width: ct.w, height: ct.h }} aria-label={m.team.name}><CrestFill team={m.team} w={ct.w} h={ct.h} big /></PlaceLink>
         <div className="st-stage-champ-text">
           <p className="st-champ-kicker font-logik-extended-bold">{t('start.champion')}</p>
-          <PlaceLink to={m.team.place} className="st-champ-name"><BigText text={m.team.name} max={170} lines={2} hug={Math.max(60, h * 0.76 - 86)} style={{ color: '#fff' }} /></PlaceLink>
+          <PlaceLink to={m.team.place} className="st-champ-name"><BigText text={m.team.name} max={170} lines={2} hug={small ? 90 : Math.max(60, h * 0.76 - 86)} style={{ color: '#fff' }} /></PlaceLink>
           <FinalLine m={m} />
         </div>
       </div>

@@ -9,7 +9,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import { useSeason } from '../../_shared/context';
 import { PlaceLink } from '../../_shared/nav';
-import { FitText, TeamCrest } from '../../_shared/pieces/basics';
+import { TeamCrest } from '../../_shared/pieces/basics';
 import { groupColor } from '../../_shared/pieces/GroupTable';
 import { MatchRow } from '../../_shared/pieces/matches';
 import type { Season, TableRow } from '../../_shared/season/season';
@@ -130,20 +130,11 @@ function Playoffs({ now }: { now: Extract<Now, { kind: 'playoffs' }> }) {
 
 function Placings({ now }: { now: Extract<Now, { kind: 'placings' }> }) {
   const t = useTranslations('v9');
-  const [first, ...rest] = now.places;
-  const label = (p: (typeof now.places)[number]) => (p.place === 1 ? t('stage.places.first') : p.place === 2 ? t('stage.places.second') : p.shared ? t('stage.places.thirdFourth') : p.place === 3 ? t('stage.places.third') : '4.');
+  // The champion has the first screen: here the ones behind it.
+  const rest = now.places.slice(1);
+  const label = (p: (typeof now.places)[number]) => (p.place === 2 ? t('stage.places.second') : p.shared ? t('stage.places.thirdFourth') : p.place === 3 ? t('stage.places.third') : '4. miejsce');
   return (
-    <div className="flex flex-wrap items-end gap-x-12 gap-y-6">
-      <PlaceLink to={first.team.place} className="group flex items-center gap-5 min-w-0">
-        <span className="relative shrink-0">
-          <span aria-hidden className="absolute inset-[-20%] rounded-full" style={{ background: 'radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%)' }} />
-          <TeamCrest team={first.team} size={84} className="relative" />
-        </span>
-        <span className="min-w-0">
-          <span className="block text-[11px] uppercase tracking-[0.18em] font-bold" style={{ color: 'var(--mark)' }}>{label(first)}</span>
-          <FitText text={first.team.name} max={28} min={16} lines={2} className="font-logik-extended-bold uppercase group-hover:underline underline-offset-4" style={{ color: 'var(--ink-title)' }} />
-        </span>
-      </PlaceLink>
+    <div className="flex flex-wrap items-center gap-x-14 gap-y-6">
       {rest.map((p) => (
         <PlaceLink key={p.team.id} to={p.team.place} className="group flex items-center gap-3 min-w-0 pb-1">
           <TeamCrest team={p.team} size={44} />

@@ -171,8 +171,9 @@
   .st-hero[data-hero="3"] .st-media { height: min(66vw, 420px); }
   .st-hero[data-hero="3"] .st-main { left: 15%; right: 15%; }
   .st-side { width: 52%; }
-  .st-side[data-art="hero"] { width: 36%; } .st-side[data-art="hero"] img { height: 130%; top: 8%; } .st-side[data-at="left"][data-art="hero"] img { left: -8%; } .st-side[data-at="right"][data-art="hero"] img { right: -8%; }
-  .st-hero[data-hero="3"] .st-main:has(+ *), .st-side[data-art="hero"] ~ .st-main { left: 21%; right: 21%; }
+  /* Two heroes face each other over the logo. */
+  .st-side[data-art="hero"] { top: -18px; bottom: 42%; width: 50%; } .st-side[data-art="hero"] img { height: 210%; }
+  .st-media:has([data-art="hero"]) { height: 84vw !important; } .st-side[data-art="hero"] ~ .st-main { left: 14% !important; right: 14% !important; top: 44%; }
   .st-hero[data-hero="4"] .st-media { height: min(68vw, 420px); }
   .st-hero[data-hero="4"] .st-main { left: 12%; right: 12%; top: 6%; bottom: 14%; }
   .st-hero:is([data-hero="5"], [data-hero="6"]) .st-in { min-height: var(--st-win); }
@@ -197,8 +198,13 @@
   .st-half-tile { right: 34px; } .st-half[data-at="b"] .st-half-tile { left: 34px; }
   .st-half-name { left: 14px; right: 66px; } .st-half[data-at="b"] .st-half-name { left: 34px; right: 14px; }
   .st-centre-big { font-size: 40px; } .st-centre-mid { font-size: 24px; } .st-centre-links { margin-top: 2px; }
-  .st-stage-champ, .st-stage-reg { height: 300px; }
-  .st-stage-reg .st-centre { top: 220px; height: auto; left: 0; right: 0; width: auto; margin: 0; } .st-stage-reg .st-centre-count { font-size: 34px; }
+  .st-stage-champ { height: 366px; } .st-stage-champ > .st-half-tile { left: 50%; margin-left: -95px; }
+  .st-stage-champ-text { top: 212px; bottom: 12px; left: 16px; right: 16px; gap: 8px; }
+  .st-stage-reg { overflow: visible; } .st-stage-reg .sp { height: 190px !important; } .st-stage-reg .st-centre { position: static; width: auto; margin: 0; padding: 18px 16px 0; background: none; }
+  .st-stage-reg .st-centre-count { font-size: 40px; }
+  .st-hero[data-champ]:is([data-hero="1"], [data-hero="3"], [data-hero="4"]) .st-media { height: 330px !important; }
+  .st-hero[data-champ] .st-media:not(:has([data-art="hero"])) > .st-main { left: 16px !important; right: 16px !important; } .st-hero[data-champ] .st-side { bottom: auto; height: 190px; opacity: .5; }
+  .st-hero[data-champ] .st-side ~ .st-main { left: 16px !important; right: 16px !important; top: 0; }
   .st-champ { gap: 18px; } .st-champ-crest { height: 34vw; max-height: 100%; } .st-champ-kicker { font-size: 15px; } .st-final { font-size: 14px; }
   .st-matchside > .wm2-links { justify-content: flex-start; }
 }

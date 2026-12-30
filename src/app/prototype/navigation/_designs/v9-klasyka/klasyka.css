@@ -112,8 +112,8 @@ html.v9-locked { overflow: hidden; }
 
 /* Etap turnieju: a band across the page, the stages on a line, what matters now under them. */
 .v9-stage { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 60%, transparent), transparent 85%); }
-.v9-now-cols { display: grid; gap: 28px 40px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.v9-now-groups { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.v9-now-cols { display: grid; gap: 28px 56px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.v9-now-groups { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
 .v9-now-head { display: flex; align-items: center; min-height: 34px; padding-bottom: 6px; margin-bottom: 2px; border-bottom: 1px solid var(--line-strong); }
 .v9-now-row { border-bottom: 1px solid var(--line); color: var(--ink); transition: background-color 150ms; }
 .v9-now-row:hover, .v9-now-row:focus-visible { background: var(--wash); }

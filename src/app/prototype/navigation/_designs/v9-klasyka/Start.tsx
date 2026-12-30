@@ -1,37 +1,29 @@
 'use client';
 
-// Start: one composed first screen (the organizer's media, title, description, the links row and the
-// moment that answers "what now?", set as type: moment/Typografia.tsx), then Etap turnieju, the
-// latest results and records, and the sponsors at the end. Every block is a door into its section.
+// Start: one composed first screen in nine styles (start/Hero.tsx), then a band for every place of the
+// navigation (start/Bands.tsx, Stage.tsx), each a door into its section. A member's own team and a caster's
+// work come first; the prizes stand here when the tournament has only one or two.
 
 import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useTournament } from '@/context/TournamentContext';
-import { useSeason } from '../../_shared/context';
+import { usePersona, useSeason } from '../../_shared/context';
 import { PlaceLink, useReducedMotion } from '../../_shared/nav';
-import { TeamCrest } from '../../_shared/pieces/basics';
 import { MatchRow } from '../../_shared/pieces/matches';
 import { useVariant } from '../../_shared/picker';
-import type { Place } from '../../_shared/places';
 import type { Season, SeasonMatch } from '../../_shared/season/season';
-import { Records } from './RecordPlates';
 import { StagePart } from './Stage';
+import { nowOf } from './stages';
+import { ONE_PRIZE, TWO_PRIZES } from '../../_shared/fixtures/startGames';
+import { useMoment } from './moment/model';
+import { Block, CasterBand, FormatBand, GamesBand, MyTeamBand, PickemTeaser, PrizesBand, StatsBand, TeamsBand } from './start/Bands';
 import { Hero, HERO_STYLES } from './start/Hero';
 import { useKit } from './start/media';
 import './start.css';
 
 // -- Below the first screen ------------------------------------------------------------------------
-
-function Block({ title, to, children, className }: { title: string; to: Place; children: React.ReactNode; className?: string }) {
-  return (
-    <section className={cn('v9-block min-w-0', className)}>
-      <PlaceLink to={to} className="v9-kicker font-logik-extended-bold block pb-2 mb-1 hover:underline underline-offset-4" style={{ borderBottom: '1px solid var(--line)' }}>{title}</PlaceLink>
-      {children}
-    </section>
-  );
-}
 
 /** What the results block lists (CLASSIC.md round 2, rule 10): on a match day (a match is on or still to
  * come today) that day's matches, live first, then to come, then played; on other days the latest results,
@@ -48,7 +40,11 @@ export function resultsOf(season: Season): { matchday: boolean; list: SeasonMatc
 function Results() {
   const t = useTranslations('v9');
   const season = useSeason();
-  const { matchday, list } = resultsOf(season);
+  const { matchday, list: all } = resultsOf(season);
+  // Etap turnieju shows the pairs of the round being played: they are not listed twice.
+  const now = nowOf(season);
+  const shown = new Set(now?.kind === 'playoffs' ? now.pairs.map((m) => m.id) : []);
+  const list = all.filter((m) => !shown.has(m.id));
   if (!list.length) return null;
   return (
     <Block title={matchday ? t('start.today') : t('start.results')} to={{ kind: 'schedule' }}>
@@ -89,47 +85,41 @@ function useOneLogo(media: React.RefObject<HTMLElement | null>) {
   }, [media]);
 }
 
-/** Before the draw: the teams already in, the prizes, the rules, as they were. */
-function SignUps() {
-  const t = useTranslations('v9');
-  const season = useSeason();
-  const prizes = season.world.bundle.prizes;
-  const rules = season.world.bundle.rules;
-  return (
-    <>
-      {season.signedUp.length > 0 && (
-        <Block title={t('start.signedUp')} to={{ kind: 'teams' }}>
-          <ul className="grid grid-cols-4 sm:grid-cols-6 gap-2 pt-3">{season.signedUp.slice(-12).reverse().map((x) => <li key={x.id}><PlaceLink to={x.place} title={x.name} className="grid place-items-center p-1.5 rounded-[4px] hover:bg-[var(--wash)]"><TeamCrest team={x} size={40} /></PlaceLink></li>)}</ul>
-        </Block>
-      )}
-      {season.has.prizes && prizes.length > 0 && <Block title={t('start.prizes')} to={{ kind: 'prizes' }}><ul>{prizes.slice(0, 4).map((p) => <li key={p.id} className="py-2 text-[14px]" style={{ borderBottom: '1px solid var(--line)' }}><span className="block text-[11px] uppercase tracking-[0.14em]" style={{ color: 'var(--ink-muted)' }}>{p.category}</span>{p.description}</li>)}</ul></Block>}
-      {rules.length > 0 && <Block title={t('start.rules')} to={{ kind: 'rules' }}><ol>{rules.slice(0, 5).map((s, i) => <li key={s.id} className="flex gap-3 py-2 text-[14px]" style={{ borderBottom: '1px solid var(--line)' }}><span className="tabular-nums w-4 text-right" style={{ color: 'var(--ink-muted)' }}>{i + 1}</span><span className="min-w-0">{s.title}</span></li>)}</ol></Block>}
-    </>
-  );
-}
-
 // -- The page --------------------------------------------------------------------------------------
 
 export function Start() {
   const { tournament } = useTournament();
   const season = useSeason();
+  const persona = usePersona();
   const t = useTranslations('v9');
   const media = useRef<HTMLDivElement>(null);
   useOneLogo(media);
   const style = useVariant('hero', 'Styl Startu', HERO_STYLES, useKit().own);
+  const pool = [null, ONE_PRIZE, TWO_PRIZES][useVariant('start-prizes', 'Nagrody na Starcie', ['Jak w turnieju', 'Jedna', 'Dwie']) - 1];
+  const moment = useMoment();
+  const prizes = pool && <PrizesBand pool={pool} />;
+  const over = season.phase === 'over';
   return (
     <div className="v9-start">
       <h1 data-screen-title tabIndex={-1} className="sr-only">{tournament?.name ?? t('words.start')}</h1>
-      <Hero n={style} prizes media={media} cue={<ScrollCue target="v9-stage" />} />
-      <StagePart />
-      {season.drawn ? (
-        <div className="v9-gutter py-10 flex flex-col gap-12">
-          <Results />
-          <Records />
-        </div>
-      ) : (
-        <div className="v9-gutter py-10 grid gap-x-12 gap-y-10 grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]"><SignUps /></div>
-      )}
+      <Hero n={style} prizes={!pool} media={media} cue={<ScrollCue target="v9-below" />} />
+      <div id="v9-below">
+        {season.drawn ? (
+          <>
+            {(persona.team || persona.isCaster) && !over && <div className="v9-gutter sb-first"><MyTeamBand moment={moment} /><CasterBand /></div>}
+            {over && prizes && <div className="v9-gutter sb-first">{prizes}</div>}
+            <StagePart />
+            <div className="v9-gutter sb"><Results /><TeamsBand /><StatsBand /><GamesBand />{!over && prizes}</div>
+          </>
+        ) : (
+          <>
+            {persona.team && <div className="v9-gutter sb-first"><MyTeamBand moment={moment} /></div>}
+            {prizes && <div className="v9-gutter sb-first">{prizes}</div>}
+            <StagePart />
+            <div className="v9-gutter sb">{style !== 9 && <TeamsBand />}<div className="sb-games" data-n={season.has.pickem ? 2 : 1}><FormatBand />{season.has.pickem && <PickemTeaser />}</div></div>
+          </>
+        )}
+      </div>
     </div>
   );
 }

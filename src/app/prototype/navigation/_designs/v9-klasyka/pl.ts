@@ -89,6 +89,11 @@ export const pl = {
     sponsors: 'Sponsorzy',
   },
   hero: { noTime: 'Termin do ustalenia', places: '{in} z {all, plural, one {# miejsca} other {# miejsc}} zajęte' },
+  band: {
+    place: '{n}. miejsce', todo: 'Do zrobienia', noCaster: 'Mecze bez castera', more: '{n, plural, one {# mecz} few {# mecze} many {# meczów} other {# meczu}}',
+    lock: 'typy do {date}, {time}', whoWins: 'Kto wygra turniej?', whoWon: 'Kto miał wygrać?', bestFive: 'Najlepsza piątka', lastCards: 'Karty z ostatniego meczu',
+    alive: 'w grze: {n} z {all, plural, one {# drużyny} other {# drużyn}}', format: 'Format', rounds: '{n, plural, one {# runda} few {# rundy} many {# rund} other {# rundy}}', groups: '{n, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}}',
+  },
   stage: {
     title: 'Etap turnieju',
     registration: 'Zapisy',

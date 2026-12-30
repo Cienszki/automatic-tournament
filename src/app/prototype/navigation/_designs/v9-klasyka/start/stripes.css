@@ -12,6 +12,6 @@
 .sp-measure { position: absolute; visibility: hidden; white-space: nowrap; }
 .sp-words { position: absolute; top: 24px; bottom: 26px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; transform: skewX(16deg); animation: sp-in 260ms 90ms both; }
 .sp-big { position: relative; flex: 1 1 0; min-height: 0; max-height: 170px; display: block; }
-.sp-line { font-size: 15px; line-height: 1.35; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .82); }
+.sp-line { white-space: nowrap; font-size: 15px; line-height: 1.35; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .82); }
 @keyframes sp-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sp-stripe { transition: none; } .sp-words { animation: none; } }
