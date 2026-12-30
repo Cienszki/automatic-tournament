@@ -1,58 +1,61 @@
 'use client';
 
 // Below Start's first screen: one band for every place of the navigation, each a door to its place and each drawn
-// its own way (WP-91): the member's team, the caster's work, all the teams as stripes, the newest record with its
-// hero, the games side by side, the prizes, and during sign-ups who is in and how the tournament is played.
+// its own way (WP-91): the member's team, the caster's work, one team, the record beaten last, the games side by
+// side, and the prizes when there are only one or two. A teaser shows a little and leaves the rest to its page.
 
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { CHAMFER_CLIP as CHAMFER } from '@/components/ui/chamfer';
+import { rankPlayers } from '@/features/stats/domain/rank';
 import { cn } from '@/lib/utils';
 import { HeroRender } from '@/components/stats-lab/kit';
 import { useNow, usePersona, useSeason } from '../../../_shared/context';
 import { teamColor } from '../../../_shared/fixtures/crests';
 import type { PrizeItem, PrizePool } from '../../../_shared/fixtures/prizes';
-import { placesOf } from '../../../_shared/fixtures/registration';
 import { PICK_SHARES } from '../../../_shared/fixtures/startGames';
-import { standingOf } from '../../../_shared/fixtures/teams';
 import { PlaceLink } from '../../../_shared/nav';
-import { PlayerAvatar, TeamCrest, useBox } from '../../../_shared/pieces/basics';
+import { HeroWide, PlayerAvatar, TeamCrest } from '../../../_shared/pieces/basics';
 import { useCastable } from '../../../_shared/pieces/casters';
 import { CrestFill } from '../../../_shared/pieces/crestTile';
-import { MatchRow, untilText } from '../../../_shared/pieces/matches';
+import { MatchRow } from '../../../_shared/pieces/matches';
 import { RoleIcon } from '../../../_shared/pieces/team';
 import type { Place } from '../../../_shared/places';
 import { fantasyRounds, pickemLock, roundScores } from '../../../_shared/season/games';
-import { finalOrder, stillIn } from '../../../_shared/season/prizeRace';
+import { finalOrder } from '../../../_shared/season/prizeRace';
 import { words } from '../../../_shared/season/time';
-import { ROLES, type Team } from '../../../_shared/season/world';
+import { ROLES } from '../../../_shared/season/world';
 import { MY_TEAM } from '../model';
 import type { Moment } from '../moment/model';
-import { shortName } from '../pasy';
-import { startRecords, type StartRecord } from '../startRecords';
-import { stepsOf } from '../stages';
-import { useTasks } from '../tasks';
+import { startRecords } from '../startRecords';
+import { useTasks, type Task } from '../tasks';
 import { BigText } from './BigText';
-import { Stripes } from './Stripes';
-import '../teams.css';
 import './bands.css';
 
 const CardFan = dynamic(() => import('./CardFan'), { ssr: false, loading: () => <div className="sb-fan" style={{ height: 288 }} /> });
 
-export function Block({ title, to, note, children, className }: { title: string; to: Place; note?: React.ReactNode; children: React.ReactNode; className?: string }) {
+/** A part of Start that opens its place wherever it is clicked. What has a door of its own inside (a match, a
+ * button) carries `sb-door` (or is a match row) and stands above that link. */
+export function Area({ to, label, children, className }: { to: Place; label: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn('v9-block min-w-0', className)}>
-      <div className="sb-head"><PlaceLink to={to} className="v9-kicker font-logik-extended-bold hover:underline underline-offset-4">{title}</PlaceLink>{note && <span>{note}</span>}</div>
-      {children}
+    <section className={cn('sb-area', className)} aria-label={label}>
+      <PlaceLink to={to} className="sb-area-link" aria-label={label} />
+      <div className="sb-area-in">{children}</div>
     </section>
   );
 }
+
+const Play = ({ to, children }: { to: Place; children: React.ReactNode }) => <PlaceLink to={to} className="sb-door sb-play font-logik-extended-bold" style={{ clipPath: CHAMFER }}>{children}</PlaceLink>;
 
 /** "3–1", with the draws between when there are any. */
 const recordText = (r: { w: number; d: number; l: number }) => (r.d ? `${r.w}–${r.d}–${r.l}` : `${r.w}–${r.l}`);
 
 // -- Moja drużyna ------------------------------------------------------------------------------------
 
+const NO_FORM = { W: 'wygrana', D: 'remis', L: 'porażka' } as const;
+
+/** What a member needs now: how the team stands, what is to be done and until when, the next rival, their own play. */
 export function MyTeamBand({ moment }: { moment: Moment | null }) {
   const t = useTranslations('v9');
   const season = useSeason();
@@ -60,35 +63,67 @@ export function MyTeamBand({ moment }: { moment: Moment | null }) {
   const now = useNow(30_000);
   const tasks = useTasks();
   const team = persona.team;
+  const me = useMemo(() => {
+    const p = persona.player && season.hasStats ? season.model.playerById.get(persona.player.id) : undefined;
+    if (!p?.games) return null;
+    const same = rankPlayers(season.model, 'score', 'avg', 1).filter((r) => r.player.role === p.role && Number.isFinite(r.value));
+    const i = same.findIndex((r) => r.player.id === p.id);
+    return i < 0 ? null : { place: i + 1, of: same.length, value: same[i].value, heroes: p.heroes.filter((h) => h.heroId).slice(0, 3) };
+  }, [persona.player, season]);
   if (!team) return null;
-  const open = tasks.list.filter((x) => !x.done);
-  const task = open[0];
+  const open = tasks.list.filter((x) => !x.done).slice(0, 3);
   const next = season.drawn ? season.nextOf(team.id) : null;
-  // The first screen already shows the member's own match: it is not said twice.
+  const opp = next ? season.opponent(next, team.id) : null;
+  // The first screen already says when the member's own match is: here only against whom, and what they play.
   const shown = moment?.kind === 'next' && moment.ours || moment?.kind === 'live' && next?.id === moment.match.id;
-  const opp = next && !shown ? season.opponent(next, team.id) : null;
   const at = next?.at ? words(next.at, season.zone) : null;
-  const due = task?.due ? words(task.due, season.zone) : null;
+  const until = next && !next.at && next.deadline ? words(next.deadline, season.zone) : null;
+  const rivals = opp && season.hasStats ? (season.model.teamById.get(opp.id)?.heroPicks ?? []).filter((h) => h.heroId).slice(0, 5) : [];
   const r = season.recordOfTeam(team.id);
-  const taskName = !task ? null : task.id === 'roster' && !task.match ? t('desk.rosterRound', { round: task.round ?? '' })
-    : task.id === 'availability' || task.id === 'squad' ? t(`desk.${task.id}`) : t(`desk.${task.id}`, { team: (task.match && season.opponent(task.match, team.id)?.name) ?? '' });
+  const form = season.matchesOf(team.id).filter((m) => m.status === 'done').sort((a, b) => a.end - b.end).slice(-5).map((m) => season.resultFor(m, team.id)).filter((x) => x !== null);
+  const rank = (id: string) => (season.phase === 'stage' ? t('band.place', { n: season.rankOf(id) }) : null);
+  const nameOf = (x: Task) => (x.id === 'roster' && !x.match ? t('desk.rosterRound', { round: x.round ?? '' })
+    : x.id === 'availability' || x.id === 'squad' ? t(`desk.${x.id}`) : t(`desk.${x.id}`, { team: (x.match && season.opponent(x.match, team.id)?.name) ?? '' }));
   return (
     <section className="sb-mine" style={{ ['--c' as string]: teamColor(team) }} aria-label={t('phone.words.myteam')}>
-      <span aria-hidden className="sb-mine-tile"><CrestFill team={team} w={132} h={132} big /></span>
       <PlaceLink to={MY_TEAM} className="sb-mine-team">
-        <span className="sb-mine-name"><BigText text={team.name} max={40} lines={2} valign="middle" style={{ color: 'var(--ink-title)' }} /></span>
-        {season.drawn && <span className="sb-quiet">{[season.phase === 'stage' ? t('band.place', { n: season.rankOf(team.id) }) : null, recordText(r)].filter(Boolean).join(' · ')}</span>}
+        <TeamCrest team={team} size={96} />
+        <span className="min-w-0">
+          <b className="font-logik-extended-bold">{team.name}</b>
+          {season.drawn && <span className="sb-mine-rank">{[rank(team.id), recordText(r)].filter(Boolean).join(' · ')}</span>}
+          {form.length > 0 && <span className="sb-form">{form.map((x, i) => <i key={i} data-r={x} title={NO_FORM[x]}>{x === 'W' ? 'W' : x === 'L' ? 'P' : 'R'}</i>)}</span>}
+        </span>
       </PlaceLink>
-      {opp && next && (
-        <PlaceLink to={next.place} className="sb-mine-next">
-          <TeamCrest team={opp} size={52} />
-          <span><small>{t('start.next')}</small><b>{opp.name}</b><span className="sb-quiet">{at ? `${at.weekday} ${at.dateLong}, ${at.time}` : t('hero.noTime')}</span></span>
+      {(open.length > 0 || tasks.list.length > 0) && (
+        <PlaceLink to={MY_TEAM} className="sb-mine-cell">
+          <small>{open.length ? t('band.todo') : t('desk.allDone')}</small>
+          {open.map((x) => {
+            const due = x.due ? words(x.due, season.zone) : null;
+            return <span key={`${x.id}${x.match?.id ?? ''}`} className="sb-todo"><b>{nameOf(x)}</b>{due && <span className="sb-quiet" data-late={x.due! < now ? '' : undefined}>{x.due! < now ? t('desk.late') : `${due.weekday} ${due.date}, ${due.time}`}</span>}</span>;
+          })}
         </PlaceLink>
       )}
-      {task && taskName && (
-        <PlaceLink to={MY_TEAM} className="sb-mine-task">
-          <small>{t('band.todo')}</small><b>{taskName}</b>
-          {due && <span className="sb-quiet">{t('desk.due', { day: due.weekday, date: due.date, time: due.time })} · {task.due! < now ? t('desk.late') : untilText(task.due!, now)}</span>}
+      {next && opp && (
+        <PlaceLink to={{ kind: 'prep', pair: [team.slug, opp.slug] }} className="sb-mine-cell">
+          <small>{t('band.rival')}</small>
+          <span className="sb-rival"><TeamCrest team={opp} size={52} /><span className="min-w-0"><b>{opp.name}</b>
+            <span className="sb-quiet">{[rank(opp.id), recordText(season.recordOfTeam(opp.id))].filter(Boolean).join(' · ')}</span>
+            {!shown && <span className="sb-quiet">{at ? `${at.weekday} ${at.dateLong}, ${at.time}` : until ? t('band.playUntil', { date: until.dateLong }) : t('hero.noTime')}</span>}
+          </span></span>
+          {rivals.length > 0 && <span className="sb-heroes">{rivals.map((h) => <span key={h.heroId}><HeroWide heroId={h.heroId} width={58} /><small>{h.games}×</small></span>)}</span>}
+        </PlaceLink>
+      )}
+      {me && persona.player && (
+        <PlaceLink to={persona.player.place} className="sb-mine-cell">
+          <small>{t('band.you')}</small>
+          <span className="sb-you"><PlayerAvatar player={persona.player} size={52} /><span><b className="font-logik-extended-bold">{me.value.toFixed(1)}</b><span className="sb-quiet">{t('band.perGame')}</span></span>
+            <span><b className="font-logik-extended-bold">{me.place}.</b><span className="sb-quiet">{t('band.onRole', { n: me.of })}</span></span></span>
+        </PlaceLink>
+      )}
+      {!season.drawn && (
+        <PlaceLink to={MY_TEAM} className="sb-mine-cell sb-mine-squad">
+          <small>{t('desk.squadTitle')}</small>
+          <span className="sb-squad">{team.players.filter((p) => !p.substitute).map((p) => <span key={p.id}><PlayerAvatar player={p} size={52} /><span>{p.name}</span></span>)}</span>
         </PlaceLink>
       )}
     </section>
@@ -106,96 +141,64 @@ export function CasterBand() {
   const free = season.upcoming.filter((m) => castable(m) === 'claim');
   if (!free.length) return null;
   return (
-    <Block title={t('band.noCaster')} to={{ kind: 'caster' }} note={free.length > 4 ? t('band.more', { n: free.length }) : null}>
-      <div className="v9-results">{free.slice(0, 4).map((m) => <MatchRow key={m.id} match={m} showDay className="!min-h-[54px]" />)}</div>
-    </Block>
+    <Area to={{ kind: 'caster' }} label={t('band.noCaster')}>
+      <p className="sb-ask font-logik-extended-bold !mb-2">{t('band.noCasterN', { n: free.length })}</p>
+      <div className="v9-results">{free.slice(0, 4).map((m) => <MatchRow key={m.id} match={m} showDay className="sb-match" />)}</div>
+    </Area>
   );
 }
 
-// -- Drużyny -----------------------------------------------------------------------------------------
+// -- Drużyny: one team, another at every visit -------------------------------------------------------
 
-function PhoneTeams({ teams }: { teams: readonly Team[] }) {
-  return (
-    <div className="v9-pasy-phone sb-phone-teams">
-      {teams.map((x) => (
-        <PlaceLink key={x.id} to={x.place} aria-label={x.name} style={{ ['--c' as string]: teamColor(x) }}>
-          <span aria-hidden className="v9-pasy-phone-crest"><CrestFill team={x} w={62} h={60} /></span>
-          <span aria-hidden className="v9-pasy-phone-tag">{x.name.length <= 7 ? x.name : shortName(x.name, x.tag)}</span>
-        </PlaceLink>
-      ))}
-    </div>
-  );
-}
-
-export function TeamsBand() {
+export function TeamCard() {
   const t = useTranslations('v9');
   const season = useSeason();
-  const [ref, box] = useBox<HTMLDivElement>();
-  const small = box.w > 0 && box.w < 800;
   const reg = !season.drawn;
   const teams = reg ? season.signedUp : season.teams;
-  if (!teams.length) return null;
-  const line = (x: Team) => {
-    if (reg) return null;
-    const r = season.recordOfTeam(x.id);
-    if (season.champion?.id === x.id) return t('start.champion');
-    const played = r.w + r.l + r.d > 0;
-    return played ? [season.phase === 'stage' ? t('band.place', { n: season.rankOf(x.id) }) : null, recordText(r)].filter(Boolean).join(' · ') : null;
-  };
-  const all = placesOf(season.world);
+  const [dice, setDice] = useState<number | null>(null);
+  useEffect(() => setDice(Math.random()), []);
+  if (!teams.length || dice === null) return <div className="sb-team" />;
+  const team = teams[Math.floor(dice * teams.length)];
+  const r = season.recordOfTeam(team.id);
+  const five = team.players.filter((p) => !p.substitute).slice(0, 5);
+  const line = reg ? null : [season.champion?.id === team.id ? t('start.champion') : season.phase === 'stage' ? t('band.place', { n: season.rankOf(team.id) }) : null, r.w + r.d + r.l ? recordText(r) : null].filter(Boolean).join(' · ');
   return (
-    <Block title={reg ? t('start.signedUp') : t('words.teams')} to={{ kind: 'teams' }} note={reg ? t('hero.places', { in: teams.length, all }) : null}>
-      <div ref={ref} className="sb-teams">
-        {box.w > 0 && (small
-          ? reg ? <ul className="sb-names">{teams.map((x) => <li key={x.id}><PlaceLink to={x.place}><TeamCrest team={x} size={28} /><span>{x.name}</span></PlaceLink></li>)}</ul> : <PhoneTeams teams={teams} />
-          : <Stripes teams={teams} places={reg ? all : 0} height={330} names wide={Math.min(560, box.w * 0.36)} first={(season.champion ?? teams.find((x) => reg || !standingOf(season, x)?.out) ?? teams[0]).id} line={line} />)}
+    <Area to={team.place} label={team.name} className="sb-team-area">
+      <div className="sb-team" style={{ ['--c' as string]: teamColor(team) }}>
+        <span aria-hidden className="sb-team-tile"><CrestFill team={team} w={200} h={236} big /></span>
+        <div className="sb-team-text">
+          <span className="sb-team-name"><BigText text={team.name} max={40} lines={2} valign="middle" style={{ color: '#fff' }} /></span>
+          {line && <span className="sb-team-line">{line}</span>}
+          <ul>{five.map((p) => <li key={p.id}><PlayerAvatar player={p} size={48} /><span>{p.name}</span></li>)}</ul>
+        </div>
       </div>
-    </Block>
+    </Area>
   );
 }
 
-// -- Statystyki --------------------------------------------------------------------------------------
+// -- Statystyki: the record beaten last --------------------------------------------------------------
 
-function Holder({ r, size }: { r: StartRecord; size: number }) {
-  const h = r.holder;
-  return (
-    <span className="sb-holder">
-      {h.kind === 'team' ? <TeamCrest team={h.team} size={size} /> : <PlayerAvatar player={{ name: h.name, avatar: h.avatar }} size={size} />}
-      <span><b>{h.name}</b>{h.kind === 'player' && h.team && <span className="sb-quiet">{h.team.name}</span>}</span>
-    </span>
-  );
-}
-
-export function StatsBand() {
+export function RecordCard() {
   const t = useTranslations('v9');
   const season = useSeason();
-  const [big, ...rest] = startRecords(season, 3);
-  if (!big) return null;
-  const open = (r: StartRecord): Place => r.match?.place ?? { kind: 'stats-page', id: 'rekordy' };
-  const when = (r: StartRecord) => [r.opponent ? `${t('start.recordVs')} ${r.opponent.name}` : null, words(r.at, season.zone).dateLong].filter(Boolean).join(' · ');
+  const [r] = startRecords(season, 1);
+  if (!r) return null;
+  const h = r.holder;
   return (
-    <Block title={t('start.records')} to={{ kind: 'stats-page', id: 'rekordy' }}>
-      <div className="sb-stats" data-one={rest.length ? undefined : ''}>
-        <PlaceLink to={open(big)} className="sb-rec">
-          <span aria-hidden className="sb-rec-hero"><HeroRender heroId={big.heroId} sizes="900px" style={{ objectPosition: '50% 0' }} /></span>
-          <span className="sb-rec-text">
-            <span className="sb-label">{big.label}</span>
-            <span className="sb-rec-value"><BigText text={big.text} max={210} lines={1} valign="middle" style={{ color: 'var(--ink-title)' }} /></span>
-            <Holder r={big} size={52} />
-            <span className="sb-quiet">{when(big)}</span>
-            {big.beaten && <span className="sb-quiet">{t('start.recordBeat', { value: big.beaten.text, name: big.beaten.holder })}</span>}
-          </span>
-        </PlaceLink>
-        {rest.length > 0 && <div className="sb-recs">
-          {rest.map((r) => (
-            <PlaceLink key={r.key} to={open(r)} className="sb-rec2">
-              <span aria-hidden className="sb-rec2-hero"><HeroRender heroId={r.heroId} sizes="400px" style={{ objectPosition: '50% 0' }} /></span>
-              <span className="sb-rec2-text"><span className="sb-label">{r.label}</span><span className="sb-rec2-value font-logik-extended-bold">{r.text}</span><Holder r={r} size={36} /></span>
-            </PlaceLink>
-          ))}
-        </div>}
+    <Area to={{ kind: 'stats-page', id: 'rekordy' }} label={t('start.records')}>
+      <div className="sb-rec">
+        <span aria-hidden className="sb-rec-hero"><span><HeroRender heroId={r.heroId} sizes="500px" style={{ objectPosition: '50% 0' }} /></span></span>
+        <div>
+          <p className="sb-ask font-logik-extended-bold !mb-0">{t('band.newRecord')}</p>
+          <p className="sb-rec-value font-logik-extended-bold">{r.text}</p>
+          <p className="sb-rec-label">{r.label}</p>
+          <div className="sb-holder">
+            {h.kind === 'team' ? <TeamCrest team={h.team} size={40} /> : <PlayerAvatar player={{ name: h.name, avatar: h.avatar }} size={40} />}
+            <span><b>{h.name}</b><span className="sb-quiet">{[r.opponent ? `${t('start.recordVs')} ${r.opponent.name}` : null, words(r.at, season.zone).dateLong].filter(Boolean).join(' · ')}</span></span>
+          </div>
+        </div>
       </div>
-    </Block>
+    </Area>
   );
 }
 
@@ -209,10 +212,11 @@ export function PickemTeaser() {
   if (!teams.length) return null;
   const lock = pickemLock(season);
   const at = words(lock, season.zone);
+  const open = Number.isFinite(lock) && lock > now;
   const won = season.champion?.id;
   if (won && !teams.some((x) => x.id === won)) teams[teams.length - 1] = season.champion!;
   return (
-    <Block title={t('phone.words.pickem')} to={{ kind: 'pickem' }} note={Number.isFinite(lock) && lock > now ? t('band.lock', { date: at.dateLong, time: at.time }) : null}>
+    <Area to={{ kind: 'pickem' }} label={t('phone.words.pickem')} className="sb-game">
       <p className="sb-ask font-logik-extended-bold">{won ? t('band.whoWon') : t('band.whoWins')}</p>
       <ol className="sb-shares">
         {teams.map((x, i) => (
@@ -223,7 +227,8 @@ export function PickemTeaser() {
           </li>
         ))}
       </ol>
-    </Block>
+      <div className="sb-game-foot"><Play to={{ kind: 'pickem' }}>{open ? t('band.play') : t('band.see')}</Play>{open && <span className="sb-quiet">{t('band.lock', { date: at.dateLong, time: at.time })}</span>}</div>
+    </Area>
   );
 }
 
@@ -238,7 +243,7 @@ function FantasyTeaser() {
   const five = ROLES.map((role) => season.players.filter((p) => p.role === role && found.scores.has(p.id)).sort((a, b) => found.scores.get(b.id)! - found.scores.get(a.id)!)[0]).filter(Boolean);
   const max = Math.max(...five.map((p) => found.scores.get(p.id)!));
   return (
-    <Block title={t('phone.words.fantasy')} to={{ kind: 'fantasy' }} note={found.r.label}>
+    <Area to={{ kind: 'fantasy' }} label={t('phone.words.fantasy')} className="sb-game">
       <p className="sb-ask font-logik-extended-bold">{t('band.bestFive')}</p>
       <ol className="sb-five">
         {five.map((p) => {
@@ -246,16 +251,17 @@ function FantasyTeaser() {
           const team = season.team(p.teamId);
           return (
             <li key={p.id} data-top={n === max ? '' : undefined} style={{ ['--c' as string]: team ? teamColor(team) : 'var(--accent)', ['--n' as string]: n / max }}>
-              <PlaceLink to={p.place}>
+              <div>
                 <PlayerAvatar player={p} size={56} />
                 <i><b className="font-logik-extended-bold">{n.toLocaleString('pl-PL', { maximumFractionDigits: 1, minimumFractionDigits: 1 })}</b><RoleIcon role={p.role} className="w-5 h-5" /></i>
                 <span>{p.name}</span>
-              </PlaceLink>
+              </div>
             </li>
           );
         })}
       </ol>
-    </Block>
+      <div className="sb-game-foot"><Play to={{ kind: 'fantasy' }}>{season.phase === 'over' ? t('band.see') : t('band.play')}</Play><span className="sb-quiet">{found.r.label}</span></div>
+    </Area>
   );
 }
 
@@ -271,7 +277,7 @@ export function GamesBand() {
     <div className="sb-games" data-n={n}>
       {pickem && <PickemTeaser />}
       {fantasy && <FantasyTeaser />}
-      {cards && <Block title={t('phone.words.cards')} to={{ kind: 'cards' }}><p className="sb-ask font-logik-extended-bold">{t('band.lastCards')}</p><PlaceLink to={{ kind: 'cards' }} aria-label={t('phone.words.cards')} className="block"><CardFan /></PlaceLink></Block>}
+      {cards && <Area to={{ kind: 'cards' }} label={t('phone.words.cards')} className="sb-game"><p className="sb-ask font-logik-extended-bold">{t('band.lastCards')}</p><CardFan /><div className="sb-game-foot"><Play to={{ kind: 'cards' }}>{t('band.play')}</Play></div></Area>}
     </div>
   );
 }
@@ -292,56 +298,19 @@ function Prize({ items }: { items: PrizeItem[] }) {
 
 export function PrizesBand({ pool }: { pool: PrizePool }) {
   const t = useTranslations('v9');
-  const season = useSeason();
-  const order = finalOrder(season);
-  const alive = season.drawn && !order.length ? stillIn(season) : [];
+  const order = finalOrder(useSeason());
   return (
-    <section className="sb-prizes" data-n={pool.places.length} aria-labelledby="sb-prizes">
-      <div className="sb-head"><h2 id="sb-prizes" className="v9-kicker font-logik-extended-bold">{t('start.prizes')}</h2></div>
-      <ol>
-        {pool.places.map((p, i) => {
-          const won = order[p.from - 1];
-          return (
-            <li key={p.from} data-metal={i ? 'silver' : 'gold'} data-alone={pool.places.length === 1 && !won && !alive.length ? '' : undefined}>
-              {pool.places.length > 1 && <span className="sb-mark font-logik-extended-bold">{p.from}</span>}
-              <Prize items={p.items} />
-              {won ? <PlaceLink to={won.place} className="sb-won"><TeamCrest team={won} size={i ? 56 : 84} /><span className="font-logik-extended-bold">{won.name}</span></PlaceLink>
-                : i === 0 && alive.length > 0 ? <span className="sb-race"><span>{alive.slice(0, 16).map((x) => <PlaceLink key={x.id} to={x.place} aria-label={x.name}><TeamCrest team={x} size={alive.length > 8 ? 32 : 44} /></PlaceLink>)}</span><small className="sb-quiet">{t('band.alive', { n: alive.length, all: season.teams.length })}</small></span> : null}
-            </li>
-          );
-        })}
-      </ol>
+    <section className="sb-prizes" aria-label={t('start.prizes')}>
+      {pool.places.map((p, i) => {
+        const won = order[p.from - 1];
+        return (
+          <div key={p.from} data-metal={i ? 'silver' : 'gold'}>
+            <span className="sb-mark font-logik-extended-bold">{p.from}</span>
+            <Prize items={p.items} />
+            {won && <PlaceLink to={won.place} className="sb-won"><TeamCrest team={won} size={32} /><span>{won.name}</span></PlaceLink>}
+          </div>
+        );
+      })}
     </section>
-  );
-}
-
-// -- During sign-ups: how it will be played ----------------------------------------------------------
-
-export function FormatBand() {
-  const t = useTranslations('v9');
-  const season = useSeason();
-  const { world } = season;
-  const steps = stepsOf(season).filter((s) => s.kind === 'stage' || s.kind === 'bracket' || s.kind === 'final');
-  const rows = steps.map((s) => {
-    const id = s.id.replace(/:final$/, '');
-    const stage = world.stages.find((x) => x.id === id);
-    const list = world.matches.filter((m) => m.stageId === id && !m.bye && m.kind !== 'showmatch');
-    const last = [...list].sort((a, b) => b.end - a.end);
-    const final = last.find((m) => !m.nextWinner && m.side !== 'third_place') ?? last[0];
-    const of = s.kind === 'final' ? [final] : list.filter((m) => m !== final || s.kind === 'stage');
-    const count = new Map<number, number>();
-    for (const m of of) if (m) count.set(m.bestOf, (count.get(m.bestOf) ?? 0) + 1);
-    const best = [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 1;
-    const size = new Set(list.flatMap((m) => [m.a, m.b]).filter(Boolean)).size;
-    const what = s.kind === 'final' ? null : s.rounds ? t('band.rounds', { n: s.rounds }) : s.kind === 'bracket' ? t('links.teams', { n: size }) : world.groups.length > 1 ? t('band.groups', { n: world.groups.length }) : null;
-    const from = words(s.start, season.zone);
-    const to = words(s.end, season.zone);
-    return { id: s.id, name: s.kind === 'final' ? t('stage.final') : stage?.kind === 'swiss' ? 'Swiss' : s.name, line: [what, `BO${best}`].filter(Boolean).join(' · '), when: from.date === to.date ? from.dateLong : from.month === to.month ? `${from.day}–${to.dateLong}` : `${from.dateLong} – ${to.dateLong}` };
-  });
-  if (!rows.length) return null;
-  return (
-    <Block title={t('band.format')} to={{ kind: 'rules' }}>
-      <ol className="sb-format">{rows.map((r) => <li key={r.id}><b className="font-logik-extended-bold">{r.name}</b><span>{r.line}</span><span className="sb-quiet">{r.when}</span></li>)}</ol>
-    </Block>
   );
 }

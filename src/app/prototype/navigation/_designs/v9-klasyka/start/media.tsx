@@ -11,7 +11,7 @@ import { heroRender } from '@/lib/stats-lab/heroes';
 import { slotVideo } from '@/lib/hero-video';
 import { imageCopies, isResizable } from '@/ui/image-copies';
 import { useSeason } from '../../../_shared/context';
-import { CLIP_FIXTURE, heroKit, type Cropped, type HeroKit, type Side } from '../../../_shared/fixtures/heroMedia';
+import { CLIP_FIXTURE, heroKit, type Cropped, type HeroKit, type Side, type Still as StillArt } from '../../../_shared/fixtures/heroMedia';
 import { BigText } from './BigText';
 
 const never = () => () => {};
@@ -62,16 +62,18 @@ const Render = ({ hero, mirror, className }: { hero: number; mirror?: boolean; c
   return src ? <img src={copy(src, 1920)} alt="" draggable={false} className={className} style={mirror ? { ['--m' as string]: -1 } : undefined} /> : null;
 };
 
-/** One still artwork that fills its box: the organizer's own pictures put together, or a hero in the theme's light. */
-export function Still({ className, drift }: { className?: string; drift?: boolean }) {
+/** One still artwork that fills its box: the organizer's own pictures put together, or a hero in the theme's light.
+ * `on` false: hidden, for a show of several. */
+export function Still({ still, on = true, className }: { still?: StillArt; on?: boolean; className?: string }) {
   const kit = useKit();
   const { theme } = useTournament();
+  const x = still ?? kit.still;
   return (
-    <div aria-hidden className={cn('st-still', drift && 'st-drift', className)} data-art={kit.still.hero ? 'hero' : 'own'}>
-      {kit.still.hero ? <><span className="st-still-light" /><Render hero={kit.still.hero} mirror={kit.still.mirror} className="st-still-hero" /></>
+    <div aria-hidden className={cn('st-still', className)} data-art={x.hero ? 'hero' : 'own'} data-off={on ? undefined : ''}>
+      {x.hero ? <><span className="st-still-light" /><Render hero={x.hero} mirror={x.mirror} className="st-still-hero" /></>
         : <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {theme.backgroundImageUrl && <img src={copy(theme.backgroundImageUrl, 1920)} alt="" className="st-still-bg" style={{ objectPosition: kit.still.focus }} />}
+          {theme.backgroundImageUrl && <img src={copy(theme.backgroundImageUrl, 1920)} alt="" className="st-still-bg" style={{ objectPosition: x.focus }} />}
           {kit.right.pic && <span className="st-still-branch"><Whole pic={kit.right.pic} at="xMaxYMin" /></span>}
         </>}
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 // The words of Start's first screen: the tournament's title, its description, and the links row (Discord,
-// Zwiastun, Regulamin, Nagrody, Poprzednie edycje, the socials).
+// Zwiastun, Regulamin, Nagrody, Inne turnieje, the socials).
 
 import { ChevronDown, Youtube } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -57,6 +57,8 @@ function usePlacement(open: boolean, trigger: React.RefObject<HTMLElement | null
   return place;
 }
 
+/** The other tournaments the organizer put together with this one, in no order of time. FIXTURE: here all of them;
+ * the finished product shows the group made in the organizer's panel, and nothing when there is none. */
 function Editions() {
   const t = useTranslations('v9');
   const season = useSeason();
@@ -101,7 +103,7 @@ function Editions() {
   );
 }
 
-/** Discord, Zwiastun, Regulamin, Nagrody, Poprzednie edycje and the socials, on the first screen. */
+/** Discord, Zwiastun, Regulamin, Nagrody, Inne turnieje and the socials, on the first screen. */
 export function LinksRow({ prizes }: { prizes: boolean }) {
   const t = useTranslations('v9');
   const season = useSeason();

@@ -111,17 +111,6 @@ html.v9-locked { overflow: hidden; }
 @media (min-width: 2560px) { .v9-wide-only { display: flex !important; } }
 
 /* Etap turnieju: a band across the page, the stages on a line, what matters now under them. */
-.v9-stage { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 60%, transparent), transparent 85%); }
-.v9-now-cols { display: grid; gap: 28px 56px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.v9-now-groups { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
-.v9-now-head { display: flex; align-items: center; min-height: 34px; padding-bottom: 6px; margin-bottom: 2px; border-bottom: 1px solid var(--line-strong); }
-.v9-now-row { border-bottom: 1px solid var(--line); color: var(--ink); transition: background-color 150ms; }
-.v9-now-row:hover, .v9-now-row:focus-visible { background: var(--wash); }
-.v9-now-row[data-through] { box-shadow: inset 2px 0 0 var(--accent); }
-.v9-qualify { display: flex; align-items: center; gap: 8px; height: 20px; }
-.v9-qualify::before { content: ""; flex: 1; height: 2px; background: var(--accent); }
-.v9-qualify span { order: 2; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--mark); white-space: nowrap; }
-.v9-now-pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); column-gap: 40px; }
 
 /* -- Drużyny: a phone swipes through the crests instead of a wall of them -------------------------- */
 

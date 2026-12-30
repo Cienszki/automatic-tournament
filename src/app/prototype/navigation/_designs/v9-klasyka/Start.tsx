@@ -1,13 +1,12 @@
 'use client';
 
-// Start: one composed first screen in nine styles (start/Hero.tsx), then a band for every place of the
+// Start: one composed first screen in ten styles (start/Hero.tsx), then a band for every place of the
 // navigation (start/Bands.tsx, Stage.tsx), each a door into its section. A member's own team and a caster's
 // work come first; the prizes stand here when the tournament has only one or two.
 
 import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
-import { cn } from '@/lib/utils';
 import { useTournament } from '@/context/TournamentContext';
 import { usePersona, useSeason } from '../../_shared/context';
 import { PlaceLink, useReducedMotion } from '../../_shared/nav';
@@ -18,7 +17,7 @@ import { StagePart } from './Stage';
 import { nowOf } from './stages';
 import { ONE_PRIZE, TWO_PRIZES } from '../../_shared/fixtures/startGames';
 import { useMoment } from './moment/model';
-import { Block, CasterBand, FormatBand, GamesBand, MyTeamBand, PickemTeaser, PrizesBand, StatsBand, TeamsBand } from './start/Bands';
+import { Area, CasterBand, GamesBand, MyTeamBand, PickemTeaser, PrizesBand, RecordCard, TeamCard } from './start/Bands';
 import { Hero, HERO_STYLES } from './start/Hero';
 import { useKit } from './start/media';
 import './start.css';
@@ -47,9 +46,9 @@ function Results() {
   const list = all.filter((m) => !shown.has(m.id));
   if (!list.length) return null;
   return (
-    <Block title={matchday ? t('start.today') : t('start.results')} to={{ kind: 'schedule' }}>
-      <div className="v9-results">{list.map((m, i) => <MatchRow key={m.id} match={m} showDay={!matchday} className={cn('!min-h-[54px]', !matchday && i >= 4 && 'v9-wide-only')} />)}</div>
-    </Block>
+    <Area to={{ kind: 'schedule' }} label={matchday ? t('start.today') : t('start.results')}>
+      <div>{list.slice(0, 5).map((m) => <MatchRow key={m.id} match={m} showDay={!matchday} className="sb-match" />)}</div>
+    </Area>
   );
 }
 
@@ -95,6 +94,7 @@ export function Start() {
   const media = useRef<HTMLDivElement>(null);
   useOneLogo(media);
   const style = useVariant('hero', 'Styl Startu', HERO_STYLES, useKit().own);
+  const glow = useVariant('glow', 'Poświata pod logo', ['Wyłączona', 'Włączona']) === 2;
   const pool = [null, ONE_PRIZE, TWO_PRIZES][useVariant('start-prizes', 'Nagrody na Starcie', ['Jak w turnieju', 'Jedna', 'Dwie']) - 1];
   const moment = useMoment();
   const prizes = pool && <PrizesBand pool={pool} />;
@@ -102,23 +102,15 @@ export function Start() {
   return (
     <div className="v9-start">
       <h1 data-screen-title tabIndex={-1} className="sr-only">{tournament?.name ?? t('words.start')}</h1>
-      <Hero n={style} prizes={!pool} media={media} cue={<ScrollCue target="v9-below" />} />
+      <Hero n={style} glow={glow} prizes={!pool} media={media} cue={<ScrollCue target="v9-below" />} />
       <div id="v9-below">
-        {season.drawn ? (
-          <>
-            {(persona.team || persona.isCaster) && !over && <div className="v9-gutter sb-first"><MyTeamBand moment={moment} /><CasterBand /></div>}
-            {over && prizes && <div className="v9-gutter sb-first">{prizes}</div>}
-            <StagePart />
-            <div className="v9-gutter sb"><Results /><TeamsBand /><StatsBand /><GamesBand />{!over && prizes}</div>
-          </>
-        ) : (
-          <>
-            {persona.team && <div className="v9-gutter sb-first"><MyTeamBand moment={moment} /></div>}
-            {prizes && <div className="v9-gutter sb-first">{prizes}</div>}
-            <StagePart />
-            <div className="v9-gutter sb">{style !== 9 && <TeamsBand />}<div className="sb-games" data-n={season.has.pickem ? 2 : 1}><FormatBand />{season.has.pickem && <PickemTeaser />}</div></div>
-          </>
-        )}
+        {!over && (persona.team || persona.isCaster) && <div className="v9-gutter sb-first"><MyTeamBand moment={moment} />{season.drawn && <CasterBand />}</div>}
+        <StagePart results={<Results />} />
+        <div className="v9-gutter sb">
+          {prizes}
+          <div className="sb-two"><TeamCard />{season.drawn ? <RecordCard /> : season.has.pickem && <PickemTeaser />}</div>
+          {season.drawn && <GamesBand />}
+        </div>
       </div>
     </div>
   );

@@ -45,29 +45,24 @@ function Pair({ a, b, middle, label }: { a: Side; b: Side; middle: React.ReactNo
   );
 }
 
-/** The other matches on at the same time: each in one line with both names, the score and a link. */
-export function AlsoLive({ list }: { list: readonly SeasonMatch[] }) {
+/** The other matches on at the same time, always one line: crests and the score, and how many more there are. */
+function AlsoLive({ list }: { list: readonly SeasonMatch[] }) {
   const t = useTranslations('v9');
   const season = useSeason();
   if (!list.length) return null;
+  const shown = list.slice(0, list.length > 3 ? 2 : 3);
   return (
-    <div className="wm2-also">
-      <div className="wm2-also-head">{t('start.alsoLive')}</div>
-      <ul>
-        {list.map((x) => {
-          const a = season.team(x.a);
-          const b = season.team(x.b);
-          return (
-            <li key={x.id}>
-              <PlaceLink to={x.place} className="wm2-also-row group">
-                <span className="wm2-also-side"><span className="wm2-also-name">{a?.name}</span><TeamCrest team={a} size={22} /></span>
-                <span className="wm2-also-score font-logik-extended-bold"><span aria-hidden className="wm2-dot nav-live-dot" />{x.scoreA ?? 0}:{x.scoreB ?? 0}</span>
-                <span className="wm2-also-side wm2-also-b"><TeamCrest team={b} size={22} /><span className="wm2-also-name">{b?.name}</span></span>
-              </PlaceLink>
-            </li>
-          );
-        })}
-      </ul>
+    <div className="wm2-also" aria-label={t('start.alsoLive')} role="group">
+      {shown.map((x) => {
+        const a = season.team(x.a);
+        const b = season.team(x.b);
+        return (
+          <PlaceLink key={x.id} to={x.place} className="wm2-also-row" aria-label={`${a?.name} ${x.scoreA ?? 0}:${x.scoreB ?? 0} ${b?.name}`} title={`${a?.name} – ${b?.name}`}>
+            <TeamCrest team={a} size={26} /><span className="font-logik-extended-bold">{x.scoreA ?? 0}:{x.scoreB ?? 0}</span><TeamCrest team={b} size={26} />
+          </PlaceLink>
+        );
+      })}
+      {list.length > shown.length && <PlaceLink to={{ kind: 'schedule' }} className="v9-link">{t('start.moreLive', { n: list.length - shown.length })}</PlaceLink>}
     </div>
   );
 }

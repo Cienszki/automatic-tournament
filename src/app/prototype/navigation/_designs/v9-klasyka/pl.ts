@@ -44,7 +44,7 @@ export const pl = {
     trailer: 'Zwiastun',
     rules: 'Regulamin',
     prizes: 'Nagrody',
-    editions: 'Poprzednie edycje',
+    editions: 'Inne turnieje',
     sponsors: 'Partnerzy',
     champion: 'Mistrz: {name}',
     teams: '{n, plural, one {# drużyna} few {# drużyny} many {# drużyn} other {# drużyny}}',
@@ -83,6 +83,7 @@ export const pl = {
     prizes: 'Nagrody',
     rules: 'Regulamin',
     alsoLive: 'Również na żywo',
+    moreLive: '{n, plural, one {i jeszcze #} few {i jeszcze #} many {i jeszcze #} other {i jeszcze #}}',
     recordVs: 'vs',
     recordBeat: 'Poprzednio {value} · {name}',
     more: 'Przewiń niżej',
@@ -92,6 +93,8 @@ export const pl = {
   band: {
     place: '{n}. miejsce', todo: 'Do zrobienia', noCaster: 'Mecze bez castera', more: '{n, plural, one {# mecz} few {# mecze} many {# meczów} other {# meczu}}',
     lock: 'typy do {date}, {time}', whoWins: 'Kto wygra turniej?', whoWon: 'Kto miał wygrać?', bestFive: 'Najlepsza piątka', lastCards: 'Karty z ostatniego meczu',
+    rival: 'Następny rywal', playUntil: 'do rozegrania do {date}', you: 'Twoje liczby', perGame: 'pkt fantasy na grę', onRole: 'z {n} na pozycji', newRecord: 'Nowy rekord turnieju', play: 'Zagraj', see: 'Zobacz',
+    noCasterN: '{n, plural, one {# mecz bez castera} few {# mecze bez castera} many {# meczów bez castera} other {# meczu bez castera}}',
     alive: 'w grze: {n} z {all, plural, one {# drużyny} other {# drużyn}}', format: 'Format', rounds: '{n, plural, one {# runda} few {# rundy} many {# rund} other {# rundy}}', groups: '{n, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}}',
   },
   stage: {
