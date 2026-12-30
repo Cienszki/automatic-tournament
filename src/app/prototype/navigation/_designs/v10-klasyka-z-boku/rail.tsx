@@ -6,7 +6,7 @@
 //   - Start: the organizer's logo (a trophy when the organizer has none); on hover, the tournament's
 //     inline logo (its name when it has none). The opened logo is part of the link, so the whole of
 //     it can be clicked;
-//   - no live element; search at the bottom, above the account; nothing at the top but Start;
+//   - no live element; at the bottom the sponsor (WP-91), search and the account; nothing at the top but Start;
 //   - the current page (owner, round 6): its icon in the accent colour and filled, and one accent bar
 //     at the screen's edge that slides from place to place, Start's logo included (WP-80);
 //   - a caster gets the caster's corner (a microphone) after the places, as a member gets Moja drużyna.
@@ -20,6 +20,7 @@ import { useTournament } from '@/context/TournamentContext';
 import { usePersona } from '../../_shared/context';
 import { PlaceLink } from '../../_shared/nav';
 import { TournamentLogo } from '../../_shared/pieces/links';
+import { SponsorLink, SponsorMark, useSponsor } from '../../_shared/pieces/Sponsor';
 import type { NavEntry, NavigationModel } from '../v9-klasyka';
 import { Account } from '../v9-klasyka/Header';
 import { PlaceIcon } from './parts';
@@ -57,6 +58,18 @@ function Place5({ entry }: { entry: NavEntry }) {
       <span className="v10r-slot" data-rail-icon={entry.id}><span className="v10r5-glyph"><PlaceIcon entry={entry} size={24} /></span></span>
       <Word5 label={entry.label} />
     </PlaceLink>
+  );
+}
+
+/** The sponsor, as one more place: its mark for an icon, its name for a word; its own page in a new tab. */
+function Sponsor5() {
+  const sponsor = useSponsor();
+  if (!sponsor) return null;
+  return (
+    <SponsorLink sponsor={sponsor} className="v10r-row v10r5-row" data-row="">
+      <span className="v10r-slot" data-rail-icon="sponsor"><span className="v10r5-glyph"><SponsorMark sponsor={sponsor} size={28} /></span></span>
+      <Word5 label={sponsor.name} />
+    </SponsorLink>
   );
 }
 
@@ -121,15 +134,17 @@ export function Rail5({ model }: { model: NavigationModel }) {
   const root = useRef<HTMLDivElement>(null);
   const edge = useRef<HTMLSpanElement>(null);
   useEdgeMark(root, edge, model.here);
+  const rows = railPlaces(model).length + (useSponsor() ? 3 : 2);
   return (
     <nav aria-label={t('phone.tabs')} className="relative h-full">
-      <div ref={root} className="v10r v10r5 v10r5-single">
+      <div ref={root} className="v10r v10r5 v10r5-single" style={{ ['--rows' as string]: rows }}>
         <span ref={edge} aria-hidden className="v10r5-edge" />
         <Rail5Start model={model} />
         <div className="v10r5-places">
           {railPlaces(model).map((p) => <Place5 key={p.id} entry={p} />)}
         </div>
         <div className="v10r-bottom">
+          <Sponsor5 />
           <Search5 model={model} />
           <Account5 model={model} />
         </div>
