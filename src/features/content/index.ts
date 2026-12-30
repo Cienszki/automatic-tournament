@@ -8,6 +8,6 @@
 export { buildRace, needsStatistics, type PrizeItem, type PrizeRow, type PrizeTeam, type RaceFacts, type RaceLine, type Standing } from './domain/race';
 export { parsePrizeRule, PRIZE_ROLES, prizeRuleSchema, type PrizeRole, type PrizeRule } from './domain/prize-rule';
 export { buildRulebook, sectionOf, type Rule, type RulebookRow, type RulebookSection } from './domain/rulebook';
-export { finalMatch, finalPlaces, stillIn, type Running } from './domain/placings';
+export { finalMatch, finalPlaces, placesOfTeams, stillIn, type Running } from './domain/placings';
 export type { Contest, ContestGroup, ContestMatch, ContestStage } from './domain/contest';
 export type { Leader } from './domain/leaders';

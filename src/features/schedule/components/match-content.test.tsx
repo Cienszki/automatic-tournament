@@ -74,7 +74,7 @@ describe('a match to be played', () => {
     // In the head, and once more under the match for a phone.
     const [[prev], [next]] = ['Poprzedni mecz: Team A – Team C', 'Następny mecz: Team C – Team D'].map((name) => screen.getAllByRole('link', { name }));
     expect([prev, next].map((a) => a.getAttribute('data-way'))).toEqual(['prev', 'next']);
-    expect(next.parentElement).toHaveAttribute('title', 'wt 23.06, 18:00');
+    expect(next.parentElement).toHaveAttribute('data-tip', 'wt 23.06, 18:00');
   });
 
   it('names its casters with their streams, and tells about a new time and a penalty', () => {

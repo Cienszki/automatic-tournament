@@ -28,7 +28,7 @@ describe('Nagrody', () => {
     ]);
     expect(rows().map((r) => r.getAttribute('data-metal'))).toEqual(['gold', 'bronze', 'plain']);
     expect(plain(rows()[0].querySelector('.wy-words')?.textContent)).toBe('5000 zł5× Kufel, Dyplom');
-    expect(screen.getByRole('link', { name: 'Drużyna a' })).toHaveAttribute('href', '/liga/team/a');
+    expect(screen.getByRole('link', { name: /Zwycięzca.*Drużyna a/ })).toHaveAttribute('href', '/liga/team/a');
     expect(plain(rows()[1].querySelector('.wy-mark')?.textContent)).toBe('3–4Miejsca 3–4');
     expect(rows()[1].querySelector('.wy-now')).toHaveTextContent('po finale');
   });

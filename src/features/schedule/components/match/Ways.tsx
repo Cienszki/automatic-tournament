@@ -27,7 +27,7 @@ function WayLink({ w: { view }, m, way, foot }: { w: MatchWindow; m: SeasonMatch
   const teams = known ? `${a} – ${b}` : context;
   const when = m.at === null ? untilWords(s, m, season) : momentWords(m.at, season);
   return (
-    <span className="mway" data-side={way} data-foot={foot ? '' : undefined} title={foot ? undefined : [known ? context : null, when].filter(Boolean).join(' · ')}>
+    <span className="mway" data-side={way} data-foot={foot ? '' : undefined} data-tip={foot ? undefined : [known ? context : null, when].filter(Boolean).join(' · ')}>
       <MatchLink href={hrefOf(base, matchPlace(m))} label={t(way, { teams })} way={foot ? undefined : way}>
         <span className="mway-arrow"><Icon aria-hidden /></span>
         <span className="mway-text">{foot && known ? <><span>{a}</span><span>{b}</span></> : <span>{teams}</span>}{foot && <span className="mway-when">{when}</span>}</span>

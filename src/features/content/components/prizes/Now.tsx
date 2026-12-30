@@ -6,16 +6,15 @@ import { useTranslations } from 'next-intl';
 import type { CSSProperties, ReactNode } from 'react';
 import { hrefOf, type Place } from '@/features/site';
 import { TeamLogo } from '@/ui/TeamLogo';
+import { Winner } from '@/ui/Winner';
 import type { Leader } from '../../domain/leaders';
 import type { Linked, NamedPlayer, PrizeTeam, Standing } from '../../domain/race';
 import { Avatar } from './Avatar';
 
-const CRESTS = 16;
-
 interface To { base: string; place: Place | null; className?: string; children: ReactNode; label?: string; first?: boolean }
 /** A place's link, or the same words without one (a player whose team is not known). */
 function ToPlace({ base, place, label, first, ...rest }: To) {
-  const own = { ...rest, title: label, 'data-first': first ? '' : undefined };
+  const own = { ...rest, 'data-tip': label, 'data-tip-tap': label ? '' : undefined, 'data-first': first ? '' : undefined };
   return place ? <Link href={hrefOf(base, place)} prefetch={false} aria-label={label} {...own} /> : <span {...own} />;
 }
 const teamPlace = (team: PrizeTeam): Place => ({ kind: 'team', id: team.slug });
@@ -41,7 +40,7 @@ function Running({ teams, of, base }: { teams: PrizeTeam[]; of: number; base: st
   return (
     <>
       <span className="wy-crests">
-        {teams.slice(0, CRESTS).map((team) => <ToPlace key={team.id} base={base} place={teamPlace(team)} label={team.name}><Crest team={team} size={teams.length > 8 ? 34 : 46} /></ToPlace>)}
+        {teams.map((team) => <ToPlace key={team.id} base={base} place={teamPlace(team)} label={team.name}><Crest team={team} size={teams.length > 16 ? 30 : teams.length > 8 ? 34 : 46} /></ToPlace>)}
       </span>
       <small>{t('running', { n: teams.length, of })}</small>
     </>
@@ -58,12 +57,17 @@ function Player({ player: { id, name, to, avatarUrl }, base }: { player: Linked<
   );
 }
 
-export function Now({ now, base }: { now: Standing; base: string }) {
+/** `winner`: the line of the first place, whose team won the tournament. */
+export function Now({ now, winner, base }: { now: Standing; winner: boolean; base: string }) {
   const t = useTranslations('prizesPage');
   switch (now.kind) {
     case 'won': return (
-      <div className="wy-won">
-        {now.teams.map((team) => <ToPlace key={team.id} base={base} place={teamPlace(team)} className="wy-holder"><Crest team={team} size={54} /><span>{team.name}</span></ToPlace>)}
+      <div className="wy-won" data-winner={winner ? '' : undefined}>
+        {now.teams.map((team) => (
+          <ToPlace key={team.id} base={base} place={teamPlace(team)} className="wy-holder"><Crest team={team} size={winner ? 104 : 54} />
+            <span>{winner && <Winner>{t('winner')}</Winner>}<span className={winner ? 'wy-name font-logik-extended-bold' : 'wy-name'}>{team.name}</span></span>
+          </ToPlace>
+        ))}
       </div>
     );
     case 'running': return <Running teams={now.teams} of={now.of} base={base} />;

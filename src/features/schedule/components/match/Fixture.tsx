@@ -67,7 +67,7 @@ function Casters({ w: { detail } }: { w: MatchWindow }) {
       {detail.casters.map((c, i) => {
         const name = c.name ?? s('caster');
         const who = <><Face name={name} src={c.name && c.avatarUrl} className="mx-face-s" /><span className={c.main ? 'font-bold' : undefined}>{name}</span>{c.main && c.streamUrl && <StreamIcon href={c.streamUrl} />}</>;
-        return <li key={i}>{c.streamUrl ? <a href={c.streamUrl} target="_blank" rel="noopener noreferrer" title={c.main ? t('leads') : undefined}>{who}</a> : <span>{who}</span>}</li>;
+        return <li key={i}>{c.streamUrl ? <a href={c.streamUrl} target="_blank" rel="noopener noreferrer" data-tip={c.main ? t('leads') : undefined}>{who}</a> : <span>{who}</span>}</li>;
       })}
     </ul>
   );

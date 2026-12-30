@@ -37,6 +37,8 @@ export function RulesAsk({ book, examples, discord, onRule }: Props) {
   const t = useTranslations('rulesPage.ask');
   const { talk, visitor, ask, clear, takeBack } = useTalk(useFrame().data.tournamentId);
   const [text, setText] = useState('');
+  // On a phone only the field stands over the rules; the examples come once it is touched.
+  const [touched, setTouched] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const texts = useMemo(() => new Map(book.flatMap((s) => s.rules.map((r) => [r.number, excerpt(r.body)] as const))), [book]);
@@ -51,11 +53,11 @@ export function RulesAsk({ book, examples, discord, onRule }: Props) {
   useEffect(() => { const el = field.current; if (el) { el.style.height = 'auto'; if (text) el.style.height = `${el.scrollHeight}px`; } }, [text]);
 
   return (
-    <section className="rl-ask" aria-label={t('title')}>
+    <section className="rl-ask" data-on={touched || talk.turns.length > 0 || waiting ? '' : undefined} aria-label={t('title')}>
       <div className="rl-askhead">
         <h2 className="font-logik-extended-bold">{t('title')}</h2>
         {talk.turns.length > 0 && !thinking && (
-          <button type="button" className="rl-again" aria-label={t('newTalk')} title={t('newTalk')} onClick={() => { clear(); field.current?.focus(); }}><RotateCcw className="h-4 w-4" aria-hidden /></button>
+          <button type="button" className="rl-again" aria-label={t('newTalk')} data-tip={t('newTalk')} onClick={() => { clear(); field.current?.focus(); }}><RotateCcw className="h-4 w-4" aria-hidden /></button>
         )}
       </div>
       {talk.turns.length > 0 && <div ref={list} className="rl-talk" aria-live="polite"><Turns turns={talk.turns} texts={texts} link={link} onRule={onRule} /></div>}
@@ -63,9 +65,10 @@ export function RulesAsk({ book, examples, discord, onRule }: Props) {
         <>
           <form className="rl-field" onSubmit={(e) => { e.preventDefault(); submit(); }}>
             <textarea ref={field} rows={1} value={text} maxLength={MAX_QUESTION_CHARS} disabled={none} aria-label={t('title')}
-              placeholder={none ? t('noneLeft') : talk.turns.length ? t('followUp') : t('placeholder')}
-              onChange={(e) => setText(e.target.value)}
+              placeholder={none ? t('noneLeft') : talk.turns.length ? t('followUp') : ' '}
+              onFocus={() => setTouched(true)} onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); } }} />
+            {!none && talk.turns.length === 0 && !text && <span aria-hidden className="rl-hint"><span>{t('placeholder')}</span><span>{t('title')}</span></span>}
             <button type="submit" aria-label={t('submit')} disabled={!text.trim() || thinking}><ArrowUp className="h-5 w-5" aria-hidden /></button>
           </form>
           {talk.turns.length === 0 && examples.length > 0 && (

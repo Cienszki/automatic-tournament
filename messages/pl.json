@@ -1288,7 +1288,12 @@
     "nextPlayer": "Następny gracz",
     "closePlayer": "Zamknij gracza",
     "prevTeam": "Poprzednia drużyna",
-    "nextTeam": "Następna drużyna"
+    "nextTeam": "Następna drużyna",
+    "finished": "{place}. miejsce w turnieju",
+    "winner": "Zwycięzca",
+    "all": "Lista",
+    "allTeams": "Wszystkie drużyny",
+    "seeMatch": "Zobacz mecz"
   },
   "site": {
     "words": {
@@ -1537,7 +1542,9 @@
         "lan": "Kto awansuje na finały LAN?",
         "advance": "Kto awansuje dalej?"
       }
-    }
+    },
+    "copyLink": "Kopiuj link do punktu",
+    "copied": "Skopiowano"
   },
   "prizesPage": {
     "title": "Nagrody",
@@ -1581,7 +1588,8 @@
       "buybacks": "{by, select, game {Najwięcej buybacków w jednej grze} other {Najwyższa średnia buybacków na grę}}",
       "multi": "{by, select, game {Najwięcej multikilli w jednej grze} other {Najwyższa średnia multikilli na grę}}",
       "rampages": "{by, select, game {Najwięcej rampage’ów w jednej grze} other {Najwyższa średnia rampage’ów na grę}}"
-    }
+    },
+    "winner": "Zwycięzca"
   },
   "privacyPage": {
     "title": "Prywatność"
@@ -1724,6 +1732,7 @@
     },
     "rounds": "Rundy",
     "later": "Pary poznamy po {n}. rundzie.",
-    "coming": "Drużyny, które mogą tu trafić"
+    "coming": "Drużyny, które mogą tu trafić",
+    "winner": "Zwycięzca"
   }
 }

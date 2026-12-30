@@ -4,6 +4,7 @@
 
 import { Ticket, Trophy } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import type { CSSProperties } from 'react';
 import { formatMoney } from '@/platform/format';
 import type { PrizeRule } from '../../domain/prize-rule';
 import type { PrizeItem, RaceLine } from '../../domain/race';
@@ -41,27 +42,47 @@ function Mark({ rule }: { rule: PrizeRule | null }) {
   );
 }
 
-const Pictures = ({ items }: { items: PrizeItem[] }) => (
-  <span className="wy-pics">
-    {/* eslint-disable-next-line @next/next/no-img-element -- the organizer's pictures, already small; their address may be anywhere */}
-    {items.map((x) => x.imageUrl && <img key={x.id} src={x.imageUrl} alt="" title={x.note ?? undefined} draggable={false} />)}
-  </span>
-);
-
-function Words({ line }: { line: RaceLine }) {
+/** What a prize is called: its name or its money, with how many of it. */
+function useName(): (x: PrizeItem) => string | null {
   const t = useTranslations('prizesPage');
   const locale = useLocale();
+  return (x) => {
+    const name = x.money ? formatMoney(x.money.amount, x.money.currency, locale) : x.name;
+    return name && x.quantity ? t('item', { n: x.quantity, name }) : name;
+  };
+}
+
+/** The money of a place is its heading; a prize with a name of its own is headed by the name. */
+const cashOf = (line: RaceLine) => (line.title ? undefined : line.items.find((x) => x.money));
+
+function Pictures({ line }: { line: RaceLine }) {
+  const name = useName();
+  const cash = cashOf(line);
+  return (
+    <span className="wy-pics">
+      {line.items.map((x) => x.imageUrl && (
+        <span key={x.id} className="wy-pic" data-tip={x.written ? undefined : x.note ?? undefined}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- the organizer's pictures, already small; their address may be anywhere */}
+          <img src={x.imageUrl} alt="" draggable={false} />
+          {x !== cash && name(x) && <span>{name(x)}</span>}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function Words({ line }: { line: RaceLine }) {
   const how = useHow()(line.rule);
-  const named = (x: PrizeItem, name: string) => (x.quantity ? t('item', { n: x.quantity, name }) : name);
-  const words = line.items.flatMap((x) => (x.money ? named(x, formatMoney(x.money.amount, x.money.currency, locale)) : x.name ? named(x, x.name) : []));
-  // The money of a place is its heading; a prize with a name of its own is headed by the name.
-  const cash = line.title ? -1 : line.items.findIndex((x) => x.money);
-  const heading = line.title || (cash >= 0 ? words[cash] : null);
+  const name = useName();
+  const cash = cashOf(line);
+  const heading = line.title || (cash && name(cash)) || null;
+  // A prize with a picture has its name under it.
+  const words = line.items.flatMap((x) => (x === cash || x.imageUrl ? [] : name(x) ?? []));
   const notes = line.items.flatMap((x) => (x.written && x.note ? [x.note] : []));
   return (
     <span className="wy-words">
       {heading && <b className="font-logik-extended-bold">{heading}</b>}
-      <span>{words.filter((_, i) => i !== cash).join(', ')}</span>
+      {words.length > 0 && <span>{words.join(', ')}</span>}
       {how && <small>{how}</small>}
       {notes.map((note) => <small key={note}>{note}</small>)}
     </span>
@@ -78,16 +99,17 @@ interface Props {
 
 export function PrizesView({ lines, graphic, base }: Props) {
   const t = useTranslations('prizesPage');
+  const pictures = Math.max(0, ...lines.map((l) => l.items.filter((x) => x.imageUrl).length));
   return (
-    <div className="ct pz">
-      <h1 data-screen-title tabIndex={-1} className="sr-only">{t('title')}</h1>
+    <div className="ct pz" style={{ '--pics': pictures } as CSSProperties}>
+      <h1 data-screen-title tabIndex={-1} className="ct-title pz-title font-logik-extended-bold">{t('title')}</h1>
       {lines.length > 0 ? (
         <ol className="wy">
           {lines.map((line) => (
             <li key={line.key} className="wy-row" data-metal={line.rule?.kind === 'place' ? METALS[line.rule.from - 1] ?? 'plain' : undefined}>
               <Mark rule={line.rule} />
-              <div className="wy-prizes"><Pictures items={line.items} /><Words line={line} /></div>
-              <div className="wy-now"><Now now={line.now} base={base} /></div>
+              <div className="wy-prizes">{pictures > 0 && <Pictures line={line} />}<Words line={line} /></div>
+              <div className="wy-now"><Now now={line.now} winner={line.rule?.kind === 'place' && line.rule.to === 1} base={base} /></div>
             </li>
           ))}
         </ol>

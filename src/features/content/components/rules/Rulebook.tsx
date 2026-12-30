@@ -49,7 +49,7 @@ export function Rulebook({ book, sectionId, examples, discord }: Props) {
           {book.map((s, i) => (
             <li key={s.id}>
               <a href={href({ kind: 'rules', section: s.slug })} data-site-own="" data-on={i === reading ? '' : undefined}
-                onClick={(e) => { if (!newWindow(e)) { e.preventDefault(); openSection(s); } }}><span>{s.number}</span>{s.title}</a>
+                onClick={(e) => { if (!newWindow(e)) { e.preventDefault(); openSection(s); window.history.replaceState(null, '', e.currentTarget.href); } }}><span>{s.number}</span>{s.title}</a>
             </li>
           ))}
         </ol>
@@ -62,7 +62,7 @@ export function Rulebook({ book, sectionId, examples, discord }: Props) {
                 <span className="rl-n">{s.number}</span><span className="min-w-0 flex-1 text-left">{s.title}</span><ChevronDown aria-hidden className="rl-chevron h-5 w-5 shrink-0" />
               </button>
             </h2>
-            <div className="rl-rules">
+            <div className="rl-rules" data-rules={s.id}>
               {s.rules.map((r) => (
                 <Rule key={r.id} rule={r} href={`${all}?rule=${r.number}`} lit={lit === r.number} open={notes.has(r.id)} onNumber={openRule} onNote={onNote} />
               ))}

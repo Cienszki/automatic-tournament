@@ -20,7 +20,7 @@ export function TeamName({ theme, locale, text, plain = false, className = '', s
   const long = [...text].length >= LONG;
   return (
     <span className={`tname ${plain ? 'tname-plain' : 'font-logik-extended-bold'} ${className}`} style={style}>
-      <span className="tname-in" data-long={long ? '' : undefined} title={long ? text : undefined} style={{ '--w1': one.toFixed(3), '--w2': two.toFixed(3) } as CSSProperties}>{text}</span>
+      <span className="tname-in" data-long={long ? '' : undefined} data-tip={long ? text : undefined} style={{ '--w1': one.toFixed(3), '--w2': two.toFixed(3) } as CSSProperties}>{text}</span>
     </span>
   );
 }

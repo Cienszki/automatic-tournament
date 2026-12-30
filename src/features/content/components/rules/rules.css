@@ -11,7 +11,8 @@
 .rl { display: grid; gap: 32px; max-width: 1560px; margin-inline: auto; --rl-n: 2.9rem; }
 .rl-contents { display: none; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 .rl-side { order: -1; }
-.rl-text { min-width: 0; }
+.rl-text { min-width: 0; --untouched: open; }
+@container content (max-width: 1023px) { .rl-text { --untouched: folded; } }
 
 @container content (min-width: 1024px) {
   .rl { grid-template-columns: minmax(200px, 240px) minmax(0, 780px); justify-content: center; gap: 40px 56px; --rl-n: 3.7rem; }
@@ -19,10 +20,12 @@
   .rl-contents { display: block; grid-row: 1 / span 2; position: sticky; top: 28px; align-self: start; max-height: calc((100dvh - 60px) / var(--rl-z)); overflow-y: auto; }
 }
 @container content (min-width: 1280px) {
-  .rl { grid-template-columns: minmax(200px, 240px) minmax(0, 780px) minmax(320px, 400px); }
+  .rl { grid-template-columns: minmax(200px, 240px) minmax(0, 780px) 280px; column-gap: 44px; }
   .rl-contents { grid-row: 1; }
   .rl-side { grid-column: 3; grid-row: 1; order: 0; position: sticky; top: 28px; align-self: start; }
 }
+
+@container content (min-width: 1480px) { .rl { grid-template-columns: 240px minmax(0, 780px) minmax(320px, 400px); column-gap: 56px; } .rl-ask { padding-left: 32px; } }
 
 .rl-contents a { position: relative; display: flex; gap: 12px; padding: 7px 8px 7px 14px; font-size: 15px; line-height: 1.35; color: var(--ink-muted); overflow-wrap: anywhere; }
 .rl-contents a > span { width: 1.4em; flex: none; text-align: right; font-variant-numeric: tabular-nums; opacity: .75; }
@@ -60,6 +63,12 @@
   .rl-rule[data-depth="1"], .rl-rule[data-depth="2"] { padding-left: 1.1rem; }
 }
 
+/* Folded, but the browser's search still finds it (use-folds.ts). */
+.rl-section[data-open] .rl-rules[hidden], .rl-section:not([data-open]) .rl-rules[hidden] { display: block; padding: 0; }
+.rl-copied { position: absolute; z-index: 2; left: 0; top: 100%; }
+.rl-rule > .rl-copied { position: absolute; }
+.rl-copied > span { display: block; margin-top: -8px; padding: 5px 10px; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--ink); background: var(--site-surface); border: 1px solid var(--line-strong); animation: ct-in 140ms ease-out both; }
+
 /* The organizer's commentary: a small mark after the rule, the text under it when asked. */
 .rl-body[data-note] { display: flex; align-items: flex-end; gap: 6px; }
 .rl-body[data-note] > :first-child { min-width: 0; }
@@ -72,7 +81,16 @@
 /* -- Questions ------------------------------------------------------------------------------------- */
 
 .rl-ask { display: flex; flex-direction: column; min-height: 0; }
-@container content (min-width: 1280px) { .rl-ask { max-height: calc((100dvh - 60px) / var(--rl-z)); padding-left: 32px; border-left: 1px solid var(--line); } }
+@container content (min-width: 1280px) { .rl-ask { max-height: calc((100dvh - 60px) / var(--rl-z)); padding-left: 22px; border-left: 1px solid var(--line); } }
+/* On a phone the field is all of it, until it is touched. */
+@container content (max-width: 1023px) {
+  .rl-ask:not([data-on]) :is(.rl-examples, .rl-note) { display: none; }
+  .rl-ask:not([data-on]) .rl-askhead, .rl-ask[data-on] .rl-hint > :last-child { display: none; }
+  .rl-ask:not([data-on]) .rl-hint > :first-child { display: none; }
+  .rl-ask:not([data-on]) .rl-field { margin-top: 4px; }
+}
+@container content (min-width: 1024px) { .rl-hint > :last-child { display: none; } }
+.rl-hint { position: absolute; left: 0; top: 11px; font-size: 16.5px; line-height: 1.4; pointer-events: none; color: var(--ink-muted); }
 .rl-talk { min-height: 0; overflow-y: auto; margin-top: 14px; padding-right: 8px; }
 @container content (max-width: 1279px) { .rl-talk { max-height: 60dvh; } }
 .rl-turn + .rl-turn { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
@@ -90,7 +108,7 @@
 .rl-think i { width: 5px; height: 5px; border-radius: 50%; background: var(--mark); animation: ct-live 1s ease-in-out infinite; }
 .rl-think i:nth-child(2) { animation-delay: 150ms; }
 .rl-think i:nth-child(3) { animation-delay: 300ms; }
-.rl-field { flex: none; display: flex; align-items: flex-end; gap: 8px; margin-top: 18px; border-bottom: 2px solid var(--line-strong); transition: border-color 160ms; }
+.rl-field { position: relative; flex: none; display: flex; align-items: flex-end; gap: 8px; margin-top: 18px; border-bottom: 2px solid var(--line-strong); transition: border-color 160ms; }
 .rl-field:focus-within { border-color: var(--accent); }
 .rl-field textarea { flex: 1; min-width: 0; padding: 11px 0; resize: none; background: transparent; font-size: 16.5px; line-height: 1.4; color: var(--ink); outline: none; }
 .rl-field textarea::placeholder { color: var(--ink-muted); }
