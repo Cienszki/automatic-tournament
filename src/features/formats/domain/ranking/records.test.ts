@@ -18,6 +18,12 @@ describe('team records', () => {
     expect(recordOf(input, 'B').points).toBe(-1);
   });
 
+  it('gives neither team a point for a double walkover, and both a loss', () => {
+    const input = { teams: teams('A', 'B', 'C'), matches: [aMatch('A', 'B', 0, 0), aMatch('A', 'C', 2, 0)], rules: rulesWith(['neustadtl']) };
+    expect(recordOf(input, 'B')).toMatchObject({ played: 1, wins: 0, draws: 0, losses: 1, points: 0, neustadtl: 0 });
+    expect(recordOf(input, 'A')).toMatchObject({ played: 2, wins: 1, draws: 0, losses: 1, points: 2 });
+  });
+
   it('counts games won as points in Swiss', () => {
     const input = { teams: teams('A', 'B'), matches: [aMatch('A', 'B', 2, 1)], rules: SWISS_DEFAULT };
     expect(recordOf(input, 'A').points).toBe(2);

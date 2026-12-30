@@ -3,7 +3,7 @@
 // original, a team's record). Nothing here knows what time it is: a page is stored until its data
 // changes. Pure.
 
-import { bracketRounds, type BracketRound } from '@/features/formats';
+import { bracketRounds, nobodyPlayed, type BracketRound } from '@/features/formats';
 import type { DateContext } from '@/platform/format';
 import { withSlugs } from './group-slugs';
 import { playedAt } from './played-at';
@@ -61,6 +61,10 @@ export interface SeasonMatch {
   /** The players who come in for somebody. */
   standins: { teamId: string; name: string }[];
 }
+
+/** Decided without a game: a team gave it up, or neither came (0:0). */
+export const isWalkover = (m: Pick<SeasonMatch, 'forfeitTeamId' | 'status' | 'winnerId' | 'scoreA' | 'scoreB'>): boolean =>
+  m.forfeitTeamId !== null || (m.status === 'done' && m.winnerId === null && nobodyPlayed(m.scoreA ?? 0, m.scoreB ?? 0));
 
 export interface Season extends DateContext {
   format: ScheduleFormat;

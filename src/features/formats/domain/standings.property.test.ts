@@ -1,7 +1,7 @@
 // Properties that hold for any table, checked on seeded random tables.
 
 import { describe, expect, it } from 'vitest';
-import { countsForStandings } from './series';
+import { countsForStandings, nobodyPlayed } from './series';
 import { computeStandings } from './standings';
 import { randomInput, seeded, shuffle } from './testing/random-table';
 import type { StandingsInput } from './ranking/types';
@@ -20,11 +20,11 @@ function forEachSeed(check: (input: StandingsInput, seed: number) => void): void
 }
 
 describe('standings properties', () => {
-  it('under 2/1/0, points add up to two per counting series between two teams of the table', () => {
+  it('under 2/1/0, points add up to two per counting series between two teams of the table, none for one nobody played', () => {
     forEachSeed((input) => {
       const rules = { ...input.rules, points: { win: 2, draw: 1, loss: 0 } };
       const ids = new Set(input.teams.map((t) => t.id));
-      const series = input.matches.filter((m) => countsForStandings(m) && ids.has(m.teamAId ?? '') && ids.has(m.teamBId ?? '')).length;
+      const series = input.matches.filter((m) => countsForStandings(m) && ids.has(m.teamAId ?? '') && ids.has(m.teamBId ?? '') && !nobodyPlayed(m.scoreA ?? 0, m.scoreB ?? 0)).length;
       const byes = input.matches.filter((m) => m.status === 'bye' && countsForStandings(m) && ids.has(m.teamAId ?? '') && m.teamBId === null).length;
       const total = computeStandings({ ...input, rules }).rows.reduce((n, r) => n + r.record.points, 0);
       // A bye is a 2:0 walkover for its one team.

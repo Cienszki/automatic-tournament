@@ -6,7 +6,7 @@
 // a bracket a match is, named in one place).
 
 export { computeStandings } from './domain/standings';
-export { countsForStandings, seriesOutcome, type SeriesOutcome } from './domain/series';
+export { countsForStandings, nobodyPlayed, seriesOutcome, type SeriesOutcome } from './domain/series';
 export { orderTeams, type OrderedTeams, type OrderOptions, type RankedTier } from './domain/ranking/engine';
 export { defaultRankingRules, ROUND_ROBIN_DEFAULT, SWISS_DEFAULT } from './domain/ranking/defaults';
 export {

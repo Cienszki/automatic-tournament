@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { formatDay } from '@/platform/format';
 import { googleCalendarUrl } from '../../domain/calendar-link';
 import type { MatchWindow } from '../../domain/match-window';
-import type { Side } from '../../domain/season';
+import { isWalkover, type Side } from '../../domain/season';
 import { kindWords, momentWords, sideWords, timeWords, untilWords, weekday } from '../../domain/words';
 import { isTwitch } from '../../domain/twitch';
 import { StreamIcon } from '../icons';
@@ -49,7 +49,7 @@ function Middle({ w: { view, m } }: { w: MatchWindow }) {
         {m.status === 'live' ? <LiveLabel m={m} />
           : m.at !== null && <span>{scored ? momentWords(m.at, season) : `${weekday(m.at, season, 'long')}, ${formatDay(m.at, 'long', season)}`}</span>}
         {m.status === 'upcoming' && m.at !== null && <Countdown at={m.at} locale={season.locale} />}
-        {m.forfeitTeamId && <span className="mx-odd">{t('walkover')}</span>}
+        {isWalkover(m) && <span className="mx-odd">{t('walkover')}</span>}
         {kind && <span className="mx-odd">{kind}</span>}
       </div>
     </div>

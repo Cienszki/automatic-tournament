@@ -4,7 +4,7 @@
 // the result and the next match are the schedule's. Pure; plain JSON.
 
 import { roundName } from '@/features/formats';
-import { isDated, kindWords, matchPlace, momentWords, stepName, type SeasonMatch, type Words } from '@/features/schedule';
+import { isDated, isWalkover, kindWords, matchPlace, momentWords, stepName, type SeasonMatch, type Words } from '@/features/schedule';
 import type { Place } from '@/features/site';
 import type { GameX } from '@/features/stats';
 import { formatDate } from '@/platform/format';
@@ -105,8 +105,8 @@ function matchView({ season, words, games }: Context, m: SeasonMatch, teamId: st
     id: m.id, place: matchPlace(m), rival: home ? m.b : m.a, status: m.status, at: m.at, bestOf: m.bestOf, round: roundOf(season, words, m),
     score: m.scoreA === null || m.scoreB === null ? null : home ? [m.scoreA, m.scoreB] : [m.scoreB, m.scoreA],
     when: done || m.at === null ? dayOf(season, m.at) : momentWords(m.at, season.schedule.season),
-    result: !done ? null : m.winnerId === null ? 'drawn' : m.winnerId === teamId ? 'won' : 'lost',
-    walkover: m.forfeitTeamId !== null && own.length === 0,
+    result: !done ? null : m.winnerId === teamId ? 'won' : m.winnerId === null && !isWalkover(m) ? 'drawn' : 'lost',
+    walkover: isWalkover(m) && own.length === 0,
     games: own.map((g) => gameView(season, g, teamId)),
   };
 }

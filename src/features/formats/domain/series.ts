@@ -24,6 +24,9 @@ export function hasResult(m: StandingsMatch): boolean {
   return m.scoreA !== null && m.scoreB !== null;
 }
 
+/** A finished series without a game won by anybody: neither team turned up (a double walkover). Both lose it, and nobody gets a point. */
+export const nobodyPlayed = (scoreA: number, scoreB: number): boolean => scoreA === 0 && scoreB === 0;
+
 /** Equal series scores are a draw (a 1-1 best of two). */
 export function seriesOutcome(scoreA: number, scoreB: number): SeriesOutcome {
   if (scoreA > scoreB) return 'a';

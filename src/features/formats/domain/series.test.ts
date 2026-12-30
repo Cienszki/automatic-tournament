@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MatchKind, MatchStatus } from './ranking/types';
-import { countsForStandings, hasResult, seriesOutcome } from './series';
+import { countsForStandings, hasResult, nobodyPlayed, seriesOutcome } from './series';
 import { aMatch } from './testing/builders';
 
 describe('countsForStandings', () => {
@@ -40,5 +40,7 @@ describe('seriesOutcome', () => {
     expect(seriesOutcome(0, 2)).toBe('b');
     expect(seriesOutcome(1, 1)).toBe('draw');
     expect(seriesOutcome(0, 0)).toBe('draw');
+    expect(nobodyPlayed(0, 0)).toBe(true);
+    expect(nobodyPlayed(1, 1)).toBe(false);
   });
 });
