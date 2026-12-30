@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { and, eq, isNull, ne } from 'drizzle-orm';
-import { computeStandings, parseRankingRules, type StandingsMatch, type StandingsTeam } from '@/features/formats';
+import { computeStandings, nobodyPlayed, parseRankingRules, type StandingsMatch, type StandingsTeam } from '@/features/formats';
 import * as s from '@/platform/db/schema';
 import type { Db } from '@/platform/db/types';
 import type { StoredTable } from './legacy-letnia';
@@ -27,8 +27,9 @@ export interface TableComparison {
   /** One line per value that differs, owner corrections aside. */
   differences: string[];
   /**
-   * Values that differ only because of an owner correction (owner-corrections.json): the table
-   * computed from the matches as the source stored them has the published value.
+   * Values that differ only because of an owner correction (owner-corrections.json) or the owner's
+   * rule that a match nobody came to (0:0) gives no points: the table computed from the matches as
+   * the source stored them, with a point each for a 0:0, has the published value.
    */
   corrected: string[];
   /** Why differences are expected, when they are. */
@@ -48,7 +49,8 @@ export function findPublished(capture: Capture, dirs: readonly string[]): Publis
 
 /**
  * Each group's standings, computed from the imported rows with the stage's stored rules. With
- * `before`, the matches an owner correction changed take the values the source stored instead.
+ * `before`, as the old site counted them: the matches an owner correction changed take the values the
+ * source stored, and a match nobody came to is a draw.
  */
 export async function computeImportedStandings(db: Db, tournamentId: string, before?: ReadonlyMap<string, Record<string, unknown>>) {
   const stages = await db.select().from(s.stages).where(eq(s.stages.tournamentId, tournamentId));
@@ -71,7 +73,8 @@ export async function computeImportedStandings(db: Db, tournamentId: string, bef
     }));
     const groupMatches: StandingsMatch[] = matches.filter((m) => m.groupId === group.id).map((row) => {
       const m = { ...row, ...(before?.get(row.id) as Partial<typeof row> | undefined) };
-      return { id: m.id, teamAId: m.teamAId, teamBId: m.teamBId, scoreA: m.scoreA, scoreB: m.scoreB, status: m.status, kind: m.kind, replaced: replaced.has(m.id), round: m.round };
+      const drawn = before && m.status === 'completed' && nobodyPlayed(m.scoreA ?? 1, m.scoreB ?? 1);
+      return { id: m.id, teamAId: m.teamAId, teamBId: m.teamBId, scoreA: drawn ? 1 : m.scoreA, scoreB: drawn ? 1 : m.scoreB, status: m.status, kind: m.kind, replaced: replaced.has(m.id), round: m.round };
     });
     const rules = parseRankingRules(stage.ranking);
     out.push({ group, rules, standings: computeStandings({ teams: input, matches: groupMatches, rules }) });
@@ -119,7 +122,7 @@ export async function compareStandings(
   before: ReadonlyMap<string, Record<string, unknown>> = new Map(),
 ): Promise<TableComparison[]> {
   const computed = await computeImportedStandings(db, capture.tournamentId);
-  const original = before.size ? await computeImportedStandings(db, capture.tournamentId, before) : computed;
+  const original = await computeImportedStandings(db, capture.tournamentId, before);
   const published = findPublished(capture, dirs);
   return computed.map((c, i) => {
     const { group } = c;

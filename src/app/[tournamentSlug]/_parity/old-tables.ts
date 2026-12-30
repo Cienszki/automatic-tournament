@@ -22,7 +22,7 @@ export interface OldBracketMatch {
   loserTo: [string, 'a' | 'b'] | null;
 }
 
-/** The captured documents with the owner's corrected scores, which the old site never had. */
+/** The captured documents with the owner's corrected scores and rule for 0:0, which the old site never had. */
 export function withCorrections(capture: OldCapture): OldCapture {
   const fixed = new Map(OWNER_CORRECTIONS.flatMap((c) => (c.kind === 'match' && c.tournament === capture.slug && c.set.scoreA !== undefined ? [[c.matchId, c.set] as const] : [])));
   const docs = (kind: string) => capture.docs(kind).map((d) => {
@@ -32,7 +32,29 @@ export function withCorrections(capture: OldCapture): OldCapture {
     const data = { ...d.data, teamA: { ...teamA, score: set.scoreA }, teamB: { ...teamB, score: set.scoreB }, ...(result ? { result: { ...result, teamAScore: set.scoreA, teamBScore: set.scoreB } } : {}) };
     return { ...d, data };
   });
-  return { ...capture, docs };
+  return { ...capture, docs, nothingForNobody: true };
+}
+
+/**
+ * The owner's rule of 2026-12-30: a match neither team came to (0:0) is lost by both and gives no
+ * point. The old code gave a point each, so its rows are put right by hand: the two teams' own
+ * numbers, and the schedule strength of everybody who took points from them.
+ */
+function withoutPointsForNobody(rows: OldRow[], done: { data: Data }[]): OldRow[] {
+  const sides = done.map(({ data: { teamA: a, teamB: b } }) => ({ ids: [a.id, b.id] as string[], score: [a.score ?? 0, b.score ?? 0] as number[] }));
+  const empty = (m: (typeof sides)[number]) => m.score[0] === 0 && m.score[1] === 0;
+  const lost = (id: string) => sides.filter((m) => empty(m) && m.ids.includes(id)).length;
+  const before = new Map(rows.map((r) => [r.teamId, r.points]));
+  return rows.map((r) => {
+    const less = sides.filter((m) => m.ids.includes(r.teamId)).reduce((sum, m) => {
+      const me = m.ids.indexOf(r.teamId);
+      const other = m.ids[1 - me];
+      if (empty(m)) return sum + (before.get(other) ?? 0) / 2;
+      return sum + lost(other) * (m.score[me] > m.score[1 - me] ? 1 : m.score[me] === m.score[1 - me] ? 0.5 : 0);
+    }, 0);
+    const n = lost(r.teamId);
+    return { ...r, draws: r.draws - n, losses: r.losses + n, points: r.points - n, schedule: r.schedule - less };
+  });
 }
 
 /** Ported from DivisionStandingsTable.tsx (`computeRowHighlightColor`). */
@@ -79,13 +101,11 @@ export function oldTables(capture: OldCapture): OldTable[] {
       const [own, other] = teamA.id === id ? [teamA, teamB] : teamB.id === id ? [teamB, teamA] : [{ score: 0 }, { score: 0 }];
       return [won + (own.score ?? 0), lost + (other.score ?? 0)];
     }, [0, 0]);
-    return {
-      id: d.id, name: d.name,
-      rows: d.teams.map((t) => ({
-        teamId: t.teamId, played: t.matchesPlayed, wins: t.wins, draws: t.draws, losses: t.losses, points: t.points, schedule: t.neustadtlScore,
-        games: games(t.teamId), mark: oldMark(t.position, d.teams.length, highlights),
-      })),
-    };
+    const rows = d.teams.map((t): OldRow => ({
+      teamId: t.teamId, played: t.matchesPlayed, wins: t.wins, draws: t.draws, losses: t.losses, points: t.points, schedule: t.neustadtlScore,
+      games: games(t.teamId), mark: oldMark(t.position, d.teams.length, highlights),
+    }));
+    return { id: d.id, name: d.name, rows: capture.nothingForNobody ? withoutPointsForNobody(rows, done) : rows };
   });
 }
 
