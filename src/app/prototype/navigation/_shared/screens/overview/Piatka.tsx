@@ -24,6 +24,17 @@ const TAN = Math.tan((DEG * Math.PI) / 180);
 const GAP = 5;
 type Best = Hub['d']['rankings']['roles'][number];
 
+/** A different hero for every stripe: the best player keeps their most played one, the others take their next free one. */
+function heroesOf(roles: Best[]): Map<Best, number | undefined> {
+  const taken = new Set<number>();
+  return new Map([...roles].sort((a, b) => b.value - a.value).map((r) => {
+    const own = r.player.heroes.map((h) => h.heroId).filter(Boolean);
+    const id = own.find((h) => !taken.has(h)) ?? own[0];
+    if (id) taken.add(id);
+    return [r, id] as const;
+  }));
+}
+
 /** The numbers an open stripe shows. */
 function numbersOf({ player: p }: Best): { label: string; value: string }[] {
   const avg = (key: 'kda' | 'gpm' | 'kills') => { const v = p.agg[key].avg; return v === null ? '–' : key === 'gpm' ? metric(key).fmt(v) : v.toFixed(1); };
@@ -33,12 +44,11 @@ function numbersOf({ player: p }: Best): { label: string; value: string }[] {
   ];
 }
 
-function Stripe({ r, k, open, x, narrow, wide, H, enter }: { r: Best; k: number; open: boolean; x: number; narrow: number; wide: number; H: number; enter: () => void }) {
+function Stripe({ r, hero, k, open, x, narrow, wide, H, enter }: { r: Best; hero?: number; k: number; open: boolean; x: number; narrow: number; wide: number; H: number; enter: () => void }) {
   const at = usePlaces();
   const season = useSeason();
   const lean = TAN * H;
   const team = season.team(r.player.team?.id);
-  const hero = r.player.heroes.find((h) => h.heroId)?.heroId;
   // Where a point of the stripe is on the upright layer, at a height from the bottom (0 to 1).
   const left = (up: number, inset: number) => lean * up + inset;
   const fig = H * 0.98;
@@ -73,6 +83,7 @@ function Stripes({ hub }: { hub: Hub }) {
   const [ref, box] = useBox<HTMLDivElement>();
   const roles = hub.d.rankings.roles;
   const best = useMemo(() => roles.reduce((a, r, i) => (r.value > roles[a].value ? i : a), 0), [roles]);
+  const heroes = useMemo(() => heroesOf(roles), [roles]);
   const [on, setOn] = useState(best);
   const H = box.h;
   const lean = TAN * H;
@@ -84,7 +95,7 @@ function Stripes({ hub }: { hub: Hub }) {
     <div ref={ref} className="relative flex-1 min-h-0">
       {H > 0 && (
         <div className="ov-stripes ov-fade" style={{ left: lean / 2, width: box.w - lean, transform: `skewX(-${DEG}deg)` }}>
-          {roles.map((r, k) => <Stripe key={r.role} r={r} k={k} open={k === on} x={k * (narrow + GAP) + (k > on ? wide - narrow : 0)} narrow={narrow} wide={Math.max(wide, narrow)} H={H} enter={() => setOn(k)} />)}
+          {roles.map((r, k) => <Stripe key={r.role} r={r} hero={heroes.get(r)} k={k} open={k === on} x={k * (narrow + GAP) + (k > on ? wide - narrow : 0)} narrow={narrow} wide={Math.max(wide, narrow)} H={H} enter={() => setOn(k)} />)}
         </div>
       )}
     </div>
@@ -115,11 +126,10 @@ export function TopicRow({ hub, phone }: { hub: Hub; phone?: boolean }) {
   );
 }
 
-function PhoneStripe({ r, top }: { r: Best; top: boolean }) {
+function PhoneStripe({ r, hero, top }: { r: Best; hero?: number; top: boolean }) {
   const at = usePlaces();
   const season = useSeason();
   const team = season.team(r.player.team?.id);
-  const hero = r.player.heroes.find((h) => h.heroId)?.heroId;
   return (
     <To to={at.player(r.player)} className="ov-pstripe" style={{ height: top ? 210 : 148, ['--c' as string]: team ? teamColor(team) : 'var(--accent)' }}>
       {hero && <span className="absolute inset-y-0 right-0 w-[56%]"><Figure heroId={hero} w={1080} face={[0.55, 0.36]} zoom={top ? 1.7 : 1.9} /></span>}
@@ -134,8 +144,9 @@ function PhoneStripe({ r, top }: { r: Best; top: boolean }) {
 
 export function Piatka({ hub, wide, h }: { hub: Hub; wide: boolean; h: number }) {
   if (!wide) {
+    const heroes = heroesOf(hub.d.rankings.roles);
     const best = Math.max(...hub.d.rankings.roles.map((r) => r.value));
-    return <div className="flex flex-col gap-10 pt-5"><div className="flex flex-col gap-1.5">{hub.d.rankings.roles.map((r) => <PhoneStripe key={r.role} r={r} top={r.value === best} />)}</div><TopicRow hub={hub} phone /><Band hub={hub} phone /></div>;
+    return <div className="flex flex-col gap-10 pt-5"><div className="flex flex-col gap-1.5">{hub.d.rankings.roles.map((r) => <PhoneStripe key={r.role} r={r} hero={heroes.get(r)} top={r.value === best} />)}</div><TopicRow hub={hub} phone /><Band hub={hub} phone /></div>;
   }
   return (
     <>
