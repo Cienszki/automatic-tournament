@@ -22,7 +22,7 @@ function TeamSide({ w: { view, m }, side }: { w: MatchWindow; side: Side }) {
   const t = useTranslations('schedule');
   const r = useTranslations('rounds');
   const { season } = view;
-  const { team, text } = sideWords({ t, r }, season, m, side);
+  const { team, text } = sideWords({ t, r }, season, m, side, true);
   return (
     <ToPlace view={view} to={team && { kind: 'team', id: team.slug }} className={side === 'a' ? 'mx-side' : 'mx-side mx-side-b'}>
       <span className="mx-side-text" data-side={side} data-tone={team ? toneOf(m, side) : undefined} data-open={team ? undefined : ''}>

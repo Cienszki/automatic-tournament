@@ -148,6 +148,26 @@ describe('a match with games', () => {
     expect(text()).toContain('Na żywo · gra 2');
     expect(href('Oglądaj na Twitchu')).toBe('https://twitch.tv/liga');
     expect(screen.getByRole('region', { name: 'Gra 1' })).toBeInTheDocument();
+    // The game on now has no numbers yet: it says who plays.
+    expect(screen.getByRole('region', { name: 'Gra 2' })).toHaveTextContent('Gra 2trwaTATeam AAAnnCarryAAdamMidTBTeam BBBeaCarry');
+  });
+
+  it('has no game on beside the others once all of them are over', () => {
+    show(done, 'm1', { games, performances });
+    expect(text()).not.toContain('trwa');
+  });
+
+  it('opens the numbers a phone has no room for with a tap on the row, but not on the name', () => {
+    show(done, 'm1', { games: [game()], performances });
+    const more = screen.getByRole('button', { name: 'Więcej liczb: Ann' });
+    const row = more.closest('li')!;
+    fireEvent.click(within(row).getByRole('link', { name: 'Ann' }));
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(within(row).getByText('6/0/11'));
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    expect(row).toHaveTextContent('Last hits 300Hero damage 20.3k');
+    fireEvent.click(more);
+    expect(row).not.toHaveTextContent('Hero damage');
   });
 
   it('given up as a whole says so, with no games', () => {
@@ -171,7 +191,7 @@ describe('a match whose teams are not known', () => {
       matchRow({ id: 'final', slug: 'final', stageId: 'playoffs', round: 2, teamAId: null, teamBId: null, scheduledAt: day(5) }),
     ]);
     const { unmount } = show(view, 'final');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Zwycięzca półfinału – Zwycięzca półfinału');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Zwycięzca półfinału 1 – Zwycięzca półfinału 2');
     expect(screen.getByRole('link', { name: /Team A.*Ann.*Team B/ })).toHaveAttribute('href', '/liga/matches/team-a-vs-team-b');
     unmount();
     show(view, 'semi');

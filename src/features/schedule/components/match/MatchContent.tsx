@@ -48,7 +48,7 @@ export function MatchContent({ w }: { w: MatchWindow }) {
             <h1 id="match-title" data-sheet-title tabIndex={-1} className="sr-only">{title}</h1>
             <Fixture w={w}><Notices w={w} /></Fixture>
             {games.length ? <Games w={w} games={games} /> : <Before w={w} />}
-            {games.length === 1 && <History w={w} />}
+            {games.length === 1 && m.status !== 'live' && <History w={w} />}
             <Onward w={w} />
             <nav className="mx-foot"><Ways w={w} way="prev" foot /><Ways w={w} way="next" foot /></nav>
           </div>

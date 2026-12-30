@@ -49,6 +49,16 @@ export function Person({ w, team, p, left, role = false }: { w: MatchWindow; tea
   );
 }
 
+/** What the three heroes beside each player are, said once over each team's. */
+function HeroesHead() {
+  const t = useTranslations('match');
+  return (
+    <div className="mx-heroes-head" aria-hidden>
+      {[true, false].map((left) => <span key={String(left)} className={left ? 'mx-person mx-person-left' : 'mx-person'}><span className="mx-face" /><span className="mx-person-text" /><span className="mx-heroes-name">{t('mostPlayed')}</span></span>)}
+    </div>
+  );
+}
+
 /** The registered substitutes who do not stand in already. */
 const reservesOf = (roster: readonly RosterPlayer[]) => {
   const playing = new Set(roster.flatMap((p) => p.standins.map((s) => s.steamId64 ?? s.nickname)));
@@ -71,8 +81,10 @@ export function Lineups({ w, a, b }: { w: MatchWindow; a: string; b: string }) {
   const reserves = rosters.map(reservesOf);
   const rows = Math.max(left.length, right.length);
   if (!rows) return null;
+  const heroes = [...left, ...right].some((p) => w.heroesOf((p.standins.find((s) => !s.games.length) ?? p).steamId64).length > 0);
   return (
     <div className="mx-lineups">
+      {heroes && <HeroesHead />}
       {Array.from({ length: rows }, (_, i) => {
         const [x, y] = [left[i], right[i]];
         // One role for both is said once, between them; two different ones beside each player.
