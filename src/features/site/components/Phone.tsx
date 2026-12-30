@@ -1,9 +1,9 @@
 'use client';
 
-// The phone's navigation "Arkusz" (under 1024 px; NAVIGATION.md section 7), ported from the
+// The phone's navigation "Arkusz" (under 1024 px, and on any touch screen; NAVIGATION.md section 7), ported from the
 // prototype's `phone/arkusz.tsx`. No top bar: the page has the whole height. One bar at the bottom
 // names where the visitor is (the place, and the current tab of its folder tabs) and holds the live
-// match; a tap on it, or a swipe up, opens the sheet: the logo (Start) and the account at its top,
+// match; a tap on it, or a swipe up, opens the sheet: the logo and the account at its top,
 // every place as a large button, and search nearest the thumb. The places are the rail's.
 
 import Link from 'next/link';
@@ -11,7 +11,7 @@ import { ChevronUp, Search, Trophy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ResizedImage } from '@/ui/resized-image';
-import { phonePlaces, type NavEntry } from '../domain/navigation';
+import { pageName, phonePlaces, type NavEntry } from '../domain/navigation';
 import { isBuilt } from '../domain/redirects';
 import { AccountSheet, PhoneAccount, useUnread } from './Account';
 import { currentTab } from './FolderTabs';
@@ -23,16 +23,16 @@ import { PhoneSheet } from './PhoneSheet';
 import { useBrowserLayoutEffect } from './use-page-lock';
 import './phone.css';
 
+/** Whose site it is. Not a link: Start is the first place under it. */
 function Logo() {
-  const { data, model, href } = useFrame();
-  const t = useTranslations('site');
+  const { data } = useFrame();
   const [failed, setFailed] = useState(false);
   const inline = failed ? null : data.logos.inline;
   return (
-    <Link href={href(model.home.place)} prefetch={false} aria-label={t('rail.start', { name: data.name })} aria-current={model.home.current ? 'page' : undefined} className="site-sheet-logo">
-      {inline ? <ResizedImage source={inline} alt="" height={22} decoding="async" onError={() => setFailed(true)} />
+    <div className="site-sheet-logo">
+      {inline ? <ResizedImage source={inline} alt={data.name} height={22} decoding="async" onError={() => setFailed(true)} />
         : <>{data.logos.organizer ? <ResizedImage source={data.logos.organizer} alt="" width={32} height={32} decoding="async" /> : <Trophy className="h-5 w-5 shrink-0" aria-hidden />}<b>{data.name}</b></>}
-    </Link>
+    </div>
   );
 }
 
@@ -50,7 +50,7 @@ function PlacesSheet({ places, onClose }: { places: NavEntry[]; onClose: () => v
             {places.map((p) => (
               <li key={p.id}>
                 <Link href={href(p.place)} prefetch={isBuilt(p.place) ? undefined : false} aria-current={p.current ? 'page' : undefined} className="site-tile">
-                  <PlaceIcon word={p.id} dot={p.dot} /><span>{t(`words.${p.name}`)}</span>
+                  <PlaceIcon name={p.name} dot={p.dot} /><span>{t(`words.${p.name}`)}</span>
                 </Link>
               </li>
             ))}
@@ -100,7 +100,10 @@ export function PhoneBar() {
   const key = row ? currentTab(row, here) : null;
   const tab = row?.tabs.find((x) => x.key === key);
   const step = tab?.title ?? tab?.label;
-  const word = place ? t(`words.${place.name}`) : t('phone.places');
+  // A page beside the places (Regulamin) has its own name; “Miejsca” only where there is none.
+  const page = pageName(here);
+  const icon = place?.name ?? page;
+  const word = place ? t(`words.${place.name}`) : page ? t(`places.${page}`) : t('phone.places');
   const waiting = useUnread() > 0 || places.some((p) => p.dot);
   const state = useBarState();
   const arrow = useGlide(barKey(state));
@@ -112,7 +115,7 @@ export function PhoneBar() {
       <div className="site-bar">
         <button type="button" aria-haspopup="dialog" aria-expanded={open} aria-label={t('phone.open', { here: [word, step].filter(Boolean).join(', ') })}
           onClick={() => setOpen(true)} className="site-bar-open" {...swipe}>
-          {place ? <span className="site-bar-icon"><PlaceIcon word={place.id} size={22} /></span> : <ChevronUp aria-hidden className="site-bar-icon" />}
+          {icon ? <span className="site-bar-icon"><PlaceIcon name={icon} size={22} /></span> : <ChevronUp aria-hidden className="site-bar-icon" />}
           <span className="site-bar-words"><b>{word}</b><small>{step ?? '\u00a0'}</small></span>
           <span ref={arrow} aria-hidden className="site-bar-up"><ChevronUp />{waiting && <Dot />}</span>
         </button>

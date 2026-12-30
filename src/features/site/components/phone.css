@@ -1,5 +1,5 @@
 /* The phone's navigation "Arkusz" (Phone.tsx, PhoneSheet.tsx, PhoneLive.tsx; NAVIGATION.md section 7),
-   ported from the prototype's phone.css. Only under 1024 px. Colours only through the theme's
+   ported from the prototype's phone.css. Only under 1024 px and on touch screens. Colours only through the theme's
    variables; every target at least 44 px. Of the text font only what every page starts with (400) and
    what the frame asks for (700), so no font file comes late. */
 
@@ -11,11 +11,11 @@
   background: var(--site-surface); color: var(--site-text); border-top: 1px solid var(--site-line);
   padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
-@media (min-width: 1024px) { .site-bar { display: none; } }
+@media (min-width: 1024px) and (hover: hover) { .site-bar { display: none; } }
 .site-bar-open { display: flex; align-items: center; gap: 14px; flex: 1 1 0; min-width: 0; height: 59px; padding-inline: 18px 12px; text-align: left; outline: none; }
-.site-bar-open:focus-visible, .site-live:focus-visible { box-shadow: inset 0 0 0 2px var(--site-accent); }
-.site-bar-icon { flex: none; width: 22px; height: 22px; color: var(--site-accent); }
-.site-bar-icon svg { fill: color-mix(in srgb, var(--site-accent) 30%, transparent); }
+.site-bar-open:focus-visible, .site-live:focus-visible { box-shadow: inset 0 0 0 2px var(--site-accent-ink); }
+.site-bar-icon { flex: none; width: 22px; height: 22px; color: var(--site-accent-ink); }
+.site-bar-icon svg { fill: color-mix(in srgb, var(--site-accent-ink) 30%, transparent); }
 .site-bar-words { min-width: 0; line-height: 1.25; }
 .site-bar-words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .site-bar-words > b { font-size: 15px; font-weight: 700; color: var(--site-heading); }
@@ -73,7 +73,7 @@
 /* -- The places -------------------------------------------------------------------------------------- */
 
 .site-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 18px 10px 6px 14px; }
-.site-sheet-logo { display: flex; align-items: center; gap: 10px; min-width: 44px; height: 44px; padding-inline: 4px; overflow: hidden; border-radius: 6px; outline: none; color: var(--site-heading); }
+.site-sheet-logo { display: flex; align-items: center; gap: 10px; min-width: 44px; height: 44px; padding-inline: 4px; overflow: hidden; color: var(--site-heading); }
 .site-sheet-logo img { width: auto; max-width: 100%; max-height: 32px; object-fit: contain; border-radius: 6px; }
 .site-sheet-logo > img:only-child { height: 22px; border-radius: 0; }
 .site-sheet-logo b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
@@ -81,7 +81,7 @@
 .site-sheet-account > svg { width: 21px; height: 21px; }
 .site-sheet-account .site-ring-avatar { display: grid; place-items: center; }
 .site-sheet-account[aria-expanded="true"] { background: var(--site-wash); }
-.site-sheet :is(.site-sheet-logo, .site-sheet-account, .site-tile, .site-sheet-search, .site-menu-row):focus-visible { box-shadow: inset 0 0 0 2px var(--site-accent); }
+.site-sheet :is(.site-sheet-account, .site-tile, .site-sheet-search, .site-menu-row):focus-visible { box-shadow: inset 0 0 0 2px var(--site-accent-ink); }
 
 /* A hairline over and beside each place; the edge of the last column is outside the sheet. */
 .site-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 6px -1px 14px 0; border-bottom: 1px solid var(--site-line); }
@@ -90,9 +90,9 @@
 .site-tile { display: flex; align-items: center; gap: 14px; min-height: 64px; padding-inline: 18px; font-size: 15px; line-height: 1.2; font-weight: 700; outline: none; transition: background-color 120ms; }
 .site-tile:active, .site-tile:focus-visible { background: var(--site-wash); }
 .site-tile .site-icon { color: var(--site-muted); }
-.site-tile[aria-current="page"] { color: var(--site-heading); box-shadow: inset 0 3px 0 var(--site-accent); }
-.site-tile[aria-current="page"] .site-icon { color: var(--site-accent); }
-.site-tile[aria-current="page"] svg { fill: color-mix(in srgb, var(--site-accent) 30%, transparent); }
+.site-tile[aria-current="page"] { color: var(--site-heading); box-shadow: inset 0 3px 0 var(--site-accent-ink); }
+.site-tile[aria-current="page"] .site-icon { color: var(--site-accent-ink); }
+.site-tile[aria-current="page"] svg { fill: color-mix(in srgb, var(--site-accent-ink) 30%, transparent); }
 .site-sheet-search { display: flex; align-items: center; gap: 10px; width: calc(100% - 32px); height: 52px; margin: 4px 16px 16px; padding-inline: 18px; border: 1px solid var(--site-line-strong); border-radius: 999px; font-size: 15px; color: var(--site-muted); outline: none; }
 .site-sheet-search > svg { width: 21px; height: 21px; }
 
@@ -113,8 +113,7 @@
 .site-sheet .site-menu-list { padding-top: 0; }
 .site-sheet .site-menu-row { min-height: 48px; font-size: 15px; }
 .site-sheet .site-menu-pad { gap: 8px; padding: 4px 16px 12px; }
-.site-sheet .site-brand { border-radius: 0; }
-.site-sheet .site-menu-quiet { display: flex; align-items: center; width: 100%; min-height: 56px; font-size: 16px; font-weight: 700; color: var(--site-text); }
+.site-sheet .site-menu-quiet { display: flex; align-items: center; min-height: 44px; padding-inline: 4px; }
 .site-sheet .site-menu-back { min-height: 44px; padding: 0 16px; }
 /* The notifications scroll with the sheet, not in a box of their own; their small buttons grow. */
 .site-sheet .site-menu-back ~ * { max-height: none; }

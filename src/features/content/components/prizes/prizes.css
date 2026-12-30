@@ -1,7 +1,7 @@
 /* Nagrody as a race ("Wyścig"), ported from the prototype's prizes.css: a row for each rule, filling
    the window on a computer and standing one under another in a narrow one. --m: a place's metal. */
 
-.pz { --h: 100dvh; }
+.pz { --h: calc(100dvh - var(--site-foot, 0px)); }
 @media (max-width: 1023px) { .pz { --h: calc(100svh - var(--site-bottom)); } }
 .pz [data-metal="gold"] { --m: #e3b23c; }
 .pz [data-metal="silver"] { --m: #b9c2cc; }

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { PAGES } from '@/components/stats-hub/catalog';
 import {
-  CATEGORY_IDS, CATEGORY_PAGES, categoryOf, GUEST, navigationModel, phonePlaces, railPlaces, shownWords, statsOrder, wordOf, wordPlace,
+  CATEGORY_IDS, CATEGORY_PAGES, categoryOf, GUEST, navigationModel, pageName, phonePlaces, railPlaces, shownWords, statsOrder, wordOf, wordPlace,
   type NavigationInput, type SiteFeatures,
 } from './navigation';
 import type { Place } from './places';
 
 const OFF: SiteFeatures = { pickem: false, fantasy: false, cards: false };
 const ON: SiteFeatures = { pickem: true, fantasy: true, cards: true };
-const input = (over: Partial<NavigationInput> = {}): NavigationInput => ({ features: OFF, inlineLogo: true, tables: 'tables', swiss: false, visitor: GUEST, ...over });
+const input = (over: Partial<NavigationInput> = {}): NavigationInput => ({ features: OFF, inlineLogo: true, tables: 'tables', visitor: GUEST, ...over });
 
 describe('the words a visitor sees', () => {
   it('shows the five places everyone sees, in the fixed order', () => {
@@ -43,10 +43,15 @@ describe('where each word opens', () => {
     for (const tables of ['tables', 'bracket', 'swiss', 'lan'] as const) expect(wordPlace('tables', input({ tables }))).toEqual({ kind: tables });
   });
 
-  it("calls a Swiss tournament's Tabela Drabinka, under the same word and key", () => {
-    const names = (swiss: boolean) => navigationModel({ kind: 'swiss' }, input({ tables: 'swiss', swiss })).places.map((p) => [p.id, p.name, p.current])[1];
-    expect(names(true)).toEqual(['tables', 'bracket', true]);
-    expect(names(false)).toEqual(['tables', 'tables', true]);
+  it('calls Tabela Drabinka wherever it opens a bracket (a Swiss, the playoffs, a LAN), at the same place and key', () => {
+    const tables = (door: NavigationInput['tables']) => navigationModel({ kind: 'bracket' }, input({ tables: door })).places.map((p) => [p.id, p.name, p.key, p.current])[1];
+    expect(tables('tables')).toEqual(['tables', 'tables', '2', true]);
+    for (const door of ['swiss', 'bracket', 'lan'] as const) expect(tables(door)).toEqual(['tables', 'bracket', '2', true]);
+  });
+
+  it('names the pages beside the words, and nothing else', () => {
+    expect([{ kind: 'rules', section: 'kary' }, { kind: 'prizes' }, { kind: 'privacy' }, { kind: 'schedule' }, { kind: 'unknown', path: 'x' }].map((p) => pageName(p as Place)))
+      .toEqual(['rules', 'prizes', 'privacy', null, null]);
   });
 
   it("opens a member's own team from Drużyny", () => {

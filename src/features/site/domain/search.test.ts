@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSearchIndex, fold, search, type SearchSource } from './search';
+import { buildSearchIndex, fold, nearest, search, type SearchSource } from './search';
 
 const SOURCE: SearchSource = {
   sections: [{ place: { kind: 'schedule' }, title: 'Terminarz' }, { place: { kind: 'rules' }, title: 'Regulamin' }],
@@ -49,6 +49,23 @@ describe('the search index', () => {
     expect(teams?.items[0].title).toBe('Statek');
     expect(search(index, 'statek nope')).toEqual([]);
     expect(search(index, '   ')).toEqual([]);
+  });
+
+  it('offers the closest names for a typo: a swapped, missing, added or wrong letter', () => {
+    const names = (query: string) => nearest(index, query).map((i) => i.title);
+    expect(search(index, 'bocairnia')).toEqual([]);
+    expect(names('bocairnia')).toEqual(['Bociarnia']);
+    expect(names('bocarnia')).toEqual(['Bociarnia']);
+    expect(names('statekk')).toEqual(['Statek']);
+    expect(names('lukosz')).toEqual(['Łukasz']);
+    // As far as it is typed.
+    expect(names('bocai')).toEqual(['Bociarnia']);
+    // Two teams are a match.
+    expect(names('sttaek bocairnia')).toEqual(['Statek – Bociarnia']);
+  });
+
+  it('offers nothing for what is close to nothing, for short words, and never another number', () => {
+    for (const query of ['qwertyuiop', 'xz', 'runda 7', '   ']) expect(nearest(index, query), query).toEqual([]);
   });
 
   it('finds steps, stats pages and rules sections', () => {

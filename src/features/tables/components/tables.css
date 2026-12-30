@@ -12,7 +12,7 @@
 /* The chart and the brackets take what is left of the window under the band of tabs. They are not
    zoomed as the other pages: they size themselves by their pane, and Firefox counts a zoom twice in a
    registered length made of `cqw` (`--u`), so they came out larger than their pane there. */
-.tb-draw { --pane: calc(100dvh - 58px * var(--site-z) - 20px); padding-block: 8px 12px; }
+.tb-draw { --pane: calc(100dvh - var(--site-foot, 0px) - 58px * var(--site-z) - 20px); padding-block: 8px 12px; }
 @media (max-width: 1023px) { .tb-draw { --pane: calc(100svh - var(--site-bottom) - 78px); } }
 
 /* -- Several tables side by side ---------------------------------------------------------------------- */
@@ -24,7 +24,7 @@
 .st-one { min-width: 0; }
 /* The rows share the window's height; from 60 px the crests and the numbers grow a size, from 80 px another. */
 @media (min-width: 1024px) {
-  .st-grid { --st-most: 76px; --st-row: clamp(var(--st-least, 40px), (100dvh / var(--site-z) - 170px - var(--st-over, 0px) - var(--heads) * 82px - var(--zones) * 32px) / var(--rows), var(--st-most)); --big: clamp(0px, (var(--st-row) - 59.5px) * 1000, 1px); --huge: clamp(0px, (var(--st-row) - 79.5px) * 1000, 1px); }
+  .st-grid { --st-most: 76px; --st-row: clamp(var(--st-least, 40px), ((100dvh - var(--site-foot, 0px)) / var(--site-z) - 170px - var(--st-over, 0px) - var(--heads) * 82px - var(--zones) * 32px) / var(--rows), var(--st-most)); --big: clamp(0px, (var(--st-row) - 59.5px) * 1000, 1px); --huge: clamp(0px, (var(--st-row) - 79.5px) * 1000, 1px); }
 }
 @media (min-width: 1024px) and (min-height: 1300px) { .st-grid { --st-most: 92px; } }
 @media (min-width: 1024px) and (max-height: 800px) { .st-grid { --st-least: 32px; row-gap: 20px; } }
@@ -54,7 +54,7 @@ a.st-head:is(:hover, :focus-visible) h2 { text-decoration: underline; text-under
 .st-link { display: flex; align-items: center; gap: 12px; min-width: 0; outline: none; }
 /* The whole row opens the team. */
 .st-link::after { content: ""; position: absolute; inset: 0; }
-.st-link:focus-visible::after { box-shadow: inset 0 0 0 2px var(--site-accent); }
+.st-link:focus-visible::after { box-shadow: inset 0 0 0 2px var(--site-accent-ink); }
 .st-crest { flex: none; width: calc(30px + 14 * var(--big) + 12 * var(--huge)); height: calc(30px + 14 * var(--big) + 12 * var(--huge)); }
 .st-link .tname-in { display: block; }
 .st-link .tname { --m: calc(16px + 5 * var(--big) + 4 * var(--huge)); --wrap: .8; --two: .85; --least: 12px; line-height: 1.15; }
@@ -131,7 +131,7 @@ a.st-head:is(:hover, :focus-visible) h2 { text-decoration: underline; text-under
 .xb-cell[data-tone="won"] { background: var(--site-accent-wash); }
 .xb-link { display: flex; align-items: center; justify-content: center; height: 44px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; outline: none; }
 .xb-link:is(:hover, :focus-visible) { background: var(--site-wash); }
-.xb-link:focus-visible { box-shadow: inset 0 0 0 2px var(--site-accent); }
+.xb-link:focus-visible { box-shadow: inset 0 0 0 2px var(--site-accent-ink); }
 .xb-cell[data-tone="won"] .xb-link { color: var(--mark); }
 .xb-cell[data-tone="lost"] .xb-link { color: color-mix(in srgb, var(--ink) 50%, transparent); }
 .xb-cell[data-tone="live"] .xb-link { color: var(--site-live); }

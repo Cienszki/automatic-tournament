@@ -9,28 +9,19 @@
 //   - the current place's icon filled in the accent colour, and one accent bar at the screen's edge
 //     that slides to the new place (Start included);
 //   - search and the account at the bottom. Nothing the page shows itself is here.
-// The bar's place is computed from the rows' fixed sizes, so it is right in the server's HTML.
+// The rows are lower where a short window has no room for them all, and the bar follows them: both are
+// worked out in CSS from the number of places (site.css), so they are right in the server's HTML.
 
 import Link from 'next/link';
 import { Search, Trophy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { ResizedImage } from '@/ui/resized-image';
 import { railPlaces, type NavEntry } from '../domain/navigation';
 import { isBuilt } from '../domain/redirects';
 import { AccountItem } from './Account';
 import { useFrame } from './frame-context';
 import { PlaceIcon } from './icons';
-
-/** The rail's sizes (px, before the large-window zoom), as site.css draws them. */
-export const RAIL = { width: 72, startRow: 76, placesTop: 80, row: 54, bar: 24 } as const;
-
-/** Where the accent bar stands: beside Start's mark, beside the i-th place, or nowhere (-1, null). */
-export function edgeOffset(index: number | 'start' | null): number | null {
-  if (index === null || index === -1) return null;
-  if (index === 'start') return (RAIL.startRow - RAIL.bar) / 2;
-  return RAIL.placesTop + index * RAIL.row + (RAIL.row - RAIL.bar) / 2;
-}
 
 function Mark() {
   const { data } = useFrame();
@@ -68,7 +59,7 @@ function RailPlace({ entry }: { entry: NavEntry }) {
   return (
     <Link href={href(entry.place)} prefetch={isBuilt(entry.place) ? undefined : false} aria-current={entry.current ? 'page' : undefined}
       aria-label={label} className="site-row site-place" data-rail-row={entry.id}>
-      <span className="site-slot" data-rail-icon={entry.id}><span className="site-glyph"><PlaceIcon word={entry.id} dot={entry.dot} /></span></span>
+      <span className="site-slot" data-rail-icon={entry.id}><span className="site-glyph"><PlaceIcon name={entry.name} dot={entry.dot} /></span></span>
       <b className="site-word" aria-hidden>{label}</b>
     </Link>
   );
@@ -90,10 +81,11 @@ export function Rail() {
   const { model } = useFrame();
   const t = useTranslations('site');
   const places = railPlaces(model);
-  const y = edgeOffset(model.home.current ? 'start' : places.findIndex((p) => p.current));
+  const at = places.findIndex((p) => p.current);
   return (
-    <nav aria-label={t('rail.label')} className="site-rail-nav">
-      <span aria-hidden className="site-edge" style={y === null ? { opacity: 0 } : { translate: `0 ${y}px` }} />
+    <nav aria-label={t('rail.label')} className="site-rail-nav" style={{ '--places': places.length } as CSSProperties}>
+      {/* Beside the current place, beside Start, or nowhere. */}
+      <span aria-hidden className="site-edge" data-at={model.home.current ? 'start' : at < 0 ? 'none' : 'place'} style={{ '--at': Math.max(at, 0) } as CSSProperties} />
       <RailStart />
       <div className="site-places">{places.map((p) => <RailPlace key={p.id} entry={p} />)}</div>
       <div className="site-rail-bottom">

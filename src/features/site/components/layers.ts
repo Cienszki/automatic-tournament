@@ -8,7 +8,8 @@
 
 import { useEffect, useRef } from 'react';
 
-export const PHONE = '(max-width: 1023px)';
+/** The phone's navigation: narrow windows, and touch screens of any width, where nothing can be hovered (site.css has the same). */
+export const PHONE = '(max-width: 1023px), (hover: none)';
 const KEY = 'siteLayer';
 
 /** `moved`: a move closes it, so it goes at once; else it may go in its own way. */

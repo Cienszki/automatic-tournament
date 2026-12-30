@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- New platform (not deployed): the standings are called "Drabinka", with a bracket icon, once a tournament's playoffs start; touch tablets get the phone's navigation; the current place is easier to see; search forgives typos and recovers after a failed load.
 - New platform (not deployed): tables are split into named parts, each group has its own tab with every result, and team logos load ahead of the pages that show them.
 - New platform (not deployed): teams, schedule and the match dialog come from PostgreSQL in the first response and keep the old pages' look; team names fit their cards at every width.
 - New platform (not deployed): a tournament's fonts and background are there in the first paint, without a loading screen; team logos are loaded at the size shown.
