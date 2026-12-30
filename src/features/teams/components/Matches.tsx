@@ -1,9 +1,9 @@
 'use client';
 
 // Mecze: the next match first, then the rest, the newest result first. An open series shows its games as
-// both line-ups and leads to the match; when not all of them fit open, one is (the latest) and the
-// others are one line each, which opens on a click while the open one closes, so the column keeps its
-// height. The list turns by pages only when even the lines do not fit. How many fit, and whether all
+// both line-ups, with the way to the match under them; when not all of them fit open, one is (the
+// latest) and the others are one line each. A click on a line opens it, while the open one closes, or
+// closes it. The list turns by pages only when even the lines do not fit. How many fit, and whether all
 // are open, is the style sheet's sum (teams.css) from the column's height, so the first paint is
 // right; the script only reads its answer.
 
@@ -93,28 +93,26 @@ function Series({ match, faces, open, all, onOpen }: { match: MatchView; faces: 
   const name = rival?.name ?? t('tbd');
   const games = match.games.length;
   // Only a series with games has something to open; any other line leads to its match at once.
-  const opens = games > 0 && !open && !all;
-  // The button that opened the series is gone then: the focus goes on to the link in its place.
-  const link = useRef<HTMLAnchorElement>(null);
-  const clicked = useRef(false);
-  useEffect(() => {
-    if (open && clicked.current) link.current?.focus({ preventScroll: true });
-    clicked.current = false;
-  }, [open]);
+  const opens = games > 0 && !all;
   return (
     <li className="tm-series" data-open={open ? '' : undefined} style={vars({ '--games': games })}>
       <div className="tm-series-line">
-        {opens ? <button type="button" aria-expanded={false} aria-label={name} className="tm-over-all" onClick={() => { clicked.current = true; onOpen(); }} />
-          : <PlaceLink ref={link} to={match.place} aria-label={t('toMatch', { team: name })} className="tm-over-all" />}
+        {opens ? <button type="button" aria-expanded={open} aria-label={name} className="tm-over-all" onClick={onOpen} />
+          : games === 0 && <PlaceLink to={match.place} aria-label={t('toMatch', { team: name })} className="tm-over-all" />}
         {rival ? <PlaceLink to={{ kind: 'team', id: rival.slug }} aria-label={t('toTeam', { team: name })} className="tm-series-crest"><Crest team={rival} /></PlaceLink> : <span className="tm-series-crest"><Crest team={undefined} /></span>}
         <span className="tm-series-words">
           <Fit text={name} em={rival?.fit.text} max="18px" min="12px" />
           <small>{[match.when, match.walkover ? t('walkover') : match.round].filter(Boolean).join(' · ')}</small>
         </span>
         {match.score && <b className="tm-series-score font-logik-extended-bold" data-result={match.result ?? undefined}>{match.score.join(':')}</b>}
-        {opens ? <ChevronDown className="tm-mark" aria-hidden /> : <ChevronRight className="tm-mark" aria-hidden />}
+        {opens ? <ChevronDown className="tm-mark" data-up={open ? '' : undefined} aria-hidden /> : games === 0 && <ChevronRight className="tm-mark" aria-hidden />}
       </div>
-      {games > 0 && <PlaceLink to={match.place} tabIndex={-1} className="tm-series-games">{match.games.map((g) => <Game key={g.id} game={g} faces={faces} />)}</PlaceLink>}
+      {games > 0 && (
+        <div className="tm-series-games">
+          {match.games.map((g) => <Game key={g.id} game={g} faces={faces} />)}
+          <PlaceLink to={match.place} aria-label={t('toMatch', { team: name })} className="tm-see">{t('seeMatch')}<ChevronRight aria-hidden /></PlaceLink>
+        </div>
+      )}
     </li>
   );
 }
@@ -164,8 +162,9 @@ export function Matches({ list, faces }: { list: MatchList; faces: HeroFaces }) 
   const pages = Math.max(1, Math.ceil(rest.length / per));
   const at = Math.min(page, pages - 1);
   const shown = rest.slice(at * per, at * per + MOST);
-  const open = shown.slice(0, per).find((m) => m.id === asked)?.id ?? shown.find((m) => m.games.length > 0)?.id;
-  const need = most.series * 54 + most.games * 44 + most.withGames * 12;
+  // Nothing is open once the visitor closed the open one.
+  const open = asked === '' ? undefined : shown.slice(0, per).find((m) => m.id === asked)?.id ?? shown.find((m) => m.games.length > 0)?.id;
+  const need = most.series * 54 + most.games * 44 + most.withGames * 42;
   const turn = (to: number) => { setPage(to); setAsked(null); };
   return (
     <section className="tm-col tm-matches">
@@ -177,7 +176,7 @@ export function Matches({ list, faces }: { list: MatchList; faces: HeroFaces }) 
         style={vars({ '--need': `${need}px`, '--series': most.series, '--all-games': Math.max(1, most.games), '--with-games': most.withGames, '--in-series': most.inSeries })}>
         <i aria-hidden className="tm-all-open" />
         <ul ref={ul} key={at} className="tm-list">
-          {shown.map((m) => <Series key={m.id} match={m} faces={faces} open={m.id === open} all={all} onOpen={() => setAsked(m.id)} />)}
+          {shown.map((m) => <Series key={m.id} match={m} faces={faces} open={m.id === open} all={all} onOpen={() => setAsked(m.id === open ? '' : m.id)} />)}
         </ul>
       </div>
     </section>

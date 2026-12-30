@@ -41,6 +41,8 @@ export interface SeasonInput {
   /** Null before the first counted game. */
   model: Model | null;
   status: 'draft' | 'registration' | 'active' | 'completed' | 'archived';
+  /** The place each team finished on, once its tournament is over (first and last of a shared one). */
+  places?: Readonly<Record<string, [from: number, to: number]>>;
   /** The tournament's teams may name a coach. */
   coaches: boolean;
 }

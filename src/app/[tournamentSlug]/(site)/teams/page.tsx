@@ -1,5 +1,5 @@
-// Drużyny (`/teams`) opens a team at once: the first of the band, the same for every visitor (the rail
-// leads a member of a team straight to their own). NAVIGATION.md section 3.
+// Drużyny (`/teams`) opens a team at once, the same for every visitor: who plays next, or the winner
+// (`openingTeam`). The browser leads a member of a team on to their next rival. NAVIGATION.md section 3.
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';

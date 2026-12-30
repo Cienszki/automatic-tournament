@@ -64,6 +64,16 @@ function useSwipe(beside: Beside | null) {
   };
 }
 
+/** A member of a team who comes to Drużyny itself is led on to their next rival, or to their own team when there is none yet. */
+function useOwnDoor() {
+  const { here, going, go, href, visitor } = useFrame();
+  const { bySlug } = useTeams();
+  const own = visitor.places.team?.slug;
+  const to = own === undefined ? undefined : bySlug.get(own)?.rival ?? own;
+  const waits = here.kind === 'teams' && going === null && to !== undefined;
+  useEffect(() => { if (waits) go(href({ kind: 'team', id: to! }), { replace: true }); }, [waits, to, go, href]);
+}
+
 /** From far down the page: a new team is read from its top. */
 const FAR_DOWN = 400;
 
@@ -75,6 +85,7 @@ function Section({ signUps, registerHref, children }: { signUps: SignUps | null;
   const beside = useBeside();
   useEffect(() => { setBeside(beside); return () => setBeside(null); }, [beside, setBeside]);
   const swipe = useSwipe(beside);
+  useOwnDoor();
   const last = useRef(shown?.id);
   const first = useRef(`${shown?.id} ${player}`);
   const [went, setWent] = useState(false);
@@ -95,6 +106,6 @@ function Section({ signUps, registerHref, children }: { signUps: SignUps | null;
   );
 }
 
-export function TeamsSection({ teams, mmrCap, ...rest }: { teams: BandTeam[]; mmrCap: number | null; signUps: SignUps | null; registerHref: string; children: ReactNode }) {
-  return <TeamsProvider teams={teams} mmrCap={mmrCap}><Section {...rest} /></TeamsProvider>;
+export function TeamsSection({ teams, opening, mmrCap, ...rest }: { teams: BandTeam[]; opening: string | null; mmrCap: number | null; signUps: SignUps | null; registerHref: string; children: ReactNode }) {
+  return <TeamsProvider teams={teams} opening={opening} mmrCap={mmrCap}><Section {...rest} /></TeamsProvider>;
 }

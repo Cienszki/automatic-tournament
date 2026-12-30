@@ -9,4 +9,5 @@ export { FrameProvider, useFrame, type Beside, type TabRow } from './components/
 export { LiveProvider, useLive } from './components/live';
 export { frameDataOf, type FrameData } from './frame-data';
 export { useBrowserLayoutEffect, usePageLock } from './components/use-page-lock';
+export { PhoneSheet } from './components/PhoneSheet';
 export { useSheetDrag } from './components/use-sheet-drag';

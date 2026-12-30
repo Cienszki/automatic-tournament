@@ -2,8 +2,8 @@
 
 // The notes that explain something on a page: on hover, on keyboard focus and on a tap. One listener
 // serves the whole site (a page has hundreds of heroes): an element says its note in `data-tip-title`
-// and `data-tip`. A note that explains a number belongs to a button, so that a keyboard and a finger
-// reach it; a picture's name only to the pointer. A link that is only a picture (a crest) has
+// and `data-tip`. A note that explains a number belongs to a button, so that a keyboard reaches it too; a
+// finger reaches any that is not in a link. A link that is only a picture (a crest) has
 // `data-tip-tap`: a finger's first tap says its name, the second one follows it. It is drawn over the
 // page, beside what it explains.
 
@@ -38,7 +38,8 @@ function useTip(root: RefObject<HTMLElement>): HTMLElement | null {
       const on = tipOf(e.target);
       known = null;
       if (e.pointerType === 'touch' && on?.hasAttribute('data-tip-tap')) { if (shown === on) known = on; else finger = on; return; }
-      open(e.pointerType === 'touch' && on instanceof HTMLButtonElement ? on : null, 0);
+      // A link's own words stay a link's under a finger; everything else says its note.
+      open(e.pointerType === 'touch' && on && (on instanceof HTMLButtonElement || !on.closest('a')) ? on : null, 0);
     };
     const tap = (e: MouseEvent) => {
       const on = tipOf(e.target);

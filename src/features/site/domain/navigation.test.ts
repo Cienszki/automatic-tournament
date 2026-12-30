@@ -54,9 +54,10 @@ describe('where each word opens', () => {
       .toEqual(['rules', 'prizes', 'privacy', null, null]);
   });
 
-  it("opens a member's own team from Drużyny", () => {
+  it("opens a member's next rival from Drużyny, else their own team", () => {
     expect(wordPlace('teams', input())).toEqual({ kind: 'teams' });
     expect(wordPlace('teams', input({ visitor: { team: { id: 'psy', slug: 'psy' }, caster: false, task: false } }))).toEqual({ kind: 'team', id: 'psy' });
+    expect(wordPlace('teams', input({ visitor: { team: { id: 'psy', slug: 'psy', rival: 'koty' }, caster: false, task: false } }))).toEqual({ kind: 'team', id: 'koty' });
   });
 
   it('marks the word a place lives under, a match under Terminarz and a player under Drużyny', () => {

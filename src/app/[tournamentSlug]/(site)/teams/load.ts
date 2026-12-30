@@ -11,9 +11,10 @@ import { hrefOf, type Place } from '@/features/site';
 import { deriveModel, heroIcon, heroImg, heroName } from '@/features/stats';
 import { getCachedDataset } from '@/features/stats/queries';
 import {
-  bandTeams, findPlayer, findTeam, heroesOf, heroesOfPlayer, nameFits, playerPage, signUps, takesPart, teamPage, teamsSeason,
+  bandTeams, findPlayer, findTeam, heroesOf, heroesOfPlayer, nameFits, playerPage, signUps, openingTeam, teamPage, teamsSeason,
   type BandTeam, type HeroFaces, type NameFits, type PlayerPage, type Season, type SignUps, type TeamPage,
 } from '@/features/teams';
+import { getTeamPlaces } from '@/features/content/queries';
 import { getTeams } from '@/features/teams/queries';
 import { tournamentHref, type TournamentShellRow } from '@/features/tournaments';
 import { loadShell } from '../../load-shell';
@@ -26,22 +27,24 @@ async function wordsOf({ locale }: { locale: string }): Promise<Words> {
 export const loadSeason = cache(async (slug: string) => {
   const shell = await loadShell(slug);
   if (!shell) return null;
-  const [rows, schedule, dataset] = await Promise.all([getTeams(shell.id), getScheduleView(shell), getCachedDataset(shell.id)]);
+  const [rows, schedule, dataset, places] = await Promise.all([getTeams(shell.id), getScheduleView(shell), getCachedDataset(shell.id), getTeamPlaces(shell.id)]);
   const season = teamsSeason({
-    rows, schedule, model: dataset && deriveModel(dataset), status: shell.status, coaches: shell.settings.teams.coachMode !== 'disabled',
+    rows, schedule, places, model: dataset && deriveModel(dataset), status: shell.status, coaches: shell.settings.teams.coachMode !== 'disabled',
   });
   return { shell, season };
 });
 
-export interface TeamsLayoutData { teams: BandTeam[]; signUps: SignUps | null; registerHref: string; mmrCap: number | null }
+export interface TeamsLayoutData { teams: BandTeam[]; opening: string | null; signUps: SignUps | null; registerHref: string; mmrCap: number | null }
 
 /** What stays while the visitor goes from team to team: the band and the sign-ups. */
 export async function loadTeamsLayout(slug: string): Promise<TeamsLayoutData | null> {
   const loaded = await loadSeason(slug);
   if (!loaded) return null;
   const { shell, season } = loaded;
+  const teams = bandTeams(season, shell.locale, shell.theme);
   return {
-    teams: bandTeams(season, shell.locale, shell.theme),
+    teams,
+    opening: openingTeam(season, teams),
     signUps: signUps(season, shell.settings.registration, (iso) => momentWords(Date.parse(iso), shell)),
     registerHref: tournamentHref(shell, '/register'),
     mmrCap: shell.settings.teams.mmrCap ?? null,
@@ -68,10 +71,10 @@ export async function loadTeam(slug: string, address: string): Promise<TeamData 
   return team ? teamData(slug, team.id) : null;
 }
 
-/** The team Drużyny opens with: the first of the band. Null in a tournament where no team takes part. */
+/** The team Drużyny opens with (`openingTeam`). Null in a tournament where no team takes part. */
 export async function loadFirstTeam(slug: string): Promise<TeamData | null> {
-  const first = (await loadTeamsLayout(slug))?.teams.find(takesPart);
-  return first ? teamData(slug, first.id) : null;
+  const opening = (await loadTeamsLayout(slug))?.opening;
+  return opening ? teamData(slug, opening) : null;
 }
 
 export interface PlayerData { page: PlayerPage; teamName: string; faces: HeroFaces; fits: NameFits }

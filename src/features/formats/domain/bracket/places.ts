@@ -98,6 +98,17 @@ function distance(b: Bracket, m: BracketResult): number {
   return steps;
 }
 
+/** The matches whose losers go out of the bracket, by how far from the final that is: the nearest first. */
+function stepsOut(b: Bracket, third: BracketResult | undefined): BracketResult[][] {
+  const steps = new Map<number, BracketResult[]>();
+  for (const m of b.matches) {
+    if (m === b.final || m === third || m.status === 'bye' || next(b, m.nextLoserMatchId)) continue;
+    const d = distance(b, m);
+    steps.set(d, [...(steps.get(d) ?? []), m]);
+  }
+  return [...steps].sort(([a], [z]) => a - z).map(([, list]) => list);
+}
+
 /**
  * The bracket's final places, best first; empty until the final is won. The later a team went out,
  * the higher it stands; teams that went out at the same step share their places. The list ends
@@ -107,16 +118,30 @@ export function bracketPlaces(b: Bracket): PlacedTier[] {
   const winner = b.final?.status === 'completed' ? b.final.winnerTeamId : null;
   if (!b.final || !winner) return [];
   const third = b.matches.find(isThirdPlace);
-  const steps = new Map<number, BracketResult[]>();
-  for (const m of b.matches) {
-    if (m === b.final || m === third || m.status === 'bye' || next(b, m.nextLoserMatchId)) continue;
-    const d = distance(b, m);
-    steps.set(d, [...(steps.get(d) ?? []), m]);
-  }
-  const ordered = [...steps].sort(([a], [z]) => a - z).map(([, list]) => list);
   const thirds = third ? [third.winnerTeamId ? [third.winnerTeamId] : null, third.winnerTeamId ? lostIn(third) : null] : [];
-  const lost = ordered.map((list) => (list.every((m) => m.status === 'completed') ? list.flatMap(lostIn) : null));
+  const lost = stepsOut(b, third).map((list) => (list.every((m) => m.status === 'completed') ? list.flatMap(lostIn) : null));
   return tiersOf([[winner], lostIn(b.final), ...thirds, ...lost]);
+}
+
+/**
+ * The place of every team whose tournament is over, while others still play: whoever goes out at a step
+ * shares its places with the others that go out there, played already or not.
+ */
+export function placesSoFar(b: Bracket): Map<string, { from: number; to: number }> {
+  const done = bracketPlaces(b);
+  if (done.length) return new Map(done.flatMap(({ from, to, teamIds }) => teamIds.map((id) => [id, { from, to }] as const)));
+  const out = new Map<string, { from: number; to: number }>();
+  if (!b.final) return out;
+  const third = b.matches.find(isThirdPlace);
+  const steps = stepsOut(b, third);
+  if (third?.winnerTeamId) { out.set(third.winnerTeamId, { from: 3, to: 3 }); for (const id of lostIn(third)) out.set(id, { from: 4, to: 4 }); }
+  let from = third ? 5 : 3;
+  for (const list of steps) {
+    const to = from + list.length - 1;
+    for (const id of list.flatMap(lostIn)) out.set(id, { from, to });
+    from = to + 1;
+  }
+  return out;
 }
 
 /** Numbers the tiers from first place; stops at the first one that is not known. */

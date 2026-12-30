@@ -52,15 +52,16 @@
 .tm-head { --big: 22px; --title: 36px; padding-bottom: 24px; }
 .tm-head-top { display: flex; flex-direction: column; justify-content: flex-end; height: 122px; }
 .tm-name { flex: none; font-size: clamp(16px, 100cqw / var(--em), var(--title)); line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
-.tm-under { display: flex; align-items: baseline; gap: 12px; height: 24px; margin-top: 10px; font-size: 16px; color: color-mix(in srgb, var(--team) 65%, #fff); }
+.tm-under { display: flex; align-items: baseline; gap: 12px; height: 40px; margin-top: 6px; font-size: 16px; line-height: 20px; color: color-mix(in srgb, var(--team) 65%, #fff); }
 .tm [data-out] .tm-under { color: #c9ccd3; }
 .tm-under > b { flex: none; letter-spacing: .12em; }
-.tm-group { height: 20px; margin-top: 4px; font-size: 14px; line-height: 20px; font-weight: 700; color: #fff; }
-/* The group has a line of its own under the motto; what is over it moves up by as much. */
+.tm-group { height: 20px; margin-top: 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: #fff; }
+/* The group and the final place have a line of their own under the name, which moves up by as much. */
 .tm-head[data-group] .tm-head-top { height: 98px; }
-.tm-motto { font-size: clamp(11px, 100cqw / var(--em), 16px); }
-.tm-under .tm-fit { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.tm-facts { display: flex; align-items: flex-end; gap: 0 calc(var(--big) * .55); height: 58px; margin-top: 20px; margin-left: calc(var(--big) * -.55 - 1px); clip-path: inset(-8px -8px -8px 2px); }
+/* A motto may take two lines. */
+.tm-motto { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tm-winner { display: block; margin-bottom: 10px; --win: 15px; }
+.tm-facts { display: flex; align-items: flex-end; gap: 0 calc(var(--big) * .55); height: 58px; margin-top: 12px; margin-left: calc(var(--big) * -.55 - 1px); clip-path: inset(-8px -8px -8px 2px); }
 /* A hairline before each number; the one at the start of a line falls outside the row and is cut. */
 .tm-facts > .tm-fact { padding-left: calc(var(--big) * .55); border-left: 1px solid rgba(255, 255, 255, .15); }
 .tm-fact { display: block; flex: none; text-align: left; white-space: nowrap; }
@@ -105,6 +106,29 @@
 
 .tm-row-band { --out: #565a63; display: flex; gap: 3px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; padding: 10px 22px; color: #fff; mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
 .tm-row-band::-webkit-scrollbar { display: none; }
+/* On a phone the row starts with the way to the whole list. */
+.tm-pick { display: none; }
+@media (max-width: 1023px), (hover: none) {
+  .tm-pickrow { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .tm-pick { display: grid; place-items: center; align-content: center; gap: 5px; width: 58px; height: 82px; margin-left: 24px; color: var(--ink); background: var(--wash); border: 1px solid var(--line-strong); transform: skewX(-16deg); outline: none; }
+  .tm-pick > * { transform: skewX(16deg); }
+  .tm-pick > svg { width: 22px; height: 22px; }
+  .tm-pick > span { font-size: 10.5px; line-height: 1; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .tm-pick:focus-visible { box-shadow: inset 0 0 0 3px var(--ink); }
+  .tm-pickrow > .tm-row-band { padding-left: 18px; mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 22px), transparent); }
+}
+/* The list itself, in a sheet: a slanted piece of each team's colour under its crest, and its whole name. */
+.tm-list-all { padding: 4px 16px 24px; }
+.tm-list-all a { position: relative; display: flex; align-items: center; gap: 14px; min-height: 60px; padding-right: 8px; border-bottom: 1px solid var(--site-line); outline: none; color: var(--site-text); }
+.tm-list-all li:last-child a { border-bottom: 0; }
+.tm-list-all a[aria-current] { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 34%, transparent), transparent 90%); }
+.tm-list-all a:focus-visible { box-shadow: inset 0 0 0 2px var(--site-accent-ink); }
+.tm-list-crest { position: relative; flex: none; display: grid; place-items: center; width: 62px; height: 48px; }
+.tm-list-crest::before { content: ""; position: absolute; inset: 0 7px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, #000), color-mix(in srgb, var(--c) 42%, #000)); transform: skewX(-16deg); }
+.tm-list-crest > * { --crest: 36px; position: relative; }
+.tm-list-name { flex: 1; min-width: 0; font-size: 16px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.tm-list-all small { flex: none; font-size: 12.5px; color: var(--site-muted); }
+.tm-list-all [data-out] { opacity: .6; }
 .tm-row-band > a { position: relative; flex: 0 0 62px; height: 82px; overflow: hidden; scroll-snap-align: center; transform: skewX(-16deg); outline: none; opacity: .66; transition: opacity 150ms; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #000), color-mix(in srgb, var(--c) 92%, #000)); }
 .tm-row-band > a[aria-current] { opacity: 1; box-shadow: inset 0 -3px 0 #fff; scroll-initial-target: nearest; }
 .tm-row-band > a:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
@@ -119,8 +143,7 @@
 .tm-band .tm-head { --title: 32px; display: contents; }
 .tm-band .tm-head-top { height: auto; container-type: inline-size; align-self: end; }
 .tm-band .tm-under { height: auto; flex-wrap: wrap; row-gap: 2px; margin-top: 8px; font-size: 13px; align-self: start; }
-.tm-band .tm-under .tm-fit { flex: 1 1 120px; white-space: normal; container-type: normal; }
-.tm-band .tm-motto { font-size: 13px; line-height: 1.35; }
+.tm-band .tm-motto { flex: 1 1 120px; font-size: 13px; line-height: 1.35; }
 .tm-band .tm-captain { height: 44px; }
 .tm-band .tm-facts > .tm-fact-captain { margin-left: 0; }
 .tm-band .tm-facts { grid-column: 1 / -1; flex-wrap: wrap; row-gap: 12px; height: auto; margin-top: 20px; }

@@ -25,6 +25,10 @@ export interface TeamHeader {
   out: boolean;
   /** Its division or group, where the first stage has several. */
   group: string | null;
+  /** Where it finished, once its tournament is over: the first and the last of the places it shares. */
+  place: [from: number, to: number] | null;
+  /** The team it plays next, by its name in addresses. */
+  rival: string | null;
   /** The captain's Discord name. */
   captain: string | null;
   /** Games won and lost. */
@@ -62,6 +66,24 @@ function groupNames(season: Season): Map<string, string> {
   return new Map(groupTeams.flatMap((x) => (names.has(x.groupId) ? [[x.teamId, names.get(x.groupId)!] as const] : [])));
 }
 
+function rivalOf({ schedule, slugOf }: Season, teamId: string): string | null {
+  const next = schedule.nextOf.get(teamId);
+  return next ? slugOf.get((next.a === teamId ? next.b : next.a) ?? '') ?? null : null;
+}
+
+/**
+ * The team Drużyny opens with: whoever plays now, else whoever plays next; after the tournament its
+ * winner; before the draw the first of the list (owner, 2026-12-30).
+ */
+export function openingTeam(season: Season, teams: readonly TeamHeader[]): string | null {
+  const inside = new Set(teams.filter(takesPart).map((t) => t.id));
+  const { matches } = season.schedule.season;
+  const live = matches.find((m) => m.status === 'live');
+  const next = [...season.schedule.nextOf.values()].sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity))[0];
+  const winner = Object.entries(season.places ?? {}).find(([id, [from, to]]) => from === 1 && to === 1 && inside.has(id))?.[0];
+  return [live?.a, live?.b, next?.a, next?.b, winner].find((id) => id && inside.has(id)) ?? teams.find(takesPart)?.id ?? null;
+}
+
 /**
  * Every team, by name in the tournament's language: a team never changes its place. The rejected ones
  * are here for their own pages (`takesPart` leaves them out of a list), without a place among the others.
@@ -85,7 +107,8 @@ export function teamDirectory(season: Season, locale: string): TeamHeader[] {
     return {
       id: t.id, slug: season.slugOf.get(t.id)!, name: t.name.trim(), tag: text(t.tag), motto: motto && !NO_MOTTO.test(motto) ? motto : null,
       logo: text(t.logoUrl), color: colors.get(t.id)!, shape: shapeOf(t), flag: crestNow(t)?.flag === true,
-      status, out: status === 'banned' || status === 'eliminated' || status === 'rejected', group: groups.get(t.id) ?? null, captain: text(t.captainDiscord),
+      status, out: status === 'banned' || status === 'eliminated' || status === 'rejected', group: groups.get(t.id) ?? null,
+      place: season.places?.[t.id] ?? null, rival: rivalOf(season, t.id), captain: text(t.captainDiscord),
       record: x && x.games.length > 0 ? [x.wins, x.losses] : null,
       score: scoreOf(t),
       mmr: mmr && { ...mmr, average: teamMmr(season, t.id).average },
