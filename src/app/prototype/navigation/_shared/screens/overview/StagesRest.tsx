@@ -105,7 +105,7 @@ export function Osiagniecia({ hub, size, held, phone }: StageProps) {
             <span className="min-w-0 flex-1"><Big text={a.holder.player.name} max={phone ? 26 : 42} className="ov-name" />{a.holder.player.team && <span className="block text-[15px]">{a.holder.player.team.name}</span>}<span className="block text-[15px]" style={MUTED}>{a.holders}</span></span>
           </To>
           {list.length > 1 && (
-            <ul className={phone ? 'mt-6 grid grid-cols-1' : 'mt-[6%]'} style={{ borderTop: '1px solid var(--line)' }}>
+            <ul className={phone ? 'mt-6 grid grid-cols-1' : 'mt-[6%]'} style={{ borderTop: '1px solid var(--line)', maxWidth: 680 }}>
               {list.map((x, k) => (k === i || k > (i < 4 ? 4 : 5) || (i > 4 && k === 4) ? null : (
                 <li key={x.state.a.id} style={{ borderBottom: '1px solid var(--line)' }}>
                   <button type="button" onClick={() => pick(k)} onMouseEnter={undefined} className="ov-to w-full flex items-center gap-3 text-left" style={{ minHeight: phone ? 48 : Math.max(38, Math.min(52, size.h * 0.066)) }}>
