@@ -16,7 +16,7 @@ import type { Team } from '../../../_shared/season/world';
 import { t as shared } from '../../../_shared/text';
 
 /** Where a match stands, in plain words: its round of the playoffs, else its group and round. */
-export const contextOf = (season: Season, m: SeasonMatch) => (m.stageKind === 'bracket' ? roundName(m, season) : matchContext(season, m));
+export const contextOf = (season: Season, m: SeasonMatch) => (m.stageKind === 'bracket' ? roundName(m, season) : matchContext(season, m) || shared('schedule.round', { n: m.round }));
 
 export interface Side { team: Team | null; name: string }
 

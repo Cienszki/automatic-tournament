@@ -46,14 +46,6 @@
 /* -- The first screen: the hero fills the screen but for a strip, so that Etap turnieju shows below it;
       the media takes the room above the words, which sit at the bottom, close to what follows -------- */
 .v9-start { --v9-peek: 68px; }
-.v9-hero { position: relative; }
-@media (min-width: 1024px) {
-  .v9-start .v9-hero { height: calc((100dvh - var(--v9-top)) / var(--v9-z, 1) - var(--v9-peek)); min-height: 560px; max-height: 1120px; }
-  .v9-start .v9-hero-block { justify-content: flex-end; padding-block: 24px 40px; }
-  .v9-start .v9-hero-media { flex: 1 1 0; max-height: none; align-items: center; }
-  .v9-start .v9-hero-media > * { max-height: min(540px, 100%); }
-}
-
 /* The sign that the page goes on: a chevron under the first screen's words; it goes once the visitor scrolls. */
 .v9-cue { display: none; }
 @media (min-width: 1024px) {
@@ -76,9 +68,3 @@
 /* -- The results in two columns on a computer ------------------------------------------------------ */
 @media (min-width: 1024px) { .v9-start .v9-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
 
-/* -- The sponsors: a quiet row at the end ------------------------------------------------------------ */
-.v9-sponsors { display: flex; justify-content: center; padding-block: 28px 36px; border-top: 1px solid var(--line); }
-.v9-sponsor-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 32px; color: var(--ink-muted); }
-.v9-sponsor-logo { height: 40px; width: auto; max-width: 220px; object-fit: contain; }
-.v9-sponsor-text { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
-a.v9-sponsor-row:hover .v9-sponsor-text, a.v9-sponsor-row:focus-visible .v9-sponsor-text { color: var(--ink-heading); }

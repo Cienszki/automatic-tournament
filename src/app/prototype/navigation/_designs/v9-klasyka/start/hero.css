@@ -1,0 +1,205 @@
+/* Start's first screen in nine styles (Hero.tsx). Colours only through the theme's variables. Everything here is
+   inside `.v9-start`, which is drawn larger in large windows (`--v9-z`), so lengths of the window are divided by it. */
+
+.v9-start {
+  --st-side: 0px;
+  --st-gut: calc(var(--v9-gut) / var(--v9-z, 1));
+  /* The page's one column: everything on Start begins and ends at these two edges, at every width. */
+  --st-m: max(var(--st-gut), calc((100% - 2104px) / 2));
+  --st-win: calc((100dvh - var(--v9-top) - var(--v9-bottom)) / var(--v9-z, 1));
+}
+@media (min-width: 1024px) { .v9-start { --st-side: var(--v9-side); } }
+.v9-start .v9-gutter { padding-inline: var(--st-m); }
+
+.st-big { position: relative; display: block; width: 100%; height: 100%; }
+.st-hero { position: relative; }
+.st-in { position: relative; display: flex; flex-direction: column; }
+/* To the real edges of the screen, behind the rail too. */
+.st-bleed { position: absolute; top: 0; bottom: 0; right: 0; left: calc(-1 * var(--st-side)); overflow: hidden; pointer-events: none; }
+.st-media { position: relative; flex: 1 1 0; min-height: 0; pointer-events: none; }
+.st-media a { pointer-events: auto; }
+.st-main { position: absolute; top: 0; bottom: 0; left: var(--st-m); right: var(--st-m); }
+.st-foot { position: relative; isolation: isolate; display: grid; gap: 28px 56px; align-items: start; padding-inline: var(--st-m); }
+
+.st-title { font-size: 22px; line-height: 1.15; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-heading); text-wrap: balance; }
+.st-desc { max-width: 68ch; margin-top: 12px; padding-left: 16px; border-left: 2px solid var(--accent); font-size: 15px; line-height: 1.6; color: var(--ink-muted); text-wrap: pretty; }
+.st-words > .v9-links { margin-top: 18px; }
+.st-small-logo { height: 100%; min-height: 110px; max-height: 190px; }
+
+@media (min-width: 1024px) {
+  .st-in { min-height: min(1120px, calc(var(--st-win) - var(--v9-peek))); padding-block: 26px 44px; gap: 34px; }
+  .st-media { min-height: 190px; }
+  .st-foot { grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); }
+  .st-title { font-size: 34px; }
+  .st-desc { font-size: 16px; }
+}
+@media (max-width: 1023px) {
+  .st-in { padding: 18px 0 30px; gap: 26px; }
+  .st-media { flex: none; height: min(54vw, 340px); }
+  .st-foot > :last-child { order: -1; }
+  .st-small-logo { display: none; }
+}
+
+/* -- 1. Logo: large, in the theme's own lights ------------------------------------------------------- */
+.st-lights i { position: absolute; top: -20%; bottom: -10%; width: 26%; left: 24%; transform: skewX(-16deg); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 55%, transparent), transparent 82%); filter: blur(46px); opacity: .55; }
+.st-lights i + i { left: 56%; width: 17%; background: linear-gradient(180deg, color-mix(in srgb, var(--tournament-secondary, var(--accent)) 60%, transparent), transparent 74%); opacity: .4; }
+.st-lights b { position: absolute; left: 18%; right: 14%; top: 4%; height: 62%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 26%, transparent), transparent); }
+.st-hero[data-champ] .st-lights i:first-child { background: linear-gradient(180deg, color-mix(in srgb, var(--team) 60%, transparent), transparent 82%); }
+.st-hero[data-champ] .st-lights b { background: radial-gradient(closest-side, color-mix(in srgb, var(--team) 34%, transparent), transparent); }
+
+/* -- 2. The logo in one half of the page, the clip in the other: out to the window's top and right edge -- */
+.st-clip { position: absolute; inset: 0; background: #1a1e1d; }
+.st-clip img { width: 100%; height: 100%; object-fit: cover; }
+.st-half-clip .st-clip { -webkit-mask: linear-gradient(90deg, transparent, #000 34%), linear-gradient(180deg, #000 62%, transparent); mask: linear-gradient(90deg, transparent, #000 34%), linear-gradient(180deg, #000 62%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+@media (min-width: 1024px) {
+  .st-hero[data-hero="2"] .st-main { right: calc(50% + 40px); }
+  .st-half-clip { position: absolute; top: -26px; bottom: -34px; left: 46%; right: 0; }
+}
+
+/* -- 3. The logo between two pictures that grow out of the screen's edges ----------------------------- */
+.st-side { position: absolute; top: -20px; bottom: -12px; width: 44%; pointer-events: none; }
+.st-side[data-at="left"] { left: calc(-1 * var(--st-side)); }
+.st-side[data-at="right"] { right: 0; }
+.st-side[data-art="hero"] { top: -26px; bottom: -26px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 98%); mask-image: linear-gradient(180deg, #000 58%, transparent 98%); }
+.st-side img { position: absolute; top: 0; height: 178%; width: auto; max-width: none; aspect-ratio: 1; }
+.st-side[data-at="left"] img { left: 0; transform: translateX(-22%) scaleX(var(--m, 1)); }
+.st-side[data-at="right"] img { right: 0; transform: translateX(22%) scaleX(var(--m, 1)); }
+/* Fainter under the rail, so that its icons stay legible. */
+@media (min-width: 1024px) { .st-side[data-at="left"][data-art="pic"] { -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .3) 60px, #000 140px); mask-image: linear-gradient(90deg, rgba(0, 0, 0, .3) 60px, #000 140px); } }
+@media (min-width: 1024px) { .st-hero[data-hero="3"] .st-main { left: 27%; right: calc(27% + var(--st-side) * .5); } }
+
+/* -- 4. A wide clip behind the logo -------------------------------------------------------------------- */
+.st-band { top: -26px; bottom: -34px; }
+.st-band .st-clip { -webkit-mask-image: linear-gradient(180deg, #000 66%, transparent); mask-image: linear-gradient(180deg, #000 66%, transparent); }
+.st-veil { position: absolute; inset: 0; }
+.st-band .st-veil { background: radial-gradient(52% 78% at 50% 48%, color-mix(in srgb, var(--surface) 88%, transparent), color-mix(in srgb, var(--surface) 66%, transparent) 52%, transparent), linear-gradient(90deg, color-mix(in srgb, var(--surface) 80%, transparent), transparent 9%); -webkit-mask-image: linear-gradient(180deg, #000 66%, transparent); mask-image: linear-gradient(180deg, #000 66%, transparent); }
+
+/* -- 5 and 6. The whole window: a clip, or one still artwork ------------------------------------------- */
+.st-hero:is([data-hero="5"], [data-hero="6"]) .st-main { top: auto; height: min(100%, 330px); right: 46%; }
+.st-full .st-veil { background: linear-gradient(0deg, var(--surface) 2%, color-mix(in srgb, var(--surface) 88%, transparent) 26%, color-mix(in srgb, var(--surface) 46%, transparent) 50%, transparent 78%), linear-gradient(90deg, color-mix(in srgb, var(--surface) 90%, transparent), color-mix(in srgb, var(--surface) 70%, transparent) 32%, transparent 64%); }
+@media (min-width: 1024px) { .st-hero:is([data-hero="5"], [data-hero="6"]) .st-in { min-height: min(1240px, var(--st-win)); padding-bottom: 56px; } }
+
+.st-still { position: absolute; inset: 0; overflow: hidden; }
+.st-still-light { position: absolute; inset: 0; background: radial-gradient(46% 62% at 70% 42%, color-mix(in srgb, var(--accent) 62%, transparent), transparent), radial-gradient(60% 90% at 96% 0%, color-mix(in srgb, var(--tournament-secondary, var(--accent)) 26%, transparent), transparent), color-mix(in srgb, var(--accent) 9%, #08080c); }
+.st-still-hero { position: absolute; top: -4%; left: 71%; height: 176%; width: auto; max-width: none; aspect-ratio: 1; transform: translateX(-50%) scaleX(var(--m, 1)); }
+.st-still-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.st-still-branch { position: absolute; right: 0; top: -2%; width: 78%; height: 88%; }
+@keyframes st-drift { from { transform: none; } to { transform: scale(1.05) translate(-1%, 1%); } }
+.st-drift > :last-child { animation: st-drift 26s ease-in-out infinite alternate; transform-origin: 70% 30%; }
+.st-drift > .st-still-hero { animation-name: st-drift-hero; }
+@keyframes st-drift-hero { from { transform: translateX(-50%); } to { transform: translateX(-51%) scale(1.05); } }
+
+/* -- 7. A slanted cut: the picture to the screen's edge on one side, the logo and the words on the other -- */
+.st-cut-pic { position: absolute; top: 0; bottom: 0; left: 60%; right: -30%; transform: skewX(-16deg); overflow: hidden; background: #0b0b10; }
+.st-cut-pic > div { position: absolute; top: 0; bottom: 0; left: -20%; right: 32%; transform: skewX(16deg); }
+.st-cut-line { position: absolute; top: 0; bottom: 0; left: calc(60% - 14px); width: 8px; transform: skewX(-16deg); transform-origin: 50% 50%; background: var(--accent); }
+.st-cut .st-still-hero { left: 53%; height: 168%; }
+.v9[data-light] .st-cut .st-still::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(200deg, color-mix(in srgb, var(--accent) 34%, transparent), color-mix(in srgb, var(--accent) 12%, transparent)); mix-blend-mode: multiply; }
+.st-cut .st-still-light { background: radial-gradient(60% 60% at 50% 38%, color-mix(in srgb, var(--accent) 80%, transparent), transparent), color-mix(in srgb, var(--accent) 22%, #08080c); }
+@media (min-width: 1024px) {
+  .st-hero[data-hero="7"] .st-main { right: 45%; }
+  .st-hero[data-hero="7"] .st-foot { grid-template-columns: minmax(0, calc(50% - 44px)) minmax(380px, 34%); justify-content: space-between; gap: 24px; }
+  .st-hero[data-hero="7"] .st-foot::after { content: ""; position: absolute; z-index: -1; right: 0; bottom: -44px; top: -120px; width: 62%; background: linear-gradient(0deg, var(--surface), color-mix(in srgb, var(--surface) 86%, transparent) 52%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+}
+
+/* -- 8. A poster: the name over the page's whole width ------------------------------------------------- */
+.st-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-inline: var(--st-m); padding-block: 14px; border-block: 2px solid var(--ink-title); font-size: 21px; line-height: 1.2; color: var(--ink-title); font-variant-numeric: tabular-nums; }
+
+/* -- 9. The match is the picture ----------------------------------------------------------------------- */
+.st-hero[data-hero="9"] .st-main { left: calc(-1 * var(--st-side)); right: 0; }
+.st-stage { position: absolute; inset: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); background: #0b0b10; color: #fff; --lean: calc(var(--h) * .2867); }
+.st-half { position: relative; min-width: 0; }
+.st-half-bg { position: absolute; top: 0; bottom: 0; left: -30%; right: 0; transform: skewX(-16deg); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 88%, #000), color-mix(in srgb, var(--c) 40%, #000)); }
+.st-half[data-at="b"] .st-half-bg { left: 0; right: -30%; }
+.st-half-tile { position: absolute; top: 0; right: calc(var(--lean) * -.17); overflow: hidden; transform: skewX(-16deg); }
+.st-half[data-at="b"] .st-half-tile { right: auto; left: calc(var(--lean) * .17); }
+.st-half-name { position: absolute; top: 70%; bottom: 8%; left: calc(var(--st-side) + var(--st-gut)); right: calc(var(--lean) * .4 + 24px); }
+.st-half[data-at="b"] .st-half-name { left: calc(var(--lean) * -.2 + 34px); right: var(--st-gut); }
+.st-centre { position: relative; z-index: 1; display: grid; place-items: center; width: 300px; text-align: center; font-size: 15px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.st-centre-in { display: grid; gap: 6px; justify-items: center; }
+.st-centre-kicker { display: inline-flex; align-items: center; gap: 9px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; color: rgba(255, 255, 255, .8); }
+.st-centre-big { font-size: 62px; line-height: 1.05; white-space: nowrap; }
+.st-centre-big > span:not([role]) { margin-inline: .14em; opacity: .5; }
+.st-centre-mid { font-size: 38px; } .st-centre-count { font-size: 50px; }
+.st-centre-quiet { color: rgba(255, 255, 255, .66); }
+.st-centre-links { --ink-heading: #fff; margin-top: 10px; }
+.st-centre-links .wm2-links { justify-content: center; margin-top: 0; gap: 4px 20px; color: #fff; }
+.st-stage-reg .st-centre-links { --ink-heading: inherit; margin-top: 14px; }
+.st-stage-reg { display: block; background: none; }
+.st-stage-reg .sp { height: 100% !important; }
+.st-stage-reg .st-centre { position: absolute; top: 0; bottom: 0; left: 50%; width: 400px; margin-left: -200px; color: var(--ink); }
+.st-stage-reg .st-centre-kicker { color: var(--mark); } .st-stage-reg .st-centre-big { color: var(--ink-title); } .st-stage-reg .st-centre-quiet { color: var(--ink-muted); }
+.st-stage-champ { display: block; }
+.st-stage-champ > .st-half-bg { left: -10%; right: -10%; background: linear-gradient(100deg, color-mix(in srgb, var(--c) 88%, #000), color-mix(in srgb, var(--c) 30%, #0b0b10)); transform: none; }
+.st-stage-champ > .st-half-tile { right: auto; left: calc(var(--st-side) + var(--st-gut) + var(--lean) / 2); }
+.st-stage-champ-text { position: absolute; top: 12%; bottom: 12%; right: var(--st-gut); left: calc(var(--st-side) + var(--st-gut) + var(--tile) * 1.25 + var(--lean) + 48px); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.st-stage-champ-text .st-champ-kicker, .st-stage-champ-text .st-final { color: #fff; }
+.st-matchside > .wm2-links { margin-top: 0; justify-content: flex-end; }
+.st-matchside > .wm2-also { margin-top: 0; padding-top: 0; border-top: 0; }
+@media (min-width: 1024px) {
+  .st-hero[data-hero="9"] .st-in { padding-top: 0; }
+  .v9[data-light] .st-hero[data-hero="9"] { --st-side: 0px; }
+}
+@media (min-width: 1700px) {
+  /* The words alone under the match: the text on the left, the links on the right. */
+  .st-hero[data-hero="9"] .st-words:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 56px; align-items: center; }
+  .st-hero[data-hero="9"] .st-words:last-child > .st-title, .st-hero[data-hero="9"] .st-words:last-child > .st-desc { grid-column: 1; }
+  .st-hero[data-hero="9"] .st-words:last-child > .v9-links { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+}
+
+/* -- After the final ------------------------------------------------------------------------------------ */
+.st-champ { position: absolute; inset: 0; display: flex; align-items: center; gap: clamp(28px, 3vw, 56px); }
+.st-champ-crest { position: relative; flex: none; height: min(100%, 340px); aspect-ratio: 1; }
+.st-champ-crest > :last-child { position: relative; width: 100% !important; height: 100% !important; font-size: 72px !important; }
+.st-champ-crest > .wm2-glow { background: radial-gradient(circle, color-mix(in srgb, var(--team) 60%, transparent), transparent 70%); }
+.st-champ-text { flex: 1 1 0; min-width: 0; height: min(100%, 330px); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.st-champ-kicker { font-size: 20px; line-height: 1.2; color: var(--mark); }
+.st-champ-name { display: block; flex: none; width: 100%; }
+.st-final { margin-top: 6px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.st-final:hover { text-decoration: underline; text-underline-offset: 4px; }
+.st-champ[data-align="center"] { flex-direction: column; justify-content: center; gap: 16px; text-align: center; }
+.st-champ[data-align="center"] .st-champ-crest { height: min(48%, 280px); }
+.st-champ[data-align="center"] .st-champ-text { flex: 0 1 230px; width: 100%; align-items: center; gap: 12px; }
+.st-hero[data-hero="3"][data-champ] .st-main { left: 30%; right: 34%; }
+.st-cut-team { position: absolute; inset: 0; background: var(--team); }
+
+@media (max-width: 1023px) {
+  .st-hero[data-hero="2"] .st-media { height: calc(44vw + 58vw); max-height: 620px; }
+  .st-hero[data-hero="2"] .st-main { bottom: auto; height: 40vw; max-height: 240px; }
+  .st-half-clip { position: absolute; left: 0; right: 0; bottom: 0; top: calc(min(40vw, 240px) + 18px); }
+  .st-half-clip .st-clip { -webkit-mask: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent); mask: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent); }
+  .st-hero[data-hero="3"] .st-media { height: min(66vw, 420px); }
+  .st-hero[data-hero="3"] .st-main { left: 15%; right: 15%; }
+  .st-side { width: 52%; }
+  .st-side[data-art="hero"] { width: 36%; } .st-side[data-art="hero"] img { height: 130%; top: 8%; } .st-side[data-at="left"][data-art="hero"] img { left: -8%; } .st-side[data-at="right"][data-art="hero"] img { right: -8%; }
+  .st-hero[data-hero="3"] .st-main:has(+ *), .st-side[data-art="hero"] ~ .st-main { left: 21%; right: 21%; }
+  .st-hero[data-hero="4"] .st-media { height: min(68vw, 420px); }
+  .st-hero[data-hero="4"] .st-main { left: 12%; right: 12%; top: 6%; bottom: 14%; }
+  .st-hero:is([data-hero="5"], [data-hero="6"]) .st-in { min-height: var(--st-win); }
+  .st-hero:is([data-hero="5"], [data-hero="6"]) .st-media { flex: 1 1 210px; height: auto; min-height: 200px; }
+  .st-hero:is([data-hero="5"], [data-hero="6"]) .st-main { right: 30%; height: min(100%, 150px); }
+  .st-full .st-veil { background: linear-gradient(0deg, var(--surface) 4%, color-mix(in srgb, var(--surface) 93%, transparent) 58%, color-mix(in srgb, var(--surface) 72%, transparent) 72%, color-mix(in srgb, var(--surface) 24%, transparent) 90%, transparent); }
+  .st-still-hero, .st-cut .st-still-hero { height: 92%; top: -2%; left: 62%; }
+  .st-still-branch { width: 120%; height: 46%; }
+  .st-hero[data-hero="7"] .st-media { height: min(80vw, 460px); }
+  .st-hero[data-hero="7"] .st-main { right: 48%; }
+  .st-cut { bottom: auto; height: calc(min(80vw, 460px) + 18px); }
+  .st-cut-pic { left: 50%; } .st-cut-line { left: calc(50% - 10px); width: 6px; }
+  .st-hero[data-hero="8"] .st-media { height: min(72vw, 460px); }
+  .st-facts { flex-direction: column; font-size: 17px; }
+  .st-hero[data-hero="9"] .st-in { padding-top: 0; }
+  /* The two teams side by side, the time or the score under them. */
+  .st-hero[data-hero="9"] .st-media { height: auto; } .st-hero[data-hero="9"] .st-main { position: relative; left: 0; }
+  .st-stage { position: relative; grid-template: 236px auto / minmax(0, 1fr) minmax(0, 1fr); }
+  .st-half + .st-centre { order: 3; grid-column: 1 / -1; width: auto; padding: 16px 16px 14px; font-size: 14px; background: #0b0b10; }
+  .st-half { overflow: hidden; } .st-half[data-at="a"] { margin-right: -36px; clip-path: polygon(0 0, 100% 0, calc(100% - 68px) 100%, 0 100%); } .st-half[data-at="b"] { margin-left: -30px; clip-path: polygon(68px 0, 100% 0, 100% 100%, 0 100%); }
+  .st-half .st-half-bg { left: -40% !important; right: -40% !important; }
+  .st-half-tile { right: 34px; } .st-half[data-at="b"] .st-half-tile { left: 34px; }
+  .st-half-name { left: 14px; right: 66px; } .st-half[data-at="b"] .st-half-name { left: 34px; right: 14px; }
+  .st-centre-big { font-size: 40px; } .st-centre-mid { font-size: 24px; } .st-centre-links { margin-top: 2px; }
+  .st-stage-champ, .st-stage-reg { height: 300px; }
+  .st-stage-reg .st-centre { top: 220px; height: auto; left: 0; right: 0; width: auto; margin: 0; } .st-stage-reg .st-centre-count { font-size: 34px; }
+  .st-champ { gap: 18px; } .st-champ-crest { height: 34vw; max-height: 100%; } .st-champ-kicker { font-size: 15px; } .st-final { font-size: 14px; }
+  .st-matchside > .wm2-links { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { .st-drift > :last-child { animation: none; } }

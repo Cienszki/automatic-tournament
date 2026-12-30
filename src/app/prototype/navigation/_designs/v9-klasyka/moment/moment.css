@@ -31,3 +31,4 @@
 .wm2-glow { position: absolute; inset: -22%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--mark) 40%, transparent), transparent 70%); }
 .wm2-loser { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; filter: grayscale(1); opacity: .6; }
 @media (max-width: 1023px) { .wm2 { padding-left: 16px; } .wm2-big { font-size: 36px; } .wm2-faces, .wm2-names { gap: 12px; } }
+.wm2-round { font-size: 24px; line-height: 52px; }

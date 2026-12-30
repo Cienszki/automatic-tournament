@@ -88,6 +88,7 @@ export const pl = {
     more: 'Przewiń niżej',
     sponsors: 'Sponsorzy',
   },
+  hero: { noTime: 'Termin do ustalenia', places: '{in} z {all, plural, one {# miejsca} other {# miejsc}} zajęte' },
   stage: {
     title: 'Etap turnieju',
     registration: 'Zapisy',

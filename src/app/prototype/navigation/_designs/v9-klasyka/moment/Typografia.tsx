@@ -46,7 +46,7 @@ function Pair({ a, b, middle, label }: { a: Side; b: Side; middle: React.ReactNo
 }
 
 /** The other matches on at the same time: each in one line with both names, the score and a link. */
-function AlsoLive({ list }: { list: readonly SeasonMatch[] }) {
+export function AlsoLive({ list }: { list: readonly SeasonMatch[] }) {
   const t = useTranslations('v9');
   const season = useSeason();
   if (!list.length) return null;
@@ -72,7 +72,7 @@ function AlsoLive({ list }: { list: readonly SeasonMatch[] }) {
   );
 }
 
-function Links({ m, extra }: { m: Moment; extra?: React.ReactNode }) {
+export function MomentLinks({ m, extra }: { m: Moment; extra?: React.ReactNode }) {
   const action = useAction(m);
   const t = useTranslations('v9');
   const primary = action && (m.kind === 'live' && action.href || m.kind === 'registration' && !m.mine);
@@ -97,7 +97,7 @@ function LiveBody({ m }: { m: Extract<Moment, { kind: 'live' }> }) {
       <Kicker live>{t('start.live')}<span className="wm2-quiet">{m.context}</span></Kicker>
       <Pair a={m.a} b={m.b} label={`${m.a.name} ${m.scoreA}:${m.scoreB} ${m.b.name}`} middle={<span className="wm2-big">{m.scoreA}<span className="wm2-colon">:</span>{m.scoreB}</span>} />
       <p className="wm2-line">{[game, k ? `${W.kills} ${k.a}:${k.b}` : null].filter(Boolean).join(' · ') || m.context}</p>
-      <Links m={m} />
+      <MomentLinks m={m} />
       <AlsoLive list={m.others} />
     </>
   );
@@ -115,10 +115,10 @@ function Body({ m }: { m: Moment }) {
     case 'next':
       return (
         <>
-          <Kicker>{t('start.next')}<span className="wm2-quiet">{m.context}</span></Kicker>
-          <Pair a={m.a} b={m.b} label={`${m.a.name} – ${m.b.name}, ${m.at?.time ?? ''}`} middle={<span className="wm2-big">{m.at?.time ?? '—'}</span>} />
-          {m.at && <p className="wm2-line"><span className="capitalize">{m.at.weekdayLong}</span>, {m.at.dateLong} · {m.until}</p>}
-          <Links m={m} />
+          <Kicker>{t('start.next')}{m.at && <span className="wm2-quiet">{m.context}</span>}</Kicker>
+          <Pair a={m.a} b={m.b} label={`${m.a.name} – ${m.b.name}, ${m.at?.time ?? ''}`} middle={m.at ? <span className="wm2-big">{m.at.time}</span> : <span className="wm2-big wm2-round">{m.context}</span>} />
+          <p className="wm2-line">{m.at ? <><span className="capitalize">{m.at.weekdayLong}</span>, {m.at.dateLong} · {m.until}</> : t('hero.noTime')}</p>
+          <MomentLinks m={m} />
         </>
       );
     case 'champion':
@@ -143,7 +143,7 @@ function Body({ m }: { m: Moment }) {
           <Kicker>{reg ? t('start.registration') : t('start.draw')}</Kicker>
           <Countdown to={reg ? m.closes : m.at} className="wm2-big block mt-3" />
           <p className="wm2-line">{reg ? t('start.closes', { date: at.dateLong, time: at.time }) : t('start.drawAt', { date: at.dateLong, time: at.time })}{m.teams.length > 0 && <> · {t('start.in', { n: m.teams.length })}</>}</p>
-          <Links m={m} extra={m.teams.length > 0 && <PlaceLink to={{ kind: 'teams' }} className="flex -space-x-1.5 min-h-[40px] items-center">{m.teams.slice(-8).reverse().map((x) => <TeamCrest key={x.id} team={x} size={22} className="rounded-full" />)}</PlaceLink>} />
+          <MomentLinks m={m} extra={m.teams.length > 0 && <PlaceLink to={{ kind: 'teams' }} className="flex -space-x-1.5 min-h-[40px] items-center">{m.teams.slice(-8).reverse().map((x) => <TeamCrest key={x.id} team={x} size={22} className="rounded-full" />)}</PlaceLink>} />
         </>
       );
     }
