@@ -78,7 +78,7 @@ export function Hero({ n, glow, prizes, media, cue }: { n: number; glow: boolean
       {n === 5 && <div className="st-full st-bleed"><Clip /><span className="st-veil" /></div>}
       {n === 6 && <div className="st-full st-bleed"><Still /><span className="st-veil" /></div>}
       {n === 7 && <div className="st-cut st-bleed" aria-hidden><span className="st-cut-line" /><div className="st-cut-pic">{champ ? <span className="st-cut-team"><CrestFill team={champ.team} w={900} h={900} big /></span> : <Still />}</div></div>}
-      {n === 8 && <div className="st-cover st-bleed"><Still /><span className="st-veil" /></div>}
+      {n === 8 && <div className="st-cover st-bleed"><div className="st-cover-pic"><Still /><span className="st-veil" /></div><span className="st-cover-line" /></div>}
       {n === 9 && <div className="st-trio st-bleed" aria-hidden>{kit.gallery.slice(0, 3).map((x, i) => <div key={i}><div><Still still={x} /></div></div>)}<span className="st-veil" /></div>}
       {n === 10 && <div className="st-full st-show st-bleed">{kit.gallery.map((x, i) => <Still key={i} still={x} on={i === at} />)}<span className="st-veil" /></div>}
       <div className="st-in">
@@ -86,7 +86,7 @@ export function Hero({ n, glow, prizes, media, cue }: { n: number; glow: boolean
           {n === 3 && <><SidePicture side={kit.left} at="left" /><SidePicture side={kit.right} at="right" /></>}
           {n === 4 && <div className="st-band st-bleed"><Clip /><span className="st-veil" /></div>}
           <div className="st-main">{centre}</div>
-          {n === 2 && <div className="st-half-clip"><Clip /></div>}
+          {n === 2 && <div className="st-half-clip"><Clip soft /></div>}
         </div>
         <div className="st-foot">
           <Words prizes={prizes} />

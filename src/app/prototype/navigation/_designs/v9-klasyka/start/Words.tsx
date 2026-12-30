@@ -1,7 +1,7 @@
 'use client';
 
 // The words of Start's first screen: the tournament's title, its description, and the links row (Discord,
-// Zwiastun, Regulamin, Nagrody, Inne turnieje, the socials).
+// Zwiastun, Regulamin, Nagrody, Inne turnieje); the socials close the page.
 
 import { ChevronDown, Youtube } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { useTournament } from '@/context/TournamentContext';
 import { useSeason } from '../../../_shared/context';
 import { PlaceLink, useNav } from '../../../_shared/nav';
-import { DiscordIcon, SocialLinks } from '../../../_shared/pieces/links';
+import { DiscordIcon, useSocialLinks } from '../../../_shared/pieces/links';
 import { TOURNAMENTS, type TournamentSlug } from '../../../_shared/types';
 import { menuRow, Panel, usePopover } from '../Popover';
 
@@ -103,7 +103,14 @@ function Editions() {
   );
 }
 
-/** Discord, Zwiastun, Regulamin, Nagrody, Inne turnieje and the socials, on the first screen. */
+/** Where else the tournament is, at the very end of Start. Discord has its button on the first screen. */
+export function SocialFoot() {
+  const links = useSocialLinks().filter((x) => x.key !== 'discord');
+  if (!links.length) return null;
+  return <div className="sb-social">{links.map(({ key, name, href, Icon }) => <a key={key} href={href} target="_blank" rel="noopener noreferrer"><Icon width={20} height={20} />{name}</a>)}</div>;
+}
+
+/** Discord, Zwiastun, Regulamin, Nagrody and Inne turnieje, on the first screen. */
 export function LinksRow({ prizes }: { prizes: boolean }) {
   const t = useTranslations('v9');
   const season = useSeason();
@@ -119,7 +126,6 @@ export function LinksRow({ prizes }: { prizes: boolean }) {
       {season.has.rules && <PlaceLink to={{ kind: 'rules' }} className="v9-link inline-flex items-center min-h-[40px]">{t('links.rules')}</PlaceLink>}
       {prizes && season.has.prizes && <PlaceLink to={{ kind: 'prizes' }} className="v9-link inline-flex items-center min-h-[40px]">{t('links.prizes')}</PlaceLink>}
       <Editions />
-      <SocialLinks size={19} className="gap-0.5 -ml-1.5" />
     </div>
   );
 }

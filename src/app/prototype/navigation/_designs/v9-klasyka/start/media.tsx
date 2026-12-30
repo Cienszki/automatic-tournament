@@ -27,9 +27,9 @@ export function useKit(): HeroKit {
 const copy = (src: string, w: number) => (isResizable(src) ? imageCopies(src, [w])[0]?.split(' ')[0] ?? src : src.startsWith('https://cdn.cloudflare') ? `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75` : src);
 
 /** A picture without its margins, whole in its box, at the edge `at` names ("xMinYMid"…). */
-export function Whole({ pic, at = 'xMidYMid', className }: { pic: Cropped; at?: string; className?: string }) {
+export function Whole({ pic, at = 'xMidYMid', full, className }: { pic: Cropped; at?: string; /** With its margins, as the organizer placed it. */ full?: boolean; className?: string }) {
   return (
-    <svg aria-hidden viewBox={pic.crop.join(' ')} preserveAspectRatio={`${at} meet`} className={cn('block w-full h-full', className)} style={{ overflow: 'visible' }}>
+    <svg aria-hidden viewBox={(full ? [0, 0, pic.w, pic.h] : pic.crop).join(' ')} preserveAspectRatio={`${at} meet`} className={cn('block w-full h-full', className)} style={{ overflow: 'visible' }}>
       <image href={copy(pic.src, 1920)} width={pic.w} height={pic.h} />
     </svg>
   );
@@ -44,14 +44,14 @@ export function Logo({ at, className }: { at?: string; className?: string }) {
 }
 
 /** The organizer's clip (or the borrowed one), filling its box; the box fades its edges. */
-export function Clip({ className }: { className?: string }) {
+export function Clip({ className, soft }: { className?: string; /** A picture on the page, all its edges running out into it. */ soft?: boolean }) {
   const { tournament } = useTournament();
   const inBrowser = useInBrowser();
   const v = slotVideo(tournament, 'full') ?? slotVideo(tournament, 'promo') ?? CLIP_FIXTURE;
   return (
     <div aria-hidden className={cn('st-clip', className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {inBrowser ? <HeroVideo src={v.url} mobileSrc={'mobileUrl' in v ? v.mobileUrl : undefined} poster={v.posterUrl} crt={tournament?.heroVideoCrt !== false} fade={[]} className="!absolute inset-0" /> : <img src={v.posterUrl} alt="" />}
+      {inBrowser ? <HeroVideo src={v.url} mobileSrc={'mobileUrl' in v ? v.mobileUrl : undefined} poster={v.posterUrl} crt={tournament?.heroVideoCrt !== false} fade={soft ? undefined : []} className="!absolute inset-0" /> : <img src={v.posterUrl} alt="" />}
     </div>
   );
 }
@@ -84,7 +84,7 @@ export function Still({ still, on = true, className }: { still?: StillArt; on?: 
 export function SidePicture({ side, at, className }: { side: Side; at: 'left' | 'right'; className?: string }) {
   return (
     <div aria-hidden className={cn('st-side', className)} data-at={at} data-art={side.pic ? 'pic' : 'hero'}>
-      {side.pic ? <Whole pic={side.pic} at={at === 'left' ? 'xMinYMid' : 'xMaxYMid'} /> : side.hero ? <Render hero={side.hero} mirror={side.mirror} /> : null}
+      {side.pic ? <Whole pic={side.pic} at={at === 'left' ? 'xMinYMid' : 'xMaxYMid'} full /> : side.hero ? <Render hero={side.hero} mirror={side.mirror} /> : null}
     </div>
   );
 }

@@ -17,9 +17,12 @@ import { StagePart } from './Stage';
 import { nowOf } from './stages';
 import { ONE_PRIZE, TWO_PRIZES } from '../../_shared/fixtures/startGames';
 import { useMoment } from './moment/model';
-import { Area, CasterBand, GamesBand, MyTeamBand, PickemTeaser, PrizesBand, RecordCard, TeamCard } from './start/Bands';
+import { Area, HOVERS } from './start/Area';
+import { CasterBand, GamesBand, PickemTeaser, PrizesBand, RecordCard, TeamCard } from './start/Bands';
 import { Hero, HERO_STYLES } from './start/Hero';
 import { useKit } from './start/media';
+import { MINE, MyTeamBand } from './start/Mine';
+import { SocialFoot } from './start/Words';
 import './start.css';
 
 // -- Below the first screen ------------------------------------------------------------------------
@@ -96,20 +99,23 @@ export function Start() {
   const style = useVariant('hero', 'Styl Startu', HERO_STYLES, useKit().own);
   const glow = useVariant('glow', 'Poświata pod logo', ['Wyłączona', 'Włączona']) === 2;
   const pool = [null, ONE_PRIZE, TWO_PRIZES][useVariant('start-prizes', 'Nagrody na Starcie', ['Jak w turnieju', 'Jedna', 'Dwie']) - 1];
+  const mine = useVariant('mine', 'Moja drużyna na Starcie', MINE);
+  const hover = useVariant('hover', 'Najechanie na część', HOVERS);
   const moment = useMoment();
   const prizes = pool && <PrizesBand pool={pool} />;
   const over = season.phase === 'over';
   return (
-    <div className="v9-start">
+    <div className="v9-start" data-hover={hover}>
       <h1 data-screen-title tabIndex={-1} className="sr-only">{tournament?.name ?? t('words.start')}</h1>
       <Hero n={style} glow={glow} prizes={!pool} media={media} cue={<ScrollCue target="v9-below" />} />
       <div id="v9-below">
-        {!over && (persona.team || persona.isCaster) && <div className="v9-gutter sb-first"><MyTeamBand moment={moment} />{season.drawn && <CasterBand />}</div>}
+        {!over && (persona.team || persona.isCaster) && <div className="v9-gutter sb-first"><MyTeamBand n={mine} moment={moment} />{season.drawn && <CasterBand />}</div>}
         <StagePart results={<Results />} />
         <div className="v9-gutter sb">
           {prizes}
           <div className="sb-two"><TeamCard />{season.drawn ? <RecordCard /> : season.has.pickem && <PickemTeaser />}</div>
           {season.drawn && <GamesBand />}
+          <SocialFoot />
         </div>
       </div>
     </div>

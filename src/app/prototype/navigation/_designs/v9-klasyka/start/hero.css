@@ -50,13 +50,14 @@
 .st-hero[data-champ] .st-lights i:first-child { background: linear-gradient(180deg, color-mix(in srgb, var(--team) 60%, transparent), transparent 82%); }
 .st-hero[data-champ] .st-lights b { background: radial-gradient(closest-side, color-mix(in srgb, var(--team) 34%, transparent), transparent); }
 
-/* -- 2. The logo in one half of the page, the clip in the other: out to the window's top and right edge -- */
+/* -- 2. The logo in one half of the page, a soft-edged clip in the other ------------------------------- */
 .st-clip { position: absolute; inset: 0; background: #1a1e1d; }
 .st-clip img { width: 100%; height: 100%; object-fit: cover; }
-.st-half-clip .st-clip { -webkit-mask: linear-gradient(90deg, transparent, #000 34%), linear-gradient(180deg, #000 62%, transparent); mask: linear-gradient(90deg, transparent, #000 34%), linear-gradient(180deg, #000 62%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.st-half-clip .st-clip { background: none; }
 @media (min-width: 1024px) {
-  .st-hero[data-hero="2"] .st-main { right: calc(50% + 40px); }
-  .st-half-clip { position: absolute; top: -44px; bottom: -34px; left: 46%; right: 0; }
+  .st-hero[data-hero="2"] .st-main { right: calc(54% + var(--st-m) * .46); }
+  /* The clip's own edges are soft, so its box goes a little over the column's edge to look level with it. */
+  .st-half-clip { position: absolute; right: calc(var(--st-m) - 36px); top: 50%; width: calc(52% - var(--st-m) * .5); aspect-ratio: 16 / 9; max-height: 108%; transform: translateY(-50%); }
 }
 
 /* -- 3. The logo between two pictures that grow out of the screen's edges ----------------------------- */
@@ -72,9 +73,13 @@
   .st-side[data-art="hero"] { width: 31%; --in: linear-gradient(90deg, #000 62%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 98%), var(--in); mask-image: linear-gradient(180deg, #000 58%, transparent 98%), var(--in); -webkit-mask-composite: source-in; mask-composite: intersect; }
   .st-side[data-art="hero"][data-at="right"] { --in: linear-gradient(270deg, #000 62%, transparent); }
 }
-/* Fainter under the rail, so that its icons stay legible. */
-@media (min-width: 1024px) { .st-side[data-at="left"][data-art="pic"] { -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .3) 60px, #000 140px); mask-image: linear-gradient(90deg, rgba(0, 0, 0, .3) 60px, #000 140px); } }
-@media (min-width: 1024px) { .st-hero[data-hero="3"] .st-main { left: 27%; right: calc(27% + var(--st-side) * .5); } }
+/* An organizer's own pictures: each in its half of the window, whole from the outer edge, and the logo over the
+   exact middle of the window, as on the page before. Only under the rail a little fainter, for its icons. */
+@media (min-width: 1024px) {
+  .st-side[data-art="pic"] { top: -44px; bottom: -20px; width: calc((100% + var(--st-side)) / 2); }
+  .st-side[data-at="left"][data-art="pic"] { -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55) 50px, #000 96px); mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55) 50px, #000 96px); }
+  .st-hero[data-hero="3"] .st-main { --w: calc((100% + var(--st-side)) * .42); width: var(--w); right: auto; left: calc((100% - var(--st-side) - var(--w)) / 2); }
+}
 
 /* -- 4. A wide clip behind the logo -------------------------------------------------------------------- */
 .st-band { top: -44px; bottom: -34px; }
@@ -110,13 +115,15 @@
 .v9[data-light] .st-cut .st-still::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(200deg, color-mix(in srgb, var(--accent) 38%, transparent), color-mix(in srgb, var(--accent) 12%, transparent)); mix-blend-mode: multiply; } .v9[data-light] .st-cut .st-still::after { z-index: 2; }
 @media (min-width: 1024px) { .st-hero[data-hero="7"] .st-main { right: 47%; } }
 
-/* -- 8. A cover: a wide picture with a sharp lower edge, and the logo standing on that edge -------------- */
-.st-cover { bottom: auto; border-bottom: 2px solid var(--accent); }
-.st-cover .st-veil { background: linear-gradient(90deg, color-mix(in srgb, var(--surface) 62%, transparent), transparent 52%); }
+/* -- 8. A cover: the logo and the picture stand on one line, which begins at the page's column and runs out of the
+   window on the right. The picture fades before the rail; the line touches neither the rail nor the logo. -- */
+.st-cover-pic { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 52%); mask-image: linear-gradient(90deg, transparent 12%, #000 52%); }
+.st-cover-line { position: absolute; bottom: 0; right: 0; left: calc(var(--st-side) + var(--st-m)); height: 2px; background: var(--accent); }
 @media (min-width: 1024px) {
-  .st-cover { height: calc(100% - 270px - 76px - 130px); }
-  .st-hero[data-hero="8"] .st-main { top: auto; height: min(74%, 380px); right: 50%; bottom: 14px; }
+  .st-cover { bottom: auto; height: calc(100% - 270px - 76px - 40px); }
+  .st-hero[data-hero="8"] .st-main { top: auto; height: min(78%, 420px); right: 50%; bottom: 52px; }
 }
+@media (min-width: 1024px) and (max-height: 800px) { .st-cover { height: calc(100% - 270px - 54px - 24px); } .st-hero[data-hero="8"] .st-main { bottom: 36px; } }
 
 /* -- 9. Three pictures side by side, the logo over the place where they run out into the page ----------- */
 .st-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; bottom: auto; height: 78%; -webkit-mask-image: linear-gradient(180deg, #000 34%, transparent 92%); mask-image: linear-gradient(180deg, #000 34%, transparent 92%); }
@@ -147,7 +154,6 @@
   .st-hero[data-hero="2"] .st-media { height: calc(44vw + 58vw); max-height: 620px; }
   .st-hero[data-hero="2"] .st-main { bottom: auto; height: 40vw; max-height: 240px; }
   .st-half-clip { position: absolute; left: 0; right: 0; bottom: 0; top: calc(min(40vw, 240px) + 18px); }
-  .st-half-clip .st-clip { -webkit-mask: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent); mask: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent); }
   .st-hero[data-hero="3"] .st-media { height: min(66vw, 420px); }
   .st-hero[data-hero="3"] .st-main { left: 15%; right: 15%; }
   .st-side { width: 52%; }
@@ -164,7 +170,7 @@
   .st-dots { top: 296px; bottom: auto; }
   .st-hero[data-hero="7"] .st-media { height: min(80vw, 460px); } .st-hero[data-hero="7"] .st-main { right: 54%; }
   .st-cut { bottom: auto; height: calc(min(80vw, 460px) + 18px); --edge: .3%; } .st-cut .st-still-hero { left: 78%; }
-  .st-cover { height: 250px; } .st-hero[data-hero="8"] .st-media { height: 300px; } .st-hero[data-hero="8"] .st-main { top: auto; height: 150px; right: 26%; }
+  .st-cover { bottom: auto; height: 300px; } .st-cover-pic { -webkit-mask-image: none; mask-image: none; } .st-cover-pic .st-veil { background: linear-gradient(0deg, color-mix(in srgb, var(--surface) 70%, transparent), transparent 70%); } .st-hero[data-hero="8"] .st-media { height: 300px; } .st-hero[data-hero="8"] .st-main { top: auto; bottom: 34px; height: 130px; right: 34%; }
   .st-trio { height: 330px; } .st-trio .st-still-hero { height: 100%; top: 4%; } .st-hero[data-hero="9"] .st-media { height: 310px; } .st-hero[data-hero="9"] .st-main { top: auto; height: 170px; left: 12%; right: 12%; }
   .st-foot .wm2 { min-height: 222px; }
   .st-hero[data-champ]:is([data-hero="1"], [data-hero="3"], [data-hero="4"]) .st-media { height: 330px !important; }

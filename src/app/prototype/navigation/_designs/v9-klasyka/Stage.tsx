@@ -14,7 +14,7 @@ import type { Season, TableRow } from '../../_shared/season/season';
 import { words } from '../../_shared/season/time';
 import type { Team } from '../../_shared/season/world';
 import './start.css';
-import { Area } from './start/Bands';
+import { Area } from './start/Area';
 import { nowOf, stepsOf, type Now, type Step } from './stages';
 
 function datesOf(season: Season, s: Step): string {
