@@ -2,7 +2,7 @@
 // group's standings by the stage's ranking rules (`computeStandings`, the only ranking there is),
 // and the LAN qualifier with its projected shape. Pure.
 
-import { buildQualifier, championOf, qualifierResults, sentOn, type Highlight, type Qualifier, type QualifierResult, type StandingRow } from '@/features/formats';
+import { buildQualifier, championOf, qualifierResults, sentOn, type Highlight, type Qualifier, type QualifierResult, type RankingRules, type StandingRow } from '@/features/formats';
 import type { ScheduleRows } from '@/features/schedule';
 import { standingsPerGroup } from '@/features/stats';
 import type { TablesRows } from './rows';
@@ -11,6 +11,8 @@ export interface GroupTable {
   groupId: string;
   stageId: string;
   highlights: Highlight[];
+  /** The rules that order teams level on points. */
+  tiebreakers: RankingRules['tiebreakers'];
   rows: StandingRow[];
 }
 
@@ -68,7 +70,7 @@ export function tablesData(rows: TablesRows, known: Known): TablesData {
     members: rows.members.map((m) => ({ ...m, kind: 'player', leftAt: null })),
   });
   return {
-    tables: standings.map((s) => ({ groupId: s.groupId, stageId: s.stageId, highlights: highlights.get(s.groupId) ?? [], rows: s.standings.rows })),
+    tables: standings.map((s) => ({ groupId: s.groupId, stageId: s.stageId, highlights: highlights.get(s.groupId) ?? [], tiebreakers: s.rules.tiebreakers, rows: s.standings.rows })),
     qualifier: qualifierOf(rows, known),
     champion: champion(rows, known),
   };

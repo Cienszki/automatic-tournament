@@ -13,7 +13,6 @@ import type { BandTeam, SignUps } from '../domain/band';
 import { SignUpsStrip } from './SignUpsStrip';
 import { TeamBand } from './Stripes';
 import { TeamsProvider, useTeams, vars } from './teams-context';
-import { Tips } from './Tips';
 import './teams.css';
 import './band.css';
 import './player.css';
@@ -73,7 +72,6 @@ function Section({ signUps, registerHref, children }: { signUps: SignUps | null;
   const { setBeside } = useFrame();
   const { teams, shown, player } = useTeams();
   const { theme } = useTournament();
-  const root = useRef<HTMLDivElement>(null);
   const beside = useBeside();
   useEffect(() => { setBeside(beside); return () => setBeside(null); }, [beside, setBeside]);
   const swipe = useSwipe(beside);
@@ -88,12 +86,11 @@ function Section({ signUps, registerHref, children }: { signUps: SignUps | null;
   }, [shown?.id]);
   return (
     // What won is drawn in the theme's heading colour where the organizer chose one (teams.css has the rest).
-    <div ref={root} className="tm" data-went={went ? '' : undefined} style={theme.headingColor ? vars({ '--mark': theme.headingColor }) : undefined} {...swipe}>
+    <div className="tm" data-went={went ? '' : undefined} style={theme.headingColor ? vars({ '--mark': theme.headingColor }) : undefined} {...swipe}>
       {shown && <TeamBand team={shown} />}
       {signUps && <SignUpsStrip signUps={signUps} registerHref={registerHref} />}
       {teams.length === 0 && <p className="tm-none">{t('none')}</p>}
       {children}
-      <Tips root={root} />
     </div>
   );
 }

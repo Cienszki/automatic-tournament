@@ -1712,6 +1712,10 @@
       "match_wins": "Wygrane serie",
       "tiebreak_match": "Dogrywka",
       "manual": "Decyzja organizatora"
+    },
+    "means": {
+      "neustadtl": "Punkty pokonanych drużyn i połowa punktów drużyn, z którymi był remis.",
+      "buchholz": "Suma punktów wszystkich rywali."
     }
   }
 }

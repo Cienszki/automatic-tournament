@@ -33,7 +33,10 @@ export interface Chart {
   ends: Map<string, { lan: boolean; place: number }>;
 }
 
+/** A record: series or games won and lost ("4–1"). */
 export const dash = (a: number, b: number): string => `${a}–${b}`;
+/** The result of a match ("2:0"), written so on the whole site. */
+export const score = (a: number, b: number): string => `${a}:${b}`;
 const text = (r: SeriesRecord) => dash(r[0], r[1]);
 const bandOf = (stage: QualifierMatch['stage']): Band => (stage === 'A' || stage === 'F' ? 'top' : 'bottom');
 const LABELS = { A: 'seeded', F: 'final', B: 'swiss', P: 'places' } as const;

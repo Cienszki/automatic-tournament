@@ -13,10 +13,10 @@
   color: var(--ink);
 }
 @media (min-width: 1320px) { .tm { display: flex; flex-direction: column; height: calc((100dvh - var(--site-foot, 0px)) / var(--tm-z)); min-height: 780px; } }
-@media (min-width: 1998px) { .tm, .tm-tip { --tm-z: 1.15; } }
-@media (min-width: 2320px) { .tm, .tm-tip { --tm-z: 1.3; } }
-@media (min-width: 2620px) { .tm, .tm-tip { --tm-z: 1.45; } }
-.tm, .tm-tip { zoom: var(--tm-z, 1); }
+@media (min-width: 1998px) { .tm { --tm-z: 1.15; } }
+@media (min-width: 2320px) { .tm { --tm-z: 1.3; } }
+@media (min-width: 2620px) { .tm { --tm-z: 1.45; } }
+.tm { zoom: var(--tm-z, 1); }
 :where(.tm) small { font-size: inherit; }
 :where(.tm) b { font-weight: 700; }
 :where(.tm) u { text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -280,12 +280,6 @@ a:is(.tm-next-crest, .tm-series-crest):focus-visible { outline: 2px solid var(--
   @container (min-height: 526px) { .tm-heroes { --down: 4; } .tm-heroes > div > :nth-child(5) { display: block; } }
 }
 
-/* -- The notes ------------------------------------------------------------------------------------------- */
-
-.tm-tip { position: fixed; z-index: 58; left: 0; top: 0; max-width: 300px; padding: 9px 13px; font-size: 13px; line-height: 1.4; pointer-events: none; color: var(--site-text); background: var(--site-surface); border: 1px solid var(--site-line-strong); box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .55); animation: tm-fade 120ms both; }
-.tm-tip > * { display: block; }
-.tm-tip > b { color: var(--site-heading); }
-
 /* -- The sign-ups ------------------------------------------------------------------------------------------ */
 
 .tm-signups { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; width: 100%; max-width: 2200px; margin-inline: auto; padding: 20px var(--gut) 0; font-size: 14px; }
@@ -301,5 +295,5 @@ a:is(.tm-next-crest, .tm-series-crest):focus-visible { outline: 2px solid var(--
 @media (max-width: 639px) { .tm-button { width: 100%; justify-content: center; } }
 
 /* The frame shortens a movement to 1 ms, which would still show the stripe's old width for a frame. */
-@media (prefers-reduced-motion: reduce) { .site .tm *, .site .tm *::before, .site .tm *::after, .tm-tip { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .site .tm *, .site .tm *::before, .site .tm *::after { animation: none !important; transition: none !important; } }
 

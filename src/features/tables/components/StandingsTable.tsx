@@ -17,7 +17,7 @@ import { zonesOf } from '../domain/zones';
  * A column. `show`: always, or only in a wide table. `whole`: the column draws its own cells, the
  * head's too (a result in a group's table).
  */
-export interface Column<R> { key: string; head: string; cell: (row: R) => ReactNode; show?: 'wide'; tone?: 'strong' | 'muted'; whole?: { head: ReactElement; cell: (row: R) => ReactElement } }
+export interface Column<R> { key: string; head: string; /** What the head means, on hover and on a tap. */ tip?: string; cell: (row: R) => ReactNode; show?: 'wide'; tone?: 'strong' | 'muted'; whole?: { head: ReactElement; cell: (row: R) => ReactElement } }
 
 interface Row { teamId: string; place: number }
 
@@ -29,17 +29,17 @@ export function ZoneRow({ line, span }: { line: CutLine | null; span: number }) 
   const t = useTranslations('tables');
   const r = useTranslations('rounds');
   const words = !line || line.kind === 'stay' ? null : line.kind === 'round' ? columnName(r, line.round) : t(`lines.${line.kind}`);
-  return <tr className="st-zone" data-tone={line?.tone ?? 'out'}>{words ? <th scope="rowgroup" colSpan={span}><div><span>{words}</span></div></th> : <td colSpan={span}><div /></td>}</tr>;
+  return <tr className="st-zone" data-tone={line?.tone ?? 'out'} data-on={line && (line.tone === 'in' || line.kind === 'round') ? '' : undefined}>{words ? <th scope="rowgroup" colSpan={span}><div><span>{words}</span></div></th> : <td colSpan={span}><div /></td>}</tr>;
 }
 
-export function TableHead<R>({ columns }: { columns: readonly Pick<Column<R>, 'key' | 'head' | 'show' | 'whole'>[] }) {
+export function TableHead<R>({ columns }: { columns: readonly Pick<Column<R>, 'key' | 'head' | 'tip' | 'show' | 'whole'>[] }) {
   const t = useTranslations('tables');
   return (
     <thead>
       <tr>
         <th scope="col"><span className="sr-only">{t('place')}</span></th>
         <th scope="col" className="st-team"><span className="sr-only">{t('team')}</span></th>
-        {columns.map((c) => c.whole?.head ?? <th key={c.key} scope="col" data-show={c.show}>{c.head}</th>)}
+        {columns.map((c) => c.whole?.head ?? <th key={c.key} scope="col" data-show={c.show}>{c.tip ? <button type="button" className="st-tip" data-tip={c.tip}>{c.head}</button> : c.head}</th>)}
       </tr>
     </thead>
   );

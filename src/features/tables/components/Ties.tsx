@@ -9,7 +9,7 @@ import { createPortal } from 'react-dom';
 import { TeamLogo } from '@/ui/TeamLogo';
 
 export interface TieRow { id: string; name: string; tag: string | null; logoUrl: string | null; values: string[]; /** The column that put the team above the next one. */ by: number | null }
-export interface Tie { rules: string[]; rows: TieRow[] }
+export interface Tie { rules: string[]; /** What the rules nobody knows by their name count. */ means: { rule: string; text: string }[]; rows: TieRow[] }
 
 /** The points of a team level with others: `tie` is the note's place in the list, `team` whose row it is. */
 export const TiedPoints = ({ tie, team, label, children }: { tie: number; team: string; label: string; children: ReactNode }) => (
@@ -49,6 +49,7 @@ function useOpen(root: React.RefObject<HTMLDivElement | null>): HTMLElement | nu
 
 function Note({ tie, own }: { tie: Tie; own: string | undefined }) {
   return (
+    <>
     <table>
       <thead><tr><td colSpan={2} />{tie.rules.map((r) => <th key={r} scope="col">{r}</th>)}</tr></thead>
       <tbody>
@@ -61,6 +62,8 @@ function Note({ tie, own }: { tie: Tie; own: string | undefined }) {
         ))}
       </tbody>
     </table>
+    {tie.means.map((x) => <p key={x.rule}><b>{x.rule}:</b> {x.text}</p>)}
+    </>
   );
 }
 

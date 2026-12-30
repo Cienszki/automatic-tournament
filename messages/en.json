@@ -1611,6 +1611,10 @@
       "match_wins": "Series won",
       "tiebreak_match": "Tiebreak",
       "manual": "Organizer’s decision"
+    },
+    "means": {
+      "neustadtl": "The points of the teams beaten, and half the points of the teams drawn with.",
+      "buchholz": "The points of every opponent, added up."
     }
   }
 }

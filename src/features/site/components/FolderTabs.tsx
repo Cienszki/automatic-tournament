@@ -12,7 +12,8 @@
 // No captions. Level 2 is Statystyki's second row, a size smaller.
 
 import Link from 'next/link';
-import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { useScrollEdges } from '@/ui/scroll-edges';
 import { pathOf, samePlace, type Place } from '../domain/places';
 import { isBuilt } from '../domain/redirects';
 import { useFrame, type TabRow } from './frame-context';
@@ -20,24 +21,11 @@ import { useFrame, type TabRow } from './frame-context';
 /** The width of a soft edge (px): a tab under it counts as out of view. */
 const FADE = 36;
 
-/** Marks the sides that have more to see (`data-more-start`, `data-more-end`), for the soft edges. */
-function useEdges(strip: React.RefObject<HTMLDivElement | null>) {
-  const update = useCallback(() => {
-    const el = strip.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    el.toggleAttribute('data-more-start', el.scrollLeft > 1);
-    el.toggleAttribute('data-more-end', max - el.scrollLeft > 1);
-  }, [strip]);
+/** A mouse wheel scrolls the row sideways while it has somewhere to go. */
+function useWheel(strip: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const el = strip.current;
     if (!el) return;
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    if (el.firstElementChild) ro.observe(el.firstElementChild);
-    el.addEventListener('scroll', update, { passive: true });
-    // A mouse wheel scrolls the row sideways while it has somewhere to go.
     const wheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || el.scrollWidth <= el.clientWidth) return;
       const max = el.scrollWidth - el.clientWidth;
@@ -46,9 +34,8 @@ function useEdges(strip: React.RefObject<HTMLDivElement | null>) {
       el.scrollLeft += e.deltaY;
     };
     el.addEventListener('wheel', wheel, { passive: false });
-    return () => { ro.disconnect(); el.removeEventListener('scroll', update); el.removeEventListener('wheel', wheel); };
-  }, [strip, update]);
-  return update;
+    return () => el.removeEventListener('wheel', wheel);
+  }, [strip]);
 }
 
 /** Brings the current tab into view when it is not (the first time without motion). */
@@ -87,7 +74,8 @@ function FolderTabRow({ row, level, at }: { row: TabRow; level: 1 | 2; at: Place
   const { here, href } = useFrame();
   const strip = useRef<HTMLDivElement>(null);
   const current = currentTab(row, at ?? here);
-  const update = useEdges(strip);
+  const update = useScrollEdges(strip);
+  useWheel(strip);
   useInView(strip, current ?? '', update);
   return (
     <nav aria-label={row.label} className="site-ftabs" data-level={level}>
