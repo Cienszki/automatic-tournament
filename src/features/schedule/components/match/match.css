@@ -7,7 +7,7 @@
 .mx-scroll { height: 100%; overflow: hidden auto; overscroll-behavior: contain; }
 .mx-in { min-height: 100%; display: flex; flex-direction: column; padding: 0 28px 16px; --s: 84px; --gap: 28px; --heads: 30px; }
 .mx a { text-underline-offset: 4px; border-radius: 3px; outline: none; }
-.mx a:focus-visible, .mx button:focus-visible { box-shadow: 0 0 0 2px var(--site-accent); }
+.mx a:focus-visible, .mx button:focus-visible { box-shadow: 0 0 0 2px var(--site-accent-ink); }
 .mx-colon { margin-inline: .16em; color: var(--grey); }
 
 /* -- The fixture ------------------------------------------------------------------------------------ */

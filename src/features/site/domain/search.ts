@@ -92,6 +92,40 @@ function score(entry: Entry, parts: string[]): number {
   return total + 1 / entry.title.length;
 }
 
+/** Letters to add, take away, change or swap with a neighbour to make `a` into `b`; `most` + 1 when more. */
+function distance(a: string, b: string, most: number): number {
+  if (Math.abs(a.length - b.length) > most) return most + 1;
+  let [older, old] = [[] as number[], Array.from({ length: b.length + 1 }, (_, j) => j)];
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(old[j] + 1, row[j - 1] + 1, old[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], older[j - 2] + 1);
+    }
+    [older, old] = [old, row];
+  }
+  return Math.min(old[b.length], most + 1);
+}
+
+/** How many letters a typed word is away from a title's, whole or as far as it is typed; null when too many. */
+function wordDistance(part: string, title: string[]): number | null {
+  const most = /\d/.test(part) || part.length < 3 ? 0 : part.length < 6 ? 1 : 2;
+  const best = Math.min(...title.flatMap((word) => [distance(part, word, most), distance(part, word.slice(0, part.length), most)]));
+  return best <= most ? best : null;
+}
+
+/** The closest names when nothing matches (a typo), the closest first. A match only when two words are typed: one team's typo is that team. */
+export function nearest(index: SearchIndex, query: string, count = 5): SearchItem[] {
+  const parts = fold(query).split(' ').filter(Boolean);
+  if (!parts.length) return [];
+  return entriesOf(index).flatMap(({ item, title }) => {
+    if (item.group === 'matches' && parts.length < 2) return [];
+    const words = title.trim().split(' ').filter(Boolean);
+    const far = words.length ? parts.map((part) => wordDistance(part, words)) : [null];
+    return far.some((d) => d === null) ? [] : [{ item, far: far.reduce<number>((sum, d) => sum + d!, 0) }];
+  }).sort((a, b) => a.far - b.far || SEARCH_GROUPS.indexOf(a.item.group) - SEARCH_GROUPS.indexOf(b.item.group)).slice(0, count).map((x) => x.item);
+}
+
 export interface SearchResult { group: SearchGroup; items: SearchItem[] }
 
 /** Everything that matches, best first, in groups (the group of the best hit comes first). */

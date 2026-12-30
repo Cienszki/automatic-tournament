@@ -1243,7 +1243,11 @@
     "search": {
       "open": "Search",
       "label": "Search the tournament",
-      "placeholder": "Team, player, match, round, rules",
+      "placeholder": "Team, player, match",
+      "loading": "Loading search",
+      "retry": "Try again",
+      "near": "Did you mean",
+      "found": "{n, plural, one {# result} other {# results}}",
       "empty": "Nothing like that here",
       "failed": "Search could not be loaded.",
       "quick": "Shortcuts",
@@ -1284,7 +1288,8 @@
       "prev": "Previous tab",
       "next": "Next tab",
       "up": "Close, one level up",
-      "help": "Shortcuts"
+      "help": "Shortcuts",
+      "single": "Keys 0–9, / and ?"
     },
     "notFound": "There is no such page"
   },

@@ -40,9 +40,8 @@ export interface NavigationInput {
   features: SiteFeatures;
   /** The organizer has an inline logo: the logo is the way to Start, and `0` its key. */
   inlineLogo: boolean;
+  /** Where Tabela opens now; anything but the tables themselves is a bracket, and is called Drabinka. */
   tables: TablesDoor;
-  /** A Swiss tournament: its Tabela is called Drabinka. */
-  swiss: boolean;
   visitor: Visitor;
 }
 
@@ -50,7 +49,7 @@ export interface NavigationInput {
  * The words a visitor sees, in order. Start is a word only when the organizer has no inline logo
  * (the rail draws Start as the logo either way; the phone lists it always: `phonePlaces`).
  */
-export function shownWords({ features, inlineLogo, visitor }: Omit<NavigationInput, 'tables' | 'swiss'>): Word[] {
+export function shownWords({ features, inlineLogo, visitor }: Omit<NavigationInput, 'tables'>): Word[] {
   return WORDS.filter((w) => {
     switch (w) {
       case 'start': return !inlineLogo;
@@ -81,7 +80,11 @@ export function wordOf(place: Place): Word | null {
   }
 }
 
-/** Where a word opens now: the words never change, their doors do (NAVIGATION.md section 3). */
+/** The pages beside the words that the phone's bar names. */
+export type PageName = 'rules' | 'prizes' | 'privacy';
+export const pageName = (place: Place): PageName | null => (place.kind === 'rules' || place.kind === 'prizes' || place.kind === 'privacy' ? place.kind : null);
+
+/** Where a word opens now (NAVIGATION.md section 3). */
 export function wordPlace(word: Word, input: Pick<NavigationInput, 'tables' | 'visitor'>): Place {
   switch (word) {
     case 'start': return { kind: 'start' };
@@ -100,7 +103,7 @@ export function wordPlace(word: Word, input: Pick<NavigationInput, 'tables' | 'v
 
 export interface NavEntry {
   id: Word;
-  /** What it is called (`site.words.<name>`): its own word, but for a Swiss tournament's Drabinka. */
+  /** What it is called (`site.words.<name>`): its own word, but Drabinka where Tabela opens a bracket (a Swiss, the playoffs, a LAN). */
   name: Word | 'bracket';
   place: Place;
   current: boolean;
@@ -122,7 +125,7 @@ export interface NavigationModel {
 export function navigationModel(here: Place, input: NavigationInput): NavigationModel {
   const current = wordOf(here);
   const places = shownWords(input).map((id, i): NavEntry => ({
-    id, name: id === 'tables' && input.swiss ? 'bracket' : id, place: wordPlace(id, input), current: id === current, key: String(i + 1), dot: id === 'myteam' && input.visitor.task,
+    id, name: id === 'tables' && input.tables !== 'tables' ? 'bracket' : id, place: wordPlace(id, input), current: id === current, key: String(i + 1), dot: id === 'myteam' && input.visitor.task,
   }));
   return { places, current, home: { place: { kind: 'start' }, current: current === 'start', key: input.inlineLogo ? '0' : '1' } };
 }

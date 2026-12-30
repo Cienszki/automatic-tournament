@@ -14,7 +14,7 @@
 .mb[data-final] { --bg: color-mix(in srgb, var(--site-accent) 16%, color-mix(in srgb, var(--ink) 5%, var(--site-surface))); --bl: color-mix(in srgb, var(--site-accent) 60%, var(--site-surface)); }
 .mb[data-live] { --bg: color-mix(in srgb, var(--site-live) 30%, var(--site-surface)); --bl: var(--site-live); }
 .mb-link { display: block; outline: none; }
-.mb-link:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 3px; }
+.mb-link:focus-visible { outline: 2px solid var(--site-accent-ink); outline-offset: 3px; }
 
 .mb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: var(--head, 0px); padding-inline: calc(2 * var(--u)); overflow: hidden; font-size: calc(11 * var(--u)); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--site-muted); }
 .mb-live { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--site-live); }
@@ -58,7 +58,7 @@
 /* In a list there is room around a crest for a finger (44 px); in a tree the cards are too small for it. */
 .mb-cand { --crest: min(var(--row) * .72, 30 * var(--u)); --round: calc((1 - var(--tree, 0)) * 7px); flex: none; box-sizing: border-box; width: calc(var(--crest) + 2 * var(--round)); height: calc(var(--crest) + 2 * var(--round)); padding: var(--round); margin-inline: calc(-1 * var(--round)); font-size: calc(var(--row) * .3); outline: none; }
 .mb-cand > * { opacity: .9; }
-.mb-cand:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 1px; }
+.mb-cand:focus-visible { outline: 2px solid var(--site-accent-ink); outline-offset: 1px; }
 /* The name a finger or the keyboard asks for stands over the rest of the row; a mouse gets it as a title. */
 .mb-cand::after { content: attr(data-name); display: none; position: absolute; z-index: 1; inset: 0 0 0 calc(12 * var(--u) + var(--row) * .68); padding-inline: calc(10 * var(--u)); line-height: var(--row); font-size: var(--font); font-weight: 600; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; color: var(--ink); background: var(--bg); }
 .mb-cand:focus-visible::after { display: block; }

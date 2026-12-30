@@ -26,7 +26,7 @@ vi.mock('@/context/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('@/lib/auth', () => ({ checkIfAdmin: async () => auth.admin }));
 
 const DATA: FrameData = {
-  tournamentId: 't1', base: '/pdl-s2', name: 'PDL S2', features: { pickem: false, fantasy: false, cards: false }, tables: 'swiss', swiss: true, prizes: false,
+  tournamentId: 't1', base: '/pdl-s2', name: 'PDL S2', features: { pickem: false, fantasy: false, cards: false }, tables: 'swiss', prizes: false,
   logos: { organizer: null, inline: { src: 'https://x/inline.png' } }, light: false, rail: { font: null, ink: null },
 };
 const EVERYTHING: FrameData = { ...DATA, features: { pickem: true, fantasy: true, cards: true } };
@@ -75,7 +75,7 @@ const sheet = () => screen.getByRole('dialog', { name: 'Miejsca' });
 const open = async () => { await act(async () => { fireEvent.click(bar()); }); return sheet(); };
 const places = () => within(within(sheet()).getByRole('navigation')).getAllByRole('link').map((a) => a.textContent);
 
-/** A Swiss tournament calls its Tabela Drabinka. */
+/** Where Tabela opens a bracket it is Drabinka. */
 const EVERYONE = ['Start', 'Terminarz', 'Drabinka', 'Drużyny', 'Statystyki'];
 const GAMES = ['Pick’em', 'Fantasy', 'Gra karciana'];
 
@@ -97,20 +97,23 @@ describe('the sheet of places', () => {
     expect(within(sheet()).getAllByRole('link').filter((a) => a.getAttribute('aria-current')).map((a) => a.textContent)).toEqual(['Terminarz']);
   });
 
-  it('has Start as a place next to the logo, which leads there too, and the name where there is no logo', async () => {
+  it('has Start once, as a place, under the logo or the name where there is no logo', async () => {
     const { unmount } = render(phone());
     await open();
     expect(places()).toEqual(EVERYONE);
-    expect(within(sheet()).getByRole('link', { name: 'Start: PDL S2' })).toHaveAttribute('href', '/pdl-s2');
+    const starts = () => within(sheet()).getAllByRole('link').filter((a) => a.getAttribute('href') === '/pdl-s2').map((a) => a.textContent);
+    expect(starts()).toEqual(['Start']);
+    expect(within(sheet()).getByRole('img', { name: 'PDL S2' })).toBeInTheDocument();
     unmount();
     render(phone({ data: { ...DATA, logos: { organizer: null, inline: null } } }));
     await open();
     expect(places()).toEqual(EVERYONE);
-    expect(within(sheet()).getByRole('link', { name: 'Start: PDL S2' })).toHaveTextContent('PDL S2');
+    expect(starts()).toEqual(['Start']);
+    expect(within(sheet()).getByText('PDL S2')).toBeInTheDocument();
   });
 
-  it('calls Tabela by its own word where the tournament is no Swiss', async () => {
-    render(phone({ data: { ...DATA, tables: 'tables', swiss: false } }));
+  it('calls Tabela by its own word where it opens the tables', async () => {
+    render(phone({ data: { ...DATA, tables: 'tables' } }));
     await open();
     expect(places()).toEqual(EVERYONE.map((x) => (x === 'Drabinka' ? 'Tabela' : x)));
   });
@@ -149,18 +152,24 @@ describe('the bar', () => {
     expect(bar()).toHaveTextContent('TerminarzRunda 2');
   });
 
-  it('names Tabela as its place does: Drabinka for a Swiss, with the tab of the page', () => {
+  it('names Tabela as its place does: Drabinka for a bracket, with the tab of the page', () => {
     const rows: TabRow[] = [{ label: 'Tabela', tabs: [{ key: 'swiss', place: { kind: 'swiss' }, label: 'Swiss' }, { key: 'lan', place: { kind: 'lan' }, label: 'LAN' }] }];
     nav.path = '/pdl-s2/lan';
     const { unmount } = render(phone({ rows }));
     expect(bar()).toHaveAccessibleName('Drabinka, LAN. Otwórz nawigację');
     unmount();
-    render(phone({ rows, data: { ...DATA, swiss: false } }));
+    render(phone({ rows, data: { ...DATA, tables: 'tables' } }));
     expect(bar()).toHaveAccessibleName('Tabela, LAN. Otwórz nawigację');
   });
 
-  it('says “Miejsca” on a page that is none of them', () => {
-    nav.path = '/pdl-s2/rules';
+  it.each([['rules', 'Regulamin'], ['rules/kary', 'Regulamin'], ['prizes', 'Nagrody'], ['privacy', 'Prywatność']])('names a page that is no place: %s', (path, name) => {
+    nav.path = `/pdl-s2/${path}`;
+    render(phone());
+    expect(bar()).toHaveAccessibleName(`${name}. Otwórz nawigację`);
+  });
+
+  it('says “Miejsca” at an address that names nothing', () => {
+    nav.path = '/pdl-s2/nie-ma';
     render(phone());
     expect(bar()).toHaveTextContent('Miejsca');
   });

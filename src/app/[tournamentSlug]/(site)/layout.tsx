@@ -32,7 +32,7 @@ export default async function SitePagesLayout({ children, sheet, params }: Props
   const images = chromeImages(shell.theme);
   // The rail's Start shows the organizer's mark from the first paint; the inline logo waits for a hover.
   const mark = images.organizerLogo;
-  if (mark) preload(mark.src, { as: 'image', ...(mark.srcSet ? { imageSrcSet: mark.srcSet } : {}), media: '(min-width: 1024px)' });
+  if (mark) preload(mark.src, { as: 'image', ...(mark.srcSet ? { imageSrcSet: mark.srcSet } : {}), media: '(min-width: 1024px) and (hover: hover)' });
   // The phone's bar has a bold word on every page.
   const bold = textFonts(shell.theme, [700], assetOrigin());
   // Only the frame's own words: the pages give their client parts their own namespaces.
@@ -43,7 +43,7 @@ export default async function SitePagesLayout({ children, sheet, params }: Props
   const logos = [...schedule.season.teams.values()].flatMap((team) => team.logoUrl ?? []);
   return (
     <NextIntlClientProvider messages={{ site }}>
-      {bold.map(({ href, type }) => <link key={href} rel="preload" as="font" href={href} type={type} crossOrigin="anonymous" media="(max-width: 1023px)" />)}
+      {bold.map(({ href, type }) => <link key={href} rel="preload" as="font" href={href} type={type} crossOrigin="anonymous" media="(max-width: 1023px), (hover: none)" />)}
       <WarmLogos logos={logos} />
       <LiveProvider tournamentId={shell.id} state={liveOf(schedule)} ahead={ahead}>
         <SiteFrame data={frameDataOf(shell, images, tablesDoor(shapeOf(shell.stages), schedule.season.matches))} background={images.background} sheet={sheet}>

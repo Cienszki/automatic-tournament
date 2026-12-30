@@ -14,8 +14,6 @@ export interface FrameData {
   features: SiteFeatures;
   /** Where Tabela opens in this season's phase. */
   tables: TablesDoor;
-  /** A Swiss tournament, whose Tabela is called Drabinka (its chart and its LAN are one bracket). */
-  swiss: boolean;
   /** Prizes are switched on (the account and search list Nagrody). */
   prizes: boolean;
   logos: { organizer: ImageSource | null; inline: ImageSource | null };
@@ -38,7 +36,6 @@ export function frameDataOf(shell: TournamentShellRow, images: ChromeImages, tab
     name: shell.name,
     features: { pickem: features.pickem.enabled, fantasy: features.fantasy.enabled, cards: features.cards.enabled },
     tables,
-    swiss: shell.formatPreset === 'swiss',
     prizes: features.prizes.enabled,
     logos: { organizer: images.organizerLogo, inline: images.inlineLogo },
     light: theme.mode === 'light',
