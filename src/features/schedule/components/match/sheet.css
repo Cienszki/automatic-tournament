@@ -24,7 +24,7 @@ html.site-locked.site-held { background: color-mix(in srgb, #050508 52%, var(--t
 /* A light theme's face is its own picture, a shade lighter than the page: never a flat bright sheet. */
 .msheet-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--site-surface) 30%, transparent); }
 
-.msheet-head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 36px; align-items: center; gap: 16px; height: 48px; padding-inline: 20px 8px; border-bottom: 1px solid var(--site-line); touch-action: none; }
+.msheet-head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; height: 48px; padding-inline: 20px; border-bottom: 1px solid var(--site-line); touch-action: none; }
 .msheet-where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; color: var(--ink); }
 .msheet-close, .mway-arrow { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; transition: background-color 150ms; }
 .msheet-close:hover, .mway a:hover .mway-arrow { background: var(--site-wash); }
@@ -33,6 +33,14 @@ html.site-locked.site-held { background: color-mix(in srgb, #050508 52%, var(--t
 .msheet-close svg { width: 18px; height: 18px; }
 .msheet-body { flex: 1; min-height: 0; }
 .msheet-handle { display: none; }
+
+/* The cross takes no column on a computer, so the round stands over the score. */
+@media (min-width: 1024px) {
+  .msheet-close { position: absolute; right: 8px; top: 6px; }
+  .msheet-head .mway[data-side="next"] { margin-right: 40px; }
+  /* Two rounds of a bracket nobody has reached yet: a window as high as its few names. */
+  .msheet-box:has(.mx-sides[data-bare]) { bottom: auto; height: min(560px * var(--site-z), 100% - 32px); }
+}
 
 /* -- The ways to the neighbouring matches (Ways.tsx) ------------------------------------------------- */
 
@@ -47,6 +55,7 @@ html.site-locked.site-held { background: color-mix(in srgb, #050508 52%, var(--t
 .mway-arrow svg { width: 16px; height: 16px; }
 .mway-text { min-width: 0; }
 .mway-text > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mway[data-foot] .mway-text > span:not(.mway-when) { white-space: normal; }
 .mway-when { color: var(--site-muted); }
 .mway[data-foot] { width: auto; }
 .mway[data-foot][data-side="next"] a { flex-direction: row-reverse; text-align: right; margin-left: auto; }

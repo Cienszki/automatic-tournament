@@ -8,8 +8,10 @@ import { heroImg, heroName } from '@/features/stats';
 import type { GameDetail, GameSide, PlayerLine } from '../../domain/match-detail';
 import type { MatchWindow } from '../../domain/match-window';
 import { SIDES, type Side } from '../../domain/season';
+import { gameOn, LiveColumn, Now } from './LiveGame';
 import { Crest, playerPlace, ToPlace } from './parts';
 import { Face, Hero } from './pictures';
+import { PlayerNumbers } from './PlayerNumbers';
 import { Series } from './Series';
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -25,12 +27,14 @@ function Kills({ w: { m }, g }: { w: MatchWindow; g: GameDetail }) {
 function PlayerRow({ w, team, p }: { w: MatchWindow; team: string; p: PlayerLine }) {
   const t = useTranslations('match');
   const instead = p.role === 'standin' && p.replaces ? t('replaces', { name: p.replaces }) : null;
+  const name = p.nickname ?? t('unknown');
+  const rest = [{ name: t('lastHits'), value: p.lastHits }, { name: t('heroDamage'), value: short(p.heroDamage) }];
   return (
-    <li className="mx-row">
+    <PlayerNumbers label={t('moreNumbers', { name })} rest={rest}>
       <Hero src={p.heroId ? heroImg(p.heroId) ?? null : null} />
       <span className="mx-who">
         <span className="mx-nick">
-          <ToPlace view={w.view} to={playerPlace(w, team, p.slug)}>{p.nickname ?? t('unknown')}</ToPlace>
+          <ToPlace view={w.view} to={playerPlace(w, team, p.slug)}>{name}</ToPlace>
           {instead && <ArrowRightLeft className="mx-swap" aria-hidden />}
         </span>
         <span className="mx-sub" data-instead={instead ? '' : undefined}>{instead ?? (p.heroId ? heroName(p.heroId) : '')}</span>
@@ -40,7 +44,7 @@ function PlayerRow({ w, team, p }: { w: MatchWindow; team: string; p: PlayerLine
       <span className="mx-num mx-more-of">{short(p.heroDamage)}</span>
       <span className="mx-num">{short(p.towerDamage)}</span>
       <span className="mx-num">{short(p.netWorth)}</span>
-    </li>
+    </PlayerNumbers>
   );
 }
 
@@ -106,9 +110,8 @@ export const playedGames = (w: MatchWindow): GameDetail[] => w.detail.games.filt
 
 export function Games({ w, games }: { w: MatchWindow; games: readonly GameDetail[] }) {
   const t = useTranslations('match');
-  return (
-    <Series label={t('gamesOf')} games={games.map((g) => ({
-      id: g.id, name: t('game', { n: g.number }), result: <Kills w={w} g={g} />, column: <Column w={w} g={g} />,
-    }))} />
-  );
+  const now = gameOn(w, games);
+  const columns = games.map((g) => ({ id: g.id, name: t('game', { n: g.number }), result: <Kills w={w} g={g} />, column: <Column w={w} g={g} /> }));
+  if (now) columns.push({ id: 'now', name: t('game', { n: now }), result: <Now />, column: <LiveColumn w={w} n={now} /> });
+  return <Series label={t('gamesOf')} games={columns} />;
 }

@@ -303,3 +303,13 @@ The scroll bar stands only on pages that scroll, thin and in the page's colours 
 - **Left as they are:** the live round's dot has no words, and there is no "skip to the content" link (no keyboard-only visitors expected in the first year).
 
 **Check every page in Firefox as well as in Edge.** The owner uses Firefox. It counts CSS `zoom` twice for a registered `@property` length made of container units, which made the brackets too large there and right in Edge. So `.tb-draw` is not zoomed.
+
+**The owner's answers to the critique of the match window (2026-12-30, WP-96):**
+
+- On a phone a tap on a player's row opens last hits and hero damage; the player's name still leads to their page.
+- Before a match the three heroes stand beside the player's name, under "Najczęściej grani"; on a phone, small, under the name.
+- Semifinals, quarterfinals and 1/8 finals carry their number ("Zwycięzca półfinału 2", as in the address `semifinal-2`) in the match window. When no team is known on either side, the window is only as high as it needs on a computer.
+- A live match shows the game being played too ("Gra 2, trwa"), with who plays; its numbers come when it ends.
+- A low window scrolls and keeps the heroes' names. The round stands over the score's centre on a computer.
+- A winner's colour that comes from the accent is lifted more toward the text (52% instead of 68%), on every page. A heading colour the organizer chose is used as it is.
+- **Left as they are:** the accent on section labels and the picture behind a light window (both are the organizer's choice), bans grey and crossed out (as in Dota), no table markup for screen readers.

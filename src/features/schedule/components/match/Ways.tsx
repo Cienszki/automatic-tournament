@@ -20,7 +20,7 @@ function WayLink({ w: { view }, m, way, foot }: { w: MatchWindow; m: SeasonMatch
   const r = useTranslations('rounds');
   const { season, steps, base } = view;
   const Icon = ICONS[way];
-  const [a, b] = [sideWords({ t: s, r }, season, m, 'a').text, sideWords({ t: s, r }, season, m, 'b').text];
+  const [a, b] = [sideWords({ t: s, r }, season, m, 'a', true).text, sideWords({ t: s, r }, season, m, 'b', true).text];
   const known = !!(m.a || m.b);
   const context = matchContext({ t: s, r }, season, m, steps);
   // Neither team known: the round says more than "Do ustalenia" twice.

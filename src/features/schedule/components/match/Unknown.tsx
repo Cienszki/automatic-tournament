@@ -18,7 +18,7 @@ import { Face } from './pictures';
 function Candidate({ w, from, side }: { w: MatchWindow; from: SeasonMatch; side: Side }) {
   const t = useTranslations('schedule');
   const r = useTranslations('rounds');
-  const { team, text } = sideWords({ t, r }, w.view.season, from, side);
+  const { team, text } = sideWords({ t, r }, w.view.season, from, side, true);
   const score = side === 'a' ? from.scoreA : from.scoreB;
   return (
     <span className="mx-cand-team">
@@ -41,10 +41,12 @@ function Candidates({ w, from }: { w: MatchWindow; from: SeasonMatch }) {
   const t = useTranslations('schedule');
   const r = useTranslations('rounds');
   const { season, steps, base } = w.view;
+  // A free round nobody has yet: one team goes through it, so one place says it all.
+  const sides = from.status === 'bye' && !from.a && !from.b ? SIDES.slice(0, 1) : SIDES;
   return (
     <div className="mx-cand">
       <Heading>{[matchContext({ t, r }, season, from, steps), from.at === null ? null : momentWords(from.at, season)].filter(Boolean).join(' · ')}</Heading>
-      <MatchLink href={hrefOf(base, matchPlace(from))} className="mx-cand-pair">{SIDES.map((s) => <Candidate key={s} w={w} from={from} side={s} />)}</MatchLink>
+      <MatchLink href={hrefOf(base, matchPlace(from))} className="mx-cand-pair">{sides.map((s) => <Candidate key={s} w={w} from={from} side={s} />)}</MatchLink>
     </div>
   );
 }
@@ -99,5 +101,7 @@ export function Unknown({ w }: { w: MatchWindow }) {
     const from = season.byId.get(m.feeders[s]?.matchId ?? '');
     return team ? [<Known key={s} w={w} team={team} />] : from ? [<Candidates key={s} w={w} from={from} />] : [];
   });
-  return sides.length ? <div className="mx-sides">{sides}</div> : <TableNow w={w} />;
+  // Nobody known on either side: four names do not need the whole window (sheet.css).
+  const bare = SIDES.every((s) => { const from = season.byId.get(m.feeders[s]?.matchId ?? ''); return !m[s] && from && !from.a && !from.b; });
+  return sides.length ? <div className="mx-sides" data-bare={bare ? '' : undefined}>{sides}</div> : <TableNow w={w} />;
 }

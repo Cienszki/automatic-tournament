@@ -37,16 +37,28 @@ export const longDay = (at: number, dates: DateContext): string => `${weekday(at
 export const untilWords = (t: Translator, m: SeasonMatch, dates: DateContext): string =>
   (m.deadline ? t('until', { date: formatDay(m.deadline, 'short', dates) }) : t('toBeSet'));
 
+/** Rounds of which a tournament has several matches at once, told apart by a number. */
+const NUMBERED = new Set(['semifinal', 'quarterfinal', 'eighthfinal']);
+
+/** " 2" for the second semifinal, as in its address (`semifinal-2`); nothing where a round's name is enough. */
+function numberWords(season: Season, m: SeasonMatch | undefined): string {
+  if (!m?.bracket || m.bracket.name || !NUMBERED.has(m.bracket.kind)) return '';
+  const round = season.matches.filter((x) => x.bracket?.key === m.bracket!.key && x.stageId === m.stageId && x.side === m.side)
+    .sort((x, y) => x.position - y.position || (x.id < y.id ? -1 : 1));
+  return round.length > 1 ? ` ${round.findIndex((x) => x.id === m.id) + 1}` : '';
+}
+
 export interface SideWords { team: TeamRow | null; text: string }
 
-/** A side's team, or where it comes from ("Zwycięzca półfinału"), or that nobody knows yet. */
-export function sideWords({ t, r }: Words, season: Season, m: SeasonMatch, side: Side): SideWords {
+/** A side's team, or where it comes from ("Zwycięzca półfinału", `numbered`: "Zwycięzca półfinału 2"), or that nobody knows yet. */
+export function sideWords({ t, r }: Words, season: Season, m: SeasonMatch, side: Side, numbered = false): SideWords {
   const team = season.teams.get(m[side] ?? '') ?? null;
   if (team) return { team, text: team.name };
   if (m.status === 'bye') return { team: null, text: t('bye') };
   const feeder = m.feeders[side];
-  const round = feeder ? season.byId.get(feeder.matchId)?.bracket : null;
-  return { team: null, text: feeder && round ? comesFrom(r, round, feeder.result) : t('toBeDecided') };
+  const from = feeder ? season.byId.get(feeder.matchId) : undefined;
+  const round = from?.bracket;
+  return { team: null, text: feeder && round ? comesFrom(r, round, feeder.result) + (numbered ? numberWords(season, from) : '') : t('toBeDecided') };
 }
 
 /** What is unusual about a match: an extra match, a replay, a showmatch, a result played again. */
@@ -64,11 +76,11 @@ export function stageWords({ r }: Words, season: Season, m: SeasonMatch): string
 
 /** "Meld z Zaskoczenia – Ja w sprawie pumy", or what is known of its sides. */
 export const matchTitle = (words: Words, season: Season, m: SeasonMatch): string =>
-  `${sideWords(words, season, m, 'a').text} – ${sideWords(words, season, m, 'b').text}`;
+  `${sideWords(words, season, m, 'a', true).text} – ${sideWords(words, season, m, 'b', true).text}`;
 
 /** Where a match stands, out of any step: "Grupa A", "Runda 3", "Elite, Kolejka 2", "Półfinał". */
 export function matchContext(words: Words, season: Season, m: SeasonMatch, steps: readonly Step[]): string {
-  if (m.bracket) return roundName(words.r, m.bracket);
+  if (m.bracket) return roundName(words.r, m.bracket) + numberWords(season, m);
   const step = season.format === 'mmr-limited' ? null : steps.find((s) => s.ids.includes(m.id));
   return [stageWords(words, season, m), step ? stepName(words.t, step.name, season) : null].filter(Boolean).join(', ');
 }
