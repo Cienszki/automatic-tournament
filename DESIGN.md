@@ -144,7 +144,7 @@ Around the poster the frame stays quiet and still. The navigation has no backgro
 One accent and one ink on the organizer's own ground; every line, wash and grey is mixed from those.
 
 ### Primary
-- **Nocturne Crimson** (`--site-accent`, from `--tournament-primary`): the current tab's top edge, the current place in the navigation, focus rings, and the line over the teams that go through. As a wash of 13 to 16% it marks the next match and a group result that was won.
+- **Nocturne Crimson** (`--site-accent`, from `--tournament-primary`): the line over the teams that go through. The current tab's top edge, the current place in the navigation and focus rings use its lightened form, `--site-accent-ink` (at least 62% lightness; on a light theme at most 55%), which is 4.9 to 1 on Nocturne Night. As a wash of 13 to 16% it marks the next match and a group result that was won.
 
 ### Secondary
 - **Nocturne Gold** (`--tournament-secondary`): only the second of the two drifting lights behind the page. It carries no meaning in the interface.
@@ -168,7 +168,7 @@ One accent and one ink on the organizer's own ground; every line, wash and grey 
 **The Winner Is Marked Rule.** The winner takes the mark colour and the loser turns grey. Never green for a win or red for a loss: the accent may be either.
 
 **Known gaps.** The product's standard is WCAG 2.1 AA, and these uses miss it today. They are defects to fix, not patterns to copy:
-- Nocturne Crimson on Nocturne Night is 2.1 to 1. That is too low for the match window's section labels (4.5 needed), and for the current place's icon and the focus ring (3 needed).
+- Nocturne Crimson on Nocturne Night is 2.1 to 1. That is too low for the match window's section labels (4.5 needed).
 - Nocturne Mark is 4.4 to 1, just short for text below 24px (or below 18.7px bold).
 - On Wiosenna, Loser's Grey is 3.1 to 1 and Live Red 2.9 to 1, too low for small text.
 
