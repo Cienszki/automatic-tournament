@@ -174,7 +174,7 @@ export function Hero({ n, prizes, media, cue }: { n: number; prizes: boolean; me
   const champ = m?.kind === 'champion' ? m : null;
   const middle = n === 1 || n === 3 || n === 4;
   const centre = champ && n !== 9 ? <Champion m={champ} align={middle ? 'center' : 'left'} crest={n !== 7} />
-    : n === 8 ? <BigText text={tournament?.name ?? ''} justify lines={3} max={900} gap={0.14} style={{ color: 'var(--ink-title)' }} />
+    : n === 8 ? <BigText text={tournament?.name ?? ''} justify hugPhone={280} lines={3} max={900} gap={0.14} style={{ color: 'var(--ink-title)' }} />
       : n === 9 ? (m ? <MatchStage m={m} /> : <Logo />)
         : <Logo at={middle || n === 2 ? 'xMidYMid' : 'xMinYMid'} />;
   // After the final the tournament's logo stands small where the moment was: still its page.

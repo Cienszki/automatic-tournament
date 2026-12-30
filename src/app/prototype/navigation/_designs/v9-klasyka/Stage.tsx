@@ -78,7 +78,7 @@ function Row({ row }: { row: TableRow }) {
       <PlaceLink to={row.team.place} className="v9-now-row group flex items-center gap-2.5 min-h-[38px] pr-1">
         <span className="w-5 text-right tabular-nums text-[12.5px]" style={{ color: 'var(--ink-muted)' }}>{row.place}</span>
         <TeamCrest team={row.team} size={24} />
-        <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold group-hover:underline underline-offset-4">{row.team.name}</span>
+        <span className="min-w-0 flex-1 text-[13.5px] leading-tight py-1 font-semibold group-hover:underline underline-offset-4">{row.team.name}</span>
         <span className="tabular-nums text-[12.5px] w-10 text-right" style={{ color: 'var(--ink-muted)' }}>{row.draws ? `${row.wins}–${row.draws}–${row.losses}` : `${row.wins}–${row.losses}`}</span>
         <span className="tabular-nums text-[13px] font-bold w-7 text-right" style={{ color: 'var(--ink-heading)' }}>{row.points}</span>
       </PlaceLink>

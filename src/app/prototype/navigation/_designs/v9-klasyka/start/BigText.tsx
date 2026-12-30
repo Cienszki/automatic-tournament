@@ -6,20 +6,21 @@
 
 import React, { useLayoutEffect, useRef, useState } from 'react';
 
-interface Line { text: string; size: number; space: number; x: number; y: number }
+interface Line { text: string; size: number; space: number; stretch: number; x: number; y: number }
 interface Ink { w: number; left: number; up: number; down: number }
 
-export function BigText({ text, max = 400, lines = 3, justify, align = 'left', valign = 'bottom', gap = 0.2, hug, className, style }: {
-  text: string; max?: number; lines?: number; justify?: boolean; align?: 'left' | 'center' | 'right'; valign?: 'top' | 'middle' | 'bottom'; gap?: number; /** The height it may take; the box is then only as tall as the words. */ hug?: number; className?: string; style?: React.CSSProperties;
+export function BigText({ text, hugPhone, max = 400, lines = 3, justify, align = 'left', valign = 'bottom', gap = 0.2, hug, className, style }: {
+  text: string; /** `hug`, but only on a phone. */ hugPhone?: number; max?: number; lines?: number; justify?: boolean; align?: 'left' | 'center' | 'right'; valign?: 'top' | 'middle' | 'bottom'; gap?: number; /** The height it may take; the box is then only as tall as the words. */ hug?: number; className?: string; style?: React.CSSProperties;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const [set, setSet] = useState<{ w: number; h: number; lines: Line[] }>({ w: 0, h: 0, lines: [] });
+  const [set, setSet] = useState<{ w: number; h: number; hugs?: boolean; lines: Line[] }>({ w: 0, h: 0, lines: [] });
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
     const fit = () => {
+      const hugs = hug ?? (window.innerWidth < 1024 ? hugPhone : undefined);
       const W = el.clientWidth;
-      const H = hug ?? el.clientHeight;
+      const H = hugs ?? el.clientHeight;
       const ctx = document.createElement('canvas').getContext('2d');
       if (!W || !H || !ctx) return;
       const font = getComputedStyle(el);
@@ -44,18 +45,20 @@ export function BigText({ text, max = 400, lines = 3, justify, align = 'left', v
         if (!best || score > best.score) best = { score, total, list: rows.map((r, i) => ({ text: r, ink: inks[i], size: sizes[i] })) };
       }
       if (!best) return;
-      const height = hug ? best.total : H;
-      let y = hug || valign === 'top' ? 0 : valign === 'middle' ? (H - best.total) / 2 : H - best.total;
+      const height = hugs ? best.total : H;
+      let y = hugs || valign === 'top' ? 0 : valign === 'middle' ? (H - best.total) / 2 : H - best.total;
       const out: Line[] = best.list.map((r, i) => {
         const k = r.size / 100;
         if (i) y += Math.min(r.size, best!.list[i - 1].size) * gap;
         y += r.ink.up * k;
         const room = W - r.ink.w * k;
         // A poster line that the height keeps short of the edge is spread out to it.
-        const space = justify ? Math.min(room / Math.max(1, r.text.length - 1), r.size * 0.16) : 0;
-        return { text: r.text, size: r.size, space, y, x: r.ink.left * k + (align === 'left' ? 0 : align === 'center' ? room / 2 : room) };
+        // First by wider letters, then by a little air between them.
+        const stretch = justify ? Math.min(1.3, W / (r.ink.w * k)) : 1;
+        const space = justify ? Math.min(Math.max(0, W / stretch - r.ink.w * k) / Math.max(1, r.text.length - 1), r.size * 0.06) : 0;
+        return { text: r.text, size: r.size, space, stretch, y, x: r.ink.left * k + (align === 'left' ? 0 : align === 'center' ? room / 2 : room) };
       });
-      setSet({ w: W, h: height, lines: out });
+      setSet({ w: W, h: height, hugs: !!hugs, lines: out });
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -63,11 +66,11 @@ export function BigText({ text, max = 400, lines = 3, justify, align = 'left', v
     document.fonts?.ready.then(fit).catch(() => {});
     const late = window.setTimeout(fit, 700);
     return () => { ro.disconnect(); window.clearTimeout(late); };
-  }, [text, max, lines, justify, align, valign, gap, hug]);
+  }, [text, max, lines, justify, align, valign, gap, hug, hugPhone]);
   return (
-    <div ref={box} role="img" aria-label={text} className={`st-big font-logik-extended-bold ${className ?? ''}`} style={hug ? { ...style, height: set.h } : style}>
+    <div ref={box} role="img" aria-label={text} className={`st-big font-logik-extended-bold ${className ?? ''}`} style={hug || set.hugs ? { ...style, height: set.h } : style}>
       <svg aria-hidden width={set.w} height={set.h} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
-        {set.lines.map((l, i) => <text key={i} x={l.x} y={l.y} className="font-logik-extended-bold" fill="currentColor" style={{ fontSize: l.size, letterSpacing: l.space }}>{l.text}</text>)}
+        {set.lines.map((l, i) => <text key={i} x={l.x} y={l.y} transform={l.stretch === 1 ? undefined : `scale(${l.stretch} 1)`} className="font-logik-extended-bold" fill="currentColor" style={{ fontSize: l.size, letterSpacing: l.space }}>{l.text}</text>)}
       </svg>
     </div>
   );
