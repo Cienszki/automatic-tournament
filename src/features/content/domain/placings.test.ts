@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contest, cup, match, stage, tableOf, won } from '../testing/contest';
 import type { ContestGroup } from './contest';
-import { finalMatch, finalPlaces, stillIn, teamsOnPlaces } from './placings';
+import { finalMatch, finalPlaces, placesOfTeams, stillIn, teamsOnPlaces } from './placings';
 
 const NOBODY = new Set<string>();
 const bracketStage = stage({ id: 'cup', kind: 'bracket', position: 2 });
@@ -20,6 +20,11 @@ describe('the final places of a bracket', () => {
     // Nothing decided between the two: a prize for the third place alone has no winner to show.
     expect(teamsOnPlaces(places, 3, 3)).toEqual([]);
     expect(teamsOnPlaces(places, 5, 8)).toEqual([]);
+  });
+
+  it('are known for a team as soon as it is out, while others still play', () => {
+    expect(placesOfTeams(bracket(cup(false)))).toEqual({ q: [3, 4], s: [3, 4] });
+    expect(placesOfTeams(bracket(cup()))).toEqual({ p: [1, 1], r: [2, 2], q: [3, 4], s: [3, 4] });
   });
 
   it('are split by a match for third place', () => {

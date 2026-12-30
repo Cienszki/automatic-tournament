@@ -3,11 +3,11 @@
 
 import { useTranslations } from 'next-intl';
 import { hrefOf } from '@/features/site';
-import { formatDate } from '@/platform/format';
+import { formatDay } from '@/platform/format';
 import { matchPlace } from '../../domain/match-place';
 import type { MatchWindow } from '../../domain/match-window';
 import { meetingsOf, recentOf, resultFor } from '../../domain/past';
-import type { SeasonMatch } from '../../domain/season';
+import { isWalkover, type SeasonMatch } from '../../domain/season';
 import { matchContext } from '../../domain/words';
 import { MatchLink } from '../schedule/MatchLink';
 import { Crest, Heading } from './parts';
@@ -23,7 +23,7 @@ function ResultLine({ w: { view }, x, us, meeting }: { w: MatchWindow; x: Season
   const [mine, theirs] = home ? [x.scoreA, x.scoreB] : [x.scoreB, x.scoreA];
   const other = season.teams.get((home ? x.b : x.a) ?? '');
   const [ours, their] = TONES[resultFor(x, us)];
-  const where = [x.at === null ? null : formatDate(x.at, 'dayNumeric', season), matchContext({ t, r }, season, x, steps), x.forfeitTeamId ? t('walkover') : null].filter(Boolean).join(' · ');
+  const where = [x.at === null ? null : formatDay(x.at, 'short', season), matchContext({ t, r }, season, x, steps), isWalkover(x) ? t('walkover') : null].filter(Boolean).join(' · ');
   return (
     <li>
       <MatchLink href={hrefOf(view.base, matchPlace(x))} className={meeting ? 'mx-res mx-res-met' : 'mx-res'}>

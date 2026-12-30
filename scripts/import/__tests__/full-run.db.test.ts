@@ -42,10 +42,10 @@ describe.skipIf(!EXPORTS)('the import of the four full captures', () => {
     expect(letnia.mapped.ctx.findings.filter((f) => f.reason.startsWith('the match has more games than its series length'))).toEqual([]);
   });
 
-  it('matches every published table, apart from the values the owner\'s corrections change', () => {
+  it('matches every published table, apart from the values the owner\'s corrections and the rule for 0:0 change', () => {
     const published = first.tournaments.flatMap((tr) => tr.standings.filter((x) => x.against === 'published'));
     for (const c of published) expect({ group: c.groupName, differences: c.differences }).toEqual({ group: c.groupName, differences: [] });
-    expect(published.filter((c) => c.corrected.length).map((c) => c.groupName).sort()).toEqual(['Elite', 'Grupa B']);
+    expect(published.filter((c) => c.corrected.length).map((c) => c.groupName).sort()).toEqual(['Challenger', 'Elite', 'Grupa A', 'Grupa B']);
   });
 
   it('shows Wiosenna Furia\'s Grupa B as corrected and keeps the bracket as it was played (question 44a)', async () => {

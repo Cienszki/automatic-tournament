@@ -1187,7 +1187,12 @@
     "nextPlayer": "Next player",
     "closePlayer": "Close the player",
     "prevTeam": "Previous team",
-    "nextTeam": "Next team"
+    "nextTeam": "Next team",
+    "finished": "Finished {place}",
+    "winner": "Winner",
+    "all": "List",
+    "allTeams": "All teams",
+    "seeMatch": "See the match"
   },
   "site": {
     "words": {
@@ -1436,7 +1441,9 @@
         "lan": "Who goes through to the LAN finals?",
         "advance": "Who goes through?"
       }
-    }
+    },
+    "copyLink": "Copy the link to this rule",
+    "copied": "Copied"
   },
   "prizesPage": {
     "title": "Prizes",
@@ -1480,7 +1487,8 @@
       "buybacks": "{by, select, game {Most buybacks in one game} other {Highest average buybacks per game}}",
       "multi": "{by, select, game {Most multi-kills in one game} other {Highest average multi-kills per game}}",
       "rampages": "{by, select, game {Most rampages in one game} other {Highest average rampages per game}}"
-    }
+    },
+    "winner": "Winner"
   },
   "privacyPage": {
     "title": "Privacy"
@@ -1551,6 +1559,7 @@
     "team": "Team",
     "played": "M",
     "record": "Record",
+    "recordOf": "Record {record}",
     "games": "Games",
     "points": "Pts",
     "tiedPoints": "{n} pts, see what decided the order",
@@ -1582,7 +1591,12 @@
     },
     "bracket": {
       "upper": "Upper bracket",
-      "lower": "Lower bracket"
+      "lower": "Lower bracket",
+      "short": {
+        "upper": "Upper",
+        "lower": "Lower",
+        "final": "Final"
+      }
     },
     "lan": {
       "fromSeeded": "Seeded, place {n}",
@@ -1611,6 +1625,14 @@
       "match_wins": "Series won",
       "tiebreak_match": "Tiebreak",
       "manual": "Organizer’s decision"
-    }
+    },
+    "means": {
+      "neustadtl": "The points of the teams beaten, and half the points of the teams drawn with.",
+      "buchholz": "The points of every opponent, added up."
+    },
+    "rounds": "Rounds",
+    "later": "The pairings come after round {n}.",
+    "coming": "Teams that can still come here",
+    "winner": "Winner"
   }
 }

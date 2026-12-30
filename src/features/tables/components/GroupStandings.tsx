@@ -19,6 +19,7 @@ function useTies(view: TablesView, group: GroupView): { list: Tie[]; of: Map<str
   const notes = [...new Set(group.ties.values())];
   const list = notes.map((note): Tie => ({
     rules: note.rules.map((rule) => t(`ties.${rule}`)),
+    means: note.rules.flatMap((rule) => (rule === 'neustadtl' || rule === 'buchholz' ? [{ rule: t(`ties.${rule}`), text: t(`means.${rule}`) }] : [])),
     rows: note.rows.map((r) => {
       const team = season.teams.get(r.teamId);
       return { id: r.teamId, name: team?.name ?? '?', tag: team?.tag ?? null, logoUrl: team?.logoUrl ?? null, by: r.by, values: r.values.map((v, k) => (v === null ? '' : number.format(note.rules[k] === 'lower_mmr' ? Math.round(v) : v))) };
@@ -27,27 +28,17 @@ function useTies(view: TablesView, group: GroupView): { list: Tie[]; of: Map<str
   return { list, of: new Map([...group.ties].map(([team, note]) => [team, notes.indexOf(note)])) };
 }
 
-/** Neustadtl's score, where it was one of the rules between teams level on points; null when it was nowhere. */
-function neustadtlOf(group: GroupView): Map<string, number> | null {
-  const scores = new Map<string, number>();
-  for (const [team, note] of group.ties) {
-    const value = note.rows.find((r) => r.teamId === team)?.values[note.rules.indexOf('neustadtl')];
-    if (value !== null && value !== undefined) scores.set(team, value);
-  }
-  return scores.size ? scores : null;
-}
-
 export function GroupStandings({ view, group, full = false }: { view: TablesView; group: GroupView; full?: boolean }) {
   const t = useTranslations('tables');
   const ties = useTies(view, group);
   const draws = group.rows.some((r) => r.record.draws > 0);
-  const neustadtl = full ? neustadtlOf(group) : null;
   const number = new Intl.NumberFormat(view.schedule.season.locale);
   const results = full && hasResults(view, group) ? resultColumns(view, group) : [];
   const more: Column<StandingRow>[] = [
     { key: 'record', head: t('record'), cell: ({ record: x }) => (draws ? `${x.wins}–${x.draws}–${x.losses}` : dash(x.wins, x.losses)) },
     { key: 'games', head: t('games'), show: 'wide', tone: 'muted', cell: (r) => dash(r.record.gamesWon, r.record.gamesLost) },
-    ...(neustadtl ? [{ key: 'neustadtl', head: t('ties.neustadtl'), show: 'wide', tone: 'muted', cell: (r: StandingRow) => { const n = neustadtl.get(r.teamId); return n === undefined ? null : number.format(n); } } as const] : []),
+    // Every team's, so that nobody wonders why some have none (owner, 2026-12-30).
+    ...(group.neustadtl ? [{ key: 'neustadtl', head: t('ties.neustadtl'), tip: t('means.neustadtl'), show: 'wide', tone: 'muted', cell: (r: StandingRow) => number.format(r.record.neustadtl) } as const] : []),
   ];
   const columns: Column<StandingRow>[] = [
     ...results,

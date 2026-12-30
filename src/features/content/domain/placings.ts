@@ -3,7 +3,7 @@
 // not decide a place, no place is given.
 
 import { derive, PLACEMENT_ROUNDS } from '@/lib/lan-qualifier/engine';
-import { bracketPlaces, eliminated, fieldOf, qualifierResults, readBracket, sentOn, teamsOf, tiersOf, type PlacedTier } from '@/features/formats';
+import { bracketPlaces, eliminated, fieldOf, placesSoFar, qualifierResults, readBracket, sentOn, teamsOf, tiersOf, type PlacedTier } from '@/features/formats';
 import { lastStage, type Contest, type ContestMatch, type ContestStage } from './contest';
 
 const inStage = (c: Contest, stage: ContestStage) => c.matches.filter((m) => m.stageId === stage.id);
@@ -32,6 +32,15 @@ export function finalPlaces(c: Contest): PlacedTier[] {
   const stage = lastStage(c);
   if (!stage) return [];
   return stage.kind === 'bracket' ? bracketPlaces(readBracket(inStage(c, stage))) : tablePlaces(c, stage);
+}
+
+/** By team: the place it finished on, as soon as its own tournament is over. */
+export function placesOfTeams(c: Contest): Record<string, [from: number, to: number]> {
+  const stage = lastStage(c);
+  if (!stage) return {};
+  const known = stage.kind === 'bracket' ? [...placesSoFar(readBracket(inStage(c, stage)))].map(([id, p]) => [id, [p.from, p.to]] as const)
+    : tablePlaces(c, stage).flatMap(({ from, to, teamIds }) => teamIds.map((id) => [id, [from, to]] as const));
+  return Object.fromEntries(known.map(([id, [from, to]]) => [id, [from, to]]));
 }
 
 /**

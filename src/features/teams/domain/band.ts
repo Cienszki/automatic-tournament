@@ -18,7 +18,6 @@ export interface TeamFit {
   text: number;
   /** The name along a stripe: bold capitals, spaced. */
   stripe: number;
-  motto: number;
   /** The letters that stand for a missing logo: in the heading font (a stripe), and in bold text (a small crest). */
   letters: number;
   lettersText: number;
@@ -39,7 +38,7 @@ function fitOf(theme: Theme, team: TeamHeader, short: string): TeamFit {
   const title = nameWidths(theme, 'name', caps);
   return {
     title: round(title.two), line: round(title.one), text: round(nameWidths(text, 'name', team.name).one),
-    stripe: round(nameWidths(text, 'name', caps, 0.1).one), motto: round(nameWidths(text, 'name', team.motto ?? '').one),
+    stripe: round(nameWidths(text, 'name', caps, 0.1).one),
     letters: round(nameWidths(theme, 'name', lettersOf(short)).one), lettersText: round(nameWidths(text, 'name', lettersOf(short)).one),
   };
 }

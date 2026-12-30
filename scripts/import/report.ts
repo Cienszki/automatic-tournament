@@ -95,12 +95,12 @@ function renderTournament(t: TournamentResult, options: ReportOptions): string[]
   if (!t.standings.length) out.push('No group stage or league table in this tournament.', '');
   for (const s of t.standings) {
     const against = s.against === 'published' ? 'the published table' : s.against === 'stored' ? 'the standings stored on the old group document (no published table exists)' : 'nothing (no published or stored table)';
-    const corrected = s.corrected.length ? `, apart from ${s.corrected.length} values that an owner correction changed` : '';
+    const corrected = s.corrected.length ? `, apart from ${s.corrected.length} values that an owner correction or rule changed` : '';
     const verdict = s.against === 'none' ? 'not compared' : `${s.differences.length ? `${s.differences.length} differences` : 'matches'}${corrected}`;
     out.push(`- **${s.groupName}** (\`${s.groupId}\`) against ${against}: ${verdict}.${s.explanation ? ` ${s.explanation}.` : ''}`);
     for (const d of s.differences.slice(0, 12)) out.push(`  - ${d}`);
     if (s.differences.length > 12) out.push(`  - … ${s.differences.length - 12} more`);
-    for (const d of s.corrected) out.push(`  - owner correction: ${d}`);
+    for (const d of s.corrected) out.push(`  - owner correction or rule: ${d}`);
   }
   out.push('');
   return out;

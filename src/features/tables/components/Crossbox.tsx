@@ -6,12 +6,13 @@
 
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { matchPlace, type SeasonMatch } from '@/features/schedule';
+import { isWalkover, matchPlace, type SeasonMatch } from '@/features/schedule';
 import { MatchLink } from '@/features/schedule/view';
 import { hrefOf } from '@/features/site';
 import { formatDay } from '@/platform/format';
+import { ScrollEdges } from '@/ui/scroll-edges';
 import { TeamLogo } from '@/ui/TeamLogo';
-import { dash } from '../domain/chart';
+import { score } from '../domain/chart';
 import { meeting, type GroupView, type TablesView } from '../domain/view';
 import { zonesOf } from '../domain/zones';
 import { LiveScore } from './LiveScore';
@@ -23,11 +24,11 @@ type SeasonTeam = TablesView['schedule']['season']['teams'] extends ReadonlyMap<
 function Result({ m, row }: { m: SeasonMatch; row: string }) {
   const own = m.a === row ? 0 : 1;
   const scores = [m.scoreA ?? 0, m.scoreB ?? 0];
-  if (m.status !== 'live') return <>{dash(scores[own], scores[1 - own])}</>;
-  return <><LiveScore match={m.slug} side={own} score={scores[own]} />–<LiveScore match={m.slug} side={own ? 0 : 1} score={scores[1 - own]} /></>;
+  if (m.status !== 'live') return <>{score(scores[own], scores[1 - own])}</>;
+  return <><LiveScore match={m.slug} side={own} score={scores[own]} />:<LiveScore match={m.slug} side={own ? 0 : 1} score={scores[1 - own]} /></>;
 }
 
-const toneOf = (m: SeasonMatch, row: string) => (m.status === 'live' ? 'live' : m.status !== 'done' || m.winnerId === null ? undefined : m.winnerId === row ? 'won' : 'lost');
+const toneOf = (m: SeasonMatch, row: string) => (m.status === 'live' ? 'live' : m.status !== 'done' || m.winnerId === null && !isWalkover(m) ? undefined : m.winnerId === row ? 'won' : 'lost');
 
 interface CellProps { view: TablesView; group: GroupView; row: SeasonTeam; col: SeasonTeam; /** The first column of a part of the table. */ apart?: boolean }
 
@@ -48,7 +49,7 @@ function Cell({ view, group, row, col, apart }: CellProps) {
 }
 
 const Crest = ({ view, team }: { view: TablesView; team: SeasonTeam }) => (
-  <Link href={hrefOf(view.schedule.base, { kind: 'team', id: team.slug })} prefetch={false} title={team.name} className="xb-crest"><TeamLogo team={team} /><span className="sr-only">{team.name}</span></Link>
+  <Link href={hrefOf(view.schedule.base, { kind: 'team', id: team.slug })} prefetch={false} data-tip={team.name} data-tip-tap="" className="xb-crest"><TeamLogo team={team} /><span className="sr-only">{team.name}</span></Link>
 );
 
 const teamsOf = ({ schedule: { season } }: TablesView, group: GroupView) => group.rows.flatMap((r) => season.teams.get(r.teamId) ?? []);
@@ -84,7 +85,7 @@ export function Crossbox({ view, group }: { view: TablesView; group: GroupView }
   const t = useTranslations('tables');
   const teams = teamsOf(view, group);
   return (
-    <div className="xb-scroll">
+    <ScrollEdges className="xb-scroll">
       <LitColumns count={teams.length} before={1} scope=".xb" />
       <table className="xb" aria-label={t('crossbox')}>
         <thead><tr><td />{teams.map((x) => <th key={x.id} scope="col"><Crest view={view} team={x} /></th>)}</tr></thead>
@@ -97,6 +98,6 @@ export function Crossbox({ view, group }: { view: TablesView; group: GroupView }
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollEdges>
   );
 }

@@ -8,7 +8,7 @@
 // reads are in queries.ts, the components in view.ts.
 
 export { bandTeams, nameFits, signUps, type BandTeam, type NameFits, type SignUps } from './domain/band';
-export { teamDirectory, type TeamHeader } from './domain/directory';
+export { openingTeam, teamDirectory, type TeamHeader } from './domain/directory';
 export type { HeroFace, HeroFaces } from './domain/heroes';
 export { heroesOfPlayer, playerPage, type PlayerPage } from './domain/player-page';
 export { findPlayer, findTeam, teamsSeason, type Season, type SeasonInput, type TeamsRows } from './domain/season';

@@ -24,6 +24,7 @@ import { FrameKeys } from './Keys';
 import { useBackCloses } from './layers';
 import { PhoneBar } from './Phone';
 import { Rail } from './Rail';
+import { Tips } from './Tips';
 
 const SearchDialog = dynamic(() => import('./SearchDialog'), { ssr: false });
 
@@ -104,6 +105,7 @@ export function FrameRoot({ background, sheet, children }: { background: ChromeI
       <FrameKeys />
       <SearchHost />
       <PackFinder />
+      <Tips root={root} />
       {/* The redirect to a newer edition reads the query (`?noredirect=1`), which a static page only
           knows in the browser; it renders nothing (FEATURES row 7). */}
       {tournament?.redirectToSlug && <Suspense fallback={null}><TournamentRedirect /></Suspense>}

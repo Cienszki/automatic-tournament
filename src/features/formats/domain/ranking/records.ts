@@ -1,6 +1,6 @@
 // Each team's record from the matches that count, and the context the tie-breakers read.
 
-import { countsForStandings, seriesOutcome } from '../series';
+import { countsForStandings, nobodyPlayed, seriesOutcome } from '../series';
 import type { PointsRule, RankingRules } from './schema';
 import type { StandingsInput, StandingsMatch, StandingsTeam, TeamId, TeamRecord } from './types';
 
@@ -22,9 +22,10 @@ export interface RankingContext {
   tiebreaks: readonly StandingsMatch[];
 }
 
-/** Points one side earns from a series result. */
+/** Points one side earns from a series result; none from a double walkover (owner, 2026-12-30). */
 export function pointsFor(rule: PointsRule, own: number, opponent: number): number {
   if (rule === 'games_won') return own;
+  if (nobodyPlayed(own, opponent)) return 0;
   const outcome = seriesOutcome(own, opponent);
   return outcome === 'a' ? rule.win : outcome === 'draw' ? rule.draw : rule.loss;
 }
@@ -80,7 +81,7 @@ export function buildContext(input: StandingsInput): RankingContext {
     const outcome = seriesOutcome(s.own, s.opponent);
     r.played += 1;
     if (outcome === 'a') r.wins += 1;
-    else if (outcome === 'b') r.losses += 1;
+    else if (outcome === 'b' || nobodyPlayed(s.own, s.opponent)) r.losses += 1;
     else r.draws += 1;
     r.gamesWon += s.own;
     r.gamesLost += s.opponent;
@@ -95,7 +96,7 @@ export function buildContext(input: StandingsInput): RankingContext {
     r.buchholz += opponentPoints;
     const outcome = seriesOutcome(s.own, s.opponent);
     if (outcome === 'a') r.neustadtl += opponentPoints;
-    else if (outcome === 'draw') r.neustadtl += opponentPoints / 2;
+    else if (outcome === 'draw' && !nobodyPlayed(s.own, s.opponent)) r.neustadtl += opponentPoints / 2;
   }
 
   const tiebreaks = input.matches.filter(

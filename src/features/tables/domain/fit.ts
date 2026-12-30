@@ -2,7 +2,7 @@
 // server cannot know the room it will have, and a script that measured it would move the page. The
 // server writes for each bracket at which size of its pane which cards are used; the browser only
 // picks. The largest cards that stay readable win; when none does, the tree keeps a readable size
-// and its pane scrolls; in a pane too narrow for that, the rounds stand one under another. Pure.
+// and its pane scrolls, sideways too; only on a phone the rounds stand one at a time. Pure.
 
 import type { BracketShape } from '@/features/formats';
 
@@ -24,8 +24,8 @@ export const JUMP = ROOM.between + ROOM.band + ROOM.title;
 const LIST_UNDER = 640;
 /** The sizes of a name, smallest first: a larger one is taken as soon as its cards fit. */
 const READABLE = [9.4, 10, 10.8, 11.6, 12.4] as const;
-/** The cards of a tree that scrolls: with a head when the pane is wide enough for them. */
-const SCROLL = { wide: 2, narrow: 4, wideFrom: 0.86, smallest: 8.6, zoom: 1.1 } as const;
+/** The cards of a tree that scrolls: with a head when the pane is wide enough for them; `smallest`: a name's size. */
+const SCROLL = { wide: 2, narrow: 4, wideFrom: 0.86, smallest: 10, zoom: 1.1 } as const;
 
 export const cardHeight = (c: Cards) => c.head + 2 * c.row + 3;
 /** Where the first slot starts: under the names. */
@@ -47,11 +47,10 @@ function height(shape: BracketShape, c: Cards): number {
 export interface FitRule { minWidth: number; minHeight: number; cards: number; scroll: boolean }
 
 export function fitRules(shape: BracketShape): FitRule[] {
-  const narrow = CARDS[SCROLL.narrow];
   const wide = CARDS[SCROLL.wide];
   const from = (w: number) => Math.ceil(Math.max(LIST_UNDER, w));
   const rules: FitRule[] = [
-    { minWidth: from((SCROLL.smallest / narrow.font) * width(shape, narrow)), minHeight: 0, cards: SCROLL.narrow, scroll: true },
+    { minWidth: LIST_UNDER, minHeight: 0, cards: SCROLL.narrow, scroll: true },
     { minWidth: from(SCROLL.wideFrom * width(shape, wide)), minHeight: 0, cards: SCROLL.wide, scroll: true },
   ];
   for (const size of READABLE) {
@@ -68,9 +67,12 @@ const pruned = (rules: readonly FitRule[]) => rules.filter((r, i) => !rules.slic
 
 /** The tree in place of the list, at any size (bracket.css reads these). */
 const TREE = [
-  '--tree-rel:relative', '--tree-pos:absolute', '--tree-sec:contents', '--tree-only:block', '--list-only:none', '--tree-card:var(--cw)',
+  '--tree-rel:relative', '--tree-pos:absolute', '--tree-sec:contents', '--tree-only:block', '--list-only:none', '--tree-card:var(--cw)', '--tree-over-x:visible',
   '--tree-w:calc(var(--cols)*var(--cw) + (var(--cols) - 1)*var(--g))', '--tree-h:var(--tall)', '--tree:1',
 ].join(';');
+
+/** The room of a date at the end of a card without a head. */
+const TIME = 46;
 
 /** What a rule sets: the measures of its cards, and how large one of their units may be. */
 function declarations(shape: BracketShape, { cards, scroll }: FitRule): string {
@@ -78,8 +80,8 @@ function declarations(shape: BracketShape, { cards, scroll }: FitRule): string {
   const measures = { card: c.card, gap: c.gap, head: c.head, row: c.row, space: c.space, font: c.font, w: width(shape, c) };
   return [
     ...Object.entries(measures).map(([k, v]) => `--c-${k}:${v}`),
-    ...(scroll ? [`--z-max:${SCROLL.zoom}px`, '--z-tall:100px', '--fill:0', '--tree-over:auto', '--margin:0px'] : ['--z-max:var(--z-top)', `--z-tall:calc(100cqh/${height(shape, c)})`, '--fill:1', '--tree-over:clip']),
-    `--when-d:${c.head ? 'none' : 'block'}`, `--slash-d:${c.head ? 'inline' : 'none'}`, `--cand-gap:${c.head ? 5 : 3}`,
+    ...(scroll ? [`--z-max:${SCROLL.zoom}px`, `--z-min:${(SCROLL.smallest / c.font).toFixed(3)}px`, '--z-tall:100px', '--fill:0', '--tree-over:auto', '--margin:0px', '--glow:0px'] : ['--z-max:var(--z-top)', '--z-min:0px', `--z-tall:calc(100cqh/${height(shape, c)})`, '--fill:1', '--tree-over:clip', '--glow:48px']),
+    `--when-d:${c.head ? 'none' : 'flex'}`, `--time-w:${c.head ? 0 : TIME}`, `--slash-d:${c.head ? 'inline' : 'none'}`, `--cand-gap:${c.head ? 5 : 3}`,
   ].join(';');
 }
 
@@ -88,7 +90,5 @@ export function fitCss(shape: BracketShape, name: string): string {
   const rules = fitRules(shape);
   // On the tree as well, where the measures it names (`--cw`) are known.
   const at = (width: number, tall: number, css: string) => `@container bracket (min-width:${width}px) and (min-height:${tall}px){.${name},.${name}>.bk-tree{${css}}}`;
-  const first = rules[0].minWidth;
-  // Where cards fit a pane narrower than one that scrolls, their rule turns the list into the tree itself.
-  return [at(first, 0, TREE), ...pruned(rules).map((r) => at(r.minWidth, r.minHeight, `${r.minWidth < first ? `${TREE};` : ''}${declarations(shape, r)}`))].join('\n');
+  return [at(LIST_UNDER, 0, TREE), ...pruned(rules).map((r) => at(r.minWidth, r.minHeight, declarations(shape, r)))].join('\n');
 }

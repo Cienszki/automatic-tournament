@@ -74,7 +74,7 @@ describe('the schedule in the search', () => {
     ]), W);
     expect(any).toBe(true);
     expect(matches.map((m) => [m.id, m.teamA, m.teamB, m.sub])).toEqual([
-      ['team-a-vs-team-b', 'a', 'b', '2:1, pon 22.06, 18:00, Runda 1'], ['team-c-vs-team-d', 'c', 'd', 'Runda 1'],
+      ['team-a-vs-team-b', 'a', 'b', '2:1, pon 22 cze, 18:00, Runda 1'], ['team-c-vs-team-d', 'c', 'd', 'Runda 1'],
     ]);
   });
 });

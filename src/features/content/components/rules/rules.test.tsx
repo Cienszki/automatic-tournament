@@ -24,12 +24,19 @@ const DISCORD = 'https://discord.gg/x';
 // The components are transformed once before the first test, which on a busy machine takes longer than a test may.
 beforeAll(async () => { await import('./RulesView'); }, 120_000);
 
+/** The style says whether an untouched section stands open; jsdom does not read style sheets with containers. */
+function wide(open: boolean) {
+  document.querySelector<HTMLElement>('.rl-text')?.style.setProperty('--untouched', open ? 'open' : 'folded');
+  fireEvent(window, new Event('resize'));
+}
+
 /** Fresh modules, so no conversation or answer of the test before is remembered. */
 async function show({ section, discord = DISCORD, book = BOOK }: { section?: string; discord?: string | null; book?: typeof BOOK } = {}) {
   vi.resetModules();
   const { RulesView } = await import('./RulesView');
   const view = () => <NextIntlClientProvider locale="pl" messages={pl}><RulesView book={book} section={book.find((s) => s.slug === section)} discord={discord} /></NextIntlClientProvider>;
   const page = render(view());
+  wide(true);
   return { ...page, again: () => page.rerender(view()) };
 }
 
@@ -98,16 +105,14 @@ describe('the rulebook', () => {
   });
 
   it('says which sections are open once the page is there, and after each fold', async () => {
-    const tall = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(300);
     await show();
     const heads = () => ['spoznienia', 'kary'].map((x) => section(x).querySelector('h2 button')!.getAttribute('aria-expanded'));
     expect(heads()).toEqual(['true', 'true']);
     fireEvent.click(section('kary').querySelector('h2 button')!);
     expect(heads()).toEqual(['true', 'false']);
     expect(section('kary')).toHaveAttribute('data-open', 'false');
-    tall.mockRestore();
     // A phone: the style folds them.
-    fireEvent(window, new Event('resize'));
+    wide(false);
     expect(heads()).toEqual(['false', 'false']);
     fireEvent.click(section('spoznienia').querySelector('h2 button')!);
     expect(heads()).toEqual(['true', 'false']);
@@ -140,6 +145,16 @@ describe('the rulebook', () => {
     await show({ section: 'kary' });
     expect(section('kary')).toHaveAttribute('data-open', 'true');
     await waitFor(() => expect(scrolled).toHaveBeenLastCalledWith('kary'));
+  });
+
+  it('copies the link of a rule when its number is clicked', async () => {
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { clipboard: { writeText } }));
+    await show();
+    fireEvent.click(document.getElementById('rule-5.1')!.querySelector('.rl-n')!);
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('?rule=5.1'));
+    expect(await screen.findByText('Skopiowano')).toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 
   it("opens the organizer's commentary from its mark", async () => {

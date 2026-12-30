@@ -95,7 +95,7 @@ function Column({ w, g }: { w: MatchWindow; g: GameDetail }) {
           {g.dotaMatchId !== null && <a className="mx-gsub" href={`https://www.opendota.com/matches/${g.dotaMatchId}`} target="_blank" rel="noopener noreferrer">{t('openDota')}<ExternalLink aria-hidden /></a>}
         </span>
         <span className="mx-gmid">
-          <span className="mx-kills" title={t('kills')}><span className="sr-only">{t('kills')}: </span><Kills w={w} g={g} /></span>
+          <span className="mx-kills" data-tip={t('kills')}><span className="sr-only">{t('kills')}: </span><Kills w={w} g={g} /></span>
           {g.durationSeconds !== null && <span className="mx-gtime">{clock(g.durationSeconds)}</span>}
         </span>
         {mvp ? <span className="mx-mvp"><span><span className="mx-mvp-name">{mvp.name}</span><span className="mx-mvp-word">{t('mvp')}</span></span><Face name={mvp.name} src={mvp.avatarUrl} /></span> : <span />}

@@ -20,7 +20,7 @@ export interface Bucket {
 }
 
 /** One band of one round: what it is called where a part of the qualifier starts, and its groups of matches. */
-export interface ChartCell { band: Band; col: number; label: ChartLabel | null; buckets: Bucket[] }
+export interface ChartCell { band: Band; col: number; label: ChartLabel | null; /** The part it belongs to, for a round that stands alone. */ part: ChartLabel | null; buckets: Bucket[] }
 
 export interface Chart {
   cols: number;
@@ -33,7 +33,10 @@ export interface Chart {
   ends: Map<string, { lan: boolean; place: number }>;
 }
 
+/** A record: series or games won and lost ("4–1"). */
 export const dash = (a: number, b: number): string => `${a}–${b}`;
+/** The result of a match ("2:0"), written so on the whole site. */
+export const score = (a: number, b: number): string => `${a}:${b}`;
 const text = (r: SeriesRecord) => dash(r[0], r[1]);
 const bandOf = (stage: QualifierMatch['stage']): Band => (stage === 'A' || stage === 'F' ? 'top' : 'bottom');
 const LABELS = { A: 'seeded', F: 'final', B: 'swiss', P: 'places' } as const;
@@ -71,12 +74,14 @@ export function chartOf(q: ChartInput): Chart {
   const firstOf = (stage: QualifierMatch['stage']) => Math.min(...q.matches.filter((m) => m.stage === stage).map((m) => m.round));
   const starts = new Map((['A', 'F', 'B', 'P'] as const).map((stage) => [`${bandOf(stage)}-${firstOf(stage)}`, LABELS[stage]] as const));
   const bands = (['top', 'bottom'] as const).filter((band) => q.matches.some((m) => bandOf(m.stage) === band));
-  const cells = bands.flatMap((band) => Array.from({ length: q.totalRounds }, (_, i): ChartCell => {
+  const cells = bands.flatMap((band) => { let part: ChartLabel | null = null; return Array.from({ length: q.totalRounds }, (_, i): ChartCell => {
     const col = i + 1;
+    const label = bands.length > 1 ? starts.get(`${band}-${col}`) ?? null : null;
+    part = label ?? part;
     const list = buckets(q.matches.filter((m) => m.round === col && bandOf(m.stage) === band));
     if (band === 'top' && q.tiebreak?.round === col) list.push({ id: TIE, record: text(q.tiebreak.record), matches: [], tie: q.tiebreak });
-    return { band, col, label: bands.length > 1 ? starts.get(`${band}-${col}`) ?? null : null, buckets: list };
-  }));
+    return { band, col, label, part, buckets: list };
+  }); });
   return { cols: q.totalRounds, after: q.after, cells, bands, ends: endsOf(q) };
 }
 
@@ -88,6 +93,45 @@ function endsOf({ matches, placements, after }: ChartInput): Chart['ends'] {
     const m = last.get(p.teamId);
     return m && p.round <= after ? [[`${m.id}:${p.teamId}`, { lan: p.lan, place: p.place }] as const] : [];
   }));
+}
+
+const MOST_COMING = 6;
+
+/**
+ * Who can still come to a group of matches that is not paired yet, by bucket: the teams of its part
+ * whose record can become the group's own. Only where they are few enough to say something.
+ */
+export function comingOf({ matches }: Pick<ChartInput, 'matches'>, { cells }: Pick<Chart, 'cells'>): Map<string, string[]> {
+  const records = new Map<string, { stage: QualifierMatch['stage']; won: number; lost: number }>();
+  for (const m of [...matches].sort((a, b) => a.round - b.round)) {
+    if (m.state === 'future') continue;
+    for (const side of [0, 1] as const) {
+      const id = side ? m.b : m.a;
+      if (!id) continue;
+      const [won, lost] = side ? m.recB : m.recA;
+      const win = !m.b || (side ? m.sb > m.sa : m.sa > m.sb);
+      records.set(id, { stage: m.stage, won: won + (m.state === 'played' && win ? 1 : 0), lost: lost + (m.state === 'played' && !win ? 1 : 0) });
+    }
+  }
+  const out = new Map<string, string[]>();
+  for (const { col, buckets: list } of cells) {
+    const shown = new Set(matches.filter((m) => m.round === col).flatMap((m) => [showsTeam(m, 0) ? m.a : '', showsTeam(m, 1) ? m.b : '']));
+    for (const b of list) {
+      const first = b.matches[0];
+      const open = b.matches.some((m) => !showsTeam(m, 0) || (m.b && !showsTeam(m, 1)));
+      if (!first || !open || (first.stage !== 'A' && first.stage !== 'B') || b.record.includes('/')) continue;
+      const [won, lost] = first.recA;
+      const teams = [...records].flatMap(([id, r]) => (r.stage === first.stage && !shown.has(id) && r.won <= won && r.lost <= lost ? [id] : []));
+      if (teams.length && teams.length <= MOST_COMING) out.set(b.id, teams);
+    }
+  }
+  return out;
+}
+
+/** The round a phone opens at: the one that is played now, else the last one played. */
+export function openRound({ matches, after, totalRounds }: ChartInput): number {
+  const paired = matches.some((m) => m.round === after + 1 && m.state !== 'future');
+  return Math.min(totalRounds, Math.max(1, paired ? after + 1 : after));
 }
 
 // -- How tall a row may be ------------------------------------------------------------------------

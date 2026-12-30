@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Every division, group, Swiss round and bracket of the imported tournaments is what the old site
 // published: the two fixtures in CI, the four full captures where they are on disk. The only allowed
-// differences are the owner's corrected scores, and what they change is listed row by row; every kind
+// differences are the owner's corrected scores and no points for a 0:0, and what they change is listed row by row; every kind
 // of mistake the pages could make is made on purpose once, and the comparison has to see it.
 
 import { existsSync } from 'node:fs';
@@ -46,13 +46,17 @@ async function pageOf(t: TestDb, slug: string): Promise<Page> {
   };
 }
 
-/** What the owner's corrected scores (owner-corrections.json) change, all of it. */
+/** What the owner's corrected scores (owner-corrections.json) change, and what a 0:0 without points does (Challenger, Grupa A), all of it: no team changes its place through the second. */
 const CORRECTED: Record<string, string[]> = {
   letnia: [],
-  pdl: ['row: Elite, 3dkzIWuFD6ZYTFtlVALw', 'row: Elite, ghoBqZiO3hup5H5z6llI', 'meeting: Elite, z8jaivAAINvlU1Wqk78x'],
+  pdl: [
+    ...['C0LeY1k40GZ9ICruOeQa', 'S2mhvWQqAP69DXVd74HV', 'SzXRBRA870NoIOPU1FyZ', 'YgBE0C7RHWlqAE1fQQWE', 'f3CRJP9gu4iDJgPP2jtf', 'pbxZdhd4Rh3YnrvWyMax', 'rsWbPIl6RIkmstpPMToS', 'sL4C6mkCMKxfLK1fz6Mr'].map((id) => `row: Challenger, ${id}`),
+    'row: Elite, 3dkzIWuFD6ZYTFtlVALw', 'row: Elite, ghoBqZiO3hup5H5z6llI', 'meeting: Elite, z8jaivAAINvlU1Wqk78x',
+  ],
   'pdl-s2': [],
   // Adaś, ile za tę Robotę? falls from second to fourth; the schedule strength of those who played the two teams moves.
   wiosenna: [
+    ...['0OKTuz7PNdsMzKgvRrOh', '2zOyLiVvkJdIHzYb8klX', 'Ii52VFXiWLS9NcKCAi58', 'JPlDAQPMryxuV5zieUNY', 'Qd2pcCSNMtf8k2LOvkSI', 'RXEbqcFKE0XaWIcufsnj', 'ascZbE2c3v568Yb2bsFN', 'bvpFdNauTeF17fx69L2c', 'c6KuothJZCHyA09sPTJF', 'omyDOuB6gb9syLuqDORc', 'zdMgjFO2iTIcCQXwXEn2'].map((id) => `row: Grupa A, ${id}`),
     'order: Grupa B', ...['VLI67jzh3hYFx9Eysnbn', 'u6kMrDWsUi2WF6GKhWH5', 'nVzav95nziXL8mddtpix', 'H3HMslxOZ1zcTd7oX2Ro', 'zO8OY2bf8lYsydnqKTrQ', 'vuFoaCjeDtrCrawOqWRw', 'x2vbMbrLklQ5Fogl1poE'].map((id) => `row: Grupa B, ${id}`),
     'meeting: Grupa B, HVwwRd87bSFsCzkph25p', 'meeting: Grupa B, cxozIoYGO0ViB55POI36', 'bracket score: ub-r1-p3',
   ],
@@ -131,7 +135,7 @@ function parity(slugs: string[], root: string, source: () => string[], published
     expect(compareTables(withCorrections(readOldCapture(root, slug)), pages.get(slug)!.view())).toEqual([]);
   });
 
-  it.each(slugs)("%s: the owner's corrected scores are all that the published tables lacked", (slug) => {
+  it.each(slugs)("%s: the owner's corrected scores and rule for 0:0 are all that the published tables lacked", (slug) => {
     const found = compareTables(readOldCapture(root, slug), pages.get(slug)!.view());
     expect(found.map((d) => `${d.kind}: ${d.what}`).sort()).toEqual([...CORRECTED[slug]].sort());
   });

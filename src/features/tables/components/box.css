@@ -45,11 +45,15 @@
 /* A small name stands in the middle of its row: no line of the page's own size around it. */
 .mb-name .tname-in { display: block; }
 .mb-name .tname { --m: var(--font); --wrap: .8; --two: .82; --least: min(9px, var(--font)); }
-.mb-score, .mb-when, .mb-end { flex: none; font-variant-numeric: tabular-nums; }
+.mb-score, .mb-end { flex: none; font-variant-numeric: tabular-nums; }
 .mb-score { font-size: calc(var(--font) + 3 * var(--u)); line-height: 1; color: var(--site-muted); }
 .mb[data-live] .mb-score { color: var(--title); }
-.mb-when { display: var(--when-d, none); font-size: calc(10.5 * var(--u)); color: var(--site-muted); }
-.mb-end { font-size: calc(9.5 * var(--u)); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--site-muted); }
+/* The day over the hour in the place of the result, behind a thin line. */
+.mb-body[data-timed] .mb-side { padding-right: calc((8 + var(--time-w, 0)) * var(--u)); }
+.mb-time { display: var(--when-d, none); position: absolute; inset: 0 0 0 auto; width: calc((var(--time-w, 0) + 5) * var(--u)); flex-direction: column; align-items: center; justify-content: center; gap: calc(3 * var(--u)); font-size: calc(11 * var(--u)); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--site-muted); }
+.mb-time::before { content: ""; position: absolute; left: 0; top: 24%; bottom: 24%; width: 1px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.mb-time b { font-size: var(--font); color: var(--ink); }
+.mb-end { font-size: max(11px, 9.5 * var(--u)); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--site-muted); }
 .mb-side .mb-end[data-lan] { color: var(--mark); }
 
 /* An open place: the crests of the teams that can still come, or where the team will come from. Where
@@ -59,7 +63,7 @@
 .mb-cand { --crest: min(var(--row) * .72, 30 * var(--u)); --round: calc((1 - var(--tree, 0)) * 7px); flex: none; box-sizing: border-box; width: calc(var(--crest) + 2 * var(--round)); height: calc(var(--crest) + 2 * var(--round)); padding: var(--round); margin-inline: calc(-1 * var(--round)); font-size: calc(var(--row) * .3); outline: none; }
 .mb-cand > * { opacity: .9; }
 .mb-cand:focus-visible { outline: 2px solid var(--site-accent-ink); outline-offset: 1px; }
-/* The name a finger or the keyboard asks for stands over the rest of the row; a mouse gets it as a title. */
+/* The name a finger or the keyboard asks for stands over the rest of the row; a mouse gets the page's own note. */
 .mb-cand::after { content: attr(data-name); display: none; position: absolute; z-index: 1; inset: 0 0 0 calc(12 * var(--u) + var(--row) * .68); padding-inline: calc(10 * var(--u)); line-height: var(--row); font-size: var(--font); font-weight: 600; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; color: var(--ink); background: var(--bg); }
 .mb-cand:focus-visible::after { display: block; }
 @media (hover: none) { .mb-cand:is(:hover, :focus)::after { display: block; } }

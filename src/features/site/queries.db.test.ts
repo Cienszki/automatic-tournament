@@ -62,8 +62,8 @@ describe('the teams of the site map', () => {
 
 describe("the visitor's places in a tournament", () => {
   it.each([
-    ['captain-a', { team: { id: 'team-a', name: 'Drużyna A', slug: 'druzyna-a' }, caster: false, staff: false, steamId: null }],
-    ['member', { team: { id: 'team-b', name: 'Drużyna B', slug: 'druzyna-b' }, caster: false, staff: false, steamId: STEAM }],
+    ['captain-a', { team: { id: 'team-a', name: 'Drużyna A', slug: 'druzyna-a', rival: null }, caster: false, staff: false, steamId: null }],
+    ['member', { team: { id: 'team-b', name: 'Drużyna B', slug: 'druzyna-b', rival: null }, caster: false, staff: false, steamId: STEAM }],
     ['left', { team: null, caster: false, staff: false, steamId: GONE }],
     ['caster', { team: null, caster: true, staff: false, steamId: null }],
     ['referee', { team: null, caster: false, staff: false, steamId: null }],

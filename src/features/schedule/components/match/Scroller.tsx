@@ -26,7 +26,7 @@ export function Scroller({ children }: { children: ReactNode }) {
   return (
     <div className="mx">
       <div ref={scroller} className="mx-scroll">{children}</div>
-      <button type="button" tabIndex={-1} aria-hidden={!more} className="mx-more" data-on={more ? '' : undefined} title={t('more')} onClick={down}><ChevronDown aria-hidden /></button>
+      <button type="button" tabIndex={-1} aria-hidden={!more} className="mx-more" data-on={more ? '' : undefined} data-tip={t('more')} onClick={down}><ChevronDown aria-hidden /></button>
     </div>
   );
 }

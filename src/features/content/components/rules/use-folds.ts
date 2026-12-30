@@ -56,13 +56,26 @@ export function useFolds({ root, book, start, onGo }: Options) {
 
   useEffect(() => {
     const look = () => {
-      const rules = root.current?.querySelector<HTMLElement>('.rl-section:not([data-open]) .rl-rules');
-      if (rules) setUntouched(rules.offsetHeight > 0);
+      const text = root.current?.querySelector('.rl-text');
+      if (text) setUntouched(getComputedStyle(text).getPropertyValue('--untouched').trim() === 'open');
     };
     look();
     window.addEventListener('resize', look);
     return () => window.removeEventListener('resize', look);
   }, [root]);
+
+  // What is folded can still be found with the browser's own search, which then opens it.
+  useEffect(() => {
+    const all = [...root.current?.querySelectorAll<HTMLElement>('[data-rules]') ?? []];
+    if (!('onbeforematch' in document.documentElement)) return;
+    const found = (e: Event) => fold((e.currentTarget as HTMLElement).dataset.rules!, true);
+    for (const el of all) {
+      const open = folds[el.dataset.rules!] ?? untouched;
+      if (open === false) el.setAttribute('hidden', 'until-found'); else el.removeAttribute('hidden');
+      el.addEventListener('beforematch', found);
+    }
+    return () => { for (const el of all) el.removeEventListener('beforematch', found); };
+  }, [root, folds, untouched, fold]);
 
   /** Undefined in the HTML, which is the same for a computer and a phone. */
   const isOpen = (id: string): boolean | undefined => folds[id] ?? untouched;

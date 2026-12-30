@@ -2,16 +2,16 @@
 // cached, never in a page's HTML), and the rows of the tournament's search index (cached).
 
 import 'server-only';
-import { and, asc, eq, isNull, ne } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
 import { can, loadRoles } from '@/platform/auth';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
-import { getDb, groups, ruleSections, scoped, teamMembers, teams, tournaments, userLinks, type Db } from '@/platform/db';
+import { getDb, groups, matches, ruleSections, scoped, teamMembers, teams, tournaments, userLinks, type Db } from '@/platform/db';
 import { playerSlugs, teamSlugs } from './domain/slugs';
 
 /** The visitor's places in one tournament: what the rail and the account menu show only to them. */
 export interface VisitorPlaces {
   /** The visitor's team: they captain it, or their linked Steam account is on its roster. */
-  team: { id: string; name: string; /** Its name in addresses. */ slug: string } | null;
+  team: { id: string; name: string; /** Its name in addresses. */ slug: string; /** The team it plays next, by its name in addresses. */ rival: string | null } | null;
   /** A caster of the tournament: the rail's Kącik castera. */
   caster: boolean;
   /** The tournament's staff (its organization's owners and admins, its admins): the account's Panel organizatora. */
@@ -20,8 +20,16 @@ export interface VisitorPlaces {
   steamId: string | null;
 }
 
-/** Statements `readVisitorPlaces` runs at most: the captaincy and the Steam link, the roster, the roles (2), the teams' names. */
-export const VISITOR_READS = 6;
+/** Statements `readVisitorPlaces` runs at most: the captaincy and the Steam link, the roster, the roles (2), the teams' names, the next match. */
+export const VISITOR_READS = 7;
+
+/** Who a team plays next: in its live match, or the first one with a time. */
+async function nextRival(db: Db, tournamentId: string, teamId: string): Promise<string | null> {
+  const [m] = await scoped(db, tournamentId).select({ a: matches.teamAId, b: matches.teamBId })
+    .from(matches, or(eq(matches.teamAId, teamId), eq(matches.teamBId, teamId)), inArray(matches.status, ['live', 'scheduled']), isNotNull(matches.teamAId), isNotNull(matches.teamBId), isNotNull(matches.scheduledAt))
+    .orderBy(asc(matches.status), asc(matches.scheduledAt)).limit(1);
+  return m ? (m.a === teamId ? m.b : m.a) : null;
+}
 
 export async function readVisitorPlaces(db: Db, tournamentId: string, userId: string): Promise<VisitorPlaces> {
   const t = scoped(db, tournamentId);
@@ -37,7 +45,8 @@ export async function readVisitorPlaces(db: Db, tournamentId: string, userId: st
     team = member ?? null;
   }
   const slugs = team ? teamSlugs(await t.select({ id: teams.id, name: teams.name, registeredAt: teams.registeredAt }).from(teams)) : null;
-  return { team: team && { ...team, slug: slugs!.get(team.id)! }, caster: roles.roles.has('caster'), staff: can(roles.roles, 'tournament.edit'), steamId: steam?.id ?? null };
+  const rival = team ? await nextRival(db, tournamentId, team.id) : null;
+  return { team: team && { ...team, slug: slugs!.get(team.id)!, rival: (rival && slugs!.get(rival)) ?? null }, caster: roles.roles.has('caster'), staff: can(roles.roles, 'tournament.edit'), steamId: steam?.id ?? null };
 }
 
 /**

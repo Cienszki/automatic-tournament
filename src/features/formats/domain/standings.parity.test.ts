@@ -3,7 +3,7 @@
 // published order and numbers (fixtures/exports/<slug>/published/standings.json).
 
 import { describe, expect, it } from 'vitest';
-import { computeStandings } from '../index';
+import { computeStandings, nobodyPlayed } from '../index';
 import { loadFixture, type PublishedRow } from './testing/export-fixture';
 
 /**
@@ -17,6 +17,15 @@ const KNOWN_DIFFERENCES: Record<string, ReadonlyArray<keyof PublishedRow>> = {
 
 const SLUGS = ['pdl-s2', 'wiosenna'] as const;
 
+/**
+ * The old site counts a match neither team came to (0:0) as a draw, one point each; here it gives
+ * nothing (owner, 2026-12-30). So the numbers are compared with that match drawn 1:1, less its games.
+ */
+const drawnGames = (table: ReturnType<typeof loadFixture>[number], team: string) =>
+  table.matches.filter((m) => m.status === 'completed' && nobodyPlayed(m.scoreA ?? 1, m.scoreB ?? 1) && [m.teamAId, m.teamBId].includes(team)).length;
+const asOldSite = (matches: ReturnType<typeof loadFixture>[number]['matches']) =>
+  matches.map((m) => (m.status === 'completed' && nobodyPlayed(m.scoreA ?? 1, m.scoreB ?? 1) ? { ...m, scoreA: 1, scoreB: 1 } : m));
+
 describe.each(SLUGS)('standings parity with the old site: %s', (slug) => {
   const tables = loadFixture(slug);
   const skip = new Set(KNOWN_DIFFERENCES[slug] ?? []);
@@ -26,11 +35,15 @@ describe.each(SLUGS)('standings parity with the old site: %s', (slug) => {
   });
 
   describe.each(tables.map((t) => [t.published.groupName, t] as const))('%s', (_name, table) => {
-    const { rows } = computeStandings({ teams: table.teams, matches: table.matches, rules: table.rules });
+    const { rows } = computeStandings({ teams: table.teams, matches: asOldSite(table.matches), rules: table.rules });
     const published = new Map(table.published.divisionView.map((r) => [r.teamId, r]));
 
     it('lists the teams in the published order', () => {
       expect(rows.map((r) => r.teamId)).toEqual(table.published.order);
+    });
+
+    it('keeps the published order when a double walkover gives nothing', () => {
+      expect(computeStandings({ teams: table.teams, matches: table.matches, rules: table.rules }).rows.map((r) => r.teamId)).toEqual(table.published.order);
     });
 
     it('gives each team its published record', () => {
@@ -43,8 +56,8 @@ describe.each(SLUGS)('standings parity with the old site: %s', (slug) => {
           draws: row.record.draws,
           losses: row.record.losses,
           points: row.record.points,
-          gamesWon: row.record.gamesWon,
-          gamesLost: row.record.gamesLost,
+          gamesWon: row.record.gamesWon - drawnGames(table, row.teamId),
+          gamesLost: row.record.gamesLost - drawnGames(table, row.teamId),
           neustadtl: scheduleStrength,
         };
         for (const [key, value] of Object.entries(ours) as Array<[keyof PublishedRow, number]>) {

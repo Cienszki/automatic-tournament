@@ -8,6 +8,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../messages/pl.json';
 import { bandTeams, nameFits } from '../domain/band';
+import { openingTeam } from '../domain/directory';
 import type { PlayerPage } from '../domain/player-page';
 import { playerPage } from '../domain/player-page';
 import { findPlayer, type Season } from '../domain/season';
@@ -54,7 +55,7 @@ function show({ season = SEASON, team = 'a', player, signUps = null }: Shown = {
   return render(
     <NextIntlClientProvider locale="pl" messages={{ teamPage: messages.teamPage }}>
       <div className="site">
-        <TeamsSection teams={bandTeams(season, 'pl', THEME)} mmrCap={null} signUps={signUps} registerHref="/liga/register">
+        <TeamsSection teams={bandTeams(season, 'pl', THEME)} opening={openingTeam(season, bandTeams(season, 'pl', THEME))} mmrCap={null} signUps={signUps} registerHref="/liga/register">
           <TeamColumns page={page} faces={{}} fits={nameFits(THEME, page.players.map((p) => p.name))} drawn={season.drawn} played={season.model !== null}>{panel}</TeamColumns>
         </TeamsSection>
       </div>
@@ -76,6 +77,27 @@ describe('the band', () => {
     // The row of a small window has them all, the chosen one marked.
     expect(within(row).getAllByRole('link')).toHaveLength(3);
     expect(within(row).getByRole('link', { current: 'page' }).getAttribute('href')).toBe('/liga/teams/alfa');
+  });
+
+  it('leads a member of a team on to their next rival, or to their own team when there is none', () => {
+    frame.here = { kind: 'teams' };
+    show().unmount();
+    expect(frame.go).not.toHaveBeenCalled();
+    frame.visitor.places.team = { id: 'b', slug: 'beta' };
+    show().unmount();
+    expect(frame.go).toHaveBeenLastCalledWith('/liga/teams/alfa', { replace: true });
+    frame.visitor.places.team = { id: 'c', slug: 'gamma' };
+    show();
+    expect(frame.go).toHaveBeenLastCalledWith('/liga/teams/gamma', { replace: true });
+  });
+
+  it('opens with who plays next, and with the winner once all is played', () => {
+    const open = (season: Season) => openingTeam(season, bandTeams(season, 'pl', THEME));
+    expect(open(SEASON)).toBe('a');
+    const over = aSeason({ rows, matches: matches.slice(0, 2), model, places: { c: [1, 1], a: [2, 2] } });
+    expect(open(over)).toBe('c');
+    show({ season: over, team: 'c' });
+    frame.here = { kind: 'team', id: 'alfa' };
   });
 
   it('opens with the first team on Drużyny itself, and shows the asked-for one before its page is here', () => {
@@ -220,14 +242,13 @@ describe('the matches', () => {
     show();
     const series = () => [...document.querySelectorAll('.tm-series')].map((x) => x.hasAttribute('data-open'));
     expect(series()).toEqual([true, false]);
-    // The open one leads to its match. The closed one is no link: the frame takes a link's click before
-    // the page does (Frame.tsx) and would go to the match.
-    const rows = () => [...document.querySelectorAll<HTMLElement>('.tm-series .tm-over-all')].map((x) => x.getAttribute('href') ?? x.getAttribute('aria-expanded'));
-    expect(rows()).toEqual(['/liga/matches/m2', 'false']);
-    fireEvent.click(document.querySelector('.tm-series button.tm-over-all')!);
+    const rows = () => [...document.querySelectorAll<HTMLElement>('.tm-series button.tm-over-all')];
+    fireEvent.click(rows()[1]);
     expect(series()).toEqual([false, true]);
-    expect(rows()).toEqual(['false', '/liga/matches/m1']);
-    expect(document.activeElement?.getAttribute('href')).toBe('/liga/matches/m1');
+    // The same click closes it again: a line never leads away, "Zobacz mecz" does.
+    fireEvent.click(rows()[1]);
+    expect(series()).toEqual([false, false]);
+    expect([...document.querySelectorAll('.tm-see')].map((a) => a.getAttribute('href'))).toEqual(['/liga/matches/m2', '/liga/matches/m1']);
   });
 
   it('say how long until the next one, for as long as it can still be starting', () => {
@@ -244,7 +265,7 @@ describe('the matches', () => {
 });
 
 describe('the sign-ups', () => {
-  const signUps = { taken: 3, places: 16, open: true, closes: { at: '2026-05-01T18:00:00.000Z', when: 'pt 01.05, 20:00' } };
+  const signUps = { taken: 3, places: 16, open: true, closes: { at: '2026-05-01T18:00:00.000Z', when: 'pt 1 maja, 20:00' } };
   const season = aSeason({ rows, status: 'registration' });
 
   it('invite a visitor without a team until their end', () => {
@@ -265,7 +286,7 @@ describe('the sign-ups', () => {
 });
 
 describe('the time left of the sign-ups', () => {
-  const signUps = { taken: 3, places: 16, open: true, closes: { at: '2026-05-01T18:00:00.000Z', when: 'pt 01.05, 20:00' } };
+  const signUps = { taken: 3, places: 16, open: true, closes: { at: '2026-05-01T18:00:00.000Z', when: 'pt 1 maja, 20:00' } };
   const strip = <NextIntlClientProvider locale="pl" messages={{ teamPage: messages.teamPage }}><SignUpsStrip signUps={signUps} registerHref="/liga/register" /></NextIntlClientProvider>;
 
   it('is the browser’s, in a room the server’s page keeps for it', () => {
@@ -274,7 +295,7 @@ describe('the time left of the sign-ups', () => {
     render(strip);
     const room = () => document.querySelector('.tm-signups-left')!.textContent;
     expect(room()).toBe('· za 3 dni');
-    expect(document.querySelector('.tm-signups-until')!.textContent).toBe('Zapisy do pt 01.05, 20:00 · za 3 dni');
+    expect(document.querySelector('.tm-signups-until')!.textContent).toBe('Zapisy do pt 1 maja, 20:00 · za 3 dni');
     act(() => { vi.setSystemTime(Date.parse('2026-05-01T16:59:59.000Z')); vi.advanceTimersByTime(1000); });
     expect(room()).toBe('· 1:00:00');
   });
@@ -303,25 +324,5 @@ describe('the chart of a player’s games', () => {
     fireEvent.pointerEnter(dots[3]);
     expect(dots[3].hasAttribute('data-on')).toBe(true);
     expect(document.querySelector('.tm-detail')!.getAttribute('href')).toBe('/liga/matches/m2');
-  });
-});
-
-describe('the notes', () => {
-  it('open on a number under the pointer, and Escape closes the note alone', () => {
-    vi.useFakeTimers();
-    show();
-    const fact = within(band()[0]).getByRole('button', { name: /MMR/ });
-    fireEvent(fact, new MouseEvent('pointerover', { bubbles: true }));
-    act(() => { vi.advanceTimersByTime(200); });
-    expect(screen.getByRole('tooltip').textContent).toContain('5000');
-    expect(fact.getAttribute('aria-describedby')).toBe(screen.getByRole('tooltip').id);
-    const page = vi.fn();
-    window.addEventListener('keydown', page);
-    fireEvent.keyDown(document.body, { key: 'Escape' });
-    expect(screen.queryByRole('tooltip')).toBeNull();
-    expect(page).not.toHaveBeenCalled();
-    fireEvent.keyDown(document.body, { key: 'Escape' });
-    expect(page).toHaveBeenCalledTimes(1);
-    window.removeEventListener('keydown', page);
   });
 });

@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { DiscordMark } from '@/components/auth/BrandMarks';
 import { teamLogoSource } from '@/ui/image-copies';
+import { Winner } from '@/ui/Winner';
 import { useLogoState } from '@/ui/logo-state';
 import { ResizedImage } from '@/ui/resized-image';
 import type { BandTeam } from '../domain/band';
@@ -86,17 +87,20 @@ function useFacts(team: BandTeam): Fact[] {
 export function TeamHead({ team }: { team: BandTeam }) {
   const t = useTranslations('teamPage');
   const facts = useFacts(team);
+  const won = team.place?.[1] === 1;
+  const place = team.place && !won ? t('finished', { place: team.place[0] === team.place[1] ? `${team.place[0]}` : team.place.join('–') }) : null;
+  const line = [team.group, place].filter(Boolean).join(' · ');
   return (
-    <div className="tm-head" data-group={team.group ? '' : undefined}>
+    <div className="tm-head" data-group={line ? '' : undefined}>
       <div className="tm-head-top">
-        <StatusWord team={team} />
+        {won ? <span className="tm-winner"><Winner>{t('winner')}</Winner></span> : <StatusWord team={team} />}
         <h1 className="tm-name font-logik-extended-bold" style={vars({ '--em': team.fit.title })}>{team.name}</h1>
       </div>
+      {line && <p className="tm-group">{line}</p>}
       <p className="tm-under">
         {team.tag && <b>[{team.tag}]</b>}
-        {team.motto && <span className="tm-fit"><i className="tm-motto" style={vars({ '--em': team.fit.motto })}>{team.motto}</i></span>}
+        {team.motto && <i className="tm-motto">{team.motto}</i>}
       </p>
-      {team.group && <p className="tm-group">{team.group}</p>}
       <div className="tm-facts">
         {facts.map((f) => (f.tip ? (
           <button key={f.key} type="button" className="tm-fact" data-tip={f.tip} data-tip-title={f.title}><b className="font-logik-extended-bold">{f.value}</b><span><u>{f.name}</u></span></button>

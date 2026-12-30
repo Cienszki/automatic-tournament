@@ -10,6 +10,7 @@ import {
   getDb, groups, groupTeams, matches, players, prizes, ruleParagraphs, ruleSections, scoped, stages, teamMembers, teams, tournaments, type Db,
 } from '@/platform/db';
 import type { Contest } from './domain/contest';
+import { placesOfTeams } from './domain/placings';
 import { buildRace, needsStatistics, personKey, type PrizeRow, type PrizeTeam, type RaceLine } from './domain/race';
 import { buildRulebook, type RulebookSection } from './domain/rulebook';
 
@@ -111,6 +112,9 @@ const getContest = cachedQuery(
   (tournamentId: string) => loadContest(getDb(), tournamentId),
   { name: 'content.contest', tags: (tournamentId) => tournamentTags(tournamentId, 'teams', 'matches', 'standings', 'bracket') },
 );
+
+/** The place each team finished on, for the teams whose tournament is over. */
+export const getTeamPlaces = async (tournamentId: string) => placesOfTeams((await getContest(tournamentId)).contest);
 
 /** Everything the race is built from, the season's dataset included when a prize is decided by it. */
 export function raceOf(rows: PrizeRow[], view: ContestView, dataset: StatsDataset | null): RaceLine[] {

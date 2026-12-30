@@ -47,7 +47,7 @@ function useOpen({ view, byId, qualifier }: BracketContext, m: SeasonMatch, side
             <Fragment key={team.id}>
               {i > 0 && <span aria-hidden className="mb-slash">/</span>}
               {/* A button, so that a finger and the keyboard can ask for the name too: it stands over the row then (box.css). */}
-              <button type="button" className="mb-cand" title={team.name} aria-label={team.name} data-name={team.name}><TeamLogo team={team} /></button>
+              <button type="button" className="mb-cand" data-tip={team.name} aria-label={team.name} data-name={team.name}><TeamLogo team={team} /></button>
             </Fragment>
           ))}
         </span>
@@ -85,10 +85,9 @@ export function BracketMatch({ m, final, ...context }: BracketContext & { m: Sea
   const [a, b] = [useSide(context, m, 'a'), useSide(context, m, 'b')];
   if (m.status === 'bye') return <Bye context={context} m={m} />;
   const until = m.at === null && m.deadline ? untilWords(s, m, season) : '';
-  // Without a head the date stands at the end of the first row and the hour at the end of the second.
-  const sides = [{ ...a, when: m.at === null ? until || undefined : formatDay(m.at, 'short', season) }, { ...b, when: m.at === null ? undefined : formatDate(m.at, 'time', season) }];
+  const time = m.at !== null ? { day: formatDay(m.at, 'short', season), hour: formatDate(m.at, 'time', season) } : until ? { day: until, hour: null } : null;
   return (
-    <MatchBox {...context.box} id={m.id} sides={sides} final={final} live={m.status === 'live' ? m.slug : null} href={m.a && m.b ? hrefOf(base, matchPlace(m)) : null}
-      head={{ when: m.at === null ? until : momentWords(m.at, season, 'named'), bestOf: s('bestOf', { n: m.bestOf }) }} />
+    <MatchBox {...context.box} id={m.id} sides={[a, b]} time={time} final={final} live={m.status === 'live' ? m.slug : null} href={m.a && m.b ? hrefOf(base, matchPlace(m)) : null}
+      head={{ when: m.at === null ? until : momentWords(m.at, season), bestOf: s('bestOf', { n: m.bestOf }) }} />
   );
 }

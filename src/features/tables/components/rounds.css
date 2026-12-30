@@ -1,0 +1,22 @@
+/* The rounds of a drawing one at a time (Rounds.tsx): in a list the drawing is a strip that a finger
+   moves from round to round; a tree or a chart on a computer switches all of it off through
+   `--tree-*` (domain/fit.ts) or its own width (chart.css), so `:where` lets those rules win. */
+
+.pg-nav { display: var(--list-only, block); margin-bottom: 18px; }
+.pg-parts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-bottom: 4px; border: 1px solid var(--site-line-strong); }
+.pg-parts button { min-height: 42px; font-size: 14px; font-weight: 700; color: var(--site-muted); outline: none; }
+.pg-parts button + button { border-left: 1px solid var(--site-line-strong); }
+.pg-parts button[aria-current] { color: var(--ink); background: color-mix(in srgb, var(--site-accent) 26%, transparent); }
+.pg-names { position: relative; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--site-line); }
+.pg-names::-webkit-scrollbar { display: none; }
+.pg-names > div { display: flex; width: max-content; min-width: 100%; }
+/* The final alone needs no second name; the row keeps its height, so nothing under it moves. */
+.pg-names > div[data-alone] { visibility: hidden; }
+.pg-names button { position: relative; flex: 1 0 auto; min-height: 44px; padding-inline: 14px; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--site-muted); outline: none; }
+.pg-names button[aria-current] { color: var(--ink); }
+.pg-names button[aria-current]::after { content: ""; position: absolute; inset: auto 10px 0; height: 3px; background: var(--site-accent-ink); }
+.pg-nav button:focus-visible { box-shadow: inset 0 0 0 2px var(--site-accent-ink); }
+
+:where(.pg) { position: relative; display: flex; align-items: flex-start; column-gap: 20px; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.pg::-webkit-scrollbar { display: none; }
+.pg-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }

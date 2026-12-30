@@ -5,7 +5,7 @@
 import { CalendarClock, Flag, Gavel, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { hrefOf } from '@/features/site';
-import { formatDate } from '@/platform/format';
+import { formatDay } from '@/platform/format';
 import { matchPlace } from '../../domain/match-place';
 import type { MatchWindow } from '../../domain/match-window';
 import { DRAFT_PENALTY_SECONDS } from '../../domain/penalties';
@@ -18,7 +18,7 @@ function Replay({ w: { view, m } }: { w: MatchWindow }) {
   const t = useTranslations('match');
   const { season } = view;
   const [first, again] = [season.byId.get(m.replaces ?? ''), season.byId.get(m.replacedBy ?? '')];
-  const date = (x: SeasonMatch) => formatDate(x.at ?? x.end, 'dayNumeric', season);
+  const date = (x: SeasonMatch) => formatDay(x.at ?? x.end, 'short', season);
   const link = (x: SeasonMatch, text: string) => <MatchLink href={hrefOf(view.base, matchPlace(x))} className="mx-door"><RotateCcw aria-hidden />{text}</MatchLink>;
   return (
     <>

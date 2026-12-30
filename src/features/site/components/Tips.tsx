@@ -1,9 +1,11 @@
 'use client';
 
-// The notes that explain a number: on hover, on keyboard focus and on a tap. One listener serves the
-// whole page (a page has hundreds of heroes): an element says its note in `data-tip-title` and
-// `data-tip`. A note that explains a number belongs to a button, so that a keyboard and a finger reach
-// it; a picture's name only to the pointer. It is drawn over the page, beside what it explains.
+// The notes that explain something on a page: on hover, on keyboard focus and on a tap. One listener
+// serves the whole site (a page has hundreds of heroes): an element says its note in `data-tip-title`
+// and `data-tip`. A note that explains a number belongs to a button, so that a keyboard reaches it too; a
+// finger reaches any that is not in a link. A link that is only a picture (a crest) has
+// `data-tip-tap`: a finger's first tap says its name, the second one follows it. It is drawn over the
+// page, beside what it explains.
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -20,8 +22,11 @@ function useTip(root: RefObject<HTMLElement>): HTMLElement | null {
     const el = root.current;
     if (!el) return;
     let timer = 0;
-    let shown = false;
-    const show = (on: HTMLElement | null) => { shown = on !== null; setAt(on); };
+    let shown: HTMLElement | null = null;
+    /** The picture under a finger, and the one whose name was already open when it was touched. */
+    let finger: HTMLElement | null = null;
+    let known: HTMLElement | null = null;
+    const show = (on: HTMLElement | null) => { shown = on; setAt(on); };
     const close = () => { window.clearTimeout(timer); show(null); };
     const open = (on: HTMLElement | null, delay: number) => {
       window.clearTimeout(timer);
@@ -29,7 +34,18 @@ function useTip(root: RefObject<HTMLElement>): HTMLElement | null {
     };
     const over = (e: PointerEvent) => { if (e.pointerType !== 'touch') open(tipOf(e.target), DELAY_MS); };
     const focus = (e: FocusEvent) => { const on = tipOf(e.target); if (on?.matches(':focus-visible')) open(on, 0); };
-    const press = (e: PointerEvent) => { const on = tipOf(e.target); open(e.pointerType === 'touch' && on instanceof HTMLButtonElement ? on : null, 0); };
+    const press = (e: PointerEvent) => {
+      const on = tipOf(e.target);
+      known = null;
+      if (e.pointerType === 'touch' && on?.hasAttribute('data-tip-tap')) { if (shown === on) known = on; else finger = on; return; }
+      // A link's own words stay a link's under a finger; everything else says its note.
+      open(e.pointerType === 'touch' && on && (on instanceof HTMLButtonElement || !on.closest('a')) ? on : null, 0);
+    };
+    const tap = (e: MouseEvent) => {
+      const on = tipOf(e.target);
+      if (on && on === finger && on !== known) { e.preventDefault(); e.stopPropagation(); open(on, 0); }
+      finger = null;
+    };
     // Escape closes the note and nothing else.
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && shown) { e.stopImmediatePropagation(); close(); } };
     el.addEventListener('pointerover', over);
@@ -37,6 +53,7 @@ function useTip(root: RefObject<HTMLElement>): HTMLElement | null {
     el.addEventListener('focusin', focus);
     el.addEventListener('focusout', close);
     window.addEventListener('pointerdown', press, true);
+    window.addEventListener('click', tap, true);
     window.addEventListener('keydown', key, true);
     window.addEventListener('scroll', close, true);
     return () => {
@@ -46,6 +63,7 @@ function useTip(root: RefObject<HTMLElement>): HTMLElement | null {
       el.removeEventListener('focusin', focus);
       el.removeEventListener('focusout', close);
       window.removeEventListener('pointerdown', press, true);
+      window.removeEventListener('click', tap, true);
       window.removeEventListener('keydown', key, true);
       window.removeEventListener('scroll', close, true);
     };
@@ -78,7 +96,7 @@ export function Tips({ root }: { root: RefObject<HTMLElement> }) {
   if (!at?.isConnected || !home) return null;
   const { tipTitle, tip } = at.dataset;
   return createPortal(
-    <div ref={box} key={`${tipTitle}|${tip}`} role="tooltip" id={id} className="tm-tip" style={{ visibility: 'hidden' }}>
+    <div ref={box} key={`${tipTitle}|${tip}`} role="tooltip" id={id} className="site-tip" style={{ visibility: 'hidden' }}>
       {tipTitle && <b>{tipTitle}</b>}
       {tip && <span>{tip}</span>}
     </div>,

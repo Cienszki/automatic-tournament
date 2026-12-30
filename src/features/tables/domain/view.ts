@@ -19,6 +19,8 @@ export interface GroupView {
   marks: (PlaceMark | null)[];
   lines: CutLine[];
   ties: Map<string, TieNote>;
+  /** Neustadtl is one of the rules of its table. */
+  neustadtl: boolean;
 }
 
 export interface TablesView {
@@ -47,7 +49,7 @@ export function buildTablesView(schedule: ScheduleView, data: TablesData, stages
     const groupsOfStage = tables.filter((y) => y.stageId === x.stageId).length;
     return [{
       id: group.id, slug: group.slug, name: group.name, color: league ? group.color : null, medalUrl: group.medalUrl, rows: x.rows,
-      marks: placeMarks(x.highlights, x.rows.length), ties: tieNotes(x.rows),
+      marks: placeMarks(x.highlights, x.rows.length), ties: tieNotes(x.rows), neustadtl: x.tiebreakers.includes('neustadtl'),
       lines: cutLines({ highlights: x.highlights, rows: x.rows.length, league, groups: groupsOfStage, bracket: ahead }),
     }];
   });

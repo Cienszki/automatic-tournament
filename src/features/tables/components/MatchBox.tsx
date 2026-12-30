@@ -19,8 +19,6 @@ export interface BoxSide {
   won?: boolean;
   lost?: boolean;
   score?: number | null;
-  /** The date or the hour at the row's end, where the box has no head. */
-  when?: string;
   /** What stands in a place without a team, and in its crest's place. */
   open?: ReactNode;
   mark?: ReactNode;
@@ -41,6 +39,8 @@ interface Props extends BoxStyle {
   live: string | null;
   final?: boolean;
   head?: { when: string; bestOf: string };
+  /** The day over the hour, where the result will stand; shown where the box has no head. */
+  time?: { day: string; hour: string | null } | null;
 }
 
 function Side({ side, i, live, theme, locale, heading }: BoxStyle & { side: BoxSide; i: 0 | 1; live: string | null }) {
@@ -50,19 +50,21 @@ function Side({ side, i, live, theme, locale, heading }: BoxStyle & { side: BoxS
     <span className="mb-side" data-team={team?.id} data-won={side.won ? '' : undefined} data-lost={side.lost ? '' : undefined}>
       <span className="mb-crest" data-open={team ? undefined : ''}>{team ? <TeamLogo team={team} /> : side.mark}</span>
       <span className="mb-name">{team ? <TeamName theme={theme} locale={locale} text={team.name} plain={!heading} /> : side.open ?? <span className="sr-only">{t('unknown')}</span>}</span>
-      {score !== null ? <span className="mb-score font-logik-extended-bold">{live ? <LiveScore match={live} side={i} score={score} /> : score}</span> : side.when && <span className="mb-when">{side.when}</span>}
+      {score !== null ? <span className="mb-score font-logik-extended-bold">{live ? <LiveScore match={live} side={i} score={score} /> : score}</span> : null}
       {side.end && <span className="mb-end" data-lan={side.end.lan ? '' : undefined}>{side.end.text}</span>}
     </span>
   );
 }
 
-export function MatchBox({ id, sides, href, live, final = false, head, ...style }: Props) {
+export function MatchBox({ id, sides, href, live, final = false, head, time, ...style }: Props) {
   const t = useTranslations('tables');
+  const timed = time && !live && sides.every((s) => (s.score ?? null) === null) ? time : null;
   const inner = (
     <>
       {head && <span className="mb-head">{live ? <span className="mb-live"><span aria-hidden className="site-live-dot" />{t('live')}</span> : <span>{head.when}</span>}<span>{head.bestOf}</span></span>}
-      <span className="mb-body" style={{ '--n': sides.length } as CSSProperties}>
+      <span className="mb-body" data-timed={timed ? '' : undefined} style={{ '--n': sides.length } as CSSProperties}>
         {sides.map((side, i) => <Side key={i} side={side} i={i as 0 | 1} live={live} {...style} />)}
+        {timed && <span className="mb-time"><span>{timed.day}</span>{timed.hour && <b>{timed.hour}</b>}</span>}
         <span aria-hidden className="mb-ring" />
       </span>
     </>

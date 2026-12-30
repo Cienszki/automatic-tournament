@@ -1,8 +1,10 @@
 /* Nagrody as a race ("Wyścig"), ported from the prototype's prizes.css: a row for each rule, filling
    the window on a computer and standing one under another in a narrow one. --m: a place's metal. */
 
-.pz { --h: calc(100dvh - var(--site-foot, 0px)); }
-@media (max-width: 1023px) { .pz { --h: calc(100svh - var(--site-bottom)); } }
+.pz { --title: 74px; --h: calc((100dvh - var(--site-foot, 0px)) / var(--site-z) - var(--title)); zoom: var(--site-z); }
+/* Regulamin's title, smaller: the prizes fill the window under it. */
+.ct .pz-title { height: var(--title); padding: 22px 16px 0; font-size: 34px; line-height: 1.1; }
+@media (max-width: 1023px) { .pz { --title: 60px; --h: calc(100svh - var(--site-bottom) - var(--title)); } .ct .pz-title { padding-top: 18px; font-size: 28px; } }
 .pz [data-metal="gold"] { --m: #e3b23c; }
 .pz [data-metal="silver"] { --m: #b9c2cc; }
 .pz [data-metal="bronze"] { --m: #cd8145; }
@@ -13,7 +15,7 @@
 .pz small { font-size: 14px; color: var(--ink-muted); }
 .pz-none { min-height: var(--h); display: grid; place-items: center; }
 
-.wy { min-height: var(--h); max-width: 1640px; margin-inline: auto; padding: 18px 48px; display: flex; flex-direction: column; justify-content: center; }
+.wy { min-height: var(--h); max-width: 1640px; margin-inline: auto; padding: 0 48px 18px; display: flex; flex-direction: column; justify-content: center; }
 /* Never lower than its words, however long the organizer's are: a smallest height beats the largest. */
 .wy-row { flex: 1 1 0; min-height: min-content; max-height: 210px; display: grid; grid-template: minmax(88px, auto) / 130px minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 28px; border-bottom: 1px solid var(--line); }
 .wy-row:last-child { border: 0; }
@@ -28,10 +30,12 @@
 .wy-mark svg { width: 34px; height: 34px; margin-inline: auto; color: var(--ink-muted); }
 
 .wy-prizes { display: flex; align-items: center; gap: 26px; min-width: 0; }
-.wy-pics { flex: none; width: 250px; display: flex; justify-content: center; align-items: flex-end; }
-.wy-pics img { display: block; width: auto; height: 66px; max-width: 110px; margin-inline: -3px; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .35)); }
+/* As wide as the line with the most pictures needs, so that the words of every line start together. */
+.wy-pics { flex: 0 1 auto; width: calc(var(--pics) * 124px); max-width: 62%; display: flex; justify-content: center; align-items: flex-start; gap: 10px; }
+.wy-pic { flex: 0 1 114px; min-width: 0; display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 13.5px; line-height: 1.25; overflow-wrap: anywhere; color: var(--ink-muted); }
+.wy-pics img { display: block; width: auto; height: 66px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .35)); }
 .wy-row[data-metal="gold"] .wy-pics img { height: 88px; }
-.wy-words { display: grid; gap: 3px; min-width: 0; font-size: 19px; line-height: 1.35; overflow-wrap: anywhere; }
+.wy-words { flex: 1; display: grid; gap: 3px; min-width: 0; font-size: 19px; line-height: 1.35; overflow-wrap: anywhere; }
 .wy-words b { font-size: 21px; text-transform: uppercase; color: var(--ink-title); }
 .wy-row[data-metal] .wy-words b { font-size: 34px; color: var(--m); }
 
@@ -43,6 +47,9 @@
 .wy-won { display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 22px; }
 .wy-holder { display: inline-flex; align-items: center; gap: 12px; min-width: 0; font-weight: 700; }
 .wy-holder > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.wy-won[data-winner] .wy-holder { gap: 22px; }
+.wy-won[data-winner] .wy-name { display: block; margin-top: 10px; font-size: 32px; line-height: 1.1; text-transform: uppercase; }
+.wy-won[data-winner] { --win: 17px; }
 .wy-crest { flex: none; display: block; width: var(--size); height: var(--size); }
 .wy-avatar { flex: none; display: grid; place-items: center; overflow: hidden; width: var(--size); height: var(--size); border-radius: 50%; background: var(--accent-wash); font-size: calc(var(--size) * .4); font-weight: 700; color: var(--ink); }
 .wy-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -62,8 +69,9 @@
   .wy-mark[data-wide] { font-size: 34px; }
   .wy-mark[data-wide="2"] { font-size: 24px; }
   .wy-prizes { gap: 18px; }
-  .wy-pics { width: 34%; }
-  .wy-pics img { flex: 0 1 auto; min-width: 0; }
+  .wy-pics { width: calc(var(--pics) * 104px); }
+  .wy-won[data-winner] .wy-name { font-size: 24px; }
+  .wy-won[data-winner] .wy-crest { --size: 76px !important; }
   .wy-row[data-metal] .wy-words b { font-size: 26px; }
   .wy-top { gap: 8px 18px; }
 }
@@ -75,9 +83,16 @@
   .wy-mark[data-wide] { font-size: 23px; }
   .wy-mark[data-wide="2"] { font-size: 16px; }
   .wy-prizes { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .wy-pics { width: auto; max-width: 100%; justify-content: flex-start; }
-  .wy-pics img { flex: 0 1 auto; min-width: 0; }
-  .wy-now { grid-column: 2; }
+  /* The place and who has it, then the prizes over the whole width: a name of two words fits under its picture. */
+  .wy-mark { grid-area: 1 / 1; }
+  .wy-now { grid-area: 1 / 2; }
+  .wy-prizes { grid-column: 1 / -1; }
+  .wy-pics { width: 100%; max-width: 100%; justify-content: center; gap: 8px; }
+  .wy-pic { font-size: 12.5px; }
+  .wy-won[data-winner] { --win: 13px; }
+  .wy-won[data-winner] .wy-holder { gap: 14px; }
+  .wy-won[data-winner] .wy-name { font-size: 24px; }
+  .wy-won[data-winner] .wy-crest { --size: 72px !important; }
   .wy-top { gap: 12px 18px; }
 }
 

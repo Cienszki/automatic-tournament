@@ -6,7 +6,7 @@
 // a bracket a match is, named in one place).
 
 export { computeStandings } from './domain/standings';
-export { countsForStandings, seriesOutcome, type SeriesOutcome } from './domain/series';
+export { countsForStandings, nobodyPlayed, seriesOutcome, type SeriesOutcome } from './domain/series';
 export { orderTeams, type OrderedTeams, type OrderOptions, type RankedTier } from './domain/ranking/engine';
 export { defaultRankingRules, ROUND_ROBIN_DEFAULT, SWISS_DEFAULT } from './domain/ranking/defaults';
 export {
@@ -26,7 +26,7 @@ export type { Tiebreaker, TiebreakStep } from './domain/ranking/tiebreaker';
 export type { RankingContext } from './domain/ranking/records';
 export { columnName, comesDownFrom, comesFrom, roundName, type RoundTranslator } from './domain/bracket/round-words';
 export { bracketShape, isFinalRound, sectionOf, type BracketBand, type BracketSection, type BracketShape, type ColumnHeading, type PlacedMatch, type ShapeMatch } from './domain/bracket/shape';
-export { bracketPlaces, championOf, eliminated, fieldOf, readBracket, teamsOf, tiersOf, type Bracket, type BracketResult, type PlacedTier } from './domain/bracket/places';
+export { bracketPlaces, championOf, eliminated, fieldOf, placesSoFar, readBracket, teamsOf, tiersOf, type Bracket, type BracketResult, type PlacedTier } from './domain/bracket/places';
 export { isClosedSlot, isOpenSlot, slotCandidates, type SlotMatch } from './domain/bracket/slots';
 export { advancing, cutLines, placeMarks, type BracketAhead, type CutLine, type Highlight, type LineMeaning, type PlaceMark } from './domain/table/marks';
 export { tieNotes, type TieNote } from './domain/table/ties';

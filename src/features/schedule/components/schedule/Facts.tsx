@@ -7,7 +7,7 @@ import { CalendarClock, Mic, UserRoundPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { StreamIcon } from '../icons';
 import { liveGame } from '../../domain/live';
-import { isReplayed, type SeasonMatch } from '../../domain/season';
+import { isReplayed, isWalkover, type SeasonMatch } from '../../domain/season';
 import type { ScheduleView } from '../../domain/view';
 import { dayWords, kindWords, stageWords, timeWords } from '../../domain/words';
 import { CastLink, MineMark } from './visitor';
@@ -36,7 +36,7 @@ function usePlain({ view, m, day, time, stage = true }: FactsProps, kind: string
     time && m.at !== null && !live ? timeWords(m.at, season) : null,
     stage && !(pages && live && kind) ? stageWords({ t, r }, season, m) : null,
     m.status === 'upcoming' && !usual ? t('bestOf', { n: m.bestOf }) : null,
-    m.forfeitTeamId ? t('walkover') : null,
+    isWalkover(m) ? t('walkover') : null,
   ].filter(Boolean).join(' · ');
 }
 
@@ -55,9 +55,9 @@ function Marks({ view, m, crowded }: { view: ScheduleView; m: SeasonMatch; crowd
   const who = standins.map((s) => t('standinFor', { name: s.name, team: season.teams.get(s.teamId)?.name ?? '' })).join(', ');
   return (
     <>
-      {m.proposedAt !== null && <span className="facts-strong" title={t('moved')}><CalendarClock aria-hidden />{t('moved')}</span>}
-      {standins.length > 0 && <span title={who}><UserRoundPlus aria-hidden />{live || crowded ? <span className="sr-only">{who}</span> : t('standin')}</span>}
-      {names && m.status !== 'done' && !crowded && <span className="facts-cast" title={t('casters', { names })}><Mic aria-hidden /><span>{names}</span></span>}
+      {m.proposedAt !== null && <span className="facts-strong" data-tip={t('moved')}><CalendarClock aria-hidden />{t('moved')}</span>}
+      {standins.length > 0 && <span data-tip={who}><UserRoundPlus aria-hidden />{live || crowded ? <span className="sr-only">{who}</span> : t('standin')}</span>}
+      {names && m.status !== 'done' && !crowded && <span className="facts-cast" data-tip={t('casters', { names })}><Mic aria-hidden /><span>{names}</span></span>}
       {m.status === 'upcoming' && m.a && m.b && !m.casters.length && <CastLink matchId={m.id} />}
     </>
   );

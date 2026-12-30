@@ -21,6 +21,8 @@ export interface OldCapture {
   globalPlayers: { id: string; data: Data }[];
   /** The team documents of the other tournaments captured with it: a guest may be on one of their rosters. */
   otherTeams: Data[];
+  /** Its tables follow the owner's rule that a 0:0 gives no points (withCorrections in old-tables.ts). */
+  nothingForNobody?: true;
 }
 
 const byPath = (a: Doc, b: Doc) => (a.path < b.path ? -1 : 1);

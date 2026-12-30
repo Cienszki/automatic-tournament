@@ -20,8 +20,6 @@ const STYLES = {
   day: { day: 'numeric', month: 'short' },
   /** "5 lutego" */
   dayLong: { day: 'numeric', month: 'long' },
-  /** "05.02" */
-  dayNumeric: { day: '2-digit', month: '2-digit' },
   /** "18:00" */
   time: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
   /** "5 lutego 2026, 18:00" */

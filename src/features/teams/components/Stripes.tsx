@@ -7,11 +7,13 @@
 // phone, a small window with many teams) they are a row to swipe, with the header under it.
 
 import { useTranslations } from 'next-intl';
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { LayoutGrid } from 'lucide-react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { PhoneSheet } from '@/features/site/frame';
 import type { BandTeam } from '../domain/band';
 import { shiftOf, stripeSizes, stripesFrom } from '../domain/stripes';
 import { CrestFill } from './CrestFill';
-import { PlaceLink } from './parts';
+import { Crest, PlaceLink } from './parts';
 import { Backdrop, TeamHead } from './TeamHead';
 import { useTeams, vars } from './teams-context';
 
@@ -59,7 +61,7 @@ function Stripe({ team, on }: { team: BandTeam; on: boolean }) {
   );
   return (
     <li {...own}>
-      <PlaceLink to={{ kind: 'team', id: team.slug }} aria-label={team.name} title={team.name} className="tm-stripe-link">
+      <PlaceLink to={{ kind: 'team', id: team.slug }} aria-label={team.name} data-tip={team.name} className="tm-stripe-link">
         <span className="tm-stripe-bg" />
         <span className="tm-stripe-clip">
           <span aria-hidden className="tm-stripe-name">{team.name}</span>
@@ -111,6 +113,31 @@ function useCentered(ref: RefObject<HTMLElement>, key: string) {
   }, [ref, key]);
 }
 
+/** Every team with its whole name, from the start of the row on a phone. */
+function TeamPicker({ team }: { team: BandTeam }) {
+  const { teams } = useTeams();
+  const t = useTranslations('teamPage');
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="tm-pick" aria-haspopup="dialog" aria-label={t('allTeams')} onClick={() => setOpen(true)}><LayoutGrid aria-hidden /><span aria-hidden>{t('all')}</span></button>
+      {open && (
+        <PhoneSheet label={t('allTeams')} onClose={() => setOpen(false)}>
+          <ul className="tm-list-all">
+            {teams.map((x) => (
+              <li key={x.id}>
+                <PlaceLink to={{ kind: 'team', id: x.slug }} aria-current={x.id === team.id ? 'page' : undefined} data-out={x.out ? '' : undefined} style={vars({ '--c': x.out ? '#565a63' : x.color })}>
+                  <span className="tm-list-crest"><Crest team={x} /></span><span className="tm-list-name">{x.name}</span>{x.group && <small>{x.group}</small>}
+                </PlaceLink>
+              </li>
+            ))}
+          </ul>
+        </PhoneSheet>
+      )}
+    </>
+  );
+}
+
 function StripeRow({ team }: { team: BandTeam }) {
   const { teams } = useTeams();
   const t = useTranslations('teamPage');
@@ -118,6 +145,8 @@ function StripeRow({ team }: { team: BandTeam }) {
   useCentered(row, team.id);
   return (
     <>
+      <div className="tm-pickrow">
+      <TeamPicker team={team} />
       <nav ref={row} aria-label={t('title')} className="tm-row-band">
         {teams.map((x) => (
           <PlaceLink key={x.id} to={{ kind: 'team', id: x.slug }} aria-current={x.id === team.id ? 'page' : undefined} aria-label={x.name} data-out={x.out ? '' : undefined}
@@ -127,6 +156,7 @@ function StripeRow({ team }: { team: BandTeam }) {
           </PlaceLink>
         ))}
       </nav>
+      </div>
       <section className="tm-band" style={vars({ '--team': team.color })} data-out={team.out ? '' : undefined}>
         <Backdrop key={team.id} team={team} />
         <div key={`${team.id}-words`} className="tm-band-in tm-swap">

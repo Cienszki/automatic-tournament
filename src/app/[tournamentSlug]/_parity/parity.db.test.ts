@@ -18,7 +18,7 @@ import { loadTournamentInput } from '@/features/stats/queries';
 import { teamDirectory, teamPage, teamsSeason } from '@/features/teams';
 import { readTeams } from '@/features/teams/queries';
 import { tournaments } from '@/platform/db';
-import { dayKey, formatDate } from '@/platform/format';
+import { dayKey, formatDay } from '@/platform/format';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import messages from '../../../../messages/pl.json';
 import { runImport } from '../../../../scripts/import/run';
@@ -101,7 +101,7 @@ function parity(slugs: string[], root: string, source: () => string[], published
     const expected = done.map((m) => [m.slug, day(first.get(m.id) || (planned.get(m.id) ? Date.parse(planned.get(m.id)!) : null))]);
     expect(done.map((m) => [m.slug, day(m.at)])).toEqual(expected);
     const shown = teams.flatMap((team) => team.matches.rest.filter((m) => m.status === 'done').map((m) => [m.place, m.when, team.slug]));
-    const listed = done.flatMap((m) => [m.a, m.b].map((id) => [{ kind: 'match', id: m.slug }, m.at === null ? '' : formatDate(m.at, 'dayNumeric', season), season.teams.get(id!)!.slug]));
+    const listed = done.flatMap((m) => [m.a, m.b].map((id) => [{ kind: 'match', id: m.slug }, m.at === null ? '' : formatDay(m.at, 'short', season), season.teams.get(id!)!.slug]));
     const sorted = (list: unknown[]) => list.map((x) => JSON.stringify(x)).sort();
     expect(sorted(shown)).toEqual(sorted(listed));
     if (slug === 'wiosenna') expect(expected).toContainEqual(['sparta-orzechowo-vs-siusiaczki', '2026-06-23']);

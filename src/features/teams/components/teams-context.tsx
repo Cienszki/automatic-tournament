@@ -15,7 +15,7 @@ interface TeamsValue {
   teams: BandTeam[];
   byId: ReadonlyMap<string, BandTeam>;
   bySlug: ReadonlyMap<string, BandTeam>;
-  /** The team the address names or is on its way to: the first one on Drużyny itself; null for a name nobody has. */
+  /** The team the address names or is on its way to: the opening one on Drużyny itself; null for a name nobody has. */
   shown: BandTeam | null;
   /** The open player's name in the address. */
   player: string | null;
@@ -32,7 +32,7 @@ export function useTeams(): TeamsValue {
   return value;
 }
 
-export function TeamsProvider({ teams, mmrCap, children }: { teams: BandTeam[]; mmrCap: number | null; children: ReactNode }) {
+export function TeamsProvider({ teams, opening, mmrCap, children }: { teams: BandTeam[]; opening: string | null; mmrCap: number | null; children: ReactNode }) {
   const { here, going } = useFrame();
   const locale = useLocale();
   const at = going ?? here;
@@ -40,11 +40,11 @@ export function TeamsProvider({ teams, mmrCap, children }: { teams: BandTeam[]; 
   const player = at.kind === 'player' ? at.id : null;
   const value = useMemo<TeamsValue>(() => {
     const format = new Intl.NumberFormat(locale);
-    const shown = (address === null ? teams.find(takesPart) : teams.find((t) => t.slug === address) ?? teams.find((t) => t.id === address)) ?? null;
+    const shown = (address === null ? teams.find((t) => t.id === opening) : teams.find((t) => t.slug === address) ?? teams.find((t) => t.id === address)) ?? null;
     return {
       teams: teams.filter((t) => takesPart(t) || t === shown), byId: new Map(teams.map((t) => [t.id, t])), bySlug: new Map(teams.map((t) => [t.slug, t])), player, mmrCap, number: (n) => format.format(n), shown,
     };
-  }, [teams, address, player, mmrCap, locale]);
+  }, [teams, opening, address, player, mmrCap, locale]);
   return <TeamsContext.Provider value={value}>{children}</TeamsContext.Provider>;
 }
 

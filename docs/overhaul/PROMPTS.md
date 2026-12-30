@@ -77,6 +77,7 @@ Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md (
 1. Per page, list the rows I kept that the prototype lacks or has only in part, and the new pieces: Przegląd without its Zagraj block, the room given to what matters more (propose what); Zagraj's tabs linking to Pick'em and Fantasy; on Start a teaser for every place of the rail (NAVIGATION.md section 6), one proposal per place.
 2. Implementer agents on wp/91-* branches from overhaul design them into the prototype as in S14 (fixtures where needed, the owner's rules, no variants unless I ask, every page at 1920×1080, 3440×1440 and 390 px, dark and light). An Opus reviewer plays each branch before it is merged with --no-ff.
 3. Show me each page before and after, and take my corrections in rounds until I write "approved" for a page.
+Also draw Start with the prizes as a part of it, for a tournament with only one or two of them (owner, 2026-12-30: "a great idea, let's not forget about this"); then the owner says whether Nagrody stays a page there.
 4. Record each approved page in NAVIGATION.md section 15 as in S14. A page not approved keeps this step "stopped".
 End as in PROMPTS.md.
 ```
