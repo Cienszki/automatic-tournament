@@ -34,7 +34,7 @@ A column on the left, 72 px wide, with no background. From the top:
 |---|---|---|---|
 | Start | the organizer's logo; a trophy when there is none | the tournament's inline logo in its place, or the tournament's name in the rail's display type; the whole opened logo is the link | always |
 | Terminarz | icon (calendar) | its word, in place of the icon | always |
-| Tabela | icon (ordered list) | its word | always |
+| Tabela, or Drabinka | icon (ordered list), or a bracket | its word | always; Drabinka where it opens a bracket (section 15, WP-95) |
 | Drużyny | icon (shield) | its word | always |
 | Statystyki | icon (bar chart) | its word | always |
 | Pick'em | icon (target) | its word | the organizer switched Pick'em on (owner, 2026-12-21) |
@@ -126,7 +126,7 @@ The look of every page is the prototype's after Round 7; what each page does is 
 - **Moja drużyna:** the team's desk: the captain's tasks with deadlines, the next match or round, the line-up, availability, results (WP-17 builds it with the captain's commands).
 - **Kącik castera:** a page in the frame (WP-38 moves version 1).
 
-## 7. The phone (under 1024 px)
+## 7. The phone (under 1024 px, and touch screens of any width)
 
 **The phone gets its own navigation, made for fingers** (owner, 2026-12-21: "on the phone we can use totally different navigation, made bespoke for phones, as using fingers to click requires different solutions"). It does not have to copy the computer's rail or the prototype's bars, and the owner is not sure about floating elements, so **nothing floats over the content** unless the owner picks a version that does. WP-89 built five phone navigations as prototypes. **The owner's choice (2026-12-29): "Arkusz"** (`&phone=2`, the prototype's default; `_designs/v10-klasyka-z-boku/phone/`): one bar at the bottom whose button opens a sheet with every place. It replaces "Obecny", the choice of 2026-12-28; the owner confirmed Arkusz the same evening. On a match day the live match has a place that covers nothing. The other versions stay reachable by `&phone=N`. WP-09b's phone stand-in has the older layout; WP-09h replaces it. What holds:
 
@@ -291,5 +291,15 @@ The scroll bar stands only on pages that scroll, thin and in the page's colours 
 - Every public page draws the drifting lights of the tournament's two colours. The real frame had lost them; Wiosenna's picture hid it.
 - **The tables are "Strefy" (owner, 2026-12-30, version 4 of five; WP-94).** A table is cut into parts named after what waits for their teams ("Ćwierćfinały", "1/8 finału", "Odpadają"), the name over the part; this replaces the line under it. "Grupy" shows the place, logo, name, matches and points. Each group has a tab of its own with the record, games, Neustadtl where it decided, and every result as columns of the same table, split into the same parts; on a phone the results are a table under it. A tournament with one group shows that full table at once.
 - **Team logos (WP-94).** All logos of a tournament load in the background after the first page, a loaded one is drawn in the same frame, and a missing file is asked for once in a visit (`src/ui/logo-state.ts`).
+
+**The owner's answers to the critique of the navigation (2026-12-30, WP-95):**
+
+- **Tabela is called Drabinka, with a bracket's icon, wherever it opens a bracket:** a Swiss, a LAN, and any tournament once its playoffs start. That is also when the bracket becomes the page it opens (`tablesDoor`).
+- The current place, the tabs' edge and every focus outline use `--site-accent-ink`: the organizer's accent, lightened (darkened on a light theme) until it can be seen.
+- A touch screen of any width has the phone's bar, because nothing can be hovered there for its word. Rows of the rail are lower in a short window, so nine places fit.
+- The phone's bar names Regulamin, Nagrody and Prywatność. The logo in its sheet is not a link: Start is there once, as a place.
+- Search shows the places at once, without the current one; tries again after a failure; offers the closest names for a typo. Its foot opens the list of keys, where the single-character keys can be switched off.
+- The sign-in buttons have cut corners, on a phone and on a computer.
+- **Left as they are:** the live round's dot has no words, and there is no "skip to the content" link (no keyboard-only visitors expected in the first year).
 
 **Check every page in Firefox as well as in Edge.** The owner uses Firefox. It counts CSS `zoom` twice for a registered `@property` length made of container units, which made the brackets too large there and right in Edge. So `.tb-draw` is not zoomed.
