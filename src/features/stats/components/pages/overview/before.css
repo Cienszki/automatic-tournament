@@ -1,0 +1,33 @@
+/* Przegląd before the first game: the all-time records and the previous edition. On a phone the stage
+   comes before the list. */
+.past { flex: 1; min-height: 0; display: grid; grid-template: "head stage" auto "list stage" minmax(0, 1fr) / clamp(272px, 21cqw, 340px) minmax(0, 1fr); column-gap: 56px; padding-block: 20px 16px; }
+.past-head { grid-area: head; }
+.past-head > p { margin-top: 4px; font-size: 13px; line-height: 1.375; color: var(--ink-muted); }
+.past-title { font-size: 24px; }
+.past-list { grid-area: list; margin-top: 8px; }
+.past-list > li { min-height: 40px; }
+.past-list b { font-size: 21px; }
+.past-stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; container: stage / size; }
+.past-stage .feat { --face: min(116px, 18cqh); width: 62cqw; }
+.past-stage .feat-title { font-size: min(6.5cqh, 42px); }
+.past-stage .feat-value { font-size: min(40cqh, 300px); }
+.past-stage .feat-hero { right: -5%; top: -1%; bottom: 6px; width: 58%; }
+.edition { --face: 84px; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.6fr); align-items: center; column-gap: 40px; height: 178px; border-top: 1px solid var(--line-strong); }
+.edition > ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 20px; }
+.edition > ul > li { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.edition-won { font-size: 15px; font-weight: 700; color: var(--ink-heading); }
+@container page (max-height: 759px) { .edition { --face: 72px; height: 150px; } }
+
+.past-slim { margin-inline: -16px; padding: 2px 16px 0; overflow-x: clip; }
+.past-slim .past { display: block; padding-block: 0; }
+.past-slim .past-title { font-size: 26px; }
+.past-slim .past-stage { height: 440px; margin-top: 12px; container-type: inline-size; }
+.past-slim .past-stage .feat { --face: 76px; width: 100%; justify-content: flex-end; }
+.past-slim .past-stage .feat-hero { right: -16px; top: 0; bottom: auto; width: 92%; height: 276px; }
+.past-slim .past-stage .feat-title { font-size: 24px; }
+.past-slim .past-stage .feat-value { font-size: 92px; }
+.past-slim .past-stage .feat-name { font-size: 28px; }
+.past-slim .past-list { height: auto; margin-top: 16px; }
+.past-slim .past-list > li { min-height: 44px; }
+.past-slim .edition { --face: 72px; display: block; height: auto; margin-top: 48px; border-top: 0; }
+.past-slim .edition > ul { grid-template-columns: minmax(0, 1fr); row-gap: 20px; margin-top: 24px; }

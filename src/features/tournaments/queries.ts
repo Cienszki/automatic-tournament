@@ -1,7 +1,7 @@
 // Reads about tournaments as a whole (server only).
 
 import 'server-only';
-import { asc, eq, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, lt, ne, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
 import { getDb, tournaments, type Db } from '@/platform/db';
@@ -31,6 +31,25 @@ export async function listListedTournaments(db: Db = getDb()): Promise<(ListedTo
     .where(ne(tournaments.status, 'draft'))
     .orderBy(asc(tournaments.slug));
 }
+
+export interface EarlierEdition { id: string; slug: string; name: string }
+
+/** The organizer's tournaments that began before this one, the newest first. A statement across tournaments on purpose, inside one organization. */
+export async function listEarlierEditions(db: Db, tournamentId: string): Promise<EarlierEdition[]> {
+  const own = alias(tournaments, 'own');
+  return db
+    .select({ id: tournaments.id, slug: tournaments.slug, name: tournaments.name })
+    .from(tournaments)
+    .innerJoin(own, and(eq(own.id, tournamentId), eq(own.organizationId, tournaments.organizationId)))
+    .where(and(ne(tournaments.id, tournamentId), ne(tournaments.status, 'draft'), isNotNull(tournaments.startsAt), lt(tournaments.startsAt, sql`coalesce(${own.startsAt}, 'infinity'::timestamptz)`)))
+    .orderBy(desc(tournaments.startsAt), asc(tournaments.slug));
+}
+
+/** The earlier editions, kept with this tournament's `core` tag: what matters to it changes with its own start and status. */
+export const getEarlierEditions = cachedQuery(
+  (tournamentId: string) => listEarlierEditions(getDb(), tournamentId),
+  { name: 'tournaments.earlier_editions', tags: (tournamentId) => tournamentTags(tournamentId, 'core') },
+);
 
 /** What every page of a tournament shows around its content. */
 export interface TournamentFrame {
