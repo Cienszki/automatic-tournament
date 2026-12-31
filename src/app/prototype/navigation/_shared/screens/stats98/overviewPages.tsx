@@ -61,7 +61,7 @@ export function RankingiKolumny() {
       const row = s.phone ? 44 : Math.max(23, Math.min(38, (s.h * 0.6) / longest));
       const fig = s.phone ? 220 : Math.max(130, s.h - longest * row - 142);
       return (
-        <div className={s.phone ? 'flex flex-col gap-12' : 'flex-1 min-h-0 grid grid-cols-6 gap-x-8 pt-3'}>
+        <div className={s.phone ? 'flex flex-col gap-12' : 'flex-1 min-h-0 grid grid-cols-6 pt-3'} style={s.phone ? undefined : { columnGap: s.w < 1450 ? 22 : 32 }}>
           {list.map((g, k) => { const top = g.rows[0]; return (
             <section key={g.key} className="min-w-0">
               <H className="mb-1">{rankName(g.key)}</H>
@@ -71,7 +71,7 @@ export function RankingiKolumny() {
                 </span>
                 <span className="flex items-end gap-2 mt-2 pb-2" style={{ borderBottom: '2px solid var(--accent)' }}><span className="flex-1 min-w-0"><Big text={(top.player ?? top.team)!.name} max={20} min={9} className="ov-name" /></span><span className="font-logik-extended-bold tabular-nums text-[28px] leading-none" style={MARK}>{top.value.toFixed(1)}</span></span>
               </To>
-              <Rows rows={g.rows.slice(1).map((r, i) => ({ ...rowOf(r, i + 1, top.value), sub: undefined, bar: undefined }))} h={row} />
+              <Rows rows={g.rows.slice(1).map((r, i) => ({ ...rowOf(r, i + 1, top.value), place: s.w < 1450 && !s.phone ? undefined : i + 2, sub: undefined, bar: undefined }))} h={row} />
             </section>); })}
         </div>
       );
@@ -97,8 +97,8 @@ export function LiderzyPodium() {
       const rows = rankPlayers(hub.model, key, mode).filter((r) => !role || r.player.role === role);
       const stage = s.phone ? 300 : s.h - 250;
       const per = s.phone ? 10 : Math.max(6, Math.floor((s.h - 84) / 44));
-      const stats = (
-        <div className={s.phone ? 'flex flex-col gap-2' : 'flex flex-col justify-between py-1'}>
+      const stats = s.phone ? <Words items={LEAD_KEYS.map((k) => [k, metric(k).label] as const)} on={key} pick={setKey} className="sx-scroll" /> : (
+        <div className="flex flex-col justify-between py-1">
           {GROUPS.map((g) => <div key={g}><H>{GROUP_LABEL[g]}</H><Words items={LEAD_KEYS.filter((k) => metric(k).group === g).map((k) => [k, metric(k).label] as const)} on={key} pick={setKey} className="!gap-x-4 !gap-y-0" /></div>)}
         </div>
       );
@@ -204,7 +204,7 @@ function Piatka({ s, hub }: { s: import('./parts').S; hub: import('./parts').Hub
         {x.five.map(({ role, entry: e }, i) => (
           <To key={role} to={at.player(e.player)} className="block min-w-0">
             <Stand heroId={e.best.heroId} w="100%" h={stage} wide={1.2} i={i} />
-            <span className="flex items-center gap-3 mt-3"><Face p={e.player} size={s.phone ? 44 : 60} /><span className="flex-1 min-w-0"><Muted className="block text-[13px]">{ROLE_LABEL[role]}</Muted><Big text={e.player.name} max={22} min={10} className="ov-name" /></span><span className="font-logik-extended-bold tabular-nums" style={{ fontSize: s.phone ? 24 : 34, ...(e.avg === top ? MARK : {}) }}>{e.avg.toFixed(1)}</span></span>
+            <span className="flex items-center gap-3 mt-3"><Face p={e.player} size={s.phone || s.w < 1450 ? 44 : 60} /><span className="flex-1 min-w-0"><Muted className="block text-[13px] whitespace-nowrap">{ROLE_LABEL[role]}</Muted><Big text={e.player.name} max={22} min={10} className="ov-name" /></span><span className="font-logik-extended-bold tabular-nums" style={{ fontSize: s.phone || s.w < 1450 ? 24 : 34, ...(e.avg === top ? MARK : {}) }}>{e.avg.toFixed(1)}</span></span>
           </To>
         ))}
       </div>
@@ -264,7 +264,7 @@ export function OsiagnieciaGablota() {
           {s.phone && detail}
           <ul className="grid content-between justify-items-center pb-4" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, rowGap: s.phone ? 18 : 4 }}>
             {list.map((x) => { const h = x.unlocks[0]; return (
-              <li key={x.a.id} className="sx-crests w-full"><button type="button" aria-pressed={x === a} onClick={() => setId(x.a.id)} onMouseEnter={() => !s.phone && setId(x.a.id)} className="w-full flex flex-col items-center !opacity-100 !pb-2">
+              <li key={x.a.id} className="sx-crests w-full"><button type="button" aria-pressed={x === a} onClick={() => setId(x.a.id)} onMouseEnter={() => !s.phone && setId(x.a.id)} className="w-full flex flex-col items-center !opacity-100 !pb-2 !px-1.5">
                 <RingOf a={x} d={d}>{h ? <Face p={h.player} size={d * 0.74} /> : <Muted>–</Muted>}</RingOf>
                 <span className="w-full mt-1.5 text-center"><Big text={x.a.name} max={14} min={9} style={{ color: x === a ? 'var(--mark)' : 'var(--ink)' }} /></span>
               </button></li>); })}

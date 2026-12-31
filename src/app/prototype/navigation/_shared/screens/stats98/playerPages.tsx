@@ -27,7 +27,7 @@ export function DossierPlakat() { return <Page>{(s, hub) => <Poster s={s} hub={h
 function Poster({ s, hub }: { s: S; hub: Hub }) {
   const [p, pick] = usePerson();
   if (!p) return null;
-  const st = standing(hub, p);
+  const st = standing(hub, p).slice(0, s.phone ? 8 : 2 * Math.max(2, Math.min(4, Math.floor((s.h - 480) / 42))));
   const games = [...p.perfs].sort((a, b) => b.game.start - a.game.start);
   return (
     <>
@@ -62,7 +62,7 @@ function Season({ s, hub }: { s: S; hub: Hub }) {
   const games = p.perfs.filter((g) => Number.isFinite(m.get(g))).slice(s.phone ? -8 : -18);
   const max = Math.max(1e-6, ...games.map((g) => m.get(g)));
   const avg = p.agg[key].avg ?? 0;
-  const H0 = s.phone ? 260 : s.h - 300;
+  const H0 = s.phone ? 260 : s.h - (s.w < 1450 ? 350 : 300);
   // The first rounds: a few games, so each stands with its hero.
   const few = !s.phone && games.length <= 4;
   const room = few ? H0 * 0.5 : H0 - 34;

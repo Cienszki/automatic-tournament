@@ -34,10 +34,11 @@ const eloOfTeam = (hub: Hub, x: TeamX) => hub.elo.find((e) => e.team.id === x.id
 /** What is worth taking from a team: heroes it picks often and wins with. */
 const dangers = (x: TeamX) => x.heroPicks.filter((h) => h.heroId).map((h) => ({ ...h, power: h.games * ((h.wins + 1) / (h.games + 2)) + 0.4 * h.wins })).sort((p, q) => q.power - p.power);
 
-function Picker({ a, b, go }: { a: TeamX; b: TeamX; go: (x: string, y: string) => void }) {
+function Picker({ a, b, go, w }: { w: number; a: TeamX; b: TeamX; go: (x: string, y: string) => void }) {
   const season = useSeason();
+  const wide = w >= 1500;
   const all = useHub().model.teams.filter((x) => season.team(x.id));
-  return <div className="pt-3 flex flex-wrap justify-between gap-x-10 gap-y-2"><Crests teams={all} size={30} on={a.id} off={b.id} pick={(id) => go(id, b.id)} className="!gap-x-2 max-w-full" /><Crests teams={all} size={30} on={b.id} off={a.id} pick={(id) => go(a.id, id)} className="!gap-x-2 max-w-full" /></div>;
+  return <div className="pt-3 flex flex-wrap justify-between gap-x-10 gap-y-2"><Crests teams={all} size={wide || w < 1024 ? 30 : 22} on={a.id} off={b.id} pick={(id) => go(id, b.id)} className="!gap-x-2 max-w-full" /><Crests teams={all} size={wide || w < 1024 ? 30 : 22} on={b.id} off={a.id} pick={(id) => go(a.id, id)} className="!gap-x-2 max-w-full" /></div>;
 }
 
 /** 2: what the captain should know, in the order it is needed: chances, bans, lanes, habits. */
@@ -76,11 +77,11 @@ function Briefing({ s, hub, pair }: { s: S; hub: Hub } & Pair) {
     <div className="flex-1 min-w-0 flex items-center gap-4" style={{ flexDirection: right ? 'row-reverse' : 'row', textAlign: right ? 'right' : 'left' }}>
       <PlayerAvatar player={q.q} size={s.phone ? 40 : Math.min(64, laneH - 14)} />
       <To to={q.q.place} className="flex-1 min-w-0"><Big text={q.q.name} max={20} min={9} className="ov-name" /><Muted className="block text-[13px]">{q.st?.agg.score.avg != null ? `${showAvg('score', q.st.agg.score.avg)} pkt` : ' '}</Muted></To>
-      {!s.phone && <span className="flex gap-2" style={{ flexDirection: right ? 'row-reverse' : 'row' }}>{q.heroes.slice(0, 3).map((h) => <span key={h.heroId} title={heroName(h.heroId)} className="text-center text-[13px] tabular-nums"><HeroWide heroId={h.heroId} width={Math.min(74, (laneH - 26) * 1.78)} />{h.text}</span>)}</span>}
+      {!s.phone && <span className="flex gap-2" style={{ flexDirection: right ? 'row-reverse' : 'row' }}>{q.heroes.slice(0, s.w < 1450 ? 2 : 3).map((h) => <span key={h.heroId} title={heroName(h.heroId)} className="text-center text-[13px] tabular-nums"><HeroWide heroId={h.heroId} width={Math.min(74, (laneH - 26) * 1.78)} />{h.text}</span>)}</span>}
     </div>);
   return (
     <>
-      <Picker a={a} b={b} go={go} />
+      <Picker w={s.w} a={a} b={b} go={go} />
       <div key={`${a.id}${b.id}`} className={s.phone ? 'mt-5 flex flex-col gap-8' : 'flex-1 min-h-0 flex flex-col mt-3'}>
         <div className={s.phone ? '' : 'flex items-center'} style={{ height: bandH || undefined }}>
           <div className="w-full"><div className="flex items-center gap-6">{team(a)}{!s.phone && <span className="font-logik-extended-bold tabular-nums whitespace-nowrap" style={{ fontSize: 54 }}>{pct(p)} <span style={MUTED}>:</span> {pct(1 - p)}</span>}{team(b, true)}</div>
@@ -91,7 +92,7 @@ function Briefing({ s, hub, pair }: { s: S; hub: Hub } & Pair) {
           <div className="min-w-0 flex flex-col justify-between">
             <div><div className="flex items-baseline justify-between"><H className="!text-[20px]">Co zbanować</H><button type="button" className="sx-quiet" onClick={copy}>{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied ? 'Skopiowano' : 'Kopiuj ściągę'}</button></div>
               <ol>{bans.slice(0, s.low ? 3 : 5).map((h) => { const who = fb.flatMap((l) => (l ? l.heroes.filter((z) => z.heroId === h.heroId).map((z) => ({ q: l.q, n: z.n })) : [])).sort((m, n) => n.n - m.n)[0]?.q; return <li key={h.heroId} className="sx-li flex items-center gap-3 h-[48px]"><HeroWide heroId={h.heroId} width={70} /><span className="flex-1 min-w-0"><Big text={heroName(h.heroId)} max={17} min={9} style={{ color: 'var(--ink)' }} /><Muted className="block text-[13px]">{who?.name}</Muted></span><b className="font-logik-extended-bold tabular-nums text-[20px]" style={MARK}>{h.text}</b></li>; })}</ol></div>
-            <div className={s.phone ? 'mt-8' : ''}>{a.games.length > 0 && b.games.length > 0 && habits.map(([label, x, y, share]) => <div key={label} className="py-[7px]"><div className="flex justify-between text-[14px] tabular-nums"><b>{x}</b><Muted>{label}</Muted><b>{y}</b></div>{share !== 0.5 && <div className="mt-1"><Versus a={share} h={4} ca={ca} cb={cb} /></div>}</div>)}</div>
+            <div className={s.phone ? 'mt-8' : ''}>{a.games.length > 0 && b.games.length > 0 && habits.slice(0, s.low ? 3 : 5).map(([label, x, y, share]) => <div key={label} className="py-[7px]"><div className="flex justify-between text-[14px] tabular-nums"><b>{x}</b><Muted>{label}</Muted><b>{y}</b></div>{share !== 0.5 && <div className="mt-1"><Versus a={share} h={4} ca={ca} cb={cb} /></div>}</div>)}</div>
           </div>
         </div>
       </div>
@@ -123,7 +124,7 @@ function Table({ s, hub, pair }: { s: S; hub: Hub } & Pair) {
   const pool = meta.filter((h) => heroName(h.heroId).toLowerCase().includes(q.toLowerCase())).sort((x, y) => y.contest - x.contest).slice(0, s.phone ? 40 : 200);
   const take = (h: number) => { if (now && !used.has(h)) { setLog([...log, h]); setQ(''); } };
   const chosen = (x: TeamX, pick: boolean) => order.flatMap((z, i) => (z.pick === pick && sideOf(z) === x ? [{ i, h: log[i] }] : []));
-  const stageH = s.phone ? 120 : s.h * 0.36;
+  const stageH = s.phone ? 120 : s.h * (s.low ? 0.25 : 0.36);
   const side = (x: TeamX, right?: boolean) => (
     <div className="min-w-0">
       <div className="flex items-center gap-3" style={{ flexDirection: right ? 'row-reverse' : 'row', textAlign: right ? 'right' : 'left' }}><Crest x={x} size={44} /><span className="flex-1 min-w-0"><Big text={x.name} max={24} min={10} style={{ color: team === x ? 'var(--mark)' : 'var(--ink-title)' }} /></span></div>
@@ -133,7 +134,7 @@ function Table({ s, hub, pair }: { s: S; hub: Hub } & Pair) {
   const cw = s.phone ? 58 : 74;
   return (
     <>
-      <Picker a={a} b={b} go={(x, y) => { setLog([]); go(x, y); }} />
+      <Picker w={s.w} a={a} b={b} go={(x, y) => { setLog([]); go(x, y); }} />
       <div className="mt-4 grid grid-cols-2" style={{ gap: s.phone ? 16 : 56 }}>{side(a)}{side(b, true)}</div>
       <div className="flex flex-wrap items-center gap-x-8 gap-y-2 mt-3">
         <span className="min-w-0" style={{ width: s.phone ? '100%' : 330 }}><Big text={now ? `${now.pick ? 'Wybiera' : 'Banuje'} ${team!.name}` : 'Draft gotowy'} max={22} min={12} /></span>

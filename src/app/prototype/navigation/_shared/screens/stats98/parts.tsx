@@ -26,9 +26,10 @@ export function Page({ children, className }: { children: (s: S, hub: Hub) => Re
   const hub = useHub();
   const light = useIsLight();
   const [ref, box] = useBox<HTMLDivElement>();
+  const phone = box.w > 0 && box.w < 1024;
   return (
-    <div ref={ref} className={cn('ov sx', className)} style={{ ['--b' as string]: light ? '#12626d' : '#e3b341' }}>
-      {box.w > 0 && children({ w: box.w, h: box.h, phone: box.w < 1024, low: box.h < 680 }, hub)}
+    <div ref={ref} className={cn('ov sx', className)} style={{ ['--b' as string]: light ? '#12626d' : '#e3b341', ...(light ? { ['--win' as string]: '#1a7446', ['--loss' as string]: '#b52f20' } : {}) }}>
+      {box.w > 0 && children({ w: box.w, h: box.h, phone, low: box.h < 760 }, hub)}
     </div>
   );
 }

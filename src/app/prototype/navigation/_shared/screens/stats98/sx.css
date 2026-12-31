@@ -28,6 +28,7 @@
 .sx-quiet:hover, .sx-quiet:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 .sx-quiet:disabled { opacity: .35; pointer-events: none; }
 .sx-field { width: 100%; height: 52px; font-size: 19px; background: transparent; border: 0; border-bottom: 2px solid var(--line-strong); outline: none; color: var(--ink); }
+.sx-field::placeholder { color: var(--ink-muted); opacity: .8; }
 .sx-field:focus { border-color: var(--accent); }
 .sx-tile { position: relative; outline: none; clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); background: var(--wash); transition: background 150ms, opacity 200ms, filter 200ms; }
 .sx-tile:hover:not(:disabled), .sx-tile:focus-visible { background: var(--accent-wash); }
@@ -39,3 +40,6 @@
 .sx-shake { animation: sx-shake 260ms; }
 .sx svg text { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) { .sx-shake { animation: none; } .sx *, .sx *::before, .sx *::after { transition: none !important; } }
+/* A laptop's window: the same page a little smaller, as big screens already get it larger. */
+@container pane (min-width: 1024px) and (max-width: 1239px) { .ov.sx { --ov-z: .87; zoom: .87; } }
+@container pane (min-width: 1240px) and (max-width: 1420px) { .ov.sx { --ov-z: .94; zoom: .94; } }

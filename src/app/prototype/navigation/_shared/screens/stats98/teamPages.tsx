@@ -8,6 +8,7 @@ import type { Model, TeamX } from '@/features/stats/domain/model';
 import { pctRank } from '@/features/stats/domain/rank';
 import { winProb } from '@/features/stats/domain/season';
 import { getHeroData, heroIdToName } from '@/lib/hero-mapping';
+import { useIsLight } from '../../context';
 import { HeroWide } from '../../pieces/basics';
 import { apart, Big, Crest, Crests, H, HeroIcon, heroName, line, MARK, Muted, MUTED, Num, Page, pct, Rows, type Hub, type S, Stand, To, topHeroOfTeam, usePlaces, useTeamColor, useTeamPick, Versus, wins, Words } from './parts';
 
@@ -21,12 +22,12 @@ function useDuel(hub: Hub) {
   const of = (id: string) => hub.elo.find((x) => x.team.id === id) ?? hub.elo[0];
   return { a: of(a), b: of(b), pick };
 }
-function Odds({ a, b, big }: { a: Hub['elo'][number]; b: Hub['elo'][number]; big?: boolean }) {
+function Odds({ a, b, w }: { a: Hub['elo'][number]; b: Hub['elo'][number]; w: number }) {
   const color = useTeamColor();
   const p = winProb(a.rating, b.rating);
-  const d = big ? 92 : 60;
+  const d = Math.min(92, w * 0.17);
   return (
-    <div><div className="flex items-center gap-4"><Crest x={a.team} size={d} /><span className="flex-1 flex justify-between font-logik-extended-bold tabular-nums leading-none" style={{ fontSize: big ? 52 : 34 }}><span>{pct(p)}</span><span>{pct(1 - p)}</span></span><Crest x={b.team} size={d} /></div>
+    <div><div className="flex items-center gap-4"><Crest x={a.team} size={d} /><span className="flex-1 flex justify-between font-logik-extended-bold tabular-nums leading-none" style={{ fontSize: Math.min(52, (w - 2 * d - 56) / 7) }}><span>{pct(p)}</span><span>{pct(1 - p)}</span></span><Crest x={b.team} size={d} /></div>
       <div className="mt-3"><Versus a={p} h={7} ca={color(a.team.id)} cb={color(b.team.id)} /></div>
       <div className="flex justify-between gap-6 mt-2"><span className="flex-1 min-w-0"><Big text={a.team.name} max={18} min={9} /></span><span className="flex-1 min-w-0 text-right"><Big text={b.team.name} max={18} min={9} /></span></div></div>
   );
@@ -44,7 +45,7 @@ function Lines({ s, hub }: { s: S; hub: Hub }) {
   const steps = Math.max(...data.map((d) => d.length)) - 1;
   const all = data.flat();
   const [lo, hi] = [Math.min(...all) - 8, Math.max(...all) + 8];
-  const side = s.phone ? 92 : 210;
+  const side = s.phone ? 92 : 250;
   const x = (k: number) => 40 + (k / Math.max(1, steps)) * (W - side - 70);
   const y = (v: number) => Hh - 34 - ((v - lo) / (hi - lo)) * (Hh - 54);
   const gap = Math.min(40, (Hh - 40) / hub.elo.length);
@@ -61,7 +62,7 @@ function Lines({ s, hub }: { s: S; hub: Hub }) {
         </svg>
         {hub.elo.map((l, i) => <button key={l.team.id} type="button" title={l.team.name} aria-pressed={l === a || l === b} onClick={() => pick(l.team.id)} onMouseEnter={() => setHot(l.team.id)} className="absolute flex items-center gap-2.5 text-left" style={{ left: W - side + 6, width: side - 6, top: ys[i] - gap / 2, height: gap, opacity: lit(l.team.id) ? 1 : 0.72 }}><Crest x={l.team} size={Math.min(32, gap - 4)} />{!s.phone && <span className="flex-1 min-w-0"><Big text={l.team.name} max={15} min={8} style={{ color: 'var(--ink)' }} /></span>}<b className="tabular-nums font-logik-extended-bold text-[15px]">{Math.round(l.rating)}</b></button>)}
       </div>
-      <div className="flex-1 min-w-0 flex flex-col justify-between pb-4"><div><Odds a={a} b={b} /></div><Upsets hub={hub} n={s.low ? 3 : 5} /></div>
+      <div className="flex-1 min-w-0 flex flex-col justify-between pb-4"><div><Odds a={a} b={b} w={s.phone ? s.w : s.w * 0.26 - 40} /></div><Upsets hub={hub} n={s.low ? 3 : 5} /></div>
     </div>
   );
 }
@@ -94,7 +95,7 @@ function Ladder({ s, hub }: { s: S; hub: Hub }) {
       {list}
       <div className="min-w-0 flex flex-col justify-center gap-8" key={`${a.team.id}${b.team.id}`}>
         {!s.phone && <div className="grid grid-cols-2 gap-4"><Stand heroId={topHeroOfTeam(a.team)} w="100%" h={s.h * 0.42} /><Stand heroId={topHeroOfTeam(b.team)} w="100%" h={s.h * 0.42} className="[&_img]:-scale-x-100" /></div>}
-        <Odds a={a} b={b} big={!s.phone} />
+        <Odds a={a} b={b} w={s.phone ? s.w : s.w * 0.44 - 56} />
       </div>
     </div>
   );
@@ -159,6 +160,7 @@ export function OdciskiTabela() { return <Page>{(s, hub) => <Traits s={s} hub={h
 function Traits({ s, hub }: { s: S; hub: Hub }) {
   const at = usePlaces();
   const color = useTeamColor();
+  const light = useIsLight();
   const [by, setBy] = useState(TRAITS[0].key);
   const teams = active(hub.model);
   const x = TRAITS.find((q) => q.key === by)!;
@@ -168,7 +170,7 @@ function Traits({ s, hub }: { s: S; hub: Hub }) {
   return (
     <div className={s.phone ? 'overflow-x-auto' : 'flex-1 min-h-0 pt-3'}><div style={{ minWidth: s.phone ? 1050 : undefined }}>
       <div className="grid h-[46px] items-end" style={{ gridTemplateColumns: cols }}><span />{TRAITS.map((q) => <span key={q.key} className="sx-words justify-center"><button type="button" aria-pressed={q.key === by} onClick={() => setBy(q.key)} className="!text-[13px] !whitespace-normal !leading-tight text-center">{q.label}</button></span>)}</div>
-      {sorted.map((t) => <div key={t.id} className="grid items-stretch" style={{ gridTemplateColumns: cols, height: row, borderTop: '1px solid var(--line)' }}><To to={at.team(t)} className="flex items-center gap-3 pr-4"><Crest x={t} size={Math.min(34, row - 6)} /><span className="flex-1 min-w-0"><Big text={t.name} max={16} min={8} className="ov-name" style={{ color: 'var(--ink)' }} /></span></To>{TRAITS.map((q) => { const v = shareOf(teams, t, q); return <span key={q.key} title={`${placeOf(teams, t, q)}. miejsce`} className="flex items-center justify-center tabular-nums" style={{ margin: 1, background: `color-mix(in srgb, ${color(t.id)} ${Math.round(v * v * 78)}%, transparent)`, fontWeight: v > 0.85 ? 700 : 400, color: v > 0.72 ? '#fff' : 'var(--ink)', textShadow: v > 0.72 ? '0 1px 3px rgba(0,0,0,.7)' : undefined }}>{q.fmt(q.get(t))}</span>; })}</div>)}
+      {sorted.map((t) => <div key={t.id} className="grid items-stretch" style={{ gridTemplateColumns: cols, height: row, borderTop: '1px solid var(--line)' }}><To to={at.team(t)} className="flex items-center gap-3 pr-4"><Crest x={t} size={Math.min(34, row - 6)} /><span className="flex-1 min-w-0"><Big text={t.name} max={16} min={8} className="ov-name" style={{ color: 'var(--ink)' }} /></span></To>{TRAITS.map((q) => { const v = shareOf(teams, t, q); return <span key={q.key} title={`${placeOf(teams, t, q)}. miejsce`} className="flex items-center justify-center tabular-nums" style={{ margin: 1, background: `color-mix(in srgb, ${color(t.id)} ${Math.round(v * v * 78)}%, transparent)`, fontWeight: v > 0.85 ? 700 : 400, color: v > (light ? 0.9 : 0.72) ? '#fff' : 'var(--ink)', textShadow: v > (light ? 0.9 : 0.72) ? '0 1px 3px rgba(0,0,0,.7)' : undefined }}>{q.fmt(q.get(t))}</span>; })}</div>)}
     </div></div>
   );
 }
@@ -210,10 +212,10 @@ function Race({ s, hub }: { s: S; hub: Hub }) {
   const [hot, setHot] = useState(0);
   const rows = useMemo(() => active(hub.model).map((t) => { const seen = new Set<number>(); for (const g of [...t.games].sort((a, b) => a.start - b.start)) for (const p of g.perfs) if (p.tid === t.id && p.heroId) seen.add(p.heroId); return { t, heroes: [...seen] }; }).sort((a, b) => b.heroes.length - a.heroes.length), [hub]);
   const unique = useMemo(() => { const n = new Map<number, number>(); for (const r of rows) for (const h of r.heroes) n.set(h, (n.get(h) ?? 0) + 1); return n; }, [rows]);
-  const row = s.phone ? 56 : Math.min(62, (s.h - 50) / rows.length);
+  const row = s.phone ? 56 : Math.min(62, (s.h - 60) / rows.length);
   const max = rows[0]?.heroes.length ?? 1;
   const room = s.w - (s.phone ? 60 : 300);
-  const d = s.phone ? 26 : Math.min(row - 10, room / max - 3, 40);
+  const d = s.phone ? 26 : Math.min(row - 10, (room - 20) / max - 3, 40);
   return (
     <div className={s.phone ? '' : 'flex-1 min-h-0 pt-3'} onMouseLeave={() => setHot(0)}>
       <p className="h-[34px]" style={MUTED}>{hot ? <><b style={{ color: 'var(--ink)' }}>{heroName(hot)}</b>, {unique.get(hot) === 1 ? 'tylko jedna drużyna' : `${unique.get(hot)} drużyn`}</> : 'Bohaterowie w kolejności, w jakiej drużyny po nich sięgały. Podkreśleni byli tylko w jednej drużynie.'}</p>

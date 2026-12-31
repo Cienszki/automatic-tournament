@@ -58,9 +58,9 @@ function Ranking({ s, hub }: { s: S; hub: Hub }) {
   const pg = usePager(list, per, by + attr);
   const games = Math.max(1, hub.model.games.length);
   const max = Math.max(...list.map((h) => h.contest), 1);
-  const stage = s.phone ? 240 : s.h - 200;
+  const stage = s.phone ? 240 : s.h - 286;
   return (
-    <div className={s.phone ? 'flex flex-col gap-6' : 'flex-1 min-h-0 grid gap-x-14 pt-3'} style={s.phone ? undefined : { gridTemplateColumns: '46% minmax(0, 1fr)' }}>
+    <div className={s.phone ? 'flex flex-col gap-6' : 'flex-1 min-h-0 grid gap-x-14 pt-3 pb-6'} style={s.phone ? undefined : { gridTemplateColumns: '46% minmax(0, 1fr)' }}>
       <div className="flex flex-col"><Words items={ATTRS} on={attr} pick={setAttr} />
         <div key={by + attr} className="flex-1 flex items-end gap-2">{[1, 0, 2].map((n) => { const h = list[n]; if (!h) return <span key={n} className="flex-1" />; return <span key={h.heroId} className="block min-w-0 text-center" style={{ flex: n ? '1 1 0' : '1.45 1 0' }}><Stand heroId={h.heroId} w="100%" h={stage * (n ? 0.62 : 1)} big={!n} wide={1.25} i={n * 2} /><span className="block mt-4"><Big text={shown(h, by)} max={n ? 38 : 70} style={n ? undefined : MARK} className="!leading-none" /><span className="block mt-1.5"><Big text={heroName(h.heroId)} max={n ? 18 : 26} min={10} /></span></span></span>; })}</div></div>
       <div className="min-w-0"><div className="flex justify-between"><Words items={SORTS} on={by} pick={setBy} />{!s.phone && pg.pager}</div>
