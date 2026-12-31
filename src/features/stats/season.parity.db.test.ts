@@ -59,6 +59,12 @@ describe('pdl-s2: the season numbers and the rankings, computed from the importe
     expect(stored.find((l) => l.role === 'carry')!.entries[0].killPts).toBeDefined();
     expect(rankingLists(rankingsViewOf(computeTournament(input('pdl-s2'))))).toEqual(rankingLists(stored));
   });
+
+  it('name each entry by an id of its own, which leads to the dossier or the team', () => {
+    const { gameCount, ...lists } = computeTournament(input('pdl-s2')).rankings;
+    expect(gameCount).toBeGreaterThan(0);
+    for (const [role, entries] of Object.entries(lists)) expect(new Set(entries.map((e) => e.id).filter(Boolean)).size, role).toBe(entries.length);
+  });
 });
 
 describe('wiosenna: the season numbers and the rankings, computed from the imported rows', () => {
