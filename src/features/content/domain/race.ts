@@ -105,6 +105,13 @@ function keyOf(row: PrizeRow, rule: PrizeRule | null): string {
   return `${rule?.kind ?? 'text'}:${settings}:${row.category.trim()}:${winnerKey(row)}`;
 }
 
+/** With this many prizes at most they stand on Start and have no page of their own (NAVIGATION.md section 15). */
+const FEW = 2;
+export type PrizesPlace = 'page' | 'start';
+
+/** Where `count` visible prizes are shown. None keeps the page: it says that they are still to come, or shows the organizer's graphic. */
+export const prizesPlace = (count: number): PrizesPlace => (count > 0 && count <= FEW ? 'start' : 'page');
+
 function itemOf(row: PrizeRow): PrizeItem {
   const money = row.amount !== null && row.currency !== null ? { amount: row.amount, currency: row.currency } : null;
   // Rows from the old platform may hold the prize itself in the description.

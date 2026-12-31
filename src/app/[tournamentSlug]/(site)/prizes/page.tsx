@@ -5,6 +5,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { preload } from 'react-dom';
+import { hrefOf } from '@/features/site';
+import { Moved } from '@/features/site/frame';
 import { PrizesView } from '@/features/content/view-prizes';
 import { loadPrizesPage as load } from './load';
 
@@ -24,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) notFound();
   setRequestLocale(data.frame.locale);
   const t = await getTranslations('prizesPage');
-  return { title: `${t('title')} – ${data.frame.name}` };
+  return { title: `${t('title')} – ${data.frame.name}`, ...(data.onStart ? { robots: { index: false } } : {}) };
 }
 
 export default async function PrizesPage({ params }: Props) {
@@ -32,5 +34,7 @@ export default async function PrizesPage({ params }: Props) {
   if (!data) notFound();
   setRequestLocale(data.frame.locale);
   for (const { href, type } of data.fonts) preload(href, { as: 'font', type, crossOrigin: 'anonymous' });
+  // One or two prizes stand on Start itself: the browser goes on to it (the address of a kept page cannot answer with a clean redirect).
+  if (data.onStart) return <Moved to={hrefOf(data.base, { kind: 'start' })} />;
   return <PrizesView lines={data.lines} graphic={data.graphic} base={data.base} />;
 }

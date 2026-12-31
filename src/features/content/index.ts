@@ -5,7 +5,7 @@
 // Entry points: buildRace, buildRulebook (pure); the server reads getPrizeRace and getRulebook are
 // in queries.ts, each page's components in its own file (view-rules.ts, view-prizes.ts, view-privacy.ts).
 
-export { buildRace, needsStatistics, type PrizeItem, type PrizeRow, type PrizeTeam, type RaceFacts, type RaceLine, type Standing } from './domain/race';
+export { buildRace, needsStatistics, prizesPlace, type PrizeItem, type PrizeRow, type PrizesPlace, type PrizeTeam, type RaceFacts, type RaceLine, type Standing } from './domain/race';
 export { parsePrizeRule, PRIZE_ROLES, prizeRuleSchema, type PrizeRole, type PrizeRule } from './domain/prize-rule';
 export { buildRulebook, sectionOf, type Rule, type RulebookRow, type RulebookSection } from './domain/rulebook';
 export { finalMatch, finalPlaces, placesOfTeams, stillIn, type Running } from './domain/placings';

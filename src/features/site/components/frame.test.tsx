@@ -26,7 +26,7 @@ vi.mock('@/lib/auth', () => ({ checkIfAdmin: async () => false }));
 
 const DATA: FrameData = {
   tournamentId: 't1', base: '/pdl-s2', name: 'PDL S2', features: { pickem: false, fantasy: false, cards: false }, tables: 'swiss', prizes: false,
-  logos: { organizer: null, inline: { src: 'https://x/inline.png' } }, light: false, rail: { font: null, ink: null },
+  logos: { organizer: null, inline: { src: 'https://x/inline.png' } }, sponsor: null, light: false, rail: { font: null, ink: null },
 };
 
 let answers: Record<string, unknown> = {};

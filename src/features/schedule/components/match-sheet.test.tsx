@@ -15,7 +15,7 @@ vi.mock('@/context/TournamentContext', () => ({ useTournament: () => ({ theme: {
 const [FIRST, SECOND] = ['/liga/matches/a-vs-b', '/liga/matches/c-vs-d'];
 const DATA: FrameData = {
   tournamentId: 't1', base: '/liga', name: 'Liga', features: { pickem: false, fantasy: false, cards: false }, tables: 'swiss', prizes: false,
-  logos: { organizer: null, inline: null }, light: false, rail: { font: null, ink: null },
+  logos: { organizer: null, inline: null }, sponsor: null, light: false, rail: { font: null, ink: null },
 };
 let frame: ReturnType<typeof useFrame>;
 const Probe = () => { frame = useFrame(); return null; };

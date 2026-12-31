@@ -3,6 +3,7 @@
 // reached, it lists only the home page and says why in the log.
 import type { MetadataRoute } from 'next';
 import { unstable_cache } from 'next/cache';
+import { listPrizesOnStart } from '@/features/content/queries';
 import { pathOf } from '@/features/site';
 import { shapeOf, tablesPlaces, type StageSettings } from '@/features/tables';
 import { sitemapEntries } from '@/features/tournaments';
@@ -20,7 +21,10 @@ const tablesPages = ({ stages, status }: { stages: readonly StageSettings[]; sta
   tablesPlaces(shapeOf(stages)).filter((p) => p.kind !== 'tables' && (p.kind === 'swiss' || status !== 'registration')).map(pathOf);
 
 const cachedEntries = unstable_cache(
-  async (baseUrl: string) => sitemapEntries(baseUrl, (await listListedTournaments()).map((t) => ({ ...t, tables: tablesPages(t) })), new Date(), await listTeamSlugs()),
+  async (baseUrl: string) => {
+    const [tournaments, teams, onStart] = await Promise.all([listListedTournaments(), listTeamSlugs(), listPrizesOnStart()]);
+    return sitemapEntries(baseUrl, tournaments.map((t) => ({ ...t, tables: tablesPages(t), prizesEnabled: t.prizesEnabled && !onStart.has(t.slug) })), new Date(), teams);
+  },
   ['sitemap-entries'],
   { revalidate: ONE_HOUR, tags: ['sitemap'] },
 );

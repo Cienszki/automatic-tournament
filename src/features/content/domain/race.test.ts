@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contest, cup, model, prize, stage } from '../testing/contest';
-import { buildRace, needsStatistics, type PrizeTeam, type RaceFacts } from './race';
+import { buildRace, needsStatistics, prizesPlace, type PrizeTeam, type RaceFacts } from './race';
 
 const teams = new Map<string, PrizeTeam>(['p', 'q', 'r', 's'].map((id) => [id, { id, slug: `druzyna-${id}`, name: id.toUpperCase(), tag: null, logoUrl: null }]));
 const bracket = (final: boolean) => contest({ stages: [stage({ id: 'cup', kind: 'bracket' })], matches: cup(final) });
@@ -116,6 +116,10 @@ describe('rows from the old platform', () => {
       [null, 'MVP', 'Mysz', 'dla najlepszego gracza', 'open'],
     ]);
   });
+});
+
+it('one or two prizes stand on Start; three, or none yet, have their page', () => {
+  expect([0, 1, 2, 3, 7].map(prizesPlace)).toEqual(['page', 'start', 'start', 'page', 'page']);
 });
 
 it('the statistics are read only for a prize that needs them', () => {
