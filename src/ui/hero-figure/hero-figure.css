@@ -29,11 +29,19 @@
 /* "Mgła": only once the picture is here, the figure gathers out of its own blurred copy, which draws
    together and thins out. */
 .hf-body:not([data-in], [data-out]) { opacity: 0; }
-.hf-body[data-in] { animation: hf-gather 900ms calc(var(--i, 0) * 80ms) cubic-bezier(.16, .8, .3, 1) backwards; }
+.hf-body[data-in]:not([data-in="early"]) { animation: hf-gather 900ms calc(var(--i, 0) * 80ms) cubic-bezier(.16, .8, .3, 1) backwards; }
 .hf-body[data-out] { animation: hf-gone 240ms ease-in both; }
 .hf-ghost { opacity: 0; z-index: 1; }
 .hf-ghost[data-in] { animation: hf-ghost 900ms calc(var(--i, 0) * 80ms) ease-out backwards; }
 @keyframes hf-gather { 0%, 12% { opacity: 0; } 70%, 100% { opacity: 1; } }
 @keyframes hf-ghost { 0% { opacity: 0; transform: scale(1.12); } 28% { opacity: .95; } 100% { opacity: 0; transform: scale(1.01); } }
 @keyframes hf-gone { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hf-body[data-in], .hf-body[data-out], .hf-ghost[data-in] { animation: none; } }
+/* A script that is late, or never comes: the picture enters without it. One rule for both states, so that
+   the entrance goes on when the script takes the hero over in its middle. */
+.hf-body:not([data-in], [data-out], [data-awake]), .hf-body[data-in="early"] { opacity: 0; animation: hf-gather 900ms calc(2500ms + var(--i, 0) * 80ms) cubic-bezier(.16, .8, .3, 1) forwards; }
+.hf-body[data-in="early"] .hf-shadow { animation: hf-shade 400ms ease-out backwards; }
+@keyframes hf-shade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .hf-body[data-in]:not([data-in="early"]), .hf-body[data-out], .hf-ghost[data-in] { animation: none; }
+  .hf-body:not([data-in], [data-out], [data-awake]), .hf-body[data-in="early"] { animation-duration: 1ms; }
+}

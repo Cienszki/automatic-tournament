@@ -1,7 +1,8 @@
 'use client';
 
 // One hero in its box. Its shadow, the picture and the film enter together ("Mgła"): the figure waits for
-// its picture, then gathers out of its own blurred copy.
+// its picture, then gathers out of its own blurred copy. Where the page's script is late or never comes,
+// the style sheet brings it in by itself (`data-in="early"` keeps that entrance going).
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { ResizedImage, type ImageSource } from '../resized-image';
@@ -38,13 +39,20 @@ export function HeroBody({ source, film, main, bottom, vars, host, lazy }: Props
   const ghost = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [idle, setIdle] = useState(true);
+  const [awake, setAwake] = useState(false);
+  const [early, setEarly] = useState(false);
   const stop = useRef<(() => void) | null>(null);
   const moving = useMoving(host, main, film);
   const [entered, isFresh, enter] = useEntrance(ready, moving, main && film !== null);
   const picture = () => body.current?.querySelector('img') ?? null;
 
-  // A picture that was here before the page's script raised no event.
-  useLayoutEffect(() => { if (picture()?.naturalWidth) setReady(true); }, []);
+  // A picture that was here before the page's script raised no event, and may be on the screen already.
+  useLayoutEffect(() => {
+    const img = picture();
+    if (img?.naturalWidth && body.current && Number(getComputedStyle(body.current).opacity) > 0) { setEarly(true); enter(); }
+    if (img?.complete && img.naturalWidth) setReady(true);
+    setAwake(true);
+  }, [enter]);
   useLayoutEffect(() => {
     const img = picture();
     if (!ready || !img?.naturalWidth) return;
@@ -64,11 +72,11 @@ export function HeroBody({ source, film, main, bottom, vars, host, lazy }: Props
   useEffect(() => { if (!moving) stop.current?.(); }, [moving, idle]);
   useEffect(() => () => stop.current?.(), []);
 
-  const come = entered ? '' : undefined;
+  const come = entered ? (early ? 'early' : '') : undefined;
   return (
     <>
-      <canvas ref={ghost} className="hf-soft hf-ghost" style={vars} data-in={come} />
-      <span ref={body} className="hf-body" data-in={come}>
+      <canvas ref={ghost} className="hf-soft hf-ghost" style={vars} data-in={early ? undefined : come} />
+      <span ref={body} className="hf-body" data-in={come} data-awake={awake ? '' : undefined}>
         <canvas ref={shadow} className="hf-soft hf-shadow" style={vars} />
         <ResizedImage source={source} draggable={false} decoding="async" loading={lazy ? 'lazy' : undefined} fetchPriority={main ? 'high' : undefined} style={vars} onLoad={() => setReady(true)} onError={() => setReady(true)} />
         <canvas ref={canvas} className="hf-film" style={vars} />

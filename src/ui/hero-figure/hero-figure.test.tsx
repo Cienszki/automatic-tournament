@@ -37,6 +37,15 @@ describe('HeroFigure', () => {
     act(() => { vi.runAllTimers(); });
     expect(body.hasAttribute('data-in')).toBe(true);
   });
+  it('takes over a hero that came before the script, without a second entrance', () => {
+    const natural = vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(1000);
+    const style = vi.spyOn(window, 'getComputedStyle').mockReturnValue({ opacity: '0.4' } as CSSStyleDeclaration);
+    const { container } = render(<HeroFigure heroId={AXE} />);
+    expect(container.querySelector('.hf-body')?.getAttribute('data-in')).toBe('early');
+    expect(container.querySelector('.hf-ghost')?.hasAttribute('data-in')).toBe(false);
+    style.mockRestore();
+    natural.mockRestore();
+  });
   it('lets the hero that stood here leave while the next one comes', () => {
     vi.useFakeTimers();
     const { container, rerender } = render(<HeroFigure heroId={AXE} />);
