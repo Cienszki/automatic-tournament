@@ -14,6 +14,8 @@ export type RankingRole = keyof typeof RANKING_ROLES;
 
 /** One row of the rankings page (the shape `RankingsView` draws). */
 export interface RankingEntry {
+  /** The player's or the team's id in the statistics. */
+  id: string;
   name: string;
   teamName: string;
   avgScore: number;
@@ -40,7 +42,7 @@ function playerEntry(list: Perf[], avgGameMins: number): RankingEntry {
     for (const k of PARTS) sums[k] += parts[k];
   }
   return {
-    name: player.name,
+    id: list[0].pid, name: player.name,
     teamName: player.team?.name ?? '',
     avgScore: list.reduce((s, p) => s + p.score, 0) / list.length,
     games: list.length,
@@ -66,7 +68,7 @@ export function performanceRankings(model: Model): PerformanceRankings {
     key, byPlayer.filter((list) => list[0].player!.role === role).map((list) => playerEntry(list, avgGameMins)).sort(byScore),
   ])) as Record<RankingRole, RankingEntry[]>;
   const teams = [...group(scored.filter((p) => p.team), (p) => p.tid).values()].map((list) => ({
-    name: list[0].team!.name, teamName: list[0].team!.name,
+    id: list[0].tid, name: list[0].team!.name, teamName: list[0].team!.name,
     avgScore: list.reduce((s, p) => s + p.score, 0) / list.length, games: list.length,
   })).sort(byScore);
   return { ...roles, teams, gameCount: scored.length };

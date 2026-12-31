@@ -63,6 +63,7 @@ function useInView(strip: React.RefObject<HTMLDivElement | null>, key: string, u
 
 /** The current tab of a row: the one at the address, else the one whose address the address starts with. */
 export function currentTab(row: TabRow, here: Place): string | null {
+  if (row.current !== undefined) return row.current;
   const exact = row.tabs.find((x) => samePlace(x.place, here));
   if (exact) return exact.key;
   const path = pathOf(here);

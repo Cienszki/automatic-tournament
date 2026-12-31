@@ -1,0 +1,11 @@
+/* The five, and under each the next ones: four, two in a low window, three on a phone. */
+.totw-next { display: grid; gap: 32px; margin-top: 32px; }
+@container st (max-width: 1023px) { .totw-next .st-li:nth-child(n + 4) { display: none; } }
+@container st (min-width: 1024px) {
+  .totw-five { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .totw-next { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 32px; margin-top: 0; padding-block: 20px 12px; }
+}
+@container page (max-height: 759px) {
+  .totw-next .st-rows { grid-template-rows: repeat(2, var(--row)); }
+  .totw-next .st-li:nth-child(n + 3) { display: none; }
+}

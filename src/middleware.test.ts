@@ -104,6 +104,11 @@ describe('old addresses of the one-page home (WP-09b)', () => {
     ['/pdl-s2?view=groups', '/pdl-s2/tables'],
     ['/pdl-s2?view=groups&group=g1', '/pdl-s2/divisions/g1'],
     ['/pdl?view=playoffs&noredirect=1', '/pdl/playoffs?noredirect=1'],
+    ['/pdl-s2?view=stats', '/pdl-s2/stats'],
+    ['/pdl-s2?view=stats&sv=rekordy', '/pdl-s2/stats/records'],
+    ['/pdl-s2?view=stats&sv=wyscig', '/pdl-s2/stats'],
+    ['/pdl-s2?view=rankings', '/pdl-s2/stats/rankings'],
+    ['/pdl?view=prep&noredirect=1', '/pdl/prep?noredirect=1'],
   ])('sends %s to the page that replaces it', async (path, to) => {
     for (const routing of ['on', 'off'] as const) {
       expect(await redirected(path, routing), `${path} (${routing})`).toEqual({ status: 307, to: `${BASE}${to}` });
@@ -111,8 +116,7 @@ describe('old addresses of the one-page home (WP-09b)', () => {
   });
 
   it.each([
-    '/pdl-s2?view=stats', '/pdl-s2?view=stats&sv=rekordy',
-    '/pdl-s2?view=rankings', '/pdl-s2?view=prep', '/pdl-s2?view=cards', '/pdl-s2?view=pickem', '/pdl-s2?view=my-team', '/pdl-s2?view=start',
+    '/pdl-s2?view=cards', '/pdl-s2?view=pickem', '/pdl-s2?view=my-team', '/pdl-s2?view=start',
     '/pdl-s2?view=nope', '/pdl-s2?team=x', '/pdl-s2/teams?team=', '/pdl-s2/teams/x?team=y', '/pdl-s2/teams/psy', '/pdl-s2/teams/psy/players/doge',
     // Readable names as long as an id.
     '/pdl-s2/teams/najlepszadruzynaliga', '/pdl-s2/teams/psy/players/najlepszadruzynaliga',
