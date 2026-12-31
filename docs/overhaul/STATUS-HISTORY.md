@@ -4,6 +4,10 @@ What `STATUS.md` no longer carries, moved verbatim on 2026-12-16 so that every s
 
 ## Earlier next-step notes
 
+**Replaced by the end of S17b on 2026-12-31:**
+
+**S17b stopped (2026-12-31, Opus): most stats pages have a chosen version; Przygotowanie do meczu was made anew in five versions.** On `wp/98-stats-pages` (worktree `wp-98-stats-pages`, pushed, not merged). The owner chose version 2 of Statystyki's Rankingi, Liderzy, Drużyna tygodnia, Osiągnięcia (with the moving portraits of version 1), Rekordy, Kronika rekordów, Historie, Laboratorium, Dossier gracza, Giełda graczy, Lista tierów, Bliźniacy, Ranking Elo, Odciski drużyn and Kolekcja bohaterów; the corrections asked for are drawn and wait for "approved". Wyścig is scrapped. **Przygotowanie do meczu** is its own page over the whole window, without the tabs of Statystyki and not in the navigation; every version has every function of the live tool, on real data (`x-stats-prep=1` to `5`: Odprawa, Pulpit, Pasy, Oś draftu, Ekran draftu). The owner chose **Pasy**; it now leads through Gracze, Ich drafty, Plan, Draft and Ściąga, and waits for "approved". No choice yet for Bohaterowie, Pokój draftu, Meta, Konstelacja, the heroes' entrance and the quick games. How it is put together: the prototype's `_shared/README.md`; pictures: `docs/overhaul/screens/wp98-*.jpg` on that branch. **Next: continue S17b with the owner's approvals and the open choices.**
+
 **Replaced by S17 on 2026-12-31:**
 
 **WP-93, the owner's corrections on those pages, done (2026-12-29, Opus).** Match window, animations, Swiss and LAN sizes in Firefox, table lines, background lights (`NAVIGATION.md`, end of section 15). The owner chose the tables "Strefy" (2026-12-30), built in **WP-94** with a tab for each group, logos that load once and ahead, and one glow under every final. **WP-95** (branch `wp/95-navigation-fixes`, 2026-12-30) fixes 18 of the 20 points of a critique of the navigation (`NAVIGATION.md`, end of section 15), merged the same day. **WP-96** (branch `wp/96-match-window`, 2026-12-30) does the same for the match window: 9 of 13 points, merged the same day. **WP-97** (branch `wp/97-pages-critique`, 2026-12-30) does it for the tables, Drużyny, Regulamin and Nagrody, merged the same day. Next: S17.
@@ -245,6 +249,7 @@ One line per WP: id, name, branch, state (planned / in progress / in review / me
 
 ## Log
 
+- 2026-12-31 (Opus, S17b done): the owner approved every stats page, Rankingi and Przygotowanie do meczu; Konstelacja renamed Duety i kontry (`/stats/matchups`); the quick games go to their own step S17c (WP-99); merged.
 - 2026-12-31 (Opus, S17b, fourth round): the owner chose Pasy for Przygotowanie do meczu; its views became a chain of steps with a "Dalej" button. Ranking Elo goes by days of games (a long season by rounds), every line reaches today, and equal ratings run side by side.
 - 2026-12-31 (Opus, S17b, third round): the owner chose versions of 15 stats pages and asked for corrections; all drawn (team and player selector of slanted stripes, Laboratorium with a grid, units and zoom, Lista tierów with every function of version 1, Elo lines that end at the real value). Wyścig scrapped. Przygotowanie do meczu made anew in five versions on the live tool's own maths and data. Every function of the five clicked through in Firefox.
 - 2026-12-31 (Opus, S17b, second round): on `wp/98-stats-pages` heroes have three new entrances and Valve's own loops (the main hero, others under the pointer; computers only), and mgła now runs on Drużyny, the match window, a player, the browser's back button and choices inside the stats pages. Still nothing approved.

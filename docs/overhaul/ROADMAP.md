@@ -315,7 +315,7 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 
 #### WP-09f. Statystyki, Rankingi and Przygotowanie do meczu
 
-- **Goal.** Statystyki's places under their two rows of tabs: Przegląd as the open hub, the 23 pages (Zaawansowane is dropped, owner 2026-12-31), Rankingi, and Przygotowanie do meczu as the last page of the category Drużyny.
+- **Goal.** Statystyki's places under their two rows of tabs: Przegląd as the open hub, the pages approved in `NAVIGATION.md` section 15 (S17b; Zaawansowane and Wyścig are dropped, Konstelacja is Duety i kontry), Rankingi, and Przygotowanie do meczu as a page of its own over the whole window, outside the tabs. The three live quick games keep today's look until S17c's design (WP-99).
 - **Files.** `src/app/[tournamentSlug]/(site)/{stats,prep}/`, `src/features/stats/` (the hub from the prototype's `StatsHub.tsx`; the pages through the live catalogue `src/components/stats-hub/catalog.ts`, which moves into the feature), `src/components/tournament/RankingsView.tsx` (moved, on server data), `src/features/draft-prep/`. Deleted: the old home's stats section, `src/lib/stats-lab/build-dataset.ts` and `/api/stats/dataset` when they lose their last user.
 - **Design.** Every page reads WP-15's cached `getCachedDataset` (`/api/v1/stats/dataset`) and `computeTournament`; each page's code is loaded on first use and the next likely pages are prefetched while the visitor reads. Przygotowanie reads the tournament's games from PostgreSQL; the players' public histories stay on their current route until WP-66 parts 2 and 3 store them (if that route needs Firestore, Przygotowanie shows tournament games only and the report says so). Pick'em and Fantasy are places of their own; the category "Zagraj" may list them as tabs that open their own pages (owner, 2026-12-21). **Przegląd has no "Zagraj" block** (the prototype's), so its room goes to more important things (owner, 2026-12-21).
 - **Acceptance.** FEATURES Statystyki rows and rows 14 to 22 of "Pick'em, Fantasy, Przygotowanie, Rankingi, …", each built, dropped by the owner or listed; the hub's season totals, the pages and Rankingi show the same numbers as the published pages (the WP-15 parity); `/stats` and `/rankings` redirect to the new addresses; `/stats` goes into the site map.
@@ -381,6 +381,13 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 - **Design.** Each round puts into the prototype, on its fixtures, every row of `inventory/FEATURES.md` the owner kept that the prototype lacks or has in part, and the new pieces the step names (Wiosenna's match-day columns, PDL S2's LAN bracket as on the live site, every table and bracket fitting any theme). The owner corrects it in rounds, as in S12p, until each page is "approved"; each approved page is recorded in `NAVIGATION.md` section 15 with its prototype address and picker state, the date, each kept row and how it is shown, and its screenshots.
 - **Acceptance.** Every page of the round approved by the owner and recorded; the prototype builds; its unchanged pages look the same (screenshots).
 - **Dependencies.** WP-89 for round 8's phone choice. **Size.** M each, in several branches. **Review.** Opus by playing each branch; then the owner approves.
+
+### WP-99. The quick games of Zagraj
+
+- **Goal.** A few minutes of fun made of the tournament's own data, beside the card game, Pick'em and Fantasy (owner, 2026-12-31). The owner likes the first drawings as a starting point.
+- **Files.** `src/app/prototype/navigation/` first (`_shared/screens/stats98/`: a page of all games, the three live ones in new looks, ten new ones); the real build in `src/features/stats/` once approved.
+- **Design.** S17c: the owner chooses which games stay and corrects them. Open: which open for each kind of tournament (small ones have little data), one puzzle a day for all or endless play, and whether a result is kept or shared.
+- **Acceptance.** Each kept game approved in `NAVIGATION.md` section 15, then built on the cached dataset with its code loaded on first use. **Dependencies.** WP-09f. **Size.** M. **Review.** Opus by playing.
 
 ### WP-10. Start, and the one-page home leaves
 

@@ -392,3 +392,18 @@ Also draw Start with the prizes as a part of it, for a tournament with only one 
 4. Record each approved page in NAVIGATION.md section 15 as in S14. A page not approved keeps this step "stopped".
 End as in PROMPTS.md.
 ```
+
+---
+
+## S17b Design round 10 (WP-98): the other stats pages, Rankingi and Przygotowanie do meczu
+
+The step may take several sittings; each sitting takes a few pages. WP-10 (Start) can be built before it, since Start is approved.
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md ("Design first, then build"), docs/overhaul/NAVIGATION.md (section 15 above all, with Start and Przegląd as approved in S17), docs/overhaul/inventory/FEATURES.md and src/app/prototype/navigation/_shared/README.md. You are running step S17b: design round 10 (WP-98) in the navigation prototype, for the stats pages behind Przegląd, Rankingi and Przygotowanie do meczu. Nothing real is built. The prototype is a throwaway: draw quickly, offer several versions behind the picker where a page has more than one good answer, no tests or reviewer agents.
+1. Open every stats page in the prototype and on the live site, in Firefox, dark and light. List the pages and say in plain words what is wrong with each and what you propose; I choose the order before you draw.
+2. On wp/98-* branches from overhaul, redraw them a few at a time in Przegląd's language: whole heroes never cut by a rectangle, no box in a box, names that shrink and never break, no needless empty space. Check 1920×1080, 2560×1440, 3440×1440, 1280×720 and 390 px.
+3. Show me each page before and after, and take my corrections in rounds until I write "approved" for a page.
+4. Record each approved page in NAVIGATION.md section 15 as in S17. A page not approved keeps this step "stopped".
+End as in PROMPTS.md.
+```

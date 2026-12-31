@@ -78,8 +78,8 @@ Addresses are under `/<slug>` (or the organizer's own domain later, WP-26). They
 | A team | `/<slug>/teams/<team>` | Drużyny | Drużyny |
 | A player | `/<slug>/teams/<team>/players/<player>` | Drużyny | the team |
 | Statystyki | `/<slug>/stats` (Przegląd) | Statystyki | Start |
-| A stats page | `/<slug>/stats/<page>` (`records`, `leaders`, `heroes`, `rankings`… as in the prototype's `STATS_PATHS`); `/<slug>/stats/advanced` | Statystyki | Statystyki |
-| Przygotowanie do meczu | `/<slug>/prep`, `/<slug>/prep/<team>/<team>` | Statystyki (category Drużyny) | Statystyki |
+| A stats page | `/<slug>/stats/<page>` (`records`, `leaders`, `heroes`, `rankings`… as in the prototype's `STATS_PATHS`) | Statystyki | Statystyki |
+| Przygotowanie do meczu | `/<slug>/prep`, `/<slug>/prep/<team>/<team>` (a page of its own, section 15) | Statystyki | Statystyki |
 | Pick'em | `/<slug>/pickem` | Pick'em | Start |
 | Fantasy | `/<slug>/fantasy` | Fantasy | Start |
 | Gra karciana | `/<slug>/cards`, `/<slug>/cards/game`; a duel `/<slug>/cards/duel/<id>` | Gra karciana | Start |
@@ -121,7 +121,7 @@ The look of every page is the prototype's after Round 7; what each page does is 
 - **Terminarz ("Plakat"):** a step as a centred fixtures poster sized to the window, the steps as folder tabs. The title says what the tab does not (a round's dates; a day's stage). Each match carries its day, its group or plain-Polish playoff stage and its Bo; a live row is the loudest (live band, "Na żywo · gra 2", the score, "Oglądaj"). Before the draw: the season's calendar. **Wiosenna and every MMR-limited tournament:** section 9.
 - **Tabela:** standings tables (place, crest, whole name, M, Bilans, +/−, Gry, Pkt; the line of who goes on from the organizer's marks), every group side by side, a group's page with "Kto z kim", the Swiss chart, the LAN qualifier stage by stage, brackets left to right with plain names and no codes. Before the draw: the format with empty tables.
 - **Drużyny:** "Pasy" and "Herb" (section 4). During sign-ups the teams signed up so far, with the places taken.
-- **Statystyki:** Przegląd as an open hub that fills the window and lures visitors into more pages (its repeated items stay, Round 7), **without the prototype's "Zagraj" block** (as approved in section 15, S17); the 23 pages, without Zaawansowane (owner, 2026-12-31); Rankingi; Przygotowanie do meczu as the last page of the category Drużyny. During sign-ups the previous edition's leaders and the all-time records.
+- **Statystyki:** Przegląd as an open hub that fills the window and lures visitors into more pages (its repeated items stay, Round 7), **without the prototype's "Zagraj" block** (as approved in section 15, S17); the pages approved in section 15, without Zaawansowane and Wyścig (owner, 2026-12-31); Rankingi. Przygotowanie do meczu is a page of its own, outside the tabs. During sign-ups the previous edition's leaders and the all-time records.
 - **Pick'em, Fantasy:** remade from scratch as whole systems (owner, 2026-12-21; WP-87, WP-88). The prototype's pages are a starting point for their design only.
 - **Gra karciana:** brings its own full-window frame (WP-40 moves today's game).
 - **Moja drużyna:** the team's desk: the captain's tasks with deadlines, the next match or round, the line-up, availability, results (WP-17 builds it with the captain's commands).
@@ -334,7 +334,7 @@ The scroll bar stands only on pages that scroll, thin and in the page's colours 
 - **Only real dates and limits.** The draw has no date in the data, so it is not a stage on Start; the number of places shows only where the organizer set a limit.
 - **Check pages at 2560×1440 and 3440×1440 too.** Many visitors have these screens; few have a laptop under 1920 px.
 
-**Approved by the owner on 2026-12-31 (S17): Start and Statystyki's Przegląd.** Picker state: design 10, every variant at its default unless named. The other stats pages, Rankingi and Przygotowanie do meczu are **not** approved; S17b designs them.
+**Approved by the owner on 2026-12-31 (S17): Start and Statystyki's Przegląd.** Picker state: design 10, every variant at its default unless named. The other stats pages, Rankingi and Przygotowanie do meczu were approved in S17b (end of this section).
 
 | Page | Address (`?v=10&t=…&s=…`) | How its rows are shown | Screenshots |
 |---|---|---|---|
@@ -347,3 +347,35 @@ The scroll bar stands only on pages that scroll, thin and in the page's colours 
 - **The radar never names a match.** Its words speak of the tool, which is open for every pair of teams. Its three heroes are the next opponent's most played (for a visitor without a team, those of the season's next match). Only a player's link opens on their own pair.
 - **Zaawansowane is gone** from Statystyki, for good.
 - **Letnia uses the font of both PDL seasons, Oxanium** (its own heading font no longer exists). The importer writes it (`scripts/import/legacy-letnia.ts`); a database imported earlier shows it after its next import.
+
+**Approved by the owner on 2026-12-31 (S17b): the pages of Statystyki, Rankingi and Przygotowanie do meczu.** Picker state: design 10, every variant at its default (version 2 of each page, "Mgła" for the heroes' entrance, version 3 "Pasy" of Przygotowanie). Addresses under `/prototype/navigation`, `t=pdl-s2` and `t=wiosenna`, any moment. Screenshots `statystyki-*` and `przygotowanie-*`. How each is put together: the prototype's `_shared/README.md`.
+
+| Page | Address | How it is shown |
+|---|---|---|
+| Rankingi | `/stats/rankings` | "Scena": the best three as whole heroes, the rest as a list |
+| Liderzy | `/stats/leaders` | "Podium" |
+| Drużyna tygodnia (kolejki) | `/stats/team-of-the-week` | "Pasy": five slanted stripes by position; the hero of the open one moves by itself |
+| Osiągnięcia | `/stats/achievements` | "Gablota" with the portraits scattered and drifting |
+| Rekordy | `/stats/records` | "Galeria" |
+| Kronika rekordów | `/stats/chronicle` | "Schody": every holder on a step alike: value, face, name; all categories visible |
+| Historie | `/stats/stories` | "Scena", with previous and next |
+| Laboratorium | `/stats/lab` | "Mapa": named axes with units, grid, medians, r, the values at the cursor, zoom by dragging; also as a table |
+| Dossier gracza | `/stats/dossier` | "Plakat"; the selector is a band of team stripes, the open one holds its five with their positions |
+| Giełda graczy | `/stats/stocks` | "Notowania" with a moving ticker |
+| Lista tierów | `/stats/tiers` | "Półki", with everything the live page does: heroes and players, positions, an own list by dragging, start again, download as a picture |
+| Bliźniacy | `/stats/twins` | "Lustro", the same selector |
+| Ranking Elo | `/stats/elo` | "Linie": by days of games, a long season by its rounds or weeks; every line reaches today, equal ratings run side by side, a dotted pointer leads to the crest |
+| Odciski drużyn | `/stats/fingerprints` | "Koło", the band of team stripes |
+| Kolekcja bohaterów | `/stats/collection` | "Album", the band of team stripes |
+| Bohaterowie | `/stats/heroes` | "Ściana" |
+| Pokój draftu | `/stats/draft` | "Kroki" |
+| Meta tygodnia | `/stats/meta` | "Scena" |
+| Duety i kontry (was Konstelacja) | `/stats/matchups` | "Towarzystwo": a hero, their best company and hardest rivals |
+| Przygotowanie do meczu | `/prep`; `u=captain` for a captain's own match | "Pasy": a page of its own over the whole window. Steps Gracze, Ich drafty, Plan, Draft, Ściąga with "Dalej" always in one place; the draft's strip stays at the bottom. Every function of the live tool. A phone has a shorter page: rivals, their drafts, the sheet |
+
+- **Przygotowanie do meczu is not in the navigation and has no tabs of Statystyki.** Its ways in: Przegląd's radar, a match, my team, Terminarz, the search.
+- **Wyścig is out.**
+- **Zagraj is not approved.** The quick games (three live ones and ten new) get their own step (S17c); the prototype's are the starting point. Until then the three live games stay as they are.
+- **A whole hero never stands behind a rectangle, comes out of the mist and then moves** without a blink, a shadow of its own or a visible change from picture to film.
+
+**Where every place stands (2026-12-31).** Real: Terminarz and the match window, Tabela and Drabinka, Drużyny with the team and the player, Regulamin, Nagrody, Prywatność, the frame with the search and the phone's navigation. Approved, not built: Start, Statystyki with the pages above, Przygotowanie do meczu (S18). Drawn in the prototype but not approved: Pick'em (WP-87), Fantasy (WP-88), Moja drużyna (WP-17), the caster corner, the account, sign-in and notifications (WP-38), the quick games (S17c). Not designed for the new look: the team's sign-up form (WP-44), the organizer's panel (WP-41 and WP-42 to WP-46). The card game moves as it is (WP-40).
