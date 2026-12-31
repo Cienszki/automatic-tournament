@@ -23,6 +23,8 @@
 
 @media (max-width: 1500px) and (min-width: 1024px) { .mine-wrap { column-gap: 48px; } .mine-head > .band-area-in { gap: 16px; } .mine-head .band-area-in > :first-child { width: 72px !important; height: 72px !important; } .mine-todos li { flex-direction: column; gap: 2px; } .mine-stand:not([data-hero]) > * { width: 88px !important; height: 88px !important; } }
 @media (max-width: 1023px) {
+  /* The outermost figures may reach past the edge of a phone; the page stays as wide as the window. */
+  .band-first { overflow-x: clip; }
   .mine-wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .mine-line { --up: clamp(170px, 48vw, 380px); --foot: 100px; } .mine-line[data-faces] { --up: 76px; }
   .mine-stand:not([data-hero]) > * { width: 58px !important; height: 58px !important; }
