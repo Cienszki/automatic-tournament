@@ -16,7 +16,7 @@ import { bestSeries, profiles, qualified, scored, seasonPeriods, seasonWeeks } f
 import { Avatar, C, HeroImg, LabView, TeamLogo, WithModel, ink, mix, onDark, useHeaderFont } from '@/components/stats-lab/kit';
 import { GROUP_LABEL, PAGES, pageTitle, type PageGroup } from './catalog';
 import { useTournament } from '@/context/TournamentContext';
-import { useStatsNav } from './nav';
+import { useStatsNav } from '@/features/stats/components/games/nav';
 import { count, plural } from '@/lib/plural';
 
 export interface Finding { visual: React.ReactNode; line: React.ReactNode }

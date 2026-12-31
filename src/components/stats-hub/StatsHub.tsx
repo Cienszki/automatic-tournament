@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { LabEmbedded, loadStatsModel, useStatsKey } from '@/components/stats-lab/kit';
 import { ScaledStage } from '@/components/ui/ScaledStage';
 import { ADVANCED, ADVANCED_GROUPS, GROUP_LABEL, MATCH_PREP, OVERVIEW, PAGES, PAGE_BY_ID, pageTitle, type PageGroup, type StatsPage } from './catalog';
-import { StatsNavCtx, type StatsNav } from './nav';
+import { StatsNavCtx, type StatsNav } from '@/features/stats/components/games/nav';
 import { baseAssets, lowDataMode, warmer } from './assets';
 import { overviewAssets } from './overview-assets';
 

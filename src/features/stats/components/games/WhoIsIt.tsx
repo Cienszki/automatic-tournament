@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable max-lines-per-function -- the live game moved as it is; its new design (S17c) replaces it */
+
 // "Kto to?" (was #44), reworked. What changed and why:
 //  - clues no longer appear on a hidden timer: you ask for the next one (and see what it costs)
 //  - questions get harder as you go — the first ones are about the season's best-known names,
@@ -14,15 +16,15 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Lightbulb, Repeat, Scissors, Share2 } from 'lucide-react';
 import { useTournament } from '@/context/TournamentContext';
-import type { Model, PlayerX, TeamX, HeroX } from '@/lib/stats-lab/derive';
-import { rankPlayers, topPerfs } from '@/lib/stats-lab/derive';
-import { eloTable } from '@/lib/stats-lab/teasers';
-import { heroName } from '@/lib/stats-lab/heroes';
-import { fmtClock, metric, type MetricKey } from '@/lib/stats-lab/metrics';
-import { qualified } from '@/lib/stats-lab/season';
-import { Avatar, C, HeroImg, HeroRender, LabTitle, LabView, TeamLogo, WithModel, ink, mix, onDark, useHeaderFont, useStatsKey } from '@/components/stats-lab/kit';
-import { PAGE_BY_ID } from '../catalog';
-import { useStatsNav, useStored } from '../nav';
+import type { Model, PlayerX, TeamX, HeroX } from '../../domain/derive';
+import { rankPlayers, topPerfs } from '../../domain/derive';
+import { eloTable } from '../../domain/teasers';
+import { heroName } from '../../domain/heroes';
+import { fmtClock, metric, type MetricKey } from '../../domain/metrics';
+import { qualified } from '../../domain/season';
+import { Avatar, C, HeroImg, HeroRender, LabTitle, TeamLogo, ink, mix, onDark, useHeaderFont, useStatsKey } from '@/components/stats-lab/kit';
+import { STATS_PAGES } from '../../domain/pages';
+import { useStatsNav, useStored } from './nav';
 import { count, plural } from '@/lib/plural';
 
 const ROUNDS = 8;
@@ -192,7 +194,7 @@ function spareFor(model: Model, q: Question, seed: number): Question | null {
 
 interface Best { best?: number; played?: number }
 
-function Quiz({ model }: { model: Model }) {
+export function WhoIsIt({ model }: { model: Model }) {
   const font = useHeaderFont();
   const nav = useStatsNav();
   const statsKey = useStatsKey();
@@ -321,7 +323,7 @@ function Quiz({ model }: { model: Model }) {
                 <div className="text-sm leading-relaxed" style={{ color: C.text }}>{q.explain}</div>
                 <div className="flex gap-2">
                   <button type="button" onClick={next} className="rounded-lg px-5 py-2 text-xs font-bold uppercase tracking-widest text-white" style={{ background: C.primary }}>{round + 1 < quiz.length ? 'Dalej ↵' : 'Wynik ↵'}</button>
-                  <button type="button" onClick={() => nav?.go(q.page)} className="rounded-lg px-4 py-2 text-xs font-bold uppercase tracking-widest" style={{ background: ink(8), color: onDark(C.secondary) }}>{PAGE_BY_ID.get(q.page)?.title ?? 'Więcej'} ›</button>
+                  <button type="button" onClick={() => nav?.go(q.page)} className="rounded-lg px-4 py-2 text-xs font-bold uppercase tracking-widest" style={{ background: ink(8), color: onDark(C.secondary) }}>{STATS_PAGES.find((p) => p.id === q.page)?.title ?? 'Więcej'} ›</button>
                 </div>
               </motion.div>
             ) : (
@@ -380,8 +382,4 @@ function Quiz({ model }: { model: Model }) {
       </div>
     </>
   );
-}
-
-export default function QuizPage() {
-  return <LabView><WithModel>{m => <Quiz model={m} />}</WithModel></LabView>;
 }

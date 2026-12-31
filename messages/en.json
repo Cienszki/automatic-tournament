@@ -2282,6 +2282,7 @@
       "allTime": "All-time records",
       "champion": "champion: {team}",
       "teams": "{n, plural, one {# team} other {# teams}}"
-    }
+    },
+    "gameFailed": "The season could not be loaded. Refresh the page."
   }
 }

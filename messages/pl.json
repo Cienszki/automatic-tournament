@@ -2383,6 +2383,7 @@
       "allTime": "Rekordy wszech czasów",
       "champion": "mistrz: {team}",
       "teams": "{n, plural, one {# drużyna} few {# drużyny} many {# drużyn} other {# drużyny}}"
-    }
+    },
+    "gameFailed": "Nie udało się wczytać sezonu. Odśwież stronę."
   }
 }
