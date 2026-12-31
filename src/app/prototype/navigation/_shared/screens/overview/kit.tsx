@@ -63,7 +63,7 @@ export function Figure({ heroId, className, style, face, zoom = 1.5, wide = 1, a
   return (
     <span ref={host} aria-hidden className={cn('ov-fig', className)} data-face={face ? '' : undefined} style={style}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {old && gone && <img key={`old ${old}`} src={sized(old, w)} alt="" draggable={false} style={gone.vars} data-out="" />}
+      {old && gone && <span key={`old ${old}`} className="ov-body" data-out=""><img src={sized(old, w)} alt="" draggable={false} style={gone.vars} /></span>}
       <HeroBody key={src} src={sized(src, w)} name={name} main={w === 1080 && !face} vars={vars} host={host} />
     </span>
   );
