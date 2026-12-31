@@ -399,6 +399,7 @@ test("a match opens over a team's page and a player's panel: the arrows are its 
     await closed(at);
     expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
     await opener.click();
+    await page.waitForURL((url) => url.pathname.includes('/matches/'));
     await expect(window_).toBeVisible();
     await page.keyboard.press('Escape');
     await closed(at);
