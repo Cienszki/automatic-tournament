@@ -47,7 +47,7 @@ describe('a step of Terminarz', () => {
   });
 
   it('says that a new time was proposed for an agreed match', () => {
-    show(testView('mmr-limited', [matchRow({ id: 'm1', scheduleState: 'proposed' })], { proposals: [{ matchId: 'm1', originalAt: day(0), proposedAt: day(1) }] }));
+    show(testView('mmr-limited', [matchRow({ id: 'm1', scheduleState: 'proposed' })], { proposals: [{ matchId: 'm1', teamId: 'a', originalAt: day(0), proposedAt: day(1) }] }));
     expect(screen.getByText('Zmiana terminu')).toBeInTheDocument();
     expect(screen.getByText('18:00')).toBeInTheDocument();
   });

@@ -7,7 +7,7 @@ import React, { createContext, useContext } from 'react';
 import { motion } from 'framer-motion';
 import { Avatar, C, HeroImg, TeamLogo, Tip, TipBody, ink, mix, useHeaderFont, useMetals } from '@/components/stats-lab/kit';
 import { useFitText } from '@/components/teams-section/fit';
-import { TIER, tierOf, type GCard } from '@/lib/card-lab/cards';
+import { TIER, tierOf, type CardOnShow } from '@/lib/card-lab/cards';
 import { KEYWORD, baseMight } from '@/lib/card-lab/outposts';
 
 export const RATIO = 1.42;
@@ -17,7 +17,7 @@ export const FitScaleCtx = createContext(1);
 export const useFitScale = () => useContext(FitScaleCtx);
 
 /** Explains a card on hover: what it does in the game, and where it comes from */
-export function CardTip({ c }: { c: GCard }) {
+export function CardTip({ c }: { c: CardOnShow }) {
   const k = KEYWORD[c.role];
   return (
     <TipBody title={`${c.name} · ${k.name} · siła ${baseMight(c)}`}>
@@ -47,7 +47,7 @@ const FOIL_CSS = `
  * `selected` glows in the secondary colour, `dim` fades it; `children` are drawn on top (inside the card).
  */
 export function CardFace({ c, w, selected, dim, onClick, tip = true, children }: {
-  c: GCard; w: number; selected?: boolean; dim?: boolean; onClick?: () => void; tip?: boolean; children?: React.ReactNode;
+  c: CardOnShow; w: number; selected?: boolean; dim?: boolean; onClick?: () => void; tip?: boolean; children?: React.ReactNode;
 }) {
   const h = Math.round(w * RATIO);
   const s = w / 200;

@@ -11,7 +11,7 @@
 // Points: taking over an objective = 1 (Roshan 2); at the start of your turn every objective you own
 // and still stand on = 1. First to 10 wins. Card quality = strength (siła); cards cost nothing.
 
-import { shuffle, TOTW_STRENGTH, type GCard, type RoleKey } from './cards';
+import { shuffle, TOTW_STRENGTH, type GCard, type RoleKey, type CardWorth } from './cards';
 
 export type Side = 0 | 1;
 export type Loc = 'base' | 0 | 1 | 2;
@@ -133,10 +133,10 @@ export interface OState {
 // ── Strength ──────────────────────────────────────────────────────────────
 
 /** 2–6 from the card's rating (the player's performance in that series) */
-export const cardStrength = (c: GCard) => STRENGTH.min + Math.round((STRENGTH.max - STRENGTH.min) * Math.max(0, Math.min(1, (c.ovr - 45) / 54)) ** STRENGTH.curve);
-const roleMod = (c: GCard) => (c.role === 'Offlane' ? 1 : c.role === 'Hard Support' || c.role === 'Soft Support' ? -1 : 0);
+export const cardStrength = (c: CardWorth) => STRENGTH.min + Math.round((STRENGTH.max - STRENGTH.min) * Math.max(0, Math.min(1, (c.ovr - 45) / 54)) ** STRENGTH.curve);
+const roleMod = (c: CardWorth) => (c.role === 'Offlane' ? 1 : c.role === 'Hard Support' || c.role === 'Soft Support' ? -1 : 0);
 /** Strength of a card in hand (no board bonuses) */
-export const baseMight = (c: GCard) => Math.max(1, cardStrength(c) + (c.totw ? TOTW_STRENGTH : 0) + roleMod(c));
+export const baseMight = (c: CardWorth) => Math.max(1, cardStrength(c) + (c.totw ? TOTW_STRENGTH : 0) + roleMod(c));
 
 export function strengthParts(s: OState, u: OUnit, defending = false): Part[] {
   const parts: Part[] = [{ kind: 'card', label: 'Karta', v: cardStrength(u.card) }];

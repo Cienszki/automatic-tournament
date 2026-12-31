@@ -24,7 +24,7 @@ export interface SiteFeatures {
 /** Who is looking, as far as the rail cares; known only after the page is shown. */
 export interface Visitor {
   /** The visitor's team in this tournament (captain or on its roster), with its name in addresses and the team it plays next. */
-  team: { id: string; slug: string; rival?: string | null } | null;
+  team: { id: string; slug: string; rival?: string | null; captain?: boolean } | null;
   /** A caster of this tournament. */
   caster: boolean;
   /** A captain's task is open (WP-17 brings the tasks; false until then). */

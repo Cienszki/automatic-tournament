@@ -57,6 +57,8 @@ export interface SeasonMatch {
   nextLoser: string | null;
   /** The new time a captain proposed for a match that already has one. */
   proposedAt: number | null;
+  /** The team whose captain waits for an answer to a proposed time, the first one or a new one. */
+  askedBy: string | null;
   casters: MatchCaster[];
   /** The players who come in for somebody. */
   standins: { teamId: string; name: string }[];
@@ -153,7 +155,7 @@ export function buildSeason(rows: ScheduleRows, { format, captainsSchedule, loca
       replaces: m.replacesMatchId, replacedBy: replacedBy.get(m.id) ?? null,
       bracket: rounds.get(m.id) ?? null, position: m.bracketPosition ?? 0, side: m.bracketSide,
       feeders: { a: feeders.get(`${m.id}:a`) ?? null, b: feeders.get(`${m.id}:b`) ?? null }, nextWinner: m.nextWinnerMatchId, nextLoser: m.nextLoserMatchId,
-      proposedAt: proposedAt === at ? null : proposedAt,
+      proposedAt: proposedAt === at ? null : proposedAt, askedBy: status === 'upcoming' ? proposal?.teamId ?? null : null,
       casters: castersOf(casters.get(m.id) ?? []),
       standins: (standins.get(m.id) ?? []).map((s) => ({ teamId: s.teamId, name: s.nickname.trim() })),
     };

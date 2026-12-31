@@ -8,11 +8,11 @@
 
 export type { ScheduleRows } from './domain/rows';
 export { buildSeason, isWalkover, matchAt, neighbours, recordBefore, type Season, type SeasonMatch } from './domain/season';
-export { buildSteps, isDated, openingStep, stepAt, stepOf, type Step } from './domain/steps';
+export { buildSteps, isDated, matchesAhead, openingStep, stepAt, stepOf, type Step } from './domain/steps';
 export { stepTabs, type StepTab } from './domain/step-tabs';
 export { seasonCalendar } from './domain/calendar';
 export { buildView, type ScheduleView } from './domain/view';
-export { kindWords, matchContext, matchTitle, momentWords, stepName, untilWords, type Words } from './domain/words';
+export { dayWords, kindWords, matchContext, matchTitle, momentWords, sideWords, stepName, timeWords, untilWords, weekday, type Words } from './domain/words';
 export { matchSlugs, type SluggedMatch, type SlugContext } from './domain/match-slugs';
 export { groupAt } from './domain/group-slugs';
 export { playedAt, type PlayedMatch } from './domain/played-at';

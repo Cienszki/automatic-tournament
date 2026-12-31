@@ -11,7 +11,7 @@ const LAN_BEST_OF = { early: 3, final: 5 };
 
 const NOTHING = {
   stageId: '', stageKind: 'bracket', kind: 'regular', groupId: null, matchday: null, a: null, b: null, status: 'upcoming', at: null, deadline: null, end: 0,
-  scoreA: null, scoreB: null, winnerId: null, forfeitTeamId: null, replaces: null, replacedBy: null, nextLoser: null, proposedAt: null, casters: [], standins: [],
+  scoreA: null, scoreB: null, winnerId: null, forfeitTeamId: null, replaces: null, replacedBy: null, nextLoser: null, proposedAt: null, askedBy: null, casters: [], standins: [],
 } as const satisfies Partial<SeasonMatch>;
 
 /** A single bracket for `teams` (rounded up to a power of two) before anybody is in it. */
