@@ -120,7 +120,7 @@ export function PickemTeaser() {
   if (won && !teams.some((x) => x.id === won)) teams[teams.length - 1] = season.champion!;
   return (
     <Area to={{ kind: 'pickem' }} label={t('phone.words.pickem')} className="sb-game">
-      <p className="sb-ask font-logik-extended-bold">{won ? t('band.whoWon') : t('band.whoWins')}</p>
+      <div className="sb-game-head"><p className="sb-ask font-logik-extended-bold">{won ? t('band.whoWon') : t('band.whoWins')}</p><Play to={{ kind: 'pickem' }}>{open ? t('band.play') : t('band.see')}</Play></div>
       <ol className="sb-shares">
         {teams.map((x, i) => (
           <li key={x.id} data-out={won && won !== x.id ? '' : undefined} style={{ ['--c' as string]: teamColor(x), ['--n' as string]: PICK_SHARES[i] / PICK_SHARES[0] }}>
@@ -130,7 +130,6 @@ export function PickemTeaser() {
           </li>
         ))}
       </ol>
-      <div className="sb-game-foot"><Play to={{ kind: 'pickem' }}>{open ? t('band.play') : t('band.see')}</Play></div>
     </Area>
   );
 }
@@ -147,7 +146,7 @@ function FantasyTeaser() {
   const max = Math.max(...five.map((p) => found.scores.get(p.id)!));
   return (
     <Area to={{ kind: 'fantasy' }} label={t('phone.words.fantasy')} className="sb-game">
-      <p className="sb-ask font-logik-extended-bold">{t('band.bestFive')}</p>
+      <div className="sb-game-head"><p className="sb-ask font-logik-extended-bold">{t('band.bestFive')}</p><Play to={{ kind: 'fantasy' }}>{season.phase === 'over' ? t('band.see') : t('band.play')}</Play></div>
       <ol className="sb-five">
         {five.map((p) => {
           const n = found.scores.get(p.id)!;
@@ -163,7 +162,6 @@ function FantasyTeaser() {
           );
         })}
       </ol>
-      <div className="sb-game-foot"><Play to={{ kind: 'fantasy' }}>{season.phase === 'over' ? t('band.see') : t('band.play')}</Play></div>
     </Area>
   );
 }
@@ -180,7 +178,7 @@ export function GamesBand() {
     <div className="sb-games" data-n={n}>
       {pickem && <PickemTeaser />}
       {fantasy && <FantasyTeaser />}
-      {cards && <Area to={{ kind: 'cards' }} label={t('phone.words.cards')} className="sb-game"><p className="sb-ask font-logik-extended-bold">{t('band.lastCards')}</p><CardFan /><div className="sb-game-foot"><Play to={{ kind: 'cards' }}>{t('band.play')}</Play></div></Area>}
+      {cards && <Area to={{ kind: 'cards' }} label={t('phone.words.cards')} className="sb-game"><div className="sb-game-head"><p className="sb-ask font-logik-extended-bold">{t('band.lastCards')}</p><Play to={{ kind: 'cards' }}>{t('band.play')}</Play></div><CardFan /></Area>}
     </div>
   );
 }

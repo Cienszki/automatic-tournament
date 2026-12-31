@@ -17,12 +17,11 @@ import { StagePart } from './Stage';
 import { nowOf } from './stages';
 import { ONE_PRIZE, TWO_PRIZES } from '../../_shared/fixtures/startGames';
 import { useMoment } from './moment/model';
-import { Area, HOVERS } from './start/Area';
+import { Area } from './start/Area';
 import { CasterBand, GamesBand, PickemTeaser, PrizesBand, RecordCard, TeamCard } from './start/Bands';
 import { Hero, HERO_STYLES } from './start/Hero';
 import { useKit } from './start/media';
 import { MINE, MyTeamBand } from './start/Mine';
-import { SocialFoot } from './start/Words';
 import './start.css';
 
 // -- Below the first screen ------------------------------------------------------------------------
@@ -100,12 +99,11 @@ export function Start() {
   const glow = useVariant('glow', 'Poświata pod logo', ['Wyłączona', 'Włączona']) === 2;
   const pool = [null, ONE_PRIZE, TWO_PRIZES][useVariant('start-prizes', 'Nagrody na Starcie', ['Jak w turnieju', 'Jedna', 'Dwie']) - 1];
   const mine = useVariant('mine', 'Moja drużyna na Starcie', MINE);
-  const hover = useVariant('hover', 'Najechanie na część', HOVERS);
   const moment = useMoment();
   const prizes = pool && <PrizesBand pool={pool} />;
   const over = season.phase === 'over';
   return (
-    <div className="v9-start" data-hover={hover}>
+    <div className="v9-start">
       <h1 data-screen-title tabIndex={-1} className="sr-only">{tournament?.name ?? t('words.start')}</h1>
       <Hero n={style} glow={glow} prizes={!pool} media={media} cue={<ScrollCue target="v9-below" />} />
       <div id="v9-below">
@@ -115,7 +113,6 @@ export function Start() {
           {prizes}
           <div className="sb-two"><TeamCard />{season.drawn ? <RecordCard /> : season.has.pickem && <PickemTeaser />}</div>
           {season.drawn && <GamesBand />}
-          <SocialFoot />
         </div>
       </div>
     </div>

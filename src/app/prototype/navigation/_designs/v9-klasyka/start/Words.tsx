@@ -1,7 +1,7 @@
 'use client';
 
 // The words of Start's first screen: the tournament's title, its description, and the links row (Discord,
-// Zwiastun, Regulamin, Nagrody, Inne turnieje); the socials close the page.
+// Zwiastun, Regulamin, Nagrody, Inne turnieje), and the socials under it.
 
 import { ChevronDown, Youtube } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -23,6 +23,7 @@ export function Words({ prizes }: { prizes: boolean }) {
       <h2 className="st-title font-logik-extended-bold">{tournament?.heroTitle || tournament?.name}</h2>
       {description ? <p className="st-desc">{description}</p> : null}
       <LinksRow prizes={prizes} />
+      <Socials />
     </div>
   );
 }
@@ -103,11 +104,11 @@ function Editions() {
   );
 }
 
-/** Where else the tournament is, at the very end of Start. Discord has its button on the first screen. */
-export function SocialFoot() {
+/** The other places of the tournament, as icons under the Discord button. */
+function Socials() {
   const links = useSocialLinks().filter((x) => x.key !== 'discord');
   if (!links.length) return null;
-  return <div className="sb-social">{links.map(({ key, name, href, Icon }) => <a key={key} href={href} target="_blank" rel="noopener noreferrer"><Icon width={20} height={20} />{name}</a>)}</div>;
+  return <div className="st-social">{links.map(({ key, name, href, Icon }) => <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}><Icon width={21} height={21} /></a>)}</div>;
 }
 
 /** Discord, Zwiastun, Regulamin, Nagrody and Inne turnieje, on the first screen. */

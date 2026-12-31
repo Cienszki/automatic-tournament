@@ -20,7 +20,7 @@
 /* One team, on the page itself, drawn like the record beside it. */
 .sb-team { min-height: 236px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 36px; align-items: center; } .sb-team:empty { display: block; }
 .sb-team-name { color: var(--ink-title); text-transform: uppercase; } .sb-team-line { display: block; margin-top: 8px; font-size: 16px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-.sb-team ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 24px; } .sb-team li { min-width: 0; display: grid; justify-items: center; gap: 8px; }
+.sb-team ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 24px; } .sb-team li { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; }
 .sb-player { text-align: center; font-size: 13.5px; font-weight: 600; color: var(--ink); }
 
 /* The record beaten last. */
@@ -49,10 +49,8 @@
 .sb-fan > span { position: absolute; left: 50%; top: 14px; margin-left: calc(var(--w) / -2); transform: translate(calc(var(--i) * var(--w) * .72), calc(var(--i) * var(--i) * 18px)) rotate(calc(var(--i) * 8deg)); transition: transform 260ms var(--v9-ease); }
 .sb-area:hover .sb-fan > span { transform: translate(calc(var(--i) * var(--w) * .8), calc(var(--i) * var(--i) * 18px - 6px)) rotate(calc(var(--i) * 10deg)); }
 .sb-game, .sb-game > .sb-area-in { display: flex; flex-direction: column; } .sb-game > .sb-area-in { flex: 1; }
-.sb-game-foot { margin-top: auto; padding-top: 20px; }
-
-/* Where else the tournament is: the last line of the page. */
-.sb-social { display: flex; flex-wrap: wrap; gap: 12px 32px; font-size: 14px; font-weight: 600; color: var(--ink-muted); } .sb-social a { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; } .sb-social a:is(:hover, :focus-visible) { color: var(--ink-heading); }
+/* The title and its button on one line. */
+.sb-game-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 34px; margin-bottom: 18px; } .sb-game-head > .sb-ask { margin: 0; min-width: 0; } .sb-play { flex: none; }
 
 /* Nagrody, one or two: one quiet line, the metal only in the number. */
 .sb-prizes { display: flex; flex-wrap: wrap; gap: 20px 72px; align-items: center; }
@@ -62,6 +60,7 @@
 .sb-prize { display: flex; align-items: center; gap: 14px; font-size: 18px; line-height: 1.2; color: var(--ink-title); } .sb-prize img { height: 58px; width: auto; max-width: 96px; object-fit: contain; } .sb-prize [data-cash] { font-size: 30px; white-space: nowrap; }
 .sb-won { display: flex; align-items: center; gap: 10px; padding-left: 18px; border-left: 1px solid var(--line-strong); font-size: 15px; font-weight: 600; color: var(--ink); } .sb-won:hover { text-decoration: underline; text-underline-offset: 4px; }
 
+@media (max-width: 1500px) and (min-width: 1024px) { .sb-game-head > .sb-ask { font-size: 19px; } .sb-game-head { gap: 10px; } .sb-play { padding-inline: 13px; font-size: 10.5px; } }
 @media (max-width: 1023px) {
   .sb { gap: 48px; padding-block: 8px 56px; } .sb-first { padding-block: 24px 0; }
   .sb-two, .sb-games[data-n], .v9-stage-now { grid-template-columns: minmax(0, 1fr); } .v9-stage-now { margin-top: 32px; } .v9-stage { padding-block: 28px 40px; }

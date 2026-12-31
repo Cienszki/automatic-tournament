@@ -91,8 +91,8 @@ export const pl = {
   },
   hero: { noTime: 'Termin do ustalenia', places: '{in} z {all, plural, one {# miejsca} other {# miejsc}} zajęte' },
   band: {
-    place: '{n}. miejsce', todo: 'Do zrobienia', todoN: '{n, plural, one {# rzecz do zrobienia} few {# rzeczy do zrobienia} many {# rzeczy do zrobienia} other {# rzeczy do zrobienia}}', cmp: { place: 'Miejsce', record: 'Bilans', form: 'Ostatnie mecze', score: 'Pkt fantasy na grę' }, perGameLong: 'Punkty fantasy na grę i najczęściej grany bohater', noCaster: 'Mecze bez castera', more: '{n, plural, one {# mecz} few {# mecze} many {# meczów} other {# meczu}}',
-    whoWins: 'Kto wygra turniej?', whoWon: 'Kto miał wygrać?', bestFive: 'Najlepsza piątka', lastCards: 'Karty z ostatniego meczu',
+    place: '{n}. miejsce', todo: 'Do zrobienia', todoN: '{n, plural, one {# rzecz do zrobienia} few {# rzeczy do zrobienia} many {# rzeczy do zrobienia} other {# rzeczy do zrobienia}}', cmp: { place: 'Miejsce', record: 'Bilans', form: 'Ostatnie mecze', score: 'Pkt fantasy na grę', mmr: 'MMR drużyny' }, rivalUnknown: 'Rywal', rivalAtStart: 'Będzie znany po starcie turnieju.', lastRival: 'Ostatni mecz {score}', perGameLong: 'Punkty fantasy na grę i najczęściej grany bohater', noCaster: 'Mecze bez castera', more: '{n, plural, one {# mecz} few {# mecze} many {# meczów} other {# meczu}}',
+    whoWins: 'Kto wygra turniej?', whoWon: 'Kto miał wygrać?', bestFive: 'Najlepsza piątka', lastCards: 'Ostatnie karty',
     rival: 'Następny rywal', playUntil: 'do rozegrania do {date}', you: 'Twoje liczby', perGame: 'pkt fantasy na grę', onRole: 'z {n} na pozycji', newRecord: 'Najnowszy rekord', play: 'Zagraj', see: 'Zobacz',
     noCasterN: '{n, plural, one {# mecz bez castera} few {# mecze bez castera} many {# meczów bez castera} other {# meczu bez castera}}',
     alive: 'w grze: {n} z {all, plural, one {# drużyny} other {# drużyn}}', format: 'Format', rounds: '{n, plural, one {# runda} few {# rundy} many {# rund} other {# rundy}}', groups: '{n, plural, one {# grupa} few {# grupy} many {# grup} other {# grupy}}',

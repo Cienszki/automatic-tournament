@@ -36,8 +36,10 @@ interface Mine {
   season: Season; us: Side; rival: Side | null; next: SeasonMatch | null;
   /** When the next match is; null when the first screen already says it. */
   when: string | null;
+  /** Swiss rounds still to be paired. */
+  rounds: string[];
   todo: Todo[]; hasTasks: boolean; five: Player[]; me: Player | null; myPlace: { place: number; of: number; value: number } | null;
-  scoreOf: (id: string) => number | null; heroOf: (id: string) => number;
+  sideOf: (x: Team) => Side; scoreOf: (id: string) => number | null; heroOf: (id: string) => number;
 }
 
 function useMine(moment: Moment | null): Mine | null {
@@ -69,6 +71,7 @@ function useMine(moment: Moment | null): Mine | null {
   return {
     season, us: sideOf(team), rival: opp ? sideOf(opp) : null, next,
     when: shown || !next ? null : at ? `${at.weekday} ${at.dateLong}, ${at.time}` : next.deadline ? t('band.playUntil', { date: words(next.deadline, season.zone).dateLong }) : t('hero.noTime'),
+    rounds: season.drawn && season.phase === 'stage' ? season.units.filter((u) => u.pending !== undefined).map((u) => u.label) : [],
     todo: tasks.list.filter((x) => !x.done).slice(0, 4).map((x) => {
       const d = x.due ? words(x.due, season.zone) : null;
       const late = !!x.due && x.due < now;
@@ -80,7 +83,7 @@ function useMine(moment: Moment | null): Mine | null {
     }),
     hasTasks: tasks.list.length > 0, five: team.players.filter((p) => !p.substitute).slice(0, 5), me: persona.player,
     myPlace: i < 0 ? null : { place: i + 1, of: same.length, value: same[i].value },
-    scoreOf: (id) => value.get(id) ?? null,
+    sideOf, scoreOf: (id) => value.get(id) ?? null,
     heroOf: (id) => (season.hasStats ? season.model.playerById.get(id)?.heroes.find((h) => h.heroId)?.heroId : 0) ?? 0,
   };
 }
@@ -179,32 +182,43 @@ function Tasks({ m }: { m: Mine }) {
 
 // -- 3. Pojedynek: the two teams against each other --------------------------------------------------
 
+/** Against the next rival; before it is known, against an empty place; when all is played, the last rival. */
 function Duel({ m }: { m: Mine }) {
   const t = useTranslations('v9');
-  const { us, rival } = m;
-  if (!rival) return <Columns m={m} />;
-  const better = (a: number | null, b: number | null, low = false) => (a === null || b === null || a === b ? null : (low ? a < b : a > b) ? 'a' : 'b');
+  const { us, season } = m;
+  const last = !m.next && !m.rounds.length ? season.lastOf(us.team.id) : null;
+  const lastTeam = last ? season.opponent(last, us.team.id) : null;
+  const rival = m.rival ?? (lastTeam ? m.sideOf(lastTeam) : null);
+  const under = m.rival ? m.when : last && lastTeam ? t('band.lastRival', { score: last.a === us.team.id ? `${last.scoreA}:${last.scoreB}` : `${last.scoreB}:${last.scoreA}` }) : null;
+  const better = (a: number | null, b: number | null | undefined, low = false) => (a === null || b === null || b === undefined || a === b ? null : (low ? a < b : a > b) ? 'a' : 'b');
   const rows: [string, React.ReactNode, React.ReactNode, 'a' | 'b' | null][] = [];
-  if (us.rank && rival.rank) rows.push([t('band.cmp.place'), `${us.rank}.`, `${rival.rank}.`, better(us.rank, rival.rank, true)]);
-  rows.push([t('band.cmp.record'), us.record, rival.record, null]);
-  if (us.form.length || rival.form.length) rows.push([t('band.cmp.form'), <Form key="a" results={us.form} />, <Form key="b" results={rival.form} />, null]);
-  if (us.score !== null && rival.score !== null) rows.push([t('band.cmp.score'), one(us.score), one(rival.score), better(us.score, rival.score)]);
-  const side = (s: Side, at: 'a' | 'b') => (
-    <span className="mn-duel-side" data-at={at} style={{ ['--c' as string]: teamColor(s.team) }}>
+  if (us.rank && (!rival || rival.rank)) rows.push([t('band.cmp.place'), `${us.rank}.`, `${rival?.rank}.`, better(us.rank, rival?.rank, true)]);
+  if (us.record) rows.push([t('band.cmp.record'), us.record, rival?.record, null]);
+  if (us.form.length || rival?.form.length) rows.push([t('band.cmp.form'), <Form key="a" results={us.form} />, rival && <Form key="b" results={rival.form} />, null]);
+  if (us.score !== null && (!rival || rival.score !== null)) rows.push([t('band.cmp.score'), one(us.score), rival && one(rival.score!), better(us.score, rival?.score)]);
+  if (!season.drawn && us.team.totalMmr > 0) rows.push([t('band.cmp.mmr'), us.team.totalMmr.toLocaleString('pl-PL'), null, null]);
+  const side = (s: Side) => (
+    <span className="mn-duel-side">
       <TeamCrest team={s.team} size={120} />
       <Name text={s.team.name} max={30} className="font-logik-extended-bold mn-name" />
-      <Heroes list={s.heroes} n={4} width={68} />
+      {s.heroes.length ? <Heroes list={s.heroes} n={4} width={68} /> : <span className="mn-faces">{s.team.players.filter((p) => !p.substitute).slice(0, 5).map((p) => <PlayerAvatar key={p.id} player={p} size={36} />)}</span>}
     </span>
   );
   return (
     <div className="mn-duel-wrap">
-      <Area to={{ kind: 'prep', pair: [us.team.slug, rival.team.slug] }} label={t('band.rival')} className="mn-duel">
-        {side(us, 'a')}
-        <span className="mn-cmp">
-          {rows.map(([label, a, b, win]) => <span key={label}><b data-win={win === 'a' ? '' : undefined}>{a}</b><small>{label}</small><b data-win={win === 'b' ? '' : undefined}>{b}</b></span>)}
-          {m.when && <span className="mn-sub mn-when">{m.when}</span>}
+      <Area to={rival ? { kind: 'prep', pair: [us.team.slug, rival.team.slug] } : MY_TEAM} label={rival ? rival.team.name : us.team.name} className="mn-duel">
+        {side(us)}
+        <span className="mn-cmp" data-alone={rival ? undefined : ''}>
+          {rows.map(([label, a, b, win]) => <span key={label}><b data-win={win === 'a' ? '' : undefined}>{a}</b><small>{label}</small>{rival && <b data-win={win === 'b' ? '' : undefined}>{b}</b>}</span>)}
+          {under && <span className="mn-sub mn-when">{under}</span>}
         </span>
-        {side(rival, 'b')}
+        {rival ? side(rival) : (
+          <span className="mn-duel-side">
+            <span aria-hidden className="mn-unknown font-logik-extended-bold">?</span>
+            <Name text={m.rounds[0] ?? t('band.rivalUnknown')} max={30} className="font-logik-extended-bold mn-name" />
+            <span className="mn-sub">{m.rounds.length ? t('desk.pairsLater') : t('band.rivalAtStart')}</span>
+          </span>
+        )}
       </Area>
       <Todos m={m} />
     </div>
@@ -242,14 +256,15 @@ function Five({ m }: { m: Mine }) {
 function Road({ m }: { m: Mine }) {
   const { season, us } = m;
   const all = season.matchesOf(us.team.id).filter((x) => x.status === 'done' || (x.a && x.b)).sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity));
-  // One or two matches are no road yet.
-  if (all.length < 3) return <Columns m={m} />;
+  // Before the first pairs are known the road starts from the squad.
+  if (!all.length && !m.rounds.length) return <div className="mn-road-wrap"><Squad m={m} /><div className="mn-desk"><Todos m={m} /><TeamHead m={m} size={84} /></div></div>;
   const at = m.next ? all.findIndex((x) => x.id === m.next!.id) : all.length - 1;
-  const from = Math.max(0, Math.min(at - 5, all.length - 8));
+  const from = Math.max(0, Math.min(at - 5, all.length + m.rounds.length - 8));
   const list = all.slice(from, from + 8);
+  const later = m.rounds.slice(0, 8 - list.length);
   return (
     <div className="mn-road-wrap" style={{ ['--c' as string]: teamColor(us.team) }}>
-      <ol className="mn-road" style={{ ['--n' as string]: list.length }}>
+      <ol className="mn-road" style={{ ['--n' as string]: list.length + later.length }}>
         {list.map((x) => {
           const opp = season.opponent(x, us.team.id);
           const mine = x.a === us.team.id;
@@ -268,6 +283,7 @@ function Road({ m }: { m: Mine }) {
             </li>
           );
         })}
+        {later.map((x) => <li key={x}><span className="mn-road-later"><span className="mn-road-crest"><span className="mn-unknown font-logik-extended-bold">?</span></span><i aria-hidden /><b>{'\u00a0'}</b><Name text={x} max={14} className="mn-player" /></span></li>)}
       </ol>
       <div className="mn-cols"><TeamHead m={m} size={84} /><Todos m={m} /><You m={m} /></div>
     </div>
