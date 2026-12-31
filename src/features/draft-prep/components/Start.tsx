@@ -38,8 +38,8 @@ function Band({ side, pair }: { side: SideKey; pair: Pair }) {
   const [value, other] = side === 'us' ? [pair.us, pair.them] : [pair.them, pair.us];
   const noteOf = (x: PrepTeam) => (side === 'us' ? (x.id === pair.mine?.id ? t('yours') : null) : x.id === pair.near?.id ? t('nearest') : null);
   return (
-    <section className="pp-band">
-      <h2><b style={{ color: COLOR[side] }}>{t(side === 'us' ? 'mine' : 'rival')}</b><span className="font-logik-extended-bold">{value?.name}</span></h2>
+    <section className="pp-band" aria-label={t(side === 'us' ? 'mine' : 'rival')}>
+      <p><b style={{ color: COLOR[side] }}>{t(side === 'us' ? 'mine' : 'rival')}</b><span className="font-logik-extended-bold">{value?.name}</span></p>
       <div className="pp-band-room" style={vars({ '--n': teams.length })}>
         <div className="pp-pick" data-some={value ? '' : undefined}>
           {teams.map((x) => (
@@ -79,8 +79,8 @@ function Lists({ pair }: { pair: Pair }) {
     <div className="flex flex-col gap-6">
       {captain?.rival && <button type="button" className="st-button !min-h-[64px]" onClick={() => openPair(captain.team, captain.rival!)}><Crest club={captain.rival} size={32} />{t('nextMatchWith', { team: captain.rival.name })}</button>}
       {(['us', 'them'] as const).map((side) => (
-        <section key={side}>
-          <h2 className="font-bold" style={{ color: COLOR[side] }}>{t(side === 'us' ? 'mine' : 'rival')}</h2>
+        <section key={side} aria-label={t(side === 'us' ? 'mine' : 'rival')}>
+          <b style={{ color: COLOR[side] }}>{t(side === 'us' ? 'mine' : 'rival')}</b>
           {teams.map((x) => <button key={x.id} type="button" className="pp-opt" disabled={x.id === (side === 'us' ? pair.them : pair.us)?.id} aria-pressed={x.id === (side === 'us' ? pair.us : pair.them)?.id} onClick={() => pair.pick(side, x)}><Crest club={x} size={28} /><span className="flex-1">{x.name}</span><span className="tabular-nums st-muted">{x.elo}</span></button>)}
         </section>
       ))}

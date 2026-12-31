@@ -26,8 +26,6 @@
 .pp-quiet { min-height: 32px; font-size: 14px; white-space: nowrap; }
 .pp-quiet > svg { width: 16px; height: 16px; }
 .pp-bad { padding-block: 6px; color: var(--loss); }
-.pp-words { gap: 2px 28px; }
-.pp-words > button { font-size: 17px; }
 
 /* Heroes: a wide portrait; a ban is grey with a line through it. */
 .pp-pic { position: relative; display: block; flex: none; width: var(--w); min-width: 0; overflow: hidden; }
@@ -51,7 +49,7 @@
 .pp-input { width: 100%; height: 40px; background: transparent; border: 0; border-bottom: 2px solid var(--line-strong); outline: none; color: var(--ink); font-size: 15px; }
 .pp-input:focus { border-color: var(--accent-ink); }
 .pp-input::placeholder, .pp-search > input::placeholder { color: var(--ink-muted); opacity: 1; }
-.pp-slot { display: flex; align-items: center; gap: 10px; min-height: 46px; border-bottom: 1px solid var(--line); }
+.pp-slot { display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid var(--line); }
 .pp-hero { outline: none; }
 .pp-hero:hover { filter: brightness(1.25); }
 .pp-letter { display: grid; place-items: center; width: 24px; height: 20px; font-size: 12px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 22%, transparent); }
@@ -140,7 +138,7 @@ button.pp-pas:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
 .pp-search:focus-within { border-color: var(--accent-ink); }
 .pp-search > svg { width: 16px; height: 16px; flex: none; color: var(--ink-muted); }
 .pp-search > input { flex: 1; min-width: 0; background: transparent; outline: none; font-size: 15px; color: var(--ink); }
-.pp-attr { display: flex; align-items: center; gap: 6px; height: 26px; margin-bottom: 4px; font-size: 13px; font-weight: 700; }
+.pp-attr { display: flex; align-items: center; gap: 6px; height: 26px; font-size: 13px; font-weight: 700; }
 .pp-attr[data-attr="str"] { --own: #e0533a; }
 .pp-attr[data-attr="agi"] { --own: #36c46a; }
 .pp-attr[data-attr="int"] { --own: #3fa7e8; }
@@ -215,9 +213,9 @@ button.pp-pas:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
 .pp-own:hover { filter: brightness(1.25); }
 .pp-own > b { font-size: 22px; }
 .pp-band { display: flex; flex: 1; flex-direction: column; min-height: 0; }
-.pp-band > h2 { display: flex; align-items: baseline; gap: 16px; flex: none; height: 46px; }
-.pp-band > h2 > b { font-size: 15px; }
-.pp-band > h2 > span { font-size: 24px; line-height: 1; color: var(--ink-title); }
+.pp-band > p { display: flex; align-items: baseline; gap: 16px; flex: none; height: 46px; }
+.pp-band > p > b { font-size: 15px; }
+.pp-band > p > span { font-size: 24px; line-height: 1; color: var(--ink-title); }
 .pp-band-room { flex: 1; min-height: 0; container-type: size; }
 .pp-pick { display: flex; gap: 3px; height: 100%; margin-inline: 10.628cqh; transform: skewX(-12deg); }
 .pp-pick > button { --tone-c: var(--c); position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; outline: none; color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--tone-c) 78%, #0e0e12), color-mix(in srgb, var(--tone-c) 30%, #0b0b10)); transition: filter 160ms; }

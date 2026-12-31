@@ -58,7 +58,7 @@ export function Phone({ step, go }: { step: Step; go: (step: Step) => void }) {
     <div>
       <div className="flex items-center gap-3"><TeamButton side="us" slim /><span className="st-muted">{t('versus')}</span><TeamButton side="them" slim /></div>
       <MatchInfo className="mt-2" />
-      <Words<View> className="pp-words my-3" items={[['players', t('rivals')], ['drafts', t('draftsPhone')], ['sheet', t('steps.sheet')]]} on={view} pick={go} />
+      <Words<View> className="my-3 !gap-x-7" items={[['players', t('rivals')], ['drafts', t('draftsPhone')], ['sheet', t('steps.sheet')]]} on={view} pick={go} />
       {view === 'players' && <Rivals />}
       {view === 'drafts' && <Drafts />}
       {view === 'sheet' && <SheetText />}

@@ -44,7 +44,7 @@ export function TeamButton({ side, slim }: { side: SideKey; slim?: boolean }) {
   };
   return (
     <Pop width={520} title={t(side === 'us' ? 'changeMine' : 'changeRival')} label={team.name} className="pp-team" style={vars({ '--c': COLOR[side] })}
-      button={<><Crest club={team} size={slim ? 34 : 42} />{slim ? <span className="pp-team-slim"><Fit text={team.name} max={17} min={11} style={{ color: COLOR[side] }} /></span> : <b className="font-logik-extended-bold" style={{ fontSize: Math.min(24, 360 / team.name.length) }}>{team.name}</b>}<ChevronDown aria-hidden /></>}>
+      button={<><Crest club={team} size={slim ? 34 : 42} />{slim ? <span className="pp-team-slim"><Fit text={team.name} max={17} min={8} style={{ color: COLOR[side] }} /></span> : <b className="font-logik-extended-bold" style={{ fontSize: Math.min(24, 360 / team.name.length) }}>{team.name}</b>}<ChevronDown aria-hidden /></>}>
       {(close) => <TeamList on={team.id} off={side === 'them' ? us.team.id : undefined} pick={(x) => { close(); if (teams.length) pick(x); }} />}
     </Pop>
   );
