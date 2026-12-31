@@ -61,13 +61,13 @@ function Topics({ hub, on, held, pick, low }: { hub: Hub; low: boolean; on: numb
   );
 }
 
-function Stage({ id, hub, held, phone, version }: { id: Topic; hub: Hub; held: boolean; phone?: boolean; version: number }) {
+function Stage({ id, hub, held, phone }: { id: Topic; hub: Hub; held: boolean; phone?: boolean }) {
   const [ref, size] = useBox<HTMLDivElement>();
   const Body = STAGES[id];
-  return <div ref={ref} className={phone ? 'relative' : 'relative h-full flex flex-col'}>{size.w > 0 && <Body hub={hub} size={size} held={held} phone={phone} version={version} />}</div>;
+  return <div ref={ref} className={phone ? 'relative' : 'relative h-full flex flex-col'}>{size.w > 0 && <Body hub={hub} size={size} held={held} phone={phone} />}</div>;
 }
 
-export function Scena({ hub, wide, w, h, version }: { hub: Hub; wide: boolean; w: number; h: number; version: number }) {
+export function Scena({ hub, wide, w, h, prep }: { hub: Hub; wide: boolean; w: number; h: number; prep: number }) {
   const season = useSeason();
   const reduced = useReducedMotion();
   const [on, setOn] = useState(0);
@@ -85,10 +85,10 @@ export function Scena({ hub, wide, w, h, version }: { hub: Hub; wide: boolean; w
         {TOPICS.map((id) => (
           <section key={id} className="ov-phone">
             <PlaceLink to={statsPage(id)} className="flex items-center gap-2 mb-3"><h2 className="ov-phone-title flex-1 min-w-0">{pageTitle(PAGE_BY_ID.get(id)!, season.format)}</h2><ChevronRight className="w-5 h-5 shrink-0" style={{ color: 'var(--mark)' }} aria-hidden /></PlaceLink>
-            <Stage id={id} hub={hub} held={false} phone version={version} />
+            <Stage id={id} hub={hub} held={false} phone />
           </section>
         ))}
-        <Band hub={hub} phone />
+        <Band hub={hub} prep={prep} phone />
       </div>
     );
   }
@@ -98,10 +98,10 @@ export function Scena({ hub, wide, w, h, version }: { hub: Hub; wide: boolean; w
       <div className="flex-1 min-h-0 grid gap-x-12 pt-4 pb-4" style={{ gridTemplateColumns: 'clamp(272px, 21%, 340px) minmax(0, 1fr)' }}>
         <div onMouseEnter={() => setOver('list')} onMouseLeave={() => setOver(null)}><Topics hub={hub} on={on} held={held} pick={setOn} low={low} /></div>
         <section key={TOPICS[on]} aria-label={pageTitle(PAGE_BY_ID.get(TOPICS[on])!, season.format)} className="min-w-0 min-h-0" onMouseEnter={() => setOver('stage')} onMouseLeave={() => setOver(null)}>
-          <Stage id={TOPICS[on]} hub={hub} held={over === 'stage'} version={version} />
+          <Stage id={TOPICS[on]} hub={hub} held={over === 'stage'} />
         </section>
       </div>
-      <Band hub={hub} low={low} w={w} />
+      <Band hub={hub} prep={prep} low={low} w={w} />
     </>
   );
 }

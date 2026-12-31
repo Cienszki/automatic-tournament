@@ -144,7 +144,8 @@ export const pl = {
     tier: { 0: 'brąz', 1: 'srebro', 2: 'złoto' }, multi: { 0: 'Triple kill', 1: 'Ultra kill', 2: 'Rampage' },
     since: { round: 'Od ostatniej rundy', matchday: 'Od ostatniej kolejki', week: 'Od zeszłego tygodnia', playoffs: 'W playoffach' },
     to: { rankingi: 'Cały ranking', rekordy: 'Wszystkie rekordy', liderzy: 'Wszyscy liderzy', bohaterowie: 'Wszyscy bohaterowie', druzyna: 'Każda kolejka', tydzien: 'Każdy tydzień', osiagniecia: 'Wszystkie osiągnięcia', elo: 'Cały ranking Elo' },
-    points: 'pkt na grę', kda: 'KDA', best: 'Najlepszy na pozycji', plays: 'Najczęściej gra: {hero}', pickPosition: 'Pozycja',
+    points: 'pkt na grę', kda: 'KDA', plays: 'Najczęściej gra: {hero}', theirPicks: 'najczęściej wybiera', chance: 'szansa na wygraną według Elo',
+    games: '{n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}', wins: '{n, plural, one {# wygrana} few {# wygrane} many {# wygranych} other {# wygranej}}',
   },
   past: {
     edition: 'Poprzednia edycja', allTime: 'Rekordy wszech czasów', best: 'Najlepsi na każdej pozycji', draft: 'Najczęściej w drafcie',

@@ -11,7 +11,7 @@ import { opponentOf, type Hub } from './data';
 import { Big, Face, Figure, heroName, Kicker, MARK, MUTED, StageHead, statsPage, To, Turns, usePlaces, useTurn, useWarmFigures, type Size } from './kit';
 import { Stripes } from './Stripes';
 
-export interface StageProps { hub: Hub; size: Size; held: boolean; phone?: boolean; /** Which drawing of Rankingi (Ranking.tsx). */ version?: number }
+export interface StageProps { hub: Hub; size: Size; held: boolean; phone?: boolean }
 const TURN_MS = 5000;
 
 // -- Rekordy: the hero and its number ------------------------------------------------------------
