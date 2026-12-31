@@ -83,7 +83,7 @@ const places = (group: string | null, team: string | null): (readonly [query: st
   ['view=teams', /^\/teams$/], ...(team ? [[`view=teams&team=${team}`, /^\/teams\/[^/]+$/] as const] : []),
   ['view=stats', /^\/stats$/], ['view=stats&sv=przeglad', /^\/stats$/], ['view=stats&sv=rekordy', /^\/stats\/records$/], ['view=stats&sv=mety', /^\/stats/],
   ['view=stats&sv=rankingi', /^\/stats\/rankings$/], ['view=rankings', /^\/stats\/rankings$/], ['view=stats&sv=zaawansowane', /^\/stats$/],
-  ['view=stats&sv=przygotowanie', /^\/prep/], ['view=prep', /^\/prep/], ['view=cards', /^\/cards$/], ['view=pickem', /^\/pickem$/], 
+  ['view=stats&sv=przygotowanie', /^\/prep/], ['view=prep', /^\/prep/], ['view=cards', /^\/cards$/], ['view=pickem', /^\/pickem$/],
   // Moja drużyna sends on to the account where the tournament has no team tools.
   ['view=my-team', /^\/(my-team|account)$/],
 ];
@@ -100,11 +100,13 @@ test('every old address of the one-page home opens its place, sent there by the 
     const team = [...html.matchAll(/"id":"([A-Za-z0-9]{20})","slug":"[^"]+","name":/g)].map((m) => m[1]).find((id) => id !== own) ?? null;
     const tables = (await (await request.get(`${BASE}/${slug}/tables?noredirect=1`)).text()).replaceAll('\\"', '"');
     const group = new RegExp(`href="/${slug}/tables/([^"?]+)`).exec(tables)?.[1] ?? null;
+    // What the organizer switched on, as the frame of every page is told. Off is a 404 at the address (NAVIGATION.md section 3).
+    const on = JSON.parse(/"features":(\{"pickem":[^}]*\})/.exec(html)![1]) as Record<string, boolean>;
     for (const [query, to] of places(group, team)) {
       const what = `${slug}?${query}`;
       let res = await request.get(`${BASE}/${slug}?${query}&noredirect=1`, { maxRedirects: 0 });
       let at = `/${slug}`;
-      for (let hop = 0; to && hop < 4 && res.status() !== 200; hop++) {
+      for (let hop = 0; to && hop < 4 && ![200, 404].includes(res.status()); hop++) {
         expect(res.status(), `${what}, step ${hop + 1}`).toBe(307);
         // Two addresses in one answer would be one wrong address to a program; a relative one works behind any host.
         expect(locations(res), `${what}: one address`).toHaveLength(1);
@@ -112,9 +114,9 @@ test('every old address of the one-page home opens its place, sent there by the 
         at = locations(res)[0].split('?')[0];
         res = await request.get(`${BASE}${locations(res)[0]}`, { maxRedirects: 0 });
       }
-      expect(res.status(), what).toBe(200);
+      expect(res.status(), what).toBe(on[query.replace('view=', '')] === false ? 404 : 200);
       expect(at.replace(`/${slug}`, ''), what).toMatch(to ?? /^$/);
-      expect(await res.text(), `${what}: no redirect in the page`).not.toMatch(/NEXT_REDIRECT|http-equiv="refresh"/);
+      if (res.status() === 200) expect(await res.text(), `${what}: no redirect in the page`).not.toMatch(/NEXT_REDIRECT|http-equiv="refresh"/);
     }
   }
   expect(looked).toBeGreaterThan(0);
