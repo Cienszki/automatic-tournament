@@ -53,5 +53,6 @@
 .start-rounds { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 12px; font-size: 13px; white-space: nowrap; }
 .start-rounds > li { display: flex; align-items: center; color: var(--site-text); } .start-rounds > li + li::before { content: ""; width: 24px; height: 1px; margin-right: 12px; background: var(--site-line-strong); }
 .start-rounds > [data-state="done"] { color: var(--site-muted); } .start-rounds > [data-state="now"] { font-weight: 700; color: var(--site-heading); }
+.start-rounds > [data-state="now"] > i { width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--site-accent); }
 .start-placings > div { display: flex; align-items: center; gap: 16px; min-width: 0; } .start-placings > div > :last-child { min-width: 0; }
 .start-placings small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--site-muted); } .start-placings b { display: block; font-size: 18px; text-transform: uppercase; color: var(--site-heading); }

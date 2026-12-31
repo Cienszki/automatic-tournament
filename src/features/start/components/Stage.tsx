@@ -61,7 +61,7 @@ function Playoffs({ now }: { now: Of<'playoffs'> }) {
   return (
     <Area to={{ kind: data.tables }} label={now.round}>
       <ol className="start-rounds">
-        {now.rounds.map((r) => <li key={r.name} data-state={r.state} aria-current={r.state === 'now' ? 'step' : undefined}>{r.name}</li>)}
+        {now.rounds.map((r) => <li key={r.name} data-state={r.state} aria-current={r.state === 'now' ? 'step' : undefined}>{r.state === 'now' && <i aria-hidden />}{r.name}</li>)}
       </ol>
       <div>{now.pairs.map((m) => <MatchRow key={m.id} line={m} />)}</div>
     </Area>

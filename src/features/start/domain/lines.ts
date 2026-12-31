@@ -88,7 +88,9 @@ const LATEST = 6;
 export function results(view: ScheduleView, words: LineWords): Results {
   const { season } = view;
   const shown = season.matches.filter((m) => m.status !== 'bye');
-  const done = shown.filter((m) => m.status === 'done').sort((a, b) => b.end - a.end || (a.id < b.id ? -1 : 1));
+  // By the day each was played, as the list says it: a result corrected later is not a new one.
+  const played = (m: SeasonMatch) => m.at ?? m.end;
+  const done = shown.filter((m) => m.status === 'done').sort((a, b) => played(b) - played(a) || b.end - a.end || (a.id < b.id ? -1 : 1));
   const key = (m: SeasonMatch) => dayKey(m.at!, season.timeZone);
   const live = shown.filter((m) => m.status === 'live' && m.at !== null);
   const days = new Set([...new Set([...live, ...matchesAhead(season)].map(key))].slice(0, DAYS));
