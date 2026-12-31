@@ -117,7 +117,8 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
   const phoneNo = phones?.[nav.choice.phone - 1] ? nav.choice.phone : 0;
   const version = phoneNo ? phones![phoneNo - 1] : null;
   useClickMemory();
-  usePickerCorner('bottom-right', 10, phone ? version?.picker ?? 74 : 10);
+  // Above Start's icons when they stand in that corner (`&x-social=5`).
+  usePickerCorner('bottom-right', 10, phone ? version?.picker ?? 74 : nav.query('x-social') === '5' ? 70 : 10);
   // How a page change moves (motion.ts, klasyka.css).
   useEffect(() => {
     const root = document.documentElement;

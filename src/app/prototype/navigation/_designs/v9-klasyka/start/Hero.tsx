@@ -16,7 +16,7 @@ import { useMoment, type Moment } from '../moment/model';
 import { MomentText } from '../moment/Typografia';
 import { BigText } from './BigText';
 import { Clip, Logo, SidePicture, Still, useKit } from './media';
-import { Words } from './Words';
+import { Socials, Words } from './Words';
 import './hero.css';
 
 export const HERO_STYLES = ['Logo', 'Logo i obraz lub klip', 'Logo między obrazami', 'Pas wideo', 'Wideo na cały ekran', 'Obraz na cały ekran', 'Cięcie', 'Okładka', 'Tryptyk', 'Pokaz obrazów'] as const;
@@ -63,7 +63,7 @@ function useShow(n: number, on: boolean) {
 
 // -- The styles --------------------------------------------------------------------------------------
 
-export function Hero({ n, glow, prizes, media, cue }: { n: number; glow: boolean; prizes: boolean; media: React.RefObject<HTMLDivElement>; cue: React.ReactNode }) {
+export function Hero({ n, social, glow, prizes, media, cue }: { n: number; social: number; glow: boolean; prizes: boolean; media: React.RefObject<HTMLDivElement>; cue: React.ReactNode }) {
   const m = useMoment();
   const kit = useKit();
   const champ = m?.kind === 'champion' ? m : null;
@@ -89,11 +89,12 @@ export function Hero({ n, glow, prizes, media, cue }: { n: number; glow: boolean
           {n === 2 && <div className="st-half-clip"><Clip soft /></div>}
         </div>
         <div className="st-foot">
-          <Words prizes={prizes} />
+          <Words prizes={prizes} social={social} />
           {side}
         </div>
       </div>
       {n === 10 && kit.gallery.length > 1 && <div className="st-dots">{kit.gallery.map((_, i) => <button key={i} type="button" aria-label={`${i + 1} / ${kit.gallery.length}`} aria-current={i === at ? 'true' : undefined} onClick={() => setAt(i)} />)}</div>}
+      {(social === 2 || social === 3 || social === 5) && <Socials className={`st-socials-at st-socials-${social}`} />}
       {cue}
     </section>
   );

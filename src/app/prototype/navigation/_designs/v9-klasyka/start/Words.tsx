@@ -1,7 +1,7 @@
 'use client';
 
 // The words of Start's first screen: the tournament's title, its description, and the links row (Discord,
-// Zwiastun, Regulamin, Nagrody, Inne turnieje), after the Discord button and the socials.
+// Zwiastun, Regulamin, Nagrody, Inne turnieje).
 
 import { ChevronDown, Play } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -15,14 +15,14 @@ import { DiscordIcon, useSocialLinks } from '../../../_shared/pieces/links';
 import { TOURNAMENTS, type TournamentSlug } from '../../../_shared/types';
 import { menuRow, Panel, usePopover } from '../Popover';
 
-export function Words({ prizes }: { prizes: boolean }) {
+export function Words({ prizes, social }: { prizes: boolean; social: number }) {
   const { tournament } = useTournament();
   const description = tournament?.description?.replace(/\s*Zapisy do [\d.]+\s*$/i, '');
   return (
     <div className="st-words">
-      <h2 className="st-title font-logik-extended-bold">{tournament?.heroTitle || tournament?.name}</h2>
+      <div className="st-title-row"><h2 className="st-title font-logik-extended-bold">{tournament?.heroTitle || tournament?.name}</h2>{social === 4 && <Socials />}</div>
       {description ? <p className="st-desc">{description}</p> : null}
-      <LinksRow prizes={prizes} />
+      <LinksRow prizes={prizes} social={social} />
     </div>
   );
 }
@@ -103,25 +103,30 @@ function Editions() {
   );
 }
 
-/** The other places of the tournament, as icons beside the Discord button, one group with it. */
-function Socials() {
-  const links = useSocialLinks().filter((x) => x.key !== 'discord');
-  return links.map(({ key, name, href, Icon }) => <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="st-social"><Icon width={20} height={20} /></a>);
+/** Where the socials stand (the picker's "Ikony social mediów", `&x-social=N`). */
+export const SOCIALS = ['Same ikony zamiast przycisku', 'Pionowo przy prawej krawędzi', 'Prawy górny róg', 'Przy tytule', 'Prawy dolny róg'] as const;
+
+/** The tournament's other places as plain icons; Discord among them only when it has no button of its own. */
+export function Socials({ discord, className }: { discord?: boolean; className?: string }) {
+  const links = useSocialLinks().filter((x) => discord || x.key !== 'discord');
+  if (!links.length) return null;
+  return <div className={cn('st-socials', className)}>{links.map(({ key, name, href, Icon }) => <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}><Icon width={22} height={22} /></a>)}</div>;
 }
 
 /** Discord, Zwiastun, Regulamin, Nagrody and Inne turnieje, on the first screen. */
-export function LinksRow({ prizes }: { prizes: boolean }) {
+function LinksRow({ prizes, social }: { prizes: boolean; social: number }) {
   const t = useTranslations('v9');
   const season = useSeason();
   const { tournament } = useTournament();
   return (
     <div className="v9-links flex flex-wrap items-center gap-x-6 gap-y-3 text-[14px] font-semibold" style={{ color: 'var(--ink-heading)' }}>
-      <div className="st-follow">
-        {tournament?.discordUrl && <a href={tournament.discordUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 px-5 h-11 font-logik-extended-bold text-[12px] uppercase tracking-wider text-white hover:brightness-110" style={{ background: '#5865F2', clipPath: CHAMFER }}>
+      {social === 1 ? <Socials discord className="st-socials-big" /> : tournament?.discordUrl && (
+        <a href={tournament.discordUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 px-5 h-11 font-logik-extended-bold text-[12px] uppercase tracking-wider text-white hover:brightness-110" style={{ background: '#5865F2', clipPath: CHAMFER }}>
           <DiscordIcon width={18} height={18} />{t('links.discord')}
-        </a>}
-        <Socials />
-      </div>
+        </a>
+      )}
+      {/* A phone has no corner to spare: there the icons stand in this row. */}
+      {social !== 1 && social !== 4 && <Socials className="st-socials-phone" />}
       {tournament?.trailerUrl && <a href={tournament.trailerUrl} target="_blank" rel="noopener noreferrer" className="v9-link inline-flex items-center gap-2 min-h-[40px]"><Play className="w-4 h-4" aria-hidden />{t('links.trailer')}</a>}
       {season.has.rules && <PlaceLink to={{ kind: 'rules' }} className="v9-link inline-flex items-center min-h-[40px]">{t('links.rules')}</PlaceLink>}
       {prizes && season.has.prizes && <PlaceLink to={{ kind: 'prizes' }} className="v9-link inline-flex items-center min-h-[40px]">{t('links.prizes')}</PlaceLink>}
