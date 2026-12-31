@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useRef, useCallback, useState } from 'react';
+import React, { createContext, useContext, useRef, useCallback } from 'react';
 
 interface HomeNavigationContextValue {
   /** Register the homepage's goToSection function. Pass null when unmounting. */
@@ -9,23 +9,16 @@ interface HomeNavigationContextValue {
   goToHomeSection: (index: number) => void;
   /** Returns true if the homepage is currently mounted and registered. */
   isHomeActive: () => boolean;
-  /** A stats-hub view (catalog id) the stats section should open, or null once it has. */
-  statsView: string | null;
-  /** Ask the stats section to open a view; the hub clears it after switching. */
-  setStatsView: (view: string | null) => void;
 }
 
 const HomeNavigationContext = createContext<HomeNavigationContextValue>({
   registerGoToSection: () => {},
   goToHomeSection: () => {},
   isHomeActive: () => false,
-  statsView: null,
-  setStatsView: () => {},
 });
 
 export function HomeNavigationProvider({ children }: { children: React.ReactNode }) {
   const goToSectionRef = useRef<((index: number) => void) | null>(null);
-  const [statsView, setStatsView] = useState<string | null>(null);
 
   const registerGoToSection = useCallback((fn: ((index: number) => void) | null) => {
     goToSectionRef.current = fn;
@@ -38,7 +31,7 @@ export function HomeNavigationProvider({ children }: { children: React.ReactNode
   const isHomeActive = useCallback(() => goToSectionRef.current !== null, []);
 
   return (
-    <HomeNavigationContext.Provider value={{ registerGoToSection, goToHomeSection, isHomeActive, statsView, setStatsView }}>
+    <HomeNavigationContext.Provider value={{ registerGoToSection, goToHomeSection, isHomeActive }}>
       {children}
     </HomeNavigationContext.Provider>
   );
@@ -47,7 +40,7 @@ export function HomeNavigationProvider({ children }: { children: React.ReactNode
 export const useHomeNavigation = () => useContext(HomeNavigationContext);
 
 /** All homepage sections in display order; optional ones are dropped by getHomeSections. */
-const HOME_SECTION_ORDER = ['start', 'stats', 'cards', 'pickem', 'my-team'] as const;
+const HOME_SECTION_ORDER = ['start', 'cards', 'pickem', 'my-team'] as const;
 export type HomeSectionKey = (typeof HOME_SECTION_ORDER)[number];
 
 export interface HomeSectionOptions {
@@ -63,19 +56,12 @@ export function getHomeSections({ pickemEnabled, signedIn }: HomeSectionOptions)
 }
 
 /**
- * `?view=` keys that open a view inside the stats section rather than a section of their own
- * (key → stats-hub catalog id). Rankings used to be a section; old links still land on it.
- */
-export const STATS_VIEW_KEYS: Record<string, string> = { rankings: 'rankingi', prep: 'przygotowanie' };
-
-/**
  * Section index for a view key (`?view=` values and navbar targets), or undefined when the
- * section doesn't exist. "rankings" lives in stats.
+ * section doesn't exist (statistics are pages of their own: /stats).
  * Sections before Pick'em never move, so callers that don't know signedIn can omit it —
  * "my-team" is always last.
  */
 export function getHomeSectionIndex(view: string, { pickemEnabled, signedIn = true }: Pick<HomeSectionOptions, 'pickemEnabled'> & Partial<HomeSectionOptions>): number | undefined {
-  const key = STATS_VIEW_KEYS[view] ? 'stats' : view;
-  const index = getHomeSections({ pickemEnabled, signedIn }).indexOf(key as HomeSectionKey);
+  const index = getHomeSections({ pickemEnabled, signedIn }).indexOf(view as HomeSectionKey);
   return index === -1 ? undefined : index;
 }

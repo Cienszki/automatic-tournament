@@ -13,7 +13,7 @@ import { useTournament, useTournamentType } from '@/context/TournamentContext';
 import { useAuth } from '@/context/AuthContext';
 import { useSnapScroll } from '@/hooks/useSnapScroll';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useHomeNavigation, getHomeSections, getHomeSectionIndex, STATS_VIEW_KEYS, type HomeSectionKey } from '@/context/HomeNavigationContext';
+import { useHomeNavigation, getHomeSections, getHomeSectionIndex, type HomeSectionKey } from '@/context/HomeNavigationContext';
 import type { Match } from '@/lib/definitions';
 import { organizationConfig } from '@/config/organization';
 
@@ -37,8 +37,6 @@ import { ScaledStage } from '@/components/ui/ScaledStage';
 import { CHAMFER_CLIP } from '@/components/ui/chamfer';
 
 
-// Stats hub: every stats view (rankings, records, games, match prep…) inside one section
-const StatsHub = dynamic(() => import('@/components/stats-hub/StatsHub'), { ssr: false });
 const CardsSection = dynamic(() => import('@/components/card-lab/CardLab').then(m => m.CardsSection), { ssr: false });
 
 // Captains' section: the account page (banner + team views), one screen like the other sections.
@@ -115,7 +113,6 @@ function MaybeStage({ on, children }: { on: boolean; children: React.ReactNode }
 
 const SECTION_LABELS: Record<HomeSectionKey, string> = {
   start: 'Start',
-  stats: 'Statystyki',
   cards: 'Gra karciana',
   pickem: 'Pick\'em',
   'my-team': 'Moja drużyna',
@@ -279,7 +276,7 @@ export function TournamentHomePage() {
   } = useSnapScroll({ totalSections: TOTAL_SECTIONS, cooldown: 150, transitionDuration: 300 });
 
   // ── Register with HomeNavigationContext so navbar can scroll here ───
-  const { registerGoToSection, setStatsView } = useHomeNavigation();
+  const { registerGoToSection } = useHomeNavigation();
   const searchParams = useSearchParams();
 
   // Use a ref so the stable wrapper always calls the latest goToSection
@@ -311,9 +308,6 @@ export function TournamentHomePage() {
     // The user may still be loading here — "my-team" is always last, so its index is known anyway
     const viewIndex = view ? getHomeSectionIndex(view, { pickemEnabled }) : undefined;
     if (view && viewIndex !== undefined) {
-      // ?view=rankings (old links) and ?view=stats&sv=<id> open a view inside the stats hub
-      const statsView = STATS_VIEW_KEYS[view] ?? (view === 'stats' ? searchParams.get('sv') : null);
-      if (statsView) setStatsView(statsView);
       const timer = setTimeout(() => {
         stableGoToSection(viewIndex);
       }, 120);
@@ -742,21 +736,14 @@ export function TournamentHomePage() {
         </FullScreenSection>
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 2: Stats (rankings, match prep and the rest are views inside the hub)
-           ═══════════════════════════════════════════════════════════ */}
-        <FullScreenSection isActive={currentSection === sectionIndex('stats')} isMobile={isMobile} id={`home-section-${sectionIndex('stats')}`}>
-          <StatsHub active={currentSection === sectionIndex('stats')} />
-        </FullScreenSection>
-
-        {/* ═══════════════════════════════════════════════════════════
-            VIEW 3: The card game (desktop; phones get a notice)
+            VIEW 2: The card game (desktop; phones get a notice)
            ═══════════════════════════════════════════════════════════ */}
         <FullScreenSection isActive={currentSection === sectionIndex('cards')} isMobile={isMobile} id={`home-section-${sectionIndex('cards')}`}>
           <CardsSection active={currentSection === sectionIndex('cards')} />
         </FullScreenSection>
 
         {/* ═══════════════════════════════════════════════════════════
-            VIEW 4: Pick'em (only when enabled — no "unavailable" placeholder view)
+            VIEW 3: Pick'em (only when enabled — no "unavailable" placeholder view)
            ═══════════════════════════════════════════════════════════ */}
         {pickemEnabled && (
           <FullScreenSection isActive={currentSection === sectionIndex('pickem')} isMobile={isMobile} id={`home-section-${sectionIndex('pickem')}`} allowOverflow>

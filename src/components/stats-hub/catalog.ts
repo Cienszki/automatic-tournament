@@ -1,3 +1,6 @@
+// The old stats hub's views. The site shows none of them any more (WP-09f: src/features/stats); only the
+// navigation prototype's version "Obecna" does, and they leave with it.
+//
 // Every view the stats hub can show: its title (shown in the hub header), where it sits
 // (overview gallery, "play" column or the advanced index), and a lazy loader. Kept free of the
 // views' own code so the hub and the preloader can read it without pulling any view in.
