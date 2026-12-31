@@ -648,7 +648,9 @@ test('the rail and the folder tabs stand at the same pixel on every page of the 
     // Tabela with its own tabs, and a group's page, which keeps the tab of the tables.
     const tables = await tablesPages(page, FIRST);
     const seen: Awaited<ReturnType<typeof framePositions>>[] = [];
-    for (const place of [`/${FIRST}/teams`, ...steps, ...tables]) {
+    // Statystyki has two rows of tabs: the upper one is the band.
+    const stats = ['', '/records', '/elo', '/dotadle'].map((path) => `/${FIRST}/stats${path}`);
+    for (const place of [`/${FIRST}/teams`, ...steps, ...tables, ...stats]) {
       await page.goto(`${BASE}${place}`);
       await page.waitForLoadState('load');
       await page.evaluate(() => document.fonts.ready);
