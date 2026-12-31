@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAGES } from '@/components/stats-hub/catalog';
+import { STATS_PAGES as PAGES } from '@/features/stats';
 import {
   CATEGORY_IDS, CATEGORY_PAGES, categoryOf, GUEST, navigationModel, pageName, phonePlaces, railPlaces, shownWords, statsOrder, wordOf, wordPlace,
   type NavigationInput, type SiteFeatures,
@@ -111,9 +111,10 @@ describe('Statystyki', () => {
     for (const id of CATEGORY_IDS) expect(statsOrder().filter((p) => categoryOf(p) === id).length).toBeGreaterThanOrEqual(2);
   });
 
-  it('ends Drużyny with Przygotowanie do meczu and opens Przegląd with the season page', () => {
+  it('opens Przegląd with the season page, and leaves Przygotowanie do meczu out of its tabs', () => {
     expect(statsOrder()[0]).toEqual({ kind: 'stats' });
-    expect(categoryOf({ kind: 'prep' })).toBe('teams');
+    expect(categoryOf({ kind: 'prep' })).toBeNull();
+    expect(statsOrder().some((p) => p.kind === 'prep')).toBe(false);
     expect(categoryOf({ kind: 'stats-page', id: 'meta' })).toBe('heroes');
   });
 });

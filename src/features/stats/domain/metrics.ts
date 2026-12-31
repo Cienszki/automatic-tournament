@@ -81,6 +81,12 @@ export type MetricKey = keyof typeof METRICS;
 export const METRIC_LIST: Metric[] = Object.values(METRICS) as Metric[];
 export const metric = (k: MetricKey): Metric => METRICS[k] as Metric;
 
+/** An average as it is written: one decimal place while it is small and the statistic has one. */
+export const showAvg = (key: MetricKey, v: number): string => {
+  const m = metric(key);
+  return m.fmt !== fmtPct && m.avgDigits > 0 && v < 100 ? v.toFixed(1) : m.fmt(v);
+};
+
 export const GROUP_LABEL: Record<MetricGroup, string> = {
   combat: 'Walka',
   farm: 'Farma',

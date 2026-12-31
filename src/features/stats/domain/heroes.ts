@@ -1,4 +1,4 @@
-import { getHeroData, getHeroName } from '@/lib/hero-mapping';
+import { getHeroData, getHeroName, heroIdToName } from '@/lib/hero-mapping';
 
 const CDN = 'https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes';
 
@@ -26,6 +26,8 @@ export function heroIcon(heroId: number): string | undefined {
 }
 
 export { getHeroName as heroName };
+/** Every hero of the game, by id. */
+export const allHeroes = (): number[] => Object.keys(heroIdToName).map(Number).filter((id) => getHeroData(id));
 
 export type HeroAttr = 'str' | 'agi' | 'int' | 'all';
 export function heroAttr(heroId: number): HeroAttr {

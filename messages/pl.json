@@ -1816,5 +1816,608 @@
     "later": "Pary poznamy po {n}. rundzie.",
     "coming": "Drużyny, które mogą tu trafić",
     "winner": "Zwycięzca"
+  },
+  "statistic": {
+    "name": {
+      "kills": "Zabójstwa",
+      "deaths": "Śmierci",
+      "assists": "Asysty",
+      "kda": "KDA",
+      "kp": "Udział w zabójstwach",
+      "streak": "Seria zabójstw",
+      "heroDamage": "Obrażenia bohaterom",
+      "hdpm": "Obrażenia / min",
+      "gpm": "Złoto / min",
+      "xpm": "Doświadczenie / min",
+      "lastHits": "Last hity",
+      "lhpm": "Last hity / min",
+      "denies": "Denies",
+      "netWorth": "Wartość netto",
+      "neutralKills": "Neutralne creepy",
+      "wards": "Postawione wardy",
+      "obsPlaced": "Observer wardy",
+      "senPlaced": "Sentry wardy",
+      "dewards": "Zniszczone wardy",
+      "runes": "Runy",
+      "stacks": "Stackowane obozy",
+      "heroHealing": "Leczenie",
+      "towerDamage": "Obrażenia budynkom",
+      "towerKills": "Zniszczone wieże",
+      "roshanKills": "Roshany",
+      "courierKills": "Zabite kuriery",
+      "score": "Punkty fantasy",
+      "buybacks": "Buybacki",
+      "multi": "Multi-killi",
+      "rampages": "Rampage",
+      "fastestWin": "Najszybsza wygrana"
+    },
+    "note": {
+      "kills": "Zabici wrogowie bohaterowie w jednej grze",
+      "deaths": "Ile razy gracz zginął w grze; mniej znaczy lepiej",
+      "assists": "Udział w zabójstwie bez zadania ostatniego ciosu",
+      "kda": "(zabójstwa + asysty) ÷ śmierci: ogólna skuteczność w walce",
+      "kp": "Jaki procent zabójstw drużyny gracz zabił lub asystował",
+      "streak": "Najdłuższa seria zabójstw bez śmierci w jednej grze",
+      "heroDamage": "Łączne obrażenia zadane wrogim bohaterom w grze",
+      "hdpm": "Obrażenia bohaterom na minutę gry: niezależne od długości meczu",
+      "gpm": "Złoto zdobywane na minutę: tempo farmy",
+      "xpm": "Doświadczenie zdobywane na minutę: tempo levelowania",
+      "lastHits": "Dobite jednostki (creepy): główne źródło złota",
+      "lhpm": "Dobite jednostki na minutę gry",
+      "denies": "Dobite własne jednostki, żeby wróg nie dostał za nie złota",
+      "netWorth": "Wartość przedmiotów i złota na koniec gry",
+      "neutralKills": "Zabite neutralne jednostki w dżungli",
+      "wards": "Observer + sentry wardy postawione w grze",
+      "obsPlaced": "Postawione observer wardy: dają widok na mapę",
+      "senPlaced": "Postawione sentry wardy: wykrywają niewidzialnych i wrogie wardy",
+      "dewards": "Zniszczone wrogie wardy (observer + sentry)",
+      "runes": "Podniesione runy w jednej grze",
+      "stacks": "Ile razy gracz zestackował obóz neutralnych creepów",
+      "heroHealing": "Punkty zdrowia wyleczone sojuszniczym bohaterom",
+      "towerDamage": "Obrażenia zadane wieżom i budynkom wroga",
+      "towerKills": "Wieże, którym gracz zadał ostatni cios",
+      "roshanKills": "Roshany dobite przez gracza",
+      "courierKills": "Zabite kuriery przeciwnika",
+      "score": "Ocena występu z rankingu: uwzględnia rolę gracza i długość gry",
+      "buybacks": "Wykupienia się z martwych za złoto",
+      "multi": "Triple kille, ultra kille i rampage razem",
+      "rampages": "Pięć zabójstw w krótkim odstępie czasu"
+    },
+    "role": {
+      "carry": "Carry",
+      "mid": "Mid",
+      "offlane": "Offlane",
+      "soft_support": "Soft support",
+      "hard_support": "Hard support"
+    },
+    "group": {
+      "combat": "Walka",
+      "farm": "Farma",
+      "vision": "Wizja i wsparcie",
+      "objectives": "Cele",
+      "special": "Specjalne"
+    },
+    "roleShort": {
+      "carry": "Carry",
+      "mid": "Mid",
+      "offlane": "Offlane",
+      "soft_support": "Soft sup.",
+      "hard_support": "Hard sup."
+    },
+    "achievement": {
+      "butcher": {
+        "name": "Rzeźnik",
+        "text": "Co najmniej {t} zabójstw w jednej grze"
+      },
+      "helper": {
+        "name": "Wszędzie obecny",
+        "text": "Co najmniej {t} asyst w jednej grze"
+      },
+      "immortal": {
+        "name": "Nieśmiertelny",
+        "text": "Gra bez śmierci z co najmniej {t} zabójstwami + asystami"
+      },
+      "streak": {
+        "name": "Beyond Godlike",
+        "text": "Seria co najmniej {t} zabójstw bez śmierci"
+      },
+      "multi": {
+        "name": "Multi-kill",
+        "text": "{tier, select, 0 {Triple kill} 1 {Ultra kill} other {Rampage}}"
+      },
+      "midas": {
+        "name": "Złota rączka",
+        "text": "Co najmniej {t} złota na minutę"
+      },
+      "scholar": {
+        "name": "Mędrzec",
+        "text": "Co najmniej {t} doświadczenia na minutę"
+      },
+      "farmer": {
+        "name": "Kombajn",
+        "text": "Co najmniej {t} last hitów w jednej grze"
+      },
+      "artillery": {
+        "name": "Artyleria",
+        "text": "Co najmniej {t} obrażeń bohaterom w jednej grze"
+      },
+      "siege": {
+        "name": "Taran",
+        "text": "Co najmniej {t} obrażeń budynkom w jednej grze"
+      },
+      "medic": {
+        "name": "Medyk",
+        "text": "Co najmniej {t} wyleczonego zdrowia sojusznikom"
+      },
+      "rich": {
+        "name": "Krezus",
+        "text": "Wartość netto co najmniej {t} na koniec gry"
+      },
+      "eyes": {
+        "name": "Oko na mapie",
+        "text": "Co najmniej {t} postawionych wardów w jednej grze"
+      },
+      "hunter": {
+        "name": "Łowca wardów",
+        "text": "Co najmniej {t} {n, plural, one {zniszczony wrogi ward} few {zniszczone wrogie wardy} many {zniszczonych wrogich wardów} other {zniszczone wrogie wardy}}"
+      },
+      "stacker": {
+        "name": "Stacker",
+        "text": "Co najmniej {t} zestackowanych obozów w jednej grze"
+      },
+      "runes": {
+        "name": "Kolekcjoner run",
+        "text": "Co najmniej {t} podniesionych run w jednej grze"
+      },
+      "courier": {
+        "name": "Poczta nie dojdzie",
+        "text": "Co najmniej {t} {n, plural, one {zabity kurier} few {zabite kuriery} many {zabitych kurierów} other {zabite kuriery}} w jednej grze"
+      },
+      "rosh": {
+        "name": "Pogromca Roshana",
+        "text": "Co najmniej {t} {n, plural, one {dobity Roshan} few {dobite Roshany} many {dobitych Roshanów} other {dobite Roshany}} w jednej grze"
+      },
+      "denier": {
+        "name": "Skąpiec",
+        "text": "Co najmniej {t} denies w jednej grze"
+      },
+      "fb": {
+        "name": "Pierwsza krew",
+        "text": "Pierwsza krew zdobyta w co najmniej {t} grach turnieju"
+      },
+      "winstreak": {
+        "name": "Passa",
+        "text": "Co najmniej {t} wygranych gier z rzędu"
+      },
+      "pool": {
+        "name": "Wszechstronny",
+        "text": "Co najmniej {t} różnych bohaterów w turnieju"
+      },
+      "veteran": {
+        "name": "Weteran",
+        "text": "Co najmniej {t} {n, plural, one {rozegrana gra} few {rozegrane gry} many {rozegranych gier} other {rozegrane gry}}"
+      }
+    },
+    "metal": {
+      "0": "brąz",
+      "1": "srebro",
+      "2": "złoto"
+    },
+    "from": "od {n}"
+  },
+  "statsPages": {
+    "title": "Statystyki",
+    "previous": "Poprzednie",
+    "next": "Następne",
+    "pageOf": "{n} z {all}",
+    "tabs": "Działy statystyk",
+    "pagesOf": "Strony działu",
+    "category": {
+      "overview": "Przegląd",
+      "records": "Rekordy",
+      "players": "Gracze",
+      "teams": "Drużyny",
+      "heroes": "Bohaterowie",
+      "play": "Zagraj"
+    },
+    "page": {
+      "overview": "Statystyki sezonu",
+      "rankings": "Rankingi",
+      "records": "Rekordy",
+      "leaders": "Liderzy",
+      "heroes": "Bohaterowie",
+      "team-of-the-week": "Drużyna tygodnia",
+      "team-of-the-round": "Drużyna kolejki",
+      "achievements": "Osiągnięcia",
+      "elo": "Ranking Elo",
+      "dotadle": "Dotadle",
+      "who-is-it": "Kto to?",
+      "higher-lower": "Wyżej czy niżej",
+      "dossier": "Dossier gracza",
+      "stocks": "Giełda graczy",
+      "tiers": "Lista tierów",
+      "twins": "Bliźniacy",
+      "fingerprints": "Odciski drużyn",
+      "collection": "Kolekcja bohaterów",
+      "draft": "Pokój draftu",
+      "meta": "Meta tygodnia",
+      "matchups": "Duety i kontry",
+      "stories": "Historie",
+      "chronicle": "Kronika rekordów",
+      "lab": "Laboratorium"
+    },
+    "none": "Statystyki pojawią się po pierwszych rozegranych grach.",
+    "teams": "Drużyny",
+    "positions": "Pozycje",
+    "anyPosition": "Każda pozycja",
+    "everyone": "Wszyscy",
+    "games": "{n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}",
+    "statistics": "Statystyki",
+    "counted": "Jak liczyć",
+    "mode": {
+      "avg": "Średnio",
+      "total": "Łącznie",
+      "best": "W jednej grze"
+    },
+    "periods": "Część sezonu",
+    "period": {
+      "playoffs": "Playoffy",
+      "playoffsShort": "PO",
+      "both": "Runda {r} · kolejka {k}",
+      "bothShort": "R{r} K{k}",
+      "matchday": "Kolejka {k}",
+      "matchdayShort": "K{k}",
+      "round": "Runda {r}",
+      "roundShort": "R{r}"
+    },
+    "against": "{result} vs {team}",
+    "perGameShort": "pkt na grę",
+    "previousPage": "Poprzednia strona statystyk",
+    "nextPage": "Następna strona statystyk",
+    "nobodyYet": "Nikt jeszcze go nie zdobył",
+    "rival": "przeciw {team}",
+    "withAgainst": "{hero} przeciw {team}",
+    "pause": "Zatrzymaj",
+    "resume": "Wznów",
+    "previousStory": "Poprzednia historia",
+    "nextStory": "Następna historia",
+    "previousOne": "Poprzednia",
+    "nextOne": "Następna",
+    "at": "{n} <muted>z {all}</muted>",
+    "story": {
+      "record": {
+        "kicker": "Rekord · {statistic}",
+        "sub": "{hero} vs {rival}"
+      },
+      "mvp": {
+        "kicker": "MVP turnieju",
+        "sub": "punktu fantasy na grę · {n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}"
+      },
+      "hero": {
+        "kicker": "Bohater turnieju",
+        "title": "{hero}",
+        "sub": "w drafcie · {picks, plural, one {# pick} few {# picki} many {# picków} other {# picku}} · {bans, plural, one {# ban} few {# bany} many {# banów} other {# bana}} · {wr}% wygranych"
+      },
+      "long": {
+        "kicker": "Najdłuższa gra",
+        "title": "{team} vs {rival}"
+      },
+      "fast": {
+        "kicker": "Najszybsza wygrana",
+        "title": "{team}",
+        "sub": "vs {rival}"
+      },
+      "blood": {
+        "kicker": "Najkrwawsza gra",
+        "title": "zabójstw w jednej grze",
+        "sub": "{team} vs {rival}"
+      },
+      "rosh": {
+        "kicker": "Co wygrywa mecze",
+        "title": "wygranych przy przewadze Roshanów",
+        "sub": "{n, plural, one {# gra} few {# gry} many {# gier} other {# gry}} z różną liczbą Roshanów"
+      },
+      "side": {
+        "kicker": "Wojna stron",
+        "title": "wygranych strony Radiant",
+        "sub": "Dire: {n}%"
+      },
+      "elo": {
+        "kicker": "Ranking siły",
+        "sub": "najwyższe Elo w lidze"
+      },
+      "collector": {
+        "kicker": "Kolekcjoner osiągnięć",
+        "sub": "punktów · {n, plural, one {# złoty próg} few {# złote progi} many {# złotych progów} other {# złotego progu}}"
+      },
+      "streak": {
+        "kicker": "Passa",
+        "sub": "wygranych gier z rzędu"
+      },
+      "race": {
+        "kicker": "Wyścig sezonu",
+        "sub": "punktów fantasy łącznie"
+      },
+      "duo": {
+        "kicker": "Najlepszy duet",
+        "title": "{hero} + {other}",
+        "sub": "wygranych w {n, plural, one {# wspólnej grze} other {# wspólnych grach}}"
+      },
+      "firstpick": {
+        "kicker": "Pierwszy pick",
+        "title": "wygranych drużyny z pierwszym pickiem",
+        "sub": "{n, plural, one {# draft} few {# drafty} many {# draftów} other {# draftu}}"
+      },
+      "roast": "Wpadka · {what}",
+      "roasts": {
+        "tourist": {
+          "label": "Turysta",
+          "told": "{name} odwiedził mapę w celach krajoznawczych"
+        },
+        "donor": {
+          "label": "Dawca organów",
+          "told": "{name} hojnie rozdawał złoto rywalom"
+        },
+        "pacifist": {
+          "label": "Pacyfista",
+          "told": "{name} pomaga wszystkim, nie krzywdzi nikogo"
+        },
+        "blind": {
+          "label": "Wardy? Jakie wardy?",
+          "told": "{name} grał na supporcie po omacku"
+        },
+        "thief": {
+          "label": "Złodziej farmy",
+          "told": "{name} zabrał carry''emu całe złoto"
+        },
+        "jobless": {
+          "label": "Bezrobotny carry",
+          "told": "{name}: carry, który nosił głównie wardy"
+        },
+        "vegan": {
+          "label": "Wegetarianin",
+          "told": "{name} nie tknął creepów"
+        },
+        "richloser": {
+          "label": "Bogaty przegrany",
+          "told": "{name} umarł z pełnym portfelem"
+        },
+        "bb3": {
+          "label": "Wieczny powrót",
+          "told": "{name} kupował życie hurtowo"
+        },
+        "massacre": {
+          "label": "Rzeź",
+          "told": "{name}: obrona? Nie słyszeli"
+        },
+        "nailbiter": {
+          "label": "Na noże",
+          "told": "{name} wygrał na zdjęciu fotokomórki"
+        },
+        "fbvictim": {
+          "label": "Pierwsza ofiara",
+          "told": "{name} zaczął od falstartu"
+        }
+      }
+    },
+    "thousands": "{n} tys.",
+    "lab": {
+      "kinds": "Kogo porównać",
+      "kind": {
+        "players": "Gracze",
+        "teams": "Drużyny",
+        "heroes": "Bohaterowie"
+      },
+      "form": "Widok",
+      "chart": "Wykres",
+      "table": "Tabela",
+      "x": "Oś X",
+      "y": "Oś Y",
+      "pairs": "Gotowe zestawienia",
+      "median": "mediana {n}",
+      "whole": "Całość",
+      "points": "{n, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}} na wykresie",
+      "reversed": ", odwrotny",
+      "strength": {
+        "none": "Brak związku",
+        "weak": "Słaby związek",
+        "clear": "Wyraźny związek",
+        "strong": "Silny związek"
+      },
+      "betterThan": "Lepiej niż {n}%",
+      "noteOf": "{note} ({unit})",
+      "noteLow": "{note} ({unit}). Mniej znaczy lepiej",
+      "pair": {
+        "farm": "Farma i obrażenia",
+        "fights": "Śmierci i zabójstwa",
+        "vision": "Wizja",
+        "share": "Udział i wygrane",
+        "kills": "Zabójstwa i wygrane",
+        "wards": "Wizja i śmierci",
+        "pool": "Pula i wygrane",
+        "picks": "Picki i wygrane",
+        "bans": "Bany i picki"
+      },
+      "axis": {
+        "wr": "Wygrane",
+        "games": "Gry",
+        "pool": "Pula bohaterów",
+        "damage": "Obrażenia",
+        "buildings": "Budynki",
+        "wards": "Wardy",
+        "dewards": "Dewardy",
+        "stacks": "Stacki",
+        "roshans": "Roshany",
+        "duration": "Czas gry",
+        "picks": "Picki",
+        "bans": "Bany",
+        "players": "Gracze"
+      },
+      "unit": {
+        "points": "pkt na grę",
+        "gold": "złoto na minutę",
+        "experience": "doświadczenie na minutę",
+        "damage": "obrażenia na minutę",
+        "lastHits": "last hity na minutę",
+        "shareOfKills": "% zabójstw drużyny",
+        "kda": "(zabójstwa + asysty) ÷ śmierci",
+        "perGame": "średnio na grę",
+        "shareOfGames": "% gier",
+        "games": "liczba gier",
+        "heroes": "różni bohaterowie",
+        "players": "różni gracze",
+        "teamGold": "złoto na minutę, cała drużyna",
+        "toHeroes": "bohaterom, średnio na grę",
+        "damagePerGame": "obrażenia, średnio na grę",
+        "minutes": "minuty"
+      },
+      "note": {
+        "players": {
+          "wr": "Procent wygranych gier",
+          "games": "Rozegrane gry",
+          "pool": "Liczba różnych bohaterów"
+        },
+        "teams": {
+          "wr": "Procent wygranych gier",
+          "kills": "Zabójstwa drużyny",
+          "deaths": "Śmierci drużyny",
+          "gpm": "Łączne GPM drużyny",
+          "damage": "Obrażenia bohaterom",
+          "buildings": "Obrażenia budynkom",
+          "wards": "Postawione wardy",
+          "dewards": "Zniszczone wardy",
+          "stacks": "Zestackowane obozy",
+          "roshans": "Zabite Roshany",
+          "duration": "Średni czas gry",
+          "pool": "Różni bohaterowie wybrani przez drużynę"
+        },
+        "heroes": {
+          "picks": "Ile razy wybrany",
+          "bans": "Ile razy zbanowany",
+          "wr": "Procent wygranych",
+          "kills": "Średnie zabójstwa",
+          "deaths": "Średnie śmierci",
+          "assists": "Średnie asysty",
+          "gpm": "Średnie GPM",
+          "players": "Ilu różnych graczy nim grało"
+        }
+      }
+    },
+    "gamesWord": "gry",
+    "heroesOf": "{n, plural, one {bohater} few {bohaterów} many {bohaterów} other {bohaterów}}",
+    "placeOf": "{place}. z {of}",
+    "order": "Kolejność",
+    "inLastThree": "w 3 grach",
+    "pointsWith": "{hero}: {n} pkt",
+    "stocks": {
+      "now": "Najdrożsi",
+      "up": "Rosną",
+      "down": "Spadają"
+    },
+    "opposite": "Przeciwieństwo",
+    "sharedStyle": "wspólnego stylu",
+    "trait": {
+      "kda": "Walka",
+      "gpm": "Farma",
+      "xpm": "Rozwój",
+      "hdpm": "Obrażenia",
+      "kp": "Praca zespołowa",
+      "wards": "Wizja",
+      "deaths": "Przetrwanie",
+      "towerDamage": "Oblężenia"
+    },
+    "tiers": {
+      "hero": "{picks, plural, one {# pick} few {# picki} many {# picków} other {# picku}}, {bans, plural, one {# ban} few {# bany} many {# banów} other {# bana}}, {wins} wygranych",
+      "unplayed": "{bans, plural, one {# ban} few {# bany} many {# banów} other {# bana}}, nie grany",
+      "player": "{score} pkt fantasy na grę, {team}",
+      "moved": "{note}. Według danych: tier {tier}",
+      "tier": "Tier {tier}",
+      "means": {
+        "S": "Najlepsze 8%",
+        "A": "Kolejne 17%",
+        "B": "Górna połowa",
+        "C": "Dolna połowa",
+        "D": "Najsłabsze 25%"
+      },
+      "whose": "Czyja lista",
+      "data": "Według danych",
+      "mine": "Twoja lista",
+      "agree": "zgodności z danymi",
+      "again": "Od nowa",
+      "saving": "Zapisuję…",
+      "download": "Pobierz obrazek",
+      "myList": "Moja lista tierów",
+      "heroes": "bohaterowie",
+      "players": "gracze"
+    },
+    "elo": {
+      "upsets": "Największe niespodzianki",
+      "beat": "pokonali {team}"
+    },
+    "asRadiant": "jako Radiant",
+    "asDire": "jako Dire",
+    "placeShort": "{place}.",
+    "fingerprints": {
+      "best": "Najmocniejsi",
+      "worst": "Najsłabsi",
+      "trait": {
+        "kills": "Zabójstwa",
+        "deaths": "Śmierci",
+        "damage": "Obrażenia",
+        "firstBlood": "Pierwsza krew",
+        "gold": "Złoto",
+        "winTime": "Czas wygranej",
+        "sieges": "Oblężenia",
+        "roshans": "Roshany",
+        "wards": "Wardy",
+        "dewards": "Dewardy",
+        "stacks": "Stacki",
+        "healing": "Leczenie"
+      }
+    },
+    "attribute": {
+      "str": "Siła",
+      "agi": "Zręczność",
+      "int": "Inteligencja",
+      "all": "Uniwersalni"
+    },
+    "someOf": "{n} z {all}",
+    "collection": {
+      "of": "z {all} bohaterów",
+      "most": "Najczęściej <b>{hero}</b>, {result}"
+    },
+    "attributes": "Atrybut",
+    "heroes": {
+      "contest": "W drafcie",
+      "picks": "Picki",
+      "bans": "Bany",
+      "wins": "Wygrane"
+    },
+    "picksWord": "{n, plural, one {pick} few {picki} many {picków} other {picku}}",
+    "bansWord": "{n, plural, one {ban} few {bany} many {banów} other {bana}}",
+    "won": "wygranych",
+    "inDrafts": "w drafcie",
+    "draft": {
+      "none": "Brak zapisanych draftów.",
+      "pick": "Pick {no}",
+      "ban": "Ban {no}",
+      "begin": "Zaczynają",
+      "answer": "Odpowiadają",
+      "byBeginning": "drużyny zaczynającej",
+      "byAnswering": "drużyny odpowiadającej",
+      "ofDrafts": "draftów",
+      "firstWins": "Drużyna z pierwszym pickiem wygrywa <b>{share}</b> gier"
+    },
+    "meta": {
+      "up": "Rosną",
+      "down": "Spadają",
+      "most": "Najczęściej w drafcie",
+      "next": "Następni",
+      "ofDrafts": "{share} draftów"
+    },
+    "matchups": {
+      "beside": "Najlepiej u boku",
+      "against": "Najtrudniejsi rywale"
+    }
   }
 }

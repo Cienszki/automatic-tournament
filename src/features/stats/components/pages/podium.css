@@ -1,0 +1,46 @@
+/* Three heroes on the page, the best one in the middle and the largest: Rankingi and Liderzy. */
+.pod { --stage: 330px; display: flex; align-items: flex-end; gap: 4px; min-width: 0; }
+.pod-place { --tall: calc(var(--stage) * .7); --crest: min(calc(var(--stage) * .4), 130px); --value: 28px; --name: 19px; --face: 40px; display: block; flex: 1 1 0; min-width: 0; text-align: center; }
+.pod-place[data-first] { --tall: var(--stage); --crest: min(calc(var(--stage) * .62), 130px); --value: 46px; --name: 26px; --face: 52px; flex-grow: 1.5; }
+.pod-crest { display: grid; place-items: center; height: var(--tall); }
+.pod-value { display: block; margin-top: 16px; }
+.pod-who { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; }
+.pod-face { display: none; }
+.pod-name { width: 100%; min-width: 0; }
+.pod-team { display: block; font-size: 13px; line-height: 1.5; }
+@container st (min-width: 1024px) {
+  .pod { --stage: calc(100cqh - 232px); gap: 12px; }
+  .pod-place { --value: 40px; --crest: min(calc(var(--stage) * .4), 360px); }
+  .pod-place[data-first] { --value: 72px; --crest: min(calc(var(--stage) * .62), 360px); }
+  .pod-face { display: block; }
+  .pod-name { width: 62%; }
+}
+
+/* Rankingi: the three, and everybody else beside them. */
+.rk { display: flex; flex-direction: column; gap: 32px; padding-top: 16px; }
+@container st (max-width: 1023px) { .rk-rest { --row: 48px !important; } }
+@container st (min-width: 1024px) {
+  .rk { flex: 1; min-height: 0; display: grid; align-items: center; column-gap: 48px; grid-template-columns: 62fr 38fr; padding-top: 8px; }
+  .rk[data-cols="2"] { grid-template-columns: 52fr 48fr; }
+}
+
+/* Liderzy: the statistics, the three with the statistic's name, the next ones. */
+.lead { display: flex; flex-direction: column; gap: 24px; --title: 30px; }
+.lead-stage { min-width: 0; display: flex; flex-direction: column; }
+.lead-title { width: 100%; margin-bottom: 8px; }
+.lead .pod { --stage: 300px; margin-top: 8px; }
+.lead .pod-place { --value: 26px; --name: 18px; }
+.lead .pod-place[data-first] { --value: 40px; --name: 23px; flex-grow: 1.35; }
+.lead .pod-value { margin-top: 12px; }
+.lead-rest { min-width: 0; display: flex; flex-direction: column; }
+@container st (min-width: 1024px) {
+  .lead { flex: 1; min-height: 0; display: grid; grid-template-columns: 23% minmax(0, 1fr) 25%; column-gap: 40px; padding-block: 16px 12px; --title: 46px; }
+  .lead-stats { display: flex; flex-direction: column; justify-content: space-between; padding-block: 4px; }
+  .lead-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 0 32px; }
+  .lead-title { flex: 1; width: auto; min-width: 0; margin-bottom: 0; }
+  .lead .pod { --stage: calc(100cqh - 250px); flex: 1; }
+  .lead .pod-place { --value: 38px; --face: 38px; }
+  .lead .pod-place[data-first] { --value: 64px; --face: 48px; }
+  .lead .pod-name { width: 58%; }
+  .lead-rest { min-height: 0; overflow: clip; overflow-clip-margin: 10px; }
+}

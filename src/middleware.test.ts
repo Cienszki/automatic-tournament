@@ -104,16 +104,18 @@ describe('old addresses of the one-page home (WP-09b)', () => {
     ['/pdl-s2?view=groups', '/pdl-s2/tables'],
     ['/pdl-s2?view=groups&group=g1', '/pdl-s2/divisions/g1'],
     ['/pdl?view=playoffs&noredirect=1', '/pdl/playoffs?noredirect=1'],
+    ['/pdl-s2?view=stats', '/pdl-s2/stats'],
+    ['/pdl-s2?view=stats&sv=rekordy', '/pdl-s2/stats/records'],
+    ['/pdl-s2?view=stats&sv=wyscig', '/pdl-s2/stats'],
+    ['/pdl-s2?view=rankings', '/pdl-s2/stats/rankings'],
+    ['/pdl?view=prep&noredirect=1', '/pdl/prep?noredirect=1'],
     ['/pdl-s2?view=start', '/pdl-s2'],
     ['/pdl?view=start&noredirect=1', '/pdl?noredirect=1'],
     ['/pdl-s2.rsc?view=start', '/pdl-s2'],
-    ['/pdl-s2?view=stats', '/pdl-s2/stats'],
-    ['/pdl-s2?view=stats&sv=rekordy', '/pdl-s2/stats/records'],
-    ['/pdl-s2?view=rankings', '/pdl-s2/stats/rankings'],
-    ['/pdl-s2?view=prep', '/pdl-s2/prep'],
     ['/pdl-s2?view=cards', '/pdl-s2/cards'],
     ['/pdl-s2?view=pickem', '/pdl-s2/pickem'],
     ['/letnia?view=my-team', '/letnia/my-team'],
+    ['/pdl-s2?view=prep', '/pdl-s2/prep'],
   ])('sends %s to the page that replaces it', async (path, to) => {
     for (const routing of ['on', 'off'] as const) {
       expect(await redirected(path, routing), `${path} (${routing})`).toEqual({ status: 307, to: `${BASE}${to}` });

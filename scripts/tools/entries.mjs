@@ -45,6 +45,9 @@ export const PAGES = {
   '/[tournamentSlug]/bracket': "the playoffs' bracket (WP-09d); a folder tab, the rail's word once they start",
   '/[tournamentSlug]/matches/[matchId]': "a match's address (NAVIGATION.md 3): its step of Terminarz with the match window over it (WP-09c); shared links and the search",
   '/[tournamentSlug]/(.)matches/[matchId]': "the match window over the page it was opened from (an intercepting route in the frame's `sheet` slot, WP-09c)",
+  '/[tournamentSlug]/stats/rankings': 'Rankingi (WP-09f): the best of each position and the best teams; a folder tab of Statystyki',
+  '/[tournamentSlug]/stats/leaders': 'Liderzy (WP-09f): the best three of each statistic; a folder tab',
+  '/[tournamentSlug]/stats/team-of-the-week': 'Drużyna tygodnia or kolejki (WP-09f): the best five of a round or a week; a folder tab',
   '/[tournamentSlug]/pickem': "pick'em, where the organizer switches it on (SCREENS.md 4.2); the rail's Pick'em, Start",
   '/[tournamentSlug]/fantasy': 'fantasy: kept for WP-16 (SCREENS.md 4.2); no link today, also when an organizer switches it on',
   '/[tournamentSlug]/cards/duel/[id]': 'a card duel: the challenge link one player sends another (SCREENS.md 3)',
@@ -66,8 +69,10 @@ export const PAGES = {
 
   // ── Old addresses that were shared: redirects ──
   '/': 'the bare domain: sends visitors to the main tournament',
-  '/[tournamentSlug]/stats': 'old address: redirect to the stats section of the home page',
-  '/[tournamentSlug]/rankings': 'old address: redirect to the rankings view of the stats section',
+  '/[tournamentSlug]/rankings': 'old address: redirect to Rankingi, a page of Statystyki (WP-09f)',
+  '/[tournamentSlug]/stats/advanced': 'old address: Zaawansowane is gone, redirect to Statystyki (WP-09f)',
+  '/[tournamentSlug]/stats/race': 'old address: Wyścig is gone, redirect to Statystyki (WP-09f)',
+  '/[tournamentSlug]/stats/constellation': 'old address: redirect to Duety i kontry (WP-09f)',
   '/[tournamentSlug]/cards': "the card game on a page of its own; the rail's Gra karciana, Start",
   '/[tournamentSlug]/karty': 'old address (Polish, the testers\' link): redirect to the card game',
   '/[tournamentSlug]/konto': 'old address (Polish): redirect to the account',

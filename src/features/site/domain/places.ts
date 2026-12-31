@@ -22,7 +22,6 @@ export type Place =
   | { kind: 'team'; id: string }
   | { kind: 'player'; team: string; id: string }
   | { kind: 'stats' }
-  | { kind: 'stats-advanced' }
   | { kind: 'stats-page'; id: string }
   | { kind: 'prep'; pair?: [string, string] }
   | { kind: 'pickem' }
@@ -42,19 +41,16 @@ export type Place =
 export type PlaceKind = Place['kind'];
 
 /**
- * Stats pages: the catalogue's id (src/components/stats-hub/catalog.ts) and its word in the address.
+ * Stats pages: the catalogue's id (src/features/stats/domain/pages.ts) and its word in the address.
  * The test checks that every page of the catalogue has one, and no other.
  */
 export const STATS_PATHS: Readonly<Record<string, string>> = {
   rankingi: 'rankings', rekordy: 'records', liderzy: 'leaders', bohaterowie: 'heroes', 'druzyna-tygodnia': 'team-of-the-week',
   osiagniecia: 'achievements', elo: 'elo', dotadle: 'dotadle', 'kto-to': 'who-is-it', 'wyzej-nizej': 'higher-lower', dossier: 'dossier',
-  gielda: 'stocks', tiery: 'tiers', blizniacy: 'twins', wyscig: 'race', odciski: 'fingerprints', kolekcja: 'collection', draft: 'draft',
-  meta: 'meta', konstelacja: 'constellation', historie: 'stories', kronika: 'chronicle', laboratorium: 'lab',
+  gielda: 'stocks', tiery: 'tiers', blizniacy: 'twins', odciski: 'fingerprints', kolekcja: 'collection', draft: 'draft',
+  meta: 'meta', konstelacja: 'matchups', historie: 'stories', kronika: 'chronicle', laboratorium: 'lab',
 };
 const STATS_IDS: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(STATS_PATHS).map(([id, word]) => [word, id]));
-
-/** The stats pages of Przegląd (the catalogue's groups `main` and `play`); the others are Zaawansowane's. */
-export const STATS_OVERVIEW_IDS: readonly string[] = ['rankingi', 'rekordy', 'liderzy', 'bohaterowie', 'druzyna-tygodnia', 'osiagniecia', 'elo', 'dotadle', 'kto-to', 'wyzej-nizej'];
 
 /**
  * A step of Terminarz, named in English (NAVIGATION.md section 3): `round-2`, `matchday-3`,
@@ -88,7 +84,6 @@ function teamsPlace(s: string[], unknown: Place): Place {
 function statsPlace(s: string[], unknown: Place): Place {
   if (s.length === 1) return { kind: 'stats' };
   if (s.length !== 2) return unknown;
-  if (s[1] === 'advanced') return { kind: 'stats-advanced' };
   return STATS_IDS[s[1]] ? { kind: 'stats-page', id: STATS_IDS[s[1]] } : unknown;
 }
 
@@ -137,7 +132,6 @@ export function pathOf(place: Place): string {
     case 'team': return `/teams/${enc(place.id)}`;
     case 'player': return `/teams/${enc(place.team)}/players/${enc(place.id)}`;
     case 'stats': return '/stats';
-    case 'stats-advanced': return '/stats/advanced';
     case 'stats-page': return `/stats/${STATS_PATHS[place.id] ?? enc(place.id)}`;
     case 'prep': return place.pair ? `/prep/${place.pair.map(enc).join('/')}` : '/prep';
     case 'cards': return '/cards';
@@ -159,8 +153,7 @@ export function parentOf(place: Place): Place | null {
     case 'match': return { kind: 'schedule' };
     case 'team': return { kind: 'teams' };
     case 'player': return { kind: 'team', id: place.team };
-    case 'stats-advanced': return { kind: 'stats' };
-    case 'stats-page': return STATS_OVERVIEW_IDS.includes(place.id) ? { kind: 'stats' } : { kind: 'stats-advanced' };
+    case 'stats-page': return { kind: 'stats' };
     case 'prep': return place.pair ? { kind: 'prep' } : { kind: 'stats' };
     case 'card-game': case 'card-duel': return { kind: 'cards' };
     case 'rules': return place.section ? { kind: 'rules' } : { kind: 'start' };

@@ -15,9 +15,10 @@ import { closeLayers, moveFromLayers } from './layers';
 import { moveScope, startMove, type MoveScope } from './motion';
 import { useVisitorPlaces, type VisitorView } from './use-visitor';
 
-/** One row of folder tabs: its name for a screen reader, and its tabs. */
+/** One row of folder tabs: its name for a screen reader, and its tabs. `current`: the tab that stands for the page when the address does not say it (Statystyki's kinds). */
 export interface TabRow {
   label: string;
+  current?: string | null;
   tabs: { key: string; place: Place; label: string; /** Written out, for the phone's bar ("23–26 lipca"). */ title?: string; group?: string; dot?: boolean }[];
 }
 

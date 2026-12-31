@@ -1,0 +1,24 @@
+.twin-pick { padding-top: 12px; }
+.twin { --stage: 200px; --face: 44px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.twin-one { display: block; min-width: 0; }
+/* The right one looks at the left one: the hero turned, not its floor. */
+.twin-one[data-right] .twin-hero > .hf { transform: scaleX(-1); }
+.twin-who { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.twin-one[data-right] .twin-who { flex-direction: row-reverse; text-align: right; }
+.twin-mid { grid-column: 1 / -1; order: 1; display: flex; flex-direction: column; justify-content: center; }
+.twin-share { font-size: 58px; line-height: 1; color: var(--mark); }
+.twin-trait { display: grid; grid-template-columns: 1fr 118px 1fr; align-items: center; gap: 12px; padding-block: 5px; font-size: 14px; line-height: 1.25; text-align: center; }
+.twin-trait > span:not(:nth-child(2)) { display: flex; height: 7px; }
+.twin-trait > span:first-child { justify-content: flex-end; }
+.twin-rest { margin-top: 24px; border-top: 1px solid var(--line-strong); }
+.twin-near { display: flex; flex-wrap: wrap; column-gap: 28px; }
+.twin-rest button { display: flex; align-items: center; gap: 10px; min-height: 44px; outline: none; }
+.twin-rest button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+@container st (max-width: 1023px) { .twin-near > button:nth-child(n + 5) { display: none; } }
+@container st (min-width: 1024px) {
+  .twin { --stage: calc(100cqh - 262px); --face: 68px; flex: 1; min-height: 0; align-items: center; grid-template-columns: 1fr minmax(0, 1.1fr) 1fr; column-gap: 32px; margin-top: 0; }
+  .twin-mid { grid-column: auto; order: 0; }
+  .twin-share { font-size: 84px; }
+  .twin-rest { display: flex; align-items: center; gap: 32px; margin-top: 0; padding-block: 12px; }
+  .twin-near { flex: 1; }
+}

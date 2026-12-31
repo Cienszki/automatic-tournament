@@ -35,16 +35,18 @@ export const STATS_PAGES: readonly StatsPageInfo[] = [
   { id: 'gielda', title: 'Giełda graczy', blurb: 'Forma jako kurs akcji — wzrosty, spadki, blue chipy', group: 'players' },
   { id: 'tiery', title: 'Lista tierów', blurb: 'S–D z danych — i Twoja własna lista do porównania', group: 'players' },
   { id: 'blizniacy', title: 'Bliźniacy', blurb: 'Kto gra najbardziej jak Ty — i kto zupełnie inaczej', group: 'players' },
-  { id: 'wyscig', title: 'Wyścig', blurb: 'Sezon gra po grze jako wyścig słupków', group: 'players' },
   { id: 'odciski', title: 'Odciski drużyn', blurb: 'Styl gry każdej drużyny na tle reszty ligi', group: 'teams' },
   { id: 'kolekcja', title: 'Kolekcja bohaterów', blurb: 'Iloma bohaterami zagrała każda drużyna', group: 'teams' },
   { id: 'draft', title: 'Pokój draftu', blurb: 'Co wybierano w każdym kroku draftu', group: 'heroes' },
   { id: 'meta', title: 'Meta tygodnia', blurb: 'Kto rośnie, a kto spada w drafcie', group: 'heroes' },
-  { id: 'konstelacja', title: 'Konstelacja', blurb: 'Bohaterowie grani razem i przeciwko sobie', group: 'heroes' },
+  { id: 'konstelacja', title: 'Duety i kontry', blurb: 'Najlepsi towarzysze i najtrudniejsi rywale każdego bohatera', group: 'heroes' },
   { id: 'historie', title: 'Historie', blurb: 'Najlepsze momenty sezonu jako relacje', group: 'records' },
   { id: 'kronika', title: 'Kronika rekordów', blurb: 'Jak padał każdy rekord, krok po kroku', group: 'records' },
   { id: 'laboratorium', title: 'Laboratorium', blurb: 'Dowolne dwie statystyki na wykresie albo w tabeli', group: 'records' },
 ];
 
-/** The page's title for this tournament type (league and Swiss play in rounds, not weeks) */
-export const statsPageTitle = (p: StatsPageInfo, type?: string): string => ((type === 'league' || type === 'swiss') && p.roundTitle ? p.roundTitle : p.title);
+/** A league and a Swiss play in rounds, not weeks. */
+export const playsRounds = (type?: string): boolean => type === 'league' || type === 'swiss';
+
+/** The page's title for this tournament type. */
+export const statsPageTitle = (p: StatsPageInfo, type?: string): string => (playsRounds(type) && p.roundTitle ? p.roundTitle : p.title);

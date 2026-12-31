@@ -1,9 +1,6 @@
 // Written by scripts/tools/fonts/build.ts from ./font-files and the files themselves. Do not edit.
 
-/** The characters, in the order of each file's widths. */
-export const MEASURED = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ĄĆĘŁŃÓŚŹŻąćęłńóśźż";
-
-/** By file: the width of each character in thousandths of the font size, empty when the file has none. */
+/** By file: the width of each character of RULED (platform/text/ruler.ts) in thousandths of the font size, empty when the file has none. */
 export const FONT_WIDTHS: Readonly<Record<string, string>> = {
   'geist/Geist-Variable-latin.woff2': '250,221,354,478,637,808,620,186,290,290,436,558,207,425,207,480,671,384,619,613,635,626,624,584,604,624,297,297,534,540,534,565,914,670,680,711,702,603,590,708,713,270,597,652,580,877,743,747,650,741,672,648,576,689,669,911,630,630,542,359,477,359,426,563,254,570,598,552,598,567,398,597,581,244,260,590,283,877,581,579,598,598,382,530,395,575,536,819,585,537,549,405,264,405,523,670,711,603,580,743,747,648,542,542,570,552,567,283,581,579,530,549,549',
   'logik/logik-extended-10.woff2': '320,376,465,763,752,1198,1006,234,360,360,576,682,368,610,336,466,786,519,786,786,786,786,786,750,786,786,376,396,698,682,698,748,1362,961,943,963,975,826,817,993,962,259,892,908,788,1198,923,1016,869,1016,944,970,805,957,840,1217,868,804,812,397,466,397,499,714,409,753,762,758,762,752,474,758,764,234,232,634,234,1109,759,788,758,758,551,756,521,744,724,995,674,664,696,429,610,429,634,961,963,826,828,923,1016,970,812,812,753,758,752,234,759,788,756,696,696',

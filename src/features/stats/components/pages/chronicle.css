@@ -1,0 +1,27 @@
+/* The staircase: a step's height is its record's share between the first shown and today's. */
+.chron { --fig: 34cqh; --base: 168px; display: flex; align-items: flex-end; gap: 3px; height: 540px; margin-top: 16px; container-type: size; }
+.chron-step { --tall: calc(var(--fig) * .72); --face: 36px; position: relative; display: block; flex: 1 1 0; min-width: 0; }
+.chron-step[data-last] { --tall: var(--fig); --face: 48px; flex-grow: 1.7; }
+.chron-stair {
+  position: relative; display: block; height: calc(var(--base) + (100cqh - var(--fig) - var(--base)) * var(--up));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) var(--light), #14141a), color-mix(in srgb, var(--accent) var(--dark), #0e0e13));
+}
+.chron[data-one] .chron-stair { height: calc(100cqh - var(--fig)); }
+.chron-text { position: absolute; top: 12px; inset-inline: 4px; display: flex; flex-direction: column; align-items: center; color: #fff; text-align: center; }
+.chron-value { display: block; width: 100%; font-size: 22px; }
+.chron-face { margin-top: 10px; }
+.chron-name { display: block; width: 100%; margin-top: 6px; font-size: 17px; }
+.chron-team { display: block; width: 100%; font-size: 12.5px; }
+.chron-day { font-size: 12.5px; color: rgba(255, 255, 255, .8); }
+.chron-step[data-last] .chron-text { inset-inline: 8px; }
+.chron-step[data-last] .chron-value { font-size: 64px; }
+.chron-step[data-last] .chron-name { font-size: 24px; }
+.chron-step[data-last] .chron-team { font-size: 14px; }
+@container st (min-width: 1024px) {
+  .chron-words { padding-top: 12px; gap: 0 20px; }
+  .chron { --fig: 45cqh; --base: min(214px, 32cqh); flex: 1; min-height: 0; height: auto; margin-top: 31px; }
+  .chron-step { --face: 52px; }
+  .chron-step[data-last] { --face: 72px; }
+  .chron-text { inset-inline: 8px; }
+  .chron-value { font-size: 36px; }
+}

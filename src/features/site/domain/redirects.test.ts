@@ -21,6 +21,12 @@ describe('old addresses of the one-page home', () => {
     ['view=playoffs', { kind: 'bracket' }, '/playoffs'],
     ['view=stats', { kind: 'stats' }, '/stats'],
     ['view=stats&sv=rekordy', { kind: 'stats-page', id: 'rekordy' }, '/stats/records'],
+    ['view=stats&sv=konstelacja', { kind: 'stats-page', id: 'konstelacja' }, '/stats/matchups'],
+    ['view=stats&sv=przygotowanie', { kind: 'prep' }, '/prep'],
+    // Gone for good, and a view that never was.
+    ['view=stats&sv=zaawansowane', { kind: 'stats' }, '/stats'],
+    ['view=stats&sv=wyscig', { kind: 'stats' }, '/stats'],
+    ['view=stats&sv=toString', { kind: 'stats' }, '/stats'],
     ['view=rankings', { kind: 'stats-page', id: 'rankingi' }, '/stats/rankings'],
     ['view=prep', { kind: 'prep' }, '/prep'],
     ['view=cards', { kind: 'cards' }, '/cards'],
@@ -68,6 +74,9 @@ describe("where a place's address leads today", () => {
   it('opens the built places at their own address', () => {
     expect(pathNow({ kind: 'schedule' })).toBe('/schedule');
     expect(pathNow({ kind: 'teams' })).toBe('/teams');
+    expect(pathNow({ kind: 'stats' })).toBe('/stats');
+    expect(pathNow({ kind: 'stats-page', id: 'rekordy' })).toBe('/stats/records');
+    expect(pathNow({ kind: 'prep', pair: ['psy', 'sex'] })).toBe('/prep/psy/sex');
     expect(pathNow({ kind: 'rules' })).toBe('/rules');
     expect(pathNow({ kind: 'rules', section: 'kary' })).toBe('/rules/kary');
     expect(pathNow({ kind: 'prizes' })).toBe('/prizes');
@@ -82,9 +91,6 @@ describe("where a place's address leads today", () => {
 
   it("opens the rest on today's page for it", () => {
     expect(pathNow({ kind: 'start' })).toBe('');
-    expect(pathNow({ kind: 'stats' })).toBe('?view=stats');
-    expect(pathNow({ kind: 'stats-page', id: 'rekordy' })).toBe('?view=stats&sv=rekordy');
-    expect(pathNow({ kind: 'prep' })).toBe('?view=prep');
     expect(pathNow({ kind: 'pickem' })).toBe('/pickem');
     expect(pathNow({ kind: 'cards' })).toBe('/cards');
     expect(pathNow({ kind: 'card-game' })).toBe('/cards');
@@ -98,14 +104,14 @@ describe("where a place's address leads today", () => {
 });
 
 describe('a place as a link', () => {
-  it("puts the tournament's own address in front, the home page's sections included", () => {
+  it("puts the tournament's own address in front", () => {
     expect(hrefOf('/pdl-s2', { kind: 'start' })).toBe('/pdl-s2');
     expect(hrefOf('/pdl-s2', { kind: 'teams' })).toBe('/pdl-s2/teams');
-    expect(hrefOf('/pdl-s2', { kind: 'stats' })).toBe('/pdl-s2?view=stats');
+    expect(hrefOf('/pdl-s2', { kind: 'pickem' })).toBe('/pdl-s2/pickem');
     expect(hrefOf('/pdl-s2', { kind: 'team', id: 't1' })).toBe('/pdl-s2/teams/t1');
     // On the organizer's own domain (WP-26) the tournament's address is the root.
     expect(hrefOf('', { kind: 'start' })).toBe('/');
-    expect(hrefOf('', { kind: 'stats' })).toBe('/?view=stats');
+    expect(hrefOf('', { kind: 'pickem' })).toBe('/pickem');
     expect(hrefOf('', { kind: 'schedule' })).toBe('/schedule');
   });
 });
