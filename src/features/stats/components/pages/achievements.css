@@ -3,11 +3,14 @@
 .medals { display: flex; flex-direction: column; gap: 32px; }
 .medals-all { position: relative; flex-shrink: 0; height: 680px; container-type: size; --least: 44px; --name: 78px; }
 .medal {
+  --w: var(--w1); --h: var(--h1); --x: var(--x1); --y: var(--y1);
   --unit: min(100cqw / var(--w), 100cqh / var(--h));
   --ux: calc(var(--unit) + (100cqw / var(--w) - var(--unit)) * .8); --uy: calc(var(--unit) + (100cqh / var(--h) - var(--unit)) * .8);
   --d: max(var(--least), var(--unit) * 2 * var(--r) - 26px); --box: max(var(--d), var(--name));
   position: absolute; width: var(--box); left: clamp(0px, 50cqw + var(--ux) * var(--x) - var(--box) / 2, 100cqw - var(--box)); top: calc(50cqh + var(--uy) * var(--y) - (var(--d) + 20px) / 2);
 }
+/* An ultrawide window has its own packing, so the medals fill it. */
+@container (min-aspect-ratio: 1.4) { .medal { --w: var(--w2); --h: var(--h2); --x: var(--x2); --y: var(--y2); } }
 .medal-float { display: flex; flex-direction: column; align-items: center; width: 100%; animation: medal-float var(--t) ease-in-out infinite; }
 .medal-float:focus-visible { outline: 2px solid var(--accent-ink); }
 @keyframes medal-float { 0%, 100% { transform: none; } 25% { transform: translateY(calc(var(--f) * -7px)) rotate(calc(var(--f) * 1.4deg)); } 75% { transform: translateY(calc(var(--f) * 6px)) rotate(calc(var(--f) * -1.2deg)); } }

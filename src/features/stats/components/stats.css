@@ -5,6 +5,9 @@
    art and team colours. Motion: transform and opacity, none with reduced motion. */
 
 .st-pane { container: st / inline-size; }
+/* A hero's glow and the moving parts of its film reach past its place: they end with the window, and never
+   make the page scroll. */
+.site-page:has(.st-pane) { overflow: clip; }
 .st, .st-colors {
   --ink: var(--site-text); --ink-heading: var(--site-heading); --ink-title: var(--tournament-title, var(--site-text)); --ink-muted: var(--site-muted);
   --mark: var(--tournament-mark, var(--site-heading)); --line: var(--site-line); --line-strong: var(--site-line-strong); --wash: var(--site-wash);

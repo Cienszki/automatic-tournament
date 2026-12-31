@@ -20,7 +20,7 @@ export function Achievements({ view }: { view: AchievementsView }) {
   return (
     <StatsPage>
       <div className="medals">
-        <Wide><Scattered medals={view.medals} cabinet={view.wide} on={open.id} pick={setId} hover /></Wide>
+        <Wide><Scattered medals={view.medals} cabinet={view.wide} broad={view.broad} on={open.id} pick={setId} hover /></Wide>
         <Detail key={open.id} medal={open} />
         <Slim><Scattered medals={view.medals} cabinet={view.slim} on={open.id} pick={setId} /></Slim>
       </div>
@@ -28,17 +28,17 @@ export function Achievements({ view }: { view: AchievementsView }) {
   );
 }
 
-function Scattered({ medals, cabinet, on, pick, hover }: { medals: Medal[]; cabinet: Cabinet; on: string; pick: (id: string) => void; hover?: boolean }) {
+function Scattered({ medals, cabinet, broad = cabinet, on, pick, hover }: { medals: Medal[]; cabinet: Cabinet; broad?: Cabinet; on: string; pick: (id: string) => void; hover?: boolean }) {
   const s = useStatistic();
   const { person } = useStats();
   return (
-    <ul className="medals-all" style={vars({ '--w': cabinet.w, '--h': cabinet.h })}>
+    <ul className="medals-all" style={vars({ '--w1': cabinet.w, '--h1': cabinet.h, '--w2': broad.w, '--h2': broad.h })}>
       {medals.map((m, i) => {
-        const { x, y, r } = cabinet.spots[i];
+        const [{ x, y, r }, b] = [cabinet.spots[i], broad.spots[i]];
         const best = m.holders[0];
         const chosen = m.id === on;
         return (
-          <li key={m.id} className="medal st-pop" style={vars({ '--x': x, '--y': y, '--r': r, '--i': i / 2 })}>
+          <li key={m.id} className="medal st-pop" style={vars({ '--x1': x, '--y1': y, '--x2': b.x, '--y2': b.y, '--r': r, '--i': i / 2 })}>
             <button type="button" aria-pressed={chosen} onClick={() => pick(m.id)} onMouseEnter={hover ? () => pick(m.id) : undefined}
               className="medal-float" style={{ ...vars({ '--t': `${5 + (i % 5)}s`, '--f': i % 2 ? 1 : -1 }), animationDelay: `${-((i * 1.3) % 7)}s` }}>
               <span className="medal-ring">
