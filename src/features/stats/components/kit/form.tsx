@@ -61,8 +61,8 @@ export function Slim({ children }: { children: ReactNode }) {
 }
 
 /** The size of a box, measured after the page is shown and again whenever it changes; null before. */
-export function useRoom<T extends HTMLElement>(): [React.RefObject<T | null>, { w: number; h: number } | null] {
-  const ref = useRef<T | null>(null);
+export function useRoom<T extends HTMLElement>(): [React.RefObject<T>, { w: number; h: number } | null] {
+  const ref = useRef<T>(null);
   const [room, setRoom] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => {
     const el = ref.current;

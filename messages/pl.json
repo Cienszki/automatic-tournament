@@ -2268,6 +2268,42 @@
       "myList": "Moja lista tierów",
       "heroes": "bohaterowie",
       "players": "gracze"
+    },
+    "elo": {
+      "upsets": "Największe niespodzianki",
+      "beat": "pokonali {team}"
+    },
+    "asRadiant": "jako Radiant",
+    "asDire": "jako Dire",
+    "placeShort": "{place}.",
+    "fingerprints": {
+      "best": "Najmocniejsi",
+      "worst": "Najsłabsi",
+      "trait": {
+        "kills": "Zabójstwa",
+        "deaths": "Śmierci",
+        "damage": "Obrażenia",
+        "firstBlood": "Pierwsza krew",
+        "gold": "Złoto",
+        "winTime": "Czas wygranej",
+        "sieges": "Oblężenia",
+        "roshans": "Roshany",
+        "wards": "Wardy",
+        "dewards": "Dewardy",
+        "stacks": "Stacki",
+        "healing": "Leczenie"
+      }
+    },
+    "attribute": {
+      "str": "Siła",
+      "agi": "Zręczność",
+      "int": "Inteligencja",
+      "all": "Uniwersalni"
+    },
+    "someOf": "{n} z {all}",
+    "collection": {
+      "of": "z {all} bohaterów",
+      "most": "Najczęściej <b>{hero}</b>, {result}"
     }
   }
 }

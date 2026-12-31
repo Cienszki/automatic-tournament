@@ -2167,6 +2167,42 @@
       "myList": "My tier list",
       "heroes": "heroes",
       "players": "players"
+    },
+    "elo": {
+      "upsets": "The biggest upsets",
+      "beat": "beat {team}"
+    },
+    "asRadiant": "as Radiant",
+    "asDire": "as Dire",
+    "placeShort": "{place}.",
+    "fingerprints": {
+      "best": "Strongest",
+      "worst": "Weakest",
+      "trait": {
+        "kills": "Kills",
+        "deaths": "Deaths",
+        "damage": "Damage",
+        "firstBlood": "First blood",
+        "gold": "Gold",
+        "winTime": "Time to win",
+        "sieges": "Sieges",
+        "roshans": "Roshans",
+        "wards": "Wards",
+        "dewards": "Dewards",
+        "stacks": "Stacks",
+        "healing": "Healing"
+      }
+    },
+    "attribute": {
+      "str": "Strength",
+      "agi": "Agility",
+      "int": "Intelligence",
+      "all": "Universal"
+    },
+    "someOf": "{n} of {all}",
+    "collection": {
+      "of": "of {all} heroes",
+      "most": "Most often <b>{hero}</b>, {result}"
     }
   }
 }

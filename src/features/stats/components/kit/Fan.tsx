@@ -46,8 +46,8 @@ interface FanProps {
   clubs: readonly StatsClub[];
   on?: string;
   pick: (id: string) => void;
-  /** The band's height, in pixels. */
-  h?: number;
+  /** The band's height: pixels, or a length of the style sheet. */
+  h?: number | string;
   people?: readonly StatsPerson[];
   person?: string;
   pickPerson?: (id: string) => void;
@@ -59,7 +59,7 @@ interface FanProps {
 
 function Fan({ clubs, on, pick, h = 104, people, person, pickPerson, value, share }: FanProps) {
   const at = Math.max(0, clubs.findIndex((c) => c.id === on));
-  const style = vars({ '--fan-h': `${h}px`, '--n': clubs.length, '--share': share ?? (people ? 0.5 : 0.3), '--least': people ? '600px' : '330px', '--most': people ? '940px' : '560px' });
+  const style = vars({ '--fan-h': typeof h === 'number' ? `${h}px` : h, '--n': clubs.length, '--share': share ?? (people ? 0.5 : 0.3), '--least': people ? '600px' : '330px', '--most': people ? '940px' : '560px' });
   return (
     <div data-keep="" className="fan" data-one={clubs.length < 2 ? '' : undefined} style={style}>
       <div className="fan-row">
@@ -143,7 +143,7 @@ export function PersonPick({ person, pick, h }: { person: StatsPerson; pick: (id
 }
 
 /** A team, by its stripe. */
-export function TeamPick({ on, pick, h, value, clubs, share }: { on?: string; pick: (id: string) => void; h?: number; value?: (id: string) => string; clubs?: readonly StatsClub[]; share?: number }) {
+export function TeamPick({ on, pick, h, value, clubs, share }: { on?: string; pick: (id: string) => void; h?: number | string; value?: (id: string) => string; clubs?: readonly StatsClub[]; share?: number }) {
   const all = useStats().clubs;
   const list = clubs ?? all;
   return (
