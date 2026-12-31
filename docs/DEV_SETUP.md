@@ -78,7 +78,7 @@ npm run db:moment -- --remove --tournament wiosenna          # every copy of Wio
 npm run db:moment -- --remove --all
 ```
 
-A local database imported before 2026-12-29 has one prize for Wiosenna instead of the seven its organizer lists. `npx tsx scripts/import/local-prizes.ts` writes them into it and into its copies, with `dev:local` stopped; it refuses any database that is not on this machine.
+A local database imported before 2026-12-29 has one prize for Wiosenna instead of the seven its organizer lists, and no sponsor in the navigation. `npx tsx scripts/import/local-owner-data.ts` writes them into it and into its copies, with `dev:local` stopped; it refuses any database that is not on this machine.
 
 | Moment | What the copy shows | When, in the source's own data |
 |---|---|---|

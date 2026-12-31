@@ -6,6 +6,7 @@
 
 import { z } from 'zod';
 import { prizeRuleSchema } from '@/features/content';
+import { presentationSchema, type Presentation, type Theme } from '@/platform/db/schema/json';
 import raw from './owner-corrections.json';
 
 const steam64 = z.string().regex(/^7656\d{13}$/);
@@ -109,8 +110,19 @@ const prizesCorrection = z.object({
   }).strict()).min(1),
 }).strict();
 
+/** What the old platform has no field for on the tournament's site: the sponsor's name and mark in the navigation, and a logo that suits every background. */
+const siteCorrection = z.object({
+  ...common,
+  kind: z.literal('site'),
+  tournament,
+  set: z.object({
+    logo: z.string().startsWith('/').optional(),
+    sponsor: presentationSchema.shape.sponsor.pick({ name: true, mark: true }).optional(),
+  }).strict(),
+}).strict();
+
 export const correctionSchema = z.discriminatedUnion('kind', [
-  matchCorrection, gameCorrection, standinCorrection, memberCorrection, rosterSteamCorrection, playerCorrection, prizesCorrection,
+  matchCorrection, gameCorrection, standinCorrection, memberCorrection, rosterSteamCorrection, playerCorrection, prizesCorrection, siteCorrection,
 ]);
 export const correctionsFileSchema = z.object({ corrections: z.array(correctionSchema) }).strict()
   .superRefine((file, ctx) => {
@@ -129,6 +141,13 @@ export type MemberCorrection = z.infer<typeof memberCorrection>;
 export type RosterSteamCorrection = z.infer<typeof rosterSteamCorrection>;
 export type PlayerCorrection = z.infer<typeof playerCorrection>;
 export type PrizesCorrection = z.infer<typeof prizesCorrection>;
+export type SiteCorrection = z.infer<typeof siteCorrection>;
+
+/** A tournament's theme and presentation with what a site correction says. */
+export const correctedSite = ({ set }: SiteCorrection, { theme, presentation }: { theme: Theme; presentation: Presentation }) => ({
+  theme: set.logo ? { ...theme, logos: { ...theme.logos, main: set.logo } } : theme,
+  presentation: set.sponsor ? { ...presentation, sponsor: { ...presentation.sponsor, ...set.sponsor } } : presentation,
+});
 
 /** The rows of `app.prizes` a prizes correction stands for, in its order. */
 export const correctedPrizes = (c: PrizesCorrection) => c.prizes.map((p, position) => ({

@@ -25,8 +25,8 @@ describe('the owner corrections file', () => {
       .toEqual({ wiosennaMatches: 3, wiosennaGames: 2, letnia: 4, pdl: 2 });
     expect({ steam: byKind('roster-steam'), standins: byKind('standin'), members: byKind('member'), players: byKind('player') })
       .toEqual({ steam: 4, standins: 6, members: 1, players: 1 });
-    expect(byKind('prizes', 'wiosenna')).toBe(1);
-    for (const c of OWNER_CORRECTIONS) expect(c.source).toMatch(/2026-1[12]-2\d/);
+    expect([byKind('prizes', 'wiosenna'), byKind('site', 'wiosenna'), byKind('site', 'letnia')]).toEqual([1, 1, 1]);
+    for (const c of OWNER_CORRECTIONS) expect(c.source).toMatch(/2026-1[12]-[23]\d/);
   });
 
   it('names each tournament as the import\'s findings do', () => {
@@ -73,7 +73,7 @@ describe('the Letnia corrections on the reduced fixture', () => {
     const lb = matches.filter((r) => /^lb-r1-m[1-4]$/.test(String(r.code))).map((r) => [r.code, r.bestOf, `${String(r.scoreA)}:${String(r.scoreB)}`]).sort();
     expect(lb).toEqual([['lb-r1-m1', 3, '2:0'], ['lb-r1-m2', 3, '0:2'], ['lb-r1-m3', 3, '2:0'], ['lb-r1-m4', 3, '2:0']]);
     expect(m.ctx.findings.filter((f) => f.reason.startsWith('the match has more games than its series length'))).toEqual([]);
-    expect(m.state.corrections.finish().map((o) => o.status)).toEqual(['applied', 'applied', 'applied', 'applied']);
+    expect(m.state.corrections.finish().map((o) => o.status)).toEqual(['applied', 'applied', 'applied', 'applied', 'applied']);
   });
 });
 

@@ -142,7 +142,7 @@ describe('wiosenna specifics', () => {
     expect(byId(matches, 'ub-r1-p3')).toMatchObject({ scoreA: 2, scoreB: 0, winnerTeamId: 'u6kMrDWsUi2WF6GKhWH5' });
     expect(m.state.corrections.finish().map((o) => [o.id, o.status])).toEqual([
       ['wiosenna-b-chrupek-adas-draw', 'applied'], ['wiosenna-game-8910469903', 'applied'], ['wiosenna-b-puck-adas', 'applied'],
-      ['wiosenna-game-8904592446', 'applied'], ['wiosenna-u1c-adas-dwa-razy', 'applied'], ['player-kildren', 'applied'], ['wiosenna-prizes', 'applied'],
+      ['wiosenna-game-8904592446', 'applied'], ['wiosenna-u1c-adas-dwa-razy', 'applied'], ['player-kildren', 'applied'], ['wiosenna-sponsor', 'applied'], ['wiosenna-prizes', 'applied'],
     ]);
   });
 

@@ -32,7 +32,7 @@ function allowed(address: string): string {
 }
 
 /** The file at an address of our uploads, over https; a redirect may lead only to another of them. */
-async function download(logoUrl: string): Promise<Buffer> {
+export async function download(logoUrl: string): Promise<Buffer> {
   const signal = AbortSignal.timeout(30_000);
   let address = allowed(logoUrl);
   for (let hop = 0; ; hop++) {

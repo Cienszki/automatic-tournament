@@ -8,7 +8,7 @@ import { getDataset } from '@/features/stats/queries';
 import { importedDb, TOURNAMENT_ID } from '@/features/stats/testing/imported';
 import { prizes, tournaments } from '@/platform/db';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
-import { writeLocalPrizes } from '../../../../../scripts/import/local-prizes';
+import { writeLocalOwnerData } from '../../../../../scripts/import/local-owner-data';
 import { buildSeed, insertWorld, type SeedWorld } from '../../../../../scripts/seed';
 
 const state = vi.hoisted(() => ({ db: null as unknown }));
@@ -89,7 +89,7 @@ describe('the imported tournaments', () => {
     expect((await race(t, wiosenna)).map((l) => [l.rule, l.items[0].name])).toEqual([[{ kind: 'place', from: 1, to: 1 }, 'Customowe puzle']]);
     const [before] = await t.db.select().from(tournaments).where(eq(tournaments.id, wiosenna));
     await t.db.update(tournaments).set({ features: { ...before.features, prizes: { enabled: false } } }).where(eq(tournaments.id, wiosenna));
-    for (let i = 0; i < 2; i++) expect(await writeLocalPrizes(t.db)).toEqual(['/wiosenna: 7 prizes']);
+    for (let i = 0; i < 2; i++) expect(await writeLocalOwnerData(t.db)).toContain('/wiosenna: 7 prizes');
     expect(await t.db.select().from(prizes).where(eq(prizes.tournamentId, wiosenna))).toHaveLength(7);
     expect(await t.db.select().from(prizes).where(and(eq(prizes.tournamentId, wiosenna), eq(prizes.details, 'Customowe puzle')))).toHaveLength(0);
     const [after] = await t.db.select().from(tournaments).where(eq(tournaments.id, wiosenna));
