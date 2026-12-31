@@ -3,7 +3,7 @@
 // What the match preparation works on. The maths and the state are the live tool's own (draft-prep/state.tsx,
 // lib/draft-prep/engine.ts), untouched; only its requests are answered differently here: rosters and past
 // stand-ins come from the public site, the matches from the season at the picker's moment, the players'
-// histories, the patch, and the hero tables from the public site (api/prototype-prep).
+// histories, the patch, and the hero tables from the public site (navigation/prep-feed).
 
 import React, { useEffect, useMemo } from 'react';
 import { DraftPrepProvider, useDP, type DraftPrep } from '@/components/draft-prep/state';
@@ -15,7 +15,7 @@ import type { Season } from '../../season/season';
 import { StatsStage } from '../../stats-stage';
 
 const ASKED = /\/api\/draft-prep\/([a-z]+)(\?.*)?$/;
-const OURS = '/api/prototype-prep/';
+const OURS = '/prototype/navigation/prep-feed/';
 const STEAM64 = 76561197960265728n;
 const seasons = new Map<string, Season>();
 const json = (data: unknown) => ({ ok: true, status: 200, json: () => Promise.resolve(data) }) as unknown as Response;
