@@ -67,7 +67,11 @@
 .stat-scroll-slim > * { flex-shrink: 0; }
 .stat-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .stat-scroll > * { flex-shrink: 0; }
-@container stat (max-width: 1023px) { .stat-words > button { min-height: 40px; } }
+@container stat (max-width: 1023px) {
+  .stat-words > button { min-height: 40px; }
+  /* A finger's 44 px, past what is drawn. */
+  .stat-words > button::before { content: ""; position: absolute; inset: -2px -10px; }
+}
 .stat-quiet { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; font-weight: 700; color: var(--mark); outline: none; }
 .stat-quiet:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 .stat-quiet:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -4px; }
