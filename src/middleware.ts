@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { oldHomeRedirect, oldIdRedirect } from '@/features/site';
-import { NOT_SLUGS } from '@/platform/routing';
+import { NOT_SLUGS, PAGES_BESIDE } from '@/platform/routing';
 
 // dota2inhouse.pl is the community site on Vercel; paths it doesn't own reach
 // us through its fallback rewrite. Vercel's Next.js routing first turns every
@@ -32,6 +32,9 @@ const ROUTING_ON = process.env.PLATFORM_ROUTING_AT_BUILD === 'on';
  */
 const LEGACY_SLUGS = new Set((process.env.LEGACY_SLUGS_AT_BUILD ?? '').split(',').filter(Boolean));
 
+/** First words of an address that are never a tournament: reserved ones, and the pages beside the tournaments (`/creator`). */
+const NOT_TOURNAMENTS = new Set([...NOT_SLUGS, ...PAGES_BESIDE]);
+
 /** A tournament's home page, as an address (with the suffix a client navigation may carry). */
 const HOME = /^\/([a-z0-9][a-z0-9-]{0,62})(?:\.prefetch\.rsc|\.rsc)?$/;
 
@@ -50,7 +53,7 @@ function oldAddress(request: NextRequest): NextResponse | null {
   const home = HOME.exec(pathname)?.[1];
   const [, siteOf, path = ''] = WITH_IDS.exec(pathname) ?? [];
   const slug = home ?? siteOf;
-  if (!slug || NOT_SLUGS.includes(slug) || LEGACY_SLUGS.has(slug)) return null;
+  if (!slug || NOT_TOURNAMENTS.has(slug) || LEGACY_SLUGS.has(slug)) return null;
   const to = home ? oldHomeRedirect(searchParams) : oldIdRedirect(path, searchParams);
   if (to === null) return null;
   const [place, query = ''] = to.split('?');

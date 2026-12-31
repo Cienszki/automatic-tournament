@@ -103,6 +103,17 @@ describe('the rewrites with an old site to forward to', () => {
     for (const path of ['/stats/records/x', '/prep/psy', '/statistics']) expect((await routed(`/pdl-s2${path}`)).route, path).toBeNull();
   });
 
+  it('render the card game (WP-10), and forward its duels and an old-site tournament\'s', async () => {
+    for (const path of ['/cards', '/karty']) {
+      expect(await routed(`/pdl-s2${path}?noredirect=1`), path).toEqual({ url: null, route: 'platform' });
+      expect((await routed(`/pdl-s2${path}.rsc`)).url, path).toBe(here(`/pdl-s2${path}`));
+      expect((await routed(`/pdl${path}`)).url, path).toBe(`${OLD}/pdl${path}`);
+    }
+    for (const path of ['/cards/duel/abc', '/cards/game', '/cards2']) expect((await routed(`/pdl-s2${path}`)).url, path).toBe(`${OLD}/pdl-s2${path}`);
+    // The game's data and the account's stay the old site's.
+    for (const path of ['/api/cards', '/api/cards/packs', '/api/account']) expect((await routed(path)).url, path).toBe(`${OLD}${path}`);
+  });
+
   it('forward a path that only starts like a team or a player', async () => {
     for (const path of ['/pdl-s2/teams/abc/players', '/pdl-s2/teams/abc/matches', '/pdl-s2/teams/abc/players/def/games', '/pdl-s2/teams/a%20b',
       '/pdl-s2/teams/abc/standins/def', '/pdl-s2/schedule/round-1/x', '/pdl-s2/schedules']) {

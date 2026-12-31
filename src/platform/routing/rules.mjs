@@ -27,11 +27,15 @@ import { toOrigin } from '../origins/config.mjs';
  * the moved pages in src/app/[tournamentSlug] (outside its `(legacy)` group) and the tournament's
  * preview image, and the old addresses this app answers itself (`/groups`). '' is the tournament's own
  * address, Start (WP-10). WP-09 adds each page it moves. A moved page keeps its address; it is simply not forwarded. A `[parameter]` stands for one id (ID_PATTERN).
+ *
+ * `/cards` and `/karty` are here before WP-40 moves them: on the old site they lead to its one-page home
+ * (`?view=cards`), which leads here and on to `/cards`, so forwarding them would never end. The page is this
+ * app's (legacy)/cards; its data still comes from the old site's /api/cards. A duel is still forwarded.
  */
 export const PLATFORM_PAGES = [
   '', '/teams', '/teams/[teamId]', '/teams/[teamId]/players/[playerId]', '/team/[teamId]', '/team/[teamId]/[playerId]', '/schedule', '/schedule/[step]',
   '/matches/[matchId]', '/match/[matchId]', '/tables', '/tables/[group]', '/bracket', '/swiss', '/lan', '/rules', '/rules/[section]', '/prizes', '/privacy',
-  '/stats', '/stats/[page]', '/rankings', '/prep', '/prep/[team]/[rival]',
+  '/stats', '/stats/[page]', '/rankings', '/prep', '/prep/[team]/[rival]', '/cards', '/karty',
   '/groups', '/divisions', '/divisions/[divisionId]', '/playoffs', '/opengraph-image',
 ];
 
