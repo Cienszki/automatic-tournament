@@ -16,7 +16,7 @@ import { POS_OF, ROLE_LABEL, qualified, seededRandom } from '@/lib/stats-lab/sea
 import { cn } from '@/lib/utils';
 import { Avatar, C, HeroImg, HeroRender, TeamLogo, Tip, TipBody, ink, mix, onDark, useHeaderFont, useMetals } from '@/components/stats-lab/kit';
 import { ADVANCED, ADVANCED_GROUPS, MATCH_PREP, MATCH_PREP_PATH, PAGES } from './catalog';
-import { useStatsNav } from './nav';
+import { useStatsNav } from '@/features/stats/components/games/nav';
 import { GALLERY_RENDER_SIZES, type OverviewData } from './overview-data';
 import { count } from '@/lib/plural';
 

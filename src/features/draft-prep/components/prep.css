@@ -1,0 +1,239 @@
+/* Przygotowanie do meczu, "Pasy" (NAVIGATION.md section 15): a page of its own over the whole window, on
+   the same ground, zoom and type as Statystyki (stats.css). Two colours, ours and theirs, on every theme;
+   bans are grey and struck; one hairline between things. What stands in the page's HTML gets its size
+   here; lists that wait for the season's games measure their box. */
+
+.pp-colors { --us: #4fb8a7; --them: #e8707a; }
+.site[data-light] .pp-colors { --us: #0f6c60; --them: #b02a3c; }
+.st.pp { padding-inline: 28px; }
+@container st (min-width: 1024px) { .st.pp { height: max(590px, calc((100dvh - var(--site-foot, 0px)) / var(--st-z))); } }
+@container st (max-width: 1023px) { .st.pp { padding-inline: 16px; } }
+
+/* -- Small things ------------------------------------------------------------------------------------------ */
+.pp-role { display: inline-grid; flex: none; width: 16px; height: 16px; }
+.pp-role > svg { width: 16px; height: 16px; }
+.pp-role-small, .pp-role-small > svg { width: 14px; height: 14px; }
+.pp-nick { display: block; min-width: 0; outline: none; }
+.pp-nick:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+.pp-nick:focus-visible, .pp-tile:focus-visible, .pp-idea:focus-visible, .pp-team:focus-visible, .pp-step:focus-visible, .pp-link:focus-visible, .pp-back:focus-visible, .pp-sort:focus-visible, .pp-quick:focus-visible, .pp-turn:focus-visible, .pp-hero:focus-visible, .pp-plus:focus-visible, .pp-own:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.pp-data { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; color: var(--ink-muted); }
+.pp-data > i { width: 9px; height: 9px; border-radius: 50%; background: #9fb4c8; }
+.pp-data > i[data-level="none"] { background: #ff5c5c; }
+.pp-data > i[data-level="low"] { background: #f2b53a; }
+.pp-data > i[data-level="good"] { background: #45c07a; }
+.pp-link { color: var(--ink-heading); white-space: nowrap; outline: none; }
+.pp-link:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+.pp-quiet { min-height: 32px; font-size: 14px; white-space: nowrap; }
+.pp-quiet > svg { width: 16px; height: 16px; }
+.pp-bad { padding-block: 6px; color: var(--loss); }
+
+/* Heroes: a wide portrait; a ban is grey with a line through it. */
+.pp-pic { position: relative; display: block; flex: none; width: var(--w); min-width: 0; overflow: hidden; }
+.pp-pic[data-ban] > :first-child, .pp-ghost[data-ban] .pp-pic > :first-child { filter: grayscale(1) brightness(.62); }
+.pp-pic > i { position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--them) calc(50% - 1.5px), var(--them) calc(50% + 1.5px), transparent calc(50% + 1.5px)); pointer-events: none; }
+
+/* A line of a list; it lights under the pointer. */
+.pp-row { position: relative; border-bottom: 1px solid var(--line); }
+.pp-row::before { content: ""; position: absolute; inset: 0 -10px; background: linear-gradient(90deg, var(--accent-wash), transparent); opacity: 0; transition: opacity 140ms; pointer-events: none; }
+.pp-row:hover::before { opacity: 1; }
+
+/* -- A panel under its button --------------------------------------------------------------------------------- */
+.pp-pop { position: fixed; z-index: 57; width: var(--width); overflow-y: auto; padding: 14px 16px; font-size: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .6); animation: pp-open 120ms both; }
+@keyframes pp-open { from { opacity: 0; } }
+.pp-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 4px 8px; text-align: left; outline: none; border-bottom: 1px solid var(--line); }
+.pp-opt:is(:hover:not(:disabled), :focus-visible, [aria-pressed="true"]) { background: var(--accent-wash); }
+.pp-opt:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+.pp-opt:disabled { opacity: .35; }
+.pp-opt > svg { width: 16px; height: 16px; flex: none; }
+.pp-cap { display: block; margin: 12px 0 2px; font-size: 12.5px; color: var(--ink-muted); }
+.pp-input { width: 100%; height: 40px; background: transparent; border: 0; border-bottom: 2px solid var(--line-strong); outline: none; color: var(--ink); font-size: 15px; }
+.pp-input:focus { border-color: var(--accent-ink); }
+.pp-input::placeholder, .pp-search > input::placeholder { color: var(--ink-muted); opacity: 1; }
+.pp-slot { display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid var(--line); }
+.pp-hero { outline: none; }
+.pp-hero:hover { filter: brightness(1.25); }
+.pp-letter { display: grid; place-items: center; width: 24px; height: 20px; font-size: 12px; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 22%, transparent); }
+
+/* -- The match line and the way through ------------------------------------------------------------------------ */
+.pp-head { display: flex; align-items: center; gap: 22px; flex-shrink: 0; height: 66px; border-bottom: 1px solid var(--line-strong); }
+.pp-back { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--ink-heading); outline: none; }
+.pp-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pp-back > svg { width: 16px; height: 16px; }
+@container st (max-width: 1456px) { .pp-back > span { display: none; } }
+.pp-team { display: inline-flex; align-items: center; gap: 12px; min-width: 0; text-align: left; white-space: nowrap; outline: none; }
+.pp-team > b { line-height: 1; color: var(--c); }
+.pp-team > svg { width: 16px; height: 16px; flex: none; color: var(--ink-muted); }
+.pp-team:hover :is(b, .st-fit-text) { text-decoration: underline; text-underline-offset: 4px; }
+.pp-team-slim { display: block; width: 96px; }
+.pp-match { display: block; font-size: 13px; line-height: 1.35; }
+.pp-match > :first-child { display: block; }
+.pp-way { display: flex; align-items: center; gap: 28px; flex-shrink: 0; height: 62px; }
+.pp-way > ol { display: flex; gap: 3px; flex-shrink: 0; padding-inline: 5px; }
+.pp-way li > button { height: 40px; padding: 0 24px; font-weight: 700; font-size: 15px; white-space: nowrap; color: var(--ink-muted); background: var(--wash); transform: skewX(-12deg); outline: none; transition: background 160ms, color 160ms; }
+.pp-way li > button > span { display: block; transform: skewX(12deg); }
+.pp-way li > button[data-past] { color: var(--ink); background: color-mix(in srgb, var(--accent) 32%, transparent); }
+.pp-way li > button:is(:hover, :focus-visible) { color: var(--ink); background: color-mix(in srgb, var(--accent) 48%, transparent); }
+.pp-way li > button:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+.pp-way li > button[aria-current] { color: var(--site-on-accent, #fff); background: var(--accent); }
+@container st (max-width: 1420px) { .pp-way li > button { padding: 0 15px; font-size: 14px; } }
+.pp-next { margin-left: auto; flex-shrink: 0; min-height: 40px; }
+.pp-body { position: relative; flex: 1; min-height: 0; padding-bottom: 10px; }
+
+/* -- Pasy: the five as leaning stripes. 0.21256 is the tangent of the 12 degrees they lean. ------------------- */
+.pp-five { position: relative; height: 100%; overflow: hidden; container-type: size; --most: 1080px; }
+.pp-five[data-side="us"] { --most: 860px; }
+.pp-lean {
+  --lean: calc(100cqh * .21256); --room: calc(100cqw - var(--lean)); --wide: min(var(--room) * .6, var(--most)); --thin: calc((var(--room) - var(--wide) - 12px) / 4);
+  position: absolute; inset-block: 0; left: calc(var(--lean) / 2); width: var(--room); transform: skewX(-12deg);
+}
+.pp-pas {
+  --c: color-mix(in srgb, var(--team) calc(100% - var(--k) * 9%), #000);
+  position: absolute; inset-block: 0; width: var(--thin); left: calc(var(--k) * (var(--thin) + 3px) + clamp(0, var(--k) - var(--at), 1) * (var(--wide) - var(--thin)));
+  overflow: hidden; color: #fff; text-align: left; outline: none; background: linear-gradient(200deg, color-mix(in srgb, var(--c) 86%, #0e0e12), color-mix(in srgb, var(--c) 26%, #0b0b10) 78%);
+  --ink: #fff; --ink-title: #fff; --ink-heading: #fff; --ink-muted: rgba(255, 255, 255, .72); --mark: #fff; --line: rgba(255, 255, 255, .16); --win: #6fdc9c; --loss: #ff9a92;
+}
+.pp-pas[data-open] { width: var(--wide); }
+button.pp-pas { transition: filter 160ms; }
+button.pp-pas:hover { filter: brightness(1.22); }
+button.pp-pas:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
+/* What stands upright inside a stripe that leans. */
+.pp-up { position: absolute; inset-block: 0; left: calc(var(--lean) / -2); right: calc(var(--lean) / -2); transform: skewX(12deg); }
+.pp-stand { position: absolute; left: calc(var(--lean) * .56 - var(--thin) * .12); width: calc(var(--thin) * 1.24); top: 16%; height: 52%; }
+.pp-foot { position: absolute; left: calc(var(--lean) * .12); width: var(--thin); bottom: 18px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pp-under { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 20px; margin-top: 4px; font-size: 13px; color: var(--ink-muted); }
+.pp-who { position: absolute; left: 26px; top: 14px; width: calc(var(--wide) - 52px); height: 112px; display: flex; align-items: center; gap: 20px; transform: translateX(calc((100cqh - 70px) * .21256)); }
+.pp-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; min-height: 21px; margin-top: 4px; font-size: 14px; }
+.pp-line-2 { min-height: 18px; margin-top: 0; font-size: 13px; line-height: 1.4; color: var(--ink-muted); }
+.pp-line-2 .pp-link { font-size: 14px; }
+.pp-lead { position: relative; top: 34px; flex: none; width: 220px; height: 190px; }
+.pp-tells { position: absolute; left: 26px; bottom: 14px; width: calc(var(--wide) - 52px); height: calc(100cqh - 146px); display: flex; gap: 36px; }
+.pp-stops { display: flex; flex-direction: column; justify-content: flex-end; width: min(290px, (var(--wide) - 52px) * .29); }
+.pp-stops > b { display: block; height: 28px; }
+
+/* A player's heroes: games and wins in four periods, and how likely the pick is. */
+.pp-pool-head, .pp-pool-row { display: grid; align-items: center; column-gap: 8px; }
+.pp-pool-head { height: 28px; flex: none; }
+.pp-sort { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; font-size: 13px; white-space: nowrap; color: var(--ink-muted); outline: none; }
+.pp-sort:is(:hover, [aria-pressed="true"]) { color: var(--ink); }
+.pp-sort[aria-pressed="true"] { font-weight: 700; }
+.pp-sort > svg { width: 14px; height: 14px; }
+.pp-games { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.pp-share { font-size: 12.5px; }
+
+/* -- Their drafts ------------------------------------------------------------------------------------------------ */
+.pp-move { position: relative; display: block; flex: 1 1 0; min-width: 0; padding-bottom: 3px; }
+.pp-move[data-pick] { flex-grow: 1.5; }
+.pp-move[data-theirs] { box-shadow: inset 0 -3px 0 var(--them); }
+.pp-move[data-stagger] { transform: translateY(4px); }
+.pp-move[data-stagger][data-theirs] { transform: translateY(-4px); }
+
+/* -- The draft: the ten, the ideas, the board --------------------------------------------------------------------- */
+.pp-heads { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; height: 104px; flex: none; }
+.pp-heads > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.pp-heads > div > div { min-width: 0; padding-top: 8px; }
+.pp-idea { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0; text-align: left; border-bottom: 1px solid var(--line); outline: none; }
+.pp-idea:is(:hover, [data-first]) { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 24%, transparent), transparent 70%); }
+.pp-idea > i { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--c); }
+.pp-search { display: flex; align-items: center; gap: 8px; height: 38px; margin-bottom: 6px; border-bottom: 1px solid var(--line-strong); }
+.pp-search:focus-within { border-color: var(--accent-ink); }
+.pp-search > svg { width: 16px; height: 16px; flex: none; color: var(--ink-muted); }
+.pp-search > input { flex: 1; min-width: 0; background: transparent; outline: none; font-size: 15px; color: var(--ink); }
+.pp-attr { display: flex; align-items: center; gap: 6px; height: 26px; font-size: 13px; font-weight: 700; }
+.pp-attr[data-attr="str"] { --own: #e0533a; }
+.pp-attr[data-attr="agi"] { --own: #36c46a; }
+.pp-attr[data-attr="int"] { --own: #3fa7e8; }
+.pp-attr[data-attr="all"] { --own: #d9b44a; }
+.pp-attr { color: color-mix(in srgb, var(--own) 70%, var(--ink)); }
+.pp-tile { position: relative; display: block; width: 100%; overflow: hidden; outline: none; transition: transform 120ms, opacity 140ms; }
+.pp-tile > .pp-pic, .pp-tile > .pp-pic > * { width: 100%; height: 100%; }
+.pp-tile img { aspect-ratio: auto; object-fit: cover; object-position: 50% 30%; }
+.pp-tile:hover:not(:disabled) { transform: scale(1.14); z-index: 5; }
+.pp-tile:disabled { opacity: .14; filter: grayscale(1); }
+.pp-tile[data-miss] { opacity: .14; }
+.pp-tile[data-first] { outline: 3px solid var(--ink); }
+.pp-tile > i { position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--c) calc(var(--v) * 90%), transparent), transparent 85%); box-shadow: inset 0 0 0 calc(1px + var(--v) * 2px) var(--c); }
+
+/* -- The cheat sheet ---------------------------------------------------------------------------------------------- */
+.pp-sheet-view { display: grid; grid-template-columns: minmax(0, 1fr) min(620px, 36%); column-gap: 48px; height: 100%; }
+.pp-num { display: inline-grid; place-items: center; width: 22px; height: 18px; color: var(--ink-muted); outline: none; }
+.pp-num > svg { width: 16px; height: 16px; }
+.pp-num:is(:hover:not(:disabled), :focus-visible) { color: var(--ink); background: var(--accent-wash); }
+.pp-num:disabled { opacity: .25; }
+.pp-mine { position: relative; display: block; min-width: 0; }
+.pp-x { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 24px; height: 24px; color: #fff; background: rgba(0, 0, 0, .78); opacity: 0; outline: none; }
+.pp-x > svg { width: 16px; height: 16px; }
+.pp-mine:hover > .pp-x, .pp-x:focus-visible { opacity: 1; }
+.pp-x:is(:hover, :focus-visible) { background: var(--accent); }
+@media (hover: none) { .pp-x { opacity: 1; } }
+.pp-plus { display: grid; place-items: center; flex: none; color: var(--ink-muted); outline: none; }
+.pp-plus:is(:hover, :focus-visible) { color: var(--ink); }
+.pp-plus > svg { width: 24px; height: 24px; }
+.pp-sheet { display: flex; flex-direction: column; min-height: 0; font-size: 14px; line-height: 1.5; }
+.pp-sheet > div { flex: 1; min-height: 0; overflow-y: auto; padding-right: 8px; }
+.pp-sheet p:empty { height: 8px; }
+.pp-sheet p[data-bold] { font-weight: 700; color: var(--ink-heading); }
+.pp-sheet > .st-button { flex: none; margin-top: 12px; }
+.pp-sheet-role { display: inline-flex; align-items: center; gap: 4px; vertical-align: -3px; }
+
+/* -- The foot: the next step, the chance, and the 24 steps --------------------------------------------------------- */
+.pp-tail { flex-shrink: 0; height: 122px; border-top: 1px solid var(--line-strong); container-type: inline-size; }
+.pp-now { display: flex; align-items: center; gap: 28px; height: 46px; }
+.pp-turn { font-size: 20px; line-height: 1; white-space: nowrap; outline: none; }
+.pp-turn:hover, .pp-quick:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pp-quick { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; white-space: nowrap; outline: none; }
+.pp-chance { display: block; flex: none; width: 230px; margin-left: auto; font-size: 17px; }
+.pp-how { font-size: 14px; }
+@container (max-width: 1400px) { .pp-how { display: none; } }
+/* Ten picks a half wider than the fourteen bans: 29 widths and 23 gaps of 3 px. */
+.pp-strip { --u: min(92px / 1.5, (100cqw - 69px) / 29); display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+.pp-at { display: block; flex: none; width: var(--u); }
+.pp-at[data-pick] { width: calc(var(--u) * 1.5); }
+.pp-step { position: relative; display: block; width: 100%; min-width: 0; height: calc(var(--u) * .92); margin-top: 9px; padding: 0; overflow: hidden; outline: none; background: color-mix(in srgb, var(--c) 20%, transparent); border: 0 solid var(--c); border-bottom-width: 3px; }
+.pp-step[data-us] { margin-block: 0 9px; border-width: 3px 0 0; }
+.pp-step[data-next] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); z-index: 2; overflow: visible; }
+.pp-step .pp-pic, .pp-step .pp-pic > :first-child { height: 100%; }
+.pp-step .pp-pic img { aspect-ratio: auto; object-fit: cover; }
+.pp-ghost { display: block; height: 100%; opacity: .42; }
+.pp-step:hover > .pp-ghost { opacity: .85; }
+.pp-empty { display: grid; place-items: center; height: 100%; font-size: 11px; color: var(--c); }
+
+/* -- How it works ---------------------------------------------------------------------------------------------------- */
+.pp-intro { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 24px; overflow-y: auto; background: color-mix(in srgb, var(--surface) 93%, transparent); }
+.pp-intro dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; margin-top: 24px; }
+.pp-intro dl > div { padding-block: 12px; border-top: 1px solid var(--line-strong); }
+.pp-intro dt { font-size: 16px; font-weight: 700; }
+.pp-intro dd { margin-top: 2px; color: var(--ink-muted); }
+
+/* -- The first screen: every team twice, as stripes -------------------------------------------------------------------- */
+.pp-start { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 0; padding-block: 12px 24px; }
+.pp-start > header { display: flex; align-items: center; gap: 32px; flex: none; height: 56px; }
+.pp-start > header h1 { font-size: 34px; line-height: 1; white-space: nowrap; color: var(--ink-title); }
+.pp-start > header .pp-back > span { display: inline; }
+.pp-own { display: flex; align-items: center; gap: 20px; flex: none; height: 70px; padding-inline: 24px; text-align: left; color: #fff; outline: none; background: linear-gradient(90deg, color-mix(in srgb, var(--a) 70%, #0e0e12), color-mix(in srgb, var(--b) 70%, #0e0e12)); }
+.pp-own:hover { filter: brightness(1.25); }
+.pp-own > b { font-size: 22px; }
+.pp-band { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.pp-band > p { display: flex; align-items: baseline; gap: 16px; flex: none; height: 46px; }
+.pp-band > p > b { font-size: 15px; }
+.pp-band > p > span { font-size: 24px; line-height: 1; color: var(--ink-title); }
+.pp-band-room { flex: 1; min-height: 0; container-type: size; }
+.pp-pick { display: flex; gap: 3px; height: 100%; margin-inline: 10.628cqh; transform: skewX(-12deg); }
+.pp-pick > button { --tone-c: var(--c); position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; outline: none; color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--tone-c) 78%, #0e0e12), color-mix(in srgb, var(--tone-c) 30%, #0b0b10)); transition: filter 160ms; }
+.site[data-light] :is(.pp-pick > button) { --tone-c: color-mix(in srgb, var(--c) 78%, #000); }
+.pp-pick > button > span { position: absolute; inset: 0; transform: skewX(12deg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.pp-pick[data-some] > button:not([aria-pressed="true"]) { filter: saturate(.55) brightness(.6); }
+.pp-pick > button:is(:hover:not(:disabled), :focus-visible) { filter: brightness(1.3); flex-grow: 1.7; }
+.pp-pick > button[aria-pressed="true"] { flex-grow: 2.2; box-shadow: inset 0 -5px 0 #fff; }
+.pp-pick > button:disabled { filter: grayscale(1) brightness(.4) !important; }
+/* The whole name where a stripe is wider than 105 px, else the tag. */
+.pp-named { display: block; width: 100%; padding-inline: 8px; text-align: center; }
+.pp-full, .pp-tag { display: block; overflow: hidden; }
+.pp-full { max-height: clamp(0px, calc((100cqw / var(--n) - 105px) * 999), 40px); }
+.pp-tag { max-height: clamp(0px, calc((105.01px - 100cqw / var(--n)) * 999), 40px); }
+
+/* -- A phone ------------------------------------------------------------------------------------------------------------- */
+.pp-rival { padding-block: 12px; border-bottom: 1px solid var(--line); }
+/* Five portraits with a name and a count under them: the place is kept until the games are here. */
+.pp-rival-heroes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; min-height: calc((100cqw - 56px) / 5 * .5625 + 32px); }
+
+@media (prefers-reduced-motion: reduce) { .pp *, .pp-pop { transition: none !important; animation: none !important; } }

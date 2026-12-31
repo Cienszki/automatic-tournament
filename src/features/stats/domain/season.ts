@@ -177,6 +177,9 @@ export function profiles(model: Model, byRole = false, subjects = SUBJECTS): Map
 
 // ── Elo through the season ───────────────────────────────────────────────
 
+/** Each team's Elo after its last counted game. */
+export const eloNow = (model: Model): ReadonlyMap<string, number> => eloTimeline(model).now;
+
 /** Ratings before every game (start 1500, K=32) and the final table */
 export function eloTimeline(model: Model) {
   const r = new Map(model.teams.map(t => [t.id, 1500]));

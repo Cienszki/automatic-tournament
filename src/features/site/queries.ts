@@ -11,7 +11,7 @@ import { playerSlugs, teamSlugs } from './domain/slugs';
 /** The visitor's places in one tournament: what the rail and the account menu show only to them. */
 export interface VisitorPlaces {
   /** The visitor's team: they captain it, or their linked Steam account is on its roster. */
-  team: { id: string; name: string; /** Its name in addresses. */ slug: string; /** The team it plays next, by its name in addresses. */ rival: string | null; /** They captain it. */ captain: boolean } | null;
+  team: { id: string; name: string; /** Its name in addresses. */ slug: string; /** The team it plays next, by its name in addresses. */ rival: string | null; /** The visitor is its captain. */ captain: boolean } | null;
   /** A caster of the tournament: the rail's Kącik castera. */
   caster: boolean;
   /** The tournament's staff (its organization's owners and admins, its admins): the account's Panel organizatora. */
@@ -46,7 +46,7 @@ export async function readVisitorPlaces(db: Db, tournamentId: string, userId: st
   }
   const slugs = team ? teamSlugs(await t.select({ id: teams.id, name: teams.name, registeredAt: teams.registeredAt }).from(teams)) : null;
   const rival = team ? await nextRival(db, tournamentId, team.id) : null;
-  return { team: team && { ...team, slug: slugs!.get(team.id)!, rival: (rival && slugs!.get(rival)) ?? null, captain: team === captain }, caster: roles.roles.has('caster'), staff: can(roles.roles, 'tournament.edit'), steamId: steam?.id ?? null };
+  return { team: team && { ...team, slug: slugs!.get(team.id)!, rival: (rival && slugs!.get(rival)) ?? null, captain: !!captain }, caster: roles.roles.has('caster'), staff: can(roles.roles, 'tournament.edit'), steamId: steam?.id ?? null };
 }
 
 /**

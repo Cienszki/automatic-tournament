@@ -18,11 +18,14 @@ export const titleOf = (word: string | ((rounds: boolean) => string)) => async (
   return { title: `${t(`page.${typeof word === 'string' ? word : word(playsRounds(data.format))}`)} – ${data.shell.name}` };
 };
 
-export const pageOf = (render: (data: StatsData & { model: Model }) => ReactNode | Promise<ReactNode>) => async function StatsPage({ params }: Props) {
+/** `before`: what the page shows when nothing has been played yet; null for the one line. */
+export const pageOf = (render: (data: StatsData & { model: Model }) => ReactNode | Promise<ReactNode>, before?: (data: StatsData) => Promise<ReactNode>) => async function StatsPage({ params }: Props) {
   const data = await loadStats((await params).tournamentSlug);
   if (!data) notFound();
   setRequestLocale(data.shell.locale);
   if (data.model) return render({ ...data, model: data.model });
+  const instead = await before?.(data);
+  if (instead) return instead;
   const t = await getTranslations('statsPages');
   return <p className="grid h-full min-h-[40svh] place-items-center text-center text-[color:var(--muted)]">{t('none')}</p>;
 };

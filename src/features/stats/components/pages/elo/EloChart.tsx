@@ -9,18 +9,19 @@ import type { EloView } from '../../../domain/views/elo';
 import { useStats, vars } from '../../stats-context';
 import { usePeriods } from '../../use-periods';
 import { useRoom } from '../../kit/form';
-import { Crest, Fit } from '../../kit/parts';
+import { Crest, Fit, To, usePlaces } from '../../kit/parts';
 import { apart, lanes } from './lanes';
 import './elo.css';
 
 /** Room over and under the lines, in pixels; how far apart lines at one height run; a label's most height. */
 const [TOP, FOOT, LANE, LANE_SLIM, LABEL] = [20, 34, 9, 4, 40];
 
-export interface EloChartProps { view: EloView; /** The lines that stand out. */ lit: readonly string[]; pick?: (team: string) => void; slim?: boolean; /** The chart's height until it is measured. */ usual: number; className?: string }
+export interface EloChartProps { view: EloView; /** The lines that stand out. */ lit: readonly string[]; /** Without it each team leads to its page. */ pick?: (team: string) => void; slim?: boolean; /** The chart's height until it is measured. */ usual: number; className?: string }
 
 export function EloChart({ view, lit, pick, slim, usual, className = '' }: EloChartProps) {
   const [hot, setHot] = useState('');
   const { club } = useStats();
+  const places = usePlaces();
   const words = usePeriods(view.stops);
   const [box, room] = useRoom<HTMLDivElement>();
   const { stops, lines } = view;
@@ -53,9 +54,9 @@ export function EloChart({ view, lit, pick, slim, usual, className = '' }: EloCh
       </svg>
       {lines.map((l, i) => {
         const team = club(l.team);
-        const inner = <><Crest club={team} size={Math.min(32, gap - 4)} />{!slim && <span className="flex-1 min-w-0"><Fit text={team?.name ?? ''} max={15} min={8} className="!text-[color:var(--ink)]" /></span>}<b className="font-logik-extended-bold">{Math.round(l.rating)}</b></>;
+        const inner = <><Crest club={team} size={Math.min(32, gap - 4)} />{!slim && <span className="flex-1 min-w-0"><Fit text={team?.name ?? ''} max={15} min={8} className="st-name !text-[color:var(--ink)]" /></span>}<b className="font-logik-extended-bold">{Math.round(l.rating)}</b></>;
         const own = { className: 'elo-team', style: { top: share(labels[i]), height: share(gap) }, 'data-on': on(l.team) ? '' : undefined, onMouseEnter: () => setHot(l.team) };
-        return pick ? <button key={l.team} type="button" aria-label={team?.name} aria-pressed={lit.includes(l.team)} onClick={() => pick(l.team)} {...own}>{inner}</button> : <span key={l.team} {...own}>{inner}</span>;
+        return pick ? <button key={l.team} type="button" aria-label={team?.name} aria-pressed={lit.includes(l.team)} onClick={() => pick(l.team)} {...own}>{inner}</button> : <To key={l.team} to={places.team(l.team)} {...own}>{inner}</To>;
       })}
     </div>
   );

@@ -6,10 +6,10 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, animate, motion } from 'framer-motion';
-import { fmtClock, fmtPct, metric, type MetricKey } from '@/lib/stats-lab/metrics';
-import { opponentOf, type Model } from '@/lib/stats-lab/derive';
-import { heroName } from '@/lib/stats-lab/heroes';
-import { Avatar, C, HeroImg, LabTitle, LabView, TeamLogo, WithModel, mix, useHeaderFont, HeroRender } from '../kit';
+import { fmtClock, fmtPct, metric, type MetricKey } from '../../domain/metrics';
+import { opponentOf, type Model } from '../../domain/derive';
+import { heroName } from '../../domain/heroes';
+import { Avatar, C, HeroImg, LabTitle, TeamLogo, mix, useHeaderFont, HeroRender } from '@/components/stats-lab/kit';
 import { count } from '@/lib/plural';
 
 interface Fact {
@@ -91,7 +91,7 @@ function Card({ f, deck, hidden, side, verdict }: { f: Fact; deck: Deck; hidden:
   );
 }
 
-function Game({ model }: { model: Model }) {
+export function HigherLower({ model }: { model: Model }) {
   const font = useHeaderFont();
   const decks = useMemo(() => buildDecks(model), [model]);
   const [deck, setDeck] = useState(() => rnd(decks));
@@ -165,8 +165,4 @@ function Game({ model }: { model: Model }) {
       </div>
     </>
   );
-}
-
-export default function D19HigherLower() {
-  return <LabView><WithModel>{m => <Game model={m} />}</WithModel></LabView>;
 }

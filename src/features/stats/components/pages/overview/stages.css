@@ -1,0 +1,114 @@
+/* The stages of Przegląd. */
+
+/* -- A hero and its number: Rankingi, Rekordy, and the records before the first game ------------------- */
+.feat { --face: min(116px, 16cqh); position: relative; flex: 1 1 0; min-height: 0; width: 60cqw; display: flex; flex-direction: column; justify-content: center; }
+.feat[data-kind="rank"] { --face: min(104px, 15cqh); --small: 32px; width: 50cqw; }
+.feat-hero { position: absolute; right: -5%; top: 5%; bottom: 78px; width: 62%; }
+.feat-hero[data-kind="rank"] { right: -3%; top: 6%; width: 52%; }
+@container stage (min-aspect-ratio: 12/5) { .feat-hero { right: 6%; } .feat-hero[data-kind="rank"] { right: 4%; } }
+.feat-hero .st-floor { left: 13%; right: 13%; bottom: -14px; height: 40px; }
+.feat-crest { --crest: min(52cqh, 34cqw); position: absolute; inset: 0; display: grid; place-items: center; }
+.feat-title { display: block; font-size: min(6cqh, 42px); }
+.feat-value { display: block; margin-left: -.03em; font-size: min(44cqh, 340px); }
+.feat[data-kind="rank"] .feat-value { font-size: min(30cqh, 220px); }
+.feat-who { display: flex; align-items: center; gap: 16px; max-width: 560px; margin-top: 12px; }
+.feat-name { display: block; font-size: 44px; }
+.feat[data-kind="rank"] .feat-name, .rare .feat-name { font-size: 42px; }
+.feat-match { display: inline-block; margin-top: 12px; font-size: 15px; }
+.feat-next { max-width: 460px; margin-top: 24px; }
+.feat-next > li { height: 40px; border-top: 1px solid var(--line); }
+.feat-next .st-to { display: flex; align-items: center; gap: 10px; height: 100%; }
+.feat-next b { flex: none; font-size: 16px; font-variant-numeric: tabular-nums; }
+.feat-place { flex: none; width: 20px; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+@container stage (max-height: 559px) {
+  .feat[data-kind="rank"] { --small: 24px; }
+  .feat-next { margin-top: 12px; }
+  .feat-next > li { height: 32px; }
+  .feat-next > li:nth-child(n + 3) { display: none; }
+}
+.sc-stage[data-slim] .feat { --face: 76px; width: 100%; height: 372px; }
+.sc-stage[data-slim] .feat[data-kind="rank"] { --face: 68px; height: auto; min-height: 440px; }
+.sc-stage[data-slim] .feat-hero { right: -58px; top: 0; bottom: auto; width: 70%; height: 300px; }
+.sc-stage[data-slim] .feat-hero[data-kind="rank"] { right: -40px; top: 24px; width: 62%; height: 260px; }
+.sc-stage[data-slim] .feat-crest { --crest: 150px; }
+.sc-stage[data-slim] .feat-title { font-size: 24px; }
+.sc-stage[data-slim] .feat-value { font-size: 108px; }
+.sc-stage[data-slim] .feat[data-kind="rank"] .feat-value { font-size: 92px; }
+.sc-stage[data-slim] .feat-name { font-size: 28px; }
+.sc-stage[data-slim] .feat[data-kind="rank"] .feat-who { max-width: 74%; }
+.sc-stage[data-slim] .feat[data-kind="rank"] .feat-name { font-size: 26px; }
+.sc-stage[data-slim] .feat-next { --small: 24px; max-width: none; margin-top: 12px; }
+.sc-stage[data-slim] .feat-next > li { height: 32px; }
+.sc-stage[data-slim] .feat-next > li:nth-child(n + 4) { display: none; }
+
+/* -- Liderzy: a podium ------------------------------------------------------------------------------------ */
+.step-title { display: block; font-size: min(7.5cqh, 52px); }
+/* --all: the height the steps and the heroes share. */
+.steps { --all: calc(100cqh - 96px); position: relative; flex: 1 1 0; display: flex; align-items: flex-end; gap: 14px; }
+.step { --foot-h: calc(var(--all) * var(--foot)); --hero: calc(var(--all) * var(--up)); --face: min(68px, var(--foot-h) * .32); --max: 64px; position: relative; display: block; flex: 1 1 0; min-width: 0; }
+.step[data-first] { --face: min(92px, var(--foot-h) * .32); --max: 92px; flex-grow: 1.18; }
+.step-block { display: block; height: var(--foot-h); border-top: 3px solid rgba(255, 255, 255, .55); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) var(--light), #14141a), color-mix(in srgb, var(--accent) var(--dark), #0e0e13)); }
+.step-words { position: absolute; inset: auto 0 0; height: var(--foot-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding-inline: 20px; color: #fff; }
+.step-value { display: block; width: 100%; text-align: center; font-size: min(var(--foot-h) * .34, var(--max)); }
+.step-who { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-width: 0; }
+.step-name { display: block; width: max(110px, 16cqw); max-width: 66%; min-width: 0; font-size: 22px; }
+.step[data-first] .step-name { font-size: 28px; }
+.step-team { display: block; font-size: 13px; line-height: 1.25; color: rgba(255, 255, 255, .75); }
+.sc-stage[data-stage="leaders"] .sc-turns { padding-top: 12px; }
+.sc-stage[data-slim] .step-title { font-size: 24px; }
+.sc-stage[data-slim] .steps { --all: 430px; height: 430px; gap: 6px; }
+.sc-stage[data-slim] .step { --face: 48px; }
+.sc-stage[data-slim] .step-words { gap: 4px; padding-inline: 6px; }
+.sc-stage[data-slim] .step-value { font-size: 26px; }
+.sc-stage[data-slim] .step[data-first] .step-value { font-size: 34px; }
+.sc-stage[data-slim] .step-who { flex-direction: column; }
+.sc-stage[data-slim] .step-name { width: 100%; max-width: none; text-align: center; font-size: 14px; }
+
+/* -- Bohaterowie: a line of heroes ------------------------------------------------------------------------- */
+.line { --words: 122px; position: absolute; inset: 0; display: block; }
+.line-hero { position: absolute; bottom: var(--words); left: calc((var(--x) - var(--w) / 2) * 1%); width: calc(var(--w) * 1%); height: calc((100% - var(--words)) * var(--h) / 100 - 8px); z-index: var(--z); }
+.line > :not([data-first]) .line-hero { opacity: .92; }
+.line-hero .st-floor { bottom: -14px; height: 34px; }
+.line-words { position: absolute; bottom: 0; left: calc((var(--x) - 9) * 1%); width: 18%; height: calc(var(--words) - 18px); z-index: 4; text-align: center; }
+.line-times { display: block; font-size: 34px; }
+.line-name { display: block; margin-top: 4px; font-size: 17px; }
+.line > [data-first] .line-words { left: calc((var(--x) - 13) * 1%); width: 26%; }
+.line > [data-first] .line-times { font-size: 58px; }
+.line > [data-first] .line-name { font-size: 22px; }
+.line-top { position: relative; display: block; height: 340px; }
+.line-top-hero { position: absolute; inset: 0 -24px 0 auto; width: 86%; }
+.line-top-words { position: relative; display: block; width: 62%; padding-top: 8px; }
+
+/* -- Drużyna kolejki, Elo ------------------------------------------------------------------------------------ */
+.week-title { display: block; font-size: min(6.5cqh, 46px); }
+.sc-stage[data-slim] .week-title { font-size: 24px; }
+.sc-elo { flex: 1; min-height: 0; margin-top: 8px; }
+.sc-stage[data-slim] .sc-elo { height: 380px; margin-top: 0; }
+
+/* -- Osiągnięcia: the rarest one in its ring ------------------------------------------------------------------- */
+.rare { --d: min(76cqh, 44cqw); --face: min(128px, 18cqh); --small: 30px; position: relative; flex: 1; min-height: 0; display: flex; align-items: center; gap: 5%; }
+.rare-ring { position: relative; flex: none; width: var(--d); height: var(--d); margin-top: 6cqh; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--metal) 30%, transparent), transparent 92%); }
+.rare-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.rare-ring > .st-stand { position: absolute; left: -3%; bottom: 3%; }
+.rare-side { flex: 1; align-self: stretch; min-width: 0; display: flex; flex-direction: column; gap: 5%; padding-bottom: 2%; }
+.rare-words { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.rare-name { display: block; font-size: min(12cqh, 84px); }
+.rare-asked { margin-top: 6px; font-size: 18px; color: var(--ink-muted); }
+.rare-list { max-width: 680px; border-top: 1px solid var(--line); }
+.rare-list > li { border-bottom: 1px solid var(--line); }
+.rare-list button { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: clamp(30px, 6.2cqh, 48px); text-align: left; outline: none; }
+.rare-list button::before { content: ""; position: absolute; inset: 0 -12px; background: linear-gradient(90deg, var(--accent-wash), transparent); opacity: 0; transition: opacity 160ms; }
+.rare-list button[aria-pressed="true"]::before { opacity: 1; }
+.rare-list button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.rare-list button > * { position: relative; }
+.rare-list i { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.rare-list b { flex: 1; min-width: 0; font-size: 15px; }
+@container stage (max-height: 559px) { .rare { --small: 24px; } }
+.sc-stage[data-slim] .rare { --d: min(100cqw - 40px, 300px); --face: 80px; --small: 30px; flex-direction: column; gap: 20px; padding-top: 56px; }
+.sc-stage[data-slim] .rare-ring { margin-top: 0; }
+.sc-stage[data-slim] .rare-side { width: 100%; gap: 24px; }
+.sc-stage[data-slim] .rare-name { font-size: 32px; }
+.sc-stage[data-slim] .rare-asked { font-size: 15px; }
+.sc-stage[data-slim] .rare .feat-name { font-size: 26px; }
+.sc-stage[data-slim] .rare-list { max-width: none; }
+.sc-stage[data-slim] .rare-list button { min-height: 48px; }

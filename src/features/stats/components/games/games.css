@@ -1,0 +1,8 @@
+/* A quick game's page: it fills the window under the tabs (100 px of the frame's own zoom). */
+.game { box-sizing: border-box; height: calc(100dvh - 100px * var(--site-z) - var(--site-foot, 0px)); min-height: 420px; padding-top: 10px; overflow: auto; scrollbar-width: thin; }
+.game-stage { transform-origin: 0 0; }
+.game-body { display: flex; flex-direction: column; height: 100%; width: 100%; padding-block: 16px; overflow: hidden; font-size: 13px; color: var(--site-text); }
+.game-wait { display: block; width: 32px; height: 32px; margin: 26vh auto 0; border: 2px solid var(--site-accent); border-inline-color: transparent; border-radius: 50%; animation: game-turn 1s linear infinite; }
+.game-note { padding-top: 30vh; text-align: center; color: var(--site-muted); }
+@media (max-width: 1023px) { .game { height: calc(100svh - 112px - var(--site-bottom)); } }
+@keyframes game-turn { to { transform: rotate(360deg); } }

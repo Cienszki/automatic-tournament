@@ -187,6 +187,7 @@ html.site-locked { overflow: hidden; }
 .site-tip { position: fixed; z-index: 58; left: 0; top: 0; zoom: var(--site-z); max-width: 300px; padding: 9px 13px; font-size: 13px; line-height: 1.4; pointer-events: none; color: var(--site-text); background: var(--site-surface); border: 1px solid var(--site-line-strong); box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .55); animation: site-tip-in 120ms both; }
 .site-tip > * { display: block; }
 .site-tip > b { color: var(--site-heading); }
+.site-tip > span:has(> b) { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .site-tip { animation: none; } }
 
 .site-ftabs-strip[data-more-start] { mask-image: linear-gradient(90deg, transparent, #000 var(--ft-fade)); }
