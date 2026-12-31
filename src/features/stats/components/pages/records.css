@@ -7,7 +7,8 @@
 .rec-value { display: block; font-size: min(92px, 34cqh); }
 .rec-man { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .rec-rival { display: block; min-height: 1.25em; font-size: 13px; line-height: 1.25; }
-.rec-next { display: flex; gap: 12px; margin-top: 12px; }
+/* Above a hero as wide as its half of the cell. */
+.rec-next { position: relative; z-index: 1; display: flex; gap: 12px; margin-top: 12px; }
 .rec-next > span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 @container (max-height: 250px) { .rec-next { display: none; } }
 @container (max-height: 229px) { .rec-who { --face: 36px; } }

@@ -232,6 +232,7 @@ button.pp-pas:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
 .pp-tag { max-height: clamp(0px, calc((105.01px - 100cqw / var(--n)) * 999), 40px); }
 
 /* -- A phone ------------------------------------------------------------------------------------------------------------- */
+.pp-views > button { font-size: 17px; }
 .pp-rival { padding-block: 12px; border-bottom: 1px solid var(--line); }
 /* Five portraits with a name and a count under them: the place is kept until the games are here. */
 .pp-rival-heroes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; min-height: calc((100cqw - 56px) / 5 * .5625 + 32px); }
