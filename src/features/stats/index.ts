@@ -21,6 +21,9 @@ export { seasonSummary, type PlayerRef, type SeasonSummary } from './domain/seas
 export { statsDirectory, type StatsDirectory, type StatsLinks } from './domain/views/directory';
 export { leadersView } from './domain/views/leaders';
 export { teamOfTheWeekView } from './domain/views/team-of-the-week';
+export { achievementsView } from './domain/views/achievements';
+export { chronicleView, recordsView } from './domain/views/records';
+export { storiesView } from './domain/views/stories';
 export { rankingsView } from './domain/views/rankings';
 export { standingsPerGroup, type GroupStandings, type StandingsRows } from './domain/standings';
 export type * from './domain/input';

@@ -1,0 +1,27 @@
+/* The medals lie in a shape packed once (views/achievements.ts); its box scales it: a unit is the smaller
+   of the two scales, and what is left free on a side is shared out, so the medals use the whole box. */
+.medals { display: flex; flex-direction: column; gap: 32px; }
+.medals-all { position: relative; flex-shrink: 0; height: 680px; container-type: size; --least: 44px; --name: 78px; }
+.medal {
+  --unit: min(100cqw / var(--w), 100cqh / var(--h));
+  --ux: calc(var(--unit) + (100cqw / var(--w) - var(--unit)) * .8); --uy: calc(var(--unit) + (100cqh / var(--h) - var(--unit)) * .8);
+  --d: max(var(--least), var(--unit) * 2 * var(--r) - 26px); --box: max(var(--d), var(--name));
+  position: absolute; width: var(--box); left: clamp(0px, 50cqw + var(--ux) * var(--x) - var(--box) / 2, 100cqw - var(--box)); top: calc(50cqh + var(--uy) * var(--y) - (var(--d) + 20px) / 2);
+}
+.medal-float { display: flex; flex-direction: column; align-items: center; width: 100%; animation: medal-float var(--t) ease-in-out infinite; }
+.medal-float:focus-visible { outline: 2px solid var(--accent-ink); }
+@keyframes medal-float { 0%, 100% { transform: none; } 25% { transform: translateY(calc(var(--f) * -7px)) rotate(calc(var(--f) * 1.4deg)); } 75% { transform: translateY(calc(var(--f) * 6px)) rotate(calc(var(--f) * -1.2deg)); } }
+.medal-ring { position: relative; display: grid; place-items: center; width: var(--d); height: var(--d); border-radius: 50%; transition: transform 200ms; }
+.medal-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+[aria-pressed="true"] > .medal-ring { transform: scale(1.09); background: radial-gradient(closest-side, var(--accent-wash) 80%, transparent); }
+.medal-name { display: block; width: 100%; margin-top: 4px; text-align: center; }
+.medal-detail { --tall: 230px; min-width: 0; display: flex; flex-direction: column; }
+.medal-asked { margin-top: 2px; font-size: 14px; color: var(--ink-muted); }
+.medal-metals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+.medal-metals > span { display: block; padding-top: 6px; border-top: 3px solid; font-size: 13px; line-height: 1.25; }
+.medal-metals b { font-size: 16px; font-variant-numeric: tabular-nums; }
+@container st (min-width: 1024px) {
+  .medals { flex: 1; min-height: 0; flex-direction: row; gap: 48px; padding-top: 12px; }
+  .medals-all { width: 68%; height: calc(100% - 14px); --least: 60px; --name: 100px; }
+  .medal-detail { --tall: max(170px, 42cqh); flex: 1; min-height: 0; overflow: clip; overflow-clip-margin: 60px; }
+}

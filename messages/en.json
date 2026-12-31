@@ -1721,7 +1721,107 @@
       "offlane": "Offlane",
       "soft_support": "Soft Sup.",
       "hard_support": "Hard Sup."
-    }
+    },
+    "achievement": {
+      "butcher": {
+        "name": "Butcher",
+        "text": "At least {t} kills in one game"
+      },
+      "helper": {
+        "name": "Everywhere at once",
+        "text": "At least {t} assists in one game"
+      },
+      "immortal": {
+        "name": "Immortal",
+        "text": "A game without a death and with at least {t} kills and assists"
+      },
+      "streak": {
+        "name": "Beyond Godlike",
+        "text": "At least {t} kills in a row without a death"
+      },
+      "multi": {
+        "name": "Multi-kill",
+        "text": "{tier, select, 0 {Triple kill} 1 {Ultra kill} other {Rampage}}"
+      },
+      "midas": {
+        "name": "Golden touch",
+        "text": "At least {t} gold per minute"
+      },
+      "scholar": {
+        "name": "Scholar",
+        "text": "At least {t} experience per minute"
+      },
+      "farmer": {
+        "name": "Harvester",
+        "text": "At least {t} last hits in one game"
+      },
+      "artillery": {
+        "name": "Artillery",
+        "text": "At least {t} damage to heroes in one game"
+      },
+      "siege": {
+        "name": "Battering ram",
+        "text": "At least {t} damage to buildings in one game"
+      },
+      "medic": {
+        "name": "Medic",
+        "text": "At least {t} health restored to allies"
+      },
+      "rich": {
+        "name": "Croesus",
+        "text": "A net worth of at least {t} at the end of a game"
+      },
+      "eyes": {
+        "name": "Eyes on the map",
+        "text": "At least {t} wards placed in one game"
+      },
+      "hunter": {
+        "name": "Ward hunter",
+        "text": "At least {t} enemy wards destroyed"
+      },
+      "stacker": {
+        "name": "Stacker",
+        "text": "At least {t} camps stacked in one game"
+      },
+      "runes": {
+        "name": "Rune collector",
+        "text": "At least {t} runes picked up in one game"
+      },
+      "courier": {
+        "name": "No mail today",
+        "text": "At least {t} {n, plural, one {courier} other {couriers}} killed in one game"
+      },
+      "rosh": {
+        "name": "Roshan slayer",
+        "text": "At least {t} {n, plural, one {Roshan} other {Roshans}} finished off in one game"
+      },
+      "denier": {
+        "name": "Miser",
+        "text": "At least {t} denies in one game"
+      },
+      "fb": {
+        "name": "First blood",
+        "text": "First blood in at least {t} {n, plural, one {game} other {games}} of the tournament"
+      },
+      "winstreak": {
+        "name": "Winning streak",
+        "text": "At least {t} games won in a row"
+      },
+      "pool": {
+        "name": "Versatile",
+        "text": "At least {t} different heroes in the tournament"
+      },
+      "veteran": {
+        "name": "Veteran",
+        "text": "At least {t} {n, plural, one {game} other {games}} played"
+      }
+    },
+    "metal": {
+      "0": "bronze",
+      "1": "silver",
+      "2": "gold"
+    },
+    "from": "from {n}"
   },
   "statsPages": {
     "title": "Statistics",
@@ -1791,6 +1891,132 @@
     "against": "{result} vs {team}",
     "perGameShort": "pts a game",
     "previousPage": "Previous statistics page",
-    "nextPage": "Next statistics page"
+    "nextPage": "Next statistics page",
+    "nobodyYet": "Nobody has it yet",
+    "rival": "against {team}",
+    "withAgainst": "{hero} against {team}",
+    "pause": "Pause",
+    "resume": "Resume",
+    "previousStory": "Previous story",
+    "nextStory": "Next story",
+    "previousOne": "Previous",
+    "nextOne": "Next",
+    "at": "{n} <muted>of {all}</muted>",
+    "story": {
+      "record": {
+        "kicker": "Record · {statistic}",
+        "sub": "{hero} vs {rival}"
+      },
+      "mvp": {
+        "kicker": "MVP of the tournament",
+        "sub": "fantasy points a game · {n, plural, one {# game} other {# games}}"
+      },
+      "hero": {
+        "kicker": "Hero of the tournament",
+        "title": "{hero}",
+        "sub": "in the draft · {picks, plural, one {# pick} other {# picks}} · {bans, plural, one {# ban} other {# bans}} · {wr}% won"
+      },
+      "long": {
+        "kicker": "Longest game",
+        "title": "{team} vs {rival}"
+      },
+      "fast": {
+        "kicker": "Fastest win",
+        "title": "{team}",
+        "sub": "vs {rival}"
+      },
+      "blood": {
+        "kicker": "Bloodiest game",
+        "title": "kills in one game",
+        "sub": "{team} vs {rival}"
+      },
+      "rosh": {
+        "kicker": "What wins matches",
+        "title": "won with more Roshans",
+        "sub": "{n, plural, one {# game} other {# games}} with uneven Roshans"
+      },
+      "side": {
+        "kicker": "War of the sides",
+        "title": "won by the Radiant",
+        "sub": "Dire: {n}%"
+      },
+      "elo": {
+        "kicker": "Strength ranking",
+        "sub": "the highest Elo"
+      },
+      "collector": {
+        "kicker": "Achievement collector",
+        "sub": "points · {n, plural, one {# gold} other {# golds}}"
+      },
+      "streak": {
+        "kicker": "Winning streak",
+        "sub": "games won in a row"
+      },
+      "race": {
+        "kicker": "Race of the season",
+        "sub": "fantasy points in total"
+      },
+      "duo": {
+        "kicker": "Best duo",
+        "title": "{hero} + {other}",
+        "sub": "won in {n, plural, one {# game} other {# games}} together"
+      },
+      "firstpick": {
+        "kicker": "First pick",
+        "title": "won by the team with the first pick",
+        "sub": "{n, plural, one {# draft} other {# drafts}}"
+      },
+      "roast": "Blunder · {what}",
+      "roasts": {
+        "tourist": {
+          "label": "Tourist",
+          "told": "{name} visited the map to see the sights"
+        },
+        "donor": {
+          "label": "Organ donor",
+          "told": "{name} gave gold away to the rivals"
+        },
+        "pacifist": {
+          "label": "Pacifist",
+          "told": "{name} helps everybody and hurts nobody"
+        },
+        "blind": {
+          "label": "Wards? What wards?",
+          "told": "{name} played support in the dark"
+        },
+        "thief": {
+          "label": "Farm thief",
+          "told": "{name} took all of the carry''s gold"
+        },
+        "jobless": {
+          "label": "Jobless carry",
+          "told": "{name}: a carry who carried mostly wards"
+        },
+        "vegan": {
+          "label": "Vegetarian",
+          "told": "{name} did not touch the creeps"
+        },
+        "richloser": {
+          "label": "Rich loser",
+          "told": "{name} died with a full wallet"
+        },
+        "bb3": {
+          "label": "Eternal return",
+          "told": "{name} bought lives wholesale"
+        },
+        "massacre": {
+          "label": "Massacre",
+          "told": "{name}: defence? Never heard of it"
+        },
+        "nailbiter": {
+          "label": "Down to the wire",
+          "told": "{name} won by a photo finish"
+        },
+        "fbvictim": {
+          "label": "First victim",
+          "told": "{name} started with a false start"
+        }
+      }
+    }
   }
 }

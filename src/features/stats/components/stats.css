@@ -11,10 +11,11 @@
   --accent: var(--site-accent); --accent-ink: var(--site-accent-ink); --accent-wash: var(--site-accent-wash); --surface: var(--site-surface);
   /* The second colour of any comparison, a win and a loss; and how much of a team's colour a light page can bear. */
   --b: #e3b341; --win: #3fbf7f; --loss: #e5534b; --tone: 100%;
+  --metal-0: #c98a55; --metal-1: #c9d1db; --metal-2: #f2c94c;
   --st-z: 1;
   color: var(--ink); font-size: 14px; padding-block: 18px 28px;
 }
-.site[data-light] .st { --b: #12626d; --win: #1a7446; --loss: #b52f20; --tone: 74%; }
+.site[data-light] .st { --b: #12626d; --win: #1a7446; --loss: #b52f20; --tone: 74%; --metal-0: #9a5a2a; --metal-1: #6b7685; --metal-2: #a67c00; }
 @container st (min-width: 1024px) {
   .st {
     container: page / size; display: flex; flex-direction: column; padding-block: 0; zoom: var(--st-z);
@@ -57,6 +58,8 @@
 .st-words > button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 .st-words > button[aria-pressed="true"] { font-weight: 700; }
 .st-words > button[aria-pressed="true"]::after { transform: scaleX(1); }
+@container st (max-width: 1023px) { .st-words.st-scroll-slim { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
+.st-scroll-slim > * { flex-shrink: 0; }
 .st-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .st-scroll > * { flex-shrink: 0; }
 @container st (max-width: 1023px) { .st-words > button { min-height: 40px; } }

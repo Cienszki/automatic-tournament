@@ -17,6 +17,8 @@ export interface Fact {
   title: string;
   sub?: string;
   heroId?: number;
+  /** What its words need, for a page that words it itself: ids of teams and heroes, and counts. */
+  args?: Record<string, string | number>;
   player?: PlayerX;
   team?: TeamX;
   tone?: 'brag' | 'roast';
@@ -41,31 +43,31 @@ export function buildFacts(model: Model): Fact[] {
     const p = topPerfs(model, k, 1)[0];
     if (!p?.player) continue;
     const m = metric(k);
-    f.push({ id: `rec-${k}`, page: 1, kicker: `Rekord · ${m.label}`, big: m.fmt(m.get(p)), title: p.player.name, sub: `${heroName(p.heroId)} vs ${opponentOf(p)?.name ?? '?'}`, heroId: p.heroId, player: p.player, team: p.team, tone: 'brag' });
+    f.push({ id: `rec-${k}`, page: 1, kicker: `Rekord · ${m.label}`, big: m.fmt(m.get(p)), title: p.player.name, sub: `${heroName(p.heroId)} vs ${opponentOf(p)?.name ?? '?'}`, args: { hero: p.heroId, rival: opponentOf(p)?.id ?? '' }, heroId: p.heroId, player: p.player, team: p.team, tone: 'brag' });
   }
   const mvp = rankPlayers(model, 'score', 'avg')[0];
-  if (mvp) f.push({ id: 'mvp', page: 2, kicker: 'MVP turnieju', big: mvp.value.toFixed(1), title: mvp.player.name, sub: `punktu fantasy na grę · ${count(mvp.player.games, 'gra', 'gry', 'gier')}`, heroId: mvp.player.heroes[0]?.heroId, player: mvp.player, team: mvp.player.team, tone: 'brag' });
+  if (mvp) f.push({ id: 'mvp', page: 2, kicker: 'MVP turnieju', big: mvp.value.toFixed(1), title: mvp.player.name, sub: `punktu fantasy na grę · ${count(mvp.player.games, 'gra', 'gry', 'gier')}`, args: { n: mvp.player.games }, heroId: mvp.player.heroes[0]?.heroId, player: mvp.player, team: mvp.player.team, tone: 'brag' });
   const hero = model.heroes[0];
-  if (hero) f.push({ id: 'hero', page: 3, kicker: 'Bohater turnieju', big: `${hero.contest}×`, title: heroName(hero.heroId), sub: `w drafcie · ${hero.picks} pick · ${hero.bans} ban · ${Math.round(hero.wr * 100)}% wygranych`, heroId: hero.heroId });
+  if (hero) f.push({ id: 'hero', page: 3, kicker: 'Bohater turnieju', big: `${hero.contest}×`, title: heroName(hero.heroId), sub: `w drafcie · ${hero.picks} pick · ${hero.bans} ban · ${Math.round(hero.wr * 100)}% wygranych`, args: { hero: hero.heroId, picks: hero.picks, bans: hero.bans, wr: Math.round(hero.wr * 100) }, heroId: hero.heroId });
   const longest = [...model.games].sort((a, b) => b.duration - a.duration)[0];
-  if (longest) f.push({ id: 'long', page: 6, kicker: 'Najdłuższa gra', big: fmtClock(longest.duration), title: `${longest.radiantTeam?.name} vs ${longest.direTeam?.name}`, heroId: longest.mvp?.heroId, team: longest.radiantWin ? longest.radiantTeam : longest.direTeam });
+  if (longest) f.push({ id: 'long', page: 6, kicker: 'Najdłuższa gra', big: fmtClock(longest.duration), title: `${longest.radiantTeam?.name} vs ${longest.direTeam?.name}`, args: { team: longest.radiant, rival: longest.dire }, heroId: longest.mvp?.heroId, team: longest.radiantWin ? longest.radiantTeam : longest.direTeam });
   const fastest = [...model.games].sort((a, b) => a.duration - b.duration)[0];
-  if (fastest) f.push({ id: 'fast', page: 14, kicker: 'Najszybsza wygrana', big: fmtClock(fastest.duration), title: (fastest.radiantWin ? fastest.radiantTeam : fastest.direTeam)?.name ?? '', sub: `vs ${(fastest.radiantWin ? fastest.direTeam : fastest.radiantTeam)?.name}`, heroId: fastest.mvp?.heroId, team: fastest.radiantWin ? fastest.radiantTeam : fastest.direTeam, tone: 'brag' });
+  if (fastest) f.push({ id: 'fast', page: 14, kicker: 'Najszybsza wygrana', big: fmtClock(fastest.duration), title: (fastest.radiantWin ? fastest.radiantTeam : fastest.direTeam)?.name ?? '', sub: `vs ${(fastest.radiantWin ? fastest.direTeam : fastest.radiantTeam)?.name}`, args: { team: fastest.radiantWin ? fastest.radiant : fastest.dire, rival: fastest.radiantWin ? fastest.dire : fastest.radiant }, heroId: fastest.mvp?.heroId, team: fastest.radiantWin ? fastest.radiantTeam : fastest.direTeam, tone: 'brag' });
   const bloody = [...model.games].sort((a, b) => b.kills - a.kills)[0];
-  if (bloody) f.push({ id: 'blood', page: 6, kicker: 'Najkrwawsza gra', big: `${bloody.kills}`, title: 'zabójstw w jednej grze', sub: `${bloody.radiantTeam?.name} vs ${bloody.direTeam?.name}`, heroId: bloody.mvp?.heroId });
+  if (bloody) f.push({ id: 'blood', page: 6, kicker: 'Najkrwawsza gra', big: `${bloody.kills}`, title: 'zabójstw w jednej grze', sub: `${bloody.radiantTeam?.name} vs ${bloody.direTeam?.name}`, args: { team: bloody.radiant, rival: bloody.dire }, heroId: bloody.mvp?.heroId });
   const parsed = model.games.filter(g => g.parsed);
   const rosh = parsed.filter(g => sum(g, true, p => p.roshanKills) !== sum(g, false, p => p.roshanKills));
   if (rosh.length) {
     const wr = rosh.filter(g => (sum(g, true, p => p.roshanKills) > sum(g, false, p => p.roshanKills)) === g.radiantWin).length / rosh.length;
-    f.push({ id: 'rosh', page: 28, kicker: 'Co wygrywa mecze', big: `${Math.round(wr * 100)}%`, title: 'wygranych przy przewadze Roshanów', sub: `${count(rosh.length, 'gra', 'gry', 'gier')} z różną liczbą Roshanów` });
+    f.push({ id: 'rosh', page: 28, kicker: 'Co wygrywa mecze', big: `${Math.round(wr * 100)}%`, title: 'wygranych przy przewadze Roshanów', sub: `${count(rosh.length, 'gra', 'gry', 'gier')} z różną liczbą Roshanów`, args: { n: rosh.length } });
   }
   const rwr = model.games.filter(g => g.radiantWin).length / Math.max(1, model.games.length);
-  f.push({ id: 'side', page: 13, kicker: 'Wojna stron', big: `${Math.round(rwr * 100)}%`, title: 'wygranych strony Radiant', sub: `Dire: ${Math.round((1 - rwr) * 100)}%` });
+  f.push({ id: 'side', page: 13, kicker: 'Wojna stron', big: `${Math.round(rwr * 100)}%`, title: 'wygranych strony Radiant', sub: `Dire: ${Math.round((1 - rwr) * 100)}%`, args: { n: Math.round((1 - rwr) * 100) } });
   const elo = eloTable(model)[0];
   if (elo) f.push({ id: 'elo', page: 23, kicker: 'Ranking siły', big: `${Math.round(elo.v)}`, title: elo.t.name, sub: 'najwyższe Elo w lidze', team: elo.t, heroId: elo.t.heroPicks[0]?.heroId, tone: 'brag' });
   const ach = computeAchievements(model);
   const col = collectorRanking(ach)[0];
-  if (col) f.push({ id: 'collector', page: 8, kicker: 'Kolekcjoner osiągnięć', big: `${col.points}`, title: col.player.name, sub: `punktów · ${col.tiers[2]} złote progi`, player: col.player, team: col.player.team, heroId: col.player.heroes[0]?.heroId, tone: 'brag' });
+  if (col) f.push({ id: 'collector', page: 8, kicker: 'Kolekcjoner osiągnięć', big: `${col.points}`, title: col.player.name, sub: `punktów · ${col.tiers[2]} złote progi`, args: { n: col.tiers[2] }, player: col.player, team: col.player.team, heroId: col.player.heroes[0]?.heroId, tone: 'brag' });
   const streak = [...model.players].sort((a, b) => b.bestWinStreak - a.bestWinStreak)[0];
   if (streak) f.push({ id: 'streak', page: 4, kicker: 'Passa', big: `${streak.bestWinStreak}`, title: streak.name, sub: 'wygranych gier z rzędu', player: streak, team: streak.team, heroId: streak.heroes[0]?.heroId, tone: 'brag' });
   const race = rankPlayers(model, 'score', 'total')[0];
@@ -80,11 +82,11 @@ export function buildFacts(model: Model): Fact[] {
     }
   }
   const bestDuo = [...duo.values()].filter(d => d.n >= 4).sort((x, y) => y.w / y.n - x.w / x.n || y.n - x.n)[0];
-  if (bestDuo) f.push({ id: 'duo', page: 12, kicker: 'Najlepszy duet', big: `${Math.round((bestDuo.w / bestDuo.n) * 100)}%`, title: `${heroName(bestDuo.a)} + ${heroName(bestDuo.b)}`, sub: `wygranych w ${bestDuo.n} ${plural(bestDuo.n, 'wspólnej grze', 'wspólnych grach', 'wspólnych grach')}`, heroId: bestDuo.a, tone: 'brag' });
+  if (bestDuo) f.push({ id: 'duo', page: 12, kicker: 'Najlepszy duet', big: `${Math.round((bestDuo.w / bestDuo.n) * 100)}%`, title: `${heroName(bestDuo.a)} + ${heroName(bestDuo.b)}`, sub: `wygranych w ${bestDuo.n} ${plural(bestDuo.n, 'wspólnej grze', 'wspólnych grach', 'wspólnych grach')}`, args: { hero: bestDuo.a, other: bestDuo.b, n: bestDuo.n }, heroId: bestDuo.a, tone: 'brag' });
   // First pick advantage
   let fpN = 0; let fpW = 0;
   for (const g of model.games) { const fp = [...g.pb].sort((a, b) => a[3] - b[3]).find(x => x[1]); if (!fp) continue; fpN++; if ((fp[2] === 0) === g.radiantWin) fpW++; }
-  if (fpN) f.push({ id: 'firstpick', page: 11, kicker: 'Pierwszy pick', big: `${Math.round((fpW / fpN) * 100)}%`, title: 'wygranych drużyny z pierwszym pickiem', sub: `${count(fpN, 'draft', 'drafty', 'draftów')}` });
+  if (fpN) f.push({ id: 'firstpick', page: 11, kicker: 'Pierwszy pick', big: `${Math.round((fpW / fpN) * 100)}%`, title: 'wygranych drużyny z pierwszym pickiem', sub: `${count(fpN, 'draft', 'drafty', 'draftów')}`, args: { n: fpN } });
   const lit = ach.reduce((n, a) => n + a.byTier.filter(Boolean).length, 0);
   f.push({ id: 'achlit', page: 8, kicker: 'Osiągnięcia', big: `${lit}/${ach.length * 3}`, title: 'progów zdobytych', sub: 'brąz, srebro i złoto' });
   for (const e of BINGO_EVENTS.filter(x => x.tone === 'roast')) {

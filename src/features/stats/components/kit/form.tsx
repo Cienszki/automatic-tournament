@@ -13,27 +13,30 @@ import '../stats.css';
 const WIDE = 1024;
 
 type Form = 'both' | 'wide' | 'slim';
-const FormContext = createContext<{ form: Form; h: number | null }>({ form: 'both', h: null });
+const FormContext = createContext<{ form: Form; w: number | null; h: number | null }>({ form: 'both', w: null, h: null });
 
 /**
- * The page's form and its height in its own pixels, once measured: for what the style sheet cannot decide,
+ * The page's form and its size in its own pixels, once measured: for what the style sheet cannot decide,
  * how many rows fit. Before that a list is given too long and its box cuts it.
  */
-export function useFormOf(): { phone: boolean; h: number | null } {
-  const { form, h } = useContext(FormContext);
-  return { phone: form === 'slim', h };
+export function useFormOf(): { phone: boolean; w: number | null; h: number | null } {
+  const { form, w, h } = useContext(FormContext);
+  return { phone: form === 'slim', w, h };
 }
 
 export function StatsPage({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   const pane = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const [now, setNow] = useState<{ form: Form; h: number | null }>({ form: 'both', h: null });
+  const [now, setNow] = useState<{ form: Form; w: number | null; h: number | null }>({ form: 'both', w: null, h: null });
   useBrowserLayoutEffect(() => {
     const el = pane.current;
     if (!el || !inner.current) return;
     const set = () => {
-      const [form, h] = [el.clientWidth >= WIDE ? 'wide' : 'slim', inner.current?.clientHeight ?? 0] as const;
-      setNow((v) => (v.form === form && (v.h === h || form === 'slim') ? v : { form, h }));
+      const box = inner.current;
+      if (!box) return;
+      const [form, w, h] = [el.clientWidth >= WIDE ? 'wide' : 'slim', box.clientWidth, box.clientHeight] as const;
+      // A phone's page is as tall as what is on it, so its height decides nothing.
+      setNow((v) => (v.form === form && v.w === w && (v.h === h || form === 'slim') ? v : { form, w, h }));
     };
     set();
     const watcher = new ResizeObserver(set);
