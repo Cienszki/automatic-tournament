@@ -245,6 +245,7 @@ One line per WP: id, name, branch, state (planned / in progress / in review / me
 
 ## Log
 
+- 2026-12-31 (Opus, S17b, third round): the owner chose versions of 15 stats pages and asked for corrections; all drawn (team and player selector of slanted stripes, Laboratorium with a grid, units and zoom, Lista tierów with every function of version 1, Elo lines that end at the real value). Wyścig scrapped. Przygotowanie do meczu made anew in five versions on the live tool's own maths and data. Every function of the five clicked through in Firefox.
 - 2026-12-31 (Opus, S17b, second round): on `wp/98-stats-pages` heroes have three new entrances and Valve's own loops (the main hero, others under the pointer; computers only), and mgła now runs on Drużyny, the match window, a player, the browser's back button and choices inside the stats pages. Still nothing approved.
 - 2026-12-31 (Opus, S17b stopped): two new versions of each of the 24 stats pages and ten quick games drawn on `wp/98-stats-pages`; nothing approved yet, the owner chooses.
 - 2026-12-31 (Opus, S17 done): Start (`wp/91-start`) and Statystyki's Przegląd (`wp/91-stats`) drawn and corrected in rounds until the owner approved both; checked in Firefox from 390 to 3440 px, dark and light, not in Edge. The owner put the other stats pages into a step of their own (S17b, WP-98). The importer gives Letnia Oxanium.
