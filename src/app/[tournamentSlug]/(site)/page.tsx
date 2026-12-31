@@ -4,7 +4,10 @@
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
+import { preload } from 'react-dom';
 import { StartScreen } from '@/features/start/view';
+import { textFonts } from '@/features/tournaments';
+import { assetOrigin } from '@/platform/origins';
 import { loadStart } from './load';
 
 // Rendered on the first request, then served from the cache until a tag of its data is invalidated
@@ -21,6 +24,8 @@ export default async function StartPage({ params }: { params: Promise<{ tourname
   const data = await loadStart((await params).tournamentSlug);
   if (!data) notFound();
   setRequestLocale(data.shell.locale);
+  // The links row is bolder than the text of the other pages' first screens.
+  for (const { href, type } of textFonts(data.shell.theme, [600], assetOrigin())) preload(href, { as: 'font', type, crossOrigin: 'anonymous' });
   const { start } = await getMessages();
   return (
     <NextIntlClientProvider messages={{ start }}>
