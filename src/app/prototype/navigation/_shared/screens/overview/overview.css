@@ -84,19 +84,38 @@
 .ov-part { position: relative; min-width: 0; display: flex; flex-direction: column; padding: 10px 26px 10px 0; }
 .ov-part + .ov-part { padding-left: 30px; border-left: 1px solid var(--line-strong); }
 .ov-part:last-child { padding-right: 0; }
-.ov-part > h2 { height: 24px; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--ink-heading); }
 .ov-cell { position: relative; min-width: 0; display: flex; align-items: center; gap: 14px; outline: none; }
 .ov-hero { position: relative; flex: 0 0 auto; }
 .ov-hero .ov-fig { transition: transform 260ms cubic-bezier(.2, .8, .2, 1); transform-origin: 50% 100%; }
 .ov-cell:hover .ov-hero .ov-fig { transform: scale(1.05); }
+
+/* -- The radar (Prep.tsx) -- */
+.ov-part > h2, .ov-prep-label { height: 24px; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--ink-heading); }
+.ov-prep { position: absolute; inset: 0 0 0 30px; outline: none; } .ov-prep .ov-prep-label { margin-top: 10px; flex: none; }
+.ov-prep:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.ov-prep-phone { position: relative; inset: auto; display: block; height: 190px; margin-top: 12px; }
+.ov-scope { position: absolute; border-radius: 50%; overflow: hidden; background: radial-gradient(closest-side, color-mix(in srgb, var(--mark) 13%, transparent), color-mix(in srgb, var(--mark) 5%, transparent) 70%, color-mix(in srgb, var(--mark) 11%, transparent)); }
 @keyframes ov-sweep { to { transform: rotate(360deg); } }
-@keyframes ov-blip { 0%, 100% { opacity: .35; } 2% { opacity: 1; } 45% { opacity: .9; } }
-/* Two thin rings, the sweep and nothing else: the crest and four heroes have the disc to themselves. */
-.ov-radar { position: relative; flex: 0 0 auto; border-radius: 50%; --rc: color-mix(in srgb, var(--mark) 55%, transparent); box-shadow: inset 0 0 0 1.5px var(--rc); background: radial-gradient(closest-side, transparent 47%, color-mix(in srgb, var(--rc) 55%, transparent) 47.6% 48.4%, transparent 49%), radial-gradient(closest-side, color-mix(in srgb, var(--mark) 4%, transparent), color-mix(in srgb, var(--mark) 15%, transparent)); }
-.ov-radar-sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 72%, color-mix(in srgb, var(--mark) 50%, transparent) 99.5%, var(--mark) 99.6%); animation: ov-sweep 6s linear infinite; mask-image: radial-gradient(closest-side, transparent 48%, #000 48.5%); }
-.ov-radar-blip { position: absolute; border-radius: 50%; overflow: hidden; animation: ov-blip 6s linear infinite; }
-.ov-odds { display: flex; gap: 4px; height: 10px; }
-.ov-odds > i { flex: 1 1 0; transform: skewX(-20deg); }
+@keyframes ov-quarter { 0% { transform: rotate(-90deg); opacity: 1; } 66.7% { transform: rotate(0deg); opacity: 1; } 84%, 100% { transform: rotate(23deg); opacity: 0; } }
+@keyframes ov-half { 0% { transform: rotate(-90deg); opacity: 1; } 66.7% { transform: rotate(90deg); opacity: 1; } 84%, 100% { transform: rotate(136deg); opacity: 0; } }
+@keyframes ov-contact { 0%, 100% { opacity: .3; } 1.5% { opacity: 1; } 45% { opacity: .92; } }
+@keyframes ov-ping { 0% { opacity: .9; transform: scale(1); } 22%, 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes ov-wave { 0% { opacity: 0; transform: scale(0); } 12% { opacity: .85; } 100% { opacity: 0; transform: scale(1); } }
+@keyframes ov-lit { 0%, 70%, 100% { opacity: 0; } 3% { opacity: 1; } 34% { opacity: 1; } }
+.ov-beam, .ov-aim { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 76%, color-mix(in srgb, var(--mark) 12%, transparent) 84%, color-mix(in srgb, var(--mark) 52%, transparent) 99.55%, var(--mark) 99.6%); }
+.ov-beam { animation: ov-sweep 6s linear infinite; }
+.ov-beam-quarter { animation: ov-quarter 4.5s linear infinite; }
+.ov-beam-half { animation: ov-half 6s linear infinite; }
+.ov-aim { transition: transform 1s cubic-bezier(.5, 0, .15, 1); }
+.ov-contact { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #17171d; box-shadow: 0 0 0 1.5px var(--mark); animation: ov-contact 6s linear infinite; }
+.ov-ping { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--mark); opacity: 0; animation: ov-ping 6s linear infinite; }
+.ov-sea { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 88%, transparent); }
+.ov-wave { position: absolute; border-radius: 50%; border: 2px solid var(--mark); background: radial-gradient(closest-side, transparent 62%, color-mix(in srgb, var(--mark) 20%, transparent)); animation: ov-wave 7.5s linear infinite; }
+.ov-mark { position: absolute; width: 18px; height: 18px; display: grid; place-items: center; } .ov-mark > i { width: 6px; height: 6px; border-radius: 50%; background: var(--mark); opacity: .6; transition: transform 200ms 800ms, opacity 200ms 800ms; }
+.ov-mark::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--mark); opacity: 0; transform: scale(2); transition: transform 260ms, opacity 200ms; }
+.ov-mark[data-on] > i { transform: scale(1.4); opacity: 1; } .ov-mark[data-on]::before { opacity: 1; transform: none; transition-delay: 800ms; }
+.ov-dark, .ov-lit { position: absolute; inset: 0; } .ov-dark { filter: grayscale(1) brightness(.34); opacity: .72; }
+.ov-lit { opacity: 0; animation: ov-lit 6s linear infinite; }
 .ov-rare { position: relative; outline: none; }
 .ov-rare > * { position: relative; }
 .ov-rare::before { content: ""; position: absolute; inset: 0 -12px; background: linear-gradient(90deg, var(--accent-wash), transparent); opacity: 0; transition: opacity 160ms; }
@@ -104,8 +123,8 @@
 .ov-rare:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
-  .ov-up, .ov-side, .ov-fade, .ov-pop, .ov-rise, .ov-clock, .ov-radar-sweep, .ov-radar-blip { animation: none; }
-  .ov-radar-blip { opacity: 1; }
+  .ov-up, .ov-side, .ov-fade, .ov-pop, .ov-rise, .ov-clock, .ov-beam, .ov-contact, .ov-ping, .ov-wave, .ov-lit { animation: none; }
+  .ov-lit { opacity: 1; } .ov-wave { opacity: .4; }
   .ov *, .ov *::before, .ov *::after { transition: none !important; }
 }
 

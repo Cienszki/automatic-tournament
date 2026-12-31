@@ -98,7 +98,7 @@ export function Band({ hub, show = ['record', 'climb', 'ban'], phone, low, w = 1
       <div className="flex flex-col gap-10">
         <section><h2 className="ov-phone-title">{heading}</h2><div className="grid gap-6 mt-4"><Facts hub={hub} slice={cut} show={show} phone /></div></section>
         {own && <section><h2 className="ov-phone-title">{t('overview.you')}</h2><div className="mt-4"><Mine hub={hub} phone /></div></section>}
-        <section><h2 className="ov-phone-title">{t('places.prep')}</h2><div className="mt-4"><Prep hub={hub} version={prep} w={350} h={150} /></div></section>
+        <section><h2 className="ov-phone-title">{t('places.prep')}</h2><Prep hub={hub} version={prep} phone /></section>
       </div>
     );
   }
@@ -108,7 +108,7 @@ export function Band({ hub, show = ['record', 'climb', 'ban'], phone, low, w = 1
     <div className="ov-band shrink-0" style={{ height: h, gridTemplateColumns: own ? (tight ? 'minmax(0, 2.4fr) minmax(0, 1.05fr) minmax(0, 1.65fr)' : 'minmax(0, 2.6fr) minmax(0, 1.05fr) minmax(0, 1.6fr)') : 'minmax(0, 2.2fr) minmax(0, 1.4fr)' }}>
       <Part label={heading}><div className="grid gap-x-5 w-full" style={{ gridTemplateColumns: `repeat(${show.length}, minmax(0, 1fr))` }}><Facts hub={hub} slice={cut} show={show} h={tight ? Math.min(h - 46, 82) : h - 46} /></div></Part>
       {own && <Part label={t('overview.you')}><Mine hub={hub} tight={tight} /></Part>}
-      <Part label={t('places.prep')}><Prep hub={hub} version={prep} h={h - 46} w={w * (own ? (tight ? 0.27 : 0.255) : 0.35)} /></Part>
+      <section className="ov-part"><Prep hub={hub} version={prep} /></section>
     </div>
   );
 }

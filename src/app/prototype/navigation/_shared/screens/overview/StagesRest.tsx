@@ -35,7 +35,7 @@ export function Bohaterowie({ hub, size, phone }: StageProps) {
       </div>
     );
   }
-  const foot = 116;
+  const foot = 122;
   return (
     <>
       <StageHead to={statsPage('bohaterowie')} link={t('overview.to.bohaterowie')}><Kicker>{t('overview.mostContested')}</Kicker></StageHead>

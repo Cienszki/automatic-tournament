@@ -137,15 +137,15 @@ export const pl = {
   overview: {
     perGame: 'Punkty fantasy na grę', average: 'średnio na grę', bestSeries: 'Najlepsza seria na każdej pozycji', against: 'vs {team}', inDraft: 'w drafcie',
     mostContested: 'Najczęściej w drafcie', eloLine: 'Sześć najsilniejszych drużyn', newRecord: 'rekord, {label}', climb: 'awans w Elo', banned: 'najwięcej banów',
-    upset: 'największa niespodzianka', pickRival: 'Wybierz rywala', you: 'Twoje liczby', ofPlayers: 'z {n}', recordPlace: '{n}. wynik turnieju',
+    upset: 'największa niespodzianka', you: 'Twoje liczby', ofPlayers: 'z {n}', recordPlace: '{n}. wynik turnieju',
     picks: '{n, plural, one {# pick} few {# picki} many {# picków} other {# picku}}', bans: '{n, plural, one {# ban} few {# bany} many {# banów} other {# bana}}',
     reached: 'Zdobyte progi: {n} z {all}',
     holders: '{n, plural, one {{metal, select, 0 {jedyny brąz} 1 {jedyne srebro} other {jedyne złoto}} w turnieju} few {# gracze mają {tier}} many {# graczy ma {tier}} other {# gracza ma {tier}}}',
     tier: { 0: 'brąz', 1: 'srebro', 2: 'złoto' }, multi: { 0: 'Triple kill', 1: 'Ultra kill', 2: 'Rampage' },
     since: { round: 'Od ostatniej rundy', matchday: 'Od ostatniej kolejki', week: 'Od zeszłego tygodnia', playoffs: 'W playoffach' },
     to: { rankingi: 'Cały ranking', rekordy: 'Wszystkie rekordy', liderzy: 'Wszyscy liderzy', bohaterowie: 'Wszyscy bohaterowie', druzyna: 'Każda kolejka', tydzien: 'Każdy tydzień', osiagniecia: 'Wszystkie osiągnięcia', elo: 'Cały ranking Elo' },
-    points: 'pkt na grę', kda: 'KDA', plays: 'Najczęściej gra: {hero}', theirPicks: 'najczęściej wybiera', chance: 'szansa na wygraną według Elo',
-    games: '{n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}', wins: '{n, plural, one {# wygrana} few {# wygrane} many {# wygranych} other {# wygranej}}',
+    points: 'pkt na grę', kda: 'KDA', plays: 'Najczęściej gra: {hero}',
+    games: '{n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}',
   },
   past: {
     edition: 'Poprzednia edycja', allTime: 'Rekordy wszech czasów', best: 'Najlepsi na każdej pozycji', draft: 'Najczęściej w drafcie',

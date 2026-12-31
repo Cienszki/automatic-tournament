@@ -1,7 +1,7 @@
 'use client';
 
-// Statystyki's Przegląd (WP-91): Scena, the version the owner chose. The way into the match
-// preparation is still drawn in five versions (the picker's "Przygotowanie", `&x-prep=N`). Before the first game, StatsBefore
+// Statystyki's Przegląd (WP-91): Scena, the version the owner chose. The radar that
+// leads to the match preparation is still drawn in five versions (the picker's "Radar", `&x-prep=N`). Before the first game, StatsBefore
 // shows what the earlier editions left behind.
 
 import React from 'react';
@@ -14,7 +14,7 @@ import { Scena } from './overview/Scena';
 
 export function StatsHub() {
   const hub = hubOf(useSeason());
-  const prep = useVariant('prep', 'Przygotowanie', PREPS);
+  const prep = useVariant('prep', 'Radar', PREPS);
   const [ref, box] = useBox<HTMLDivElement>();
   return <div ref={ref} className="ov">{box.w > 0 && <Scena hub={hub} wide={box.w >= 1024} w={box.w} h={box.h} prep={prep} />}</div>;
 }
