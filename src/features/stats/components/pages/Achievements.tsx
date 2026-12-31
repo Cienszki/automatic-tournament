@@ -3,17 +3,15 @@
 // Osiągnięcia ("Gablota"): the medals scattered and floating, the rarer the larger, each with the face of
 // its first holder; the chosen one opened beside.
 
-import { useLocale } from 'next-intl';
-import { useMemo } from 'react';
 import { topTier, type AchievementsView, type Cabinet, type Medal } from '../../domain/views/achievements';
 import { useStatistic, useStats, useWords, vars } from '../stats-context';
 import { useChoice } from '../use-choice';
 import { Slim, StatsPage, useFormOf, Wide } from '../kit/form';
 import { Face, Fit, Muted, Stand } from '../kit/parts';
+import { metal, Ring, useAsked } from '../kit/medal';
 import { Rows } from '../kit/Rows';
 import './achievements.css';
 
-const metal = (tier: number) => `var(--metal-${tier})`;
 const show = (v: number) => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.round(v)));
 
 export function Achievements({ view }: { view: AchievementsView }) {
@@ -54,29 +52,6 @@ function Scattered({ medals, cabinet, on, pick, hover }: { medals: Medal[]; cabi
       })}
     </ul>
   );
-}
-
-const TURN = 2 * Math.PI * 46;
-/** A ring of three parts: bronze, silver, gold; the ones somebody has are lit. */
-function Ring({ byTier }: { byTier: Medal['byTier'] }) {
-  return (
-    <svg aria-hidden viewBox="0 0 100 100">
-      {byTier.map((n, k) => <circle key={k} cx={50} cy={50} r={46} fill="none" strokeWidth={5} style={{ stroke: n ? metal(k) : 'var(--line-strong)' }} strokeDasharray={`${(TURN / 3 - 2.6).toFixed(2)} ${TURN.toFixed(2)}`} strokeDashoffset={(-(TURN / 3) * k - 1.3).toFixed(2)} />)}
-    </svg>
-  );
-}
-
-/** What an achievement asks for at one of its metals. */
-export function useAsked(): (id: string, thresholds: readonly number[], tier: number) => string {
-  const s = useStatistic();
-  const locale = useLocale();
-  return useMemo(() => {
-    const thousands = new Intl.NumberFormat(locale);
-    return (id, thresholds, tier) => {
-      const n = thresholds[tier];
-      return s(`achievement.${id}.text`, { t: n >= 1000 ? `${thousands.format(n / 1000)}k` : String(n), n, tier: String(tier) });
-    };
-  }, [s, locale]);
 }
 
 function Detail({ medal }: { medal: Medal }) {

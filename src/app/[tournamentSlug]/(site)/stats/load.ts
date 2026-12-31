@@ -16,6 +16,9 @@ export interface StatsData {
   model: Model | null;
   format: string;
   links: StatsLinks;
+  /** Each team's next opponent, and the opponent in the season's next match. */
+  rivals: ReadonlyMap<string, string>;
+  next: string | null;
 }
 
 export const loadStats = cache(async (slug: string): Promise<StatsData | null> => {
@@ -26,7 +29,10 @@ export const loadStats = cache(async (slug: string): Promise<StatsData | null> =
   // One who left has no page of their own any more: the one still on a roster counts.
   const members = new Map(season.rows.members.filter((m) => m.kind !== 'coach' && m.leftAt === null && m.steamId64).map((m) => [m.steamId64!, m]));
   const matches = new Map(season.schedule.season.matches.map((m) => [m.id, m.slug]));
+  const { nextOf } = season.schedule;
   return {
+    rivals: new Map([...nextOf].flatMap(([team, m]) => { const rival = m.a === team ? m.b : m.a; return rival ? [[team, rival] as const] : []; })),
+    next: [...nextOf.values()][0]?.b ?? null,
     shell, model: season.model, format: season.schedule.season.format,
     links: {
       team: (id) => teams.get(id) ?? null,

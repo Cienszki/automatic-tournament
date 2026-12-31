@@ -2337,6 +2337,52 @@
     "matchups": {
       "beside": "Najlepiej u boku",
       "against": "Najtrudniejsi rywale"
+    },
+    "overview": {
+      "perGame": "Punkty fantasy na grę",
+      "average": "średnio na grę",
+      "bestSeries": "Najlepsza seria na każdej pozycji",
+      "against": "vs {team}",
+      "mostContested": "Najczęściej w drafcie",
+      "sixTeams": "Sześć najsilniejszych drużyn",
+      "newRecord": "rekord, {statistic}",
+      "climb": "awans w Elo",
+      "banned": "najwięcej banów",
+      "you": "Twoje liczby",
+      "ofPlayers": "z {n}",
+      "recordPlace": "{n}. wynik turnieju",
+      "picks": "{n, plural, one {# pick} few {# picki} many {# picków} other {# picku}}",
+      "bans": "{n, plural, one {# ban} few {# bany} many {# banów} other {# bana}}",
+      "reached": "Zdobyte progi: {n} z {all}",
+      "holders": "{n, plural, one {{metal, select, 0 {jedyny brąz} 1 {jedyne srebro} other {jedyne złoto}} w turnieju} few {# gracze mają {name}} many {# graczy ma {name}} other {# gracza ma {name}}}",
+      "since": {
+        "round": "Od ostatniej rundy",
+        "matchday": "Od ostatniej kolejki",
+        "week": "Od zeszłego tygodnia",
+        "playoffs": "W playoffach"
+      },
+      "to": {
+        "rankings": "Cały ranking",
+        "records": "Wszystkie rekordy",
+        "leaders": "Wszyscy liderzy",
+        "heroes": "Wszyscy bohaterowie",
+        "team-of-the-round": "Każda kolejka",
+        "team-of-the-week": "Każdy tydzień",
+        "achievements": "Wszystkie osiągnięcia",
+        "elo": "Cały ranking Elo"
+      },
+      "plays": "Najczęściej gra: {hero}",
+      "prep": {
+        "title": "Przygotowanie do meczu",
+        "line": "Kogo zbanuje rywal? Kto czym zagra?",
+        "go": "Zajrzyj do sztabu"
+      }
+    },
+    "past": {
+      "edition": "Poprzednia edycja",
+      "allTime": "Rekordy wszech czasów",
+      "champion": "mistrz: {team}",
+      "teams": "{n, plural, one {# drużyna} few {# drużyny} many {# drużyn} other {# drużyny}}"
     }
   }
 }

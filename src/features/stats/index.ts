@@ -33,6 +33,7 @@ export { eloView } from './domain/views/elo';
 export { fingerprintsView } from './domain/views/fingerprints';
 export { collectionView } from './domain/views/collection';
 export { draftView, heroesView, matchupsView, metaView } from './domain/views/heroes';
+export { overviewView } from './domain/views/overview';
 export { rankingsView } from './domain/views/rankings';
 export { standingsPerGroup, type GroupStandings, type StandingsRows } from './domain/standings';
 export type * from './domain/input';

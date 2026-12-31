@@ -2236,6 +2236,52 @@
     "matchups": {
       "beside": "Best beside it",
       "against": "Hardest rivals"
+    },
+    "overview": {
+      "perGame": "Fantasy points per game",
+      "average": "per game on average",
+      "bestSeries": "The best series at each position",
+      "against": "vs {team}",
+      "mostContested": "Most often in the draft",
+      "sixTeams": "The six strongest teams",
+      "newRecord": "record, {statistic}",
+      "climb": "Elo gained",
+      "banned": "most bans",
+      "you": "Your numbers",
+      "ofPlayers": "of {n}",
+      "recordPlace": "no. {n} of the tournament",
+      "picks": "{n, plural, one {# pick} other {# picks}}",
+      "bans": "{n, plural, one {# ban} other {# bans}}",
+      "reached": "Tiers reached: {n} of {all}",
+      "holders": "{n, plural, one {the only {name} of the tournament} other {# players have {name}}}",
+      "since": {
+        "round": "Since the last round",
+        "matchday": "Since the last matchday",
+        "week": "Since last week",
+        "playoffs": "In the playoffs"
+      },
+      "to": {
+        "rankings": "The whole ranking",
+        "records": "All records",
+        "leaders": "All leaders",
+        "heroes": "All heroes",
+        "team-of-the-round": "Every matchday",
+        "team-of-the-week": "Every week",
+        "achievements": "All achievements",
+        "elo": "The whole Elo ranking"
+      },
+      "plays": "Most played: {hero}",
+      "prep": {
+        "title": "Match preparation",
+        "line": "Whom will the rival ban? Who plays what?",
+        "go": "Step into the war room"
+      }
+    },
+    "past": {
+      "edition": "The previous edition",
+      "allTime": "All-time records",
+      "champion": "champion: {team}",
+      "teams": "{n, plural, one {# team} other {# teams}}"
     }
   }
 }

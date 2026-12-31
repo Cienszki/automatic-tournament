@@ -21,10 +21,14 @@ export function useMoving(host: RefObject<HTMLElement | null>, main: boolean, fi
     let seen = false;
     let hover = false;
     const decide = () => setOn(seen && (hover || (main && isChosen(me))));
-    if (main) mains.push(me);
     listeners.add(decide);
     changed();
-    const watcher = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; decide(); }, { threshold: 0.3 });
+    const watcher = new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      // A hero of the page's other form (hidden on a computer or on a phone) never takes a turn.
+      if (seen && main && !mains.includes(me)) { mains.push(me); changed(); }
+      decide();
+    }, { threshold: 0.3 });
     watcher.observe(el);
     const card = el.closest<HTMLElement>('a, button');
     const over = card && card.querySelectorAll('.hf').length <= CROWD ? card : el.parentElement;
@@ -33,7 +37,7 @@ export function useMoving(host: RefObject<HTMLElement | null>, main: boolean, fi
     over?.addEventListener('pointerenter', enter);
     over?.addEventListener('pointerleave', leave);
     return () => {
-      if (main) mains.splice(mains.indexOf(me), 1);
+      if (mains.includes(me)) mains.splice(mains.indexOf(me), 1);
       listeners.delete(decide);
       changed();
       watcher.disconnect();

@@ -1,0 +1,53 @@
+/* The band along the bottom of Przegląd, and the radar in it. */
+.band { flex: none; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr); height: 204px; border-top: 1px solid var(--line-strong); --fact: 158px; --own: 84px; }
+.band[data-own] { grid-template-columns: minmax(0, 2.6fr) minmax(0, 1.05fr) minmax(0, 1.6fr); }
+.band > section { position: relative; min-width: 0; display: flex; flex-direction: column; padding: 10px 26px 10px 0; }
+.band > section + section { padding-left: 30px; border-left: 1px solid var(--line-strong); }
+.band > section:last-child { padding-right: 0; }
+.band .st-h { flex: none; height: 24px; white-space: nowrap; }
+.band > section > :not(.st-h, .radar) { flex: 1; min-height: 0; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; column-gap: 20px; }
+.fact { position: relative; min-width: 0; display: flex; align-items: center; gap: 14px; }
+.fact-hero { position: relative; flex: none; width: calc(var(--fact) * .76); height: var(--fact); transform-origin: 50% 100%; transition: transform 260ms cubic-bezier(.2, .8, .2, 1); }
+.fact:hover .fact-hero { transform: scale(1.05); }
+.fact-hero .st-floor { left: 0; right: 0; bottom: -7px; height: 18px; }
+.fact-line { display: block; font-size: 13px; line-height: 1.25; }
+.fact-value { display: block; font-size: 36px; }
+.own-place { display: flex; align-items: baseline; gap: 6px; }
+.own-place > b { font-size: 36px; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--mark); }
+.own-best { display: block; font-size: 13px; line-height: 1.375; }
+.own-best > b { font-size: 16px; font-variant-numeric: tabular-nums; }
+@container page (max-height: 759px) { .band { height: 158px; --fact: 112px; } }
+@container page (max-width: 1439px) {
+  .band { --fact: 82px; --own: 60px; }
+  .band[data-own] { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.05fr) minmax(0, 1.65fr); }
+  .band .own-role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.sc-slim .facts { --fact: 140px; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 16px; }
+.sc-slim .fact { --own: 76px; }
+.sc-slim .fact-value { font-size: 34px; }
+
+/* -- The radar: half a disc on the band's floor ---------------------------------------------------------------- */
+.radar { position: absolute; inset: 0 0 0 30px; display: block; container: radar / size; }
+.radar[data-slim] { position: relative; inset: auto; height: 190px; margin-top: 12px; }
+/* The words keep 150 px, so that the title never breaks inside a word. */
+.radar > * { --r: min(100cqh - 8px, 32.5cqw, (100cqw - 168px) / 2); }
+.radar-words { position: absolute; inset-block: 0; left: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: calc(100cqw - 2 * var(--r) - 18px); }
+.radar-title { display: block; width: 100%; font-size: 26px; }
+.radar-line { margin-top: 8px; font-size: 14.5px; line-height: 1.375; }
+.radar-go { display: inline-flex; align-items: center; gap: 2px; margin-top: 8px; font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--mark); }
+.radar-go > svg { width: 16px; height: 16px; }
+@container radar (max-height: 179px) { .radar:not([data-slim]) .radar-line { margin-top: 6px; font-size: 13px; } }
+.radar-view { position: absolute; inset: 0; overflow: hidden; }
+.radar-disc { position: absolute; right: 2px; top: calc(100% - 1px - var(--r)); width: calc(2 * var(--r)); height: calc(2 * var(--r)); }
+.radar-disc > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--mark); }
+.radar-disc > svg > * { vector-effect: non-scaling-stroke; }
+.radar-scope { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: radial-gradient(closest-side, color-mix(in srgb, var(--mark) 13%, transparent), color-mix(in srgb, var(--mark) 5%, transparent) 70%, color-mix(in srgb, var(--mark) 11%, transparent)); }
+.radar-beam { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 76%, color-mix(in srgb, var(--mark) 12%, transparent) 84%, color-mix(in srgb, var(--mark) 52%, transparent) 99.55%, var(--mark) 99.6%); animation: radar-turn 6s linear infinite; }
+.radar-hero { --tall: calc(var(--r) * .74); position: absolute; bottom: 7px; right: calc(var(--r) + 2px - var(--x) * var(--r) - var(--tall) * .4); width: calc(var(--tall) * .8); height: var(--tall); }
+.radar-dark, .radar-lit { position: absolute; inset: 0; }
+.radar-dark { filter: grayscale(1) brightness(.34); opacity: .72; }
+.radar-lit { opacity: 0; animation: radar-lit 6s linear infinite; }
+@keyframes radar-turn { 0% { transform: rotate(-90deg); opacity: 1; } 66.7% { transform: rotate(90deg); opacity: 1; } 84%, 100% { transform: rotate(136deg); opacity: 0; } }
+@keyframes radar-lit { 0%, 70%, 100% { opacity: 0; } 3%, 34% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .radar-lit { opacity: 1; } }
