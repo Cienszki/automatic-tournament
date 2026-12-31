@@ -159,8 +159,8 @@ export default {
     require("tailwindcss-animate"),
     // Statystyki follows the width of its own column, not the window's (src/features/stats/components/stats.css).
     plugin(({ addVariant }) => {
-      addVariant('wide', '@container st (min-width: 1024px)');
-      addVariant('slim', '@container st (max-width: 1023px)');
+      addVariant('wide', '@container stat (min-width: 1024px)');
+      addVariant('slim', '@container stat (max-width: 1023px)');
     }),
   ],
 } satisfies Config;
