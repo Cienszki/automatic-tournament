@@ -86,7 +86,7 @@ const Part = ({ children, label }: { children: React.ReactNode; label?: string }
   </section>
 );
 
-export function Band({ hub, show = ['record', 'climb', 'ban'], phone, low, w = 1600, prep }: { hub: Hub; show?: readonly FactKey[]; phone?: boolean; low?: boolean; /** The band's width. */ w?: number; /** Which drawing of the match preparation (Prep.tsx). */ prep: number }) {
+export function Band({ hub, show = ['record', 'climb', 'ban'], phone, low, w = 1600 }: { hub: Hub; show?: readonly FactKey[]; phone?: boolean; low?: boolean; /** The band's width. */ w?: number }) {
   const season = useSeason();
   const persona = usePersona();
   const own = !!mine(hub, persona);
@@ -98,7 +98,7 @@ export function Band({ hub, show = ['record', 'climb', 'ban'], phone, low, w = 1
       <div className="flex flex-col gap-10">
         <section><h2 className="ov-phone-title">{heading}</h2><div className="grid gap-6 mt-4"><Facts hub={hub} slice={cut} show={show} phone /></div></section>
         {own && <section><h2 className="ov-phone-title">{t('overview.you')}</h2><div className="mt-4"><Mine hub={hub} phone /></div></section>}
-        <section><h2 className="ov-phone-title">{t('places.prep')}</h2><Prep hub={hub} version={prep} phone /></section>
+        <section><h2 className="ov-phone-title">{t('places.prep')}</h2><Prep hub={hub} phone /></section>
       </div>
     );
   }
@@ -108,7 +108,7 @@ export function Band({ hub, show = ['record', 'climb', 'ban'], phone, low, w = 1
     <div className="ov-band shrink-0" style={{ height: h, gridTemplateColumns: own ? (tight ? 'minmax(0, 2.4fr) minmax(0, 1.05fr) minmax(0, 1.65fr)' : 'minmax(0, 2.6fr) minmax(0, 1.05fr) minmax(0, 1.6fr)') : 'minmax(0, 2.2fr) minmax(0, 1.4fr)' }}>
       <Part label={heading}><div className="grid gap-x-5 w-full" style={{ gridTemplateColumns: `repeat(${show.length}, minmax(0, 1fr))` }}><Facts hub={hub} slice={cut} show={show} h={tight ? Math.min(h - 46, 82) : h - 46} /></div></Part>
       {own && <Part label={t('overview.you')}><Mine hub={hub} tight={tight} /></Part>}
-      <section className="ov-part"><Prep hub={hub} version={prep} /></section>
+      <section className="ov-part"><Prep hub={hub} /></section>
     </div>
   );
 }

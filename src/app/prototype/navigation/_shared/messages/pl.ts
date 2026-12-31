@@ -6,7 +6,6 @@ export const pl = {
     tbd: 'Do ustalenia', vs: 'vs', live: 'Na żywo', today: 'Dziś', more: 'Więcej', back: 'Wróć', close: 'Zamknij', all: 'Wszystkie', next: 'Dalej', prev: 'Wstecz',
     walkover: 'Walkower', bo: 'Bo{n}', mmr: '{n} MMR', points: 'pkt', none: 'Brak',
     matches: '{n, plural, one {# mecz} few {# mecze} many {# meczów} other {# meczu}}',
-    games: '{n, plural, one {# gra} few {# gry} many {# gier} other {# gry}}',
     teams: '{n, plural, one {# drużyna} few {# drużyny} many {# drużyn} other {# drużyny}}',
     players: '{n, plural, one {# gracz} few {# graczy} many {# graczy} other {# gracza}}',
     days: '{n, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}',
@@ -135,6 +134,7 @@ export const pl = {
   hub: { perGame: 'pkt na grę', bestTeam: 'Najlepsza drużyna' },
   // WP-91: the overview's stages, its band and its versions.
   overview: {
+    prep: { line: 'Kogo zbanuje rywal? Kto czym zagra?', go: 'Zajrzyj do sztabu' },
     perGame: 'Punkty fantasy na grę', average: 'średnio na grę', bestSeries: 'Najlepsza seria na każdej pozycji', against: 'vs {team}', inDraft: 'w drafcie',
     mostContested: 'Najczęściej w drafcie', eloLine: 'Sześć najsilniejszych drużyn', newRecord: 'rekord, {label}', climb: 'awans w Elo', banned: 'najwięcej banów',
     upset: 'największa niespodzianka', you: 'Twoje liczby', ofPlayers: 'z {n}', recordPlace: '{n}. wynik turnieju',

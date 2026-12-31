@@ -67,7 +67,7 @@ function Stage({ id, hub, held, phone }: { id: Topic; hub: Hub; held: boolean; p
   return <div ref={ref} className={phone ? 'relative' : 'relative h-full flex flex-col'}>{size.w > 0 && <Body hub={hub} size={size} held={held} phone={phone} />}</div>;
 }
 
-export function Scena({ hub, wide, w, h, prep }: { hub: Hub; wide: boolean; w: number; h: number; prep: number }) {
+export function Scena({ hub, wide, w, h }: { hub: Hub; wide: boolean; w: number; h: number }) {
   const season = useSeason();
   const reduced = useReducedMotion();
   const [on, setOn] = useState(0);
@@ -88,7 +88,7 @@ export function Scena({ hub, wide, w, h, prep }: { hub: Hub; wide: boolean; w: n
             <Stage id={id} hub={hub} held={false} phone />
           </section>
         ))}
-        <Band hub={hub} prep={prep} phone />
+        <Band hub={hub} phone />
       </div>
     );
   }
@@ -101,7 +101,7 @@ export function Scena({ hub, wide, w, h, prep }: { hub: Hub; wide: boolean; w: n
           <Stage id={TOPICS[on]} hub={hub} held={over === 'stage'} />
         </section>
       </div>
-      <Band hub={hub} prep={prep} low={low} w={w} />
+      <Band hub={hub} low={low} w={w} />
     </>
   );
 }
