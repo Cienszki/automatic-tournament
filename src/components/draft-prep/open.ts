@@ -1,15 +1,14 @@
 'use client';
 
-// Opening the match-prep tool from elsewhere (the schedule's next match, the my-team match card)
-// already pointed at that match. Deliberately tiny: no engine, no stats model.
+// Opening match preparation from the old match cards, which know the teams by their ids (the page
+// redirects to their names). The preset below points the old tool at a match; only the navigation
+// prototype still shows that tool.
 
 import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTournament } from '@/context/TournamentContext';
 
 export const PRESET_EVENT = 'draft-prep:preset';
-/** The tournament key the prep tool stores its selections under */
-export const prepTid = (tournamentId: string, isLegacy: boolean) => (isLegacy ? 'letnia' : tournamentId);
 export const prepStorageKey = (tid: string) => `draft-prep:${tid}`;
 
 /**
@@ -25,13 +24,12 @@ export function presetMatchPrep(tid: string, teams: { us?: string; them?: string
   } catch { /* storage blocked: the tool falls back to its own defaults */ }
 }
 
-/** Open the prep tool on a given match */
+/** Opens match preparation on a match: with `us` the visitor's own side comes first. */
 export function useOpenMatchPrep() {
-  const { tournament, isLegacyTournament, getTournamentPath } = useTournament();
+  const { getTournamentPath } = useTournament();
   const router = useRouter();
-  return useCallback((teams: { us?: string; them?: string; pair?: [string, string] }) => {
-    if (!tournament) return;
-    presetMatchPrep(prepTid(tournament.id, isLegacyTournament), teams);
-    router.push(getTournamentPath('/prep'));
-  }, [tournament, isLegacyTournament, getTournamentPath, router]);
+  return useCallback((teams: { us: string; them: string } | { pair: [string, string] }) => {
+    const [us, them] = 'pair' in teams ? teams.pair : [teams.us, teams.them];
+    router.push(getTournamentPath(`/prep/${encodeURIComponent(us)}/${encodeURIComponent(them)}`));
+  }, [getTournamentPath, router]);
 }

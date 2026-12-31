@@ -1,8 +1,10 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
+import { insertPermissionWorld } from '@/platform/auth/testing';
+import { tournaments } from '@/platform/db';
 import { aTournament, buildSeed, insertWorld } from '../../../scripts/seed';
-import { findPublicTournamentId, getTournamentShellRow, listListedTournaments } from './queries';
+import { findPublicTournamentId, getTournamentShellRow, listEarlierEditions, listListedTournaments } from './queries';
 
 describe('listListedTournaments', () => {
   let t: TestDb;
@@ -22,6 +24,28 @@ describe('listListedTournaments', () => {
     expect(rows.find((r) => r.slug === 'seed-swiss')?.stages.map((s) => s.kind)).toContain('swiss');
     expect(rows[0].updatedAt).toBeInstanceOf(Date);
     expect(rows.filter((r) => r.prizesEnabled).map((r) => r.slug)).toEqual(['seed-grupy']);
+  });
+});
+
+describe('listEarlierEditions', () => {
+  let t: TestDb;
+  beforeAll(async () => {
+    t = await createTestDb();
+    await insertPermissionWorld(t.db);
+    const own = (id: string, startsAt: string | null, over = {}) => aTournament({ id, organizationId: 'org-1', startsAt: startsAt === null ? null : new Date(startsAt), ...over });
+    await t.db.insert(tournaments).values([
+      own('spring', '2026-03-01'), own('winter', '2026-01-01'), own('autumn', '2026-09-01'), own('next', '2027-01-01'),
+      own('sketch', '2026-02-01', { status: 'draft' }), own('undated', null),
+      aTournament({ id: 'elsewhere', organizationId: 'org-2', startsAt: new Date('2026-02-01') }),
+    ]);
+  });
+  afterAll(() => t.close());
+
+  it('names the organizer’s editions that started before, the newest first; no draft and nobody else’s', async () => {
+    expect((await listEarlierEditions(t.db, 'autumn')).map((x) => x.id)).toEqual(['spring', 'winter']);
+    expect((await listEarlierEditions(t.db, 'undated')).map((x) => x.id)).toEqual(['next', 'autumn', 'spring', 'winter']);
+    expect(await listEarlierEditions(t.db, 'winter')).toEqual([]);
+    expect(await listEarlierEditions(t.db, 'nope')).toEqual([]);
   });
 });
 

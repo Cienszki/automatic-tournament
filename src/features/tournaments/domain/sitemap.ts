@@ -1,12 +1,12 @@
 // The sitemap's entries for the listed tournaments: their pages, how often they change and how
 // much they matter. Pure, so the rules are tested without a database. The weights are the old
 // site's. Only addresses that show a real screen are listed (WP-70, SCREENS.md): the tournament's
-// home page, which holds the stats section, Terminarz (WP-09c; its steps and the matches are found
-// from there), Tabela with the pages its format has (WP-09d), Drużyny with every team's page
-// (WP-09e), the rules, and the prizes where the organizer shows them (elsewhere /prizes answers 404).
-// Not listed: the addresses that redirect to a home-page section or to a page listed here (/stats,
-// /groups, /divisions, /playoffs, /about, /faq, /news), and a player's panel, which shows part of
-// the team's page.
+// home page, Terminarz (WP-09c; its steps and the matches are found from there), Tabela with the
+// pages its format has (WP-09d), Drużyny with every team's page (WP-09e), Statystyki (WP-09f; its
+// pages are found from its tabs), the rules, and the prizes where the organizer shows them (elsewhere
+// /prizes answers 404). Not listed: the addresses that redirect to a page listed here (/rankings,
+// /groups, /divisions, /playoffs, /about, /faq, /news), a player's panel, which shows part of the
+// team's page, and match preparation, a captain's tool.
 
 export type ChangeFrequency = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
 
@@ -38,6 +38,7 @@ const PAGES: PageDef[] = [
   { path: '/schedule', changeFrequency: 'daily', priority: 0.9 },
   { path: '/tables', changeFrequency: 'daily', priority: 0.9 },
   { path: '/teams', changeFrequency: 'weekly', priority: 0.8 },
+  { path: '/stats', changeFrequency: 'daily', priority: 0.8 },
 ];
 const tablesPage = (path: string): PageDef => ({ path, changeFrequency: 'daily', priority: 0.8 });
 const teamPage = (slug: string): PageDef => ({ path: `/teams/${slug}`, changeFrequency: 'weekly', priority: 0.6 });
