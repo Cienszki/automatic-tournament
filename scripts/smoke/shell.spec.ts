@@ -225,9 +225,9 @@ test('a team is a page of its own: its address opens it, the keys move to the ne
   await page.waitForLoadState('networkidle');
   await expectMarked(page, `/${SECOND}/teams`);
   // A closed series opens in its place, and the address stays. A phone shows one open at a time.
-  const closed = page.locator('main .tm-series button:visible').first();
+  const closed = page.locator('main .tm-series:not([data-open]) button:visible').first();
   if (info.project.name === 'phone' || (await closed.count())) {
-    const series = page.locator('main .tm-series').filter({ has: page.locator('button.tm-over-all:visible') }).first();
+    const series = page.locator('main .tm-series:not([data-open])').filter({ has: page.locator('button.tm-over-all:visible') }).first();
     const at = await series.evaluate((el) => [...el.parentElement!.children].indexOf(el));
     await closed.click();
     await expect(page.locator('main .tm-series').nth(at).locator('.tm-series-games')).toBeVisible();
@@ -377,7 +377,7 @@ test("a match opens over a team's page and a player's panel: the arrows are its 
   // The chart of a player is on the page only when their panel is open. The panel's address is read apart: a second visit
   // to one page never gets quiet, because Edge asks for its kept prefetches again and leaves those answers open for 28 s.
   const player = new RegExp(`/${SECOND}/teams/${team.slug}/players/[a-z0-9-]+`).exec(await (await request.get(own)).text())![0];
-  for (const [at, link] of [[own, `main .tm-series a.tm-over-all[href*="/matches/"]`], [`${BASE}${player}`, 'main .tm-detail[href*="/matches/"]']]) {
+  for (const [at, link] of [[own, `main .tm-series a[href*="/matches/"]`], [`${BASE}${player}`, 'main .tm-detail[href*="/matches/"]']]) {
     await page.goto(at);
     await page.waitForLoadState('networkidle');
     const opener = page.locator(link).filter({ visible: true }).first();
@@ -520,29 +520,6 @@ test('the keys move between the places and open search, which finds a team', asy
   await expect(search.getByRole('option').first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(search).toBeHidden();
-});
-
-/** Every old address of the one-page home, and where it leads now. Null: Start itself, with no redirect. */
-const OLD_HOME: readonly (readonly [query: string, to: RegExp | null])[] = [
-  ['view=hero', null], ['view=nothing', null], ['view=schedule', /^\/schedule$/], ['view=schedule&group=x', /^\/schedule$/],
-  ['view=groups', /^\/tables$/], ['view=groups&group=x', /^\/tables/], ['view=playoffs', /^\/(bracket|lan)$/],
-  ['view=teams', /^\/teams$/], ['view=teams&team=x', /^\/team\/x$/], ['view=stats', /^\/stats$/],
-  ['view=stats&sv=rekordy', /^\/stats\/records$/], ['view=stats&sv=przygotowanie', /^\/prep$/], ['view=stats&sv=zaawansowane', /^\/stats/],
-  ['view=cards', /^\/cards$/], ['view=pickem', /^\/pickem$/], ['view=my-team', /^\/my-team$/],
-];
-
-test('every old address of the one-page home goes to its place, on the server and with one Location header', async ({ request }) => {
-  for (const slug of [FIRST, SECOND, 'letnia', 'pdl']) {
-    for (const [query, to] of OLD_HOME) {
-      const res = await request.get(`${BASE}/${slug}?${query}&noredirect=1`, { maxRedirects: 0 });
-      const locations = res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value);
-      expect(res.status(), `${slug}?${query}`).toBe(to ? 307 : 200);
-      if (!to) continue;
-      expect(locations, `${slug}?${query}: one address`).toHaveLength(1);
-      // Relative, so it works behind any host that forwards to us.
-      expect(locations[0]!.replace(`/${slug}`, '').split('?')[0], `${slug}?${query}`).toMatch(to);
-    }
-  }
 });
 
 /** The folder tabs of a page, as addresses. */

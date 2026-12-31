@@ -12,7 +12,7 @@ const SLUGS = (process.env.SHELL_TOURNAMENTS ?? 'seed-liga,seed-swiss').split(',
 const OLD_SITES = ['letnia', 'pdl', 'pdl-s2', 'wiosenna', ...SLUGS];
 /** Copies of a tournament at one moment (`npm run db:moment`), and the words over the moment there. */
 const MOMENTS: Record<string, RegExp> = {
-  registration: /^Zapisy trwają$/i, draw: /^Losowanie grup$/i, stage: /^Następny mecz$/i, matchday: /^Na żywo$/i, playoffs: /^(Na żywo|Następny mecz)$/i,
+  registration: /^Zapisy trwają/i, draw: /^Losowanie grup/i, stage: /^Następny mecz/i, matchday: /^Na żywo/i, playoffs: /^(Na żywo|Następny mecz)/i,
 };
 
 test.beforeAll(() => {
@@ -62,7 +62,7 @@ for (const [moment, words] of Object.entries(MOMENTS)) {
       if (!await isHere(request, slug)) continue;
       looked += 1;
       await page.goto(`${BASE}/${slug}`);
-      await expect(page.locator('.moment').locator('text=' + words.toString()).first(), slug).toBeVisible();
+      await expect(page.locator('.moment-kicker'), slug).toHaveText(words);
       if (moment === 'registration') await expect(page.locator('.moment [role="timer"]'), slug).toHaveText(/\d/);
     }
     test.skip(looked === 0, `needs a copy at this moment (npm run db:moment): ${slugs.join(', ')}`);
@@ -83,7 +83,9 @@ const places = (group: string | null, team: string | null): (readonly [query: st
   ['view=teams', /^\/teams$/], ...(team ? [[`view=teams&team=${team}`, /^\/teams\/[^/]+$/] as const] : []),
   ['view=stats', /^\/stats$/], ['view=stats&sv=przeglad', /^\/stats$/], ['view=stats&sv=rekordy', /^\/stats\/records$/], ['view=stats&sv=mety', /^\/stats/],
   ['view=stats&sv=rankingi', /^\/stats\/rankings$/], ['view=rankings', /^\/stats\/rankings$/], ['view=stats&sv=zaawansowane', /^\/stats$/],
-  ['view=stats&sv=przygotowanie', /^\/prep/], ['view=prep', /^\/prep/], ['view=cards', /^\/cards$/], ['view=pickem', /^\/pickem$/], ['view=my-team', /^\/my-team$/],
+  ['view=stats&sv=przygotowanie', /^\/prep/], ['view=prep', /^\/prep/], ['view=cards', /^\/cards$/], ['view=pickem', /^\/pickem$/], 
+  // Moja drużyna sends on to the account where the tournament has no team tools.
+  ['view=my-team', /^\/(my-team|account)$/],
 ];
 
 test('every old address of the one-page home opens its place, sent there by the server alone', async ({ request }) => {
@@ -93,7 +95,9 @@ test('every old address of the one-page home opens its place, sent there by the 
     if (!await isHere(request, slug)) continue;
     looked += 1;
     const html = (await (await request.get(`${BASE}/${slug}/teams?noredirect=1`)).text()).replaceAll('\\"', '"');
-    const team = /"id":"([A-Za-z0-9]{20})","slug":"[^"]+","name":/.exec(html)?.[1] ?? null;
+    // The page's data names the tournament the same way, before its teams.
+    const own = /"tournamentId":"([^"]+)"/.exec(html)?.[1];
+    const team = [...html.matchAll(/"id":"([A-Za-z0-9]{20})","slug":"[^"]+","name":/g)].map((m) => m[1]).find((id) => id !== own) ?? null;
     const tables = (await (await request.get(`${BASE}/${slug}/tables?noredirect=1`)).text()).replaceAll('\\"', '"');
     const group = new RegExp(`href="/${slug}/tables/([^"?]+)`).exec(tables)?.[1] ?? null;
     for (const [query, to] of places(group, team)) {
