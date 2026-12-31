@@ -8,6 +8,7 @@ import type { Db } from '@/platform/db/types';
 import { readManifest } from '../tools/capture/lib/format';
 import { accountGlobalKinds, runGlobal, type GlobalRun } from './global';
 import { readLegacyCapture, type LegacyCapture } from './legacy-letnia';
+import { keepLogoFrame } from './logo-frames';
 import { mapCapture, type MappedTournament } from './map';
 import type { MapOptions } from './mappers/state';
 import { assertCompleteForPrune, unseenBy } from './private-sources';
@@ -122,6 +123,7 @@ async function writeTournament(db: Db, mapped: MappedTournament, prune: boolean)
       tournament.redirectToTournamentId = null;
     }
   }
+  if (tournament) await keepLogoFrame(db, tournament);
   const byTable = await writeBatches(db, rows);
   const capture = mapped.capture;
   const entry = (table: PgTable) => {

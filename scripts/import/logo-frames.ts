@@ -7,9 +7,10 @@ import { readFile } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { eq, inArray } from 'drizzle-orm';
 import * as s from '@/platform/db/schema';
-import type { PictureFrame } from '@/platform/db/schema/json';
+import type { PictureFrame, Presentation, Theme } from '@/platform/db/schema/json';
 import type { Db } from '@/platform/db/types';
-import { download } from './crests';
+import { download, MOST_PIXELS } from './crests';
+import type { Row } from './rows';
 
 export type ReadFrame = (src: string) => Promise<PictureFrame>;
 export interface FrameReport { written: number; problems: { tournamentId: string; reason: string }[] }
@@ -47,9 +48,21 @@ function local(src: string): Promise<Buffer> {
 export const readFrame: ReadFrame = async (src) => {
   const file = src.startsWith('/') ? await local(src) : await download(src);
   const { default: sharp } = await import('sharp');
-  const { data, info } = await sharp(file).rotate().ensureAlpha().extractChannel(3).raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(file, { limitInputPixels: MOST_PIXELS }).rotate().ensureAlpha().extractChannel(3).raw().toBuffer({ resolveWithObject: true });
   return frameOf(src, data, info.width, info.height);
 };
+
+/**
+ * The source knows nothing of the measurement, so a tournament's row takes over what the database holds for
+ * the same logo: importing the same season again changes nothing, and nothing is measured twice.
+ */
+export async function keepLogoFrame(db: Db, row: Row): Promise<void> {
+  const { theme, presentation } = row as { theme: Theme; presentation: Presentation };
+  const [stored] = await db.select({ presentation: s.tournaments.presentation }).from(s.tournaments).where(eq(s.tournaments.id, row.id as string));
+  const logoFrame = stored?.presentation.hero.logoFrame;
+  if (!logoFrame || logoFrame.src !== theme.logos.main?.trim() || presentation.hero.logoFrame) return;
+  row.presentation = { ...presentation, hero: { ...presentation.hero, logoFrame } };
+}
 
 export async function fillLogoFrames(db: Db, read: ReadFrame = readFrame, tournamentIds?: readonly string[]): Promise<FrameReport> {
   const { tournaments: t } = s;

@@ -64,6 +64,22 @@ describe('running again', () => {
     expect(again.tournaments.flatMap((tr) => tr.writes).every((w) => w.stale === 0)).toBe(true);
   });
 
+  it('keeps where the logo is drawn in its file, until the logo is another one', async () => {
+    const { tournaments: tt } = s;
+    const [stored] = await t.db.select().from(tt).where(eq(tt.slug, 'wiosenna'));
+    const main = stored.theme.logos.main!.trim();
+    const logoFrame = { src: main, ratio: 2, x: [0.1, 0.9] as [number, number], y: [0.2, 0.8] as [number, number] };
+    const store = (src: string) => t.db.update(tt).set({ presentation: { ...stored.presentation, hero: { ...stored.presentation.hero, logoFrame: { ...logoFrame, src } } } }).where(eq(tt.id, stored.id));
+    const frameNow = async () => (await t.db.select().from(tt).where(eq(tt.id, stored.id)))[0].presentation.hero.logoFrame;
+    await store(main);
+    expect(totalChanges(await runImport(t.db, FIXTURES, OPTIONS))).toBe(0);
+    expect(await frameNow()).toEqual(logoFrame);
+    // Measured in an earlier logo: worth nothing for this one, so the import leaves it to be measured again.
+    await store('https://example.org/earlier.png');
+    expect(totalChanges(await runImport(t.db, FIXTURES, OPTIONS))).toBe(1);
+    expect(await frameNow()).toBeUndefined();
+  });
+
   it('changes only the rows whose source changed, and reports rows the source lost', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'import-change-'));
     try {

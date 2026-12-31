@@ -23,7 +23,7 @@ const READ_WIDTH = 200;
 
 /** The largest logos of the old site have 3.3 MB and 50.4 million pixels. */
 const MOST_BYTES = 10_000_000;
-const MOST_PIXELS = 100_000_000;
+export const MOST_PIXELS = 100_000_000;
 const MOST_REDIRECTS = 3;
 
 function allowed(address: string): string {

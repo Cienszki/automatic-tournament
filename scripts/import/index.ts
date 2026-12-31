@@ -85,7 +85,10 @@ async function main(): Promise<void> {
     if (args.skipCrests) return;
     const ids = result.tournaments.map((t) => t.mapped.capture.tournamentId);
     const [crests, frames] = [await fillCrests(db, undefined, ids), await fillLogoFrames(db, undefined, ids)];
-    console.error(`import: ${crests.written} team logos read, ${crests.problems.length} could not be; ${frames.written} tournaments' logos measured`);
+    console.error(`import: ${crests.written} team logos read, ${crests.problems.length} could not be; ${frames.written} tournaments' logos measured, ${frames.problems.length} could not be`);
+    // Names nothing but ids, so it may stand in any log.
+    for (const p of crests.problems) console.error(`import:   the logo of the team ${p.tournamentId}/${p.teamId}: ${p.reason}`);
+    for (const p of frames.problems) console.error(`import:   the logo of the tournament ${p.tournamentId}: ${p.reason}`);
   } finally {
     await close();
   }
