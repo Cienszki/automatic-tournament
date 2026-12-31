@@ -2221,6 +2221,53 @@
           "players": "Ilu różnych graczy nim grało"
         }
       }
+    },
+    "gamesWord": "gry",
+    "heroesOf": "{n, plural, one {bohater} few {bohaterów} many {bohaterów} other {bohaterów}}",
+    "placeOf": "{place}. z {of}",
+    "order": "Kolejność",
+    "inLastThree": "w 3 grach",
+    "pointsWith": "{hero}: {n} pkt",
+    "stocks": {
+      "now": "Najdrożsi",
+      "up": "Rosną",
+      "down": "Spadają"
+    },
+    "opposite": "Przeciwieństwo",
+    "sharedStyle": "wspólnego stylu",
+    "trait": {
+      "kda": "Walka",
+      "gpm": "Farma",
+      "xpm": "Rozwój",
+      "hdpm": "Obrażenia",
+      "kp": "Praca zespołowa",
+      "wards": "Wizja",
+      "deaths": "Przetrwanie",
+      "towerDamage": "Oblężenia"
+    },
+    "tiers": {
+      "hero": "{picks, plural, one {# pick} few {# picki} many {# picków} other {# picku}}, {bans, plural, one {# ban} few {# bany} many {# banów} other {# bana}}, {wins} wygranych",
+      "unplayed": "{bans, plural, one {# ban} few {# bany} many {# banów} other {# bana}}, nie grany",
+      "player": "{score} pkt fantasy na grę, {team}",
+      "moved": "{note}. Według danych: tier {tier}",
+      "tier": "Tier {tier}",
+      "means": {
+        "S": "Najlepsze 8%",
+        "A": "Kolejne 17%",
+        "B": "Górna połowa",
+        "C": "Dolna połowa",
+        "D": "Najsłabsze 25%"
+      },
+      "whose": "Czyja lista",
+      "data": "Według danych",
+      "mine": "Twoja lista",
+      "agree": "zgodności z danymi",
+      "again": "Od nowa",
+      "saving": "Zapisuję…",
+      "download": "Pobierz obrazek",
+      "myList": "Moja lista tierów",
+      "heroes": "bohaterowie",
+      "players": "gracze"
     }
   }
 }

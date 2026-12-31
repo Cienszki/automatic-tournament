@@ -5,17 +5,19 @@
    art and team colours. Motion: transform and opacity, none with reduced motion. */
 
 .st-pane { container: st / inline-size; }
-.st {
+.st, .st-colors {
   --ink: var(--site-text); --ink-heading: var(--site-heading); --ink-title: var(--tournament-title, var(--site-text)); --ink-muted: var(--site-muted);
   --mark: var(--tournament-mark, var(--site-heading)); --line: var(--site-line); --line-strong: var(--site-line-strong); --wash: var(--site-wash);
   --accent: var(--site-accent); --accent-ink: var(--site-accent-ink); --accent-wash: var(--site-accent-wash); --surface: var(--site-surface);
   /* The second colour of any comparison, a win and a loss; and how much of a team's colour a light page can bear. */
   --b: #e3b341; --win: #3fbf7f; --loss: #e5534b; --tone: 100%;
   --metal-0: #c98a55; --metal-1: #c9d1db; --metal-2: #f2c94c;
+}
+.st {
   --st-z: 1;
   color: var(--ink); font-size: 14px; padding-block: 18px 28px;
 }
-.site[data-light] .st { --b: #12626d; --win: #1a7446; --loss: #b52f20; --tone: 74%; --metal-0: #9a5a2a; --metal-1: #6b7685; --metal-2: #a67c00; }
+.site[data-light] :is(.st, .st-colors) { --b: #12626d; --win: #1a7446; --loss: #b52f20; --tone: 74%; --metal-0: #9a5a2a; --metal-1: #6b7685; --metal-2: #a67c00; }
 @container st (min-width: 1024px) {
   .st {
     container: page / size; display: flex; flex-direction: column; padding-block: 0; zoom: var(--st-z);

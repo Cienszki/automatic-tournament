@@ -2120,6 +2120,53 @@
           "players": "How many different players played it"
         }
       }
+    },
+    "gamesWord": "games",
+    "heroesOf": "{n, plural, one {hero} other {heroes}}",
+    "placeOf": "{place} of {of}",
+    "order": "Order",
+    "inLastThree": "in 3 games",
+    "pointsWith": "{hero}: {n} pts",
+    "stocks": {
+      "now": "Highest",
+      "up": "Rising",
+      "down": "Falling"
+    },
+    "opposite": "The opposite",
+    "sharedStyle": "of a shared style",
+    "trait": {
+      "kda": "Fighting",
+      "gpm": "Farm",
+      "xpm": "Growth",
+      "hdpm": "Damage",
+      "kp": "Teamwork",
+      "wards": "Vision",
+      "deaths": "Survival",
+      "towerDamage": "Sieges"
+    },
+    "tiers": {
+      "hero": "{picks, plural, one {# pick} other {# picks}}, {bans, plural, one {# ban} other {# bans}}, {wins} won",
+      "unplayed": "{bans, plural, one {# ban} other {# bans}}, not played",
+      "player": "{score} fantasy points per game, {team}",
+      "moved": "{note}. By the data: tier {tier}",
+      "tier": "Tier {tier}",
+      "means": {
+        "S": "The best 8%",
+        "A": "The next 17%",
+        "B": "The upper half",
+        "C": "The lower half",
+        "D": "The weakest 25%"
+      },
+      "whose": "Whose list",
+      "data": "By the data",
+      "mine": "Your list",
+      "agree": "in line with the data",
+      "again": "Start again",
+      "saving": "Saving…",
+      "download": "Download the picture",
+      "myList": "My tier list",
+      "heroes": "heroes",
+      "players": "players"
     }
   }
 }
