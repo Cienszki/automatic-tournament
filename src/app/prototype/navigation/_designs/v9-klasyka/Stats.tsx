@@ -4,7 +4,7 @@
 // frame draws them, Selectors.tsx), so the heading is for the screen reader only, and ← → (the keys)
 // walk to the neighbours.
 
-import { PAGE_BY_ID, pageTitle } from '@/components/stats-hub/catalog';
+import { PAGE_BY_ID, pageTitle } from '../../_shared/catalog';
 import { useSeason } from '../../_shared/context';
 import { StatsPageScreen } from '../../_shared/screens/StatsScreens';
 

@@ -11,6 +11,8 @@ import type { Season } from '../../_shared/season/season';
 import type { Team } from '../../_shared/season/world';
 
 const asked = new Set<string>();
+/** The pictures already in the browser: Drużyny is then drawn at once, so the page change's mist has a page to draw. */
+export const loaded = new Set<string>();
 
 export function useWarmPictures(season: Season, mine: Team | null, ready: boolean): void {
   useEffect(() => {
@@ -26,6 +28,7 @@ export function useWarmPictures(season: Season, mine: Team | null, ready: boolea
         const i = new Image();
         i.fetchPriority = 'low';
         i.src = u;
+        i.decode().then(() => { loaded.add(u); }, () => {});
       }
     }, 600);
     return () => window.clearTimeout(id);

@@ -1,10 +1,9 @@
 'use client';
 
-// Match preparation: pick two teams, then a briefing from the season's data: the lanes side by side,
-// what the rival picks and bans, how they win. (The live tool also reads public ranked games and has
-// a draft simulator; neither is possible here without the network.)
+// The way into the match preparation (prep/), and what a match's page also shows of two teams: the band with
+// their chances and the line-ups lane by lane.
 
-import React, { useState } from 'react';
+import React from 'react';
 import { cn } from '@/lib/utils';
 import { heroName } from '@/lib/stats-lab/heroes';
 import { eloTimeline } from '@/features/stats/domain/season';
@@ -17,6 +16,8 @@ import type { Season } from '../season/season';
 import { ROLES, type Player, type Team } from '../season/world';
 import { t } from '../text';
 import { NotFoundScreen } from './NotFoundScreen';
+import { late } from '../late';
+import { useVariant } from '../picker';
 import { Screen, type ScreenProps } from './Screen';
 
 const eloKept = new WeakMap<object, Map<string, number>>();
@@ -28,53 +29,6 @@ export function eloOf(season: Season, teamId: string): number {
 }
 /** Chance that `a` beats `b` in one game, by Elo. */
 export const chanceOf = (season: Season, a: string, b: string): number => 1 / (1 + 10 ** ((eloOf(season, b) - eloOf(season, a)) / 400));
-
-function Side({ title, color, chosen, other, pick }: { title: string; color: string; chosen: Team | null; other: Team | null; pick: (x: Team) => void }) {
-  const season = useSeason();
-  return (
-    <div className="min-w-0">
-      <Label color={color}>{chosen?.name ?? title}</Label>
-      <div className="grid gap-x-3 grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-3">
-        {season.teams.map((x) => (
-          <button key={x.id} type="button" disabled={x.id === other?.id} aria-pressed={x.id === chosen?.id} onClick={() => pick(x)}
-            className="flex items-center gap-3 px-2 min-h-[52px] text-left hover:bg-[var(--wash)] disabled:opacity-30" style={x.id === chosen?.id ? { background: `color-mix(in srgb, ${color} 18%, transparent)` } : undefined}>
-            <TeamCrest team={x} size={32} />
-            <span className="min-w-0"><span className="block text-[14px] font-semibold leading-tight [overflow-wrap:anywhere]">{x.name}</span>{season.hasStats && <span className="block text-[12px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>Elo {Math.round(eloOf(season, x.id))}</span>}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Pick({ props }: { props: ScreenProps }) {
-  const season = useSeason();
-  const nav = useNav();
-  const mine = useMyTeam();
-  const next = mine ? season.nextOf(mine.id) : season.nextMatch;
-  const [us, setUs] = useState<Team | null>(mine);
-  const [them, setThem] = useState<Team | null>(null);
-  const open = (a: Team | null, b: Team | null) => { if (a && b && a !== b) nav.go({ kind: 'prep', pair: [a.slug, b.slug] }); };
-  const a = season.team(next?.a ?? null);
-  const b = season.team(next?.b ?? null);
-  const [left, right] = mine && b?.id === mine.id ? [b, a] : [a, b];
-  return (
-    <Screen {...props} heading={t('places.prep')}>
-      <div className="mx-auto max-w-6xl">
-        {left && right && (
-          <PlaceLink to={{ kind: 'prep', pair: [left.slug, right.slug] }} className="mx-auto mb-8 flex w-fit max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 hover:underline underline-offset-4">
-            <span style={{ color: 'var(--ink-muted)' }}>{t(mine ? 'schedule.mine' : 'schedule.next')}</span>
-            <TeamCrest team={left} size={26} /><b>{left.name}</b><span style={{ color: 'var(--ink-muted)' }}>{t('common.vs')}</span><b>{right.name}</b><TeamCrest team={right} size={26} />
-          </PlaceLink>
-        )}
-        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
-          <Side title={t('prep.us')} color="var(--win)" chosen={us} other={them} pick={(x) => { setUs(x); open(x, them); }} />
-          <Side title={t('prep.them')} color="var(--loss)" chosen={them} other={us} pick={(x) => { setThem(x); open(us, x); }} />
-        </div>
-      </div>
-    </Screen>
-  );
-}
 
 function Lane({ player, right }: { player: Player | undefined; right?: boolean }) {
   const season = useSeason();
@@ -137,36 +91,12 @@ export function VersusBand({ a, b }: { a: Team; b: Team }) {
   );
 }
 
-function Rival({ team }: { team: Team }) {
-  const season = useSeason();
-  const x = statsTeam(season, team.id);
-  if (!x || !x.games.length) return null;
-  return (
-    <div className="grid gap-4 content-start">
-      <div><Label>{team.name}</Label>
-        <p className="text-[14px] tabular-nums" style={{ color: 'var(--ink-muted)' }}>{[t('prep.length', { time: clockText(Math.round(x.avg.duration)) }), `Radiant ${x.radiant.wins}:${x.radiant.games - x.radiant.wins}`, `Dire ${x.dire.wins}:${x.dire.games - x.dire.wins}`].join(' · ')}</p></div>
-      <HeroStrip title={t('team.picks')} items={x.heroPicks.map((h) => ({ heroId: h.heroId, n: h.games }))} />
-      <HeroStrip title={t('team.bansBy')} items={x.bansBy.map((h) => ({ heroId: h.heroId, n: h.count }))} />
-      <HeroStrip title={t('team.bansAgainst')} items={x.bansAgainst.map((h) => ({ heroId: h.heroId, n: h.count }))} />
-    </div>
-  );
-}
+const PrepPage = late(() => import('./prep').then((m) => m.PrepPage), 'ov');
 
+/** A page of its own over the whole window, in five versions the picker changes (WP-98, the owner's second round). */
 export function PrepScreen({ pair, ...props }: ScreenProps & { pair?: [string, string] }) {
   const season = useSeason();
-  if (!pair) return <Pick props={props} />;
-  const [a, b] = pair.map((x) => season.team(x));
-  if (!a || !b || a === b) return <NotFoundScreen {...props} />;
-  const met = season.h2h(a.id, b.id).filter((m) => m.a && m.b);
-  return (
-    <Screen {...props} heading={props.title === false ? null : t('places.prep')} gutter={false}
-      under={<p className="text-center mt-1"><PlaceLink to={{ kind: 'prep' }} className="text-sm hover:underline underline-offset-4" style={{ color: 'var(--ink-muted)' }}>{t('prep.other')}</PlaceLink></p>}>
-      <VersusBand a={a} b={b} />
-      <div className="site-gutter pt-4">
-        <Lanes a={a} b={b} />
-        <div className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2"><Rival team={a} /><Rival team={b} /></div>
-        {met.length > 0 && <div className="mt-8"><Label>{t('match.h2h')}</Label>{met.map((m) => <MatchRow key={m.id} match={m} />)}</div>}
-      </div>
-    </Screen>
-  );
+  const n = useVariant('stats-prep', t('places.prep'), ['Odprawa', 'Pulpit', 'Pasy', 'Oś draftu', 'Ekran draftu'], 3);
+  if (pair && (pair[0] === pair[1] || !pair.every((x) => season.team(x)))) return <NotFoundScreen {...props} />;
+  return <Screen {...props} title={false} scroll={false} fit={false} gutter={false} className="!pb-0"><h1 data-screen-title tabIndex={-1} className="sr-only">{t('places.prep')}</h1><PrepPage pair={pair} n={n} /></Screen>;
 }

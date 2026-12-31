@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAGES } from '@/components/stats-hub/catalog';
+import { PAGES } from './catalog';
 import { ACCOUNT_TABS, BASE, depthOf, parentOf, parsePath, pathOf, sectionOf, STATS_OVERVIEW_IDS, STATS_PATHS, type Place } from './places';
 
 const ALL: Place[] = [
@@ -20,7 +20,7 @@ describe('places', () => {
   });
   it('has an address for every page of the stats catalogue, and no other', () => {
     expect(Object.keys(STATS_PATHS).sort()).toEqual(PAGES.map((p) => p.id).sort());
-    expect(PAGES).toHaveLength(23);
+    expect(PAGES).toHaveLength(33);
     expect(STATS_OVERVIEW_IDS.sort()).toEqual(PAGES.filter((p) => p.group === 'main' || p.group === 'play').map((p) => p.id).sort());
   });
   it('gives every address its own place', () => {

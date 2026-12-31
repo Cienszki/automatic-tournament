@@ -1,7 +1,7 @@
 // Search over everything that has an address: without Polish marks, every word must match, the
 // start of a name counts more than its middle. The index is built once per season moment.
 
-import { PAGES, pageTitle } from '@/components/stats-hub/catalog';
+import { PAGES, pageTitle } from '../catalog';
 import { heroName } from '@/lib/stats-lab/heroes';
 import type { Place } from '../places';
 import { t } from '../text';

@@ -49,13 +49,16 @@ export const BASE = '/prototype/navigation';
 export const STATS_PATHS: Record<string, string> = {
   rankingi: 'rankings', rekordy: 'records', liderzy: 'leaders', bohaterowie: 'heroes', 'druzyna-tygodnia': 'team-of-the-week',
   osiagniecia: 'achievements', elo: 'elo', dotadle: 'dotadle', 'kto-to': 'who-is-it', 'wyzej-nizej': 'higher-lower', dossier: 'dossier',
-  gielda: 'stocks', tiery: 'tiers', blizniacy: 'twins', wyscig: 'race', odciski: 'fingerprints', kolekcja: 'collection', draft: 'draft',
-  meta: 'meta', konstelacja: 'constellation', historie: 'stories', kronika: 'chronicle', laboratorium: 'lab',
+  gielda: 'stocks', tiery: 'tiers', blizniacy: 'twins', odciski: 'fingerprints', kolekcja: 'collection', draft: 'draft',
+  meta: 'meta', konstelacja: 'matchups', historie: 'stories', kronika: 'chronicle', laboratorium: 'lab',
+  // The quick games of design round 10 (catalog.ts).
+  gry: 'games', pary: 'pairs', polaczenia: 'connections', slowko: 'word', zblizenie: 'close-up', kolejnosc: 'order', krata: 'grid',
+  'kto-wygral': 'who-won', awans: 'promotion', miny: 'mines', 'last-hit': 'last-hit',
 };
 const STATS_IDS = Object.fromEntries(Object.entries(STATS_PATHS).map(([id, word]) => [word, id]));
 
 /** The stats pages of the overview (main and play); the others are reached from the selectors. */
-export const STATS_OVERVIEW_IDS = ['rankingi', 'rekordy', 'liderzy', 'bohaterowie', 'druzyna-tygodnia', 'osiagniecia', 'elo', 'dotadle', 'kto-to', 'wyzej-nizej'];
+export const STATS_OVERVIEW_IDS = ['rankingi', 'rekordy', 'liderzy', 'bohaterowie', 'druzyna-tygodnia', 'osiagniecia', 'elo', 'dotadle', 'kto-to', 'wyzej-nizej', 'gry', 'pary', 'polaczenia', 'slowko', 'zblizenie', 'kolejnosc', 'krata', 'kto-wygral', 'awans', 'miny', 'last-hit'];
 
 const SINGLE: Record<string, Place> = {
   tables: { kind: 'tables' }, bracket: { kind: 'bracket' }, swiss: { kind: 'swiss' }, lan: { kind: 'lan' }, pickem: { kind: 'pickem' },

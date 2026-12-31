@@ -124,8 +124,7 @@ html.v9-locked { overflow: hidden; }
 .v9-drawer { top: var(--v9-top); bottom: 0; width: min(760px, 100vw); border-left: 1px solid var(--line-strong); box-shadow: -30px 0 70px -30px rgba(0, 0, 0, .5); }
 .v9-scrolled .v9-drawer { top: calc(var(--v9-top) - var(--v9-shrink)); }
 .v9-drawer-scrim { top: var(--v9-top); background: color-mix(in srgb, #000 16%, transparent); animation: v9-fade-in 200ms both; }
-@keyframes v9-drawer-in { from { opacity: .4; transform: translateX(40px); } }
-.v9-drawer-in { animation: v9-drawer-in 240ms var(--v9-ease) both; }
+.v9-drawer-in { animation: v9-blur-in 320ms ease-out backwards; }
 @media (max-width: 1023px) {
   .v9-drawer { top: var(--v9-head); bottom: var(--v9-bottom); border-left: 0; }
 }
@@ -154,23 +153,21 @@ html.v9-locked { overflow: hidden; }
 .v9-next-foot[data-side="left"] { flex-direction: row; text-align: left; }
 .v9-next-foot[data-side="right"] { flex-direction: row-reverse; text-align: right; }
 @media (max-width: 1279px) { .v9-next:not(.v9-next-foot) { width: auto; } .v9-next:not(.v9-next-foot) > .v9-next-text { display: none; } }
-@keyframes v9-sheet-in { from { opacity: 0; transform: translateY(28px); } }
-@keyframes v9-sheet-out { from { transform: translateY(var(--v9-from, 0px)); } to { opacity: 0; transform: translateY(48px); } }
+/* "Mgła", as between pages: the sheet comes out of a mist and goes into one, and so does each next match in it. */
+@keyframes v9-sheet-out { from { transform: translateY(var(--v9-from, 0px)); } to { opacity: 0; filter: blur(14px); transform: translateY(var(--v9-from, 0px)); } }
+.v9-mist { animation: v9-blur-in 320ms ease-out backwards; }
+.v9-late { height: 100%; animation: v9-blur-in 320ms ease-out backwards; }
 .v9-sheet-face { position: absolute; inset: 1px; overflow: hidden; background: var(--surface); clip-path: polygon(calc(var(--cut) - .4px) 0, 100% 0, 100% calc(100% - var(--cut) + .4px), calc(100% - var(--cut) + .4px) 100%, 0 100%, 0 calc(var(--cut) - .4px)); }
 /* A light theme's face is its own picture, a shade lighter than the page: never a flat bright sheet. */
 .v9-sheet-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--surface) 30%, transparent); }
 .v9-sheet > :not(.v9-sheet-face) { position: relative; zoom: var(--v9-z, 1); }
-.v9-sheet-in { animation: v9-sheet-in 240ms var(--v9-ease) both; }
-.v9-sheet-out { animation: v9-sheet-out 180ms ease-in both; }
+.v9-sheet-in { animation: v9-blur-in 320ms ease-out backwards; }
+.v9-sheet-out { animation: v9-sheet-out 200ms ease-in both; }
 .v9-sheet:not(.v9-dragging) { transition: transform 200ms var(--v9-ease); }
 @media (max-width: 1023px) {
   .v9-sheet { left: 0; translate: none; width: 100%; top: 44px; bottom: 0; --cut: 16px; clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
   .v9-sheet-face { clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
   .v9-sheet-head { padding-top: 6px; }
-  @keyframes v9-sheet-up { from { transform: translateY(40%); opacity: .6; } }
-  .v9-sheet-in { animation-name: v9-sheet-up; animation-duration: 260ms; }
-  @keyframes v9-sheet-down { from { transform: translateY(var(--v9-from, 0px)); } to { transform: translateY(100%); } }
-  .v9-sheet-out { animation-name: v9-sheet-down; animation-duration: 200ms; }
 }
 
 /* -- Phone ---------------------------------------------------------------------------------------- */
@@ -248,8 +245,8 @@ html[data-v9-scope="sub"]::view-transition-new(v9-band), html[data-v9-scope="non
 /* A match's sheet, its neighbour, a player's panel: the page under them stays still. A crest grows
    into the team's band while the page fades. */
 html[data-v9-scope="none"]::view-transition-old(v9-main), html[data-v9-scope="none"]::view-transition-new(v9-main) { animation: none; }
-html[data-v9-move="crest"]::view-transition-old(v9-main) { animation: v9-fade-out 120ms ease-in both; }
-html[data-v9-move="crest"]::view-transition-new(v9-main) { animation: v9-fade-in 220ms both; }
+html[data-v9-move="crest"]::view-transition-old(v9-main) { animation: v9-blur-out 220ms ease-in both; }
+html[data-v9-move="crest"]::view-transition-new(v9-main) { animation: v9-blur-in 320ms 100ms ease-out both; }
 html[data-v9-move="crest"] .v9-band section > div.relative > :first-child { view-transition-name: v9-crest; }
 
 @keyframes v9-out-up { to { opacity: 0; transform: translateY(-32px); } }
@@ -271,7 +268,7 @@ html[data-v9-move="crest"] .v9-band section > div.relative > :first-child { view
 @keyframes v9-cascade { from { opacity: 0; transform: translateY(22px); } }
 @keyframes v9-blur-out { to { opacity: 0; filter: blur(12px); } }
 @keyframes v9-blur-in { from { opacity: 0; filter: blur(12px); } }
-@keyframes v9-blur-in-soft { from { opacity: .3; filter: blur(5px); } }
+@keyframes v9-blur-in-soft { from { opacity: 0; filter: blur(9px); } }
 
 /* The pages have no background of their own (the theme's is behind everything), so an old page that
    lingers shows through the new one: each version lets the old one go before the new one is clear.
@@ -327,7 +324,17 @@ html[data-v9-fx="kierunek"][data-v9-scope="sub"][data-v9-dir="right"]::view-tran
 html[data-v9-fx="kierunek"][data-v9-scope="sub"][data-v9-dir="left"]::view-transition-old(v9-main) { animation: v9-out-right 140ms ease-in both; }
 html[data-v9-fx="glebia"][data-v9-scope="sub"]::view-transition-new(v9-main) { animation: v9-settle 240ms var(--v9-ease) both; }
 html[data-v9-fx="kaskada"][data-v9-scope="sub"]::view-transition-new(v9-main) { animation: v9-rise 240ms var(--v9-ease) both; }
-html[data-v9-fx="mgla"][data-v9-scope="sub"]::view-transition-new(v9-main) { animation: v9-blur-in-soft 220ms ease-out both; }
+html[data-v9-fx="mgla"][data-v9-scope="sub"]::view-transition-new(v9-main) { animation: v9-blur-in-soft 280ms ease-out both; }
+/* The browser's back and forward, and a browser without View Transitions: the page comes out of the same mist. */
+html[data-v9-fx="mgla"] .v9-in { animation: v9-blur-in 320ms ease-out backwards; }
+/* A choice made inside a page (mist.ts): the page changes through the mist, the choices themselves stand still. */
+html[data-v9-pick]::view-transition-old(v9-main) { animation: v9-blur-out 170ms ease-in both; }
+html[data-v9-pick]::view-transition-new(v9-main) { animation: v9-blur-in 300ms 70ms ease-out both; }
+html[data-v9-pick]::view-transition-old(v9-band) { animation: none; opacity: 0; }
+html[data-v9-pick]::view-transition-new(v9-band) { animation: none; }
+::view-transition-group(.v9-keep) { z-index: 2; animation: none; }
+::view-transition-old(.v9-keep) { animation: none; opacity: 0; }
+::view-transition-new(.v9-keep) { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .v9 *, .v9 *::before, .v9 *::after, .v9-search-panel { animation-duration: 1ms !important; transition-duration: 0s !important; } /* not 1ms: it would delay every font size FitText measures */

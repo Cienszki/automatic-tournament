@@ -3,24 +3,25 @@
 // Statystyki: the hub of the season and all 23 live pages, drawn at the season's
 // moment. Rankingi is rebuilt: the live one reads Firestore.
 
-import dynamic from 'next/dynamic';
 import React from 'react';
-import { PAGE_BY_ID, PAGES, pageTitle } from '@/components/stats-hub/catalog';
+import { LIVE_PAGES, PAGE_BY_ID, pageTitle } from '../catalog';
 import { ScaledStage } from '@/components/ui/ScaledStage';
 import { performanceRankings, RANKING_ROLES } from '@/features/stats';
 import { cn } from '@/lib/utils';
 import { useSeason } from '../context';
+import { late } from '../late';
 import { PlaceLink } from '../nav';
 import { Empty, useBox } from '../pieces/basics';
 import { HeroButtons } from '../pieces/links';
+import { useVariant } from '../picker';
 import { StatsStage } from '../stats-stage';
 import { StatsBefore, StatsHub } from './StatsHub';
 import { t } from '../text';
 import { NotFoundScreen } from './NotFoundScreen';
 import { Screen, type ScreenProps } from './Screen';
+import { GAME_VIEWS, VERSIONS } from './stats98';
 
-const Wait = () => <div className="h-full" />;
-const VIEWS = new Map(PAGES.filter((p) => p.id !== 'rankingi').map((p) => [p.id, dynamic(p.load, { ssr: false, loading: Wait })]));
+const VIEWS = new Map(LIVE_PAGES.filter((p) => p.id !== 'rankingi').map((p) => [p.id, late(() => p.load().then((m) => ('default' in m ? m.default : m) as React.ComponentType))]));
 
 /**
  * The live pages are laid out for a fixed height and never scroll. A pane that is too low scrolls the
@@ -65,7 +66,7 @@ export function StatsScreen(props: ScreenProps) {
 /** The narrowest layout each page was made for; the others stack by themselves. */
 const WIDE: Record<string, number> = {
   liderzy: 1040, dossier: 1040, blizniacy: 1040, odciski: 1040, kolekcja: 1040, draft: 1040, kronika: 1040, dotadle: 900, gielda: 900, meta: 800, 'kto-to': 760,
-  'wyzej-nizej': 600, historie: 560, laboratorium: 560, wyscig: 500, osiagniecia: 500, tiery: 500, elo: 900,
+  'wyzej-nizej': 600, historie: 560, laboratorium: 560, osiagniecia: 500, tiery: 500, elo: 900,
 };
 
 export function StatsPageScreen({ id, ...props }: ScreenProps & { id: string }) {
@@ -74,12 +75,30 @@ export function StatsPageScreen({ id, ...props }: ScreenProps & { id: string }) 
   if (!page) return <NotFoundScreen {...props} />;
   const heading = pageTitle(page, season.format);
   if (!season.hasStats) return <Screen {...props} heading={heading}><NoGames /></Screen>;
+  const Game = GAME_VIEWS[id];
+  if (Game) return <OpenPage {...props} heading={heading}><Game /></OpenPage>;
+  return <Versions key={id} id={id} heading={heading} {...props} />;
+}
+
+/** A page in the overview's language: it fills the window by itself. */
+export function OpenPage({ heading, children, ...props }: ScreenProps & { heading: string; children: React.ReactNode }) {
+  return <Screen {...props} heading={heading} scroll={false} fit={false} className="ov-page !pb-0">{children}</Screen>;
+}
+
+/** Version 1 is the page as it is today; 2 and 3 are design round 10 (stats98). The picker changes them. */
+function Versions({ id, heading, ...props }: ScreenProps & { id: string; heading: string }) {
+  const list = VERSIONS[id];
+  const n = useVariant(`stats-${id}`, heading, ['Obecna', ...list.map(([name]) => name)], 2);
+  const New = list[n - 2]?.[1];
+  if (New) return <OpenPage {...props} heading={heading}><New /></OpenPage>;
   if (id === 'rankingi') return <Screen {...props} heading={heading}><Rankings /></Screen>;
   const View = VIEWS.get(id)!;
   return (
-    <Screen {...props} heading={heading} scroll={false} gutter={false} className="!pb-0">
-      <StatsStage view={id}><Stage narrow={820} wide={WIDE[id]} fromRight={id === 'dotadle'}><View /></Stage></StatsStage>
-    </Screen>
+    <div className="pt-2.5" style={{ height: 'max(520px, calc(100dvh - var(--v9-top, 0px) - var(--v9-band, 0px) - var(--v9-bottom, 0px)))' }}>
+      <Screen {...props} heading={heading} scroll={false} gutter={false} className="!pb-0">
+        <StatsStage view={id}><Stage narrow={820} wide={WIDE[id]} fromRight={id === 'dotadle'}><View /></Stage></StatsStage>
+      </Screen>
+    </div>
   );
 }
 

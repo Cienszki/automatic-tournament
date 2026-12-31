@@ -104,6 +104,8 @@ export function TeamsPage({ id, player, selectors = true }: { id?: string; playe
   const nav = useNav();
   const mine = useMyTeam();
   const ready = useCrestsReady();
+  // Crests that were not here yet: the page comes out of a mist of its own once they are.
+  const [late] = useState(() => !ready);
   const team = id ? season.team(id) : mine ?? teamsInOrder(season)[0] ?? null;
   const touch = useRef<{ x: number; y: number } | null>(null);
   const { swap, keep } = useSwap();
@@ -121,7 +123,7 @@ export function TeamsPage({ id, player, selectors = true }: { id?: string; playe
     <>
       <Pane className="!h-auto">
         {!team ? <div className="py-16"><Empty>{shared('team.none')}</Empty></div> : (
-          <div className="v9-teampage" data-ready={ready ? '' : undefined} onTouchStart={(e) => { const p = e.touches[0]; touch.current = { x: p.clientX, y: p.clientY }; }}
+          <div className="v9-teampage" data-ready={ready ? '' : undefined} data-late={late ? '' : undefined} onTouchStart={(e) => { const p = e.touches[0]; touch.current = { x: p.clientX, y: p.clientY }; }}
             onTouchEnd={(e) => {
               const from = touch.current;
               touch.current = null;

@@ -18,14 +18,13 @@ import type { Team } from '../../_shared/season/world';
 import { BAND_H, pasyLayout, shiftOf, shortName, type PasyLayout } from './pasy';
 import { useCentered } from './Rows';
 import { usePickerTeams } from './Selectors';
+import { loaded } from './warm';
 import './teams.css';
 
 /** A team that no longer plays (out of the tournament, banned) keeps its stripe, without its colour. */
 const OUT_COLOR = '#565a63';
 const useOut = (team: Team): boolean => !!standingOf(useSeason(), team)?.out;
 
-/** The crests already in the browser: a second visit shows the page at once. */
-const loaded = new Set<string>();
 /**
  * False until the fonts and every crest of the selector are ready (at most 1.6 s): the page then appears
  * whole, and nothing in it is measured again or comes in later.

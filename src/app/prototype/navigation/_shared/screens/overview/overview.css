@@ -17,39 +17,86 @@
 
 /* -- A hero's figure (kit.tsx) -- */
 .ov-fig { position: absolute; inset: 0; container-type: size; pointer-events: none; }
-.ov-fig > img {
+.ov-body { position: absolute; inset: 0; }
+.ov-loop { visibility: hidden; }
+.ov-fig :is(img, canvas) {
   position: absolute; max-width: none; user-select: none;
   --hh: min(calc(100cqh / var(--bh)), calc(100cqw * var(--wide) / (var(--bw) * var(--a))));
   height: var(--hh); width: calc(var(--hh) * var(--a));
   left: calc(100cqw * var(--at) - var(--hh) * var(--a) * var(--cx));
   bottom: calc(var(--hh) * (var(--b) - 1));
 }
-.ov-fig[data-face] > img {
+.ov-fig[data-face] :is(img, canvas) {
   --hh: calc(100cqh * var(--zoom));
   bottom: auto; top: calc(100cqh * var(--py) - var(--hh) * var(--fy));
   left: calc(100cqw * var(--px) - var(--hh) * var(--a) * var(--fx));
 }
 /* A figure's own smoke must not end in a straight line on a light page. */
-.ov-fig:not([data-face]) > img { mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, #000 95%, transparent); mask-composite: intersect; }
-.ov-shade > img { filter: drop-shadow(0 22px 26px rgba(0, 0, 0, .45)); }
+.ov-fig:not([data-face]) img { mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, #000 95%, transparent); mask-composite: intersect; }
+/* A small blurred copy of the hero (heroMotion.tsx): its shadow, and the mist it gathers from. Nothing here is a live
+   filter: those cost a slow computer most of its frames, every frame a hero moves. */
+.ov-fig .ov-soft { scale: 1.2; }
+.ov-dim { opacity: .42; translate: 0 22px; }
+.ov-fig:not(.ov-shade) .ov-dim { display: none; }
 /* Feet that fade away; on the picture itself, so a wing past the box is not cut. */
-.ov-fig.ov-melt:not([data-face]) > img { mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, #000 calc(var(--b) * 66%), transparent calc(var(--b) * 97%)); mask-composite: intersect; }
+.ov-fig.ov-melt:not([data-face]) img { mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, #000 calc(var(--b) * 66%), transparent calc(var(--b) * 97%)); mask-composite: intersect; }
 /* The floor a figure stands on: its shadow. */
 .ov-floor { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .5), transparent); pointer-events: none; }
 
 /* -- Entrances -- */
-@keyframes ov-up { from { opacity: 0; transform: translateY(18px); } }
-@keyframes ov-side { from { opacity: 0; transform: translateX(48px); } }
+/* "Mgła", as between pages: what changes comes out of a mist. */
+@keyframes ov-up { from { opacity: 0; filter: blur(12px); } }
+@keyframes ov-side { from { opacity: 0; filter: blur(14px); } }
 @keyframes ov-fade { from { opacity: 0; } }
 @keyframes ov-pop { from { opacity: 0; transform: scale(.86); } }
 @keyframes ov-rise { from { transform: scaleY(0); } }
 @keyframes ov-draw { from { transform: scaleX(0); } }
-.ov-up, .ov-side, .ov-fade, .ov-pop, .ov-rise { animation: ov-up 420ms calc(var(--i, 0) * 60ms) cubic-bezier(.2, .8, .2, 1) both; }
+.ov-up, .ov-side, .ov-fade, .ov-pop, .ov-rise { animation: ov-up 420ms calc(var(--i, 0) * 60ms) cubic-bezier(.2, .8, .2, 1) backwards; }
 .ov-side { animation-name: ov-side; animation-duration: 560ms; }
 .ov-fade { animation-name: ov-fade; animation-duration: 320ms; }
 .ov-pop { animation-name: ov-pop; }
 .ov-rise { animation-name: ov-rise; transform-origin: 50% 100%; animation-duration: 520ms; }
 
+/* -- A hero comes (heroMotion.tsx): only once its picture is here. What it stands in does not move with it. -- */
+:is(.ov-up, .ov-side, .ov-pop):has(> .ov-fig) { animation: none; }
+.ov-body:not([data-in], [data-out]) { opacity: 0; }
+.ov-body { transform-origin: 50% 85%; }
+.ov-body[data-in] { animation: 900ms calc(var(--i, 0) * 80ms) cubic-bezier(.16, .8, .3, 1) backwards; }
+.ov-body[data-out] { animation: ov-gone 240ms ease-in both; }
+@keyframes ov-gone { to { opacity: 0; } }
+.ov-ghost { display: none; opacity: 0; }
+.ov-floor { transition: opacity 240ms calc(var(--i, 0) * 80ms + 160ms); }
+:has(> .ov-fig .ov-body:not([data-in], [data-out])) > .ov-floor { opacity: 0; transition: none; }
+.ov-puff { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+/* 1. Obecne: slides up by a little. */
+html[data-hero-in="1"] .ov-body[data-in] { animation-name: ov-was; animation-duration: 420ms; }
+@keyframes ov-was { from { opacity: 0; transform: translateY(18px); } }
+/* 2. Mgła: the figure gathers out of its own blurred copy, which draws together and thins out. */
+html[data-hero-in="2"] .ov-body[data-in] { animation-name: ov-gather; }
+@keyframes ov-gather { 0%, 12% { opacity: 0; } 70%, 100% { opacity: 1; } }
+html[data-hero-in="2"] .ov-ghost { display: block; z-index: 1; }
+html[data-hero-in="2"] .ov-ghost[data-in] { animation: ov-ghost 900ms calc(var(--i, 0) * 80ms) ease-out backwards; }
+@keyframes ov-ghost { 0% { opacity: 0; transform: scale(1.12); } 28% { opacity: .95; } 100% { opacity: 0; transform: scale(1.01); } }
+/* 3. Z cienia: a dark shape with a lit edge first, then the light comes on. */
+html[data-hero-in="3"] .ov-body[data-in] { animation-name: ov-shadow; animation-duration: 1050ms; animation-timing-function: ease-out; }
+@keyframes ov-shadow { 0% { opacity: 0; filter: brightness(0); } 28%, 46% { opacity: 1; filter: brightness(0); } 70% { filter: brightness(1.4); } 100% { filter: brightness(1); } }
+html[data-hero-in="3"] .ov-ghost { display: block; }
+html[data-hero-in="3"] .ov-ghost[data-in] { animation: ov-rim 1050ms calc(var(--i, 0) * 80ms) ease-out backwards; }
+@keyframes ov-rim { 0% { opacity: 0; } 28%, 50% { opacity: 1; } 100% { opacity: 0; } }
+/* 4. Teleport: a column of light from the floor, the figure built up behind its edge. */
+html[data-hero-in="4"] .ov-body[data-in] { animation-name: ov-teleport; animation-duration: 950ms; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+@keyframes ov-teleport {
+  0% { clip-path: inset(100% -60% -20% -60%); filter: brightness(3) saturate(.3); }
+  62% { clip-path: inset(-60% -60% -20%); filter: brightness(2.1) saturate(.6); }
+  100% { clip-path: inset(-60% -60% -20%); filter: brightness(1) saturate(1); }
+}
+html[data-hero-in="4"] .ov-puff[data-in] {
+  inset: -4% 22% -5%; z-index: 1; filter: blur(3px); animation: ov-beam 1150ms calc(var(--i, 0) * 80ms) ease-out backwards; transform-origin: 50% 100%;
+  --m: color-mix(in srgb, var(--accent) 38%, #fff);
+  background: radial-gradient(50% 4% at 50% 95%, #fff, transparent), radial-gradient(50% 9% at 50% 95%, var(--accent), transparent), linear-gradient(90deg, transparent, color-mix(in srgb, var(--m) 55%, transparent) 35%, var(--m) 50%, color-mix(in srgb, var(--m) 55%, transparent) 65%, transparent);
+  mask-image: linear-gradient(0deg, transparent, #000 6%, rgba(0, 0, 0, .55) 45%, transparent);
+}
+@keyframes ov-beam { 0% { opacity: 0; transform: scale(.3, .1); } 22% { opacity: 1; transform: scale(.9, .75); } 55% { opacity: .9; transform: none; } 100% { opacity: 0; transform: scale(.25, 1.05); } }
 /* -- Links -- */
 .ov-to { outline: none; }
 .ov-to:hover .ov-name, .ov-to:focus-visible .ov-name { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; }
@@ -108,6 +155,7 @@
 .ov-rare:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
+  .ov-body[data-in], .ov-body[data-out], .ov-puff[data-in], .ov-ghost[data-in] { animation: none !important; }
   .ov-up, .ov-side, .ov-fade, .ov-pop, .ov-rise, .ov-clock, .ov-beam, .ov-lit { animation: none; }
   .ov-lit { opacity: 1; }
   .ov *, .ov *::before, .ov *::after { transition: none !important; }

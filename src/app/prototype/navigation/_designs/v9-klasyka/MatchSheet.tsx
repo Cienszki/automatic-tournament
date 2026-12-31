@@ -115,7 +115,7 @@ export function MatchSheet({ id, onClose, closing, setClosing }: { id: string; o
             <button type="button" onClick={close} aria-label={t('match.close')} className="w-9 h-9 inline-flex items-center justify-center rounded-full transition-colors hover:bg-[var(--wash)]"><X className="w-[18px] h-[18px]" aria-hidden /></button>
           </span>
         </div>
-        <div className="flex-1 min-h-0"><MatchScreen key={id} id={id} foot={<div className="mx-foot"><Step m={at(prev)} side="left" foot /><Step m={at(next)} side="right" foot /></div>} /></div>
+        <div key={id} className="flex-1 min-h-0 v9-mist"><MatchScreen id={id} foot={<div className="mx-foot"><Step m={at(prev)} side="left" foot /><Step m={at(next)} side="right" foot /></div>} /></div>
       </div>
     </div>
   );
