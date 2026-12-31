@@ -4,7 +4,6 @@
 // what the rival picks and bans, how they win. (The live tool also reads public ranked games and has
 // a draft simulator; neither is possible here without the network.)
 
-import dynamic from 'next/dynamic';
 import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { heroName } from '@/lib/stats-lab/heroes';
@@ -18,6 +17,7 @@ import type { Season } from '../season/season';
 import { ROLES, type Player, type Team } from '../season/world';
 import { t } from '../text';
 import { NotFoundScreen } from './NotFoundScreen';
+import { late } from '../late';
 import { useVariant } from '../picker';
 import { Screen, type ScreenProps } from './Screen';
 
@@ -154,7 +154,7 @@ function Rival({ team }: { team: Team }) {
   );
 }
 
-const NEW_PREP = [dynamic(() => import('./stats98/prepPages').then((m) => m.PrepOdprawa), { ssr: false }), dynamic(() => import('./stats98/prepPages').then((m) => m.PrepStol), { ssr: false })];
+const NEW_PREP = [late(() => import('./stats98/prepPages').then((m) => m.PrepOdprawa), 'ov'), late(() => import('./stats98/prepPages').then((m) => m.PrepStol), 'ov')];
 
 /** Version 1 is the page as it was; 2 and 3 are design round 10 (WP-98). The picker changes them. */
 export function PrepScreen({ pair, ...props }: ScreenProps & { pair?: [string, string] }) {

@@ -3,7 +3,6 @@
 // The card game: its landing for a guest, the lobby for a signed-in visitor, and the game itself
 // without a frame, on cards made from this tournament's own players. The computer plays; no server.
 
-import dynamic from 'next/dynamic';
 import React, { useMemo, useState } from 'react';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { CardFace } from '@/components/card-lab/ui';
@@ -14,6 +13,7 @@ import { DEFAULT_RULES } from '@/features/cards/domain/v2/rules';
 import { cn } from '@/lib/utils';
 import { useTournament } from '@/context/TournamentContext';
 import { usePersona, useSeason } from '../context';
+import { late } from '../late';
 import { PlaceLink, useNav } from '../nav';
 import { Empty, Label, Pane, PlayerAvatar, ScreenTitle, useBox } from '../pieces/basics';
 import { PrimaryLink } from '../pieces/links';
@@ -128,7 +128,7 @@ export function CardsScreen(_: ScreenProps) {
   );
 }
 
-const Game = dynamic(() => import('./CardGame'), { ssr: false });
+const Game = late(() => import('./CardGame').then((m) => m.default));
 
 /** The game: the whole window, no frame. Its own button leads back to the lobby. */
 export function CardGameScreen() {

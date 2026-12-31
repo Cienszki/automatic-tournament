@@ -15,6 +15,7 @@ import { PlaceLink, useReducedMotion } from '../../nav';
 import { FitText, PlayerAvatar, TeamCrest } from '../../pieces/basics';
 import type { Place } from '../../places';
 import type { Season } from '../../season/season';
+import { HeroBody } from './heroMotion';
 import './overview.css';
 
 export const MUTED = { color: 'var(--ink-muted)' } as const;
@@ -35,18 +36,35 @@ const sized = (src: string, w: number) => `/_next/image?url=${encodeURIComponent
 export function Figure({ heroId, className, style, face, zoom = 1.5, wide = 1, at = 0.5, w = 1080 }: {
   heroId: number; className?: string; style?: React.CSSProperties; face?: readonly [number, number]; zoom?: number; wide?: number; at?: number; w?: 640 | 1080;
 }) {
+  const host = useRef<HTMLSpanElement>(null);
   const src = heroRender(heroId);
   const r = renderOf(heroId);
+  const name = getHeroData(heroId)?.name.replace('npc_dota_hero_', '') ?? '';
+  // The hero that stood here before, dissolving while the next one comes.
+  const last = useRef<{ id: number; vars: React.CSSProperties } | null>(null);
+  const [gone, setGone] = useState<{ id: number; vars: React.CSSProperties } | null>(null);
+  const varsRef = useRef<React.CSSProperties>({});
+  useLayoutEffect(() => {
+    const was = last.current;
+    last.current = { id: heroId, vars: varsRef.current };
+    if (!was || was.id === heroId) return;
+    setGone(was);
+    const timer = window.setTimeout(() => setGone(null), 260);
+    return () => window.clearTimeout(timer);
+  }, [heroId]);
   if (!src || !r) return null;
   const [l, top, right, bottom, fx, fy, a = 1] = r;
   const vars = {
     '--bw': (right - l) / 100, '--bh': (bottom - top) / 100, '--cx': (l + right) / 200, '--b': bottom / 100, '--a': a, '--fx': fx / 100, '--fy': fy / 100,
     '--wide': wide, '--at': at, '--zoom': zoom, ...(face ? { '--px': face[0], '--py': face[1] } : {}),
   } as React.CSSProperties;
+  varsRef.current = vars;
+  const old = gone && gone.id !== heroId ? heroRender(gone.id) : null;
   return (
-    <span aria-hidden className={cn('ov-fig', className)} data-face={face ? '' : undefined} style={{ ...vars, ...style }}>
+    <span ref={host} aria-hidden className={cn('ov-fig', className)} data-face={face ? '' : undefined} style={style}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img key={src} src={sized(src, w)} alt="" draggable={false} decoding="async" />
+      {old && gone && <img key={`old ${old}`} src={sized(old, w)} alt="" draggable={false} style={gone.vars} data-out="" />}
+      <HeroBody key={src} src={sized(src, w)} name={name} main={w === 1080 && !face} vars={vars} host={host} />
     </span>
   );
 }

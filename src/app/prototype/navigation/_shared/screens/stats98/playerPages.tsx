@@ -10,6 +10,7 @@ import { fmtDay, profiles, qualified, ROLES, SUBJECTS } from '@/features/stats/d
 import { ATTR_COLOR, heroAttr } from '@/features/stats/domain/heroes';
 import { HeroWide } from '../../pieces/basics';
 import { apart, Big, Crest, Face, H, HeroIcon, heroName, line, MARK, metric, type MetricKey, Muted, MUTED, Num, Page, pct, PersonPick, ROLE_ITEMS, ROLE_LABEL, Rows, type Hub, type S, showAvg, Stand, To, topHero, usePager, usePerson, usePlaces, useTeamColor, Versus, wins, Words } from './parts';
+import { mist } from '../../mist';
 
 const scoredOf = (p: PlayerX) => p.perfs.filter((x) => Number.isFinite(x.score));
 const KDA = (p: Perf) => `${p.kills}/${p.deaths}/${p.assists}`;
@@ -139,7 +140,7 @@ function Market({ s, hub }: { s: S; hub: Hub }) {
       </div>
       <div className="flex-1 min-w-0 flex flex-col">
         <Words items={[['now', 'Najdrożsi'], ['up', 'Rosną'], ['down', 'Spadają']] as const} on={sort} pick={setSort} />
-        <ol className="mt-2">{pg.rows.map((q) => <li key={q.p.id} className="sx-li" data-on={q === x ? '' : undefined} style={{ height: row }}><button type="button" className="sx-row" onClick={() => setId(q.p.id)}><Face p={q.p} size={32} /><span className="flex-1 min-w-0"><Big text={q.p.name} max={16} min={9} style={{ color: 'var(--ink)' }} /></span><Spark v={q.prices} w={56} h={20} c={q.change >= 0 ? 'var(--win)' : 'var(--loss)'} /><span className="w-11 text-right tabular-nums" style={upDown(q.change)}>{signed(q.change)}</span><b className="w-12 text-right font-logik-extended-bold tabular-nums text-[17px]">{q.now.toFixed(1)}</b></button></li>)}</ol>
+        <ol className="mt-2">{pg.rows.map((q) => <li key={q.p.id} className="sx-li" data-on={q === x ? '' : undefined} style={{ height: row }}><button type="button" className="sx-row" onClick={() => mist(() => setId(q.p.id))}><Face p={q.p} size={32} /><span className="flex-1 min-w-0"><Big text={q.p.name} max={16} min={9} style={{ color: 'var(--ink)' }} /></span><Spark v={q.prices} w={56} h={20} c={q.change >= 0 ? 'var(--win)' : 'var(--loss)'} /><span className="w-11 text-right tabular-nums" style={upDown(q.change)}>{signed(q.change)}</span><b className="w-12 text-right font-logik-extended-bold tabular-nums text-[17px]">{q.now.toFixed(1)}</b></button></li>)}</ol>
         {pg.pager}
       </div>
     </div>
@@ -256,7 +257,7 @@ function TierMap({ s, hub }: { s: S; hub: Hub }) {
         {corner('Ukryte perełki', { left: 0, top: 0 })}{corner('Chcą ich wszyscy i wygrywają', { right: 0, top: 0 })}{corner('Rzadko i bez skutku', { left: 0, bottom: 0 })}{corner('Przeceniani', { right: 0, bottom: 0 })}
         {pts.map((q) => <button key={q.h.heroId} type="button" title={heroName(q.h.heroId)} onMouseEnter={() => setHot(q.h.heroId)} onClick={() => setHot(q.h.heroId)} className="absolute" style={{ left: q.x, top: q.y, transform: `translate(-50%, -50%) scale(${q.h === h ? 1.4 : 1})`, zIndex: q.h === h ? 4 : 1, transition: 'transform 140ms' }}><HeroIcon heroId={q.h.heroId} size={d - 4} /></button>)}
       </div>
-      <div key={h.heroId} className={s.phone ? 'mt-8' : 'flex-1 min-w-0 pl-12 flex flex-col'}>
+      <div key={h.heroId} className={s.phone ? 'sx-fresh mt-8' : 'sx-fresh flex-1 min-w-0 pl-12 flex flex-col'}>
         <Stand heroId={h.heroId} w="100%" h={s.phone ? 240 : s.h * 0.55} big />
         <div className="mt-5 flex items-center gap-4"><span className="font-logik-extended-bold text-[56px] leading-none" style={MARK}>{TIERS[tier.get(h.heroId) ?? 4]}</span><span className="flex-1 min-w-0"><Big text={heroName(h.heroId)} max={34} min={15} /></span></div>
         <div className="mt-5 flex gap-8"><Num v={pct(h.wr)} label="wygranych" /><Num v={h.picks} label="picków" /><Num v={h.bans} label="banów" /></div>
@@ -300,8 +301,8 @@ function Mirror({ s, hub }: { s: S; hub: Hub }) {
       <div className="pt-3"><PersonPick p={p} pick={(id) => { setAlt(''); pick(id); }} phone={s.phone} /></div>
       <div key={`${p.id}${twin.q.id}`} className={s.phone ? 'mt-6 grid grid-cols-2 gap-4' : 'flex-1 min-h-0 grid gap-x-8 items-center'} style={s.phone ? undefined : { gridTemplateColumns: '1fr minmax(0, 1.1fr) 1fr' }}>{person(p)}{!s.phone && mid}{person(twin.q, true)}{s.phone && <div className="col-span-2">{mid}</div>}</div>
       <div className={s.phone ? 'mt-6' : 'flex items-center gap-8 py-3'} style={{ borderTop: '1px solid var(--line-strong)' }}>
-        <div className="flex flex-wrap gap-x-7 flex-1">{near.slice(0, s.phone ? 4 : 6).map((x) => <button key={x.q.id} type="button" aria-pressed={x === twin} onClick={() => setAlt(x.q.id)} className="flex items-center gap-2.5 min-h-[44px]"><Face p={x.q} size={34} ring={x === twin ? 'var(--b)' : undefined} /><span className="text-left"><b className="block leading-tight">{x.q.name}</b><Muted className="text-[13px]">{pct(x.s)}</Muted></span></button>)}</div>
-        <button type="button" onClick={() => setAlt(far.q.id)} className="flex items-center gap-2.5 min-h-[44px]"><Muted>Przeciwieństwo</Muted><Face p={far.q} size={34} ring={far === twin ? 'var(--b)' : undefined} /><b>{far.q.name}</b></button>
+        <div className="flex flex-wrap gap-x-7 flex-1">{near.slice(0, s.phone ? 4 : 6).map((x) => <button key={x.q.id} type="button" aria-pressed={x === twin} onClick={() => mist(() => setAlt(x.q.id))} className="flex items-center gap-2.5 min-h-[44px]"><Face p={x.q} size={34} ring={x === twin ? 'var(--b)' : undefined} /><span className="text-left"><b className="block leading-tight">{x.q.name}</b><Muted className="text-[13px]">{pct(x.s)}</Muted></span></button>)}</div>
+        <button type="button" onClick={() => mist(() => setAlt(far.q.id))} className="flex items-center gap-2.5 min-h-[44px]"><Muted>Przeciwieństwo</Muted><Face p={far.q} size={34} ring={far === twin ? 'var(--b)' : undefined} /><b>{far.q.name}</b></button>
       </div>
     </>
   );
@@ -332,7 +333,7 @@ function StyleMap({ s, hub }: { s: S; hub: Hub }) {
         <span className="absolute inset-x-0 top-1/2" style={{ borderTop: '1px solid var(--line)' }} /><span className="absolute inset-y-0 left-1/2" style={{ borderLeft: '1px solid var(--line)' }} />
         {label('Wspierają', { left: 0, top: '50%', marginTop: 6 })}{label('Farmią', { right: 0, top: '50%', marginTop: 6 })}{label('Grają z drużyną', { left: '50%', top: 0, marginLeft: 10 })}{label('Szukają walki', { left: '50%', bottom: 0, marginLeft: 10 })}
         {me && <svg aria-hidden className="absolute inset-0" width={W} height={Hh}>{close.map((c, i) => { const q = pts.find((z) => z.q === c.q); return q && <line key={c.q.id} className="ov-fade" x1={me.x} y1={me.y} x2={q.x} y2={q.y} stroke="var(--b)" strokeWidth={i ? 2 : 5} />; })}</svg>}
-        {pts.map((q) => { const on = q.q === p; const nearBy = close.some((c) => c.q === q.q); return <button key={q.q.id} type="button" title={q.q.name} onClick={() => pick(q.q.id)} className="absolute" style={{ left: q.x, top: q.y, transform: `translate(-50%, -50%) scale(${on ? 1.7 : nearBy ? 1.15 : 1})`, opacity: on || nearBy ? 1 : 0.5, zIndex: on ? 5 : nearBy ? 4 : 1, transition: 'transform 200ms, opacity 200ms' }}><Face p={q.q} size={d - 4} ring={on ? 'var(--mark)' : nearBy ? 'var(--b)' : undefined} /></button>; })}
+        {pts.map((q) => { const on = q.q === p; const nearBy = close.some((c) => c.q === q.q); return <button key={q.q.id} type="button" title={q.q.name} onClick={() => mist(() => pick(q.q.id))} className="absolute" style={{ left: q.x, top: q.y, transform: `translate(-50%, -50%) scale(${on ? 1.7 : nearBy ? 1.15 : 1})`, opacity: on || nearBy ? 1 : 0.5, zIndex: on ? 5 : nearBy ? 4 : 1, transition: 'transform 200ms, opacity 200ms' }}><Face p={q.q} size={d - 4} ring={on ? 'var(--mark)' : nearBy ? 'var(--b)' : undefined} /></button>; })}
       </div>
       <div key={p.id} className={s.phone ? 'mt-8' : 'flex-1 min-w-0 pl-12 flex flex-col justify-end pb-4'}>
         <Stand heroId={topHero(p)} w="100%" h={s.phone ? 200 : s.h * 0.4} big /><span className="block mt-4"><Big text={p.name} max={38} min={15} /></span><Muted>gra najbardziej jak</Muted>

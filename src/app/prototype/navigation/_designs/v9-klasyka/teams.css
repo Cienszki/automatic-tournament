@@ -60,16 +60,16 @@
 [data-swap="push"] .v9-swap-in { animation: v9-sw-side 300ms var(--v9-ease) both; }
 /* Herb (the owner's choice): the crest grows from its stripe's foot into the header (TeamStripes.tsx), the rest fades in after it. */
 [data-swap="crest"] .v9-pasy-bd { animation: v9-sw-fade 260ms both; }
-[data-swap="crest"] .v9-swap-in { animation: v9-sw-fade 200ms 140ms both; }
+[data-swap="crest"] .v9-swap-in { animation: v9-blur-in 320ms 100ms ease-out backwards; }
 /* The phone has no stripes to slide or fly from: the words rise. */
-.v9-teamband[data-swap="slide"] .v9-swap-in, .v9-teamband[data-swap="crest"] .v9-swap-in { animation: v9-sw-fade 200ms both; }
+.v9-teamband[data-swap="slide"] .v9-swap-in, .v9-teamband[data-swap="crest"] .v9-swap-in { animation: v9-blur-in 320ms ease-out backwards; }
 .v9-teamband[data-swap="wipe"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent, var(--team) 30%, var(--team) 70%, transparent); animation: v9-sw-sweep 420ms var(--v9-ease) both; }
-/* The columns stand still under the band: only what is in them fades to the new team (or player). The
+/* The columns stand still under the band: only what is in them comes out of the mist with the new team (or player). The
    old content is gone at once, so nothing is ever drawn over anything else. */
-.v9-fadein { animation: v9-sw-fade 170ms ease-out both; }
+.v9-fadein { animation: v9-blur-in 320ms ease-out backwards; }
 /* Shown whole, once its fonts and crests are here (useCrestsReady). */
-.v9-teampage { transition: opacity 180ms; }
-.v9-teampage:not([data-ready]) { opacity: 0; transition: none; }
+.v9-teampage:not([data-ready]) { opacity: 0; }
+.v9-teampage[data-ready][data-late] { animation: v9-blur-in 320ms ease-out backwards; }
 
 /* The same slanted space for a crest outside the stripes (the phone's header). */
 .v9-tile { position: relative; display: block; overflow: hidden; transform: skewX(-16deg); margin-left: 18px; }

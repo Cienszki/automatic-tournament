@@ -8,6 +8,7 @@ import type { HeroX, Model } from '@/features/stats/domain/model';
 import { HeroWide } from '../../pieces/basics';
 import { contestsIn } from '../overview/data';
 import { apart, Big, Crest, Face, H, HeroIcon, heroName, line, MARK, Muted, MUTED, Num, Page, pct, Rows, type Hub, type S, Stand, To, usePager, usePlaces, Versus, wins, Words } from './parts';
+import { mist } from '../../mist';
 
 type Sort = 'contest' | 'picks' | 'bans' | 'wr';
 const SORTS = [['contest', 'W drafcie'], ['picks', 'Picki'], ['bans', 'Bany'], ['wr', 'Wygrane']] as const;
@@ -36,8 +37,8 @@ function Wall({ s, hub }: { s: S; hub: Hub }) {
       <div className="pt-3 flex flex-wrap justify-between gap-x-8"><Words items={ATTRS} on={attr} pick={setAttr} /><Words items={SORTS} on={by} pick={setBy} /></div>
       <div className={s.phone ? 'flex flex-col-reverse gap-8 mt-3' : 'flex-1 min-h-0 flex mt-3 gap-12'}>
         <div className="flex flex-wrap content-start shrink-0" style={{ width: W, gap: s.phone ? 4 : 5 }}>{list.map((x, i) => <button key={x.heroId} type="button" title={heroName(x.heroId)} onMouseEnter={() => setId(x.heroId)} onFocus={() => setId(x.heroId)} onClick={() => setId(x.heroId)} className="relative overflow-hidden outline-none" style={{ width: w, height: w * 0.5625, boxShadow: x === h ? '0 0 0 3px var(--accent)' : undefined, zIndex: x === h ? 2 : 1 }}><HeroWide heroId={x.heroId} width={w} style={{ filter: x === h ? undefined : `saturate(${1 - (i / list.length) * 0.75}) brightness(${1 - (i / list.length) * 0.35})` }} />{w > 62 && <b className="absolute right-0 bottom-0 px-1.5 text-white text-[13px] leading-[18px] tabular-nums" style={{ background: 'rgba(0,0,0,.72)' }}>{shown(x, by)}</b>}</button>)}</div>
-        <div className="flex-1 min-w-0 flex flex-col">
-          <Stand key={h.heroId} heroId={h.heroId} w="100%" h={s.phone ? 260 : s.h * 0.42} big />
+        <div key={h.heroId} className="sx-fresh flex-1 min-w-0 flex flex-col">
+          <Stand heroId={h.heroId} w="100%" h={s.phone ? 260 : s.h * 0.42} big />
           <span className="block mt-5"><Big text={heroName(h.heroId)} max={42} min={18} /></span>
           <div className="mt-3 flex gap-7"><Num v={h.picks} label="picków" max={34} /><Num v={h.bans} label="banów" max={34} /><Num v={h.picks ? pct(h.wr) : '–'} label="wygranych" max={34} style={MARK} /></div>
           <Rows className="mt-4" h={40} rows={[...h.players].sort((a, b) => b.games - a.games).slice(0, s.phone ? 4 : Math.max(2, Math.floor((s.h * 0.58 - 230) / 40))).map((x) => ({ id: x.player.id, player: x.player, name: x.player.name, value: wins(x.wins, x.games - x.wins), to: at.player(x.player) }))} />
@@ -105,8 +106,8 @@ function Steps({ s, hub }: { s: S; hub: Hub }) {
   return (
     <>
       <div className={s.phone ? 'overflow-x-auto' : 'pt-4'}><div style={{ width: s.phone ? d.steps.length * 50 : undefined }}><div className="mb-1.5"><Muted>Zaczynają</Muted>{strip(true)}</div>{strip(false)}<Muted>Odpowiadają</Muted></div></div>
-      <div className={s.phone ? 'mt-6' : 'flex-1 min-h-0 grid gap-x-12 items-end pb-3'} style={s.phone ? undefined : { gridTemplateColumns: '34% 24% minmax(0, 1fr)' }}>
-        <Stand key={a?.heroId} heroId={a?.heroId ?? 0} w="100%" h={s.phone ? 260 : s.h - (s.low ? 250 : 296)} big />
+      <div key={st.i} className={s.phone ? 'sx-fresh mt-6' : 'sx-fresh flex-1 min-h-0 grid gap-x-12 items-end pb-3'} style={s.phone ? undefined : { gridTemplateColumns: '34% 24% minmax(0, 1fr)' }}>
+        <Stand heroId={a?.heroId ?? 0} w="100%" h={s.phone ? 260 : s.h - (s.low ? 250 : 296)} big />
         <div className="self-center"><Big text={`${st.pick ? 'Pick' : 'Ban'} ${st.no}`} max={s.phone ? 40 : 60} /><Muted className="text-[16px]">{teamWord}</Muted>{a && <div className="mt-6"><Big text={heroName(a.heroId)} max={30} min={14} /><b className="font-logik-extended-bold leading-none block mt-1" style={{ ...MARK, fontSize: 64 }}>{pct(a.n / st.total)}</b><Muted>draftów</Muted></div>}</div>
         <div className="min-w-0 self-center"><Rows h={s.low ? 36 : 42} rows={rest.slice(0, s.phone ? 6 : Math.max(4, Math.floor((s.h - 390) / 42))).map((c) => ({ id: String(c.heroId), hero: c.heroId, name: heroName(c.heroId), value: `${c.n}×`, bar: c.n / (a?.n || 1) }))} /><p className="mt-4">Drużyna z pierwszym pickiem wygrywa <b style={MARK}>{pct(d.firstWr)}</b> gier</p></div>
       </div>
@@ -132,7 +133,7 @@ function Order({ s, hub }: { s: S; hub: Hub }) {
   const stepNow = d.steps[Math.round(o.at)];
   return (
     <>
-      <div className="flex items-end gap-6 pt-2" style={{ height: 168 }}><Stand key={h.heroId} heroId={h.heroId} w={170} h={156} /><span className="flex-1 min-w-0 pb-2"><Big text={heroName(h.heroId)} max={s.phone ? 26 : 44} min={15} /><Muted className="text-[16px]">zwykle około: {stepNow ? `${stepNow.pick ? 'pick' : 'ban'} ${stepNow.no}` : '–'}</Muted></span>{!s.phone && <span className="flex gap-10 pb-3"><Num v={h.bans} label="banów" max={36} /><Num v={h.picks} label="picków" max={36} /><Num v={h.picks ? pct(h.wr) : '–'} label="wygranych" max={36} style={MARK} /></span>}</div>
+      <div key={h.heroId} className="sx-fresh flex items-end gap-6 pt-2" style={{ height: 168 }}><Stand heroId={h.heroId} w={170} h={156} /><span className="flex-1 min-w-0 pb-2"><Big text={heroName(h.heroId)} max={s.phone ? 26 : 44} min={15} /><Muted className="text-[16px]">zwykle około: {stepNow ? `${stepNow.pick ? 'pick' : 'ban'} ${stepNow.no}` : '–'}</Muted></span>{!s.phone && <span className="flex gap-10 pb-3"><Num v={h.bans} label="banów" max={36} /><Num v={h.picks} label="picków" max={36} /><Num v={h.picks ? pct(h.wr) : '–'} label="wygranych" max={36} style={MARK} /></span>}</div>
       <div className={s.phone ? 'overflow-x-auto' : ''}><div className="relative" style={{ width: W, height: half * 2 + 30 }}>
         <Muted className="absolute left-0 top-0">Częściej wybierani</Muted><Muted className="absolute left-0 bottom-0">Częściej banowani</Muted>
         <span className="absolute inset-x-0" style={{ top: half + 14, borderTop: '2px solid var(--accent)' }} />
@@ -202,7 +203,7 @@ function Waves({ s, hub }: { s: S; hub: Hub }) {
           {top.map((q, i) => <g key={q.heroId} opacity={q === w ? 1 : 0.34} style={{ transition: 'opacity 160ms' }}><path d={line(q.share.map((v, k) => [x(k), y(v)] as const))} fill="none" stroke={hue(q.heroId)} strokeWidth={q === w ? 6 : 3} strokeLinecap="round" />{N === 1 && <circle cx={x(0)} cy={y(q.last)} r={5} fill={hue(q.heroId)} />}<path d={`M${x(N - 1)} ${y(q.last)}L${W - right + 6} ${ys[i]}`} stroke={hue(q.heroId)} strokeWidth={2} /></g>)}</svg>
         {top.map((q, i) => <button key={q.heroId} type="button" onMouseEnter={() => setHot(q.heroId)} onClick={() => setHot(q.heroId)} className="absolute flex items-center gap-2 text-left" style={{ left: W - right + 10, width: right - 10, top: ys[i] - 17, height: 34, opacity: q === w ? 1 : 0.7 }}><HeroIcon heroId={q.heroId} size={32} />{!s.phone && <span className="flex-1 min-w-0"><Big text={heroName(q.heroId)} max={15} min={8} style={{ color: 'var(--ink)' }} /></span>}</button>)}
       </div>
-      <div key={w.heroId} className={s.phone ? 'mt-6' : 'flex-1 min-w-0 flex flex-col justify-end pb-8'}><Stand heroId={w.heroId} w="100%" h={s.phone ? 230 : s.h * 0.5} big /><span className="block mt-5"><Big text={heroName(w.heroId)} max={36} min={15} /></span><span className="flex gap-8 mt-3"><Num v={pct(w.last)} label={hub.unit === 'week' ? 'w tym tygodniu' : 'w tej rundzie'} style={MARK} max={34} /><Num v={pct(h.contestRate > 1 ? 1 : h.contestRate)} label="w sezonie" max={34} /></span></div>
+      <div key={w.heroId} className={s.phone ? 'sx-fresh mt-6' : 'sx-fresh flex-1 min-w-0 flex flex-col justify-end pb-8'}><Stand heroId={w.heroId} w="100%" h={s.phone ? 230 : s.h * 0.5} big /><span className="block mt-5"><Big text={heroName(w.heroId)} max={36} min={15} /></span><span className="flex gap-8 mt-3"><Num v={pct(w.last)} label={hub.unit === 'week' ? 'w tym tygodniu' : 'w tej rundzie'} style={MARK} max={34} /><Num v={pct(h.contestRate > 1 ? 1 : h.contestRate)} label="w sezonie" max={34} /></span></div>
     </div>
   );
 }
@@ -231,7 +232,7 @@ function Company({ s, hub }: { s: S; hub: Hub }) {
   const col = (list: ReturnType<typeof of>, title: string, right?: boolean) => <div className="min-w-0 self-center"><H className={right || s.phone ? 'text-[19px] mb-1' : 'text-[19px] mb-1 text-right'}>{title}</H>{list.slice(0, n).map((x) => <button key={x.id} type="button" onClick={() => setId(x.id)} className="sx-li w-full flex items-center gap-4" style={{ height: 60, flexDirection: right || s.phone ? 'row' : 'row-reverse', textAlign: right || s.phone ? 'left' : 'right' }}><HeroWide heroId={x.id} width={78} /><span className="flex-1 min-w-0"><Big text={heroName(x.id)} max={18} min={9} style={{ color: 'var(--ink)' }} /><Muted className="text-[13px]">{x.p.n === 1 ? '1 gra' : `gry: ${x.p.n}`}</Muted></span><b className="font-logik-extended-bold tabular-nums text-[24px]" style={{ color: strength(x.p) >= 0.5 ? 'var(--win)' : 'var(--loss)' }}>{wins(x.p.w, x.p.n - x.p.w)}</b></button>)}</div>;
   return (
     <>
-      <div className="pt-3 sx-crests !gap-x-2 !flex-nowrap overflow-x-auto [scrollbar-width:none]">{most.map((x) => <button key={x.heroId} type="button" title={heroName(x.heroId)} aria-pressed={x.heroId === id} onClick={() => setId(x.heroId)} className="shrink-0"><HeroIcon heroId={x.heroId} size={34} /></button>)}</div>
+      <div className="pt-3 sx-crests !gap-x-2 !flex-nowrap overflow-x-auto [scrollbar-width:none]">{most.map((x) => <button key={x.heroId} type="button" title={heroName(x.heroId)} aria-pressed={x.heroId === id} onClick={() => mist(() => setId(x.heroId))} className="shrink-0"><HeroIcon heroId={x.heroId} size={34} /></button>)}</div>
       <div key={id} className={s.phone ? 'mt-4 flex flex-col gap-8' : 'flex-1 min-h-0 grid gap-x-10'} style={s.phone ? undefined : { gridTemplateColumns: '1fr minmax(0, 1.25fr) 1fr' }}>
         {!s.phone && col(of(pairs.withs, true), 'Najlepiej u boku')}
         <div className="min-w-0 text-center flex flex-col justify-end pb-4"><Stand heroId={id} w="100%" h={s.phone ? 280 : s.h - 226} big wide={1.15} /><span className="block mt-5"><Big text={heroName(id)} max={46} min={18} /></span><span className="flex justify-center gap-10 mt-2"><Num v={h.picks} label="picków" max={32} /><Num v={pct(h.wr)} label="wygranych" max={32} style={MARK} /></span></div>

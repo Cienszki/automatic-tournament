@@ -12,6 +12,7 @@ import { TEAMS, type Ranks } from '../overview/data';
 import { achievementText } from '../overview/words';
 import { Stripes } from '../overview/Stripes';
 import { Big, Crest, Face, H, heroName, Kicker, MARK, metric, type MetricKey, Muted, MUTED, Page, type PlayerX, ROLE_ITEMS, ROLE_LABEL, Rows, showAvg, Stand, To, topHero, topHeroOfTeam, usePager, usePlaces, Words } from './parts';
+import { mist } from '../../mist';
 
 // -- Rankingi ----------------------------------------------------------------------------------------------
 
@@ -106,7 +107,7 @@ export function LiderzyPodium() {
         <div className={s.phone ? 'flex flex-col gap-6' : 'flex-1 min-h-0 grid gap-x-10 pt-4 pb-3'} style={s.phone ? undefined : { gridTemplateColumns: '23% minmax(0, 1fr) 25%' }}>
           {stats}
           <div className="min-w-0 flex flex-col">
-            <div className="flex flex-wrap items-end justify-between gap-x-8"><div className="min-w-0 flex-1"><Big text={metric(key).label} max={s.phone ? 30 : 46} min={16} /></div><Words items={MODES} on={mode} pick={setMode} /></div>
+            <div className="flex flex-wrap items-end justify-between gap-x-8"><div className={s.phone ? 'w-full mb-2' : 'min-w-0 flex-1'}><Big text={metric(key).label} max={s.phone ? 30 : 46} min={16} /></div><Words items={MODES} on={mode} pick={setMode} /></div>
             <div key={`${key}${mode}${role}`} className="flex-1 flex items-end mt-2" style={{ gap: s.phone ? 4 : 12 }}>
               {[1, 0, 2].map((n) => { const r = rows[n]; if (!r) return <span key={n} className="flex-1" />; const first = n === 0; return (
                 <To key={r.player.id} to={at.player(r.player)} className="block min-w-0 text-center" style={{ flex: first ? '1.35 1 0' : '1 1 0' }}>
@@ -211,7 +212,7 @@ function Piatka({ s, hub }: { s: import('./parts').S; hub: import('./parts').Hub
       <ol style={{ borderTop: '1px solid var(--line-strong)' }} className={s.phone ? 'mt-10' : ''}>
         {pg.rows.map(({ p, five }) => (
           <li key={p.key} className="sx-li" data-on={p.key === x.slice?.key ? '' : undefined} style={{ height: row }}>
-            <button type="button" className="sx-row" onClick={() => x.setKey(p.key)}>
+            <button type="button" className="sx-row" onClick={() => mist(() => x.setKey(p.key))}>
               <span className="font-bold shrink-0" style={{ width: s.phone ? 74 : '13%' }}>{s.phone ? p.short : p.label}</span>
               <span className="flex-1 grid grid-cols-5 gap-x-4">{five.map((e, i) => <span key={i} className="flex items-center gap-2 min-w-0">{e && <><Face p={e.player} size={28} />{!s.phone && <span className="flex-1 min-w-0"><Big text={e.player.name} max={14} min={8} style={{ color: 'var(--ink)', fontFamily: 'inherit' }} /></span>}{!s.phone && <b className="tabular-nums">{e.avg.toFixed(1)}</b>}</>}</span>)}</span>
             </button>
@@ -252,7 +253,7 @@ export function OsiagnieciaGablota() {
       const cell = s.phone ? 0 : (s.h - 40) / Math.ceil(list.length / cols);
       const d = s.phone ? 74 : Math.min(150, cell - 50);
       const detail = u && (
-        <div key={a.a.id} className="min-w-0 flex flex-col" style={{ height: s.phone ? undefined : '100%' }}>
+        <div key={a.a.id} className="sx-fresh min-w-0 flex flex-col" style={{ height: s.phone ? undefined : '100%' }}>
           <Stand heroId={u.perf?.heroId || topHero(u.player)} w="100%" h={s.phone ? 230 : Math.max(180, s.h * 0.44)} wide={1.1} big />
           <div className="mt-4"><Big text={a.a.name} max={34} min={16} /></div>
           <Kicker>{achievementText(a.a, topTier(a))}</Kicker>

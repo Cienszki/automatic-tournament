@@ -2,12 +2,11 @@
 
 // Design round 10 (WP-98): the two new versions of every stats page, and the ten quick games.
 
-import dynamic from 'next/dynamic';
 import type React from 'react';
+import { late } from '../../late';
 
 type Module = Record<string, React.ComponentType>;
-const Wait = () => <div className="ov" />;
-const from = (load: () => Promise<unknown>) => (name: string) => dynamic(() => load().then((m) => (m as Module)[name]), { ssr: false, loading: Wait });
+const from = (load: () => Promise<unknown>) => (name: string) => late(() => load().then((m) => (m as Module)[name]), 'ov');
 const o = from(() => import('./overviewPages'));
 const r = from(() => import('./recordPages'));
 const p = from(() => import('./playerPages'));

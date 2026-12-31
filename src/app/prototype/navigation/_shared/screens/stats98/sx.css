@@ -36,10 +36,12 @@
 .sx-ok { background: color-mix(in srgb, var(--win) 78%, #000) !important; color: #fff !important; }
 .sx-bad { background: color-mix(in srgb, var(--loss) 78%, #000) !important; color: #fff !important; }
 .sx-near { background: #a87a14 !important; color: #fff !important; }
+/* What the pointer or a choice changed comes out of the mist; its hero has an entrance of its own. */
+.sx-fresh > :not(.sx-stand) { animation: ov-up 340ms ease-out backwards; }
 @keyframes sx-shake { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
 .sx-shake { animation: sx-shake 260ms; }
 .sx svg text { font-family: inherit; }
-@media (prefers-reduced-motion: reduce) { .sx-shake { animation: none; } .sx *, .sx *::before, .sx *::after { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sx-shake, .sx-fresh > * { animation: none; } .sx *, .sx *::before, .sx *::after { transition: none !important; } }
 /* A laptop's window: the same page a little smaller, as big screens already get it larger. */
 @container pane (min-width: 1024px) and (max-width: 1239px) { .ov.sx { --ov-z: .87; zoom: .87; } }
 @container pane (min-width: 1240px) and (max-width: 1420px) { .ov.sx { --ov-z: .94; zoom: .94; } }

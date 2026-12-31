@@ -11,6 +11,7 @@ import { ROLE_LABEL } from '@/features/stats/domain/season';
 import { cn } from '@/lib/utils';
 import { useIsLight, usePersona, useSeason } from '../../context';
 import { teamColor } from '../../fixtures/crests';
+import { mist } from '../../mist';
 import { HeroIcon, useBox } from '../../pieces/basics';
 import { hubOf, type Hub } from '../overview/data';
 import { Big, Crest, Face, Figure, heroName, MARK, MUTED, To, usePlaces } from '../overview/kit';
@@ -37,7 +38,7 @@ export const useHub = (): Hub => hubOf(useSeason());
 
 /** One switch for every page: words, the chosen one underlined. */
 export function Words<T extends string>({ items, on, pick, className, label }: { items: readonly (readonly [T, string])[]; on: T; pick: (v: T) => void; className?: string; label?: string }) {
-  return <div role="group" aria-label={label} className={cn('sx-words', className)}>{items.map(([v, text]) => <button key={v} type="button" aria-pressed={v === on} onClick={() => pick(v)}>{text}</button>)}</div>;
+  return <div role="group" aria-label={label} data-keep="" className={cn('sx-words', className)}>{items.map(([v, text]) => <button key={v} type="button" aria-pressed={v === on} onClick={() => { if (v !== on) mist(() => pick(v)); }}>{text}</button>)}</div>;
 }
 export const ROLE_ITEMS = [['', 'Wszyscy'], ['Carry', 'Carry'], ['Mid', 'Mid'], ['Offlane', 'Offlane'], ['Soft Support', 'Soft support'], ['Hard Support', 'Hard support']] as const;
 
@@ -49,7 +50,7 @@ export const Muted = ({ children, className }: { children: React.ReactNode; clas
 /** A hero on the page, on its own shadow. */
 export function Stand({ heroId, w, h, wide = 1.1, className, i = 0, melt, big, style }: { heroId: number; w: number | string; h: number | string; wide?: number; className?: string; i?: number; melt?: boolean; big?: boolean; style?: React.CSSProperties }) {
   return (
-    <span className={cn('ov-up relative block shrink-0', className)} style={{ width: w, height: h, ['--i' as string]: i, ...style }}>
+    <span className={cn('sx-stand ov-up relative block shrink-0', className)} style={{ width: w, height: h, ['--i' as string]: i, ...style }}>
       {!melt && <span className="ov-floor" style={{ left: '10%', right: '10%', bottom: -10, height: 26 }} />}
       {heroId > 0 && <Figure heroId={heroId} w={big ? 1080 : 640} wide={wide} className={cn('ov-shade', melt && 'ov-melt')} />}
     </span>
@@ -72,7 +73,7 @@ export function Rows({ rows, h = 44, cols = 1, on, pick, hover, className, gap =
   const at = usePlaces();
   const face = Math.min(36, h - 10);
   return (
-    <ol className={cn('grid', className)} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${Math.ceil(rows.length / cols)}, ${h}px)`, gridAutoFlow: 'column', columnGap: gap }}>
+    <ol data-keep={pick ? '' : undefined} className={cn('grid', className)} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${Math.ceil(rows.length / cols)}, ${h}px)`, gridAutoFlow: 'column', columnGap: gap }}>
       {rows.map((r) => {
         const inner = (
           <>
@@ -84,7 +85,7 @@ export function Rows({ rows, h = 44, cols = 1, on, pick, hover, className, gap =
         );
         return (
           <li key={r.id} className="sx-li" data-on={on === r.id ? '' : undefined}>
-            {pick ? <button type="button" aria-pressed={on === r.id} className="sx-row" onClick={() => pick(r.id)} onMouseEnter={hover ? () => pick(r.id) : undefined}>{inner}</button>
+            {pick ? <button type="button" aria-pressed={on === r.id} className="sx-row" onClick={() => { if (on !== r.id) mist(() => pick(r.id)); }} onMouseEnter={hover ? () => pick(r.id) : undefined}>{inner}</button>
               : <To to={r.to ?? (r.player ? at.player(r.player) : r.team ? at.team(r.team) : undefined)} className="sx-row">{inner}</To>}
             {r.bar !== undefined && <span aria-hidden className="sx-bar ov-draw" style={{ width: `${Math.max(0, Math.min(1, r.bar)) * 100}%`, ['--c' as string]: r.color }} />}
           </li>
@@ -101,10 +102,10 @@ export function usePager<T>(list: readonly T[], per: number, key = ''): { rows: 
   const n = Math.max(1, Math.ceil(list.length / Math.max(1, per)));
   const at = Math.min(page, n - 1);
   const pager = n < 2 ? null : (
-    <span className="inline-flex items-center gap-2 tabular-nums">
-      <button type="button" aria-label="Poprzednie" className="sx-quiet" disabled={!at} onClick={() => setPage(at - 1)}><ChevronLeft className="w-5 h-5" /></button>
+    <span data-keep="" className="inline-flex items-center gap-2 tabular-nums">
+      <button type="button" aria-label="Poprzednie" className="sx-quiet" disabled={!at} onClick={() => mist(() => setPage(at - 1))}><ChevronLeft className="w-5 h-5" /></button>
       <Muted>{at + 1} z {n}</Muted>
-      <button type="button" aria-label="Następne" className="sx-quiet" disabled={at >= n - 1} onClick={() => setPage(at + 1)}><ChevronRight className="w-5 h-5" /></button>
+      <button type="button" aria-label="Następne" className="sx-quiet" disabled={at >= n - 1} onClick={() => mist(() => setPage(at + 1))}><ChevronRight className="w-5 h-5" /></button>
     </span>
   );
   return { rows: list.slice(at * per, (at + 1) * per), from: at * per, pager };
@@ -115,7 +116,7 @@ export function usePager<T>(list: readonly T[], per: number, key = ''): { rows: 
 export function Crests({ on, pick, size = 38, teams, className, off }: { on?: string; pick: (id: string) => void; size?: number; teams?: TeamX[]; className?: string; off?: string }) {
   const hub = useHub();
   const list = teams ?? hub.model.teams.filter((x) => x.games.length);
-  return <div className={cn('sx-crests', className)}>{list.map((x) => <button key={x.id} type="button" title={x.name} aria-label={x.name} aria-pressed={x.id === on} disabled={x.id === off} onClick={() => pick(x.id)}><Crest x={x} size={size} /></button>)}</div>;
+  return <div data-keep="" className={cn('sx-crests', className)}>{list.map((x) => <button key={x.id} type="button" title={x.name} aria-label={x.name} aria-pressed={x.id === on} disabled={x.id === off} onClick={() => { if (x.id !== on) mist(() => pick(x.id)); }}><Crest x={x} size={size} /></button>)}</div>;
 }
 /** The chosen player or team, remembered from version to version while the page is open. */
 const chosen = new Map<string, string>();

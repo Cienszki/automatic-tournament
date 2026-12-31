@@ -10,6 +10,7 @@ import { opponentOf, topPerfs } from '@/features/stats/domain/rank';
 import { fmtDay } from '@/features/stats/domain/season';
 import { buildFacts, pickFacts } from '@/features/stats/domain/teasers';
 import { Big, Crest, Face, Figure, H, HeroIcon, heroName, Kicker, MARK, metric, type MetricKey, Muted, MUTED, Page, type PlayerX, Rows, type S, showAvg, Stand, To, topHero, useHub, usePager, usePlaces, Words } from './parts';
+import { mist } from '../../mist';
 
 const BY_GROUP: Record<string, MetricKey[]> = {
   combat: ['kills', 'assists', 'kda', 'streak', 'heroDamage', 'hdpm', 'multi', 'score'],
@@ -75,7 +76,7 @@ export function RekordyPoscig() {
                 {!s.phone && <span className="shrink-0 w-[18%]"><Big text={top[0].player?.name ?? ''} max={16} min={9} style={{ color: 'var(--ink)' }} /></span>}
               </button>
             </li>); })}</ol>
-          <div key={cur.k} className="relative min-w-0 flex flex-col">
+          <div key={cur.k} className="sx-fresh relative min-w-0 flex flex-col">
             <Stand heroId={p.heroId} w="100%" h={s.phone ? 260 : s.h * 0.56} big />
             <div className="mt-4 flex items-center gap-4"><Face p={p.player} size={76} /><To to={at.player(p.player)} className="flex-1 min-w-0"><Big text={p.player?.name ?? ''} max={34} className="ov-name" /><span className="block">{p.team?.name}</span></To></div>
             <To to={at.match(p.game.matchId)} className="block mt-3"><span className="ov-name" style={MUTED}>{about(p)}, {fmtDay(p.game.start)}</span></To>
@@ -173,9 +174,9 @@ export function HistorieScena() {
   return (
     <Page>{(s) => (
       <div className={s.phone ? 'relative' : 'relative flex-1 min-h-0 flex flex-col pt-4 pb-3'}>
-        <div className="flex gap-1.5 items-center">{list.map((x, k) => <button key={x.id} type="button" aria-label={x.kicker} onClick={() => setI(k)} className="flex-1 py-2"><span className="block h-[3px] relative overflow-hidden" style={{ background: 'var(--line-strong)' }}>{k < i && <span className="absolute inset-0" style={{ background: 'var(--accent)' }} />}{k === i && <span key={`${i}${held}`} className="absolute inset-0 origin-left" style={{ background: 'var(--accent)', animation: held ? undefined : 'ov-draw 6s linear both' }} />}</span></button>)}
+        <div className="flex gap-1.5 items-center">{list.map((x, k) => <button key={x.id} type="button" aria-label={x.kicker} onClick={() => mist(() => setI(k))} className="flex-1 py-2"><span className="block h-[3px] relative overflow-hidden" style={{ background: 'var(--line-strong)' }}>{k < i && <span className="absolute inset-0" style={{ background: 'var(--accent)' }} />}{k === i && <span key={`${i}${held}`} className="absolute inset-0 origin-left" style={{ background: 'var(--accent)', animation: held ? undefined : 'ov-draw 6s linear both' }} />}</span></button>)}
           <button type="button" className="sx-quiet ml-2" aria-label={held ? 'Wznów' : 'Zatrzymaj'} onClick={() => setHeld(!held)}>{held ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}</button></div>
-        <button type="button" key={f.id} onClick={() => setI((i + 1) % list.length)} className={s.phone ? 'relative block w-full text-left' : 'relative flex-1 min-h-0 block w-full text-left'} style={{ height: s.phone ? 560 : undefined }}>
+        <button type="button" key={f.id} onClick={() => mist(() => setI((i + 1) % list.length))} className={s.phone ? 'relative block w-full text-left' : 'relative flex-1 min-h-0 block w-full text-left'} style={{ height: s.phone ? 560 : undefined }}>
           {f.heroId ? <span className="ov-side absolute" style={s.phone ? { right: '-6%', bottom: 0, width: '92%', height: 300 } : { right: '2%', top: '2%', bottom: 8, width: '48%' }}><span className="ov-floor" style={{ left: '14%', right: '14%', bottom: -10, height: 36 }} /><Figure heroId={f.heroId} className="ov-shade" /></span>
             : <span className="ov-side absolute grid place-items-center" style={{ right: 0, top: 0, bottom: 0, width: '46%' }}><Who f={f} size={s.phone ? 150 : 320} /></span>}
           <span className="ov-up relative flex flex-col justify-center h-full" style={{ width: s.phone ? '100%' : '56%', justifyContent: s.phone ? 'flex-start' : 'center' }}>
@@ -211,7 +212,7 @@ export function HistorieGazeta() {
             </article>
             <ul className={s.phone ? 'mt-6' : 'grid grid-cols-3 gap-x-8'} style={s.phone ? undefined : { gridTemplateRows: `repeat(${n / 3}, minmax(0, 1fr))` }}>
               {list.filter((x) => x !== f).slice(0, n).map((x) => (
-                <li key={x.id} className="sx-li min-w-0"><button type="button" onClick={() => setId(x.id)} className="sx-row !items-center py-2"><Who f={x} size={s.low ? 36 : 48} /><span className="flex-1 min-w-0"><Muted className="block text-[13px]">{x.kicker}</Muted><Big text={x.big} max={26} style={MARK} className="!leading-tight" /><span className="block font-bold leading-tight text-[15px]">{x.title}</span>{!s.low && x.sub && <Muted className="block text-[13px] leading-snug">{x.sub}</Muted>}</span></button></li>
+                <li key={x.id} className="sx-li min-w-0"><button type="button" onClick={() => mist(() => setId(x.id))} className="sx-row !items-center py-2"><Who f={x} size={s.low ? 36 : 48} /><span className="flex-1 min-w-0"><Muted className="block text-[13px]">{x.kicker}</Muted><Big text={x.big} max={26} style={MARK} className="!leading-tight" /><span className="block font-bold leading-tight text-[15px]">{x.title}</span>{!s.low && x.sub && <Muted className="block text-[13px] leading-snug">{x.sub}</Muted>}</span></button></li>
               ))}
             </ul>
           </div>

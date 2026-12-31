@@ -32,6 +32,8 @@ import { useStatsCategories } from './Rows';
 import { SchedulePage } from './Schedule';
 import { SearchDialog } from './Search';
 import { useWarmPictures } from './warm';
+import { HeroMotionPicker } from '../../_shared/screens/overview/heroMotion';
+import { useWarmPages } from '../../_shared/late';
 import { byPages, schedSteps, stepAt } from './scheduleCut';
 import { PageTabs, usePageTabs, type TabRow } from './Selectors';
 import { Start } from './Start';
@@ -273,6 +275,7 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
     return () => { cancelAnimationFrame(frame); window.clearTimeout(late); };
   }, []);
   useWarmPictures(season, mine, !booting);
+  useWarmPages(!booting);
   // The page's colour for the scroll bar, which belongs to the document, outside the theme.
   useEffect(() => {
     const el = document.querySelector('.v9');
@@ -300,6 +303,7 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
 
   return (
     <NavScope over={over}>
+      <HeroMotionPicker />
       <div className={cn('v9 relative', scrolled && 'v9-scrolled')} data-booting={booting ? '' : undefined} data-layout="side" data-light={light ? '' : undefined}
         data-band={tabs ? tabs.length : undefined} data-phone={phoneNo || undefined} data-phone-tabs={tabsOff ? 'off' : undefined}
         style={{ ['--v9-side' as string]: `${side.width}px` }}>

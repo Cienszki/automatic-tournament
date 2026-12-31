@@ -3,13 +3,13 @@
 // Statystyki: the hub of the season and all 23 live pages, drawn at the season's
 // moment. Rankingi is rebuilt: the live one reads Firestore.
 
-import dynamic from 'next/dynamic';
 import React from 'react';
 import { LIVE_PAGES, PAGE_BY_ID, pageTitle } from '../catalog';
 import { ScaledStage } from '@/components/ui/ScaledStage';
 import { performanceRankings, RANKING_ROLES } from '@/features/stats';
 import { cn } from '@/lib/utils';
 import { useSeason } from '../context';
+import { late } from '../late';
 import { PlaceLink } from '../nav';
 import { Empty, useBox } from '../pieces/basics';
 import { HeroButtons } from '../pieces/links';
@@ -21,8 +21,7 @@ import { NotFoundScreen } from './NotFoundScreen';
 import { Screen, type ScreenProps } from './Screen';
 import { GAME_VIEWS, VERSIONS } from './stats98';
 
-const Wait = () => <div className="h-full" />;
-const VIEWS = new Map(LIVE_PAGES.filter((p) => p.id !== 'rankingi').map((p) => [p.id, dynamic(p.load, { ssr: false, loading: Wait })]));
+const VIEWS = new Map(LIVE_PAGES.filter((p) => p.id !== 'rankingi').map((p) => [p.id, late(() => p.load().then((m) => ('default' in m ? m.default : m) as React.ComponentType))]));
 
 /**
  * The live pages are laid out for a fixed height and never scroll. A pane that is too low scrolls the

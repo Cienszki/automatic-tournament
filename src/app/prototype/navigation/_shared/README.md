@@ -144,3 +144,5 @@ White text belongs only on `--accent`, on `#0b0b10` bands and on hero art. Headi
 - `season.team(null)` is `null`; ids of teams not signed up yet resolve to nothing.
 - Copy rules: sentence case, "drużyna", Dota terms in English, plurals through ICU.
 - The picker sits bottom right; the frame lifts it above the phone's tab bar with `usePickerCorner`.
+
+**Heroes that come and move (WP-98).** `screens/overview/heroMotion.tsx`: the picker's "Wejście bohatera" (`x-hero-in`: Obecne, Mgła, Z cienia, Teleport) and "Ruch bohaterów" (`x-hero-move`). The loops are Valve's `videos/dota_react/heroes/renders/<hero>.webm`; small copies (720 px, about 0.6 MB each, 93 MB in all) are read from `public/prototype-heroes`, which is not in git, and Valve's own file is used where one is missing. `mist.ts` is the "mgła" of a choice made inside a page; `late.tsx` loads a page's code ahead, so a page change always has a page to draw.
