@@ -9,4 +9,4 @@
 export { winnerPicks, type Prediction, type WinnerPicks } from './domain/games';
 export type { LineWords } from './domain/lines';
 export { memberTeam, type MemberTeam } from './domain/member';
-export { buildStart, phaseOf, type StartPage } from './domain/page';
+export { buildStart, phaseOf, type PrizeLine, type StartPage } from './domain/page';

@@ -124,6 +124,7 @@ export const API = {
   '/api/stats/img': { callers: ['src/components/stats-lab/kit.tsx', 'src/components/teams-section/fit.ts'], reason: 'same-origin copies of images the stats pages draw onto a canvas' },
   '/api/v1/live': { callers: ['src/features/site/components/live.tsx'], reason: 'the matches being played, asked for only while one is played or about to start (ADR-16, WP-09c)' },
   '/api/v1/search': { callers: ['src/features/site/components/SearchDialog.tsx'], reason: "the frame's search index, loaded the first time search opens (WP-09b)" },
+  '/api/v1/start/team': { callers: ['src/features/start/components/Member.tsx'], reason: "a member's own part of Start, asked for after the page is shown (WP-10)" },
   '/api/v1/me/places': { callers: ['src/features/site/components/use-visitor.ts'], reason: "the frame's per-person places: the visitor's team, caster and staff roles (WP-09b)" },
   '/api/v1/stats/dataset': { planned: 'WP-09f points the stats hub at it', reason: "the stats hub's dataset computed from PostgreSQL, built ahead of the move" },
   '/api/rules-assistant': { callers: ['src/features/content/components/rules/talk.ts'], reason: 'the AI that answers questions about the rules' },

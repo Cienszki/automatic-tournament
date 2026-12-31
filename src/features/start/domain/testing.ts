@@ -16,7 +16,7 @@ import { buildStart, type StartPage } from './page';
 
 const TEAMS = ['a', 'b', 'c', 'd'];
 export const WORDS = {
-  t: createTranslator({ locale: 'pl', messages, namespace: 'schedule' }), r: createTranslator({ locale: 'pl', messages, namespace: 'rounds' }), walkover: 'Walkower',
+  t: createTranslator({ locale: 'pl', messages, namespace: 'schedule' }), r: createTranslator({ locale: 'pl', messages, namespace: 'rounds' }), walkover: 'walkower', fit: (name: string) => name.length,
 } as unknown as LineWords;
 
 export interface World {
@@ -63,7 +63,7 @@ export function world(w: World = {}): { shell: TournamentShellRow; season: Seaso
   return { shell, season, view: buildTablesView(schedule, data, stages) };
 }
 
-export const aStart = (w: World = {}): StartPage => buildStart({ ...world(w), picks: { total: 0, byTeam: {} } }, WORDS);
+export const aStart = (w: World = {}): StartPage => buildStart({ ...world(w), picks: { total: 0, byTeam: {} }, prizes: { lines: [], page: false } }, WORDS);
 
 export const inGroup = (id: string, a: string, b: string, over: Partial<ScheduleRows['matches'][number]> = {}) => matchRow({ id, groupId: 'g', teamAId: a, teamBId: b, bestOf: 2, ...over });
 

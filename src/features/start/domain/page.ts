@@ -28,8 +28,13 @@ export interface RecordCard {
   date: string;
 }
 
+/** One of the one or two prizes that stand on Start itself: with more they have a page of their own. */
+export interface PrizeLine { id: string; title: string; /** Nothing but money: written large. */ cash: boolean; items: { name: string; quantity: number; image: string | null }[]; /** Who won it. */ team: string | null }
+
 export interface StartPage {
   phase: Phase;
+  /** The tournament's time zone. */
+  zone: string;
   hero: StartHero;
   words: StartWords;
   teams: StartTeam[];
@@ -46,9 +51,12 @@ export interface StartPage {
   deck: FanCard[];
   /** Matches to come that nobody casts, for a caster: the first of them and how many. */
   uncast: { count: number; lines: MatchLine[] };
+  prizes: PrizeLine[];
+  /** Prizes have a page of their own. */
+  prizesPage: boolean;
 }
 
-export interface StartInput { shell: TournamentShellRow; season: TeamsSeason; view: TablesView; picks: WinnerPicks }
+export interface StartInput { shell: TournamentShellRow; season: TeamsSeason; view: TablesView; picks: WinnerPicks; prizes: { lines: PrizeLine[]; page: boolean } }
 
 /** The team that won the tournament, once nothing is left to play; null before. */
 export function championOf(season: TeamsSeason, view: TablesView): string | null {
@@ -92,7 +100,7 @@ function recordCard({ shell, season }: Pick<StartInput, 'shell' | 'season'>): Re
   };
 }
 
-export function buildStart({ shell, season, view, picks }: StartInput, words: LineWords): StartPage {
+export function buildStart({ shell, season, view, picks, prizes }: StartInput, words: LineWords): StartPage {
   const { schedule } = view;
   const { registration } = shell.settings;
   const { features, theme } = shell;
@@ -101,7 +109,7 @@ export function buildStart({ shell, season, view, picks }: StartInput, words: Li
   const before = beforeOf({ shell, season });
   const uncast = schedule.season.matches.filter((m) => m.status === 'upcoming' && m.at !== null && m.a && m.b && m.casters.length === 0).sort((a, b) => a.at! - b.at!);
   return {
-    phase, hero: startHero(shell.presentation, theme), words: startWords(shell.presentation, shell), teams: startTeams(season, shell.locale, theme),
+    phase, zone: shell.timeZone, hero: startHero(shell.presentation, theme, shell.name), words: startWords(shell.presentation, shell), teams: startTeams(season, shell.locale, theme),
     moments: { before, live: liveLines(schedule, words), champion: champion ? { team: champion, final: finalOf(view, champion) } : null, next: nextLines(schedule, words) },
     stages: stagesOf({ view, registration, status: shell.status, over: phase === 'over' }), closes: before?.closes ?? null,
     now: stageNow({ view, places: season.places ?? {}, drawn: season.drawn, over: phase === 'over' }, words),
@@ -109,6 +117,7 @@ export function buildStart({ shell, season, view, picks }: StartInput, words: Li
     pickem: features.pickem.enabled ? pickemTeaser(season, picks, { champion, deadline: features.pickem.submissionDeadline }) : null,
     fantasy: features.fantasy.enabled ? bestFive(season, schedule, theme) : null, deck: features.cards.enabled ? lastCards(season.model, shell.formatPreset) : [],
     uncast: { count: uncast.length, lines: uncast.slice(0, 4).map((m) => matchLine(schedule, m, words)) },
+    prizes: prizes.lines, prizesPage: prizes.page,
   };
 }
 

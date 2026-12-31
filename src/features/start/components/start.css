@@ -1,0 +1,57 @@
+/* What the parts of Start share, the stages and the sign to go on (parts.tsx, Stage.tsx, StartScreen.tsx). Colours only
+   through the theme's variables. */
+
+.start-crest { flex: none; display: block; }
+.start-avatar { flex: none; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font-weight: 700; font-size: max(9px, var(--size) * .36); color: var(--site-text); background: var(--site-accent-wash); }
+/* Names as large as their room, from widths the server measured: on one line, or on two once one would be under half its size. */
+.start-line, .start-name { display: block; width: 100%; min-width: 0; container-type: inline-size; line-height: 1.1; }
+.start-line > span { display: block; white-space: nowrap; font-size: min(var(--max), 99cqw / var(--em)); }
+.start-name { line-height: 1.02; text-wrap: balance; } .start-name > span { --one: min(var(--max), 100cqw / var(--w1)); display: inline-block; vertical-align: top; font-size: max(var(--one), min(clamp(0px, (var(--max) * .5 - var(--one)) * 1000, var(--max) * .7), 100cqw / var(--w2))); }
+
+/* -- Etap turnieju: the stages as one line across the whole width; on a phone, one under another -- */
+.start-steps { display: flex; }
+.start-step { position: relative; flex: 1 1 0; min-width: 0; padding: 20px 16px 0 0; color: var(--site-muted); }
+.start-step:last-child { flex: 0 0 auto; padding-right: 0; }
+.start-step::before { content: ""; position: absolute; left: 18px; right: 6px; top: 5px; height: 2px; background: var(--site-line-strong); }
+.start-step:last-child::before { display: none; }
+.start-step[data-state="done"] { color: var(--site-text); }
+.start-step[data-state="done"]::before { background: color-mix(in srgb, var(--site-accent) 70%, transparent); }
+.start-step[data-state="now"] { color: var(--site-heading); }
+.start-step-dot { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--site-surface); box-shadow: inset 0 0 0 2px var(--site-line-strong); color: #fff; }
+.start-step[data-state="done"] .start-step-dot { background: var(--site-accent); box-shadow: none; }
+.start-step[data-state="now"] .start-step-dot { background: var(--site-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--site-accent) 28%, transparent), 0 0 18px var(--site-accent); }
+.start-step-dot { display: grid; place-items: center; }
+.start-step-name { display: block; font-size: 13px; line-height: 1.25; text-transform: uppercase; letter-spacing: .06em; }
+.start-step-when { display: block; margin-top: 4px; font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--site-muted); } .start-step-when > b { font-weight: 600; color: var(--mark); } .start-step-when > b:not(:first-child) { margin-left: 8px; }
+@media (max-width: 639px) {
+  .start-steps { flex-direction: column; }
+  .start-step, .start-step:last-child { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 0 16px 26px; }
+  .start-step:last-child { padding-bottom: 0; }
+  .start-step::before { left: 5px; right: auto; top: 17px; bottom: 1px; width: 2px; height: auto; }
+  .start-step-dot { top: 1px; }
+  .start-step-name { min-width: 0; }
+  .start-step-when { margin-top: 0; text-align: right; }
+}
+
+/* The sign that the page goes on: a chevron at the foot of the first screen; it goes once the visitor scrolls. */
+.start-cue { display: none; }
+@media (min-width: 1024px) {
+  .start-cue { position: absolute; left: 50%; bottom: 8px; display: grid; place-items: center; width: 56px; height: 44px; margin-left: -28px; color: var(--site-heading); transition: opacity 300ms ease, transform 300ms ease; outline: none; }
+  .start-cue:hover { color: var(--mark); }
+  .start-cue:focus-visible { box-shadow: 0 0 0 2px var(--site-accent); border-radius: 4px; }
+  .start-cue > svg { width: 34px; height: 34px; animation: start-cue 2.2s ease-in-out infinite; }
+  .start-cue[data-gone] { opacity: 0; transform: translateY(6px); pointer-events: none; }
+}
+@media (min-width: 1024px) and (max-height: 800px) { .start-cue { bottom: 0; height: 36px; } }
+@keyframes start-cue { 0%, 100% { transform: translateY(-3px); opacity: .55; } 50% { transform: translateY(5px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .start-cue, .start-cue > svg { animation: none; transition: none; } }
+
+/* -- The caster's matches in two columns on a computer ------------------------------------------------ */
+@media (min-width: 1024px) { .start-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
+
+/* -- The round of the playoffs being played: the way to the final ------------------------------------- */
+.start-rounds { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 12px; font-size: 13px; white-space: nowrap; }
+.start-rounds > li { display: flex; align-items: center; color: var(--site-text); } .start-rounds > li + li::before { content: ""; width: 24px; height: 1px; margin-right: 12px; background: var(--site-line-strong); }
+.start-rounds > [data-state="done"] { color: var(--site-muted); } .start-rounds > [data-state="now"] { font-weight: 700; color: var(--site-heading); }
+.start-placings > div { display: flex; align-items: center; gap: 16px; min-width: 0; } .start-placings > div > :last-child { min-width: 0; }
+.start-placings small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--site-muted); } .start-placings b { display: block; font-size: 18px; text-transform: uppercase; color: var(--site-heading); }

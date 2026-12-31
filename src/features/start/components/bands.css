@@ -1,0 +1,71 @@
+/* The bands of Start below its first screen (Bands.tsx). Colours only through the theme's variables. */
+.bands { display: flex; flex-direction: column; gap: 64px; padding-block: 8px 88px; }
+.band-first { padding-block: 40px 8px; display: flex; flex-direction: column; gap: 40px; } .band-first:empty { display: none; }
+.band-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 64px; align-items: center; }
+.band-quiet { font-size: 13.5px; line-height: 1.4; color: var(--site-muted); font-variant-numeric: tabular-nums; }
+.band-ask-near.band-ask { margin-bottom: 8px; }
+.band-ask { margin: 0 0 16px; font-size: 24px; line-height: 1.15; color: var(--site-heading); }
+
+.band-play { display: inline-grid; place-items: center; height: 34px; padding-inline: 18px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--site-accent); } .band-play:is(:hover, :focus-visible) { filter: brightness(1.12); }
+
+/* Etap turnieju's lower half: what is on, and the results beside it. */
+.start-stage { padding-block: 40px 56px; }
+.start-now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 64px; margin-top: 48px; align-items: start; }
+.start-short > li { display: flex; align-items: center; gap: 14px; min-height: 45px; padding-inline: 10px; font-size: 15px; } .start-short > li + li { border-top: 1px solid var(--site-line); }
+.start-short > [data-mine] { background: var(--site-accent-wash); }
+.start-short-place { width: 20px; text-align: right; color: var(--site-muted); } .start-short-name { flex: 1; min-width: 0; font-weight: 600; line-height: 1.2; color: var(--site-text); } .start-short-rec { color: var(--site-muted); }
+.start-short-place, .start-short-rec, .start-short b { font-variant-numeric: tabular-nums; } .start-short b { width: 30px; text-align: right; font-size: 17px; color: var(--site-heading); }
+.start-placings { display: grid; gap: 22px; }
+
+/* One team, on the page itself, drawn like the record beside it. */
+.band-team { min-height: 236px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 36px; align-items: center; } .band-team:empty { display: block; }
+.band-team-name { color: var(--tournament-title); text-transform: uppercase; } .band-team-line { display: block; margin-top: 8px; font-size: 16px; color: var(--site-muted); font-variant-numeric: tabular-nums; }
+.band-team ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 24px; } .band-team li { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; }
+.band-player { text-align: center; font-size: 13.5px; font-weight: 600; color: var(--site-text); }
+
+/* The record beaten last. */
+.band-rec { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: center; }
+.band-rec-hero { position: relative; height: 236px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 66%, transparent); mask-image: linear-gradient(180deg, #000 66%, transparent); } .band-rec-hero > span { position: absolute; left: 50%; top: 0; width: 310px; height: 310px; transform: translateX(-50%); } .band-rec-hero img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; }
+.band-rec .band-ask { margin: 0; font-size: 17px; color: var(--mark); } .band-rec-value { margin-top: 6px; font-size: 68px; line-height: 1; color: var(--tournament-title); font-variant-numeric: tabular-nums; } .band-rec-label { margin-top: 4px; font-size: 16px; font-weight: 600; color: var(--site-text); }
+.band-holder { display: flex; align-items: center; gap: 12px; margin-top: 14px; } .band-holder b { display: block; font-size: 16px; line-height: 1.2; color: var(--site-heading); } .band-holder .band-quiet { display: block; }
+
+/* The games, side by side. */
+.band-games { display: grid; gap: 48px 56px; } .band-games[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .band-games[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.band-shares { display: grid; gap: 12px; }
+.band-shares > li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 82px; align-items: center; gap: 14px; }
+.band-shares b { text-align: right; font-size: 22px; color: var(--site-heading); font-variant-numeric: tabular-nums; }
+.band-shares > li:first-child b { font-size: 27px; }
+.band-share > span { display: block; margin-bottom: 5px; font-size: 14.5px; font-weight: 600; line-height: 1.2; color: var(--site-text); }
+.band-share > i { display: block; height: 12px; width: calc(var(--n) * 100%); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 60%, transparent), var(--c)); clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+.band-shares > li:first-child .band-share > i { height: 20px; }
+.band-shares > [data-out] { filter: grayscale(1); opacity: .5; }
+.band-five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; height: 288px; align-items: end; }
+.band-five li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 288px; gap: 8px; outline: none; }
+.band-five i { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 100%; height: calc(44px + (var(--n) * var(--n)) * 122px); padding: 10px 0; font-style: normal; color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 92%, #000), color-mix(in srgb, var(--c) 42%, #000)); }
+.band-five b { font-size: 19px; line-height: 1; font-variant-numeric: tabular-nums; } .band-five i > svg { opacity: .8; }
+
+.band-five [data-top] .band-player { color: var(--mark); }
+.band-fan { position: relative; display: grid; place-items: center; }
+.band-fan > span { position: absolute; left: 50%; top: 14px; margin-left: calc(var(--w) / -2); transform: translate(calc(var(--i) * var(--w) * .72), calc(var(--i) * var(--i) * 18px)) rotate(calc(var(--i) * 8deg)); transition: transform 260ms var(--site-ease); }
+.band-area:hover .band-fan > span { transform: translate(calc(var(--i) * var(--w) * .8), calc(var(--i) * var(--i) * 18px - 6px)) rotate(calc(var(--i) * 10deg)); }
+.band-game, .band-game > .band-area-in { display: flex; flex-direction: column; } .band-game > .band-area-in { flex: 1; }
+/* The title and its button on one line. */
+.band-game-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 34px; margin-bottom: 18px; } .band-game-head > .band-ask { margin: 0; min-width: 0; } .band-play { flex: none; }
+
+/* Nagrody, one or two: one quiet line, the metal only in the number. */
+.band-prizes { display: flex; flex-wrap: wrap; gap: 20px 72px; align-items: center; }
+.band-prizes > div { display: flex; align-items: center; gap: 18px; }
+.band-prizes [data-metal="gold"] { --m2: color-mix(in srgb, #e8b23a 86%, var(--tournament-title)); } .band-prizes [data-metal="silver"] { --m2: color-mix(in srgb, #9aa6b4 74%, var(--tournament-title)); }
+.band-mark { font-size: 40px; line-height: 1; color: var(--m2); }
+.band-prize { display: flex; align-items: center; gap: 14px; font-size: 18px; line-height: 1.2; color: var(--tournament-title); } .band-prize img { height: 58px; width: auto; max-width: 96px; object-fit: contain; } .band-prize [data-cash] { font-size: 30px; white-space: nowrap; }
+.band-won { display: flex; align-items: center; gap: 10px; padding-left: 18px; border-left: 1px solid var(--site-line-strong); font-size: 15px; font-weight: 600; color: var(--site-text); } .band-won:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 1500px) and (min-width: 1024px) { .band-game-head > .band-ask { font-size: 19px; } .band-game-head { gap: 10px; } .band-play { padding-inline: 13px; font-size: 10.5px; } }
+@media (max-width: 1023px) {
+  .bands { gap: 48px; padding-block: 8px 56px; } .band-first { padding-block: 24px 0; }
+  .band-two, .band-games[data-n], .start-now { grid-template-columns: minmax(0, 1fr); } .start-now { margin-top: 32px; } .start-stage { padding-block: 28px 40px; }
+  .band-team { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; min-height: 0; } .band-team > .start-crest { width: 84px !important; height: 84px !important; } .band-team-text { display: contents; } .band-team-name { align-self: center; } .band-team-line { grid-column: 1 / -1; margin: -8px 0 0; } .band-team ul { grid-column: 1 / -1; margin-top: 0; gap: 8px; }
+  .band-rec { grid-template-columns: 130px minmax(0, 1fr); gap: 14px; } .band-rec-hero { height: 190px; } .band-rec-hero > span { width: 220px; height: 220px; } .band-rec-value { font-size: 46px; }
+  .band-shares b { font-size: 19px; } .band-shares > li:first-child b { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .band-fan > span { transition: none; } }

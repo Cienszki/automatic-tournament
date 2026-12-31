@@ -13,6 +13,8 @@ export interface MatchLine {
   teams: [string | null, string | null];
   /** Their names, or where each comes from ("Zwycięzca półfinału"). */
   names: [string, string];
+  /** How wide each name is in capitals of the heading font on its best two lines, in ems. */
+  fits: [number, number];
   status: 'upcoming' | 'live' | 'done';
   bestOf: number;
   at: number | null;
@@ -36,14 +38,15 @@ export interface MomentLine extends MatchLine {
   stream: string | null;
 }
 
-export interface LineWords extends Words { walkover: string }
+export interface LineWords extends Words { walkover: string; /** How wide a name is, on two lines, in ems. */ fit: (name: string) => number }
 
 const inOrder = (a: SeasonMatch, b: SeasonMatch) => (a.at ?? Infinity) - (b.at ?? Infinity) || (a.id < b.id ? -1 : 1);
 
 export function matchLine({ season }: ScheduleView, m: SeasonMatch, words: LineWords): MatchLine {
   const kind = kindWords(words.t, m);
+  const names: [string, string] = [sideWords(words, season, m, 'a').text, sideWords(words, season, m, 'b').text];
   return {
-    id: m.slug, teams: [m.a, m.b], names: [sideWords(words, season, m, 'a').text, sideWords(words, season, m, 'b').text],
+    id: m.slug, teams: [m.a, m.b], names, fits: [words.fit(names[0]), words.fit(names[1])],
     status: m.status === 'bye' ? 'done' : m.status, bestOf: m.bestOf, at: m.at, day: m.at === null ? null : dayKey(m.at, season.timeZone),
     time: m.at === null ? null : timeWords(m.at, season), date: m.at !== null ? dayWords(m.at, season) : m.status === 'done' ? '' : untilWords(words.t, m, season),
     score: m.scoreA === null || m.scoreB === null ? null : [m.scoreA, m.scoreB], won: m.winnerId === null || m.status !== 'done' ? null : m.winnerId === m.a ? 0 : 1,

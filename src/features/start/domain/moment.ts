@@ -44,7 +44,7 @@ function liveNow({ live, next }: Moments, m: LiveMatch): LiveNow {
   const [a, b] = m.teams;
   const known = [...live, ...next].find((x) => x.id === m.id);
   const line = known ?? {
-    id: m.id, teams: [null, null], names: [a.name, b.name], status: 'live', bestOf: m.bestOf, at: null, day: null, time: null, date: '',
+    id: m.id, teams: [null, null], names: [a.name, b.name], fits: [a.name.length, b.name.length], status: 'live', bestOf: m.bestOf, at: null, day: null, time: null, date: '',
     score: [a.score, b.score], won: null, notes: [], context: '', longDate: null, stream: m.stream,
   } satisfies MomentLine;
   return { line, score: [a.score, b.score], game: m.game };

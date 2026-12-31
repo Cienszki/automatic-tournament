@@ -86,7 +86,7 @@ it("counts a team's free win in its record, and a showmatch or a match played ag
 
 describe('the first screen', () => {
   const theme = themeSchema.parse({ ...defaultTheme(), logos: { main: '/logos/x.png' } });
-  const hero = (over: Record<string, unknown>) => startHero(presentationSchema.parse({ hero: { layout: 'logo-promo', ...over }, sponsor: { enabled: false, slides: [] }, links: {}, prizesPage: {} }), theme);
+  const hero = (over: Record<string, unknown>) => startHero(presentationSchema.parse({ hero: { layout: 'logo-promo', ...over }, sponsor: { enabled: false, slides: [] }, links: {}, prizesPage: {} }), theme, 'Liga');
   const clip = { url: 'https://x.pl/a.mp4', mobileUrl: 'https://x.pl/m.mp4', posterUrl: 'https://x.pl/a.jpg' };
   it("without the organizer's choice is the style nearest to the page they made", () => {
     expect(hero({}).style).toBe('logo');

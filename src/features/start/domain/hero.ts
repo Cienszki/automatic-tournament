@@ -2,6 +2,7 @@
 // description and the links (NAVIGATION.md section 15). A style that has nothing to show here (a clip nobody
 // uploaded) falls back to the plain logo, as today's page does. Pure; plain JSON.
 
+import { nameWidths } from '@/features/tournaments';
 import type { HeroStyle, PictureFrame, Presentation, Theme } from '@/platform/db/schema/json';
 
 export interface Clip { url: string; mobileUrl: string | null; posterUrl: string | null }
@@ -16,6 +17,8 @@ export interface StartHero {
   /** Where the socials stand: the upper right corner, or beside the title. */
   socials: 'corner' | 'title';
   logo: { src: string; frame: PictureFrame | null } | null;
+  /** The tournament's name in capitals, where it stands for a missing logo, and its width in ems on one line and on two. */
+  name: { text: string; one: number; two: number };
   /** The clip, or the picture where the organizer has one instead. */
   clip: Clip | null;
   picture: string | null;
@@ -53,7 +56,7 @@ function styleOf(hero: Presentation['hero'], has: { clip: boolean; picture: bool
   return wanted === 'clip' && !has.clip && !has.picture ? 'logo' : wanted;
 }
 
-export function startHero(presentation: Presentation, theme: Theme): StartHero {
+export function startHero(presentation: Presentation, theme: Theme, name: string): StartHero {
   const { hero } = presentation;
   const [full, promo] = [playable(hero.media?.full?.video), hero.media?.promo?.type === 'video' ? playable(hero.media.promo.video) : null];
   const clip = full && hero.layout === 'video' ? full : promo ?? full;
@@ -66,7 +69,7 @@ export function startHero(presentation: Presentation, theme: Theme): StartHero {
   return {
     style: styleOf(hero, { clip: clip !== null, picture: picture !== null }), glow: hero.glow ?? false, socials: hero.socials ?? 'corner',
     logo: main ? { src: main, frame: hero.logoFrame?.src === main ? hero.logoFrame : null } : null,
-    clip, picture, crt: hero.videoCrt !== false, background,
+    name: { text: name, ...nameWidths(theme, 'name', name.toUpperCase()) }, clip, picture, crt: hero.videoCrt !== false, background,
     left: side(hero.leftImageUrl, art[0]), right: side(hero.rightImageUrl, art[2]),
     still, gallery: [{ kind: 'hero', hero: art[0] }, still, { kind: 'hero', hero: art[2] }],
   };
