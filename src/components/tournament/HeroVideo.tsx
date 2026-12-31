@@ -1,15 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { readPlaybackEnvironment, shouldPlayHeroVideo } from '@/lib/hero-video';
-import { useSignalHeroMediaReady } from '@/context/HeroMediaGateContext';
 
 export type HeroVideoEdge = 'left' | 'right' | 'top' | 'bottom';
 type Edge = HeroVideoEdge;
 
 interface HeroVideoProps {
-  /** The video's identity — what the loading gate waits for — and what wide screens play. */
+  /** What wide screens play. */
   src: string;
   /** Lighter rendition for narrow screens, when one exists. */
   mobileSrc?: string;
@@ -31,7 +30,7 @@ interface HeroVideoProps {
 const ALL_EDGES: readonly Edge[] = ['left', 'right', 'top', 'bottom'];
 
 /**
- * Looping, muted background video for the home page hero.
+ * Looping, muted background video of Start's first screen.
  *
  * The look is done here rather than baked into the file: the edge fade is a CSS
  * mask (MP4 has no alpha channel, so a file can't fade into our background
@@ -39,26 +38,20 @@ const ALL_EDGES: readonly Edge[] = ['left', 'right', 'top', 'bottom'];
  * and cost the compositor nothing. See `.hero-video` in globals.css.
  */
 export function HeroVideo({ src, mobileSrc, poster, fallbackImage, crt, fade = ALL_EDGES, className }: HeroVideoProps) {
-  const signalGate = useSignalHeroMediaReady();
-  const signalReady = useCallback(() => signalGate(src), [signalGate, src]);
   // An unfaded edge is a 0% ramp in the mask (see .hero-video in globals.css).
   const fadeStyle = Object.fromEntries(
     ALL_EDGES.filter((edge) => !fade.includes(edge)).map((edge) => [`--hero-fade-${edge}`, '0%']),
   ) as React.CSSProperties;
   const wrapperRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  // The home page only renders once the tournament has loaded on the client,
-  // so reading browser state in the initializer can't cause a hydration mismatch.
+  // Drawn only in the browser (Start's Clip, the admin preview), so reading browser
+  // state in the initializer can't cause a hydration mismatch.
   const [play] = useState(() => typeof window !== 'undefined' && shouldPlayHeroVideo(readPlaybackEnvironment()));
   const [narrow] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
   const playSrc = narrow && mobileSrc ? mobileSrc : src;
   // Keyed by source so a new video (e.g. in the admin preview) gets a fresh try.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const failed = failedSrc === playSrc;
-  const handleVideoError = useCallback(() => {
-    setFailedSrc(playSrc);
-    signalReady();
-  }, [playSrc, signalReady]);
 
   // Muted must be a DOM property before play() or autoplay policies reject it;
   // React's `muted` prop is not reliably applied in time.
@@ -67,12 +60,10 @@ export function HeroVideo({ src, mobileSrc, poster, fallbackImage, crt, fade = A
     if (!video) return;
     video.muted = true;
     video.defaultMuted = true;
-    if (video.readyState >= 2) signalReady();
     video.play().catch(() => { /* autoplay refused — the poster stays up */ });
-  }, [playSrc, signalReady]);
+  }, [playSrc]);
 
-  // Stop decoding while the hero is scrolled away — the snap-scroll sections
-  // stay mounted, and a hidden 1080p loop would keep a phone's GPU busy.
+  // Stop decoding while the hero is scrolled away: a hidden 1080p loop would keep a phone's GPU busy.
   useEffect(() => {
     const wrapper = wrapperRef.current;
     const video = videoRef.current;
@@ -104,16 +95,13 @@ export function HeroVideo({ src, mobileSrc, poster, fallbackImage, crt, fade = A
           preload="auto"
           disablePictureInPicture
           aria-hidden="true"
-          onLoadedData={signalReady}
-          onCanPlay={signalReady}
-          onError={handleVideoError}
+          onError={() => setFailedSrc(playSrc)}
         />
       ) : (
         <StillImage
           // After a failed video the panel image goes first: the poster is
           // usually on the same host and fails the same way.
           candidates={failed ? [fallbackImage, poster] : [poster, fallbackImage]}
-          onSettled={signalReady}
         />
       )}
       {crt && <div className="hero-video__crt" aria-hidden="true" />}
@@ -123,13 +111,12 @@ export function HeroVideo({ src, mobileSrc, poster, fallbackImage, crt, fade = A
 
 /**
  * Still frame instead of the video: the first candidate that loads. Renders
- * nothing (and just releases the loading gate) when none is available.
+ * nothing when none is available.
  */
-function StillImage({ candidates, onSettled }: { candidates: (string | undefined)[]; onSettled: () => void }) {
+function StillImage({ candidates }: { candidates: (string | undefined)[] }) {
   const urls = candidates.filter((url, i): url is string => !!url && candidates.indexOf(url) === i);
   const [index, setIndex] = useState(0);
   const src = urls[index];
-  useEffect(() => { if (!src) onSettled(); }, [src, onSettled]);
   if (!src) return null;
   return (
     // Plain <img>: posters are already right-sized JPEGs.
@@ -139,9 +126,7 @@ function StillImage({ candidates, onSettled }: { candidates: (string | undefined
       src={src}
       alt=""
       aria-hidden="true"
-      ref={(img) => { if (img?.complete && img.naturalWidth > 0) onSettled(); }}
-      onLoad={onSettled}
-      onError={() => (index + 1 < urls.length ? setIndex(index + 1) : onSettled())}
+      onError={() => { if (index + 1 < urls.length) setIndex(index + 1); }}
     />
   );
 }

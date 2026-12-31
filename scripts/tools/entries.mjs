@@ -134,7 +134,7 @@ export const API = {
   '/api/v1/stats/dataset': { planned: 'WP-09f points the stats hub at it', reason: "the stats hub's dataset computed from PostgreSQL, built ahead of the move" },
   '/api/rules-assistant': { callers: ['src/features/content/components/rules/talk.ts'], reason: 'the AI that answers questions about the rules' },
   '/api/player-heroes': { callers: ['src/components/team/MyTeamView.tsx'], reason: "a player's heroes in the team views" },
-  '/api/casters': { callers: ['src/components/account/CasterDesk.tsx', 'src/components/tournament/FullScreenHomePage.tsx', 'src/features/site/components/use-visitor.ts'], reason: "casters of a match, the caster desk, and the frame's caster check" },
+  '/api/casters': { callers: ['src/components/account/CasterDesk.tsx', 'src/features/site/components/use-visitor.ts'], reason: "casters of a match, the caster desk, and the frame's caster check" },
   '/api/caster-requests': { callers: ['src/components/account/AccountPage.tsx', 'src/components/caster-corner/CasterCorner.tsx'], reason: 'asking to cast' },
   '/api/caster-corner': { callers: ['src/components/caster-corner/data.tsx'], reason: "the caster corner's data" },
 

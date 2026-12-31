@@ -114,7 +114,7 @@ export default function AccountPage({ inSection = false }: { inSection?: boolean
     if (await save({ nickname: v })) setNaming(false);
   };
 
-  // Same height as the home page's sections: the screen under the navbar
+  // The screen under the navbar
   const frame = (children: React.ReactNode) => (
     <div className="w-full" style={{ height: inSection ? '100%' : 'calc(100svh - 3.5rem)' }}>{children}</div>
   );

@@ -631,7 +631,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
               );
             })()}
 
-            {/* ── Pick'em — snap-scroll section ──────────────── */}
+            {/* ── Pick'em ── */}
             {tournament.pickem?.enabled && (() => {
               const active = isActive('/pickem');
               return (
@@ -664,7 +664,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
               );
             })()}
 
-            {/* ── Card game — its home-page section, under the stats ── */}
+            {/* ── Card game ── */}
             {(() => {
               const active = isActive('/cards');
               return (

@@ -146,7 +146,7 @@ export async function setCasting(t: string, uid: string, matchId: string, action
     const [a, b] = await Promise.all([teamInfo(t, m.data.teamA?.id), teamInfo(t, m.data.teamB?.id)]);
     const co = coCasters(res.casters).map(c => c.name);
     await notify([...await teamUids(a, 'captain'), ...await teamUids(b, 'captain')], {
-      type: 'caster', key: `casting:${matchId}:${main.uid}`, tournament: info, href: `/${info.slug}?view=schedule`,
+      type: 'caster', key: `casting:${matchId}:${main.uid}`, tournament: info, href: `/${info.slug}/schedule`,
       title: `${main.name} poprowadzi wasz mecz`,
       body: `${m.data.teamA?.name} vs ${m.data.teamB?.name}, ${plDate(m.data.scheduledFor)}.`
         + (co.length ? `\nCo-caster: ${co.join(', ')}.` : '')
