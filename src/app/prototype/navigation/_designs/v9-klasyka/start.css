@@ -24,46 +24,17 @@
   .v9-step-when { margin-top: 0; text-align: right; }
 }
 
-/* -- Ostatnie rekordy: plates of open type over the art of the hero ------------------------------- */
-.v9-recs { display: grid; gap: 32px 40px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 1023px) { .v9-recs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 639px) { .v9-recs { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
-.v9-rec { display: block; position: relative; color: var(--ink); outline: none; }
-.v9-rec-art { display: block; overflow: hidden; aspect-ratio: 16 / 7; background: radial-gradient(120% 90% at 30% 35%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%); -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent 88%); mask-image: linear-gradient(180deg, #000 25%, transparent 88%); }
-.v9-rec-art > * { width: 100%; height: 100%; background: transparent !important; object-fit: cover; object-position: 50% 30%; transition: transform 400ms var(--v9-ease, ease); }
-.v9-rec:hover .v9-rec-art > *, .v9-rec:focus-visible .v9-rec-art > * { transform: scale(1.04); }
-.v9-rec-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: -40px; padding-left: 14px; border-left: 2px solid var(--accent); }
-.v9-rec-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: var(--mark); }
-.v9-rec-value { font-size: 52px; line-height: .95; color: var(--ink-title); }
-.v9-rec-holder { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 6px; }
-.v9-rec-match { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-.v9-rec:hover .v9-rec-opp, .v9-rec:focus-visible .v9-rec-opp { text-decoration: underline; text-underline-offset: 4px; color: var(--ink-heading); }
-.v9-rec-beaten { font-size: 12.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-.v9-rec:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-@media (max-width: 639px) { .v9-rec-art { aspect-ratio: 16 / 6; } .v9-rec-body { margin-top: -20px; } .v9-rec-value { font-size: 44px; } }
-@media (prefers-reduced-motion: reduce) { .v9-rec-art > * { transition: none; } .v9-rec:hover .v9-rec-art > * { transform: none; } }
-
-/* -- The first screen: the hero fills the screen but for a strip, so that Etap turnieju shows below it;
-      the media takes the room above the words, which sit at the bottom, close to what follows -------- */
-.v9-start { --v9-peek: 68px; }
-.v9-hero { position: relative; }
-@media (min-width: 1024px) {
-  .v9-start .v9-hero { height: calc((100dvh - var(--v9-top)) / var(--v9-z, 1) - var(--v9-peek)); min-height: 560px; max-height: 1120px; }
-  .v9-start .v9-hero-block { justify-content: flex-end; padding-block: 24px 40px; }
-  .v9-start .v9-hero-media { flex: 1 1 0; max-height: none; align-items: center; }
-  .v9-start .v9-hero-media > * { max-height: min(540px, 100%); }
-}
-
-/* The sign that the page goes on: a chevron under the first screen's words; it goes once the visitor scrolls. */
+/* The sign that the page goes on: a chevron at the foot of the first screen; it goes once the visitor scrolls. */
 .v9-cue { display: none; }
 @media (min-width: 1024px) {
-  .v9-cue { position: absolute; left: 50%; bottom: 4px; display: grid; place-items: center; width: 40px; height: 32px; margin-left: -20px; color: var(--ink-muted); opacity: .75; transition: opacity 300ms ease, transform 300ms ease; outline: none; }
-  .v9-cue:hover, .v9-cue:focus-visible { opacity: 1; color: var(--ink-heading); }
+  .v9-cue { position: absolute; left: 50%; bottom: 8px; display: grid; place-items: center; width: 56px; height: 44px; margin-left: -28px; color: var(--ink-heading); transition: opacity 300ms ease, transform 300ms ease; outline: none; }
+  .v9-cue:hover { color: var(--mark); }
   .v9-cue:focus-visible { box-shadow: 0 0 0 2px var(--accent); border-radius: 4px; }
-  .v9-cue > svg { animation: v9-cue 2.4s ease-in-out infinite; }
+  .v9-cue > svg { width: 34px; height: 34px; animation: v9-cue 2.2s ease-in-out infinite; }
   .v9-cue[data-gone] { opacity: 0; transform: translateY(6px); pointer-events: none; }
 }
-@keyframes v9-cue { 0%, 100% { transform: translateY(-2px); opacity: .6; } 50% { transform: translateY(4px); opacity: 1; } }
+@media (min-width: 1024px) and (max-height: 800px) { .v9-cue { bottom: 0; height: 36px; } }
+@keyframes v9-cue { 0%, 100% { transform: translateY(-3px); opacity: .55; } 50% { transform: translateY(5px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .v9-cue, .v9-cue > svg { animation: none; transition: none; } }
 
 /* -- On a phone the frame's top bar leaves the logo out while Start's own media is on screen (Start.tsx) -- */
@@ -73,12 +44,5 @@
 }
 @media (prefers-reduced-motion: reduce) { html:has(.v9-start) .v9-mark { transition: none; } }
 
-/* -- The results in two columns on a computer ------------------------------------------------------ */
+/* -- The caster's matches in two columns on a computer ------------------------------------------------ */
 @media (min-width: 1024px) { .v9-start .v9-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; } }
-
-/* -- The sponsors: a quiet row at the end ------------------------------------------------------------ */
-.v9-sponsors { display: flex; justify-content: center; padding-block: 28px 36px; border-top: 1px solid var(--line); }
-.v9-sponsor-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 32px; color: var(--ink-muted); }
-.v9-sponsor-logo { height: 40px; width: auto; max-width: 220px; object-fit: contain; }
-.v9-sponsor-text { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
-a.v9-sponsor-row:hover .v9-sponsor-text, a.v9-sponsor-row:focus-visible .v9-sponsor-text { color: var(--ink-heading); }

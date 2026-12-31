@@ -1,0 +1,192 @@
+/* Start's first screen in ten styles (Hero.tsx). Colours only through the theme's variables. Everything here is
+   inside `.v9-start`, which is drawn larger in large windows (`--v9-z`), so lengths of the window are divided by it. */
+
+.v9-start {
+  --st-side: 0px;
+  --st-gut: calc(var(--v9-gut) / var(--v9-z, 1));
+  /* The page's one column: everything on Start begins and ends at these two edges, at every width. */
+  --st-m: max(var(--st-gut), calc((100% - 2104px) / 2));
+  --st-win: calc((100dvh - var(--v9-top) - var(--v9-bottom)) / var(--v9-z, 1));
+}
+/* As much room above the highest thing of the first screen as below the lowest; the chevron stands in the lower. */
+@media (min-width: 1024px) { .v9-start { --st-side: var(--v9-side); --pt: 60px; --pb: 60px; } }
+.v9-start .v9-gutter { padding-inline: var(--st-m); }
+
+.st-big { position: relative; display: block; width: 100%; height: 100%; }
+.st-hero { position: relative; }
+.st-in { position: relative; display: flex; flex-direction: column; }
+/* To the real edges of the screen, behind the rail too. */
+.st-bleed { position: absolute; top: 0; bottom: 0; right: 0; left: calc(-1 * var(--st-side)); overflow: hidden; pointer-events: none; }
+.st-media { position: relative; flex: 1 1 0; min-height: 0; pointer-events: none; }
+.st-media a { pointer-events: auto; }
+.st-main { position: absolute; top: 0; bottom: 0; left: var(--st-m); right: var(--st-m); }
+.st-foot { position: relative; isolation: isolate; display: grid; gap: 28px 56px; align-items: start; padding-inline: var(--st-m); }
+
+.st-title { font-size: 22px; line-height: 1.15; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-heading); text-wrap: balance; }
+.st-desc { max-width: 68ch; margin-top: 12px; padding-left: 16px; border-left: 2px solid var(--accent); font-size: 15px; line-height: 1.6; color: var(--ink-muted); text-wrap: pretty; }
+.st-words > .v9-links { margin-top: 18px; }
+/* The socials: plain icons, in one of two places. */
+.st-socials { display: flex; align-items: center; gap: 4px; margin-left: -9px; } .st-socials > a { display: grid; place-items: center; width: 40px; height: 40px; color: var(--ink-heading); opacity: .78; transition: opacity 150ms, transform 150ms; } .st-socials > a:is(:hover, :focus-visible) { opacity: 1; transform: scale(1.12); }
+.st-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 28px; } .st-title-row > .st-socials { margin-left: 0; }
+.st-socials-at { display: none; }
+@media (min-width: 1024px) {
+  .st-socials-phone { display: none; }
+  .st-socials-at { position: absolute; display: flex; margin: 0; right: calc(var(--st-m) - 9px); top: 14px; }
+}
+@media (min-width: 1024px) and (max-height: 800px) { .st-socials-at { top: 2px; } }
+@media (min-width: 1024px) and (max-width: 1500px) { .st-title-row { flex-wrap: nowrap; gap: 14px; } .st-title-row .st-socials { gap: 0; } .st-title-row .st-socials > a { width: 32px; height: 30px; } .st-foot .st-title { font-size: 25px; } }
+.st-small-logo { height: 100%; min-height: 110px; max-height: 190px; }
+
+/* The first screen is the whole window, in every style. The row with the words has one height whatever the moment
+   says, and both of its columns stand on its bottom line: a longer moment grows upwards and nothing else moves. */
+@media (min-width: 1024px) {
+  .st-in { height: max(620px, var(--st-win)); padding-block: var(--pt) var(--pb); gap: 20px; }
+  .st-foot { flex: none; height: 270px; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); align-items: end; }
+  .st-title { font-size: 34px; }
+  .st-desc { font-size: 16px; }
+}
+@media (min-width: 1024px) and (max-height: 800px) { .v9-start { --pt: 34px; --pb: 38px; } .st-in { gap: 10px; } }
+@media (max-width: 1023px) {
+  .st-in { padding: 18px 0 30px; gap: 26px; }
+  .st-media { flex: none; height: min(54vw, 340px); }
+  .st-foot > :last-child { order: -1; }
+  .st-small-logo { display: none; }
+}
+
+/* -- 1. Logo: large, in the theme's own lights ------------------------------------------------------- */
+.st-lights i { position: absolute; top: -20%; bottom: -10%; width: 26%; left: 24%; transform: skewX(-16deg); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 55%, transparent), transparent 82%); filter: blur(46px); opacity: .55; }
+.st-lights i + i { left: 56%; width: 17%; background: linear-gradient(180deg, color-mix(in srgb, var(--tournament-secondary, var(--accent)) 60%, transparent), transparent 74%); opacity: .4; }
+.v9[data-light] .st-lights i + i { opacity: .2; }
+.st-lights b { position: absolute; left: 18%; right: 14%; top: 4%; height: 62%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 26%, transparent), transparent); }
+.st-hero[data-champ] .st-lights i:first-child { background: linear-gradient(180deg, color-mix(in srgb, var(--team) 60%, transparent), transparent 82%); }
+.st-hero[data-champ] .st-lights b { background: radial-gradient(closest-side, color-mix(in srgb, var(--team) 34%, transparent), transparent); }
+
+/* -- 2. The logo in one half of the page, a soft-edged clip in the other ------------------------------- */
+.st-clip { position: absolute; inset: 0; background: #1a1e1d; }
+.st-clip img { width: 100%; height: 100%; object-fit: cover; }
+.st-half-clip .st-clip { background: none; }
+@media (min-width: 1024px) {
+  .st-hero[data-hero="2"] .st-main { right: calc(54% + var(--st-m) * .46); }
+  /* The clip's own edges are soft, so its box goes a little over the column's edge to look level with it. */
+  .st-half-clip { position: absolute; right: calc(var(--st-m) - 36px); top: 50%; width: calc(52% - var(--st-m) * .5); aspect-ratio: 16 / 9; max-height: 108%; transform: translateY(-50%); }
+}
+
+/* -- 3. The logo between two pictures that grow out of the screen's edges ----------------------------- */
+.st-side { position: absolute; top: -20px; bottom: -12px; width: 44%; pointer-events: none; }
+.st-side[data-at="left"] { left: calc(-1 * var(--st-side)); }
+.st-side[data-at="right"] { right: 0; }
+.st-side[data-art="hero"] { top: calc(-1 * var(--pt, 44px)); bottom: -26px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 98%); mask-image: linear-gradient(180deg, #000 58%, transparent 98%); }
+.st-side img { position: absolute; top: 0; height: 178%; width: auto; max-width: none; aspect-ratio: 1; }
+.st-side[data-at="left"] img { left: 0; transform: translateX(-22%) scaleX(var(--m, 1)); }
+.st-side[data-at="right"] img { right: 0; transform: translateX(22%) scaleX(var(--m, 1)); }
+/* A hero never reaches the logo: narrower, and faded towards it. */
+@media (min-width: 1024px) {
+  .st-side[data-art="hero"] { width: 31%; --in: linear-gradient(90deg, #000 62%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 98%), var(--in); mask-image: linear-gradient(180deg, #000 58%, transparent 98%), var(--in); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .st-side[data-art="hero"][data-at="right"] { --in: linear-gradient(270deg, #000 62%, transparent); }
+}
+/* An organizer's own pictures: each in its half of the window, whole from the outer edge, and the logo over the
+   exact middle of the window, as on the page before. Only under the rail a little fainter, for its icons. */
+@media (min-width: 1024px) {
+  .st-side[data-art="pic"] { top: calc(-1 * var(--pt)); bottom: -20px; width: calc((100% + var(--st-side)) / 2); }
+  .st-side[data-at="left"][data-art="pic"] { -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55) 50px, #000 96px); mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55) 50px, #000 96px); }
+  .st-hero[data-hero="3"] .st-main { --w: calc((100% + var(--st-side)) * .42); width: var(--w); right: auto; left: calc((100% - var(--st-side) - var(--w)) / 2); }
+}
+
+/* -- 4. A wide clip behind the logo -------------------------------------------------------------------- */
+.st-band { top: calc(-1 * var(--pt, 44px)); bottom: -34px; }
+.st-band .st-clip { -webkit-mask-image: linear-gradient(180deg, #000 66%, transparent); mask-image: linear-gradient(180deg, #000 66%, transparent); }
+.st-band .st-veil { background: radial-gradient(52% 78% at 50% 48%, color-mix(in srgb, var(--surface) 88%, transparent), color-mix(in srgb, var(--surface) 66%, transparent) 52%, transparent), linear-gradient(90deg, color-mix(in srgb, var(--surface) 80%, transparent), transparent 9%); -webkit-mask-image: linear-gradient(180deg, #000 66%, transparent); mask-image: linear-gradient(180deg, #000 66%, transparent); }
+
+/* -- 5, 6 and 10. The whole window: a clip, one still artwork, or several ------------------------------ */
+/* The picture itself runs out into the page's background, so there is no edge where the first screen ends. */
+.st-full { -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent); mask-image: linear-gradient(180deg, #000 58%, transparent); }
+.st-veil { position: absolute; inset: 0; }
+.st-full .st-veil { background: linear-gradient(0deg, color-mix(in srgb, var(--surface) 82%, transparent) 10%, color-mix(in srgb, var(--surface) 46%, transparent) 46%, transparent 76%), linear-gradient(90deg, color-mix(in srgb, var(--surface) 88%, transparent), color-mix(in srgb, var(--surface) 62%, transparent) 32%, transparent 62%); }
+@media (min-width: 1024px) { .st-hero:is([data-hero="5"], [data-hero="6"], [data-hero="10"]) .st-main { top: auto; height: min(100%, 360px); right: 46%; } }
+
+.st-still { position: absolute; inset: 0; overflow: hidden; }
+.st-still-light { position: absolute; inset: 0; background: radial-gradient(46% 62% at 70% 42%, color-mix(in srgb, var(--accent) 62%, transparent), transparent), radial-gradient(60% 90% at 96% 0%, color-mix(in srgb, var(--tournament-secondary, var(--accent)) 26%, transparent), transparent), color-mix(in srgb, var(--accent) 9%, #08080c); }
+.v9[data-light] .st-still-light { background: radial-gradient(50% 66% at 60% 40%, color-mix(in srgb, var(--accent) 40%, transparent), transparent), color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.st-still-hero { position: absolute; top: -4%; left: 71%; height: 176%; width: auto; max-width: none; aspect-ratio: 1; transform: translateX(-50%) scaleX(var(--m, 1)); }
+.st-still-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.st-still-branch { position: absolute; right: 0; top: -2%; width: 78%; height: 88%; }
+.st-show .st-still { transition: opacity 1400ms ease; } .st-show .st-still[data-off] { opacity: 0; }
+.st-dots { position: absolute; right: var(--st-m); bottom: 22px; display: flex; gap: 8px; }
+.st-dots > button { width: 34px; height: 24px; display: grid; align-items: center; outline: none; } .st-dots > button::before { content: ""; height: 3px; background: var(--ink); opacity: .3; transition: opacity 200ms; }
+.st-dots > button:is(:hover, :focus-visible)::before { opacity: .7; } .st-dots > [aria-current]::before { opacity: 1; background: var(--accent); }
+
+/* -- 7. A slanted cut: one picture in two slices with a thread of the accent beside them ---------------- */
+.st-cut { -webkit-mask-image: linear-gradient(180deg, #000 44%, transparent 72%); mask-image: linear-gradient(180deg, #000 44%, transparent 72%); --edge: .06%; }
+.st-cut-pic, .st-cut-line { position: absolute; inset: 0; }
+.st-cut-pic { --cut: linear-gradient(106deg, transparent 53.2%, #000 calc(53.2% + var(--edge)) 57%, transparent calc(57% + var(--edge)) 57.9%, #000 calc(57.9% + var(--edge))); -webkit-mask-image: var(--cut); mask-image: var(--cut); }
+.st-cut-line { background: var(--accent); --cut: linear-gradient(106deg, transparent 52.2%, #000 calc(52.2% + var(--edge)) 52.5%, transparent calc(52.5% + var(--edge))); -webkit-mask-image: var(--cut); mask-image: var(--cut); }
+.st-cut .st-still-hero { left: 79%; height: 150%; top: 0; }
+.st-cut .st-still-light { background: radial-gradient(34% 60% at 78% 36%, color-mix(in srgb, var(--accent) 78%, transparent), transparent), linear-gradient(106deg, color-mix(in srgb, var(--accent) 40%, #08080c) 52%, color-mix(in srgb, var(--accent) 12%, #08080c)); }
+.st-cut .st-still::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--surface) 90%, transparent) 12%, color-mix(in srgb, var(--surface) 60%, transparent) 34%, transparent 56%); }
+.v9[data-light] .st-cut .st-still::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(200deg, color-mix(in srgb, var(--accent) 38%, transparent), color-mix(in srgb, var(--accent) 12%, transparent)); mix-blend-mode: multiply; } .v9[data-light] .st-cut .st-still::after { z-index: 2; }
+@media (min-width: 1024px) { .st-hero[data-hero="7"] .st-main { right: 47%; } }
+
+/* -- 8. A cover: the logo and the picture stand on one line, which begins at the page's column and runs out of the
+   window on the right. The picture fades before the rail; the line touches neither the rail nor the logo. -- */
+.st-cover-pic { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 52%); mask-image: linear-gradient(90deg, transparent 12%, #000 52%); }
+.st-cover-line { position: absolute; bottom: 0; right: 0; left: calc(var(--st-side) + var(--st-m)); height: 2px; background: var(--accent); }
+@media (min-width: 1024px) {
+  .st-cover { bottom: auto; height: calc(100% - 270px - var(--pb) - 40px); }
+  .st-hero[data-hero="8"] .st-main { top: auto; height: min(78%, 420px); right: 50%; bottom: 52px; }
+}
+@media (min-width: 1024px) and (max-height: 800px) { .st-cover { height: calc(100% - 270px - var(--pb) - 24px); } .st-hero[data-hero="8"] .st-main { bottom: 36px; } }
+
+/* -- 9. Three pictures side by side, the logo over the place where they run out into the page ----------- */
+.st-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; bottom: auto; height: 78%; -webkit-mask-image: linear-gradient(180deg, #000 34%, transparent 92%); mask-image: linear-gradient(180deg, #000 34%, transparent 92%); }
+.st-trio > div { position: relative; overflow: hidden; transform: skewX(-8deg); } .st-trio > div:first-child { margin-left: -12%; } .st-trio > div:nth-child(3) { margin-right: -12%; }
+.st-trio > div > div { position: absolute; inset: 0 -10%; transform: skewX(8deg); }
+.st-trio .st-still-hero { left: 50%; top: 0; height: 128%; } .st-trio .st-still-light { background: radial-gradient(60% 56% at 50% 34%, color-mix(in srgb, var(--accent) 66%, transparent), transparent), color-mix(in srgb, var(--accent) 14%, #08080c); }
+.v9[data-light] .st-trio .st-still-light { background: radial-gradient(60% 56% at 50% 34%, color-mix(in srgb, var(--accent) 44%, transparent), transparent), color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.st-trio .st-veil { background: radial-gradient(40% 46% at 50% 68%, color-mix(in srgb, var(--surface) 78%, transparent), transparent); }
+@media (min-width: 1024px) { .st-hero[data-hero="9"] .st-main { top: auto; height: 54%; left: 24%; right: 24%; } }
+
+/* -- After the final ------------------------------------------------------------------------------------ */
+.st-champ { position: absolute; inset: 0; display: flex; align-items: center; gap: clamp(28px, 3vw, 56px); }
+.st-champ-crest { position: relative; flex: none; height: min(100%, 340px); aspect-ratio: 1; }
+.st-champ-crest > :last-child { position: relative; width: 100% !important; height: 100% !important; font-size: 72px !important; }
+.st-champ-crest > .wm2-glow { background: radial-gradient(circle, color-mix(in srgb, var(--team) 60%, transparent), transparent 70%); }
+.st-champ-text { flex: 1 1 0; min-width: 0; height: min(100%, 330px); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.st-champ-kicker { font-size: 20px; line-height: 1.2; color: var(--mark); }
+.st-champ-name { display: block; flex: none; width: 100%; }
+.st-final { margin-top: 6px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.st-final:hover { text-decoration: underline; text-underline-offset: 4px; }
+.st-champ[data-align="center"] { flex-direction: column; justify-content: center; gap: 16px; text-align: center; }
+.st-champ[data-align="center"] .st-champ-crest { height: min(48%, 280px); }
+.st-champ[data-align="center"] .st-champ-text { flex: 0 1 230px; width: 100%; align-items: center; gap: 12px; }
+.st-hero[data-hero="3"][data-champ] .st-main { left: 30%; right: 34%; }
+.st-cut-team { position: absolute; inset: 0; background: var(--team); }
+
+@media (max-width: 1023px) {
+  .st-hero[data-hero="2"] .st-media { height: calc(44vw + 58vw); max-height: 620px; }
+  .st-hero[data-hero="2"] .st-main { bottom: auto; height: 40vw; max-height: 240px; }
+  .st-half-clip { position: absolute; left: 0; right: 0; bottom: 0; top: calc(min(40vw, 240px) + 18px); }
+  .st-hero[data-hero="3"] .st-media { height: min(66vw, 420px); }
+  .st-hero[data-hero="3"] .st-main { left: 15%; right: 15%; }
+  .st-side { width: 52%; }
+  /* Two heroes face each other over the logo. */
+  .st-side[data-art="hero"] { top: -18px; bottom: 42%; width: 50%; } .st-side[data-art="hero"] img { height: 210%; }
+  .st-media:has([data-art="hero"]) { height: 84vw !important; } .st-side[data-art="hero"] ~ .st-main { left: 14% !important; right: 14% !important; top: 44%; }
+  .st-hero[data-hero="4"] .st-media { height: min(68vw, 420px); }
+  .st-hero[data-hero="4"] .st-main { left: 12%; right: 12%; top: 6%; bottom: 14%; }
+  .st-hero:is([data-hero="5"], [data-hero="6"], [data-hero="10"]) .st-media { height: 300px; }
+  .st-hero:is([data-hero="5"], [data-hero="6"], [data-hero="10"]) .st-main { top: auto; right: 30%; height: 150px; }
+  .st-full { bottom: auto; height: 470px; } .st-full .st-veil { background: linear-gradient(0deg, color-mix(in srgb, var(--surface) 80%, transparent) 20%, transparent 74%); }
+  .st-still-hero, .st-cut .st-still-hero { height: 116%; top: 0; left: 62%; }
+  .st-still-branch { width: 120%; height: 70%; }
+  .st-dots { top: 296px; bottom: auto; }
+  .st-hero[data-hero="7"] .st-media { height: min(80vw, 460px); } .st-hero[data-hero="7"] .st-main { right: 54%; }
+  .st-cut { bottom: auto; height: calc(min(80vw, 460px) + 18px); --edge: .3%; } .st-cut .st-still-hero { left: 78%; }
+  .st-cover { bottom: auto; height: 300px; } .st-cover-pic { -webkit-mask-image: none; mask-image: none; } .st-cover-pic .st-veil { background: linear-gradient(0deg, color-mix(in srgb, var(--surface) 70%, transparent), transparent 70%); } .st-hero[data-hero="8"] .st-media { height: 300px; } .st-hero[data-hero="8"] .st-main { top: auto; bottom: 34px; height: 130px; right: 34%; }
+  .st-trio { height: 330px; } .st-trio .st-still-hero { height: 100%; top: 4%; } .st-hero[data-hero="9"] .st-media { height: 310px; } .st-hero[data-hero="9"] .st-main { top: auto; height: 170px; left: 12%; right: 12%; }
+  .st-foot .wm2 { min-height: 222px; }
+  .st-hero[data-champ]:is([data-hero="1"], [data-hero="3"], [data-hero="4"]) .st-media { height: 330px !important; }
+  .st-hero[data-champ] .st-media:not(:has([data-art="hero"])) > .st-main { left: 16px !important; right: 16px !important; } .st-hero[data-champ] .st-side { bottom: auto; height: 190px; opacity: .5; }
+  .st-hero[data-champ] .st-side ~ .st-main { left: 16px !important; right: 16px !important; top: 0; }
+  .st-champ { gap: 18px; } .st-champ-crest { height: 34vw; max-height: 100%; } .st-champ-kicker { font-size: 15px; } .st-final { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .st-show .st-still { transition: none; } }

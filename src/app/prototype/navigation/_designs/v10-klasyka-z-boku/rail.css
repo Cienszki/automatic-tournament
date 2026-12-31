@@ -17,8 +17,10 @@
 .v10r-bottom { margin-top: auto; flex: none; display: grid; gap: 2px; padding-bottom: 12px; }
 
 .v10r5 { --v5-halo: 0 0 3px var(--surface), 0 0 8px var(--surface), 0 0 16px var(--surface), 0 0 28px var(--surface); width: 72px; }
-.v10r5 .v10r-row { height: 54px; padding-left: 12px; }
-.v10r5 .v10r-slot { width: 48px; height: 48px; border-radius: 12px; }
+/* In a low window the rows close up, so that the sponsor, search and the account never leave it. */
+.v10r5 { --row: clamp(40px, calc((100dvh / var(--v9-z, 1) - 100px) / var(--rows, 10)), 54px); }
+.v10r5 .v10r-row { height: var(--row); padding-left: 12px; }
+.v10r5 .v10r-slot { width: 48px; height: min(48px, var(--row)); border-radius: 12px; }
 /* The current place (owner, round 6): no fill behind it. Its icon in the accent colour and filled,
    and one accent bar at the screen's edge that slides from place to place (Rail5, useEdgeMark). */
 .v10r5 .v10r-place[aria-current="page"]::before { content: none; }

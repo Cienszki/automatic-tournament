@@ -15,9 +15,13 @@ import { TOURNAMENTS, type Bundle, type TournamentSlug } from './types';
  */
 const NO_LOGOS: readonly TournamentSlug[] = ['letnia'];
 
+/** Letnia's own heading font is gone, so it fell back to the default one. It takes PDL's (owner, 2026-12-31), as the importer now writes. */
+const OXANIUM = { header: 'local-oxanium-extrabold', body: 'local-oxanium', text: 'local-oxanium' };
+
 export const loadBundle = cache(async (slug: TournamentSlug) => {
-  const shell = await getPublicTournamentShell(slug);
-  if (!shell) return null;
+  const stored = await getPublicTournamentShell(slug);
+  if (!stored) return null;
+  const shell = slug === 'letnia' ? { ...stored, theme: { ...stored.theme, fonts: { ...stored.theme.fonts, ...OXANIUM } } } : stored;
   const { pairings, ...structure } = await readStructure(shell.id);
   const [people, matches, content, editions, dataset] = [
     await readPeople(shell.id), await readMatches(shell.id, pairings), await readContent(shell.id), await readEditions(TOURNAMENTS), await getCachedDataset(shell.id),

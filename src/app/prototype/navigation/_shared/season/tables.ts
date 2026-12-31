@@ -1,7 +1,7 @@
 // Tabela without React (WP-83): who advances from a group (the lines a table draws), the LAN
 // qualifier's standings stage by stage, and the format as it will be, for the time before the draw.
 
-import { placesOf } from '../fixtures/registration';
+import { limitOf } from '../fixtures/registration';
 import { t } from '../text';
 import { singleName } from './bracket';
 import type { Season, SeasonMatch, Table } from './season';
@@ -203,7 +203,7 @@ const groupWord = (n: number) => t('standings.groupsOf', { n });
 /** The season's format before the draw: its stages in order, and its tables empty with their lines. */
 export function formatPreview(season: Season): FormatPreview {
   const { world } = season;
-  const places = placesOf(world);
+  const places = limitOf(world) ?? world.teams.length;
   const stages = [...world.stages].sort((a, b) => a.position - b.position);
   const sizeOf = (g: Group) => world.bundle.groupTeams.filter((x) => x.groupId === g.id).length || Math.max(2, Math.round(places / Math.max(1, world.groups.length)));
   const out: PreviewStage[] = [];

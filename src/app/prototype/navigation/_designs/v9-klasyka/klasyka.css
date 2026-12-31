@@ -103,21 +103,7 @@ html.v9-locked { overflow: hidden; }
 
 /* -- Start --------------------------------------------------------------------------------------- */
 
-/* The first screen is one composed block: the media, then the title, description and links beside
-   the moment card; centred in the window's height, never pinned to its corners. */
 .v9-start, .v9-zoom { zoom: var(--v9-z, 1); }
-.v9-hero-block { width: 100%; max-width: 1760px; margin-inline: auto; padding: 20px 1rem 28px; display: flex; flex-direction: column; gap: 24px; }
-@media (min-width: 640px) { .v9-hero-block { padding-inline: 1.5rem; } }
-@media (min-width: 1280px) { .v9-hero-block { padding-inline: 3rem; } }
-.v9-hero-media { pointer-events: none; min-height: 0; display: grid; }
-.v9-hero-text { display: grid; gap: 24px 56px; align-items: start; }
-@media (max-width: 1023px) { .v9-hero-text > :last-child { order: -1; } }
-@media (min-width: 1024px) {
-  .v9-hero { height: calc((100dvh - var(--v9-top)) / var(--v9-z, 1)); min-height: 620px; max-height: 1120px; display: flex; }
-  .v9-hero-block { height: 100%; justify-content: center; padding-block: 28px 36px; gap: 32px; }
-  .v9-hero-media { flex: 1 1 0; max-height: 500px; }
-  .v9-hero-text { grid-template-columns: minmax(0, 1fr) minmax(380px, 440px); }
-}
 .v9-link { color: var(--ink-heading); text-underline-offset: 4px; }
 .v9-link:hover, .v9-link:focus-visible { text-decoration: underline; }
 .v9-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .18em; color: var(--ink-heading); }
@@ -125,17 +111,6 @@ html.v9-locked { overflow: hidden; }
 @media (min-width: 2560px) { .v9-wide-only { display: flex !important; } }
 
 /* Etap turnieju: a band across the page, the stages on a line, what matters now under them. */
-.v9-stage { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 60%, transparent), transparent 85%); }
-.v9-now-cols { display: grid; gap: 28px 40px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.v9-now-groups { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
-.v9-now-head { display: flex; align-items: center; min-height: 34px; padding-bottom: 6px; margin-bottom: 2px; border-bottom: 1px solid var(--line-strong); }
-.v9-now-row { border-bottom: 1px solid var(--line); color: var(--ink); transition: background-color 150ms; }
-.v9-now-row:hover, .v9-now-row:focus-visible { background: var(--wash); }
-.v9-now-row[data-through] { box-shadow: inset 2px 0 0 var(--accent); }
-.v9-qualify { display: flex; align-items: center; gap: 8px; height: 20px; }
-.v9-qualify::before { content: ""; flex: 1; height: 2px; background: var(--accent); }
-.v9-qualify span { order: 2; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--mark); white-space: nowrap; }
-.v9-now-pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); column-gap: 40px; }
 
 /* -- Drużyny: a phone swipes through the crests instead of a wall of them -------------------------- */
 

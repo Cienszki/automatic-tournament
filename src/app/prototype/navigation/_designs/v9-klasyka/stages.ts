@@ -44,7 +44,7 @@ function currentStep(season: Season, steps: Omit<Step, 'state'>[]): number {
   if (season.phase === 'draw') return 1;
   if (season.phase === 'over') return -1;
   // The stage of the next match to be played (or the one on now).
-  const open = [...season.live, ...season.upcoming][0];
+  const open = season.live[0] ?? season.nextMatch ?? season.upcoming[0];
   if (!open) return steps.findIndex((x) => x.end > season.now);
   if (open.stageKind === 'bracket' && isFinal(open)) return steps.findIndex((x) => x.kind === 'final');
   return steps.findIndex((x) => x.id === open.stageId);

@@ -12,7 +12,7 @@ import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useMyTeam, usePersona, useSeason } from '../../_shared/context';
-import { placesOf } from '../../_shared/fixtures/registration';
+import { limitOf } from '../../_shared/fixtures/registration';
 import { PlaceLink, useNav } from '../../_shared/nav';
 import { Empty, Pane, TeamCrest } from '../../_shared/pieces/basics';
 import { PrimaryLink } from '../../_shared/pieces/links';
@@ -75,7 +75,7 @@ function SignUps() {
   const season = useSeason();
   const persona = usePersona();
   if (season.drawn) return null;
-  const all = placesOf(season.world);
+  const all = limitOf(season.world);
   const n = season.signedUp.length;
   const closes = words(season.registration.closes, season.zone);
   return (
@@ -83,11 +83,11 @@ function SignUps() {
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pb-5" style={{ borderBottom: '1px solid var(--line)' }}>
         <span className="flex items-baseline gap-3">
           <span className="text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--ink-muted)' }}>{shared('teamPage.places')}</span>
-          <span className="font-logik-extended-bold tabular-nums text-[26px] leading-none" style={{ color: 'var(--ink-heading)' }}>{shared('teamPage.placesOf', { n, all })}</span>
+          <span className="font-logik-extended-bold tabular-nums text-[26px] leading-none" style={{ color: 'var(--ink-heading)' }}>{all ? shared('teamPage.placesOf', { n, all }) : n}</span>
         </span>
-        <span aria-hidden className="relative h-1.5 flex-1 min-w-[120px] max-w-[320px] rounded-full overflow-hidden" style={{ background: 'var(--line)' }}>
+        {all !== null && <span aria-hidden className="relative h-1.5 flex-1 min-w-[120px] max-w-[320px] rounded-full overflow-hidden" style={{ background: 'var(--line)' }}>
           <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.min(100, (n / Math.max(1, all)) * 100)}%`, background: 'var(--accent)' }} />
-        </span>
+        </span>}
         {season.registrationOpen && <span className="text-[14px] tabular-nums" style={{ color: 'var(--ink)' }}>{shared('teamPage.closes', { date: closes.date, time: closes.time })} · <Countdown to={season.registration.closes} /></span>}
         {season.registrationOpen && !persona.team && <PrimaryLink to={{ kind: 'account', tab: 'register' }} className="ml-auto">{shared('teamPage.register')}</PrimaryLink>}
       </div>

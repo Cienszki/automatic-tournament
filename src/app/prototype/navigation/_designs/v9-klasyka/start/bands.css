@@ -1,0 +1,71 @@
+/* The bands of Start below its first screen (Bands.tsx). Colours only through the theme's variables. */
+.sb { display: flex; flex-direction: column; gap: 64px; padding-block: 8px 88px; }
+.sb-first { padding-block: 40px 8px; display: flex; flex-direction: column; gap: 40px; } .sb-first:empty { display: none; }
+.sb-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 64px; align-items: center; }
+.sb-quiet { font-size: 13.5px; line-height: 1.4; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.sb-ask { margin: 0 0 16px; font-size: 24px; line-height: 1.15; color: var(--ink-heading); }
+
+.sb-match { min-height: 54px !important; border-bottom: 0 !important; }
+.sb-play { display: inline-grid; place-items: center; height: 34px; padding-inline: 18px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--accent); } .sb-play:is(:hover, :focus-visible) { filter: brightness(1.12); }
+
+/* Etap turnieju's lower half: what is on, and the results beside it. */
+.v9-stage { padding-block: 40px 56px; }
+.v9-stage-now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 64px; margin-top: 48px; align-items: start; }
+.v9-short > li { display: flex; align-items: center; gap: 14px; min-height: 45px; padding-inline: 10px; font-size: 15px; } .v9-short > li + li { border-top: 1px solid var(--line); }
+.v9-short > [data-mine] { background: var(--accent-wash); }
+.v9-short-place { width: 20px; text-align: right; color: var(--ink-muted); } .v9-short-name { flex: 1; min-width: 0; font-weight: 600; line-height: 1.2; color: var(--ink); } .v9-short-rec { color: var(--ink-muted); }
+.v9-short-place, .v9-short-rec, .v9-short b { font-variant-numeric: tabular-nums; } .v9-short b { width: 30px; text-align: right; font-size: 17px; color: var(--ink-heading); }
+.v9-placings { display: grid; gap: 22px; }
+
+/* One team, on the page itself, drawn like the record beside it. */
+.sb-team { min-height: 236px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 36px; align-items: center; } .sb-team:empty { display: block; }
+.sb-team-name { color: var(--ink-title); text-transform: uppercase; } .sb-team-line { display: block; margin-top: 8px; font-size: 16px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.sb-team ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 24px; } .sb-team li { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; }
+.sb-player { text-align: center; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+
+/* The record beaten last. */
+.sb-rec { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: center; }
+.sb-rec-hero { position: relative; height: 236px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 66%, transparent); mask-image: linear-gradient(180deg, #000 66%, transparent); } .sb-rec-hero > span { position: absolute; left: 50%; top: 0; width: 310px; height: 310px; transform: translateX(-50%); }
+.sb-rec .sb-ask { font-size: 17px; color: var(--mark); } .sb-rec-value { margin-top: 6px; font-size: 68px; line-height: 1; color: var(--ink-title); font-variant-numeric: tabular-nums; } .sb-rec-label { margin-top: 4px; font-size: 16px; font-weight: 600; color: var(--ink); }
+.sb-holder { display: flex; align-items: center; gap: 12px; margin-top: 14px; } .sb-holder b { display: block; font-size: 16px; line-height: 1.2; color: var(--ink-heading); } .sb-holder .sb-quiet { display: block; }
+
+/* The games, side by side. */
+.sb-games { display: grid; gap: 48px 56px; } .sb-games[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sb-games[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sb-shares { display: grid; gap: 12px; }
+.sb-shares > li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 82px; align-items: center; gap: 14px; }
+.sb-shares b { text-align: right; font-size: 22px; color: var(--ink-heading); font-variant-numeric: tabular-nums; }
+.sb-shares > li:first-child b { font-size: 27px; }
+.sb-share > span { display: block; margin-bottom: 5px; font-size: 14.5px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.sb-share > i { display: block; height: 12px; width: calc(var(--n) * 100%); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 60%, transparent), var(--c)); clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+.sb-shares > li:first-child .sb-share > i { height: 20px; }
+.sb-shares > [data-out] { filter: grayscale(1); opacity: .5; }
+.sb-five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; height: 288px; align-items: end; }
+.sb-five li > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 288px; gap: 8px; outline: none; }
+.sb-five i { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 100%; height: calc(44px + (var(--n) * var(--n)) * 122px); padding: 10px 0; font-style: normal; color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 92%, #000), color-mix(in srgb, var(--c) 42%, #000)); }
+.sb-five b { font-size: 19px; line-height: 1; font-variant-numeric: tabular-nums; } .sb-five i > svg { opacity: .8; }
+
+.sb-five [data-top] .sb-player { color: var(--mark); }
+.sb-fan { position: relative; display: grid; place-items: center; }
+.sb-fan > span { position: absolute; left: 50%; top: 14px; margin-left: calc(var(--w) / -2); transform: translate(calc(var(--i) * var(--w) * .72), calc(var(--i) * var(--i) * 18px)) rotate(calc(var(--i) * 8deg)); transition: transform 260ms var(--v9-ease); }
+.sb-area:hover .sb-fan > span { transform: translate(calc(var(--i) * var(--w) * .8), calc(var(--i) * var(--i) * 18px - 6px)) rotate(calc(var(--i) * 10deg)); }
+.sb-game, .sb-game > .sb-area-in { display: flex; flex-direction: column; } .sb-game > .sb-area-in { flex: 1; }
+/* The title and its button on one line. */
+.sb-game-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 34px; margin-bottom: 18px; } .sb-game-head > .sb-ask { margin: 0; min-width: 0; } .sb-play { flex: none; }
+
+/* Nagrody, one or two: one quiet line, the metal only in the number. */
+.sb-prizes { display: flex; flex-wrap: wrap; gap: 20px 72px; align-items: center; }
+.sb-prizes > div { display: flex; align-items: center; gap: 18px; }
+.sb-prizes [data-metal="gold"] { --m2: color-mix(in srgb, #e8b23a 86%, var(--ink-title)); } .sb-prizes [data-metal="silver"] { --m2: color-mix(in srgb, #9aa6b4 74%, var(--ink-title)); }
+.sb-mark { font-size: 40px; line-height: 1; color: var(--m2); }
+.sb-prize { display: flex; align-items: center; gap: 14px; font-size: 18px; line-height: 1.2; color: var(--ink-title); } .sb-prize img { height: 58px; width: auto; max-width: 96px; object-fit: contain; } .sb-prize [data-cash] { font-size: 30px; white-space: nowrap; }
+.sb-won { display: flex; align-items: center; gap: 10px; padding-left: 18px; border-left: 1px solid var(--line-strong); font-size: 15px; font-weight: 600; color: var(--ink); } .sb-won:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 1500px) and (min-width: 1024px) { .sb-game-head > .sb-ask { font-size: 19px; } .sb-game-head { gap: 10px; } .sb-play { padding-inline: 13px; font-size: 10.5px; } }
+@media (max-width: 1023px) {
+  .sb { gap: 48px; padding-block: 8px 56px; } .sb-first { padding-block: 24px 0; }
+  .sb-two, .sb-games[data-n], .v9-stage-now { grid-template-columns: minmax(0, 1fr); } .v9-stage-now { margin-top: 32px; } .v9-stage { padding-block: 28px 40px; }
+  .sb-team { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; min-height: 0; } .sb-team > img, .sb-team > span:first-child { width: 84px !important; height: 84px !important; font-size: 28px !important; } .sb-team-text { display: contents; } .sb-team-name { align-self: center; } .sb-team-line { grid-column: 1 / -1; margin: -8px 0 0; } .sb-team ul { grid-column: 1 / -1; margin-top: 0; gap: 8px; }
+  .sb-rec { grid-template-columns: 130px minmax(0, 1fr); gap: 14px; } .sb-rec-hero { height: 190px; } .sb-rec-hero > span { width: 220px; height: 220px; } .sb-rec-value { font-size: 46px; }
+  .sb-shares b { font-size: 19px; } .sb-shares > li:first-child b { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .sb-fan > span { transition: none; } }

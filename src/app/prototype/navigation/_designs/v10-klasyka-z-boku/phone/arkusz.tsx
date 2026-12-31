@@ -10,6 +10,7 @@ import { ChevronUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useRef, useState } from 'react';
 import { PlaceLink } from '../../../_shared/nav';
+import { SponsorLink, SponsorMark, useSponsor } from '../../../_shared/pieces/Sponsor';
 import { Dot } from '../../v9-klasyka/Header';
 import type { PhoneBarProps, PhoneVariant } from '../../v9-klasyka';
 import { AccountTarget, Glyph, LiveTarget, LogoLink, SearchTarget, Sheet, useBarSize, usePhonePlaces, useSwipeUp } from './parts';
@@ -17,6 +18,8 @@ import { AccountTarget, Glyph, LiveTarget, LogoLink, SearchTarget, Sheet, useBar
 function Bottom({ model, tabs }: PhoneBarProps) {
   const t = useTranslations('phone');
   const { places } = usePhonePlaces(model);
+  const sponsor = useSponsor();
+  const odd = (places.length + (sponsor ? 1 : 0)) % 2;
   const bar = useRef<HTMLDivElement>(null);
   useBarSize(bar, '--v9-bottom');
   const [open, setOpen] = useState(false);
@@ -35,6 +38,7 @@ function Bottom({ model, tabs }: PhoneBarProps) {
           </span>
           <span className="relative ml-auto shrink-0"><ChevronUp aria-hidden className="w-5 h-5 opacity-60" />{dot && <Dot className="absolute -top-1 -right-1.5" />}</span>
         </button>
+        {sponsor && <SponsorLink sponsor={sponsor} className="v9p2-sponsor"><SponsorMark sponsor={sponsor} size={26} /></SponsorLink>}
         <LiveTarget live={model.live} className="mr-1.5" />
       </div>
       {open && (
@@ -42,13 +46,18 @@ function Bottom({ model, tabs }: PhoneBarProps) {
           head={<div className="v9p2-head"><LogoLink /><span className="flex-1" /><AccountTarget /></div>}>
           <ul className="v9p2-grid">
             {places.map((p) => (
-              <li key={p.id} className={places.length % 2 && p === places[places.length - 1] ? 'col-span-2' : undefined}>
+              <li key={p.id} className={odd && !sponsor && p === places[places.length - 1] ? 'col-span-2' : undefined}>
                 <PlaceLink to={p.place} onClick={() => setOpen(false)} aria-current={p.current ? 'page' : undefined} className="v9p2-place">
                   <Glyph entry={p} size={24} />
                   <span className="min-w-0">{p.label}</span>
                 </PlaceLink>
               </li>
             ))}
+            {sponsor && (
+              <li className={odd ? 'col-span-2' : undefined}>
+                <SponsorLink sponsor={sponsor} className="v9p2-place"><span className="v9p-glyph"><SponsorMark sponsor={sponsor} size={26} /></span><span className="min-w-0">{sponsor.name}</span></SponsorLink>
+              </li>
+            )}
           </ul>
           <div className="px-4 pb-4 pt-1">
             <SearchTarget model={model} className="v9p2-search"><span>{t('search')}</span></SearchTarget>

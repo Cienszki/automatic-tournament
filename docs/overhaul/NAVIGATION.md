@@ -42,6 +42,7 @@ A column on the left, 72 px wide, with no background. From the top:
 | Gra karciana | icon (stacked cards) | its word | the card game is on |
 | Moja drużyna | icon (people), with a dot while a task is open | its word | the visitor is a member of a team of this tournament |
 | Kącik castera | icon (microphone) | its word | the visitor is a caster of this tournament |
+| The sponsor | the sponsor's own mark, above search at the bottom; opens the sponsor's page | its name | the organizer set a sponsor (owner, 2026-12-31) |
 | Search | icon (magnifier), at the bottom | | always |
 | Account | the avatar, or the sign-in icon for a guest; the notification dot sits on it | | always |
 
@@ -116,11 +117,11 @@ Addresses are under `/<slug>` (or the organizer's own domain later, WP-26). They
 
 The look of every page is the prototype's after Round 7; what each page does is its rows in `inventory/FEATURES.md`.
 
-- **Start:** a normal scrolling page. The first screen is one composed block: hero media (never clickable), title, description, the links row (Discord, Zwiastun, Regulamin, Nagrody if any, Poprzednie edycje if any, social icons) and the moment in "Typografia": a second column of type that answers "what now?" (sign-ups with countdown, the draw, a live match with score and "Oglądaj", the next match, the visitor's own match with Przygotowanie, the champion). The first screen ends where "Etap turnieju" begins, with a chevron that fades after the first scroll. Then Etap turnieju (the stages with dates and, under them, what matters now by format), Ostatnie wyniki (a match day's matches; otherwise the 4 latest, 6 from 2560 px), Ostatnie rekordy (three plates), and sponsors as a quiet row at the end. **Start teases every place in the rail** (owner, 2026-12-21): each has something on Start that makes a visitor want to click it. Worked out when Start is built.
+- **Start:** as approved in section 15 (S17). **It teases every place in the rail** (owner, 2026-12-21).
 - **Terminarz ("Plakat"):** a step as a centred fixtures poster sized to the window, the steps as folder tabs. The title says what the tab does not (a round's dates; a day's stage). Each match carries its day, its group or plain-Polish playoff stage and its Bo; a live row is the loudest (live band, "Na żywo · gra 2", the score, "Oglądaj"). Before the draw: the season's calendar. **Wiosenna and every MMR-limited tournament:** section 9.
 - **Tabela:** standings tables (place, crest, whole name, M, Bilans, +/−, Gry, Pkt; the line of who goes on from the organizer's marks), every group side by side, a group's page with "Kto z kim", the Swiss chart, the LAN qualifier stage by stage, brackets left to right with plain names and no codes. Before the draw: the format with empty tables.
 - **Drużyny:** "Pasy" and "Herb" (section 4). During sign-ups the teams signed up so far, with the places taken.
-- **Statystyki:** Przegląd as an open hub that fills the window and lures visitors into more pages (its repeated items stay, Round 7), **without the prototype's "Zagraj" block**, whose room goes to more important things (owner, 2026-12-21); the 23 pages and Zaawansowane; Rankingi; Przygotowanie do meczu as the last page of the category Drużyny. During sign-ups the previous edition's leaders and the all-time records.
+- **Statystyki:** Przegląd as an open hub that fills the window and lures visitors into more pages (its repeated items stay, Round 7), **without the prototype's "Zagraj" block** (as approved in section 15, S17); the 23 pages, without Zaawansowane (owner, 2026-12-31); Rankingi; Przygotowanie do meczu as the last page of the category Drużyny. During sign-ups the previous edition's leaders and the all-time records.
 - **Pick'em, Fantasy:** remade from scratch as whole systems (owner, 2026-12-21; WP-87, WP-88). The prototype's pages are a starting point for their design only.
 - **Gra karciana:** brings its own full-window frame (WP-40 moves today's game).
 - **Moja drużyna:** the team's desk: the captain's tasks with deadlines, the next match or round, the line-up, availability, results (WP-17 builds it with the captain's commands).
@@ -327,5 +328,22 @@ The scroll bar stands only on pages that scroll, thin and in the page's colours 
 - Nagrody shows every team still in the running, a name under each picture, and a title.
 - Results are written "2:0", records "2–1", days "26 lip". Notes open with a tap as well as under the pointer (`Tips`); a crest's first tap says its name, the second follows it.
 - **Left as they are:** the note on the points of teams level in a table, the three heroes of a player, which seeds meet (the organizer decides), a finished Swiss opens its chart.
-- **For Start (S17, WP-10):** where a tournament has only a prize or two, Nagrody may be a part of Start instead of a page of its own (the owner likes the idea).
+- **Inne turnieje (owner, 2026-12-30).** The menu in Start's links row shows the tournaments the organizer grouped with this one, in no order of time, and is absent without a group. The grouping is made in the organizer's panel, which has to offer it (WP-18); the prototype lists every tournament.
+- **The socials on Start (owner, 2026-12-31).** Plain icons (Discord keeps its button) either in the upper right corner or beside the tournament's title: the organizer chooses in the panel (WP-18). On a phone the first stands in the links row.
+- **Dostępność needs its tool (owner, 2026-12-30).** Start's team band and Moja drużyna remind players of their availability, so WP-17 builds the tool (each player marks when they can play, the captain sees the squad together). Without it neither page mentions availability.
+- **Only real dates and limits.** The draw has no date in the data, so it is not a stage on Start; the number of places shows only where the organizer set a limit.
 - **Check pages at 2560×1440 and 3440×1440 too.** Many visitors have these screens; few have a laptop under 1920 px.
+
+**Approved by the owner on 2026-12-31 (S17): Start and Statystyki's Przegląd.** Picker state: design 10, every variant at its default unless named. The other stats pages, Rankingi and Przygotowanie do meczu are **not** approved; S17b designs them.
+
+| Page | Address (`?v=10&t=…&s=…`) | How its rows are shown | Screenshots |
+|---|---|---|---|
+| Start | `/`, any tournament and moment; `u=player` for a member's part, `x-start-prizes=2` or `3` for one or two prizes | Rows 1 and 3: ten first screens (`x-hero`), the whole logo always uncut. Row 4: signing up is the moment's button, Moja drużyna is in the rail and has a band here. Row 5: the Discord button, Zwiastun, Regulamin, Nagrody and Inne turnieje in one row, the socials as plain icons. Row 6: the moment, the stages, a short table with results, a team, the newest record. Row 8: the sponsor is in the navigation. Pick'em, Fantasy and the cards stand side by side | `start-pdl-s2`, `start-wiosenna`, `start-druzyna`, `start-nagrody`, `start-telefon` |
+| Statystyki, Przegląd | `/stats`, any tournament and moment | "Scena": seven topics on the left with their best number, the chosen one on an open stage with its own picture; the list moves on by itself. Under it "Od ostatniej rundy" (or "zeszłego tygodnia"), the visitor's own numbers and the radar to Przygotowanie do meczu. On a phone the topics stand one under another | `statystyki-pdl-s2`, `statystyki-letnia`, `statystyki-wiosenna` |
+
+- **The organizer chooses for Start** (WP-18): the first screen's style, the glow under the logo (off by default), the place of the socials, the sponsor (mark, name, address) and the tournaments in Inne turnieje.
+- **With one or two prizes Nagrody has no page of its own:** they are a band on Start, and neither the links row, the phone's bar nor the site map offers `/prizes`; the address leads to Start. From three prizes on, the page stays as approved.
+- **A member sees their five on Start** as whole heroes on one line, each player's most played, the best player in the middle. Heroes are never cut by a rectangle.
+- **The radar never names a match.** Its words speak of the tool, which is open for every pair of teams. Its three heroes are the next opponent's most played (for a visitor without a team, those of the season's next match). Only a player's link opens on their own pair.
+- **Zaawansowane is gone** from Statystyki, for good.
+- **Letnia uses the font of both PDL seasons, Oxanium** (its own heading font no longer exists). The importer writes it (`scripts/import/legacy-letnia.ts`); a database imported earlier shows it after its next import.

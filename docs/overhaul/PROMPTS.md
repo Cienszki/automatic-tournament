@@ -30,8 +30,9 @@ Two rules every session keeps:
 | S14 | Design round 8 (WP-90) in the prototype: Terminarz and the match sheet, Drużyny, Tabela, Regulamin, Nagrody, Prywatność, the phone | **done 2026-12-29** | Every page approved and recorded in `NAVIGATION.md` section 15; Nagrody is "Wyścig", the phone's navigation "Arkusz"; merged |
 | S15 | Build WP-09c Terminarz and the match sheet, and WP-09e Drużyny, as approved | **done 2026-12-29** | Terminarz, the match window, Drużyny, a team and a player are real pages, each reviewed and merged; reports `spikes/WP-09c.md`, `WP-09e.md` |
 | S16 | Build WP-09d Tabela, WP-09g Regulamin, Nagrody, Prywatność, and WP-09h the phone's navigation, as approved | **done 2026-12-29** | Tabela and Drabinka, Regulamin, Nagrody ("Wyścig" on stored prize rules), Prywatność and the phone\'s "Arkusz" are real, each reviewed and merged; reports `spikes/WP-09d.md`, `WP-09g.md`, `WP-09h.md`; question 49 for the owner |
-| S17 | Design round 9 (WP-91) in the prototype: Statystyki and Start | after S14 | |
-| S18 | Build WP-09f Statystyki and WP-10 Start, as approved; the one-page home leaves | after S15, S16, S17 | |
+| S17 | Design round 9 (WP-91) in the prototype: Statystyki's Przegląd and Start | **done 2026-12-31** | Both approved and recorded in `NAVIGATION.md` section 15; the other stats pages moved to S17b (owner) |
+| S17b | Design round 10 (WP-98) in the prototype: the other stats pages, Rankingi and Przygotowanie do meczu, page by page | after S17 | |
+| S18 | Build WP-09f Statystyki and WP-10 Start, as approved; the one-page home leaves | after S15, S16, S17b | |
 | S19 | WP-11 speed budgets and a lighter bundle | after S18 | |
 | S20 | The owner's review kit (end of stage 2, question 40) | after S19 | |
 
@@ -68,17 +69,16 @@ A page is designed in the prototype until the owner approves it, and only then b
 
 ---
 
-## S17 Design round 9 (WP-91): Statystyki and Start
+## S17b Design round 10 (WP-98): the other stats pages, Rankingi and Przygotowanie do meczu
 
-Before pasting: your marks in FEATURES.md "Statystyki and Gra karciana" (the Statystyki part), "Pick'em, Fantasy, Przygotowanie, Rankingi, the caster corner" rows 14 to 22, and "Start and the frame" rows 1 to 8. The step may take several sittings.
+The step may take several sittings; each sitting takes a few pages. WP-10 (Start) can be built before it, since Start is approved.
 
 ```text
-Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md ("Design first, then build"), docs/overhaul/NAVIGATION.md, docs/overhaul/inventory/FEATURES.md, docs/overhaul/prototypes/navigation/START-REVIEW.md (proposals, not decisions), CLASSIC.md ("Round 7") and src/app/prototype/navigation/_shared/README.md. You are running step S17: design round 9 (WP-91) in the navigation prototype, for Statystyki (Przegląd, the pages, Rankingi, Przygotowanie do meczu) and Start. Nothing real is built in this step. As S14 went (owner, 2026-12-28): the prototype is a throwaway, so draw quickly, offer several versions behind the picker where a page has more than one good answer, and use no tests or reviewer agents; where this prompt says otherwise, this sentence wins.
-1. Per page, list the rows I kept that the prototype lacks or has only in part, and the new pieces: Przegląd without its Zagraj block, the room given to what matters more (propose what); Zagraj's tabs linking to Pick'em and Fantasy; on Start a teaser for every place of the rail (NAVIGATION.md section 6), one proposal per place.
-2. Implementer agents on wp/91-* branches from overhaul design them into the prototype as in S14 (fixtures where needed, the owner's rules, no variants unless I ask, every page at 1920×1080, 3440×1440 and 390 px, dark and light). An Opus reviewer plays each branch before it is merged with --no-ff.
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md ("Design first, then build"), docs/overhaul/NAVIGATION.md (section 15 above all, with Start and Przegląd as approved in S17), docs/overhaul/inventory/FEATURES.md and src/app/prototype/navigation/_shared/README.md. You are running step S17b: design round 10 (WP-98) in the navigation prototype, for the stats pages behind Przegląd, Rankingi and Przygotowanie do meczu. Nothing real is built. The prototype is a throwaway: draw quickly, offer several versions behind the picker where a page has more than one good answer, no tests or reviewer agents.
+1. Open every stats page in the prototype and on the live site, in Firefox, dark and light. List the pages and say in plain words what is wrong with each and what you propose; I choose the order before you draw.
+2. On wp/98-* branches from overhaul, redraw them a few at a time in Przegląd's language: whole heroes never cut by a rectangle, no box in a box, names that shrink and never break, no needless empty space. Check 1920×1080, 2560×1440, 3440×1440, 1280×720 and 390 px.
 3. Show me each page before and after, and take my corrections in rounds until I write "approved" for a page.
-Also draw Start with the prizes as a part of it, for a tournament with only one or two of them (owner, 2026-12-30: "a great idea, let's not forget about this"); then the owner says whether Nagrody stays a page there.
-4. Record each approved page in NAVIGATION.md section 15 as in S14. A page not approved keeps this step "stopped".
+4. Record each approved page in NAVIGATION.md section 15 as in S17. A page not approved keeps this step "stopped".
 End as in PROMPTS.md.
 ```
 
