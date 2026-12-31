@@ -239,41 +239,63 @@ export function RingOf({ a, d, children }: { a: AchievementState; d: number; chi
   );
 }
 
-/** 2: a cabinet: every achievement with its best holder in the ring; the chosen one opened beside. */
-export function OsiagnieciaGablota() {
-  const at = usePlaces();
+/** Circles packed along a spiral stretched to the box, then scaled to fill it: always the same places. */
+function packed(radii: number[], w: number, h: number, gap: number): { x: number; y: number; r: number }[] {
+  const aspect = Math.max(0.6, Math.min(2.4, w / Math.max(1, h)));
+  const out: { x: number; y: number; r: number }[] = [];
+  radii.forEach((r, i) => {
+    for (let k = 0; k < 40000 && i; k++) {
+      const [x, y] = [Math.cos(k * 0.09) * k * 0.012 * Math.sqrt(aspect), (Math.sin(k * 0.09) * k * 0.012) / Math.sqrt(aspect)];
+      if (out.every((p) => Math.hypot(p.x - x, p.y - y) >= p.r + r + gap)) { out.push({ x, y, r }); return; }
+    }
+    out.push({ x: 0, y: 0, r });
+  });
+  const edge = (f: (p: (typeof out)[number]) => number, m: typeof Math.min) => m(...out.map(f));
+  const [x0, x1, y0, y1] = [edge((p) => p.x - p.r, Math.min), edge((p) => p.x + p.r, Math.max), edge((p) => p.y - p.r, Math.min), edge((p) => p.y + p.r, Math.max)];
+  const k = Math.min(w / (x1 - x0), h / (y1 - y0));
+  // What the shape leaves free on a side is shared out, so the medals use the whole box.
+  const [sx, sy] = [w / (x1 - x0), h / (y1 - y0)];
+  return out.map((p) => ({ x: (p.x - (x0 + x1) / 2) * (k + (sx - k) * 0.8) + w / 2, y: (p.y - (y0 + y1) / 2) * (k + (sy - k) * 0.8) + h / 2, r: p.r * k }));
+}
+
+/** 2: the medals scattered and floating, the rarer the larger; the chosen one opened beside. */
+export function OsiagnieciaGablota() { return <Page>{(s, hub) => <Cabinet s={s} hub={hub} />}</Page>; }
+function Cabinet({ s, hub }: { s: import('./parts').S; hub: import('./parts').Hub }) {
   const metal = useMetal();
   const [id, setId] = useState('');
+  const list = useMemo(() => [...computeAchievements(hub.model)].sort((a, b) => a.unlocks.length - b.unlocks.length), [hub]);
+  const start = useMemo(() => [...list].filter((x) => x.unlocks.length).sort((a, b) => topTier(b) - topTier(a) || a.byTier[topTier(a)] - b.byTier[topTier(b)])[0] ?? list[0], [list]);
+  const a = list.find((x) => x.a.id === id) ?? start;
+  const u = a.unlocks[0];
+  const W = s.phone ? s.w : s.w * 0.68;
+  const H0 = s.phone ? 680 : s.h - 26;
+  const spots = useMemo(() => packed(list.map((x) => 1 + 0.75 * (1 - Math.min(1, x.unlocks.length / Math.max(1, hub.model.players.length * 0.35)))), W, H0, 0.1), [list, W, H0, hub]);
+  const show = (v: number) => (v >= 10000 ? `${(v / 1000).toFixed(1)}k` : String(Math.round(v)));
+  const lines = s.phone ? 5 : Math.max(3, Math.floor((s.h * 0.58 - 176) / 42));
+  const detail = (
+    <div key={a.a.id} className="sx-fresh min-w-0 flex flex-col" style={{ height: s.phone ? undefined : '100%' }}>
+      {u && <Stand heroId={u.perf?.heroId || topHero(u.player)} w="100%" h={s.phone ? 230 : Math.max(170, s.h * 0.42)} wide={1.1} big />}
+      <div className="mt-4"><Big text={a.a.name} max={34} min={16} /></div>
+      <Kicker>{achievementText(a.a, topTier(a))}</Kicker>
+      <div className="grid grid-cols-3 gap-4 mt-3">{([0, 1, 2] as const).map((k) => <span key={k} className="block pt-1.5 text-[13px] leading-tight" style={{ borderTop: `3px solid ${a.byTier[k] ? metal[k] : 'var(--line-strong)'}` }}><b className="tabular-nums text-[16px]">{a.byTier[k]}</b> {['brąz', 'srebro', 'złoto'][k]}<Muted className="block">od {show(a.a.thresholds[k])}</Muted></span>)}</div>
+      <Rows className="mt-2" h={42} rows={a.unlocks.slice(0, lines).map((x) => ({ id: x.player.id, player: x.player, name: x.player.name, sub: x.perf ? heroName(x.perf.heroId) : x.player.team?.name, value: <span style={{ color: metal[x.tier] }}>{show(x.value)}</span> }))} />
+      {!u && <Muted>Nikt jeszcze go nie zdobył</Muted>}
+    </div>
+  );
   return (
-    <Page>{(s, hub) => {
-      const list = [...computeAchievements(hub.model)].sort((a, b) => topTier(b) - topTier(a) || a.byTier[topTier(a)] - b.byTier[topTier(b)]);
-      const a = list.find((x) => x.a.id === id) ?? list[0];
-      const u = a.unlocks[0];
-      const cols = s.phone ? 3 : 6;
-      const cell = s.phone ? 0 : (s.h - 40) / Math.ceil(list.length / cols);
-      const d = s.phone ? 74 : Math.min(150, cell - 50);
-      const detail = u && (
-        <div key={a.a.id} className="sx-fresh min-w-0 flex flex-col" style={{ height: s.phone ? undefined : '100%' }}>
-          <Stand heroId={u.perf?.heroId || topHero(u.player)} w="100%" h={s.phone ? 230 : Math.max(180, s.h * 0.44)} wide={1.1} big />
-          <div className="mt-4"><Big text={a.a.name} max={34} min={16} /></div>
-          <Kicker>{achievementText(a.a, topTier(a))}</Kicker>
-          <Rows className="mt-3" h={42} rows={a.unlocks.slice(0, s.phone ? 5 : Math.max(3, Math.floor((s.h * 0.56 - 130) / 42))).map((x) => ({ id: x.player.id, player: x.player, name: x.player.name, sub: x.perf ? heroName(x.perf.heroId) : x.player.team?.name, value: <span style={{ color: metal[x.tier] }}>{x.value >= 10000 ? `${(x.value / 1000).toFixed(1)}k` : Math.round(x.value)}</span> }))} />
-        </div>
-      );
-      return (
-        <div className={s.phone ? 'flex flex-col gap-8' : 'flex-1 min-h-0 grid gap-x-14 pt-4'} style={s.phone ? undefined : { gridTemplateColumns: 'minmax(0, 1fr) 28%' }}>
-          {s.phone && detail}
-          <ul className="grid content-between justify-items-center pb-4" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, rowGap: s.phone ? 18 : 4 }}>
-            {list.map((x) => { const h = x.unlocks[0]; return (
-              <li key={x.a.id} className="sx-crests w-full"><button type="button" aria-pressed={x === a} onClick={() => setId(x.a.id)} onMouseEnter={() => !s.phone && setId(x.a.id)} className="w-full flex flex-col items-center !opacity-100 !pb-2 !px-1.5">
-                <RingOf a={x} d={d}>{h ? <Face p={h.player} size={d * 0.74} /> : <Muted>–</Muted>}</RingOf>
-                <span className="w-full mt-1.5 text-center"><Big text={x.a.name} max={14} min={9} style={{ color: x === a ? 'var(--mark)' : 'var(--ink)' }} /></span>
-              </button></li>); })}
-          </ul>
-          {!s.phone && detail}
-        </div>
-      );
-    }}</Page>
+    <div className={s.phone ? 'flex flex-col gap-8' : 'flex-1 min-h-0 flex gap-12 pt-3'}>
+      {s.phone && detail}
+      <ul className="relative shrink-0" style={{ width: W, height: H0 }}>
+        {list.map((x, i) => { const p = spots[i]; const name = 20; const d = Math.max(s.phone ? 44 : 60, p.r * 2 - name - 6); const best = x.unlocks[0]; return (
+          <li key={x.a.id} className="absolute ov-pop" style={{ left: p.x - Math.max(d, 100) / 2, top: p.y - (d + name) / 2, width: Math.max(d, 100), ['--i' as string]: i / 2 }}>
+            <button type="button" aria-pressed={x === a} onClick={() => setId(x.a.id)} onMouseEnter={() => !s.phone && setId(x.a.id)} className="sx-float w-full flex flex-col items-center outline-none focus-visible:outline-2" style={{ ['--t' as string]: `${5 + (i % 5)}s`, ['--f' as string]: i % 2 ? 1 : -1, animationDelay: `${-(i * 1.3) % 7}s` }}>
+              <span className="grid place-items-center rounded-full transition-transform duration-200" style={{ transform: x === a ? 'scale(1.09)' : undefined, background: x === a ? 'radial-gradient(closest-side, var(--accent-wash) 80%, transparent)' : undefined }}><RingOf a={x} d={d}>{best ? <Face p={best.player} size={d * 0.76} /> : <Muted>–</Muted>}</RingOf></span>
+              <span className="block w-full mt-1 text-center"><Big text={x.a.name} max={14} min={9} style={{ color: x === a ? 'var(--mark)' : 'var(--ink)' }} /></span>
+            </button>
+          </li>); })}
+      </ul>
+      {!s.phone && <div className="flex-1 min-w-0">{detail}</div>}
+    </div>
   );
 }
 

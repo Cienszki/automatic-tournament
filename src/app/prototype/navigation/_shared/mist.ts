@@ -6,7 +6,7 @@
 
 import { flushSync } from 'react-dom';
 
-interface Transition { finished: Promise<void>; ready: Promise<void>; skipTransition: () => void }
+interface Transition { finished: Promise<void>; ready: Promise<void>; updateCallbackDone: Promise<void>; skipTransition: () => void }
 let running: Transition | null = null;
 
 const name = (on: boolean) => document.querySelectorAll<HTMLElement>('.v9-main [data-keep]').forEach((el, i) => {
@@ -23,5 +23,6 @@ export function mist(update: () => void): void {
   const now = doc.startViewTransition(() => { flushSync(update); name(true); });
   running = now;
   now.ready.catch(() => {});
+  now.updateCallbackDone.catch(() => {});
   now.finished.catch(() => {}).finally(() => { if (running !== now) return; running = null; name(false); delete root.dataset.v9Pick; });
 }

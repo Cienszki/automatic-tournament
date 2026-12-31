@@ -45,3 +45,35 @@
 /* A laptop's window: the same page a little smaller, as big screens already get it larger. */
 @container pane (min-width: 1024px) and (max-width: 1239px) { .ov.sx { --ov-z: .87; zoom: .87; } }
 @container pane (min-width: 1240px) and (max-width: 1420px) { .ov.sx { --ov-z: .94; zoom: .94; } }
+/* The selector of teams and players (fan.tsx): a low band of slanted stripes. */
+.fan { position: relative; flex-shrink: 0; }
+.fan-row { position: absolute; inset-block: 0; overflow: hidden; }
+.fan-stripe { position: absolute; inset-block: 0; left: 0; overflow: hidden; color: #fff; text-align: left; outline: none; transition: transform 380ms cubic-bezier(.2, .8, .2, 1), filter 160ms; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 78%, #0e0e12), color-mix(in srgb, var(--c) 34%, #0b0b10)); box-shadow: -3px 0 0 var(--surface); }
+.fan-stripe[data-on] { background: linear-gradient(100deg, color-mix(in srgb, var(--c) 88%, #0e0e12), color-mix(in srgb, var(--c) 40%, #0b0b10) 70%); }
+button.fan-stripe:hover { filter: brightness(1.28); }
+button.fan-stripe:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
+.fan-in { position: absolute; inset-block: 0; display: block; }
+.fan-fold { transition: opacity 200ms 110ms; }
+.fan-fold[data-off] { opacity: 0; pointer-events: none; transition-delay: 0ms; }
+.fan-man { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; outline: none; opacity: .74; transition: opacity 140ms, background 140ms; }
+.fan-man:hover, .fan-man:focus-visible, .fan-man[aria-pressed="true"] { opacity: 1; }
+.fan-man:hover { background: rgba(255, 255, 255, .1); }
+.fan-man:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
+.fan-man[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 12% 0; height: 4px; background: #fff; }
+.fan-role { position: absolute; right: -9px; bottom: -3px; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: #0e0e12; color: #fff; }
+/* Osiągnięcia: the medals float, each at its own pace. */
+@keyframes sx-float { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(calc(var(--f, 1) * -7px)) rotate(calc(var(--f, 1) * 1.4deg)); } 75% { transform: translateY(calc(var(--f, 1) * 6px)) rotate(calc(var(--f, 1) * -1.2deg)); } }
+.sx-float { animation: sx-float var(--t, 6s) ease-in-out infinite; }
+/* Giełda: the band of prices, as under a news channel. */
+@keyframes sx-ticker { to { transform: translateX(-50%); } }
+.sx-ticker { overflow: hidden; flex-shrink: 0; border-block: 1px solid var(--line-strong); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.sx-ticker > div { display: flex; width: max-content; animation: sx-ticker var(--t, 90s) linear infinite; }
+.sx-ticker:hover > div, .sx-ticker:focus-within > div { animation-play-state: paused; }
+.sx-ticker button { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 20px; white-space: nowrap; outline: none; }
+.sx-ticker button:hover, .sx-ticker button:focus-visible { background: var(--accent-wash); }
+@media (prefers-reduced-motion: reduce) { .sx-float, .sx-ticker > div { animation: none; } }
+.sx-turn { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px 0 4px; border-top: 2px solid var(--line-strong); outline: none; transition: border-color 150ms, background 150ms; }
+.sx-turn:last-child { justify-content: flex-end; text-align: right; padding: 0 4px 0 12px; }
+.sx-turn > svg { color: var(--mark); }
+.sx-turn:hover, .sx-turn:focus-visible { border-color: var(--accent); background: linear-gradient(180deg, var(--accent-wash), transparent); }
+.lab-read { position: absolute; padding: 2px 7px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; color: #fff; background: var(--accent); }

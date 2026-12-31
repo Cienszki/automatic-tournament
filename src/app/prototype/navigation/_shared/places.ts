@@ -49,7 +49,7 @@ export const BASE = '/prototype/navigation';
 export const STATS_PATHS: Record<string, string> = {
   rankingi: 'rankings', rekordy: 'records', liderzy: 'leaders', bohaterowie: 'heroes', 'druzyna-tygodnia': 'team-of-the-week',
   osiagniecia: 'achievements', elo: 'elo', dotadle: 'dotadle', 'kto-to': 'who-is-it', 'wyzej-nizej': 'higher-lower', dossier: 'dossier',
-  gielda: 'stocks', tiery: 'tiers', blizniacy: 'twins', wyscig: 'race', odciski: 'fingerprints', kolekcja: 'collection', draft: 'draft',
+  gielda: 'stocks', tiery: 'tiers', blizniacy: 'twins', odciski: 'fingerprints', kolekcja: 'collection', draft: 'draft',
   meta: 'meta', konstelacja: 'constellation', historie: 'stories', kronika: 'chronicle', laboratorium: 'lab',
   // The quick games of design round 10 (catalog.ts).
   gry: 'games', pary: 'pairs', polaczenia: 'connections', slowko: 'word', zblizenie: 'close-up', kolejnosc: 'order', krata: 'grid',

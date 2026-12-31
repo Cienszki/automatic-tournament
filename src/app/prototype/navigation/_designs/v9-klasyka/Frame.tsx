@@ -286,7 +286,7 @@ export function Frame({ side, phones }: { side: SideVariant; phones?: readonly P
   const boxed = isBoxed(bg, season);
   const Side = side.Component;
   const tabs = usePageTabs(bg);
-  const column = !!word && TABBED.includes(word);
+  const column = !!word && TABBED.includes(word) && bg.kind !== 'prep';
   // A phone version that draws the selector itself, or Pick'em and Fantasy as places of their own
   // (NAVIGATION.md 2), leave the folder tabs out on a phone.
   const tabsOff = !!version && !!tabs && (version.tabs === 'own' || bg.kind === 'pickem' || bg.kind === 'fantasy');

@@ -1,6 +1,6 @@
 'use client';
 
-// Dossier, Giełda, Lista tierów, Bliźniacy and Wyścig: two new versions of each (WP-98).
+// Dossier, Giełda, Lista tierów, Bliźniacy: two new versions of each (WP-98).
 
 import { Pause, Play } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -9,7 +9,8 @@ import { opponentOf, pctRank, rankPlayers } from '@/features/stats/domain/rank';
 import { fmtDay, profiles, qualified, ROLES, SUBJECTS } from '@/features/stats/domain/season';
 import { ATTR_COLOR, heroAttr } from '@/features/stats/domain/heroes';
 import { HeroWide } from '../../pieces/basics';
-import { apart, Big, Crest, Face, H, HeroIcon, heroName, line, MARK, metric, type MetricKey, Muted, MUTED, Num, Page, pct, PersonPick, ROLE_ITEMS, ROLE_LABEL, Rows, type Hub, type S, showAvg, Stand, To, topHero, usePager, usePerson, usePlaces, useTeamColor, Versus, wins, Words } from './parts';
+import { apart, Big, Crest, Face, H, HeroIcon, heroName, line, MARK, metric, type MetricKey, Muted, MUTED, Num, Page, pct, ROLE_ITEMS, ROLE_LABEL, Rows, type Hub, type S, showAvg, Stand, To, topHero, usePager, usePerson, usePlaces, useTeamColor, Versus, wins, Words } from './parts';
+import { PersonPick } from './fan';
 import { mist } from '../../mist';
 
 const scoredOf = (p: PlayerX) => p.perfs.filter((x) => Number.isFinite(x.score));
@@ -28,21 +29,22 @@ export function DossierPlakat() { return <Page>{(s, hub) => <Poster s={s} hub={h
 function Poster({ s, hub }: { s: S; hub: Hub }) {
   const [p, pick] = usePerson();
   if (!p) return null;
-  const st = standing(hub, p).slice(0, s.phone ? 8 : 2 * Math.max(2, Math.min(4, Math.floor((s.h - 480) / 42))));
+  const st = standing(hub, p).slice(0, s.phone ? 8 : 2 * Math.max(2, Math.min(4, Math.floor((s.h - 520) / 44))));
+  const strip = s.low ? 104 : 116;
   const games = [...p.perfs].sort((a, b) => b.game.start - a.game.start);
   return (
     <>
       <div className="pt-3"><PersonPick p={p} pick={pick} phone={s.phone} /></div>
       <div key={p.id} className={s.phone ? 'mt-4' : 'relative flex-1 min-h-0'}>
-        <span className={s.phone ? 'block' : 'absolute right-0 top-0'} style={s.phone ? undefined : { width: '44%', bottom: s.low ? 96 : 116 }}><Stand heroId={topHero(p)} w="100%" h={s.phone ? 280 : '100%'} big /></span>
-        <div className={s.phone ? 'relative mt-4' : 'relative h-full flex flex-col'} style={{ width: s.phone ? '100%' : '56%' }}>
+        <span className={s.phone ? 'block' : 'absolute right-0 top-0'} style={s.phone ? undefined : { width: '44%', bottom: strip + 8 }}><Stand heroId={topHero(p)} w="100%" h={s.phone ? 280 : '100%'} big /></span>
+        <div className={s.phone ? 'relative mt-4' : 'relative h-full flex flex-col'} style={{ width: s.phone ? '100%' : '56%', paddingBottom: s.phone ? 0 : strip + 12 }}>
           <div className={s.phone ? '' : 'flex-1 min-h-0 flex flex-col justify-center'}>
-            <div className="flex items-center gap-5"><Face p={p} size={s.phone ? 72 : 112} /><span className="flex-1 min-w-0"><Big text={p.name} max={s.phone ? 40 : Math.min(84, s.h * 0.11)} min={18} /><span className="flex items-center gap-2 text-[16px]"><Crest x={p.team} size={24} />{[p.team?.name, p.role && ROLE_LABEL[p.role]].filter(Boolean).join(', ')}</span></span></div>
+            <div className="flex items-center gap-5"><Face p={p} size={s.phone ? 72 : s.low ? 88 : 112} /><span className="flex-1 min-w-0"><Big text={p.name} max={s.phone ? 40 : Math.min(84, s.h * 0.11)} min={18} /><span className="flex items-center gap-2 text-[16px]"><Crest x={p.team} size={24} />{[p.team?.name, p.role && ROLE_LABEL[p.role]].filter(Boolean).join(', ')}</span></span></div>
             <div className="mt-5 flex gap-10"><Num v={p.agg.score.avg?.toFixed(1) ?? '–'} label="pkt na grę" max={s.phone ? 40 : 60} style={MARK} /><Num v={wins(p.wins, p.losses)} label="gry" max={s.phone ? 40 : 60} /><Num v={p.heroes.length} label="bohaterów" max={s.phone ? 40 : 60} /></div>
             <ul className={s.phone ? 'mt-6' : 'mt-5 grid grid-cols-2 gap-x-10 pr-10'}>{st.map((x) => <li key={x.k} className="relative flex items-baseline gap-3 py-2" style={{ borderBottom: '1px solid var(--line)' }}><span className="flex-1">{metric(x.k).label}</span><b className="font-logik-extended-bold tabular-nums text-[18px]">{showAvg(x.k, x.v)}</b><span className="w-16 text-right text-[13px] tabular-nums" style={x.place <= 3 ? MARK : MUTED}>{x.place}. z {x.of}</span><span aria-hidden className="sx-bar" style={{ width: `${Math.max(3, x.share * 100)}%` }} /></li>)}</ul>
           </div>
         </div>
-        <div className={s.phone ? 'mt-8 sx-words sx-scroll' : 'absolute inset-x-0 bottom-2 flex'} style={{ borderTop: '1px solid var(--line-strong)' }}><Games list={games} n={s.phone ? 12 : Math.max(6, Math.floor(s.w / 150))} h={s.low ? 86 : 104} /></div>
+        <div className={s.phone ? 'mt-8 sx-words sx-scroll' : 'absolute inset-x-0 bottom-2 flex'} style={{ borderTop: '1px solid var(--line-strong)' }}><Games list={games} n={s.phone ? 12 : Math.max(6, Math.floor(s.w / 150))} h={strip} /></div>
       </div>
     </>
   );
@@ -117,18 +119,21 @@ function Market({ s, hub }: { s: S; hub: Hub }) {
   const [sort, setSort] = useState<'now' | 'up' | 'down'>('now');
   const list = useMemo(() => [...all].sort((a, b) => (sort === 'now' ? b.now - a.now : sort === 'up' ? b.change - a.change : a.change - b.change)), [all, sort]);
   const row = 42;
-  const pg = usePager(list, s.phone ? 10 : Math.max(6, Math.floor((s.h - 96) / row)), sort);
+  const pg = usePager(list, s.phone ? 10 : Math.max(6, Math.floor((s.h - 152) / row)), sort);
   const x = all.find((q) => q.p.id === id) ?? list[0];
   if (!x) return null;
   const W = s.phone ? s.w : s.w * 0.62;
-  const Hh = s.phone ? 280 : s.h - 218;
+  const Hh = s.phone ? 280 : s.h - 274;
   const vals = [...x.prices, ...x.games.map((g) => g.score)];
   const [lo, hi] = [Math.min(...vals) * 0.92, Math.max(...vals) * 1.04];
   const px = (i: number) => 40 + (i / Math.max(1, x.prices.length - 1)) * (W - 100);
   const py = (v: number) => Hh - 44 - ((v - lo) / (hi - lo)) * (Hh - 74);
   const path = line(x.prices.map((v, i) => [px(i), py(v)] as const));
+  const tape = (k: string) => <div key={k} className="flex shrink-0" aria-hidden={k === 'b'}>{all.slice(0, 40).map((q) => <button key={q.p.id} type="button" tabIndex={k === 'b' ? -1 : 0} onClick={() => mist(() => setId(q.p.id))}><Crest x={q.p.team} size={20} /><b>{q.p.name}</b><span className="tabular-nums">{q.now.toFixed(1)}</span><b className="tabular-nums" style={upDown(q.change)}>{q.change > 0 ? '▲' : q.change < 0 ? '▼' : ''} {signed(q.change)}</b></button>)}</div>;
   return (
-    <div className={s.phone ? 'flex flex-col gap-8' : 'flex-1 min-h-0 flex gap-12 pt-4'}>
+    <>
+    <div data-keep="" className="sx-ticker mt-3" style={{ ['--t' as string]: `${Math.min(40, all.length) * 3.2}s` }}><div>{tape('a')}{tape('b')}</div></div>
+    <div className={s.phone ? 'flex flex-col gap-8 mt-6' : 'flex-1 min-h-0 flex gap-12 pt-4'}>
       <div key={x.p.id} style={{ width: W }} className="shrink-0">
         <To to={at.player(x.p)} className="flex items-end gap-5"><Face p={x.p} size={s.phone ? 64 : 100} /><span className="flex-1 min-w-0"><Big text={x.p.name} max={s.phone ? 30 : 48} min={16} className="ov-name" /><Muted>{x.p.team?.name}</Muted></span><span className="text-right"><span className="block font-logik-extended-bold tabular-nums leading-none" style={{ fontSize: s.phone ? 38 : 64 }}>{x.now.toFixed(1)}</span><b style={upDown(x.change)}>{signed(x.change)}</b> <Muted>w 3 grach</Muted></span></To>
         <svg width={W} height={Hh} className="mt-5 overflow-visible"><defs><linearGradient id="sx-g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--accent)" stopOpacity=".42" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></linearGradient></defs>
@@ -144,6 +149,7 @@ function Market({ s, hub }: { s: S; hub: Hub }) {
         {pg.pager}
       </div>
     </div>
+    </>
   );
 }
 
@@ -207,32 +213,6 @@ function tiersOf(model: Model, kind: 'heroes' | 'players'): Tiered[] {
   const hs = model.heroes.filter((h) => h.contest >= 3);
   const most = Math.max(1, ...hs.map((h) => h.contest));
   return put(hs, (h) => 0.6 * ((h.wins + 3) / (h.picks + 6)) + 0.24 * (h.contest / most), (h) => ({ id: String(h.heroId), name: heroName(h.heroId), hero: h.heroId }));
-}
-const TIER_KIND = [['heroes', 'Bohaterowie'], ['players', 'Gracze']] as const;
-
-/** 2: the best tier stands whole on the page; the rest on open shelves under it. */
-export function TieryPolki() {
-  const at = usePlaces();
-  const [kind, setKind] = useState<'heroes' | 'players'>('heroes');
-  return (
-    <Page>{(s, hub) => {
-      const list = tiersOf(hub.model, kind);
-      const best = list.filter((x) => x.tier === 0).slice(0, s.phone ? 4 : 9);
-      const stage = s.phone ? 150 : s.h * 0.42;
-      const shelf = s.phone ? 0 : (s.h - stage - 116) / 4;
-      return (
-        <>
-          <Words items={TIER_KIND} on={kind} pick={setKind} className="pt-3" />
-          <div className="flex items-end gap-6 pb-3 mt-1" style={{ borderBottom: '2px solid var(--accent)' }}>
-            <span className="font-logik-extended-bold leading-none shrink-0" style={{ ...MARK, fontSize: s.phone ? 64 : 150, width: s.phone ? 48 : 130 }}>S</span>
-            <div className="flex-1 min-w-0 flex">{best.map((x, i) => <To key={x.id} to={x.player ? at.player(x.player) : undefined} className="block min-w-0 text-center" style={{ flex: '1 1 0' }}><Stand heroId={x.hero ?? 0} w="100%" h={stage - 40} wide={1.25} i={i} /><span className="flex items-center justify-center gap-2 mt-3 px-1">{x.player && !s.phone && <Face p={x.player} size={28} />}<span className="min-w-0 flex-1"><Big text={x.name} max={17} min={8} className="ov-name" /></span></span></To>)}</div>
-          </div>
-          {TIERS.slice(1).map((letter, k) => { const own = list.filter((x) => x.tier === k + 1); const room = s.w - 110; const base = kind === 'players' ? 1 : 1.78; let h = s.phone ? 38 : Math.min(shelf - 14, 64); if (!s.phone) while (h > 22 && Math.ceil((own.length * (h * base + 8)) / room) * (h + 6) > shelf - 8) h -= 1; return (
-            <div key={letter} className="flex items-center gap-6" style={{ minHeight: shelf || 60, borderBottom: '1px solid var(--line)', padding: s.phone ? '10px 0' : undefined }}><span className="font-logik-extended-bold text-[40px] leading-none shrink-0" style={{ width: s.phone ? 34 : 60, color: 'var(--ink-heading)' }}>{letter}</span><span className="flex flex-wrap" style={{ gap: '6px 8px' }}>{own.map((x) => x.player ? <To key={x.id} to={at.player(x.player)} title={x.name}><Face p={x.player} size={h} /></To> : <span key={x.id} title={x.name}><HeroWide heroId={x.hero ?? 0} width={h * 1.78} /></span>)}</span></div>); })}
-        </>
-      );
-    }}</Page>
-  );
 }
 
 /** 3: why a hero is in its tier: how often it is wanted against how often it wins. */
@@ -342,73 +322,3 @@ function StyleMap({ s, hub }: { s: S; hub: Hub }) {
     </div>
   );
 }
-
-// -- Wyścig -----------------------------------------------------------------------------------------------------------------------
-
-const RACE: MetricKey[] = ['score', 'kills', 'assists', 'heroDamage', 'lastHits', 'wards'];
-interface Lane { p: PlayerX; sums: number[] }
-function lanesOf(hub: Hub, key: MetricKey): Lane[] {
-  const m = metric(key);
-  return hub.model.players.map((p) => { let t = 0; return { p, sums: [0, ...hub.slices.map((sl) => (t += sl.perfs.filter((q) => q.pid === p.id && Number.isFinite(m.get(q))).reduce((a, q) => a + m.get(q), 0)))] }; });
-}
-
-/** 2: a track: every face runs its own lane as the rounds pass. */
-export function WyscigTor() { return <Page>{(s, hub) => <Track s={s} hub={hub} />}</Page>; }
-function Track({ s, hub }: { s: S; hub: Hub }) {
-  const at = usePlaces();
-  const color = useTeamColor();
-  const [key, setKey] = useState<MetricKey>('score');
-  const lanes = useMemo(() => lanesOf(hub, key), [hub, key]);
-  const N = hub.slices.length;
-  const [t, setT] = useState(N);
-  const [run, setRun] = useState(false);
-  useEffect(() => { if (!run) return; if (t >= N) { setRun(false); return; } const id = window.setTimeout(() => setT(t + 1), 1100); return () => window.clearTimeout(id); }, [run, t, N]);
-  const n = s.phone ? 9 : s.low ? 8 : 10;
-  const order = [...lanes].sort((a, b) => b.sums[t] - a.sums[t] || b.sums[N] - a.sums[N]);
-  const max = Math.max(1, order[0].sums[t]);
-  const lane = s.phone ? 56 : (s.h - 126) / n;
-  const face = Math.min(lane - 12, 60);
-  return (
-    <>
-      <Words items={RACE.map((k) => [k, metric(k).label] as const)} on={key} pick={setKey} className="pt-3" />
-      <div className="relative mt-2" style={{ height: lane * n }}>
-        {order.map((l, i) => { const share = l.sums[t] / max; const room = s.w - (s.phone ? 74 : 250) - face; const x = Math.max(0, share) * room; return (
-          <To key={l.p.id} to={at.player(l.p)} className="absolute inset-x-0 block" style={{ top: 0, height: lane, transform: `translateY(${Math.min(i, n) * lane}px)`, opacity: i < n ? 1 : 0, pointerEvents: i < n ? undefined : 'none', transition: 'transform 900ms cubic-bezier(.3,.7,.2,1), opacity 400ms' }}>
-            <span className="absolute inset-x-0 bottom-0 h-px" style={{ background: 'var(--line)' }} />
-            <span className="absolute bottom-0 left-0 h-[4px] origin-left" style={{ width: room, transform: `scaleX(${share})`, background: color(l.p.team?.id), transition: 'transform 900ms cubic-bezier(.3,.7,.2,1)' }} />
-            <span className="absolute left-0 bottom-0 flex items-center gap-3" style={{ height: lane, transform: `translateX(${x}px)`, transition: 'transform 900ms cubic-bezier(.3,.7,.2,1)' }}><Face p={l.p} size={face} ring={color(l.p.team?.id)} />{!s.phone && <span style={{ width: 128 }}><Big text={l.p.name} max={18} min={9} className="ov-name" /></span>}<b className="font-logik-extended-bold tabular-nums text-[20px]" style={i ? undefined : MARK}>{metric(key).key === 'score' ? l.sums[t].toFixed(0) : metric(key).fmt(l.sums[t])}</b></span>
-          </To>); })}
-      </div>
-      <div className="flex items-center gap-5 mt-4"><button type="button" className="sx-btn" onClick={() => { if (!run && t >= N) setT(0); setRun(!run); }}>{run ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}{run ? 'Stop' : 'Start'}</button><Words className="sx-scroll min-w-0" items={hub.slices.map((sl, i) => [String(i + 1), sl.short] as const)} on={String(t)} pick={(v) => { setRun(false); setT(Number(v)); }} /></div>
-    </>
-  );
-}
-
-/** 3: places round by round: who climbed and who fell, in the teams' colours. */
-export function WyscigMiejsca() { return <Page>{(s, hub) => <Bump s={s} hub={hub} />}</Page>; }
-function Bump({ s, hub }: { s: S; hub: Hub }) {
-  const at = usePlaces();
-  const color = useTeamColor();
-  const [key, setKey] = useState<MetricKey>('score');
-  const [hot, setHot] = useState('');
-  const N = hub.slices.length;
-  const n = s.phone ? 10 : 12;
-  const { top, place } = useMemo(() => { const lanes = lanesOf(hub, key); const place = new Map<string, number[]>(); for (let t = 1; t <= N; t++) [...lanes].sort((a, b) => b.sums[t] - a.sums[t]).forEach((l, i) => place.set(l.p.id, [...(place.get(l.p.id) ?? []), i])); return { top: [...lanes].sort((a, b) => b.sums[N] - a.sums[N]).slice(0, n), place }; }, [hub, key, N, n]);
-  const row = s.phone ? 40 : (s.h - 92) / n;
-  const [left, right] = [16, s.phone ? 128 : 290];
-  const W = s.w;
-  const x = (t: number) => (N < 2 ? left : left + (t / (N - 1)) * (W - left - right));
-  const y = (i: number) => 26 + Math.min(i, n + 0.6) * row + row / 2;
-  return (
-    <>
-      <Words items={RACE.map((k) => [k, metric(k).label] as const)} on={key} pick={setKey} className="pt-3" />
-      <div className="relative mt-2" style={{ height: n * row + 30 }} onMouseLeave={() => setHot('')}>
-        <svg aria-hidden width={W} height={n * row + 40} className="absolute inset-0"><defs><clipPath id="sx-bump"><rect x={0} y={20} width={W} height={n * row + 12} /></clipPath></defs>
-          {hub.slices.map((sl, t) => (N < 10 || t % 2 === (N - 1) % 2) && <text key={sl.key} x={x(t)} y={13} textAnchor={t ? 'middle' : 'start'} fontSize={13} fill="var(--ink-muted)">{sl.short}</text>)}
-          <g clipPath="url(#sx-bump)">{top.map((l, i) => <path key={l.p.id} className="ov-fade" d={line((place.get(l.p.id) ?? []).map((v, t) => [x(t), y(v)] as const)) + `L${W - right + 14} ${y(i)}`} fill="none" stroke={color(l.p.team?.id)} strokeWidth={hot === l.p.id ? 9 : i < 3 ? 6 : 4} strokeLinecap="round" opacity={hot && hot !== l.p.id ? 0.14 : 0.92} style={{ transition: 'opacity 150ms' }} />)}</g></svg>
-        {top.map((l, i) => <To key={l.p.id} to={at.player(l.p)} onMouseEnter={() => setHot(l.p.id)} className="absolute flex items-center gap-3" style={{ left: W - right + 18, width: right - 18, top: y(i) - row / 2, height: row, opacity: hot && hot !== l.p.id ? 0.4 : 1 }}><Face p={l.p} size={Math.min(44, row - 6)} /><span className="flex-1 min-w-0"><Big text={l.p.name} max={i < 3 ? 21 : 17} min={8} className="ov-name" /></span>{!s.phone && <b className="font-logik-extended-bold tabular-nums text-[18px]" style={i ? undefined : MARK}>{key === 'score' ? l.sums[N].toFixed(0) : metric(key).fmt(l.sums[N])}</b>}</To>)}
-      </div>
-    </>
-  );
-}
-export { apart, ATTR_COLOR, heroAttr, rankPlayers, Versus };

@@ -66,7 +66,7 @@ export function StatsScreen(props: ScreenProps) {
 /** The narrowest layout each page was made for; the others stack by themselves. */
 const WIDE: Record<string, number> = {
   liderzy: 1040, dossier: 1040, blizniacy: 1040, odciski: 1040, kolekcja: 1040, draft: 1040, kronika: 1040, dotadle: 900, gielda: 900, meta: 800, 'kto-to': 760,
-  'wyzej-nizej': 600, historie: 560, laboratorium: 560, wyscig: 500, osiagniecia: 500, tiery: 500, elo: 900,
+  'wyzej-nizej': 600, historie: 560, laboratorium: 560, osiagniecia: 500, tiery: 500, elo: 900,
 };
 
 export function StatsPageScreen({ id, ...props }: ScreenProps & { id: string }) {

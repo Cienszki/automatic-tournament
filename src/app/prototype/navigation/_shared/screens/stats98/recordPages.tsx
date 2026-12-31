@@ -2,8 +2,9 @@
 
 // Rekordy, Kronika rekordów, Historie and Laboratorium: two new versions of each (WP-98).
 
-import { Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
+import { cn } from '@/lib/utils';
 import { GROUP_LABEL, METRIC_LIST, type MetricGroup } from '@/features/stats/domain/metrics';
 import type { Model, Perf } from '@/features/stats/domain/model';
 import { opponentOf, topPerfs } from '@/features/stats/domain/rank';
@@ -97,31 +98,36 @@ function fallsOf(model: Model, key: MetricKey): Perf[] {
 }
 const CHRON: MetricKey[] = ['kills', 'assists', 'kda', 'streak', 'heroDamage', 'gpm', 'xpm', 'lastHits', 'netWorth', 'wards', 'dewards', 'stacks', 'heroHealing', 'towerDamage', 'score'];
 
-/** 2: the staircase alone, across the whole page, today's holder on its last step. */
+/** 2: the staircase alone, across the whole page: every holder stands on their own step, today's on the last. */
 export function KronikaSchody() {
   const at = usePlaces();
   const [key, setKey] = useState<MetricKey>('kills');
   return (
     <Page>{(s, hub) => {
       const m = metric(key);
-      const falls = fallsOf(hub.model, key).slice(s.phone ? -5 : -9);
+      const max = s.phone ? 4 : Math.max(5, Math.min(9, Math.floor((s.w - 340) / 158)));
+      const falls = fallsOf(hub.model, key).slice(-max);
       const last = falls[falls.length - 1];
       const top = m.get(last);
-      const floor = m.get(falls[0]) * 0.6;
-      const H0 = s.phone ? 420 : s.h - 134;
-      const fig = H0 * 0.44;
-      const stepH = (v: number) => (H0 - fig) * (0.16 + 0.84 * ((v - floor) / Math.max(1e-6, top - floor)));
+      const low = m.get(falls[0]);
+      const H0 = s.phone ? 540 : s.h - (s.w < 1500 ? 104 : 74);
+      const base = s.phone ? 168 : Math.min(214, H0 * 0.32);
+      const fig = H0 * (s.phone ? 0.34 : 0.45);
+      const stepH = (v: number) => base + (H0 - fig - base) * ((v - low) / Math.max(1e-6, top - low));
       return (
         <>
-          <Words items={CHRON.map((k) => [k, metric(k).label] as const)} on={key} pick={setKey} className={s.phone ? 'sx-scroll' : 'pt-3 sx-scroll !gap-x-5'} />
+          <Words items={CHRON.map((k) => [k, metric(k).label] as const)} on={key} pick={setKey} className={s.phone ? 'sx-scroll' : 'pt-3 !gap-x-5 !gap-y-0'} />
           <div key={key} className={s.phone ? 'flex items-end mt-4' : 'flex-1 min-h-0 flex items-end'} style={{ gap: 3 }}>
-            {falls.map((p, i) => { const end = p === last; const h = stepH(m.get(p)); return (
-              <To key={i} to={at.match(p.game.matchId)} className="relative block min-w-0" style={{ flex: end ? '2.3 1 0' : '1 1 0' }} title={about(p)}>
-                {end ? <Stand heroId={p.heroId} w="100%" h={fig} big wide={1.1} /> : <span className="ov-up flex flex-col items-center pb-2" style={{ ['--i' as string]: i }}><Face p={p.player} size={s.phone ? 38 : 58} /></span>}
-                <span className="ov-rise relative block" style={{ height: h, ['--i' as string]: i, background: `linear-gradient(180deg, color-mix(in srgb, var(--accent) ${end ? 90 : 26 + (i / falls.length) * 40}%, #14141a), color-mix(in srgb, var(--accent) ${end ? 40 : 12 + (i / falls.length) * 16}%, #0e0e13))` }}>
-                  <span className="absolute inset-x-2 top-3 text-white text-center"><Big text={m.fmt(m.get(p))} max={end ? 72 : 30} min={11} style={{ color: '#fff' }} className="!leading-none" />{end && h > 170 && <span className="block mt-2"><Big text={p.player?.name ?? ''} max={28} style={{ color: '#fff' }} className="ov-name" /><span className="text-[14px] text-white/75">{p.team?.name}</span></span>}</span>
+            {falls.map((p, i) => { const end = p === last; const h = falls.length > 1 ? stepH(m.get(p)) : H0 - fig; const small = s.phone && !end; return (
+              <To key={i} to={at.match(p.game.matchId)} className="relative block min-w-0" style={{ flex: end ? '1.7 1 0' : '1 1 0' }} title={about(p)}>
+                <Stand heroId={p.heroId} w="100%" h={end ? fig : fig * 0.72} big={end} wide={1.12} i={i} />
+                <span className="ov-rise relative block" style={{ height: h, ['--i' as string]: i, background: `linear-gradient(180deg, color-mix(in srgb, var(--accent) ${end ? 90 : 30 + (i / falls.length) * 40}%, #14141a), color-mix(in srgb, var(--accent) ${end ? 40 : 14 + (i / falls.length) * 16}%, #0e0e13))` }}>
+                  <span className={cn('absolute top-3 flex flex-col items-center text-white text-center', small ? 'inset-x-1' : 'inset-x-2')}>
+                    <Big text={m.fmt(m.get(p))} max={end ? 64 : small ? 22 : 36} min={11} style={{ color: '#fff' }} className="!leading-none" />
+                    <span className="mt-2.5"><Face p={p.player} size={end ? (s.phone ? 48 : 72) : s.phone ? 36 : 52} ring="rgba(255,255,255,.65)" /></span>
+                    <span className="block w-full mt-1.5"><Big text={p.player?.name ?? ''} max={end ? 24 : 17} min={small ? 6.5 : 8} style={small ? { color: '#fff', fontFamily: 'inherit' } : { color: '#fff' }} className="ov-name" /><span className="block w-full"><Big text={p.team?.name ?? ''} max={end ? 14 : 12.5} min={8} lines={small ? 2 : 1} style={{ color: 'rgba(255,255,255,.78)', fontFamily: 'inherit', fontWeight: 400 }} /></span><span className="block text-[12.5px] text-white/80">{fmtDay(p.game.start)}</span></span>
+                  </span>
                 </span>
-                <span className="block mt-2 text-center" style={{ height: 44 }}>{!end && <Big text={p.player?.name ?? ''} max={14} min={8} style={{ color: 'var(--ink)' }} className="ov-name" />}<Muted className="block text-[13px]">{fmtDay(p.game.start)}</Muted></span>
               </To>); })}
           </div>
         </>
@@ -185,6 +191,11 @@ export function HistorieScena() {
             <span className="flex items-center gap-4 mt-2"><Who f={f} size={s.phone ? 56 : 88} /><span className="flex-1 min-w-0"><Big text={f.title} max={s.phone ? 26 : 44} min={15} lines={2} />{f.sub && <span className="block mt-1" style={{ ...MUTED, fontSize: s.phone ? 15 : 18 }}>{f.sub}</span>}</span></span>
           </span>
         </button>
+        <div data-keep="" className="flex items-stretch gap-3 pt-2" style={{ width: s.phone ? '100%' : '56%' }}>
+          <button type="button" className="sx-turn" aria-label="Poprzednia historia" onClick={() => mist(() => setI((i + list.length - 1) % list.length))}><ChevronLeft className="w-7 h-7 shrink-0" />{!s.phone && <span className="min-w-0"><Muted className="block text-[13px]">Poprzednia</Muted><b className="block truncate">{list[(i + list.length - 1) % list.length].kicker}</b></span>}</button>
+          <span className="self-center px-3 tabular-nums whitespace-nowrap font-logik-extended-bold text-[17px]">{i + 1} <Muted>z {list.length}</Muted></span>
+          <button type="button" className="sx-turn" aria-label="Następna historia" onClick={() => mist(() => setI((i + 1) % list.length))}>{!s.phone && <span className="min-w-0"><Muted className="block text-[13px]">Następna</Muted><b className="block truncate">{list[(i + 1) % list.length].kicker}</b></span>}<ChevronRight className="w-7 h-7 shrink-0" /></button>
+        </div>
       </div>
     )}</Page>
   );
@@ -231,45 +242,6 @@ function Axis({ v, set, label }: { v: MetricKey; set: (k: MetricKey) => void; la
   return <label className="inline-flex items-center gap-2"><Muted>{label}</Muted><select value={v} onChange={(e) => set(e.target.value as MetricKey)} className="bg-transparent font-bold text-[16px] py-1 outline-none focus-visible:outline-2" style={{ color: 'var(--ink)', borderBottom: '2px solid var(--accent)' }}>{LAB.map((k) => <option key={k} value={k} style={{ color: '#111', background: '#fff' }}>{metric(k).label}</option>)}</select></label>;
 }
 
-/** 2: the chart on the open page; faces step aside, the pointed one is told about beside it. */
-export function LaboratoriumMapa() { return <Page>{(s, hub) => <LabMap s={s} model={hub.model} />}</Page>; }
-function LabMap({ s, model }: { s: S; model: Model }) {
-  const at = usePlaces();
-  const [x, setX] = useState<MetricKey>('gpm');
-  const [y, setY] = useState<MetricKey>('hdpm');
-  const [hot, setHot] = useState('');
-  const W = s.phone ? s.w : s.w * 0.72;
-  const Hh = s.phone ? 460 : s.h - 88;
-  const d = s.phone ? 26 : 38;
-  const pts = useMemo(() => {
-    const ps = labPeople(model, x, y);
-    const [xs, ys] = [ps.map((p) => p.agg[x].avg!), ps.map((p) => p.agg[y].avg!)];
-    const sc = (v: number, all: number[]) => (v - Math.min(...all)) / Math.max(1e-9, Math.max(...all) - Math.min(...all));
-    const out = ps.map((p, i) => ({ p, x: d + sc(xs[i], xs) * (W - d * 2.4), y: Hh - 30 - d / 2 - sc(ys[i], ys) * (Hh - 40 - d) }));
-    // Faces that would cover each other step aside a little.
-    for (let k = 0; k < 40; k++) for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) { const dx = out[j].x - out[i].x; const dy = out[j].y - out[i].y; const r = Math.hypot(dx, dy) || 0.01; const need = d * 0.92 - r; if (need > 0) { const ux = (dx / r) * need * 0.25; const uy = (dy / r) * need * 0.25; out[i].x -= ux; out[i].y -= uy; out[j].x += ux; out[j].y += uy; } }
-    return out;
-  }, [model, x, y, W, Hh, d]);
-  const best = [...pts].sort((a, b) => b.x - b.y - (a.x - a.y))[0]?.p;
-  const p: PlayerX | undefined = pts.find((q) => q.p.id === hot)?.p ?? best;
-  return (
-    <>
-      <div className="pt-3 flex flex-wrap items-center gap-x-8 gap-y-1"><Axis v={x} set={setX} label="W prawo" /><Axis v={y} set={setY} label="W górę" /><Words className="ml-auto" items={PAIRS.map(([a, b, l]) => [`${a}|${b}`, l] as const)} on={`${x}|${y}`} pick={(v) => { const [a, b] = v.split('|') as [MetricKey, MetricKey]; setX(a); setY(b); }} /></div>
-      <div className={s.phone ? 'mt-4' : 'flex-1 min-h-0 flex mt-3'}>
-        <div className="relative shrink-0" style={{ width: W, height: Hh, borderLeft: '1px solid var(--line-strong)', borderBottom: '1px solid var(--line-strong)' }}>
-          <span className="absolute left-3 top-0 font-bold" style={{ color: 'var(--ink-heading)' }}>{metric(y).label}</span><span className="absolute right-0 bottom-1 font-bold" style={{ color: 'var(--ink-heading)' }}>{metric(x).label}</span>
-          {pts.map((q) => <To key={q.p.id} to={at.player(q.p)} title={q.p.name} onMouseEnter={() => setHot(q.p.id)} onFocus={() => setHot(q.p.id)} className="absolute" style={{ left: q.x, top: q.y, transform: `translate(-50%, -50%) scale(${q.p === p ? 1.45 : 1})`, zIndex: q.p === p ? 5 : 1, transition: 'transform 140ms' }}><Face p={q.p} size={d} ring={q.p === p ? 'var(--accent)' : 'var(--surface)'} /></To>)}
-        </div>
-        {p && <div key={p.id} className={s.phone ? 'mt-6' : 'flex-1 min-w-0 pl-10 flex flex-col justify-end pb-6'}>
-          <Stand heroId={topHero(p)} w="100%" h={s.phone ? 200 : s.h * 0.42} big />
-          <span className="flex items-center gap-4 mt-5"><Face p={p} size={64} /><span className="flex-1 min-w-0"><Big text={p.name} max={30} /><Muted>{p.team?.name}</Muted></span></span>
-          {[x, y].map((k) => <span key={k} className="flex items-baseline justify-between gap-4 mt-3 pb-2" style={{ borderBottom: '1px solid var(--line)' }}><span>{metric(k).label}</span><b className="font-logik-extended-bold tabular-nums text-[24px]" style={MARK}>{showAvg(k, p.agg[k].avg!)}</b></span>)}
-        </div>}
-      </div>
-    </>
-  );
-}
-
 /** 3: two rankings side by side, a line for each player from one to the other. */
 export function LaboratoriumDrabiny() { return <Page>{(s, hub) => <Slopes s={s} model={hub.model} />}</Page>; }
 function Slopes({ s, model }: { s: S; model: Model }) {
@@ -294,4 +266,4 @@ function Slopes({ s, model }: { s: S; model: Model }) {
     </>
   );
 }
-export { HeroIcon, Kicker, Rows, usePager };
+export { HeroIcon, Kicker, Rows, topHero, usePager };

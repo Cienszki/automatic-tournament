@@ -111,13 +111,13 @@ export function usePageTabs(here: Place): TabRow[] | null {
       }];
     }
     case 'stats': {
+      if (here.kind === 'prep') return null;
       const id = categoryOf(here) ?? 'overview';
       const category = cats.find((c) => c.id === id) ?? cats[0];
       if (!category) return null;
-      const isHere = (p: Place) => same(p, here) || (p.kind === 'prep' && here.kind === 'prep');
       return [
         { label: shared('places.stats'), tabs: cats.map((c) => ({ key: c.id, to: c.pages[0].place, current: c.id === category.id, label: c.label })) },
-        { label: category.label, tabs: category.pages.map((p) => ({ key: pathOf(p.place), to: p.place, current: isHere(p.place), label: p.title })) },
+        { label: category.label, tabs: category.pages.map((p) => ({ key: pathOf(p.place), to: p.place, current: same(p.place, here), label: p.title })) },
       ];
     }
     default: return null;

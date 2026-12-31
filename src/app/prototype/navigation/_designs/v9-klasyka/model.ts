@@ -77,8 +77,8 @@ export function tableItems(season: Season): RowItem[] {
 
 /**
  * Statystyki's categories: the first row of its folder tabs, each category's pages the second
- * (WP-80). Every category has at least two pages, so the second row never comes and goes: the match
- * preparation, a page of its own until WP-80, is the last page of Drużyny.
+ * (WP-80). Every category has at least two pages, so the second row never comes and goes. The match
+ * preparation is a page of its own, over the whole window (WP-98).
  */
 export const CATEGORY_IDS = ['overview', 'records', 'players', 'teams', 'heroes', 'play'] as const;
 export type CategoryId = (typeof CATEGORY_IDS)[number];
@@ -88,7 +88,7 @@ export interface Category { id: CategoryId; label: string; pages: CategoryPage[]
 const PAGE_IDS: Record<CategoryId, string[]> = {
   overview: ['rankingi', 'liderzy', 'druzyna-tygodnia', 'osiagniecia'],
   records: ['rekordy', 'kronika', 'historie', 'laboratorium'],
-  players: ['dossier', 'gielda', 'tiery', 'blizniacy', 'wyscig'],
+  players: ['dossier', 'gielda', 'tiery', 'blizniacy'],
   teams: ['elo', 'odciski', 'kolekcja'],
   heroes: ['bohaterowie', 'draft', 'meta', 'konstelacja'],
   play: ['gry', 'dotadle', 'kto-to', 'wyzej-nizej', 'pary', 'polaczenia', 'slowko', 'zblizenie', 'kolejnosc', 'krata', 'kto-wygral', 'awans', 'miny', 'last-hit'],
@@ -115,7 +115,6 @@ export function categories(season: Season, text: (key: string) => string): Categ
       ];
       return { id, label, pages: [pages[0], ...games, ...pages.slice(1)] };
     }
-    if (id === 'teams') return { id, label, pages: [...pages, { place: { kind: 'prep' }, title: t('places.prep'), blurb: '' }] };
     return { id, label, pages };
   });
 }
@@ -123,7 +122,6 @@ export function categories(season: Season, text: (key: string) => string): Categ
 export function categoryOf(place: Place): CategoryId | null {
   switch (place.kind) {
     case 'stats': return 'overview';
-    case 'prep': return 'teams';
     case 'pickem': case 'fantasy': return 'play';
     case 'stats-page': return (Object.keys(PAGE_IDS) as (keyof typeof PAGE_IDS)[]).find((k) => PAGE_IDS[k].includes(place.id)) ?? null;
     default: return null;

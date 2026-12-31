@@ -4,7 +4,7 @@
 // One switch (words, underlined), one row of crests, one list, one line chart; no boxes.
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { metric, type MetricKey } from '@/features/stats/domain/metrics';
 import type { PlayerX, TeamX } from '@/features/stats/domain/model';
 import { ROLE_LABEL } from '@/features/stats/domain/season';
@@ -116,7 +116,10 @@ export function usePager<T>(list: readonly T[], per: number, key = ''): { rows: 
 export function Crests({ on, pick, size = 38, teams, className, off }: { on?: string; pick: (id: string) => void; size?: number; teams?: TeamX[]; className?: string; off?: string }) {
   const hub = useHub();
   const list = teams ?? hub.model.teams.filter((x) => x.games.length);
-  return <div data-keep="" className={cn('sx-crests', className)}>{list.map((x) => <button key={x.id} type="button" title={x.name} aria-label={x.name} aria-pressed={x.id === on} disabled={x.id === off} onClick={() => { if (x.id !== on) mist(() => pick(x.id)); }}><Crest x={x} size={size} /></button>)}</div>;
+  // On a phone the row scrolls: the chosen crest comes into sight.
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => { const r = row.current; const b = r?.querySelector<HTMLElement>('[aria-pressed="true"]'); if (r && b && r.scrollWidth > r.clientWidth) r.scrollLeft += b.getBoundingClientRect().left - r.getBoundingClientRect().left - r.clientWidth / 2 + b.offsetWidth / 2; }, [on]);
+  return <div ref={row} data-keep="" className={cn('sx-crests', className)}>{list.map((x) => <button key={x.id} type="button" title={x.name} aria-label={x.name} aria-pressed={x.id === on} disabled={x.id === off} onClick={() => { if (x.id !== on) mist(() => pick(x.id)); }}><Crest x={x} size={size} /></button>)}</div>;
 }
 /** The chosen player or team, remembered from version to version while the page is open. */
 const chosen = new Map<string, string>();
@@ -136,20 +139,6 @@ export function useTeamPick(): [TeamX | undefined, (id: string) => void] {
   const x = hub.model.teamById.get(id);
   return [x?.games.length ? x : hub.elo[0]?.team, (v) => { chosen.set(key, v); set(v); }];
 }
-/** The teams, and under them the five of the chosen one by name. */
-export function PersonPick({ p, pick, phone }: { p: PlayerX; pick: (id: string) => void; phone?: boolean }) {
-  const hub = useHub();
-  const [team, setTeam] = useState(p.team?.id);
-  useEffect(() => setTeam(p.team?.id), [p]);
-  const five = hub.model.players.filter((x) => x.team?.id === team && x.games);
-  return (
-    <div className="flex flex-wrap items-center gap-x-8 gap-y-1">
-      <Crests on={team} pick={(id) => { setTeam(id); const first = hub.model.players.find((x) => x.team?.id === id && x.games); if (first) pick(first.id); }} size={phone ? 32 : 30} />
-      <Words items={five.map((x) => [x.id, x.name] as const)} on={p.id} pick={pick} />
-    </div>
-  );
-}
-
 // -- Numbers ---------------------------------------------------------------------------------------------
 
 export const showAvg = (key: MetricKey, v: number): string => { const m = metric(key); return m.fmt === metric('kp').fmt ? m.fmt(v) : m.avgDigits > 0 && v < 100 ? v.toFixed(1) : m.fmt(v); };

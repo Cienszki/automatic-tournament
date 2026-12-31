@@ -12,6 +12,8 @@ const r = from(() => import('./recordPages'));
 const p = from(() => import('./playerPages'));
 const t = from(() => import('./teamPages'));
 const h = from(() => import('./heroPages'));
+const l = from(() => import('./labPage'));
+const l2 = from(() => import('./tierPage'));
 const g = from(() => import('./games/guess'));
 const a = from(() => import('./games/words'));
 const b = from(() => import('./games/arcade'));
@@ -25,12 +27,11 @@ export const VERSIONS: Record<string, readonly [string, React.ComponentType][]> 
   rekordy: [['Galeria', r('RekordyGaleria')], ['Pościg', r('RekordyPoscig')]],
   kronika: [['Schody', r('KronikaSchody')], ['Oś czasu', r('KronikaOs')]],
   historie: [['Scena', r('HistorieScena')], ['Gazeta', r('HistorieGazeta')]],
-  laboratorium: [['Mapa', r('LaboratoriumMapa')], ['Dwie drabiny', r('LaboratoriumDrabiny')]],
+  laboratorium: [['Mapa', l('LaboratoriumMapa')], ['Dwie drabiny', r('LaboratoriumDrabiny')]],
   dossier: [['Plakat', p('DossierPlakat')], ['Sezon', p('DossierSezon')]],
   gielda: [['Notowania', p('GieldaNotowania')], ['Mapa rynku', p('GieldaMapa')]],
-  tiery: [['Półki', p('TieryPolki')], ['Mapa', p('TieryMapa')]],
+  tiery: [['Półki', l2('TieryPolki')], ['Mapa', p('TieryMapa')]],
   blizniacy: [['Lustro', p('BlizniacyLustro')], ['Mapa stylu', p('BlizniacyMapa')]],
-  wyscig: [['Tor', p('WyscigTor')], ['Miejsca', p('WyscigMiejsca')]],
   elo: [['Linie', t('EloLinie')], ['Drabina', t('EloDrabina')]],
   odciski: [['Koło', t('OdciskiKolo')], ['Tabela', t('OdciskiTabela')]],
   kolekcja: [['Album', t('KolekcjaAlbum')], ['Wyścig', t('KolekcjaWyscig')]],

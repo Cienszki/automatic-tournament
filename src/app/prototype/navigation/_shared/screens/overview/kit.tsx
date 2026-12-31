@@ -33,8 +33,10 @@ const sized = (src: string, w: number) => `/_next/image?url=${encodeURIComponent
  * (`wide`: how far past the box's sides it may reach, 1 is not at all); with `face` it is a close-up
  * instead, the face at that point of the box ([x, y] from 0 to 1) and the figure `zoom` boxes tall.
  */
-export function Figure({ heroId, className, style, face, zoom = 1.5, wide = 1, at = 0.5, w = 1080 }: {
+export function Figure({ heroId, className, style, face, zoom = 1.5, wide = 1, at = 0.5, w = 1080, lead }: {
   heroId: number; className?: string; style?: React.CSSProperties; face?: readonly [number, number]; zoom?: number; wide?: number; at?: number; w?: 640 | 1080;
+  /** It moves by itself, as the page's main hero, whatever its size (else: only a large whole figure does). */
+  lead?: boolean;
 }) {
   const host = useRef<HTMLSpanElement>(null);
   const src = heroRender(heroId);
@@ -64,7 +66,7 @@ export function Figure({ heroId, className, style, face, zoom = 1.5, wide = 1, a
     <span ref={host} aria-hidden className={cn('ov-fig', className)} data-face={face ? '' : undefined} style={style}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {old && gone && <span key={`old ${old}`} className="ov-body" data-out=""><img src={sized(old, w)} alt="" draggable={false} style={gone.vars} /></span>}
-      <HeroBody key={src} src={sized(src, w)} name={name} main={w === 1080 && !face} vars={vars} host={host} />
+      <HeroBody key={src} src={sized(src, w)} name={name} main={lead ?? (w === 1080 && !face)} vars={vars} host={host} />
     </span>
   );
 }

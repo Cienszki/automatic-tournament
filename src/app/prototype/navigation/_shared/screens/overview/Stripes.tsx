@@ -40,7 +40,7 @@ function Stripe({ pick, k, open, x, narrow, wide, H, enter }: { pick: Pick; k: n
     <To to={at.player(r.player)} onMouseEnter={enter} onFocus={enter} aria-label={r.player.name} className="ov-stripe" style={{ width: wide, zIndex: k, transform: `translateX(${x}px)`, ['--c' as string]: team ? teamColor(team) : 'var(--accent)' }}>
       <span className="absolute inset-y-0 block" style={{ left: -lean / 2, width: wide + lean, transform: `skewX(${DEG}deg)` }}>
         {/* The hero, close up in a closed stripe; an open one gives it the right half. */}
-        {hero && <span className="ov-slide absolute top-0 block" style={{ left: 0, width: narrow, height: fig, ...slide(lean * 0.74, wide - narrow * 1.12 + lean * 0.62) }}><Figure heroId={hero} w={1080} face={[0.5, 0.27]} zoom={1.02} /></span>}
+        {hero && <span className="ov-slide absolute top-0 block" style={{ left: 0, width: narrow, height: fig, ...slide(lean * 0.74, wide - narrow * 1.12 + lean * 0.62) }}><Figure heroId={hero} w={1080} face={[0.5, 0.27]} zoom={1.02} lead={open} /></span>}
         <span className="ov-stripe-veil" />
         <span className="ov-slide absolute block font-bold" style={{ top: 18, left: left(0.95, narrow < 130 ? 10 : 20), width: narrow - (narrow < 130 ? 18 : 30), textShadow: '0 1px 8px rgba(0,0,0,.8)' }}><Big text={ROLE_LABEL[r.role]} max={15} min={8} style={{ color: '#fff', fontFamily: 'inherit' }} /></span>
         <span className="ov-fold absolute block" data-off={open ? '' : undefined} style={{ bottom: 22, left: left(0.05, narrow < 130 ? 10 : 18), width: narrow - (narrow < 130 ? 20 : 30) }}>
