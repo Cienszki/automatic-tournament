@@ -33,7 +33,7 @@ Two rules every session keeps:
 | S17 | Design round 9 (WP-91) in the prototype: Statystyki's Przegląd and Start | **done 2026-12-31** | Both approved and recorded in `NAVIGATION.md` section 15; the other stats pages moved to S17b (owner) |
 | S17b | Design round 10 (WP-98) in the prototype: the other stats pages, Rankingi and Przygotowanie do meczu, page by page | **done 2026-12-31** | Nineteen stats pages and Przygotowanie do meczu ("Pasy", a page of its own) approved and recorded in `NAVIGATION.md` section 15; Wyścig dropped, Konstelacja renamed Duety i kontry; the quick games moved to S17c (owner); merged |
 | S17c | The quick games of Zagraj (WP-99) in the prototype | not started | Any time; nothing waits for it |
-| S18 | Build WP-09f Statystyki and WP-10 Start, as approved; the one-page home leaves | after S15, S16, S17b | |
+| S18 | Build WP-09f Statystyki and WP-10 Start, as approved; the one-page home leaves | **in progress since 2026-12-31** | Branches and worktrees `wp/09f-stats` and `wp/10-start`; each keeps its progress in `spikes/WP-09f.md` and `spikes/WP-10.md` on its branch. If the session is gone, use "Continue a stopped step" |
 | S19 | WP-11 speed budgets and a lighter bundle | after S18 | |
 | S20 | The owner's review kit (end of stage 2, question 40) | after S19 | |
 
