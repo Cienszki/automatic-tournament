@@ -34,7 +34,7 @@ The picker (bottom right) chooses the tournament (Turniej), the moment of its se
 
 ## Places (`places.ts`)
 
-`Place` is a union: `start, tables, group(id), bracket, swiss, lan, schedule(unit?), match(id), teams, team(id), player(team, id), stats, stats-advanced, stats-page(id), prep(pair?), cards, card-game, pickem, fantasy, rules(section?), prizes, privacy, account(tab), signin, notifications, caster, admin, editions, unknown`. Ids are readable slugs (real ids work too). **Entities carry their place:** `team.place`, `player.place`, `match.place`, `group.place`, `unit.place`, `record.place`, `story.place`. Never build a path by hand.
+`Place` is a union: `start, tables, group(id), bracket, swiss, lan, schedule(unit?), match(id), teams, team(id), player(team, id), stats, stats-page(id), prep(pair?), cards, card-game, pickem, fantasy, rules(section?), prizes, privacy, account(tab), signin, notifications, caster, admin, editions, unknown`. Ids are readable slugs (real ids work too). **Entities carry their place:** `team.place`, `player.place`, `match.place`, `group.place`, `unit.place`, `record.place`, `story.place`. Never build a path by hand.
 
 | Function | What |
 |---|---|
@@ -92,7 +92,7 @@ Functions: `recordOf(season, 'kills')`, `records`, `newestRecord`, `bestOf`, `to
 | `ScheduleScreen` (`UnitStrip`) | `unit`; `live={false}` hides the line of what is on; `strip={false}` hides the strip of steps; `heading={false}` hides the step's name and its played count; `column` the narrowest day column | rebuilt in the live look; the step is in the address |
 | `MatchScreen` | `context={false}` leaves out where the match stands and its live state, for a frame that shows them | rebuilt (the live window reads Firestore) |
 | `TeamsScreen`, `TeamScreen`, `PlayerScreen` | `band={false}` only the wall; `wall` crests above a team; `roster={false}` | rebuilt in the live look |
-| `StatsScreen`, `StatsAdvancedScreen`, `StatsPageScreen` (`Rankings`) | | **live**, at the moment; Rankingi rebuilt |
+| `StatsScreen`, `StatsPageScreen` (`Rankings`) | | **live**, at the moment; Rankingi rebuilt |
 | `PrepScreen` (`Lanes`, `VersusBand`) | `pair` | rebuilt, from the season's data |
 | `CardsScreen`, `CardGameScreen` | | live cards and game, our own lobby |
 | `PickemScreen`, `FantasyScreen` | | rebuilt; picks stay in the browser |

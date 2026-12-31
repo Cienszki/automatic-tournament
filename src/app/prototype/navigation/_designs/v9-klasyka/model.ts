@@ -31,7 +31,7 @@ export function wordOf(place: Place): Word | null {
     case 'schedule': case 'match': return 'schedule';
     case 'tables': case 'group': case 'bracket': case 'swiss': case 'lan': return 'tables';
     case 'teams': case 'team': case 'player': return 'teams';
-    case 'stats': case 'stats-advanced': case 'stats-page': case 'prep': return 'stats';
+    case 'stats': case 'stats-page': case 'prep': return 'stats';
     case 'pickem': case 'fantasy': return place.kind;
     case 'cards': case 'card-game': return 'cards';
     case 'caster': return 'caster';
@@ -105,7 +105,7 @@ export function categories(season: Season, text: (key: string) => string): Categ
     const label = text(`stats.categories.${id}`);
     const pages = PAGE_IDS[id].map((x) => statsPage(season, x));
     if (id === 'overview') {
-      return { id, label, pages: [{ place: { kind: 'stats' }, title: text('stats.season'), blurb: '' }, ...pages, { place: { kind: 'stats-advanced' }, title: text('stats.advanced'), blurb: '' }] };
+      return { id, label, pages: [{ place: { kind: 'stats' }, title: text('stats.season'), blurb: '' }, ...pages] };
     }
     if (id === 'play') {
       // The card game has its own place in the frame.
@@ -122,7 +122,7 @@ export function categories(season: Season, text: (key: string) => string): Categ
 
 export function categoryOf(place: Place): CategoryId | null {
   switch (place.kind) {
-    case 'stats': case 'stats-advanced': return 'overview';
+    case 'stats': return 'overview';
     case 'prep': return 'teams';
     case 'pickem': case 'fantasy': return 'play';
     case 'stats-page': return (Object.keys(PAGE_IDS) as (keyof typeof PAGE_IDS)[]).find((k) => PAGE_IDS[k].includes(place.id)) ?? null;
@@ -149,7 +149,6 @@ export function isBoxed(place: Place, season: Season): boolean {
     case 'swiss': case 'bracket': case 'lan': return season.drawn;
     // The overview fits the window by itself (overview.css) and scrolls on a phone or a low one.
     case 'stats': return false;
-    case 'stats-advanced': return season.hasStats;
     case 'stats-page': return season.hasStats && place.id !== 'rankingi';
     default: return false;
   }

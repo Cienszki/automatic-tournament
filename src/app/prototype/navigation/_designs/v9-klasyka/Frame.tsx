@@ -19,7 +19,7 @@ import { parentOf, pathOf, type Place } from '../../_shared/places';
 import { BracketScreen, LanScreen } from '../../_shared/screens/BracketScreens';
 import { CasterScreen } from '../../_shared/screens/OtherScreens';
 import { PlaceScreen } from '../../_shared/screens/PlaceScreen';
-import { StatsAdvancedScreen, StatsScreen } from '../../_shared/screens/StatsScreens';
+import { StatsScreen } from '../../_shared/screens/StatsScreens';
 import { GroupScreen, SwissScreen, TablesScreen } from '../../_shared/screens/TablesScreens';
 import { neighbours } from '../../_shared/season/resolve';
 import { MatchSheet } from './MatchSheet';
@@ -93,7 +93,6 @@ export function Content({ here }: { here: Place }) {
     case 'swiss': return <SwissScreen title={false} views={false} />;
     case 'lan': return <LanScreen title={false} views={false} />;
     case 'stats': return <StatsScreen title={false} />;
-    case 'stats-advanced': return <StatsAdvancedScreen title={false} />;
     case 'stats-page': return <StatsPage id={here.id} />;
     case 'account': return here.tab === 'team' ? <MyTeamPage /> : <PlaceScreen place={here} />;
     case 'caster': return <CasterScreen />;

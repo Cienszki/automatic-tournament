@@ -4,11 +4,11 @@
 
 import { achievementText, holdersOf } from './words';
 import { computeAchievements, type AchievementState, type Tier, type Unlock } from '@/features/stats/domain/achievements';
-import type { HeroX, Model, Perf, PlayerX, TeamX } from '@/features/stats/domain/model';
+import type { Model, Perf, PlayerX, TeamX } from '@/features/stats/domain/model';
 import { metric, type MetricKey } from '@/features/stats/domain/metrics';
 import { buildOverview, type OverviewData } from '@/features/stats/domain/overview';
 import { opponentOf, rankPlayers, topPerfs } from '@/features/stats/domain/rank';
-import { bestSeries, seasonPeriods, winProb, type SeriesEntry } from '@/features/stats/domain/season';
+import { ROLES, seasonPeriods, winProb } from '@/features/stats/domain/season';
 import type { Persona } from '../../fixtures/persona';
 import type { Season } from '../../season/season';
 
@@ -26,15 +26,18 @@ export interface BestRecord { key: MetricKey; label: string; value: string; perf
 export interface Contest { heroId: number; picks: number; bans: number; wins: number; n: number }
 export interface Rare { state: AchievementState; tier: Tier; holder: Unlock; heroId: number; text: string; holders: string }
 
+/** A position's players (or the teams) by average points, best first. */
+export interface Ranks { key: string; rows: { id: string; player?: PlayerX; team?: TeamX; value: number }[] }
+
 export interface Hub {
   d: OverviewData;
+  /** Every position, then the teams (`TEAMS`). */
+  ranks: Ranks[];
   model: Model;
   unit: 'week' | 'round';
   slices: Slice[];
   last: Slice | undefined;
   records: BestRecord[];
-  /** By average performance score, the players with enough games. */
-  leadersByScore: { player: PlayerX; value: number }[];
   leaders: { key: MetricKey; label: string; rows: { player: PlayerX; value: string }[] }[];
   rare: Rare[];
   elo: EloLine[];
@@ -52,9 +55,8 @@ export function hubOf(season: Season): Hub {
   const slices = periods.list.filter((p) => p.perfs.length).map((p) => ({ key: p.key, label: rangeText(p.label), short: p.short.replace(/ maj$/, ' maja'), perfs: p.perfs }));
   const d = buildOverview(model, season.format);
   const hub: Hub = {
-    d: { ...d, totw: d.totw && { ...d.totw, label: rangeText(d.totw.label) } }, model, unit: periods.unit, slices, last: slices.at(-1),
+    d: { ...d, totw: d.totw && { ...d.totw, label: rangeText(d.totw.label) } }, ranks: ranksOf(model), model, unit: periods.unit, slices, last: slices.at(-1),
     records: RECORDS.flatMap((k) => record(k, topPerfs(model, k, 1)[0]) ?? []),
-    leadersByScore: rankPlayers(model, 'score', 'avg').map((r) => ({ player: r.player, value: r.value })),
     leaders: LEADER_STATS.flatMap((key) => {
       const rows = rankPlayers(model, key, 'avg').slice(0, 3);
       return rows.length === 3 ? [{ key, label: metric(key).label, rows: rows.map((r) => ({ player: r.player, value: average(key, r.value) })) }] : [];
@@ -63,6 +65,17 @@ export function hubOf(season: Season): Hub {
   };
   kept.set(model, hub);
   return hub;
+}
+
+export const TEAMS = 'teams';
+/** The same numbers as the Rankingi page: every scored game counts, no minimum. */
+function ranksOf(model: Model): Ranks[] {
+  const scored = rankPlayers(model, 'score', 'avg', 1).filter((r) => Number.isFinite(r.value));
+  const teams = model.teams.flatMap((team) => {
+    const own = model.perfs.filter((p) => p.tid === team.id && Number.isFinite(p.score));
+    return own.length ? [{ id: team.id, team, value: own.reduce((a, p) => a + p.score, 0) / own.length }] : [];
+  }).sort((a, b) => b.value - a.value);
+  return [...ROLES.map((role) => ({ key: role, rows: scored.filter((r) => r.player.role === role).map((r) => ({ id: r.player.id, player: r.player, value: r.value })) })), { key: TEAMS, rows: teams }].filter((r) => r.rows.length);
 }
 
 /** A per-game average: small numbers keep one decimal place. */
@@ -154,33 +167,6 @@ export function freshRecord(hub: Hub, slice: Slice): BestRecord | null {
   return hub.records.find((r) => r.perf.game.start >= from) ?? [...hub.records].sort((a, b) => b.perf.game.start - a.perf.game.start)[0] ?? null;
 }
 
-/** The slice's best single performance: the one closest to the season's record of its kind. */
-export function recordIn(hub: Hub, slice: Slice): BestRecord | null {
-  let best: { r: BestRecord; share: number } | null = null;
-  for (const top of hub.records) {
-    const m = metric(top.key);
-    const perf = slice.perfs.filter((p) => p.player && (!m.parsedOnly || p.parsed) && Number.isFinite(m.get(p))).sort((a, b) => m.get(b) - m.get(a))[0];
-    const r = record(top.key, perf);
-    if (r && (!best || m.get(perf) / m.get(top.perf) > best.share + 0.001)) best = { r, share: m.get(perf) / m.get(top.perf) };
-  }
-  return best?.r ?? null;
-}
-
-export function bestTeamIn(slice: Slice): { team: TeamX; value: number; w: number; l: number } | null {
-  const by = new Map<string, { team: TeamX; sum: number; n: number; games: Map<string, boolean> }>();
-  for (const p of slice.perfs) {
-    if (!p.team || !Number.isFinite(p.score)) continue;
-    let x = by.get(p.tid);
-    if (!x) by.set(p.tid, x = { team: p.team, sum: 0, n: 0, games: new Map() });
-    x.sum += p.score; x.n++; x.games.set(p.game.id, p.win);
-  }
-  const top = [...by.values()].sort((a, b) => b.sum / b.n - a.sum / a.n)[0];
-  if (!top) return null;
-  const w = [...top.games.values()].filter(Boolean).length;
-  return { team: top.team, value: top.sum / top.n, w, l: top.games.size - w };
-}
-export const bestPlayerIn = (slice: Slice): SeriesEntry | null => bestSeries(slice.perfs)[0] ?? null;
-
 /** The visitor's place among the players of their position, and the best thing they did in one game. */
 export function mine(hub: Hub, persona: Persona) {
   const p = persona.player ? hub.model.playerById.get(persona.player.id) : undefined;
@@ -196,5 +182,4 @@ export function mine(hub: Hub, persona: Persona) {
   return { player: p, place: at < 0 ? null : at + 1, of: same.length, value: at < 0 ? null : same[at].value, best };
 }
 
-export const seasonHero = (hub: Hub): HeroX | undefined => hub.d.heroes[0];
 export { opponentOf };

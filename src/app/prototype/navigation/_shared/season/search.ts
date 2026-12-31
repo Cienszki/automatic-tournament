@@ -44,7 +44,6 @@ export function sections(season: Season): { place: Place; title: string }[] {
     [true, { kind: 'schedule' }, t('places.schedule')],
     [true, { kind: 'teams' }, t('places.teams')],
     [true, { kind: 'stats' }, t('places.stats')],
-    [true, { kind: 'stats-advanced' }, t('places.statsAdvanced')],
     [true, { kind: 'prep' }, t('places.prep')],
     [has.cards, { kind: 'cards' }, t('places.cards')],
     [has.pickem, { kind: 'pickem' }, t('places.pickem')],

@@ -97,25 +97,28 @@ export function Osiagniecia({ hub, size, held, phone }: StageProps) {
           <Ring d={d} tiers={a.state.byTier} light={light} />
           <span className="absolute" style={{ left: '-3%', right: '-3%', bottom: '3%', height: '114%' }}><Figure heroId={a.heroId} className="ov-shade" /></span>
         </div>
-        <div key={a.state.a.id} className="ov-up min-w-0 flex-1 w-full">
+        {/* The list keeps its place whatever is above it, so pointing at a row never moves the rows. */}
+        <div className={phone ? 'w-full flex flex-col gap-6' : 'min-w-0 flex-1 self-stretch flex flex-col gap-[5%] pb-[2%]'}>
+        <div key={a.state.a.id} className="ov-up min-w-0 w-full" style={phone ? undefined : { flex: '1 1 0', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
           <Big text={a.state.a.name} max={phone ? 32 : Math.min(size.h * 0.12, 84)} min={18} lines={2} />
           <p className="mt-1.5" style={{ ...MUTED, fontSize: phone ? 15 : 18 }}>{a.text}</p>
           <To to={at.player(a.holder.player)} className="mt-6 flex items-center gap-4">
             <Face p={a.holder.player} size={phone ? 80 : Math.min(128, size.h * 0.18)} ring={metal} />
             <span className="min-w-0 flex-1"><Big text={a.holder.player.name} max={phone ? 26 : 42} className="ov-name" />{a.holder.player.team && <span className="block text-[15px]">{a.holder.player.team.name}</span>}<span className="block text-[15px]" style={MUTED}>{a.holders}</span></span>
           </To>
+        </div>
           {list.length > 1 && (
-            <ul className={phone ? 'mt-6 grid grid-cols-1' : 'mt-[6%]'} style={{ borderTop: '1px solid var(--line)', maxWidth: 680 }}>
-              {list.map((x, k) => (k === i || k > (i < 4 ? 4 : 5) || (i > 4 && k === 4) ? null : (
+            <ul style={{ borderTop: '1px solid var(--line)', maxWidth: 680 }}>
+              {list.map((x, k) => (
                 <li key={x.state.a.id} style={{ borderBottom: '1px solid var(--line)' }}>
-                  <button type="button" onClick={() => pick(k)} onMouseEnter={undefined} className="ov-to w-full flex items-center gap-3 text-left" style={{ minHeight: phone ? 48 : Math.max(38, Math.min(52, size.h * 0.066)) }}>
+                  <button type="button" aria-pressed={k === i} onClick={() => pick(k)} onMouseEnter={() => pick(k)} onFocus={() => pick(k)} className="ov-rare w-full flex items-center gap-3 text-left" style={{ minHeight: phone ? 48 : Math.max(30, Math.min(48, size.h * 0.062)) }}>
                     <span aria-hidden className="w-3 h-3 rounded-full shrink-0" style={{ background: METAL[light ? 1 : 0][x.tier] }} />
-                    <span className="ov-name font-bold text-[15px] flex-1 min-w-0">{x.state.a.name}</span>
+                    <span className="font-bold text-[15px] flex-1 min-w-0">{x.state.a.name}</span>
                     <span className="text-[14px]" style={MUTED}>{x.holder.player.name}</span>
-                    <Face p={x.holder.player} size={30} />
+                    <Face p={x.holder.player} size={size.h < 560 && !phone ? 24 : 30} />
                   </button>
                 </li>
-              )))}
+              ))}
             </ul>
           )}
         </div>

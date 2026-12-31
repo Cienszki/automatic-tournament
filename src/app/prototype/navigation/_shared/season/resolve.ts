@@ -52,7 +52,6 @@ export function titleOf(season: Season, place: Place): string {
     case 'team': return season.team(place.id)!.name;
     case 'player': return season.player(place.team, place.id)!.name;
     case 'stats-page': return pageTitle(PAGE_BY_ID.get(place.id)!, season.format);
-    case 'stats-advanced': return t('places.statsAdvanced');
     case 'card-game': return t('places.cards');
     case 'rules': return place.section ? ruleSection(season, place.section)!.title : t('places.rules');
     case 'account': return t(`account.tabs.${place.tab}`);

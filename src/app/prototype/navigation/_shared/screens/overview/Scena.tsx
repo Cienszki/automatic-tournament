@@ -1,6 +1,6 @@
 'use client';
 
-// Version 1, "Scena": the live overview without its box. The topics stand on the left with their best
+// Scena, the overview the owner chose: the live overview without its box. The topics stand on the left with their best
 // number; the chosen one fills an open stage with a picture of its own; the list moves on by itself until
 // somebody points at it. On a phone every topic is a stage of its own, one under another.
 
@@ -13,7 +13,8 @@ import { FitText, HeroIcon, useBox } from '../../pieces/basics';
 import { Band } from './Band';
 import type { Hub } from './data';
 import { Crest, Face, heroName, HEAD, MUTED, statsPage } from './kit';
-import { Druzyna, Liderzy, Rankingi, Rekordy, type StageProps } from './StagesPeople';
+import { Rankingi } from './Ranking';
+import { Druzyna, Liderzy, Rekordy, type StageProps } from './StagesPeople';
 import { Bohaterowie, Elo, Osiagniecia } from './StagesRest';
 
 export const TOPICS = ['rankingi', 'rekordy', 'liderzy', 'bohaterowie', 'druzyna-tygodnia', 'osiagniecia', 'elo'] as const;
@@ -60,13 +61,13 @@ function Topics({ hub, on, held, pick, low }: { hub: Hub; low: boolean; on: numb
   );
 }
 
-function Stage({ id, hub, held, phone }: { id: Topic; hub: Hub; held: boolean; phone?: boolean }) {
+function Stage({ id, hub, held, phone, version }: { id: Topic; hub: Hub; held: boolean; phone?: boolean; version: number }) {
   const [ref, size] = useBox<HTMLDivElement>();
   const Body = STAGES[id];
-  return <div ref={ref} className={phone ? 'relative' : 'relative h-full flex flex-col'}>{size.w > 0 && <Body hub={hub} size={size} held={held} phone={phone} />}</div>;
+  return <div ref={ref} className={phone ? 'relative' : 'relative h-full flex flex-col'}>{size.w > 0 && <Body hub={hub} size={size} held={held} phone={phone} version={version} />}</div>;
 }
 
-export function Scena({ hub, wide, h }: { hub: Hub; wide: boolean; h: number }) {
+export function Scena({ hub, wide, w, h, version }: { hub: Hub; wide: boolean; w: number; h: number; version: number }) {
   const season = useSeason();
   const reduced = useReducedMotion();
   const [on, setOn] = useState(0);
@@ -84,7 +85,7 @@ export function Scena({ hub, wide, h }: { hub: Hub; wide: boolean; h: number }) 
         {TOPICS.map((id) => (
           <section key={id} className="ov-phone">
             <PlaceLink to={statsPage(id)} className="flex items-center gap-2 mb-3"><h2 className="ov-phone-title flex-1 min-w-0">{pageTitle(PAGE_BY_ID.get(id)!, season.format)}</h2><ChevronRight className="w-5 h-5 shrink-0" style={{ color: 'var(--mark)' }} aria-hidden /></PlaceLink>
-            <Stage id={id} hub={hub} held={false} phone />
+            <Stage id={id} hub={hub} held={false} phone version={version} />
           </section>
         ))}
         <Band hub={hub} phone />
@@ -97,11 +98,10 @@ export function Scena({ hub, wide, h }: { hub: Hub; wide: boolean; h: number }) 
       <div className="flex-1 min-h-0 grid gap-x-12 pt-4 pb-4" style={{ gridTemplateColumns: 'clamp(272px, 21%, 340px) minmax(0, 1fr)' }}>
         <div onMouseEnter={() => setOver('list')} onMouseLeave={() => setOver(null)}><Topics hub={hub} on={on} held={held} pick={setOn} low={low} /></div>
         <section key={TOPICS[on]} aria-label={pageTitle(PAGE_BY_ID.get(TOPICS[on])!, season.format)} className="min-w-0 min-h-0" onMouseEnter={() => setOver('stage')} onMouseLeave={() => setOver(null)}>
-          <Stage id={TOPICS[on]} hub={hub} held={over === 'stage'} />
+          <Stage id={TOPICS[on]} hub={hub} held={over === 'stage'} version={version} />
         </section>
       </div>
-      <Band hub={hub} low={low} />
+      <Band hub={hub} low={low} w={w} />
     </>
   );
 }
-export const topicText = (id: Topic, format: string) => pageTitle(PAGE_BY_ID.get(id)!, format);
