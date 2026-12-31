@@ -61,6 +61,10 @@ describe('the group stage', () => {
     if (now?.kind !== 'table') return;
     expect(shortTable(now.tables, 'd').lines.map((l) => [l.team, l.place, l.record, l.points])).toEqual([['a', 1, '1–0', 2], ['c', 2, '0–1–0', 1], ['d', 2, '0–1–0', 1], ['b', 4, '0–1', 0]]);
   });
+  it('has every team\'s card with its place in the table and its record', () => {
+    const { cards } = aStart({ matches: GROUPS });
+    expect(cards.map((c) => [c.team, c.place, c.record, c.champion, c.five.length])).toEqual([['a', 1, '1–0', false, 5], ['b', 4, '0–1', false, 5], ['c', 2, '0–1–0', false, 5], ['d', 2, '0–1–0', false, 5]]);
+  });
   it('lists the latest results, and on a match day the day', () => {
     const { results } = aStart({ matches: GROUPS });
     expect(resultsNow(results, null, new Set())).toMatchObject({ matchday: false, lines: [{ id: 'm2', score: [1, 1], won: null }, { id: 'm1', won: 0 }] });
@@ -89,6 +93,11 @@ describe('the playoffs', () => {
     expect(page.phase).toBe('playoffs');
     expect(page.now).toMatchObject({ kind: 'playoffs', round: 'Półfinał', rounds: [{ name: 'Półfinał', state: 'now' }, { name: 'Finał', state: 'next' }], pairs: [{ id: 's1' }, { id: 's2' }] });
     expect(page.stages.map((s) => [s.id, s.dates, s.state])).toEqual([['main', '15–23 cze', 'done'], ['playoffs', '29–30 cze', 'now'], ['final', null, 'next']]); // captains agree on the day once both finalists are known
+  });
+  it('have the match for third place before the final, not in it', () => {
+    const results = { s1: { ...semis.s1, ...played(2, 1), winnerTeamId: 'a' }, s2: { ...semis.s2, ...played(2, 0), winnerTeamId: 'c' } };
+    const page = aStart({ matches: [...GROUPS_DONE, ...playoffs({ ...results, t: { teamAId: 'b', teamBId: 'd', scheduledAt: day(9) }, f: { ...knownFinal, scheduledAt: day(12) } })] });
+    expect(page.stages.map((s) => [s.id, s.dates])).toEqual([['main', '15–23 cze'], ['playoffs', '29 cze – 1 lip'], ['final', '4 lip']]);
   });
   const over = [...GROUPS_DONE, ...playoffs({ s1: { ...semis.s1, ...played(2, 1), winnerTeamId: 'a' }, s2: { ...semis.s2, ...played(2, 0), winnerTeamId: 'c' }, f: { ...knownFinal, ...played(1, 2), winnerTeamId: 'c' }, t: { teamAId: 'b', teamBId: 'd', ...played(2, 0), winnerTeamId: 'b' } })];
   it('end with the champion, the final and the placings behind them', () => {

@@ -39,9 +39,19 @@ describe('the games of the last round', () => {
     expect(five.every((p) => p.team === 'c')).toBe(true);
     expect(bestFive({ ...season, model: null }, view.schedule, shell.theme)).toBeNull();
   });
+  it('have nobody of an earlier round', () => {
+    const apart = world({ matches: [inGroup('m1', 'a', 'b', { ...played(2, 0), scheduledAt: day(-14) }), PLAYED[1]], model: MODEL });
+    expect(apart.view.schedule.steps.map((s) => [...s.ids])).toEqual([['m1'], ['m2']]);
+    const teams = bestFive(apart.season, apart.view.schedule, apart.shell.theme)!.map((p) => p.team);
+    expect(new Set(teams)).toEqual(new Set(['c']));
+    // Each point is of that round's one game, not of the season.
+    const last = MODEL.games.find((g) => g.matchId === 'm2')!.perfs;
+    expect(bestFive(apart.season, apart.view.schedule, apart.shell.theme)!.map((p) => p.points)).toEqual(['carry', 'mid', 'offlane', 'soft_support', 'hard_support'].map((_, i) => last.find((x) => x.pid === accountOf(`c${i + 1}`))!.score));
+  });
   it('have three cards of the last series, the strongest in the middle', () => {
     const cards = lastCards(MODEL, 'league');
     expect(cards).toHaveLength(3);
+    expect(cards.map((c) => c.id.split(':')[1])).toEqual(['m2', 'm2', 'm2']);
     expect(cards[1].ovr).toBeGreaterThanOrEqual(cards[0].ovr);
     expect(cards[0].ovr).toBeGreaterThanOrEqual(cards[2].ovr);
     expect(new Set(cards.map((c) => c.player.name)).size).toBe(3);
