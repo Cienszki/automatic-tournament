@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation';
 
-/** Old address (Polish, the testers' link): the card game is a section of the home page */
+export const dynamic = 'force-dynamic';
+
+/** Old address (Polish, the testers' link) of the card game */
 export default async function Moved({ params }: { params: Promise<{ tournamentSlug: string }> }) {
   const { tournamentSlug } = await params;
-  redirect(`/${tournamentSlug}?view=cards`);
+  redirect(`/${tournamentSlug}/cards`);
 }

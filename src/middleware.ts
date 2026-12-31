@@ -40,9 +40,9 @@ const WITH_IDS = /^\/([a-z0-9][a-z0-9-]{0,62})(\/(?:teams|matches)(?:\/[^.]*)?)(
 
 /**
  * An old address of the one-page home (`/<slug>?view=teams&team=…`, `?view=schedule`): sent to the
- * place that replaces it where that place has a page in the new frame, by the site's one table of old
- * addresses (src/features/site/domain/redirects.ts). Temporary (307), because the place an old
- * address leads to moves as each place's package lands. Any other view stays on the home page.
+ * place that replaces it, by the site's one table of old addresses
+ * (src/features/site/domain/redirects.ts). Temporary (307), because the page a place opens moves as
+ * each place's package lands. A view nobody knows stays on Start, which ignores it.
  * An old address with the id of a team, a player or a match goes to the page that knows their names.
  */
 function oldAddress(request: NextRequest): NextResponse | null {

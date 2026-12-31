@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { getRewrittenUrl, unstable_getResponseFromNextConfig } from 'next/experimental/testing/server';
 import { legacyFallbackRewrites, platformRewrites, readRoutingConfig, routingHeaders, type RoutingConfig } from './index';
@@ -42,6 +43,23 @@ describe('the rewrites with an old site to forward to', () => {
       '/pdl-s2/team/2f2hIwdITgZW7UjwmGQY', '/pdl-s2/team/2f2hIwdITgZW7UjwmGQY/76561198001236924?noredirect=1']) {
       expect(await routed(path), path).toEqual({ url: null, route: 'platform' });
     }
+  });
+
+  it("render Start at the tournament's own address (WP-10), and forward an old-site tournament's", async () => {
+    for (const path of ['/pdl-s2', '/pdl-s2?noredirect=1', '/no-such-tournament', '/pdlx']) expect(await routed(path), path).toEqual({ url: null, route: 'platform' });
+    expect(await routed('/pdl-s2.rsc')).toEqual({ url: here('/pdl-s2'), route: 'platform' });
+    expect(await routed('/pdl-s2.prefetch.rsc')).toEqual({ url: here('/pdl-s2'), route: 'platform' });
+    for (const path of ['/pdl', '/pdl?view=stats', '/pdl.rsc', '/wiosenna.prefetch.rsc', '/PDL']) expect(await routed(path), path).toEqual({ url: `${OLD}${path}`, route: null });
+  });
+
+  it("never take a page beside the tournaments, or this app's own folders, for a tournament's Start", async () => {
+    const folders = readdirSync('src/app', { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith('[')).map((d) => d.name);
+    // `fonts` holds files only, no page.
+    for (const folder of folders.filter((f) => f !== 'fonts')) {
+      for (const path of [`/${folder}`, `/${folder}.rsc`]) expect((await routed(path)).route, path).toBeNull();
+    }
+    for (const path of ['/creator', '/organizer', '/creator.rsc', '/creator/new']) expect((await routed(path)).url, path).toBe(`${OLD}${path}`);
+    for (const path of ['/robots.txt', '/sitemap.xml', '/icon.png']) expect(await routed(path), path).toEqual({ url: null, route: null });
   });
 
   it("render a match's address of such a tournament (WP-09b), and forward an old-site tournament's", async () => {
@@ -112,7 +130,6 @@ describe('the rewrites with an old site to forward to', () => {
   });
 
   it('forward the pages not moved yet and keep the slashes of the path', async () => {
-    expect((await routed('/pdl-s2')).url).toBe(`${OLD}/pdl-s2`);
     expect((await routed('/pdl-s2/caster?s=2')).url).toBe(`${OLD}/pdl-s2/caster?s=2`);
     expect((await routed('/pdl-s2/cards/duel/abc')).url).toBe(`${OLD}/pdl-s2/cards/duel/abc`);
   });

@@ -1,19 +1,16 @@
-"use client";
+// Moja drużyna's address until WP-17 builds its page. Letnia Batalia keeps its own old page; every newer
+// tournament manages the team on the account page, and the server says so (one redirect, no page drawn first).
 
-import { useEffect } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { useTournament } from '@/context/TournamentContext';
+import { redirect } from 'next/navigation';
 import MyTeamView from '@/components/team/MyTeamView';
 
-/** Letnia Batalia keeps its own page; every newer tournament manages the team on the account page */
-export default function MyTeamPage() {
-  const { tournament, isLegacyTournament, getTournamentPath } = useTournament();
-  const router = useRouter();
-  const pathname = usePathname();
-  // Only when this really is the /my-team address (never when the component is shown elsewhere)
-  const onMyTeam = /\/my-team\/?$/.test(pathname ?? '');
-  useEffect(() => {
-    if (onMyTeam && tournament && !isLegacyTournament) router.replace(getTournamentPath('/account'));
-  }, [onMyTeam, tournament, isLegacyTournament, getTournamentPath, router]);
-  return isLegacyTournament ? <MyTeamView /> : null;
+export const dynamic = 'force-dynamic';
+
+type Props = { params: Promise<{ tournamentSlug: string }>; searchParams: Promise<{ noredirect?: string }> };
+
+export default async function MyTeamPage({ params, searchParams }: Props) {
+  const { tournamentSlug } = await params;
+  // The tournament the old code calls `isLegacyTournament` (TournamentContext).
+  if (tournamentSlug === 'letnia') return <MyTeamView />;
+  redirect(`/${tournamentSlug}/account${(await searchParams).noredirect === '1' ? '?noredirect=1' : ''}`);
 }

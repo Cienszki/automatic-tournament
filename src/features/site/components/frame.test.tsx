@@ -67,7 +67,7 @@ describe('the rail', () => {
     frame({ ...DATA, features: { pickem: true, fantasy: true, cards: true }, tables: 'bracket' });
     expect(words().slice(2)).toEqual([
       ['Drabinka', '/pdl-s2/bracket'], ['Drużyny', '/pdl-s2/teams'], ['Statystyki', '/pdl-s2?view=stats'],
-      ['Pick’em', '/pdl-s2?view=pickem'], ['Fantasy', '/pdl-s2/fantasy'], ['Gra karciana', '/pdl-s2?view=cards'],
+      ['Pick’em', '/pdl-s2/pickem'], ['Fantasy', '/pdl-s2/fantasy'], ['Gra karciana', '/pdl-s2/cards'],
     ]);
   });
 

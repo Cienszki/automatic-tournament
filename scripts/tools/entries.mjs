@@ -30,7 +30,7 @@
 /** Pages, redirects of old addresses and metadata routes: address -> reason. */
 export const PAGES = {
   // ── The main site of a tournament (SCREENS.md 2) ──
-  '/[tournamentSlug]': 'the main site: the eight sections of the home page (SCREENS.md 2)',
+  '/[tournamentSlug]': "Start (WP-10): the tournament's first screen and what goes on in it now; the logo and the rail link it",
   '/[tournamentSlug]/rules': "Regulamin in the frame (WP-09g): the rulebook and 'ask the rules'; linked from Start, registration and search",
   '/[tournamentSlug]/rules/[section]': "a section of the rulebook at its own address (NAVIGATION.md 3): the same page open there; the contents and search link it",
   '/[tournamentSlug]/prizes': "Nagrody in the frame (WP-09g), where the organizer switches prizes on; the old pages' navbar, search and the site map link it",
@@ -45,7 +45,7 @@ export const PAGES = {
   '/[tournamentSlug]/bracket': "the playoffs' bracket (WP-09d); a folder tab, the rail's word once they start",
   '/[tournamentSlug]/matches/[matchId]': "a match's address (NAVIGATION.md 3): its step of Terminarz with the match window over it (WP-09c); shared links and the search",
   '/[tournamentSlug]/(.)matches/[matchId]': "the match window over the page it was opened from (an intercepting route in the frame's `sheet` slot, WP-09c)",
-  '/[tournamentSlug]/pickem': "pick'em, shown on the main page where the organizer switches it on (SCREENS.md 4.2)",
+  '/[tournamentSlug]/pickem': "pick'em, where the organizer switches it on (SCREENS.md 4.2); the rail's Pick'em, Start",
   '/[tournamentSlug]/fantasy': 'fantasy: kept for WP-16 (SCREENS.md 4.2); no link today, also when an organizer switches it on',
   '/[tournamentSlug]/cards/duel/[id]': 'a card duel: the challenge link one player sends another (SCREENS.md 3)',
   '/[tournamentSlug]/opengraph-image': "the tournament's preview image for shared links",
@@ -68,8 +68,8 @@ export const PAGES = {
   '/': 'the bare domain: sends visitors to the main tournament',
   '/[tournamentSlug]/stats': 'old address: redirect to the stats section of the home page',
   '/[tournamentSlug]/rankings': 'old address: redirect to the rankings view of the stats section',
-  '/[tournamentSlug]/cards': 'old address: redirect to the card game section',
-  '/[tournamentSlug]/karty': 'old address (Polish, the testers\' link): redirect to the card game section',
+  '/[tournamentSlug]/cards': "the card game on a page of its own; the rail's Gra karciana, Start",
+  '/[tournamentSlug]/karty': 'old address (Polish, the testers\' link): redirect to the card game',
   '/[tournamentSlug]/konto': 'old address (Polish): redirect to the account',
   '/[tournamentSlug]/teams/[teamId]': "a team's page (WP-09e): the band, the site map and search link it",
   '/[tournamentSlug]/team/[teamId]': "a team by its id (WP-09e): the middleware sends every old address of a team here, and it answers with the readable one",

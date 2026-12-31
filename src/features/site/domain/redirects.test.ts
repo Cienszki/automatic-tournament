@@ -4,28 +4,28 @@ import { hrefOf, isBuilt, oldHomePlace, oldHomeRedirect, oldIdRedirect, pathNow 
 const q = (query: string) => new URLSearchParams(query);
 
 describe('old addresses of the one-page home', () => {
-  // Every `?view=` key the old home page reads (HomeNavigationContext's sections and STATS_VIEW_KEYS),
-  // with what it names and where it goes now. Null: it stays on the home page's section.
-  const CASES: [string, unknown, string | null][] = [
+  // Every `?view=` key the one-page home read (its sections and the views inside its stats), with what
+  // it names and where it goes.
+  const CASES: [string, unknown, string][] = [
     ['view=teams', { kind: 'teams' }, '/teams'],
     ['view=teams&team=2f2hIwdITgZW7UjwmGQY', { kind: 'team', id: '2f2hIwdITgZW7UjwmGQY' }, '/team/2f2hIwdITgZW7UjwmGQY'],
     ['view=team', { kind: 'teams' }, '/teams'],
     ['view=team&team=t1', { kind: 'team', id: 't1' }, '/team/t1'],
     ['view=teams&team=a%2Fb', { kind: 'teams' }, '/teams'],
     ['view=schedule', { kind: 'schedule' }, '/schedule'],
-    ['view=start', { kind: 'start' }, null],
+    ['view=start', { kind: 'start' }, ''],
     ['view=groups', { kind: 'tables' }, '/tables'],
     // By the old address of a group's id, which knows its name.
     ['view=groups&group=g1', { kind: 'group', id: 'g1' }, '/divisions/g1'],
     // By the old address, which knows whether the tournament has a bracket or a LAN.
     ['view=playoffs', { kind: 'bracket' }, '/playoffs'],
-    ['view=stats', { kind: 'stats' }, null],
-    ['view=stats&sv=rekordy', { kind: 'stats-page', id: 'rekordy' }, null],
-    ['view=rankings', { kind: 'stats-page', id: 'rankingi' }, null],
-    ['view=prep', { kind: 'prep' }, null],
-    ['view=cards', { kind: 'cards' }, null],
-    ['view=pickem', { kind: 'pickem' }, null],
-    ['view=my-team', { kind: 'my-team' }, null],
+    ['view=stats', { kind: 'stats' }, '/stats'],
+    ['view=stats&sv=rekordy', { kind: 'stats-page', id: 'rekordy' }, '/stats/records'],
+    ['view=rankings', { kind: 'stats-page', id: 'rankingi' }, '/stats/rankings'],
+    ['view=prep', { kind: 'prep' }, '/prep'],
+    ['view=cards', { kind: 'cards' }, '/cards'],
+    ['view=pickem', { kind: 'pickem' }, '/pickem'],
+    ['view=my-team', { kind: 'my-team' }, '/my-team'],
   ];
 
   it.each(CASES)('?%s names its place and goes where that place now stands', (query, place, to) => {
@@ -33,7 +33,7 @@ describe('old addresses of the one-page home', () => {
     expect(oldHomeRedirect(q(query))).toBe(to);
   });
 
-  it('leaves the home page alone without a known view', () => {
+  it('leaves Start alone without a known view', () => {
     for (const query of ['', 'view=', 'view=nope', 'team=x', 'group=g', 'sv=rekordy']) expect(oldHomeRedirect(q(query))).toBeNull();
   });
 
@@ -41,6 +41,7 @@ describe('old addresses of the one-page home', () => {
     expect(oldHomeRedirect(q('view=schedule&noredirect=1&utm=x'))).toBe('/schedule?noredirect=1');
     expect(oldHomeRedirect(q('view=teams&team=t1&noredirect=1'))).toBe('/team/t1?noredirect=1');
     expect(oldHomeRedirect(q('view=teams&sv=x&group=g'))).toBe('/teams');
+    expect(oldHomeRedirect(q('view=start&noredirect=1'))).toBe('?noredirect=1');
   });
 });
 
@@ -84,8 +85,9 @@ describe("where a place's address leads today", () => {
     expect(pathNow({ kind: 'stats' })).toBe('?view=stats');
     expect(pathNow({ kind: 'stats-page', id: 'rekordy' })).toBe('?view=stats&sv=rekordy');
     expect(pathNow({ kind: 'prep' })).toBe('?view=prep');
-    expect(pathNow({ kind: 'pickem' })).toBe('?view=pickem');
-    expect(pathNow({ kind: 'cards' })).toBe('?view=cards');
+    expect(pathNow({ kind: 'pickem' })).toBe('/pickem');
+    expect(pathNow({ kind: 'cards' })).toBe('/cards');
+    expect(pathNow({ kind: 'card-game' })).toBe('/cards');
     expect(pathNow({ kind: 'fantasy' })).toBe('/fantasy');
     expect(pathNow({ kind: 'my-team' })).toBe('/my-team');
     expect(pathNow({ kind: 'caster' })).toBe('/caster');

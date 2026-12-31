@@ -25,11 +25,11 @@ import { toOrigin } from '../origins/config.mjs';
 /**
  * Tournament pages the new platform renders, as the path after the slug, written like their folder:
  * the moved pages in src/app/[tournamentSlug] (outside its `(legacy)` group) and the tournament's
- * preview image, and the old addresses this app answers itself (`/groups`). WP-09 and WP-10 add each
- * page they move. A moved page keeps its address; it is simply not forwarded. A `[parameter]` stands for one id (ID_PATTERN).
+ * preview image, and the old addresses this app answers itself (`/groups`). '' is the tournament's own
+ * address, Start (WP-10). WP-09 adds each page it moves. A moved page keeps its address; it is simply not forwarded. A `[parameter]` stands for one id (ID_PATTERN).
  */
 export const PLATFORM_PAGES = [
-  '/teams', '/teams/[teamId]', '/teams/[teamId]/players/[playerId]', '/team/[teamId]', '/team/[teamId]/[playerId]', '/schedule', '/schedule/[step]',
+  '', '/teams', '/teams/[teamId]', '/teams/[teamId]/players/[playerId]', '/team/[teamId]', '/team/[teamId]/[playerId]', '/schedule', '/schedule/[step]',
   '/matches/[matchId]', '/match/[matchId]', '/tables', '/tables/[group]', '/bracket', '/swiss', '/lan', '/rules', '/rules/[section]', '/prizes', '/privacy',
   '/groups', '/divisions', '/divisions/[divisionId]', '/playoffs', '/opengraph-image',
 ];
@@ -47,6 +47,12 @@ const PARAMETER = /\[([A-Za-z]+)\]/g;
  * `platform` stays reserved although nothing lives under /platform since WP-08.
  */
 export const NOT_SLUGS = ['api', 'platform', 'prototype', '_next'];
+
+/**
+ * Pages beside the tournaments, at one word like a tournament's own address (src/app's folders; the test
+ * walks them). They have not moved: never a tournament's Start, still forwarded.
+ */
+export const PAGES_BESIDE = ['creator', 'organizer'];
 
 /** The slug rule of app.tournaments. */
 export const SLUG_PATTERN = '[a-z0-9][a-z0-9-]{0,62}';
@@ -87,15 +93,16 @@ export function readRoutingConfig(env) {
   return { enabled, legacyOrigin, legacySlugs };
 }
 
-/** The slug parameter of a moved page: not a reserved word and not on the old-site list. */
-function newSlug(config) {
-  const excluded = [...NOT_SLUGS, ...config.legacySlugs].join('|');
+/** The slug parameter of a moved page: not a reserved word and not on the old-site list, and for Start ('') no other page either. */
+function newSlug(config, page) {
+  const excluded = [...NOT_SLUGS, ...(page === '' ? PAGES_BESIDE : []), ...config.legacySlugs].join('|');
   // "Not one of these words, unless more slug characters follow": `$` would mean the end of the
   // whole path here, not of the slug, since the page follows the parameter.
   return `(?!(?:${excluded})(?![a-z0-9-]))${SLUG_PATTERN}`;
 }
 
 const RSC_SUFFIXES = ['\\.prefetch\\.rsc', '\\.rsc', ''];
+const MAYBE_RSC = '(?:\\.prefetch\\.rsc|\\.rsc)?';
 
 /**
  * The source patterns of the moved pages: /<slug>/<page>, with and without the `.rsc` suffix that
@@ -104,14 +111,15 @@ const RSC_SUFFIXES = ['\\.prefetch\\.rsc', '\\.rsc', ''];
  */
 function platformSources(config) {
   return PLATFORM_PAGES.flatMap((page) => RSC_SUFFIXES.map((suffix) => ({
-    source: `/:tournamentSlug(${newSlug(config)})${page.replace(PARAMETER, `:$1(${ID_PATTERN})`)}${suffix}`,
+    source: `/:tournamentSlug(${newSlug(config, page)})${page.replace(PARAMETER, `:$1(${ID_PATTERN})`)}${suffix}`,
   })));
 }
 
 /** Everything that is not the new app's own, not one of its files and not a moved page. */
 function forwardedPath(config) {
-  const pages = PLATFORM_PAGES.map((page) => page.replace(PARAMETER, ID_PATTERN)).join('|');
-  const moved = `(?!${newSlug(config)}(?:${pages})(?:\\.prefetch\\.rsc|\\.rsc)?$)`;
+  const pages = PLATFORM_PAGES.filter(Boolean).map((page) => page.replace(PARAMETER, ID_PATTERN)).join('|');
+  const start = PLATFORM_PAGES.includes('') ? `(?!${newSlug(config, '')}${MAYBE_RSC}$)` : '';
+  const moved = `${start}(?!${newSlug(config)}(?:${pages})${MAYBE_RSC}$)`;
   return `/:path((?!(?:${OWN.join('|')})(?:/|$))${moved}(?!.*\\.(?:${FILE_EXTENSIONS})$).+)`;
 }
 

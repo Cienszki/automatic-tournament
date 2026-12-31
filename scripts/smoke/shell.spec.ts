@@ -522,19 +522,27 @@ test('the keys move between the places and open search, which finds a team', asy
   await expect(search).toBeHidden();
 });
 
-test("an old address of the one-page home goes to the place that replaces it", async ({ request }) => {
-  const to = async (path: string) => {
-    const res = await request.get(`${BASE}${path}`, { maxRedirects: 0 });
-    return [res.status(), res.headers()['location'] ?? null];
-  };
-  // Relative, so it works behind any host that forwards to us.
-  expect(await to(`/${FIRST}?view=teams`)).toEqual([307, `/${FIRST}/teams`]);
-  expect(await to(`/${FIRST}?view=teams&team=x`)).toEqual([307, `/${FIRST}/team/x`]);
-  expect(await to(`/${FIRST}?view=schedule`)).toEqual([307, `/${FIRST}/schedule`]);
-  expect(await to(`/${FIRST}?view=groups`)).toEqual([307, `/${FIRST}/tables`]);
-  expect((await to(`/${FIRST}?view=playoffs`))[0]).toBe(307);
-  // The places not built yet stay on the home page's section.
-  for (const view of ['stats', 'cards']) expect((await to(`/${FIRST}?view=${view}`))[0], view).toBe(200);
+/** Every old address of the one-page home, and where it leads now. Null: Start itself, with no redirect. */
+const OLD_HOME: readonly (readonly [query: string, to: RegExp | null])[] = [
+  ['view=hero', null], ['view=nothing', null], ['view=schedule', /^\/schedule$/], ['view=schedule&group=x', /^\/schedule$/],
+  ['view=groups', /^\/tables$/], ['view=groups&group=x', /^\/tables/], ['view=playoffs', /^\/(bracket|lan)$/],
+  ['view=teams', /^\/teams$/], ['view=teams&team=x', /^\/team\/x$/], ['view=stats', /^\/stats$/],
+  ['view=stats&sv=rekordy', /^\/stats\/records$/], ['view=stats&sv=przygotowanie', /^\/prep$/], ['view=stats&sv=zaawansowane', /^\/stats/],
+  ['view=cards', /^\/cards$/], ['view=pickem', /^\/pickem$/], ['view=my-team', /^\/my-team$/],
+];
+
+test('every old address of the one-page home goes to its place, on the server and with one Location header', async ({ request }) => {
+  for (const slug of [FIRST, SECOND, 'letnia', 'pdl']) {
+    for (const [query, to] of OLD_HOME) {
+      const res = await request.get(`${BASE}/${slug}?${query}&noredirect=1`, { maxRedirects: 0 });
+      const locations = res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value);
+      expect(res.status(), `${slug}?${query}`).toBe(to ? 307 : 200);
+      if (!to) continue;
+      expect(locations, `${slug}?${query}: one address`).toHaveLength(1);
+      // Relative, so it works behind any host that forwards to us.
+      expect(locations[0]!.replace(`/${slug}`, '').split('?')[0], `${slug}?${query}`).toMatch(to);
+    }
+  }
 });
 
 /** The folder tabs of a page, as addresses. */
