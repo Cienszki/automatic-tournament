@@ -10,6 +10,7 @@
 .mn-player { font-size: 14px; font-weight: 600; text-align: center; color: var(--ink); }
 
 .mn-wrap { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 40px 72px; align-items: center; } .mn-side { display: grid; gap: 34px; }
+.mn-five { container-type: inline-size; }
 /* The line-up: figures stand on one floor and may reach over their neighbours; nothing is cut. */
 .mn-line { --foot: 120px; --up: clamp(270px, 23vw, 430px); position: relative; display: block; height: calc(var(--up) + var(--foot)); } .mn-line[data-faces] { --up: 140px; --foot: 60px; }
 .mn-stand { position: absolute; left: calc(var(--x) - var(--w) / 2); width: var(--w); height: calc(var(--up) * var(--h)); bottom: var(--foot); display: grid; place-items: end center; }

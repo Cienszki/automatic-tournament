@@ -16,7 +16,7 @@ import type { Player, Team } from '../../../_shared/season/world';
 import { MY_TEAM } from '../model';
 import { useTasks } from '../tasks';
 import { Area } from './Area';
-import { Figure } from './Figure';
+import { Figure, figureRatio } from './Figure';
 import './mine.css';
 
 const recordText = (r: { w: number; d: number; l: number }) => (r.d ? `${r.w}–${r.d}–${r.l}` : `${r.w}–${r.l}`);
@@ -104,6 +104,9 @@ const LINEUP = [
   { n: 3, x: 10, w: 25, h: 66, z: 1 }, { n: 1, x: 29, w: 29, h: 82, z: 2 }, { n: 0, x: 50, w: 34, h: 100, z: 3 }, { n: 2, x: 71, w: 29, h: 82, z: 2 }, { n: 4, x: 90, w: 25, h: 66, z: 1 },
 ] as const;
 
+/** How far past its own place a figure may reach, over its neighbours. */
+const WIDE = 1.12;
+
 export function MyTeamBand() {
   const t = useTranslations('v9');
   const m = useMine();
@@ -111,11 +114,13 @@ export function MyTeamBand() {
   const played = m.five.some((p) => m.heroOf(p.id));
   // Before the first game nobody has a hero or points: the faces stand in a row, by position.
   const five = played ? [...m.five].sort((a, b) => (m.scoreOf(b.id) ?? -1) - (m.scoreOf(a.id) ?? -1)) : m.five;
+  // The row is as tall as its tallest figure: a wide hero runs out of width long before the row's full height.
+  const tallest = LINEUP.flatMap((spot) => { const hero = five[spot.n] ? m.heroOf(five[spot.n].id) : 0; return hero ? [`min(var(--up) * ${spot.h / 100}, ${(spot.w * WIDE * figureRatio(hero)).toFixed(1)}cqw)`] : []; });
   return (
     <section className="mn" aria-label={t('phone.words.myteam')}>
       <div className="mn-wrap">
         <Area to={MY_TEAM} label={m.us.team.name} className="mn-five">
-          <span className="mn-line" data-faces={played ? undefined : ''}>
+          <span className="mn-line" data-faces={played ? undefined : ''} style={tallest.length ? { height: `calc(max(${tallest.join(', ')}) + var(--foot))` } : undefined}>
             {(played ? LINEUP : LINEUP.map((spot, n) => ({ ...spot, n, h: 100, w: 18, z: 1 }))).map((spot) => {
               const p = five[spot.n];
               if (!p) return null;
@@ -124,7 +129,7 @@ export function MyTeamBand() {
               const first = played && spot.n === 0;
               return (
                 <span key={p.id} className="mn-one" data-first={first ? '' : undefined} data-me={p.id === m.me?.id ? '' : undefined} style={{ ['--x' as string]: `${spot.x}%`, ['--w' as string]: `${spot.w}%`, ['--h' as string]: spot.h / 100, zIndex: spot.z }}>
-                  <span className="mn-stand" data-hero={hero ? '' : undefined}>{hero ? <Figure heroId={hero} w={first ? 1080 : 640} /> : <PlayerAvatar player={p} size={played ? 96 : 128} />}</span>
+                  <span className="mn-stand" data-hero={hero ? '' : undefined}>{hero ? <Figure heroId={hero} wide={WIDE} w={first ? 1080 : 640} /> : <PlayerAvatar player={p} size={played ? 96 : 128} />}</span>
                   <span className="mn-foot">
                     {score !== null && <b className="font-logik-extended-bold">{one(score)}</b>}
                     <Name text={p.name} max={first ? 21 : 17} className="mn-player" />
