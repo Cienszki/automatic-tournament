@@ -20,7 +20,7 @@ function HeroList({ name, skip, add }: { name: string; skip: number[]; add: (her
   return (
     <>
       <b className="block mb-1">{t('sheet.add', { name })}</b>
-      <input value={q} onChange={(e) => setQ(e.target.value)} className="pp-input mb-3" placeholder={t('sheet.hero')} aria-label={t('sheet.hero')} onKeyDown={(e) => { if (e.key !== 'Escape') e.stopPropagation(); if (e.key === 'Enter' && list[0] != null) add(list[0]); }} />
+      <input value={q} onChange={(e) => setQ(e.target.value)} className="pp-input mb-3" placeholder={t('sheet.hero')} aria-label={t('sheet.hero')} onKeyDown={(e) => { if (e.key !== 'Escape') e.stopPropagation(); if (e.key === 'Enter') { /* Else the press goes on to the button the focus returns to. */ e.preventDefault(); if (list[0] != null) add(list[0]); } }} />
       <div className="grid grid-cols-5 gap-2 max-h-[300px] overflow-y-auto">{list.map((id) => <button key={id} type="button" className="pp-hero" onClick={() => add(id)}><HeroPic hero={id} /><HeroWord hero={id} max={12} /></button>)}</div>
     </>
   );

@@ -53,8 +53,8 @@ function Final({ h }: { h: number }) {
             const hero = heroOf(slot.key);
             return (
               <div key={slot.key} className="pp-row flex items-center gap-3" style={{ height }}>
-                {hero != null && <HeroPic hero={hero} width={Math.min(120, (height - 14) * 1.78)} />}
-                <span className="flex-1 min-w-0"><Fit text={slot.name} max={18} style={{ color: COLOR[side.key] }} /><span className="block text-[13px] st-muted">{hero != null ? heroName(hero) : '–'}</span></span>
+                {hero != null && <HeroPic hero={hero} width={`min(45%, ${Math.min(120, (height - 14) * 1.78)}px)`} />}
+                <span className="flex-1 min-w-0"><Fit text={slot.name} max={18} min={7} style={{ color: COLOR[side.key] }} /><Fit text={hero != null ? heroName(hero) : '–'} max={13} min={7} font="text" style={{ color: 'var(--ink-muted)' }} /></span>
                 {hero != null && <span className="tabular-nums font-bold" {...note(t('draft.strength'))}>{percent(side.players[i].strength(hero))}</span>}
               </div>
             );
