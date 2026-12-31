@@ -1,0 +1,41 @@
+/* Design round 10 (WP-98): the stats pages in the overview's language. Open pages, hairlines, whole
+   heroes; one set of controls for every page. `--b` is the second colour of any comparison. */
+.sx { color: var(--ink); font-size: 14px; }
+.sx-words { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; }
+.sx-words > button { position: relative; padding: 5px 0 6px; font-size: 14px; line-height: 1.25; color: var(--ink-muted); white-space: nowrap; outline: none; }
+.sx-words > button::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 200ms cubic-bezier(.2, .8, .2, 1); }
+.sx-words > button:hover, .sx-words > button:focus-visible, .sx-words > button[aria-pressed="true"] { color: var(--ink); }
+.sx-words > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.sx-words > button[aria-pressed="true"] { font-weight: 700; }
+.sx-words > button[aria-pressed="true"]::after { transform: scaleX(1); }
+.sx-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.sx-scroll > * { flex-shrink: 0; }
+@container pane (max-width: 1023px) { .sx-words > button { min-height: 40px; } .sx { padding-top: 18px; } }
+.sx-crests { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.sx-crests > button { position: relative; padding: 4px 0 8px; opacity: .42; outline: none; transition: opacity 150ms, transform 150ms; }
+.sx-crests > button:hover, .sx-crests > button:focus-visible, .sx-crests > button[aria-pressed="true"] { opacity: 1; }
+.sx-crests > button[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--accent); }
+.sx-crests > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sx-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; text-align: left; outline: none; }
+.sx-li { position: relative; border-bottom: 1px solid var(--line); min-width: 0; }
+.sx-li::before { content: ""; position: absolute; inset: 0 -10px; background: linear-gradient(90deg, var(--accent-wash), transparent); opacity: 0; transition: opacity 150ms; pointer-events: none; }
+.sx-li:hover::before, .sx-li[data-on]::before { opacity: 1; }
+.sx-bar { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--c, var(--accent)); transform-origin: 0 50%; }
+.sx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; font-weight: 700; font-size: 15px; color: #fff; background: var(--accent); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); transition: filter 150ms; outline: none; }
+.sx-btn:hover, .sx-btn:focus-visible { filter: brightness(1.18); }
+.sx-btn:disabled { opacity: .4; pointer-events: none; }
+.sx-quiet { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-weight: 700; color: var(--mark); outline: none; }
+.sx-quiet:hover, .sx-quiet:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.sx-quiet:disabled { opacity: .35; pointer-events: none; }
+.sx-field { width: 100%; height: 52px; font-size: 19px; background: transparent; border: 0; border-bottom: 2px solid var(--line-strong); outline: none; color: var(--ink); }
+.sx-field:focus { border-color: var(--accent); }
+.sx-tile { position: relative; outline: none; clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); background: var(--wash); transition: background 150ms, opacity 200ms, filter 200ms; }
+.sx-tile:hover:not(:disabled), .sx-tile:focus-visible { background: var(--accent-wash); }
+.sx-tile[data-on] { background: var(--accent); color: #fff; }
+.sx-ok { background: color-mix(in srgb, var(--win) 78%, #000) !important; color: #fff !important; }
+.sx-bad { background: color-mix(in srgb, var(--loss) 78%, #000) !important; color: #fff !important; }
+.sx-near { background: #a87a14 !important; color: #fff !important; }
+@keyframes sx-shake { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+.sx-shake { animation: sx-shake 260ms; }
+.sx svg text { font-family: inherit; }
+@media (prefers-reduced-motion: reduce) { .sx-shake { animation: none; } .sx *, .sx *::before, .sx *::after { transition: none !important; } }

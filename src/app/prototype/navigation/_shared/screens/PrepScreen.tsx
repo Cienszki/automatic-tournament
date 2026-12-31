@@ -4,6 +4,7 @@
 // what the rival picks and bans, how they win. (The live tool also reads public ranked games and has
 // a draft simulator; neither is possible here without the network.)
 
+import dynamic from 'next/dynamic';
 import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { heroName } from '@/lib/stats-lab/heroes';
@@ -17,6 +18,7 @@ import type { Season } from '../season/season';
 import { ROLES, type Player, type Team } from '../season/world';
 import { t } from '../text';
 import { NotFoundScreen } from './NotFoundScreen';
+import { useVariant } from '../picker';
 import { Screen, type ScreenProps } from './Screen';
 
 const eloKept = new WeakMap<object, Map<string, number>>();
@@ -152,7 +154,17 @@ function Rival({ team }: { team: Team }) {
   );
 }
 
+const NEW_PREP = [dynamic(() => import('./stats98/prepPages').then((m) => m.PrepOdprawa), { ssr: false }), dynamic(() => import('./stats98/prepPages').then((m) => m.PrepStol), { ssr: false })];
+
+/** Version 1 is the page as it was; 2 and 3 are design round 10 (WP-98). The picker changes them. */
 export function PrepScreen({ pair, ...props }: ScreenProps & { pair?: [string, string] }) {
+  const season = useSeason();
+  const New = NEW_PREP[useVariant('stats-prep', t('places.prep'), ['Obecna', 'Odprawa', 'Stół draftu'], 2) - 2];
+  if (!New || !season.hasStats || (pair && !pair.every((x) => season.team(x)))) return <PrepBefore pair={pair} {...props} />;
+  return <Screen {...props} title={false} scroll={false} fit={false} className="ov-page !pb-0"><h1 data-screen-title tabIndex={-1} className="sr-only">{t('places.prep')}</h1><New pair={pair} /></Screen>;
+}
+
+function PrepBefore({ pair, ...props }: ScreenProps & { pair?: [string, string] }) {
   const season = useSeason();
   if (!pair) return <Pick props={props} />;
   const [a, b] = pair.map((x) => season.team(x));

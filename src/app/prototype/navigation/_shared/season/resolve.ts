@@ -1,7 +1,7 @@
 // What a place means in this tournament at this moment: does it exist, what is it called, what
 // stands before and after it.
 
-import { PAGE_BY_ID, PAGES, pageTitle } from '@/components/stats-hub/catalog';
+import { PAGE_BY_ID, PAGES, pageTitle } from '../catalog';
 import { pathOf, parentOf, STATS_OVERVIEW_IDS, type Place } from '../places';
 import { t } from '../text';
 import { teamsInOrder } from './order';

@@ -1,7 +1,7 @@
 // v9 Klasyka, without React: the places and where each opens, what each second row is made of,
 // the stats categories, and which places are drawn as a sheet, a panel or a page.
 
-import { PAGE_BY_ID, pageTitle } from '@/components/stats-hub/catalog';
+import { PAGE_BY_ID, pageTitle } from '../../_shared/catalog';
 import { pathOf, type Place } from '../../_shared/places';
 import { tablesName } from '../../_shared/season/search';
 import type { Season, SeasonMatch } from '../../_shared/season/season';
@@ -91,7 +91,7 @@ const PAGE_IDS: Record<CategoryId, string[]> = {
   players: ['dossier', 'gielda', 'tiery', 'blizniacy', 'wyscig'],
   teams: ['elo', 'odciski', 'kolekcja'],
   heroes: ['bohaterowie', 'draft', 'meta', 'konstelacja'],
-  play: ['dotadle', 'kto-to', 'wyzej-nizej'],
+  play: ['gry', 'dotadle', 'kto-to', 'wyzej-nizej', 'pary', 'polaczenia', 'slowko', 'zblizenie', 'kolejnosc', 'krata', 'kto-wygral', 'awans', 'miny', 'last-hit'],
 };
 
 const statsPage = (season: Season, id: string): CategoryPage => {
@@ -113,7 +113,7 @@ export function categories(season: Season, text: (key: string) => string): Categ
         ...(season.has.pickem ? [{ place: { kind: 'pickem' } as Place, title: t('places.pickem'), blurb: '' }] : []),
         ...(season.has.fantasy ? [{ place: { kind: 'fantasy' } as Place, title: t('places.fantasy'), blurb: '' }] : []),
       ];
-      return { id, label, pages: [...games, ...pages] };
+      return { id, label, pages: [pages[0], ...games, ...pages.slice(1)] };
     }
     if (id === 'teams') return { id, label, pages: [...pages, { place: { kind: 'prep' }, title: t('places.prep'), blurb: '' }] };
     return { id, label, pages };
@@ -148,8 +148,7 @@ export function isBoxed(place: Place, season: Season): boolean {
   switch (place.kind) {
     case 'swiss': case 'bracket': case 'lan': return season.drawn;
     // The overview fits the window by itself (overview.css) and scrolls on a phone or a low one.
-    case 'stats': return false;
-    case 'stats-page': return season.hasStats && place.id !== 'rankingi';
+    case 'stats': case 'stats-page': return false;
     default: return false;
   }
 }
