@@ -42,6 +42,9 @@ export interface LineWords extends Words { walkover: string; /** How wide a name
 
 const inOrder = (a: SeasonMatch, b: SeasonMatch) => (a.at ?? Infinity) - (b.at ?? Infinity) || (a.id < b.id ? -1 : 1);
 
+/** When a match was played: a result put in or corrected later is not a new one. */
+export const playedAt = (m: SeasonMatch): number => m.at ?? m.end;
+
 export function matchLine({ season }: ScheduleView, m: SeasonMatch, words: LineWords): MatchLine {
   const kind = kindWords(words.t, m);
   const names: [string, string] = [sideWords(words, season, m, 'a').text, sideWords(words, season, m, 'b').text];
@@ -88,9 +91,7 @@ const LATEST = 6;
 export function results(view: ScheduleView, words: LineWords): Results {
   const { season } = view;
   const shown = season.matches.filter((m) => m.status !== 'bye');
-  // By the day each was played, as the list says it: a result corrected later is not a new one.
-  const played = (m: SeasonMatch) => m.at ?? m.end;
-  const done = shown.filter((m) => m.status === 'done').sort((a, b) => played(b) - played(a) || b.end - a.end || (a.id < b.id ? -1 : 1));
+  const done = shown.filter((m) => m.status === 'done').sort((a, b) => playedAt(b) - playedAt(a) || b.end - a.end || (a.id < b.id ? -1 : 1));
   const key = (m: SeasonMatch) => dayKey(m.at!, season.timeZone);
   const live = shown.filter((m) => m.status === 'live' && m.at !== null);
   const days = new Set([...new Set([...live, ...matchesAhead(season)].map(key))].slice(0, DAYS));

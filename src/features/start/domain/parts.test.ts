@@ -84,6 +84,13 @@ it("counts a team's free win in its record, and a showmatch or a match played ag
   expect(recordOf(view.schedule, 'd')).toBeNull();
 });
 
+it('counts a level series with a game given up as a draw, one nobody came to as lost by both', () => {
+  const { view } = world({ matches: [
+    inGroup('half', 'a', 'b', { ...played(1, 1), forfeitTeamId: 'b' }), inGroup('empty', 'a', 'c', { round: 2, ...played(0, 0) }),
+  ] });
+  expect(['a', 'b', 'c'].map((id) => recordOf(view.schedule, id))).toEqual(['0–1–1', '0–1–0', '0–1']);
+});
+
 describe('the first screen', () => {
   const theme = themeSchema.parse({ ...defaultTheme(), logos: { main: '/logos/x.png' } });
   const hero = (over: Record<string, unknown>) => startHero(presentationSchema.parse({ hero: { layout: 'logo-promo', ...over }, sponsor: { enabled: false, slides: [] }, links: {}, prizesPage: {} }), theme, 'Liga');

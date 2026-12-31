@@ -1,10 +1,12 @@
 // The teams as Start draws them: each once on the page, with its colour and how wide its name is, and the
 // card of one team, another at every visit (the browser throws the dice). Pure; plain JSON.
 
+import { nobodyPlayed, seriesOutcome } from '@/features/formats';
 import type { ScheduleView, SeasonMatch } from '@/features/schedule';
 import type { TablesView } from '@/features/tables';
 import { bandTeams, nameFits, takesPart, type BandTeam, type Season as TeamsSeason } from '@/features/teams';
 import type { Theme } from '@/platform/db/schema/json';
+import { playedAt } from './lines';
 import { recordText, tablesNow } from './now';
 
 export interface StartTeam extends Pick<BandTeam, 'id' | 'slug' | 'name' | 'tag' | 'logo' | 'color' | 'shape' | 'short'> {
@@ -30,12 +32,22 @@ export const fiveOf = (season: TeamsSeason, theme: Theme, teamId: string): (Play
 
 export type Result = 'won' | 'drawn' | 'lost';
 
-/** A team's series that count, in the order they were played: no showmatch, no match played again. */
+/** A series as its team's table counts it, by the score alone: level is a draw, but 0:0 means nobody came, and both lost. */
+function resultOf(m: SeasonMatch, teamId: string): Result {
+  const [own, other] = m.a === teamId ? [m.scoreA ?? 0, m.scoreB ?? 0] : [m.scoreB ?? 0, m.scoreA ?? 0];
+  const outcome = seriesOutcome(own, other);
+  return outcome === 'a' ? 'won' : outcome === 'b' || nobodyPlayed(own, other) ? 'lost' : 'drawn';
+}
+
+/**
+ * A team's series that count, in the order they were played: no showmatch, no match played again. A free win of a
+ * round counts, as in the table; a bracket's free pass is no series.
+ */
 export function seriesOf({ season }: Pick<ScheduleView, 'season'>, teamId: string): { match: SeasonMatch; result: Result }[] {
   return season.matches
-    .filter((m) => (m.a === teamId || m.b === teamId) && (m.status === 'done' || m.status === 'bye') && m.kind !== 'showmatch' && m.replacedBy === null)
-    .sort((a, b) => a.end - b.end || a.round - b.round)
-    .map((match) => ({ match, result: match.winnerId === teamId ? 'won' : match.winnerId === null && match.forfeitTeamId === null ? 'drawn' : 'lost' }));
+    .filter((m) => (m.a === teamId || m.b === teamId) && (m.status === 'done' || (m.status === 'bye' && !m.bracket)) && m.kind !== 'showmatch' && m.replacedBy === null)
+    .sort((a, b) => playedAt(a) - playedAt(b) || a.round - b.round)
+    .map((match) => ({ match, result: match.status === 'bye' ? 'won' : resultOf(match, teamId) }));
 }
 
 /** "4–1–1": every series of the season, a free win included, as the tables count it. Null before the first. */
