@@ -24,6 +24,7 @@ export { teamOfTheWeekView } from './domain/views/team-of-the-week';
 export { achievementsView } from './domain/views/achievements';
 export { chronicleView, recordsView } from './domain/views/records';
 export { storiesView } from './domain/views/stories';
+export { labView } from './domain/views/lab';
 export { rankingsView } from './domain/views/rankings';
 export { standingsPerGroup, type GroupStandings, type StandingsRows } from './domain/standings';
 export type * from './domain/input';

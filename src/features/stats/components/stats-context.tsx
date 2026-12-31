@@ -50,12 +50,12 @@ export function StatsProvider({ directory, rulers, children }: { directory: Stat
 export const useWords = () => useTranslations('statsPages');
 export const useStatistic = () => useTranslations('statistic');
 
-/** Whole numbers and one decimal place in the tournament's language. */
-export function useNumbers(): { whole: (n: number) => string; one: (n: number) => string } {
+/** Numbers in the tournament's language: whole ones, one decimal place as the statistics write it, any number of places. */
+export function useNumbers(): { whole: (n: number) => string; one: (n: number) => string; decimals: (n: number, places: number) => string } {
   const locale = useLocale();
   return useMemo(() => {
     const whole = new Intl.NumberFormat(locale);
-    return { whole: (n) => whole.format(Math.round(n)), one: (n) => n.toFixed(1) };
+    return { whole: (n) => whole.format(Math.round(n)), one: (n) => n.toFixed(1), decimals: (n, places) => n.toLocaleString(locale, { minimumFractionDigits: places, maximumFractionDigits: places }) };
   }, [locale]);
 }
 

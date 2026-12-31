@@ -2017,6 +2017,109 @@
           "told": "{name} started with a false start"
         }
       }
+    },
+    "thousands": "{n}k",
+    "lab": {
+      "kinds": "What to compare",
+      "kind": {
+        "players": "Players",
+        "teams": "Teams",
+        "heroes": "Heroes"
+      },
+      "form": "View",
+      "chart": "Chart",
+      "table": "Table",
+      "x": "X axis",
+      "y": "Y axis",
+      "pairs": "Ready pairs",
+      "median": "median {n}",
+      "whole": "Whole chart",
+      "points": "{n, plural, one {# point} other {# points}} on the chart",
+      "reversed": ", reversed",
+      "strength": {
+        "none": "No link",
+        "weak": "Weak link",
+        "clear": "Clear link",
+        "strong": "Strong link"
+      },
+      "betterThan": "Better than {n}%",
+      "noteOf": "{note} ({unit})",
+      "noteLow": "{note} ({unit}). Less is better",
+      "pair": {
+        "farm": "Farm and damage",
+        "fights": "Deaths and kills",
+        "vision": "Vision",
+        "share": "Participation and wins",
+        "kills": "Kills and wins",
+        "wards": "Vision and deaths",
+        "pool": "Pool and wins",
+        "picks": "Picks and wins",
+        "bans": "Bans and picks"
+      },
+      "axis": {
+        "wr": "Wins",
+        "games": "Games",
+        "pool": "Hero pool",
+        "damage": "Damage",
+        "buildings": "Buildings",
+        "wards": "Wards",
+        "dewards": "Dewards",
+        "stacks": "Stacks",
+        "roshans": "Roshans",
+        "duration": "Game length",
+        "picks": "Picks",
+        "bans": "Bans",
+        "players": "Players"
+      },
+      "unit": {
+        "points": "points a game",
+        "gold": "gold a minute",
+        "experience": "experience a minute",
+        "damage": "damage a minute",
+        "lastHits": "last hits a minute",
+        "shareOfKills": "% of the team''s kills",
+        "kda": "(kills + assists) ÷ deaths",
+        "perGame": "average a game",
+        "shareOfGames": "% of games",
+        "games": "number of games",
+        "heroes": "different heroes",
+        "players": "different players",
+        "teamGold": "gold a minute, the whole team",
+        "toHeroes": "to heroes, average a game",
+        "damagePerGame": "damage, average a game",
+        "minutes": "minutes"
+      },
+      "note": {
+        "players": {
+          "wr": "Share of games won",
+          "games": "Games played",
+          "pool": "Number of different heroes"
+        },
+        "teams": {
+          "wr": "Share of games won",
+          "kills": "The team''s kills",
+          "deaths": "The team''s deaths",
+          "gpm": "The team''s gold per minute together",
+          "damage": "Damage to heroes",
+          "buildings": "Damage to buildings",
+          "wards": "Wards placed",
+          "dewards": "Wards destroyed",
+          "stacks": "Camps stacked",
+          "roshans": "Roshans killed",
+          "duration": "Average game length",
+          "pool": "Different heroes the team picked"
+        },
+        "heroes": {
+          "picks": "How often picked",
+          "bans": "How often banned",
+          "wr": "Share of games won",
+          "kills": "Average kills",
+          "deaths": "Average deaths",
+          "assists": "Average assists",
+          "gpm": "Average gold per minute",
+          "players": "How many different players played it"
+        }
+      }
     }
   }
 }

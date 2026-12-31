@@ -68,6 +68,11 @@
 .st-quiet:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -4px; }
 .st-quiet:disabled { opacity: .35; pointer-events: none; }
 .st-quiet > svg { width: 20px; height: 20px; }
+/* The one filled button: "Całość", "Pobierz obraz". */
+.st-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; font-size: 15px; font-weight: 700; color: var(--site-on-accent, #fff); background: var(--accent); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); transition: filter 150ms; outline: none; }
+.st-button:is(:hover, :focus-visible) { filter: brightness(1.18); }
+.st-button:disabled { opacity: .4; pointer-events: none; }
+.st-button > svg { width: 16px; height: 16px; }
 .st-pager { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
 
 /* -- Faces, crests, heroes ----------------------------------------------------------------------------------- */

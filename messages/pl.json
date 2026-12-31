@@ -2118,6 +2118,109 @@
           "told": "{name} zaczął od falstartu"
         }
       }
+    },
+    "thousands": "{n} tys.",
+    "lab": {
+      "kinds": "Kogo porównać",
+      "kind": {
+        "players": "Gracze",
+        "teams": "Drużyny",
+        "heroes": "Bohaterowie"
+      },
+      "form": "Widok",
+      "chart": "Wykres",
+      "table": "Tabela",
+      "x": "Oś X",
+      "y": "Oś Y",
+      "pairs": "Gotowe zestawienia",
+      "median": "mediana {n}",
+      "whole": "Całość",
+      "points": "{n, plural, one {# punkt} few {# punkty} many {# punktów} other {# punktu}} na wykresie",
+      "reversed": ", odwrotny",
+      "strength": {
+        "none": "Brak związku",
+        "weak": "Słaby związek",
+        "clear": "Wyraźny związek",
+        "strong": "Silny związek"
+      },
+      "betterThan": "Lepiej niż {n}%",
+      "noteOf": "{note} ({unit})",
+      "noteLow": "{note} ({unit}). Mniej znaczy lepiej",
+      "pair": {
+        "farm": "Farma i obrażenia",
+        "fights": "Śmierci i zabójstwa",
+        "vision": "Wizja",
+        "share": "Udział i wygrane",
+        "kills": "Zabójstwa i wygrane",
+        "wards": "Wizja i śmierci",
+        "pool": "Pula i wygrane",
+        "picks": "Picki i wygrane",
+        "bans": "Bany i picki"
+      },
+      "axis": {
+        "wr": "Wygrane",
+        "games": "Gry",
+        "pool": "Pula bohaterów",
+        "damage": "Obrażenia",
+        "buildings": "Budynki",
+        "wards": "Wardy",
+        "dewards": "Dewardy",
+        "stacks": "Stacki",
+        "roshans": "Roshany",
+        "duration": "Czas gry",
+        "picks": "Picki",
+        "bans": "Bany",
+        "players": "Gracze"
+      },
+      "unit": {
+        "points": "pkt na grę",
+        "gold": "złoto na minutę",
+        "experience": "doświadczenie na minutę",
+        "damage": "obrażenia na minutę",
+        "lastHits": "last hity na minutę",
+        "shareOfKills": "% zabójstw drużyny",
+        "kda": "(zabójstwa + asysty) ÷ śmierci",
+        "perGame": "średnio na grę",
+        "shareOfGames": "% gier",
+        "games": "liczba gier",
+        "heroes": "różni bohaterowie",
+        "players": "różni gracze",
+        "teamGold": "złoto na minutę, cała drużyna",
+        "toHeroes": "bohaterom, średnio na grę",
+        "damagePerGame": "obrażenia, średnio na grę",
+        "minutes": "minuty"
+      },
+      "note": {
+        "players": {
+          "wr": "Procent wygranych gier",
+          "games": "Rozegrane gry",
+          "pool": "Liczba różnych bohaterów"
+        },
+        "teams": {
+          "wr": "Procent wygranych gier",
+          "kills": "Zabójstwa drużyny",
+          "deaths": "Śmierci drużyny",
+          "gpm": "Łączne GPM drużyny",
+          "damage": "Obrażenia bohaterom",
+          "buildings": "Obrażenia budynkom",
+          "wards": "Postawione wardy",
+          "dewards": "Zniszczone wardy",
+          "stacks": "Zestackowane obozy",
+          "roshans": "Zabite Roshany",
+          "duration": "Średni czas gry",
+          "pool": "Różni bohaterowie wybrani przez drużynę"
+        },
+        "heroes": {
+          "picks": "Ile razy wybrany",
+          "bans": "Ile razy zbanowany",
+          "wr": "Procent wygranych",
+          "kills": "Średnie zabójstwa",
+          "deaths": "Średnie śmierci",
+          "assists": "Średnie asysty",
+          "gpm": "Średnie GPM",
+          "players": "Ilu różnych graczy nim grało"
+        }
+      }
     }
   }
 }
