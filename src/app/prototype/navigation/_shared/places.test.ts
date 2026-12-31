@@ -5,7 +5,7 @@ import { ACCOUNT_TABS, BASE, depthOf, parentOf, parsePath, pathOf, sectionOf, ST
 const ALL: Place[] = [
   { kind: 'start' }, { kind: 'tables' }, { kind: 'group', id: 'grupa-a' }, { kind: 'bracket' }, { kind: 'swiss' }, { kind: 'lan' },
   { kind: 'schedule' }, { kind: 'schedule', unit: '2026-06-14' }, { kind: 'match', id: 'psy-vs-puck-it' }, { kind: 'teams' },
-  { kind: 'team', id: 'psy' }, { kind: 'player', team: 'psy', id: 'doge' }, { kind: 'stats' }, { kind: 'stats-advanced' },
+  { kind: 'team', id: 'psy' }, { kind: 'player', team: 'psy', id: 'doge' }, { kind: 'stats' },
   ...Object.keys(STATS_PATHS).map((id): Place => ({ kind: 'stats-page', id })),
   { kind: 'prep' }, { kind: 'prep', pair: ['psy', 'sex'] }, { kind: 'cards' }, { kind: 'card-game' }, { kind: 'pickem' }, { kind: 'fantasy' },
   { kind: 'rules' }, { kind: 'rules', section: 'kary' }, { kind: 'prizes' }, { kind: 'privacy' },

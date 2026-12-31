@@ -23,7 +23,6 @@ export type Place =
   | { kind: 'team'; id: string }
   | { kind: 'player'; team: string; id: string }
   | { kind: 'stats' }
-  | { kind: 'stats-advanced' }
   | { kind: 'stats-page'; id: string }
   | { kind: 'prep'; pair?: [string, string] }
   | { kind: 'cards' }
@@ -55,7 +54,7 @@ export const STATS_PATHS: Record<string, string> = {
 };
 const STATS_IDS = Object.fromEntries(Object.entries(STATS_PATHS).map(([id, word]) => [word, id]));
 
-/** The stats pages of the overview (main and play); the others belong to the advanced index. */
+/** The stats pages of the overview (main and play); the others are reached from the selectors. */
 export const STATS_OVERVIEW_IDS = ['rankingi', 'rekordy', 'liderzy', 'bohaterowie', 'druzyna-tygodnia', 'osiagniecia', 'elo', 'dotadle', 'kto-to', 'wyzej-nizej'];
 
 const SINGLE: Record<string, Place> = {
@@ -85,7 +84,7 @@ export function placeOfSegments(segments: readonly string[]): Place {
     case 'stats':
       if (s.length === 1) return { kind: 'stats' };
       if (s.length !== 2) return unknown;
-      if (second === 'advanced') return { kind: 'stats-advanced' };
+      if (second === 'advanced') return { kind: 'stats' }; // an old address: the selectors on top took its place
       return STATS_IDS[second] ? { kind: 'stats-page', id: STATS_IDS[second] } : unknown;
     case 'prep': return s.length === 1 ? { kind: 'prep' } : s.length === 3 ? { kind: 'prep', pair: [second, third] } : unknown;
     case 'cards': return s.length === 1 ? { kind: 'cards' } : s.length === 2 && second === 'game' ? { kind: 'card-game' } : unknown;
@@ -118,7 +117,6 @@ export function pathOf(place: Place): string {
     case 'team': return `/teams/${enc(place.id)}`;
     case 'player': return `/teams/${enc(place.team)}/players/${enc(place.id)}`;
     case 'stats': return '/stats';
-    case 'stats-advanced': return '/stats/advanced';
     case 'stats-page': return `/stats/${STATS_PATHS[place.id] ?? enc(place.id)}`;
     case 'prep': return place.pair ? `/prep/${place.pair.map(enc).join('/')}` : '/prep';
     case 'cards': return '/cards';
@@ -139,8 +137,7 @@ export function parentOf(place: Place): Place | null {
     case 'match': return { kind: 'schedule' };
     case 'team': return { kind: 'teams' };
     case 'player': return { kind: 'team', id: place.team };
-    case 'stats-advanced': return { kind: 'stats' };
-    case 'stats-page': return STATS_OVERVIEW_IDS.includes(place.id) ? { kind: 'stats' } : { kind: 'stats-advanced' };
+    case 'stats-page': return { kind: 'stats' };
     case 'prep': return place.pair ? { kind: 'prep' } : { kind: 'stats' };
     case 'card-game': return { kind: 'cards' };
     case 'rules': return place.section ? { kind: 'rules' } : { kind: 'start' };
@@ -162,7 +159,7 @@ export function sectionOf(place: Place): Section {
     case 'group': case 'bracket': case 'swiss': case 'lan': return 'tables';
     case 'match': return 'schedule';
     case 'team': case 'player': return 'teams';
-    case 'stats-advanced': case 'stats-page': case 'prep': return 'stats';
+    case 'stats-page': case 'prep': return 'stats';
     case 'card-game': return 'cards';
     case 'signin': return 'account';
     default: return place.kind;

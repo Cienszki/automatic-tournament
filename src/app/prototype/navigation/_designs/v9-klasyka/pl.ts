@@ -55,7 +55,6 @@ export const pl = {
       overview: 'Przegląd', records: 'Rekordy', players: 'Gracze', teams: 'Drużyny', heroes: 'Bohaterowie', play: 'Zagraj', prep: 'Przygotowanie do meczu',
     },
     season: 'Statystyki sezonu',
-    advanced: 'Wszystkie zestawienia',
     cards: 'Gra karciana',
     prev: 'Poprzednia strona',
     next: 'Następna strona',

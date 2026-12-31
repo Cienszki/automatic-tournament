@@ -17,7 +17,7 @@ import { PrepScreen } from './PrepScreen';
 import { ScheduleScreen } from './ScheduleScreen';
 import type { ScreenProps } from './Screen';
 import { StartScreen } from './StartScreen';
-import { StatsAdvancedScreen, StatsPageScreen, StatsScreen } from './StatsScreens';
+import { StatsPageScreen, StatsScreen } from './StatsScreens';
 import { GroupScreen, SwissScreen, TablesScreen } from './TablesScreens';
 import { PlayerScreen, TeamScreen, TeamsScreen } from './TeamScreens';
 import { PrivacyScreen, PrizesScreen, RulesScreen } from './TextScreens';
@@ -39,7 +39,6 @@ export function PlaceScreen({ place, ...props }: ScreenProps & { place: Place })
     case 'team': return <TeamScreen key={place.id} id={place.id} {...props} />;
     case 'player': return <PlayerScreen team={place.team} id={place.id} {...props} />;
     case 'stats': return <StatsScreen {...props} />;
-    case 'stats-advanced': return <StatsAdvancedScreen {...props} />;
     case 'stats-page': return <StatsPageScreen key={place.id} id={place.id} {...props} />;
     case 'prep': return <PrepScreen pair={place.pair} {...props} />;
     case 'cards': return <CardsScreen {...props} />;

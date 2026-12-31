@@ -52,7 +52,7 @@ export function StatsPreload() {
   useEffect(() => {
     let stop = false;
     const timer = window.setTimeout(async () => {
-      await Promise.all([import('@/components/stats-hub/Overview'), import('@/components/stats-hub/Advanced')]);
+      await Promise.all([import('@/components/stats-hub/Overview')]);
       for (const page of PAGES) { if (stop) return; await page.load().catch(() => undefined); }
     }, 1800);
     return () => { stop = true; window.clearTimeout(timer); };
@@ -62,8 +62,7 @@ export function StatsPreload() {
 
 /** The hub's own ids are places here. */
 export function statsPlace(id: string): Place {
-  if (id === OVERVIEW.id) return { kind: 'stats' };
-  if (id === ADVANCED.id) return { kind: 'stats-advanced' };
+  if (id === OVERVIEW.id || id === ADVANCED.id) return { kind: 'stats' };
   if (id === 'przygotowanie') return { kind: 'prep' };
   return { kind: 'stats-page', id };
 }

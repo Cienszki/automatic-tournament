@@ -1,0 +1,131 @@
+/* Statystyki's overview (WP-91): open stages on the page itself, no panels. Colours through the theme's
+   variables; white text only on hero art with its own veil and on the accent. Motion: transform and
+   opacity only, stilled by reduced motion. */
+
+/* The hub fills the window under the folder tabs, measured before the pane's large-window zoom. What
+   reaches past its edge (a hero's arm) is paint, never a scroll bar. */
+/* The frame already keeps the gutter and the width, so the hub starts where the tabs do. */
+.ov-page { padding-inline: 0 !important; }
+.ov { --ov-z: 1; --ov-min: 590px; contain: layout; color: var(--ink); }
+@container pane (min-width: 1900px) { .ov { --ov-z: 1.15; } }
+@container pane (min-width: 2200px) { .ov { --ov-z: 1.3; } }
+@container pane (min-width: 2500px) { .ov { --ov-z: 1.45; } }
+@container pane (min-width: 1024px) {
+  .ov { height: max(var(--ov-min), calc((100dvh - var(--v9-top, 0px) - var(--v9-band, 0px) - var(--v9-bottom, 0px)) / var(--ov-z))); display: flex; flex-direction: column; }
+}
+@container pane (max-width: 1023px) { .ov { padding-bottom: 28px; } }
+
+/* -- A hero's figure (kit.tsx) -- */
+.ov-fig { position: absolute; inset: 0; container-type: size; pointer-events: none; }
+.ov-fig > img {
+  position: absolute; max-width: none; user-select: none;
+  --hh: min(calc(100cqh / var(--bh)), calc(100cqw * var(--wide) / (var(--bw) * var(--a))));
+  height: var(--hh); width: calc(var(--hh) * var(--a));
+  left: calc(100cqw * var(--at) - var(--hh) * var(--a) * var(--cx));
+  bottom: calc(var(--hh) * (var(--b) - 1));
+}
+.ov-fig[data-face] > img {
+  --hh: calc(100cqh * var(--zoom));
+  bottom: auto; top: calc(100cqh * var(--py) - var(--hh) * var(--fy));
+  left: calc(100cqw * var(--px) - var(--hh) * var(--a) * var(--fx));
+}
+/* A figure's own smoke must not end in a straight line on a light page. */
+.ov-fig:not([data-face]) > img { mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, #000 95%, transparent); mask-composite: intersect; }
+.ov-shade > img { filter: drop-shadow(0 22px 26px rgba(0, 0, 0, .45)); }
+/* Feet that fade away; on the picture itself, so a wing past the box is not cut. */
+.ov-fig.ov-melt:not([data-face]) > img { mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, #000 calc(var(--b) * 66%), transparent calc(var(--b) * 97%)); mask-composite: intersect; }
+/* The floor a figure stands on: its shadow. */
+.ov-floor { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .5), transparent); pointer-events: none; }
+
+/* -- Entrances -- */
+@keyframes ov-up { from { opacity: 0; transform: translateY(18px); } }
+@keyframes ov-side { from { opacity: 0; transform: translateX(48px); } }
+@keyframes ov-fade { from { opacity: 0; } }
+@keyframes ov-pop { from { opacity: 0; transform: scale(.86); } }
+@keyframes ov-rise { from { transform: scaleY(0); } }
+@keyframes ov-draw { from { transform: scaleX(0); } }
+.ov-up, .ov-side, .ov-fade, .ov-pop, .ov-rise { animation: ov-up 420ms calc(var(--i, 0) * 60ms) cubic-bezier(.2, .8, .2, 1) both; }
+.ov-side { animation-name: ov-side; animation-duration: 560ms; }
+.ov-fade { animation-name: ov-fade; animation-duration: 320ms; }
+.ov-pop { animation-name: ov-pop; }
+.ov-rise { animation-name: ov-rise; transform-origin: 50% 100%; animation-duration: 520ms; }
+
+/* -- Links -- */
+.ov-to { outline: none; }
+.ov-to:hover .ov-name, .ov-to:focus-visible .ov-name { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; }
+.ov-to:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.ov-more { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; font-size: 14px; font-weight: 700; color: var(--mark); white-space: nowrap; outline: none; }
+.ov-more:hover, .ov-more:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+
+/* -- What a stage turns through -- */
+.ov-turns { display: flex; justify-content: space-between; gap: 4px 14px; }
+.ov-turns > button { position: relative; display: inline-flex; flex-direction: column; padding: 6px 0; text-align: left; font-size: 13px; line-height: 1.2; color: var(--ink-muted); outline: none; transition: color 150ms; }
+.ov-turns > button > b { font-size: 19px; line-height: 1.15; color: var(--ink); }
+.ov-turns > button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 220ms cubic-bezier(.2, .8, .2, 1); }
+.ov-turns > button:hover, .ov-turns > button:focus-visible, .ov-turns > button[aria-pressed="true"] { color: var(--ink); }
+.ov-turns > button[aria-pressed="true"] { font-weight: 700; }
+.ov-turns > button[aria-pressed="true"] > b { color: var(--mark); }
+.ov-turns > button[aria-pressed="true"]::after { transform: scaleX(1); }
+
+/* -- Scena: the topics and the stage -- */
+.ov-topic { position: relative; flex: 1 1 0; min-height: 52px; max-height: 118px; border-bottom: 1px solid var(--line); }
+.ov-topic:last-child { border-bottom: 0; }
+.ov-topic > :is(a, .ov-topic-button) { position: relative; height: 100%; display: flex; width: 100%; text-align: left; align-items: center; gap: 14px; padding: 6px 10px 6px 18px; outline: none; }
+.ov-topic > :is(a, .ov-topic-button)::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--accent-wash), transparent); opacity: 0; transition: opacity 220ms; }
+.ov-topic > :is(a, .ov-topic-button)::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); transform: scaleY(0); transition: transform 260ms cubic-bezier(.2, .8, .2, 1); }
+.ov-topic[data-on] > :is(a, .ov-topic-button)::before { opacity: 1; }
+.ov-topic[data-on] > :is(a, .ov-topic-button)::after { transform: scaleY(1); }
+.ov-topic > :is(a, button) > * { position: relative; }
+.ov-topic > :is(a, .ov-topic-button):focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.ov-clock { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); transform-origin: 0 50%; animation: ov-draw linear both; }
+
+/* -- The band along the bottom -- */
+.ov-band { position: relative; display: grid; border-top: 1px solid var(--line-strong); }
+.ov-part { position: relative; min-width: 0; display: flex; flex-direction: column; padding: 10px 26px 10px 0; }
+.ov-part + .ov-part { padding-left: 30px; border-left: 1px solid var(--line-strong); }
+.ov-part:last-child { padding-right: 0; }
+.ov-cell { position: relative; min-width: 0; display: flex; align-items: center; gap: 14px; outline: none; }
+.ov-hero { position: relative; flex: 0 0 auto; }
+.ov-hero .ov-fig { transition: transform 260ms cubic-bezier(.2, .8, .2, 1); transform-origin: 50% 100%; }
+.ov-cell:hover .ov-hero .ov-fig { transform: scale(1.05); }
+
+/* -- The radar (Prep.tsx) -- */
+.ov-part > h2 { height: 24px; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--ink-heading); }
+.ov-prep { position: absolute; inset: 0 0 0 30px; outline: none; }
+.ov-prep:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.ov-prep-phone { position: relative; inset: auto; display: block; height: 190px; margin-top: 12px; }
+.ov-scope { position: absolute; border-radius: 50%; overflow: hidden; background: radial-gradient(closest-side, color-mix(in srgb, var(--mark) 13%, transparent), color-mix(in srgb, var(--mark) 5%, transparent) 70%, color-mix(in srgb, var(--mark) 11%, transparent)); }
+@keyframes ov-half { 0% { transform: rotate(-90deg); opacity: 1; } 66.7% { transform: rotate(90deg); opacity: 1; } 84%, 100% { transform: rotate(136deg); opacity: 0; } }
+@keyframes ov-lit { 0%, 70%, 100% { opacity: 0; } 3% { opacity: 1; } 34% { opacity: 1; } }
+.ov-beam { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 76%, color-mix(in srgb, var(--mark) 12%, transparent) 84%, color-mix(in srgb, var(--mark) 52%, transparent) 99.55%, var(--mark) 99.6%); }
+.ov-beam { animation: ov-half 6s linear infinite; }
+.ov-dark, .ov-lit { position: absolute; inset: 0; } .ov-dark { filter: grayscale(1) brightness(.34); opacity: .72; }
+.ov-lit { opacity: 0; animation: ov-lit 6s linear infinite; }
+.ov-rare { position: relative; outline: none; }
+.ov-rare > * { position: relative; }
+.ov-rare::before { content: ""; position: absolute; inset: 0 -12px; background: linear-gradient(90deg, var(--accent-wash), transparent); opacity: 0; transition: opacity 160ms; }
+.ov-rare[aria-pressed="true"]::before { opacity: 1; }
+.ov-rare:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-up, .ov-side, .ov-fade, .ov-pop, .ov-rise, .ov-clock, .ov-beam, .ov-lit { animation: none; }
+  .ov-lit { opacity: 1; }
+  .ov *, .ov *::before, .ov *::after { transition: none !important; }
+}
+
+/* -- The phone: every topic a stage, one under another -- */
+.ov-phone-title { font-size: 26px; line-height: 1.05; font-weight: 700; color: var(--ink-heading); }
+
+/* -- Drużyna kolejki: five slanted stripes, always dark, in their teams' colours -- */
+.ov-stripes { position: absolute; top: 0; bottom: 0; overflow: hidden; }
+.ov-stripe { position: absolute; top: 0; bottom: 0; left: 0; overflow: hidden; color: #fff; outline: none; box-shadow: -5px 0 0 var(--surface); transition: transform 420ms cubic-bezier(.2, .8, .2, 1); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 86%, #0e0e12), color-mix(in srgb, var(--c) 30%, #0b0b10) 82%); }
+.ov-stripe:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+.ov-slide { transition: transform 420ms cubic-bezier(.2, .8, .2, 1); }
+.ov-stripe-veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(8, 8, 12, .42), transparent 16%, transparent 38%, rgba(8, 8, 12, .9) 82%); }
+.ov-fold { transition: opacity 220ms 120ms; }
+.ov-fold[data-off] { opacity: 0; transition: opacity 120ms; pointer-events: none; }
+.ov-pstripe { position: relative; display: block; overflow: hidden; color: #fff; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); background: linear-gradient(100deg, color-mix(in srgb, var(--c) 40%, #0b0b10), color-mix(in srgb, var(--c) 86%, #0e0e12)); }
+.ov-pveil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 8, 12, .72) 30%, transparent 85%); }
+
+.ov-phone .ov-turns { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; gap: 20px; }
+.ov-phone .ov-turns > button { flex: 0 0 auto; white-space: nowrap; min-height: 44px; justify-content: center; }

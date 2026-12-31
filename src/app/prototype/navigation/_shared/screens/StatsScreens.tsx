@@ -1,6 +1,6 @@
 'use client';
 
-// Statystyki: the live overview, the live advanced index and all 23 live pages, drawn at the season's
+// Statystyki: the hub of the season and all 23 live pages, drawn at the season's
 // moment. Rankingi is rebuilt: the live one reads Firestore.
 
 import dynamic from 'next/dynamic';
@@ -20,7 +20,6 @@ import { NotFoundScreen } from './NotFoundScreen';
 import { Screen, type ScreenProps } from './Screen';
 
 const Wait = () => <div className="h-full" />;
-const Advanced = dynamic(() => import('@/components/stats-hub/Advanced'), { ssr: false, loading: Wait });
 const VIEWS = new Map(PAGES.filter((p) => p.id !== 'rankingi').map((p) => [p.id, dynamic(p.load, { ssr: false, loading: Wait })]));
 
 /**
@@ -53,21 +52,12 @@ function NoGames() {
   return <div className="flex flex-col items-center"><Empty>{t('stats.empty')}</Empty><HeroButtons className="justify-center" /></div>;
 }
 
-/** Przegląd: the hub of the season in Klasyka's open style (StatsHub.tsx); before the first game, the earlier editions. */
+/** Przegląd: the hub of the season (StatsHub.tsx); it fits the window by itself. Before the first game, the earlier editions. */
 export function StatsScreen(props: ScreenProps) {
   const season = useSeason();
   return (
-    <Screen {...props} heading={t('places.stats')}>
+    <Screen {...props} heading={t('places.stats')} scroll={false} fit={false} className="ov-page !pb-0">
       {season.hasStats ? <StatsHub /> : <StatsBefore fallback={<NoGames />} />}
-    </Screen>
-  );
-}
-
-export function StatsAdvancedScreen(props: ScreenProps) {
-  const season = useSeason();
-  return (
-    <Screen {...props} heading={t('places.statsAdvanced')} scroll={false} gutter={false} className="!pb-0">
-      {season.hasStats ? <StatsStage view="zaawansowane"><Stage narrow={1900}><Advanced /></Stage></StatsStage> : <NoGames />}
     </Screen>
   );
 }
