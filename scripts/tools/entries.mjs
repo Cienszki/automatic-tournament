@@ -87,6 +87,7 @@ export const PAGES = {
 
   // ── Prototypes the owner plays with ──
   '/prototype/navigation/[[...path]]': 'the navigation prototypes (WP-69); stay until the chosen navigation is merged (S12d)',
+  '/prototype/navigation/prep-feed/[what]': 'the match preparation of the navigation prototype reads the public site through it, in development only (WP-98)',
   '/prototype/cards/game': "the card game's match screen against the computer (WP-55); the card game packages build on it",
   '/prototype/cards/match': "the three versions of the card game's match screen (WP-54), the reference for WP-55",
 
