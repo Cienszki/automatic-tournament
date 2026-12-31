@@ -48,22 +48,19 @@ export function totalsOf(stats: TournamentStats): Omit<PublishedTotals, 'ranking
 }
 
 /** One list of the rankings page: a position's players, or the teams. */
-export interface RankingList { role: string; gameCount: number | null; entries: Published[] }
-/** A stored entry has no id; ours leads to the player's dossier or the team by it. */
-type Published = Omit<RankingEntry, 'id'>;
+export interface RankingList { role: string; gameCount: number | null; entries: Omit<RankingEntry, 'id'>[] }
 
 /** The rankings page from the new compute, every field `RankingsView` draws. */
 export function rankingsViewOf(stats: TournamentStats): RankingList[] {
   const { gameCount, ...lists } = stats.rankings;
-  return Object.entries(lists).map(([role, entries]) => ({
-    role, gameCount, entries: entries.map(({ id, ...entry }) => { void id; return entry; }),
-  }));
+  // Whose entry it is was not part of the old document: the names are compared.
+  return Object.entries(lists).map(([role, entries]) => ({ role, gameCount, entries: entries.map(({ id: _id, ...entry }) => entry) }));
 }
 
 /** The old site's stored rankings documents (`performanceRankings/{role}`), with every field, as captured. */
 export function storedRankings(slug: FixtureSlug): RankingList[] {
   return readFileSync(`${FIXTURES}${slug}/performanceRankings.jsonl`, 'utf8').split('\n').filter(Boolean).map((line) => {
-    const { path, data } = JSON.parse(line) as { path: string; data: { gameCount?: number; entries?: Published[] } };
+    const { path, data } = JSON.parse(line) as { path: string; data: { gameCount?: number; entries?: RankingEntry[] } };
     return { role: path.slice(path.lastIndexOf('/') + 1), gameCount: data.gameCount ?? null, entries: data.entries ?? [] };
   });
 }
