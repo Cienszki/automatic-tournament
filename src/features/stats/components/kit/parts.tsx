@@ -73,13 +73,13 @@ function Picture({ src, alt = '', fallback, ...rest }: { src: string | null; alt
 /** Steam keeps every picture in three sizes. */
 const largeAvatar = (src: string) => src.replace(/_medium(\.\w+)$/, '_full$1');
 
-export function Face({ person, size, ring, large, className = '' }: { person: StatsPerson | undefined; size: number | string; ring?: string; large?: boolean; className?: string }) {
+export function Face({ person, size, ring, large, className = '' }: { person: Pick<StatsPerson, 'name' | 'avatar'> | undefined; size: number | string; ring?: string; large?: boolean; className?: string }) {
   const own = { className: `st-face ${className}`, style: vars({ '--size': css(size), '--ring': ring }), 'data-ring': ring ? '' : undefined };
   const src = person?.avatar ? (large || (typeof size === 'number' && size > 56) ? largeAvatar(person.avatar) : person.avatar) : null;
   return <Picture src={src} {...own} fallback={<span aria-hidden {...own}>{person ? initials(person.name) : ''}</span>} />;
 }
 
-export function Crest({ club, size, className = '' }: { club: StatsClub | undefined; size: number | string; className?: string }) {
+export function Crest({ club, size, className = '' }: { club: Pick<StatsClub, 'name' | 'tag' | 'logo'> | undefined; size: number | string; className?: string }) {
   return <span className={`st-crest ${className}`} style={vars({ '--size': css(size) })}><TeamLogo team={club && { name: club.name, tag: club.tag, logoUrl: club.logo }} /></span>;
 }
 

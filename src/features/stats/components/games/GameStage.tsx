@@ -6,43 +6,19 @@
 
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { ScaledStage } from '@/components/ui/ScaledStage';
 import { useFrame } from '@/features/site/frame';
 import { LabEmbedded } from '@/components/stats-lab/kit';
-import { deriveModel, type Model } from '../../domain/derive';
-import type { StatsDataset } from '../../domain/types';
+import type { Model } from '../../domain/derive';
 import { useRoom } from '../kit/form';
+import { useSeasonModel } from '../season-model';
 import { useWords } from '../stats-context';
 import { Dotadle } from './Dotadle';
 import { HigherLower } from './HigherLower';
 import { StatsNavCtx, type StatsNav } from './nav';
 import { WhoIsIt } from './WhoIsIt';
 import './games.css';
-
-const seasons = new Map<string, Promise<Model>>();
-/** The season's model, fetched once per visit. */
-function seasonOf(tournamentId: string): Promise<Model> {
-  const known = seasons.get(tournamentId);
-  if (known) return known;
-  const asked = fetch(`/api/v1/stats/dataset?tournamentId=${encodeURIComponent(tournamentId)}`)
-    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() as Promise<StatsDataset>; })
-    .then(deriveModel);
-  seasons.set(tournamentId, asked);
-  asked.catch(() => seasons.delete(tournamentId));
-  return asked;
-}
-
-function useSeasonModel(): Model | null | 'failed' {
-  const { data: { tournamentId } } = useFrame();
-  const [model, setModel] = useState<Model | null | 'failed'>(null);
-  useEffect(() => {
-    let left = false;
-    seasonOf(tournamentId).then((m) => { if (!left) setModel(m); }, () => { if (!left) setModel('failed'); });
-    return () => { left = true; };
-  }, [tournamentId]);
-  return model;
-}
 
 /**
  * The game's layout, at least `wide` pixels: a narrower page shows it smaller, never under seven tenths,

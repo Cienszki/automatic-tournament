@@ -16,7 +16,7 @@ export { playsRounds, STATS_PAGES, statsPageTitle, type PageGroup, type StatsPag
 export { radarHeroes } from './domain/radar';
 export { newestRecords, RECORD_METRICS, type NewestRecord, type RecordKey } from './domain/records';
 export { performanceRankings, RANKING_ROLES, type PerformanceRankings, type RankingEntry, type RankingRole } from './domain/rankings';
-export { avgScore } from './domain/season';
+export { avgScore, eloNow } from './domain/season';
 export { seasonSummary, type PlayerRef, type SeasonSummary } from './domain/season-summary';
 export { statsDirectory, type StatsDirectory, type StatsLinks } from './domain/views/directory';
 export { leadersView } from './domain/views/leaders';
