@@ -245,6 +245,7 @@ One line per WP: id, name, branch, state (planned / in progress / in review / me
 
 ## Log
 
+- 2026-12-31 (Opus, S17b, fourth round): the owner chose Pasy for Przygotowanie do meczu; its views became a chain of steps with a "Dalej" button. Ranking Elo goes by days of games (a long season by rounds), every line reaches today, and equal ratings run side by side.
 - 2026-12-31 (Opus, S17b, third round): the owner chose versions of 15 stats pages and asked for corrections; all drawn (team and player selector of slanted stripes, Laboratorium with a grid, units and zoom, Lista tierów with every function of version 1, Elo lines that end at the real value). Wyścig scrapped. Przygotowanie do meczu made anew in five versions on the live tool's own maths and data. Every function of the five clicked through in Firefox.
 - 2026-12-31 (Opus, S17b, second round): on `wp/98-stats-pages` heroes have three new entrances and Valve's own loops (the main hero, others under the pointer; computers only), and mgła now runs on Drużyny, the match window, a player, the browser's back button and choices inside the stats pages. Still nothing approved.
 - 2026-12-31 (Opus, S17b stopped): two new versions of each of the 24 stats pages and ten quick games drawn on `wp/98-stats-pages`; nothing approved yet, the owner chooses.
