@@ -1,5 +1,5 @@
-// Playwright settings for flow 1 of the new platform (shell.spec.ts, WP-08): the server-rendered
-// shell of a tournament page, at a phone's and a desktop's width. Run it against a production build
+// Playwright settings for flow 1 of the new platform (shell.spec.ts, WP-08; start.spec.ts, WP-10): the
+// server-rendered pages of a tournament, at a phone's and a desktop's width. Run it against a production build
 // with the seed:
 //
 //   npm run db:seed
@@ -15,7 +15,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: '.',
-  testMatch: 'shell.spec.ts',
+  testMatch: ['shell.spec.ts', 'start.spec.ts'],
   timeout: 60_000,
   retries: 0,
   workers: 2,

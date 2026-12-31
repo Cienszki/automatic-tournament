@@ -29,5 +29,5 @@
 .moment-round { font-size: 24px; line-height: 52px; }
 .moment-clock { display: block; margin-top: 12px; }
 .moment-main { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding-inline: 20px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #fff; background: var(--site-accent); outline: none; } .moment-main:is(:hover, :focus-visible) { filter: brightness(1.1); }
-.moment-teams { display: flex; align-items: center; min-height: 40px; } .moment-teams > :not(:first-child) { margin-left: -6px; }
+.moment-teams { display: flex; align-items: center; min-height: 40px; } .moment-teams > * { border-radius: 50%; } .moment-teams > :not(:first-child) { margin-left: -6px; }
 .first-letter { display: inline-block; } .first-letter::first-letter { text-transform: uppercase; }

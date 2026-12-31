@@ -134,7 +134,7 @@ export function Moment() {
   if (!m || m.kind === 'champion') return null;
   return (
     <section className="moment" aria-live="polite">
-      {m.kind === 'live' ? <Live m={m} /> : m.kind === 'next' ? <Next m={m} />  : <SigningUp m={m} />}
+      {m.kind === 'live' ? <Live m={m} /> : m.kind === 'next' ? <Next m={m} /> : <SigningUp m={m} />}
     </section>
   );
 }
