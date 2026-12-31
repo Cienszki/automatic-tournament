@@ -13,6 +13,8 @@ export { METRICS, type MetricKey } from './domain/metrics';
 export { heroIcon, heroImg, heroName } from './domain/heroes';
 export { buildOverview, type OverviewData } from './domain/overview';
 export { STATS_PAGES, statsPageTitle, type PageGroup, type StatsPageInfo } from './domain/pages';
+export { radarHeroes } from './domain/radar';
+export { newestRecords, RECORD_METRICS, type NewestRecord, type RecordKey } from './domain/records';
 export { performanceRankings, RANKING_ROLES, type PerformanceRankings, type RankingEntry, type RankingRole } from './domain/rankings';
 export { avgScore } from './domain/season';
 export { seasonSummary, type PlayerRef, type SeasonSummary } from './domain/season-summary';
