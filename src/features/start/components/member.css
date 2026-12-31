@@ -4,7 +4,7 @@
 .mine-sub { display: block; font-size: 15px; line-height: 1.4; color: var(--site-muted); font-variant-numeric: tabular-nums; }
 .mine-head-text { flex: 1 1 0; min-width: 0; display: grid; gap: 7px; } .mine-head-text > b { font-size: 18px; line-height: 1.2; color: var(--site-heading); }
 .mine-head > .band-area-in { display: flex; align-items: center; gap: 24px; }
-.mine-form { display: flex; gap: 5px; } .mine-form i { width: 24px; height: 24px; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; color: var(--site-muted); box-shadow: inset 0 0 0 1px var(--site-line-strong); } .mine-form [data-r="W"] { color: var(--site-surface); background: var(--mark); box-shadow: none; }
+.mine-form { display: flex; gap: 5px; } .mine-form i { width: 24px; height: 24px; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; color: var(--site-muted); box-shadow: inset 0 0 0 1px var(--site-line-strong); } .mine-form [data-r="won"] { color: var(--site-surface); background: var(--mark); box-shadow: none; }
 .mine-todos li { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-block: 11px; font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--site-text); } .mine-todos li + li { border-top: 1px solid var(--site-line); } .mine-todos li:first-child { padding-top: 0; }
 .mine-todos small { flex: none; font-size: 13.5px; font-weight: 400; color: var(--site-muted); font-variant-numeric: tabular-nums; } .mine-todos [data-late] { font-weight: 700; color: var(--mark); }
 .mine-player { font-size: 14px; font-weight: 600; text-align: center; color: var(--site-text); }

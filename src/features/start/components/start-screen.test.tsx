@@ -115,6 +115,7 @@ describe('a member', () => {
     expect(document.querySelector('.mine')).toBeNull();
     await waitFor(() => expect(document.querySelectorAll('.mine-one')).toHaveLength(5));
     expect(document.querySelector('.mine-side')).toHaveTextContent('Team D');
+    expect([...document.querySelectorAll('.mine-form i')].map((i) => [i.getAttribute('data-r'), i.textContent])).toEqual([['drawn', 'R']]);
     expect(document.querySelector('.moment')).toHaveTextContent(/Team B/i);
     expect(document.querySelector('.start-short [data-mine]')).toHaveTextContent('Team D');
   });
