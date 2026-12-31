@@ -329,6 +329,7 @@ The scroll bar stands only on pages that scroll, thin and in the page's colours 
 - **Left as they are:** the note on the points of teams level in a table, the three heroes of a player, which seeds meet (the organizer decides), a finished Swiss opens its chart.
 - **For Start (S17, WP-10):** where a tournament has only a prize or two, Nagrody may be a part of Start instead of a page of its own (the owner likes the idea).
 - **Inne turnieje (owner, 2026-12-30).** The menu in Start's links row shows the tournaments the organizer grouped with this one, in no order of time, and is absent without a group. The grouping is made in the organizer's panel, which has to offer it (WP-18); the prototype lists every tournament.
+- **The socials on Start (owner, 2026-12-31).** Plain icons (Discord keeps its button) either in the upper right corner or beside the tournament's title: the organizer chooses in the panel (WP-18). On a phone the first stands in the links row.
 - **Dostępność needs its tool (owner, 2026-12-30).** Start's team band and Moja drużyna remind players of their availability, so WP-17 builds the tool (each player marks when they can play, the captain sees the squad together). Without it neither page mentions availability.
 - **Only real dates and limits.** The draw has no date in the data, so it is not a stage on Start; the number of places shows only where the organizer set a limit.
 - **Check pages at 2560×1440 and 3440×1440 too.** Many visitors have these screens; few have a laptop under 1920 px.

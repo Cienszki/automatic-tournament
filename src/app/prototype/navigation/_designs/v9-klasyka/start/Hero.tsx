@@ -94,7 +94,7 @@ export function Hero({ n, social, glow, prizes, media, cue }: { n: number; socia
         </div>
       </div>
       {n === 10 && kit.gallery.length > 1 && <div className="st-dots">{kit.gallery.map((_, i) => <button key={i} type="button" aria-label={`${i + 1} / ${kit.gallery.length}`} aria-current={i === at ? 'true' : undefined} onClick={() => setAt(i)} />)}</div>}
-      {(social === 2 || social === 3 || social === 5) && <Socials className={`st-socials-at st-socials-${social}`} />}
+      {social === 1 && <Socials className="st-socials-at" />}
       {cue}
     </section>
   );

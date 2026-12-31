@@ -20,7 +20,7 @@ export function Words({ prizes, social }: { prizes: boolean; social: number }) {
   const description = tournament?.description?.replace(/\s*Zapisy do [\d.]+\s*$/i, '');
   return (
     <div className="st-words">
-      <div className="st-title-row"><h2 className="st-title font-logik-extended-bold">{tournament?.heroTitle || tournament?.name}</h2>{social === 4 && <Socials />}</div>
+      <div className="st-title-row"><h2 className="st-title font-logik-extended-bold">{tournament?.heroTitle || tournament?.name}</h2>{social === 2 && <Socials />}</div>
       {description ? <p className="st-desc">{description}</p> : null}
       <LinksRow prizes={prizes} social={social} />
     </div>
@@ -103,12 +103,12 @@ function Editions() {
   );
 }
 
-/** Where the socials stand (the picker's "Ikony social mediów", `&x-social=N`). */
-export const SOCIALS = ['Same ikony zamiast przycisku', 'Pionowo przy prawej krawędzi', 'Prawy górny róg', 'Przy tytule', 'Prawy dolny róg'] as const;
+/** Where the socials stand (the picker's "Ikony social mediów", `&x-social=N`): the organizer chooses one of the two. */
+export const SOCIALS = ['Prawy górny róg', 'Przy tytule'] as const;
 
-/** The tournament's other places as plain icons; Discord among them only when it has no button of its own. */
-export function Socials({ discord, className }: { discord?: boolean; className?: string }) {
-  const links = useSocialLinks().filter((x) => discord || x.key !== 'discord');
+/** The tournament's other places as plain icons. Discord has a button of its own. */
+export function Socials({ className }: { className?: string }) {
+  const links = useSocialLinks().filter((x) => x.key !== 'discord');
   if (!links.length) return null;
   return <div className={cn('st-socials', className)}>{links.map(({ key, name, href, Icon }) => <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}><Icon width={22} height={22} /></a>)}</div>;
 }
@@ -120,13 +120,13 @@ function LinksRow({ prizes, social }: { prizes: boolean; social: number }) {
   const { tournament } = useTournament();
   return (
     <div className="v9-links flex flex-wrap items-center gap-x-6 gap-y-3 text-[14px] font-semibold" style={{ color: 'var(--ink-heading)' }}>
-      {social === 1 ? <Socials discord className="st-socials-big" /> : tournament?.discordUrl && (
+      {tournament?.discordUrl && (
         <a href={tournament.discordUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 px-5 h-11 font-logik-extended-bold text-[12px] uppercase tracking-wider text-white hover:brightness-110" style={{ background: '#5865F2', clipPath: CHAMFER }}>
           <DiscordIcon width={18} height={18} />{t('links.discord')}
         </a>
       )}
       {/* A phone has no corner to spare: there the icons stand in this row. */}
-      {social !== 1 && social !== 4 && <Socials className="st-socials-phone" />}
+      {social === 1 && <Socials className="st-socials-phone" />}
       {tournament?.trailerUrl && <a href={tournament.trailerUrl} target="_blank" rel="noopener noreferrer" className="v9-link inline-flex items-center gap-2 min-h-[40px]"><Play className="w-4 h-4" aria-hidden />{t('links.trailer')}</a>}
       {season.has.rules && <PlaceLink to={{ kind: 'rules' }} className="v9-link inline-flex items-center min-h-[40px]">{t('links.rules')}</PlaceLink>}
       {prizes && season.has.prizes && <PlaceLink to={{ kind: 'prizes' }} className="v9-link inline-flex items-center min-h-[40px]">{t('links.prizes')}</PlaceLink>}
