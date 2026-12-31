@@ -58,7 +58,8 @@ const TOURNAMENT_DOCUMENT: Record<string, unknown> = {
     primaryColor: 'hsl(330 100% 54%)', secondaryColor: 'hsl(180 100% 50%)', accentColor: 'hsl(109 100% 54%)',
     backgroundColor: 'hsl(240 20% 5%)', backgroundGradient: 'linear-gradient(135deg, hsl(240 20% 5%) 0%, hsl(280, 30%, 12%) 100%)',
     cardColor: 'hsl(240 27% 14%)', textColor: 'hsl(0 0% 100%)', mutedTextColor: 'hsl(240 14% 72%)', borderColor: 'hsl(240 24% 30%)',
-    headerFont: 'var(--font-neon-bines)', bodyFont: 'var(--font-space-mono)', logoUrl: '/logos/letnia/letnia-logo.png',
+    // The fonts of both PDL seasons (owner, 2026-12-31): the old site's 'neon-bines' no longer exists.
+    headerFont: 'local-oxanium-extrabold', bodyFont: 'local-oxanium', textFont: 'local-oxanium', logoUrl: '/logos/letnia/letnia-logo.png',
   },
   createdAt: '2025-05-01T00:00:00Z',
   updatedAt: '2025-09-30T00:00:00Z',
