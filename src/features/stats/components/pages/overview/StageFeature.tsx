@@ -3,8 +3,9 @@
 // Two stages of one shape, a whole hero and its number: Rankingi (one position at a time, its best player
 // and the next ones) and Rekordy (one record at a time, with the match it fell in).
 
-import { useFormatter } from 'next-intl';
+import { useLocale, useTimeZone } from 'next-intl';
 import type { ReactNode } from 'react';
+import { formatDay } from '@/platform/format/dates';
 import { useWarmFigures } from '@/ui/hero-figure';
 import { metric } from '../../../domain/metrics';
 import { TEAMS } from '../../../domain/views/rankings';
@@ -77,7 +78,7 @@ export function StageRecords({ view, held, slim }: StageProps) {
   const t = useWords();
   const s = useStatistic();
   const at = usePlaces();
-  const format = useFormatter();
+  const [locale, timeZone] = [useLocale(), useTimeZone() ?? 'Europe/Warsaw'];
   const { person, club, hero } = useStats();
   const list = view.records;
   const [i, pick] = useTurn('records', list.length, held);
@@ -86,7 +87,7 @@ export function StageRecords({ view, held, slim }: StageProps) {
   if (!r) return null;
   const { best, key } = r;
   const rival = club(best.rival);
-  const line = [best.hero ? hero(best.hero) : null, rival && t('overview.against', { team: rival.name }), format.dateTime(new Date(best.at), { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ');
+  const line = [best.hero ? hero(best.hero) : null, rival && t('overview.against', { team: rival.name }), formatDay(best.at, 'short', { locale, timeZone })].filter(Boolean).join(' · ');
   return (
     <>
       <StageHead page="rekordy" link={t('overview.to.records')} slim={slim} />

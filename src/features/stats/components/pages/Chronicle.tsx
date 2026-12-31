@@ -2,7 +2,8 @@
 
 // Kronika rekordów ("Schody"): every holder of a record on their own step, today's on the last.
 
-import { useFormatter } from 'next-intl';
+import { useLocale, useTimeZone } from 'next-intl';
+import { formatDay } from '@/platform/format/dates';
 import { metric, type MetricKey } from '../../domain/metrics';
 import type { ChronicleView, Feat } from '../../domain/views/records';
 import { useStatistic, useStats, useWords, vars } from '../stats-context';
@@ -39,7 +40,7 @@ const Team = ({ name, lines = 1 }: { name: string; lines?: 1 | 2 }) => <Fit text
 function Step({ feat, i, of, metricKey }: { feat: Feat; i: number; of: Feat[]; metricKey: MetricKey }) {
   const t = useWords();
   const at = usePlaces();
-  const format = useFormatter();
+  const [locale, timeZone] = [useLocale(), useTimeZone() ?? 'Europe/Warsaw'];
   const { person, club, hero } = useStats();
   const last = i === of.length - 1;
   const team = club(feat.team)?.name ?? '';
@@ -58,7 +59,7 @@ function Step({ feat, i, of, metricKey }: { feat: Feat; i: number; of: Feat[]; m
           <span className="chron-face"><Face person={person(feat.player)} size="var(--face)" ring="rgba(255,255,255,.65)" large={last} /></span>
           <span className="chron-name"><Fit text={person(feat.player)?.name ?? ''} max="1em" min={6.5} className="st-name !text-white" /></span>
           <span className="chron-team"><Wide><Team name={team} /></Wide><Slim><Team name={team} lines={last ? 1 : 2} /></Slim></span>
-          <span className="chron-day">{format.dateTime(feat.at, { day: 'numeric', month: 'short' })}</span>
+          <span className="chron-day">{formatDay(feat.at, 'short', { locale, timeZone })}</span>
         </span>
       </span>
     </To>
