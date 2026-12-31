@@ -23,8 +23,8 @@ export function Fit({ text, max, min = 9, lines = 1, font = 'heading', className
   const { one, two } = useStats().widths(text, font);
   const em = lines === 2 ? two : one;
   return (
-    <span className="st-fit">
-      <span className={`st-fit-text ${font === 'heading' ? 'font-logik-extended-bold' : ''} ${className}`} data-lines={lines === 2 ? 2 : undefined}
+    <span className="stat-fit">
+      <span className={`stat-fit-text ${font === 'heading' ? 'font-logik-extended-bold' : ''} ${className}`} data-lines={lines === 2 ? 2 : undefined}
         style={{ ...vars({ '--em': em.toFixed(2), '--max': css(max), '--min': css(min) }), ...style }}>{text}</span>
     </span>
   );
@@ -40,7 +40,7 @@ export function To({ to, children, className = '', ...rest }: ToProps) {
   if (!to) return <span className={className} style={rest.style}>{children}</span>;
   const address = href(to);
   const fetchPage = () => router.prefetch(address);
-  return <Link href={address} prefetch={false} scroll={false} onPointerEnter={fetchPage} onFocus={fetchPage} className={`st-to ${className}`} {...rest}>{children}</Link>;
+  return <Link href={address} prefetch={false} scroll={false} onPointerEnter={fetchPage} onFocus={fetchPage} className={`stat-to ${className}`} {...rest}>{children}</Link>;
 }
 
 /** Where a player, a team or a match named by a page's data lives. */
@@ -74,24 +74,24 @@ function Picture({ src, alt = '', fallback, ...rest }: { src: string | null; alt
 const largeAvatar = (src: string) => src.replace(/_medium(\.\w+)$/, '_full$1');
 
 export function Face({ person, size, ring, large, className = '' }: { person: Pick<StatsPerson, 'name' | 'avatar'> | undefined; size: number | string; ring?: string; large?: boolean; className?: string }) {
-  const own = { className: `st-face ${className}`, style: vars({ '--size': css(size), '--ring': ring }), 'data-ring': ring ? '' : undefined };
+  const own = { className: `stat-face ${className}`, style: vars({ '--size': css(size), '--ring': ring }), 'data-ring': ring ? '' : undefined };
   const src = person?.avatar ? (large || (typeof size === 'number' && size > 56) ? largeAvatar(person.avatar) : person.avatar) : null;
   return <Picture src={src} {...own} fallback={<span aria-hidden {...own}>{person ? initials(person.name) : ''}</span>} />;
 }
 
 export function Crest({ club, size, className = '' }: { club: Pick<StatsClub, 'name' | 'tag' | 'logo'> | undefined; size: number | string; className?: string }) {
-  return <span className={`st-crest ${className}`} style={vars({ '--size': css(size) })}><TeamLogo team={club && { name: club.name, tag: club.tag, logoUrl: club.logo }} /></span>;
+  return <span className={`stat-crest ${className}`} style={vars({ '--size': css(size) })}><TeamLogo team={club && { name: club.name, tag: club.tag, logoUrl: club.logo }} /></span>;
 }
 
 const CDN = 'https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes';
 export function HeroIcon({ hero, size, className = '' }: { hero: number; size: number | string; className?: string }) {
-  const own = { className: `st-hero-icon ${className}`, style: vars({ '--size': css(size) }) };
+  const own = { className: `stat-hero-icon ${className}`, style: vars({ '--size': css(size) }) };
   const name = heroRenderOf(hero)?.name;
   return <Picture src={name ? `${CDN}/icons/${name}.png` : null} alt={useStats().hero(hero)} {...own} fallback={<span aria-hidden {...own} />} />;
 }
 /** A hero's portrait, 16 by 9; `width`: a length of the style sheet. */
 export function HeroWide({ hero, width = '100%', className = '', style }: { hero: number; width?: number | string; className?: string; style?: CSSProperties }) {
-  const own = { className: `st-hero-wide ${className}`, style: { ...vars({ '--size': css(width) }), ...style } };
+  const own = { className: `stat-hero-wide ${className}`, style: { ...vars({ '--size': css(width) }), ...style } };
   const name = heroRenderOf(hero)?.name;
   return <Picture src={name ? `${CDN}/${name}.png` : null} alt={useStats().hero(hero)} {...own} fallback={<span aria-hidden {...own} />} />;
 }
@@ -100,8 +100,8 @@ interface StandProps { hero: number; h: number | string; w?: number | string; wi
 /** A whole hero on the page, on its own shadow. */
 export function Stand({ hero, h, w = '100%', wide = 1.1, i = 0, melt, big, lazy, className = '', style }: StandProps) {
   return (
-    <span className={`st-stand ${className}`} style={{ ...vars({ '--i': i }), width: css(w), height: css(h), ...style }}>
-      {!melt && <span className="st-floor" />}
+    <span className={`stat-stand ${className}`} style={{ ...vars({ '--i': i }), width: css(w), height: css(h), ...style }}>
+      {!melt && <span className="stat-floor" />}
       {hero > 0 && <HeroFigure heroId={hero} width={big ? 1080 : 640} wide={wide} shadow melt={melt} lazy={lazy} />}
     </span>
   );
@@ -109,25 +109,25 @@ export function Stand({ hero, h, w = '100%', wide = 1.1, i = 0, melt, big, lazy,
 
 // -- Words and numbers -------------------------------------------------------------------------------
 
-export function H({ children, className = '' }: { children: ReactNode; className?: string }) { return <h2 className={`st-h ${className}`}>{children}</h2>; }
-export const Muted = ({ children, className = '' }: { children: ReactNode; className?: string }) => <span className={`st-muted ${className}`}>{children}</span>;
+export function H({ children, className = '' }: { children: ReactNode; className?: string }) { return <h2 className={`stat-h ${className}`}>{children}</h2>; }
+export const Muted = ({ children, className = '' }: { children: ReactNode; className?: string }) => <span className={`stat-muted ${className}`}>{children}</span>;
 
 /** One switch for every page: words, the chosen one underlined. */
 export function Words<T extends string>({ items, on, pick, className = '', label }: { items: readonly (readonly [T, string])[]; on: T; pick: (value: T) => void; className?: string; label?: string }) {
   return (
-    <div role="group" aria-label={label} data-keep="" className={`st-words ${className}`}>
+    <div role="group" aria-label={label} data-keep="" className={`stat-words ${className}`}>
       {items.map(([value, text]) => <button key={value} type="button" aria-pressed={value === on} onClick={() => { if (value !== on) mist(() => pick(value)); }}>{text}</button>)}
     </div>
   );
 }
 
 export function Num({ v, label, max = 26, className = '' }: { v: ReactNode; label: string; max?: number | string; className?: string }) {
-  return <span className={`st-num ${className}`} style={vars({ '--max': css(max) })}><b className="font-logik-extended-bold">{v}</b><span>{label}</span></span>;
+  return <span className={`stat-num ${className}`} style={vars({ '--max': css(max) })}><b className="font-logik-extended-bold">{v}</b><span>{label}</span></span>;
 }
 
 /** Two shares of one line: the left in the accent, the right in the second colour. */
 export function Versus({ a, h = 5, left = 'var(--mark)', right = 'var(--b)' }: { a: number; h?: number; left?: string; right?: string }) {
-  return <span aria-hidden className="st-versus" style={{ height: h }}><i style={{ width: `${a * 100}%`, background: left }} /><i style={{ background: right }} /></span>;
+  return <span aria-hidden className="stat-versus" style={{ height: h }}><i style={{ width: `${a * 100}%`, background: left }} /><i style={{ background: right }} /></span>;
 }
 
 export const percent = (v: number) => `${Math.round(v * 100)}%`;

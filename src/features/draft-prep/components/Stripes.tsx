@@ -65,7 +65,7 @@ function Opened({ side, i, turn, h, w }: { side: Side; i: number; turn: ReturnTy
         <div className="flex-1 min-w-0">
           <Nick slot={slot} max={38} min={14} />
           <span className="pp-line"><span className="inline-flex items-center gap-1.5"><RoleGlyph role={slot.role} named={false} />{positionOf(slot)}</span>{turn && <span {...note(turn.text, turn.why)}><b>{turn.text}</b> ({turn.chance})</span>}{ready && <DataDot pm={pm} words />}</span>
-          <span className="pp-line pp-line-2"><span>{facts.origin && <span className="block st-mark">{facts.origin}</span>}{facts.games}</span><SlotChange side={side} place={i} /></span>
+          <span className="pp-line pp-line-2"><span>{facts.origin && <span className="block stat-mark">{facts.origin}</span>}{facts.games}</span><SlotChange side={side} place={i} /></span>
         </div>
         <span className="pp-lead">{ready && <Stand hero={topHeroes(pm, 1)[0] ?? 0} h="100%" wide={1.15} melt big />}</span>
       </div>

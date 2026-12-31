@@ -43,7 +43,7 @@ function Row({ side, place, height, n, move, last }: { side: Side; place: number
         <button type="button" className="pp-num" disabled={last} aria-label={t('sheet.later', { name })} onClick={() => move(1)}><ChevronDown aria-hidden /></button>
       </span>
       <Face person={slot} size={Math.min(48, height - 18)} />
-      <span className="w-[21%] shrink-0 min-w-0"><Nick slot={slot} max={18} style={{ color: 'var(--ink)' }} /><span className="flex items-center gap-2 text-[13px] mt-0.5 st-muted"><RoleGlyph role={slot.role} /><DataDot pm={pm} /></span></span>
+      <span className="w-[21%] shrink-0 min-w-0"><Nick slot={slot} max={18} style={{ color: 'var(--ink)' }} /><span className="flex items-center gap-2 text-[13px] mt-0.5 stat-muted"><RoleGlyph role={slot.role} /><DataDot pm={pm} /></span></span>
       <span className="flex-1 min-w-0 flex items-center gap-2">
         {heroes.map((hero) => (
           <span key={hero} className="pp-mine" style={{ width: `min(${(height - 28) * 1.78}px, ${100 / (n + 0.7)}%)` }}>

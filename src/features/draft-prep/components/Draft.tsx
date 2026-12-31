@@ -32,7 +32,7 @@ function Heads() {
         <span className="flex items-center gap-1.5"><RoleGlyph role={slot.role} className="pp-role-small" /><Nick slot={slot} max={14} min={8} style={{ color: 'var(--ink)' }} className="flex-1" /></span>
         {ready && <span className="flex gap-1.5 mt-1.5">{hero != null
           ? <span className="block w-full" {...heroNote(pm, hero)}><HeroPic hero={hero} width="min(100%, 100px)" /></span>
-          : free.map((h) => <span key={h} className="block flex-1 text-center" {...heroNote(pm, h)}><HeroPic hero={h} /><span className="block text-[12px] tabular-nums mt-0.5 st-muted">{percent(pm.like.get(h) ?? 0)}</span></span>)}</span>}
+          : free.map((h) => <span key={h} className="block flex-1 text-center" {...heroNote(pm, h)}><HeroPic hero={h} /><span className="block text-[12px] tabular-nums mt-0.5 stat-muted">{percent(pm.like.get(h) ?? 0)}</span></span>)}</span>}
       </div>
     );
   };

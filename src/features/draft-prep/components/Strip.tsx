@@ -66,7 +66,7 @@ function Chance() {
   const ours = evaluate(input, view).pUs;
   return (
     <span className="pp-chance" {...note(t('draft.chanceTitle'), t(thin ? 'draft.chanceThin' : 'draft.chanceTip'))}>
-      <span className="flex items-end justify-between leading-none"><b className="font-logik-extended-bold tabular-nums" style={{ color: COLOR.us }}>{percent(ours)}</b><span className="text-[12.5px] st-muted">{t(thin ? 'draft.thin' : 'draft.chance')}</span><b className="font-logik-extended-bold tabular-nums" style={{ color: COLOR.them }}>{percent(1 - ours)}</b></span>
+      <span className="flex items-end justify-between leading-none"><b className="font-logik-extended-bold tabular-nums" style={{ color: COLOR.us }}>{percent(ours)}</b><span className="text-[12.5px] stat-muted">{t(thin ? 'draft.thin' : 'draft.chance')}</span><b className="font-logik-extended-bold tabular-nums" style={{ color: COLOR.them }}>{percent(1 - ours)}</b></span>
       <span className="flex h-[5px] mt-1.5 gap-[3px]"><span style={{ width: `${ours * 100}%`, background: COLOR.us, transition: 'width 400ms' }} /><span className="flex-1" style={{ background: COLOR.them }} /></span>
     </span>
   );
@@ -82,12 +82,12 @@ function HowItWorks() {
         <p className="mb-3">{t('draft.modeText')}</p>
         {draftPhases(order).map((phase) => (
           <div key={phase.from} className="flex items-center gap-3 h-8">
-            <span className="w-14 tabular-nums st-muted">{phase.from + 1}–{phase.to + 1}</span>
+            <span className="w-14 tabular-nums stat-muted">{phase.from + 1}–{phase.to + 1}</span>
             <b className="w-16">{t(phase.pick ? 'draft.picksCount' : 'draft.bansCount', { n: phase.seq.length })}</b>
             <span className="flex gap-1">{phase.seq.map((first, k) => <span key={k} className="pp-letter" style={vars({ '--c': sideColor(first) })}>{first ? 'A' : 'B'}</span>)}</span>
           </div>
         ))}
-        <p className="mt-3 st-muted">{t('draft.modeNote')}</p>
+        <p className="mt-3 stat-muted">{t('draft.modeNote')}</p>
       </>}
     </Pop>
   );
@@ -105,7 +105,7 @@ export function Foot({ inDraft, toDraft }: { inDraft: boolean; toDraft: () => vo
     <footer className="pp-tail">
       <div className="pp-now">
         <button type="button" className="pp-turn font-logik-extended-bold" style={{ color: !advice || advice.done ? 'var(--ink-title)' : sideColor(advice.ours) }} onClick={() => { if (!inDraft) mist(toDraft); }}>{!advice ? ' ' : advice.done ? t('draft.ready') : t('draft.step', { n: advice.step + 1, pick: String(advice.pick), us: String(advice.ours) })}</button>
-        {!inDraft && advice?.ideas.map((x) => <button key={x.hero} type="button" className="pp-quick" {...ideaNote(x)} onClick={() => draft.push(x.hero, x.owner)}><HeroPic hero={x.hero} width={48} /><b>{heroName(x.hero)}</b>{x.chance !== undefined && <span className="tabular-nums st-muted">{percent(x.chance)}</span>}</button>)}
+        {!inDraft && advice?.ideas.map((x) => <button key={x.hero} type="button" className="pp-quick" {...ideaNote(x)} onClick={() => draft.push(x.hero, x.owner)}><HeroPic hero={x.hero} width={48} /><b>{heroName(x.hero)}</b>{x.chance !== undefined && <span className="tabular-nums stat-muted">{percent(x.chance)}</span>}</button>)}
         <Chance />
         <HowItWorks />
         <span className="flex items-center gap-5 shrink-0"><Quiet disabled={empty} onClick={draft.undo}><Undo2 aria-hidden />{t('draft.undo')}</Quiet><Quiet disabled={empty} onClick={() => mist(draft.reset)}>{t('draft.reset')}</Quiet></span>

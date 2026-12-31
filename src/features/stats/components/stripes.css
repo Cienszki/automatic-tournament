@@ -8,7 +8,7 @@
   /* The open stripe is about two and a half closed ones, never too narrow for its numbers. */
   --open: max(var(--room) * .385, min(500px, var(--room) * .45));
   --shut: calc((var(--room) - var(--open)) / max(1, var(--n) - 1));
-  position: absolute; inset-block: 0; left: calc(var(--lean) / 2); width: calc(100cqw - var(--lean)); overflow: hidden; transform: skewX(-12deg); animation: st-up 420ms ease-out backwards;
+  position: absolute; inset-block: 0; left: calc(var(--lean) / 2); width: calc(100cqw - var(--lean)); overflow: hidden; transform: skewX(-12deg); animation: stat-up 420ms ease-out backwards;
 }
 .five {
   --photo: min(var(--shut) * .52, 108px);

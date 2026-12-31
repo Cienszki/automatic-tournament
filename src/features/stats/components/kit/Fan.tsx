@@ -32,7 +32,7 @@ export function Crests({ on, pick, size = 38, clubs, off, className = '' }: { on
     if (el && chosen && el.scrollWidth > el.clientWidth) el.scrollLeft += chosen.getBoundingClientRect().left - el.getBoundingClientRect().left - el.clientWidth / 2 + chosen.offsetWidth / 2;
   }, [on]);
   return (
-    <div ref={row} data-keep="" className={`st-crests ${className}`}>
+    <div ref={row} data-keep="" className={`stat-crests ${className}`}>
       {(clubs ?? all).map((c) => (
         <button key={c.id} type="button" data-tip-title={c.name} aria-label={c.name} aria-pressed={c.id === on} disabled={c.id === off} onClick={() => { if (c.id !== on) mist(() => pick(c.id)); }}>
           <Crest club={c} size={size} />
@@ -127,9 +127,9 @@ export function PersonPick({ person, pick, h }: { person: StatsPerson; pick: (id
     <>
       <Wide><Fan clubs={clubs} on={team ?? undefined} pick={change} people={five} person={person.id} pickPerson={pick} h={h} /></Wide>
       <Slim>
-        <div className="st-pick">
+        <div className="stat-pick">
           <Crests on={team ?? undefined} pick={change} size={32} />
-          <div className="st-pick-five" data-keep="">
+          <div className="stat-pick-five" data-keep="">
             {five.slice(0, 5).map((x) => (
               <button key={x.id} type="button" aria-pressed={x.id === person.id} onClick={() => mist(() => pick(x.id))}>
                 <Face person={x} size={40} /><Fit text={x.name} max={12.5} min={7} className="!text-[color:var(--ink)] text-center" /><RoleGlyph role={x.role} />

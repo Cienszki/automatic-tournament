@@ -22,7 +22,7 @@ export function TeamOfTheWeek({ view }: { view: BestOfPeriod[] }) {
   const period = view.find((p) => p.key === key) ?? view[view.length - 1];
   return (
     <StatsPage>
-      <Words label={t('periods')} items={view.map((p) => [p.key, words(p.key).label] as const)} on={period.key} pick={setKey} className="pt-3 st-scroll" />
+      <Words label={t('periods')} items={view.map((p) => [p.key, words(p.key).label] as const)} on={period.key} pick={setKey} className="pt-3 stat-scroll" />
       <div key={period.key} className="totw-five"><Stripes picks={period.positions} /></div>
       <div className="totw-next">
         {period.positions.map(({ role, next }) => (

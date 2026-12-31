@@ -30,7 +30,7 @@ function Step({ x, height }: { x: PlanStep; height: number }) {
     <div className="pp-row flex items-center gap-3" style={{ height, boxShadow: `inset 3px 0 0 ${sideColor(x.us)}`, paddingLeft: 12 }} {...planNote(x)}>
       <HeroPic hero={x.hero} width={(height - 9) * 1.78} ban={!x.pick} />
       <span className="flex-1 min-w-0 leading-tight"><Fit text={heroName(x.hero)} max={16} style={{ color: 'var(--ink)' }} /><span className="block truncate text-[13px]" style={{ color: sideColor(x.us) }}>{who}</span></span>
-      <span className="tabular-nums text-[13px] st-muted">{x.p != null ? percent(x.p) : x.when != null && !x.pick && <span {...note(t('plan.late'))}>{percent(x.when)}</span>}</span>
+      <span className="tabular-nums text-[13px] stat-muted">{x.p != null ? percent(x.p) : x.when != null && !x.pick && <span {...note(t('plan.late'))}>{percent(x.when)}</span>}</span>
     </div>
   );
 }
@@ -47,7 +47,7 @@ export function PlanColumns() {
         <div key={k} className="min-w-0">
           {column.map((phase) => (
             <Fragment key={phase.steps[0].i}>
-              <b className="block h-[34px] pt-3 text-[14px]">{t(phase.pick ? 'plan.picks' : 'plan.bans')} <span className="tabular-nums font-normal st-muted">{phase.steps[0].i + 1}–{phase.steps[phase.steps.length - 1].i + 1}</span></b>
+              <b className="block h-[34px] pt-3 text-[14px]">{t(phase.pick ? 'plan.picks' : 'plan.bans')} <span className="tabular-nums font-normal stat-muted">{phase.steps[0].i + 1}–{phase.steps[phase.steps.length - 1].i + 1}</span></b>
               {phase.steps.map((x) => <Step key={x.i} x={x} height={height} />)}
             </Fragment>
           ))}

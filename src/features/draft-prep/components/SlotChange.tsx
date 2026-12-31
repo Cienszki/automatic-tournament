@@ -49,17 +49,17 @@ function SlotList({ side, place, close }: { side: Side; place: number; close: ()
       <b className="block mb-2">{t('slot.title', { role: positionOf(now), name: now.name })}</b>
       {now.origin !== 'roster' && <button type="button" className="pp-opt" onClick={() => put(null)}><Undo2 aria-hidden />{t('slot.restore')}</button>}
       {side.waiting.length > 0 && <span className="pp-cap">{t('slot.waiting')}</span>}
-      {side.waiting.map((x) => <button key={x.sid32} type="button" className="pp-opt" onClick={() => someone(x.sid32, x.name, null, 'pending')}><span className="flex-1">{x.name}</span><span className="st-muted">{x.games.length ? t('slot.games', { games: x.games.join(', ') }) : t('slot.series')}</span></button>)}
+      {side.waiting.map((x) => <button key={x.sid32} type="button" className="pp-opt" onClick={() => someone(x.sid32, x.name, null, 'pending')}><span className="flex-1">{x.name}</span><span className="stat-muted">{x.games.length ? t('slot.games', { games: x.games.join(', ') }) : t('slot.series')}</span></button>)}
       {past.length > 0 && <span className="pp-cap">{t('slot.past', { team: side.team.name })}</span>}
-      {past.map((x) => <button key={x.sid32} type="button" className="pp-opt" onClick={() => someone(x.sid32, x.name)}><span className="flex-1">{x.name}</span><span className="st-muted">{t('slot.matches', { n: x.matches })}</span></button>)}
+      {past.map((x) => <button key={x.sid32} type="button" className="pp-opt" onClick={() => someone(x.sid32, x.name)}><span className="flex-1">{x.name}</span><span className="stat-muted">{t('slot.matches', { n: x.matches })}</span></button>)}
       {side.bench.length > 0 && <span className="pp-cap">{t('slot.bench')}</span>}
-      {side.bench.map((x) => <button key={x.key} type="button" className="pp-opt" onClick={() => put({ ...x, role: now.role, replaces })}><Face person={x} size={26} /><span className="flex-1">{x.name}</span><span className="st-muted">{positionOf(x)}</span></button>)}
+      {side.bench.map((x) => <button key={x.key} type="button" className="pp-opt" onClick={() => put({ ...x, role: now.role, replaces })}><Face person={x} size={26} /><span className="flex-1">{x.name}</span><span className="stat-muted">{positionOf(x)}</span></button>)}
       <span className="pp-cap">{t('slot.anyone')}</span>
       <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key !== 'Escape') e.stopPropagation(); }} className="pp-input" aria-label={t('slot.field')} />
       {address === '' && <p className="pp-bad">{t('slot.badLink')}</p>}
       {account && <button type="button" className="pp-opt" onClick={() => someone(account, t('slot.accountName', { account }))}><Plus aria-hidden />{t('slot.account', { account })}</button>}
-      {found?.slice(0, 8).map((x) => <button key={x.account} type="button" className="pp-opt" onClick={() => someone(x.account, x.name, x.avatar ?? null)}><Face person={{ name: x.name, avatar: x.avatar ?? null }} size={26} /><span className="flex-1 truncate">{x.name}</span><span className="st-muted tabular-nums">{x.account}</span></button>)}
-      {found?.length === 0 && <p className="mt-2 st-muted">{t('slot.nobody')}</p>}
+      {found?.slice(0, 8).map((x) => <button key={x.account} type="button" className="pp-opt" onClick={() => someone(x.account, x.name, x.avatar ?? null)}><Face person={{ name: x.name, avatar: x.avatar ?? null }} size={26} /><span className="flex-1 truncate">{x.name}</span><span className="stat-muted tabular-nums">{x.account}</span></button>)}
+      {found?.length === 0 && <p className="mt-2 stat-muted">{t('slot.nobody')}</p>}
     </>
   );
 }
@@ -83,7 +83,7 @@ function LineUp({ side }: { side: Side }): ReactNode {
       {side.line.map((slot, i) => (
         <div key={slot.key} className="pp-slot">
           <RoleGlyph role={slot.role} /><Face person={slot} size={32} />
-          <span className="flex-1 min-w-0 leading-tight"><Fit text={slot.name} max={15} style={{ color: 'var(--ink)' }} />{slot.origin !== 'roster' && <span className="block truncate text-[12.5px] st-mark">{origin(slot)}</span>}</span>
+          <span className="flex-1 min-w-0 leading-tight"><Fit text={slot.name} max={15} style={{ color: 'var(--ink)' }} />{slot.origin !== 'roster' && <span className="block truncate text-[12.5px] stat-mark">{origin(slot)}</span>}</span>
           <SlotChange side={side} place={i} />
         </div>
       ))}

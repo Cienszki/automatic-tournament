@@ -54,7 +54,7 @@ export function EloChart({ view, lit, pick, slim, usual, className = '' }: EloCh
       </svg>
       {lines.map((l, i) => {
         const team = club(l.team);
-        const inner = <><Crest club={team} size={Math.min(32, gap - 4)} />{!slim && <span className="flex-1 min-w-0"><Fit text={team?.name ?? ''} max={15} min={8} className="st-name !text-[color:var(--ink)]" /></span>}<b className="font-logik-extended-bold">{Math.round(l.rating)}</b></>;
+        const inner = <><Crest club={team} size={Math.min(32, gap - 4)} />{!slim && <span className="flex-1 min-w-0"><Fit text={team?.name ?? ''} max={15} min={8} className="stat-name !text-[color:var(--ink)]" /></span>}<b className="font-logik-extended-bold">{Math.round(l.rating)}</b></>;
         const own = { className: 'elo-team', style: { top: share(labels[i]), height: share(gap) }, 'data-on': on(l.team) ? '' : undefined, onMouseEnter: () => setHot(l.team) };
         return pick ? <button key={l.team} type="button" aria-label={team?.name} aria-pressed={lit.includes(l.team)} onClick={() => pick(l.team)} {...own}>{inner}</button> : <To key={l.team} to={places.team(l.team)} {...own}>{inner}</To>;
       })}

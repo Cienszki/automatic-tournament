@@ -58,12 +58,12 @@ export function Stories({ view }: { view: Story[] }) {
               <span data-past={k < i ? '' : undefined}>{k === i && <i key={`${i}${held}`} data-held={held ? '' : undefined} />}</span>
             </button>
           ))}
-          <button type="button" className="st-quiet tale-hold" aria-label={t(held ? 'resume' : 'pause')} onClick={() => setHeld(!held)}>{held ? <Play aria-hidden /> : <Pause aria-hidden />}</button>
+          <button type="button" className="stat-quiet tale-hold" aria-label={t(held ? 'resume' : 'pause')} onClick={() => setHeld(!held)}>{held ? <Play aria-hidden /> : <Pause aria-hidden />}</button>
         </div>
         <button type="button" key={story.id} onClick={() => go(i + 1)} className="tale-page">
-          {story.hero ? <span className="tale-hero"><span className="st-floor" /><HeroFigure heroId={story.hero} width={1080} lead shadow /></span>
+          {story.hero ? <span className="tale-hero"><span className="stat-floor" /><HeroFigure heroId={story.hero} width={1080} lead shadow /></span>
             : <span className="tale-hero tale-crest"><Who story={story} size="var(--alone)" /></span>}
-          <span className="tale-words st-up">
+          <span className="tale-words stat-up">
             <span className="tale-kicker"><Fit text={kicker} max="1em" min={13} className="!text-[color:var(--ink-heading)]" /></span>
             <span className="tale-big"><Fit text={story.big} max="1em" className="!text-[color:var(--mark)] !leading-none" /></span>
             <span className="tale-who"><Who story={story} size="var(--who)" /><span className="flex-1 min-w-0"><span className="tale-title"><Fit text={title} max="1em" min={15} lines={2} /></span>{sub && <Muted className="tale-sub">{sub}</Muted>}</span></span>

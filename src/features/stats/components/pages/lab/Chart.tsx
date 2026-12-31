@@ -79,7 +79,7 @@ export function Chart({ things, kind, ax, ay, hot, setHot }: ChartProps) {
         {seen.map((p) => <Dot key={p.thing.id} point={p} left={pc(fx(p.x))} top={pc(fy(p.y))} on={p.thing.id === hot} named={seen.length <= 14} faint={!!drag} {...{ kind, ax, ay, setHot }} />)}
         {drag && <span aria-hidden className="lab-drag" style={{ left: pc(Math.min(drag.sx, drag.ex)), top: pc(Math.min(drag.sy, drag.ey)), width: pc(Math.abs(drag.ex - drag.sx)), height: pc(Math.abs(drag.ey - drag.sy)) }} />}
         <Readout plot={plot as RefObject<HTMLDivElement>} read={(x, y) => [ax.show(v.x0 + x * (v.x1 - v.x0)), ay.show(v.y0 + (1 - y) * (v.y1 - v.y0))]} />
-        {zoom && <button type="button" className="st-button lab-whole" onClick={() => setZoom(null)}><ZoomOut aria-hidden />{t('lab.whole')}</button>}
+        {zoom && <button type="button" className="stat-button lab-whole" onClick={() => setZoom(null)}><ZoomOut aria-hidden />{t('lab.whole')}</button>}
       </div>
       <span className="lab-axis" data-across=""><b>{ax.label}</b> [{ax.unitText}]</span>
       <span className="lab-axis" data-up=""><b>{ay.label}</b> [{ay.unitText}]</span>

@@ -24,7 +24,7 @@ function Fact({ to, picture, value, line, name }: { to: Place | null; picture: R
       <span className="flex-1 min-w-0">
         <Muted className="fact-line">{line}</Muted>
         <span className="fact-value"><Big text={value} min={16} /></span>
-        <span className="block text-[17px]"><Big text={name} min={9} lines={2} className="st-name" /></span>
+        <span className="block text-[17px]"><Big text={name} min={9} lines={2} className="stat-name" /></span>
       </span>
     </To>
   );
@@ -38,7 +38,7 @@ function Facts({ last: { record, climb, ban } }: { last: LastPart }) {
   const at = usePlaces();
   const { person, club, hero } = useStats();
   return (
-    <div className="facts">
+    <div className="ov-facts">
       {record && <Fact to={at.page('rekordy')} picture={record.best.hero ? <Whole hero={record.best.hero} /> : <Face person={person(record.best.player)} size={72} />} value={metric(record.key).fmt(record.best.value)} line={t('overview.newRecord', { statistic: s(`name.${record.key}`).toLowerCase() })} name={person(record.best.player)?.name ?? ''} />}
       {climb && <Fact to={at.team(climb.team) ?? at.page('elo')} picture={<Crest club={club(climb.team)} size={80} />} value={`+${climb.gain}`} line={t('overview.climb')} name={club(climb.team)?.name ?? ''} />}
       {ban && <Fact to={at.page('bohaterowie')} picture={<Whole hero={ban.hero} />} value={`${ban.bans}×`} line={t('overview.banned')} name={hero(ban.hero)} />}
@@ -83,7 +83,7 @@ export function Band({ view: { last, own, radar }, slim }: { view: OverviewView;
   return (
     <div className="band" data-own={mine ? '' : undefined}>
       <section><H>{since}</H><Facts last={last} /></section>
-      {mine && <section className="st-up"><H>{t('overview.you')}</H><Own id={id} own={mine} /></section>}
+      {mine && <section className="stat-up"><H>{t('overview.you')}</H><Own id={id} own={mine} /></section>}
       <section><Radar radar={radar} /></section>
     </div>
   );

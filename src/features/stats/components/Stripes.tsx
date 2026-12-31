@@ -56,12 +56,12 @@ function Stripe({ pick: { role, best }, k, on, enter }: { pick: StripePick; k: n
         <span className="five-fold five-shut" data-off={open ? '' : undefined}>
           <Face person={p} size="var(--photo)" ring="rgba(255,255,255,.6)" large className="ml-[14%]" />
           <span className="five-points"><Fit text={one(best.points)} max="1em" className={`${WHITE} !leading-none`} /></span>
-          <span className="block mt-1"><Fit text={name} max={25} min={8} className={`st-name ${WHITE}`} /></span>
+          <span className="block mt-1"><Fit text={name} max={25} min={8} className={`stat-name ${WHITE}`} /></span>
         </span>
         {/* Every line starts at the stripe's own slanted edge. */}
         <span className="five-fold five-open" data-off={open ? undefined : ''}>
           <span className="five-face"><Face person={p} size="var(--photo)" ring="#fff" large /></span>
-          <span className="five-name"><Fit text={name} max="1em" className={`st-name ${WHITE}`} /></span>
+          <span className="five-name"><Fit text={name} max="1em" className={`stat-name ${WHITE}`} /></span>
           {team && <span className="five-team"><Crest club={team} size="var(--crest)" /><span>{team.name}{rival && <span className="five-rival">{t('against', { result: best.result ?? '', team: rival.name })}</span>}</span></span>}
           <span className="five-total"><b className="font-logik-extended-bold">{one(best.points)}</b><span>{t('perGameShort')}</span></span>
           <span className="five-numbers">{numbers.map(([key, value]) => <span key={key}><b className="font-logik-extended-bold">{value}</b><span>{key === 'kda' ? s('name.kda') : s(`name.${key}`).toLowerCase()}</span></span>)}</span>

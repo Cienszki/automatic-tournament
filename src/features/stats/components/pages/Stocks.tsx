@@ -69,7 +69,7 @@ function Line({ stock: x }: { stock: Stock }) {
     <div className="stk-line">
       <To to={at.player(x.player)} className="stk-who">
         <Face person={p} size="var(--face)" large />
-        <span className="flex-1 min-w-0"><span className="stk-name"><Fit text={p?.name ?? ''} max="1em" min={16} className="st-name" /></span><Muted>{clubOf(x.player)?.name}</Muted></span>
+        <span className="flex-1 min-w-0"><span className="stk-name"><Fit text={p?.name ?? ''} max="1em" min={16} className="stat-name" /></span><Muted>{clubOf(x.player)?.name}</Muted></span>
         <span className="text-right"><span className="stk-now font-logik-extended-bold">{one(x.now)}</span><b style={way(x.change)}>{signed(x.change)}</b> <Muted>{t('inLastThree')}</Muted></span>
       </To>
       <div className="stk-chart">
@@ -109,8 +109,8 @@ function Market({ view, on, pick }: { view: StocksView; on: string; pick: (id: s
       <Words label={t('order')} items={SORTS.map((k) => [k, t(`stocks.${k}`)] as const)} on={sort} pick={setSort} />
       <ol>
         {rows.map((q) => (
-          <li key={q.player} className="st-li" data-on={q.player === on ? '' : undefined}>
-            <button type="button" className="st-row" aria-pressed={q.player === on} onClick={() => mist(() => pick(q.player))}>
+          <li key={q.player} className="stat-li" data-on={q.player === on ? '' : undefined}>
+            <button type="button" className="stat-row" aria-pressed={q.player === on} onClick={() => mist(() => pick(q.player))}>
               <Face person={person(q.player)} size={32} /><span className="flex-1 min-w-0"><Fit text={person(q.player)?.name ?? ''} max={16} className="!text-[color:var(--ink)]" /></span>
               <Spark prices={q.prices} color={q.change >= 0 ? 'var(--win)' : 'var(--loss)'} /><span className="stk-change" style={way(q.change)}>{signed(q.change)}</span><b className="stk-price-of font-logik-extended-bold">{one(q.now)}</b>
             </button>

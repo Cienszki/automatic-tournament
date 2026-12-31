@@ -17,7 +17,7 @@
 .chron-step[data-last] .chron-value { font-size: 64px; }
 .chron-step[data-last] .chron-name { font-size: 24px; }
 .chron-step[data-last] .chron-team { font-size: 14px; }
-@container st (min-width: 1024px) {
+@container stat (min-width: 1024px) {
   .chron-words { padding-top: 12px; gap: 0 20px; }
   .chron { --fig: 45cqh; --base: min(214px, 32cqh); flex: 1; min-height: 0; height: auto; margin-top: 31px; }
   .chron-step { --face: 52px; }

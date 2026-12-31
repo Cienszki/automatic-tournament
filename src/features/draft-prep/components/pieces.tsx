@@ -75,6 +75,6 @@ export function HeroPic({ hero, width = '100%', ban, className = '' }: { hero: n
 /** A hero's name under its portrait. */
 export const HeroWord = ({ hero, max, min = 7.5 }: { hero: number; max: number; min?: number }) => <Fit text={heroName(hero)} max={max} min={min} style={{ color: 'var(--ink)' }} />;
 
-export const Quiet = ({ className = '', children, ...rest }: ComponentPropsWithoutRef<'button'>) => <button type="button" className={`st-quiet pp-quiet ${className}`} {...rest}>{children}</button>;
+export const Quiet = ({ className = '', children, ...rest }: ComponentPropsWithoutRef<'button'>) => <button type="button" className={`stat-quiet pp-quiet ${className}`} {...rest}>{children}</button>;
 export const Restore = ({ children, onClick }: { children: ReactNode; onClick: () => void }) => <Quiet onClick={onClick}><RefreshCw aria-hidden />{children}</Quiet>;
 export const positionOf = (slot: Slot): string => roleLabel(slot.role ?? undefined);

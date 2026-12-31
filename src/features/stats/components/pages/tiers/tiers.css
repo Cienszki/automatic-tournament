@@ -20,7 +20,7 @@
 .tier-name { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding-inline: 4px; }
 .tier-face { display: none; }
 .tier-crowd { flex: 1; min-width: 0; align-self: center; }
-@container st (min-width: 1024px) {
+@container stat (min-width: 1024px) {
   .tiers { --head: 100px; }
   .tier-tools { margin-left: auto; }
   .tier-face { display: block; }

@@ -75,8 +75,8 @@ export function Tiers({ view }: { view: TiersView }) {
         {kind === 'players' && <Words label={t('positions')} items={roles} on={role} pick={setRole} />}
         <span className="tier-tools">
           {own && <Muted><b className="tier-agree">{percent(agree)}</b> {t('tiers.agree')}</Muted>}
-          {own && Object.keys(moved).length > 0 && <button type="button" className="st-quiet tier-tool" onClick={() => keep({})}><RotateCcw aria-hidden />{t('tiers.again')}</button>}
-          <button type="button" className="st-quiet tier-tool" disabled={busy} onClick={() => setBusy(true)}><Download aria-hidden />{t(busy ? 'tiers.saving' : 'tiers.download')}</button>
+          {own && Object.keys(moved).length > 0 && <button type="button" className="stat-quiet tier-tool" onClick={() => keep({})}><RotateCcw aria-hidden />{t('tiers.again')}</button>}
+          <button type="button" className="stat-quiet tier-tool" disabled={busy} onClick={() => setBusy(true)}><Download aria-hidden />{t(busy ? 'tiers.saving' : 'tiers.download')}</button>
         </span>
       </div>
       <div className="select-none">

@@ -22,7 +22,7 @@ export function Chronicle({ view }: { view: ChronicleView[] }) {
   const holders = (view.find((c) => c.key === key) ?? view[0]).holders;
   return (
     <StatsPage>
-      <Words label={t('statistics')} items={view.map((c) => [c.key, s(`name.${c.key}`)] as const)} on={key} pick={setKey} className="chron-words st-scroll-slim" />
+      <Words label={t('statistics')} items={view.map((c) => [c.key, s(`name.${c.key}`)] as const)} on={key} pick={setKey} className="chron-words stat-scroll-slim" />
       <Stairs key={key} holders={holders} metricKey={key} />
     </StatsPage>
   );
@@ -53,11 +53,11 @@ function Step({ feat, i, of, metricKey }: { feat: Feat; i: number; of: Feat[]; m
   return (
     <To to={at.match(feat.match)} className="chron-step" data-last={last ? '' : undefined} style={style} data-tip-title={t('withAgainst', { hero: hero(feat.hero), team: club(feat.rival)?.name ?? '' })}>
       <Stand hero={feat.hero} h="var(--tall)" big={last} wide={1.12} i={i} />
-      <span className="chron-stair st-rise">
+      <span className="chron-stair stat-rise">
         <span className="chron-text">
           <span className="chron-value"><Fit text={metric(metricKey).fmt(feat.value)} max="1em" min={11} className="!text-white !leading-none" /></span>
           <span className="chron-face"><Face person={person(feat.player)} size="var(--face)" ring="rgba(255,255,255,.65)" large={last} /></span>
-          <span className="chron-name"><Fit text={person(feat.player)?.name ?? ''} max="1em" min={6.5} className="st-name !text-white" /></span>
+          <span className="chron-name"><Fit text={person(feat.player)?.name ?? ''} max="1em" min={6.5} className="stat-name !text-white" /></span>
           <span className="chron-team"><Wide><Team name={team} /></Wide><Slim><Team name={team} lines={last ? 1 : 2} /></Slim></span>
           <span className="chron-day">{formatDay(feat.at, 'short', { locale, timeZone })}</span>
         </span>

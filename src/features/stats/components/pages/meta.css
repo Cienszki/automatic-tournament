@@ -2,6 +2,6 @@
 .meta-one { min-width: 0; text-align: center; }
 .meta-side { min-width: 0; }
 .meta-title { margin-bottom: 4px; font-size: 18px; }
-@container st (min-width: 1024px) {
+@container stat (min-width: 1024px) {
   .meta { --stage: calc(100cqh - 262px); flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr minmax(0, 1.5fr) 1fr; gap: 0 40px; margin-top: 0; padding-block: 16px 8px; }
 }

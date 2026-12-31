@@ -13,7 +13,7 @@ const EDGE = 12;
 function place(panel: HTMLElement, button: HTMLElement): void {
   const at = button.getBoundingClientRect();
   // The panel is as large as the page it came from, which is zoomed on a large window.
-  const zoom = parseFloat(getComputedStyle(button.closest('.st, .pp-pop') ?? panel).zoom) || 1;
+  const zoom = parseFloat(getComputedStyle(button.closest('.stat, .pp-pop') ?? panel).zoom) || 1;
   panel.style.zoom = String(zoom);
   panel.style.maxHeight = `${(window.innerHeight - 2 * EDGE) / zoom}px`;
   panel.style.maxWidth = `${(window.innerWidth - 2 * EDGE) / zoom}px`;
@@ -64,7 +64,7 @@ export function Pop({ button, children, width = 340, title, label, className, st
   return (
     <>
       <button ref={from} type="button" title={title} aria-label={label} aria-expanded={on} className={className} style={style} {...data} onClick={() => setOn((x) => !x)}>{button}</button>
-      {on && createPortal(<div ref={panel} role="dialog" aria-label={title ?? label} className="st-colors pp-colors pp-pop" style={{ ...vars({ '--width': `${width}px` }), visibility: 'hidden' }}>{children(() => close(true))}</div>, from.current?.closest('.site') ?? document.body)}
+      {on && createPortal(<div ref={panel} role="dialog" aria-label={title ?? label} className="stat-colors pp-colors pp-pop" style={{ ...vars({ '--width': `${width}px` }), visibility: 'hidden' }}>{children(() => close(true))}</div>, from.current?.closest('.site') ?? document.body)}
     </>
   );
 }

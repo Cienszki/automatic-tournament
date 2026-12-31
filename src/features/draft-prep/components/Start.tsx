@@ -77,11 +77,11 @@ function Lists({ pair }: { pair: Pair }) {
   const { teams, captain, openPair } = usePrepSeason();
   return (
     <div className="flex flex-col gap-6">
-      {captain?.rival && <button type="button" className="st-button !min-h-[64px]" onClick={() => openPair(captain.team, captain.rival!)}><Crest club={captain.rival} size={32} />{t('nextMatchWith', { team: captain.rival.name })}</button>}
+      {captain?.rival && <button type="button" className="stat-button !min-h-[64px]" onClick={() => openPair(captain.team, captain.rival!)}><Crest club={captain.rival} size={32} />{t('nextMatchWith', { team: captain.rival.name })}</button>}
       {(['us', 'them'] as const).map((side) => (
         <section key={side} aria-label={t(side === 'us' ? 'mine' : 'rival')}>
           <b style={{ color: COLOR[side] }}>{t(side === 'us' ? 'mine' : 'rival')}</b>
-          {teams.map((x) => <button key={x.id} type="button" className="pp-opt" disabled={x.id === (side === 'us' ? pair.them : pair.us)?.id} aria-pressed={x.id === (side === 'us' ? pair.us : pair.them)?.id} onClick={() => pair.pick(side, x)}><Crest club={x} size={28} /><span className="flex-1">{x.name}</span><span className="tabular-nums st-muted">{x.elo}</span></button>)}
+          {teams.map((x) => <button key={x.id} type="button" className="pp-opt" disabled={x.id === (side === 'us' ? pair.them : pair.us)?.id} aria-pressed={x.id === (side === 'us' ? pair.us : pair.them)?.id} onClick={() => pair.pick(side, x)}><Crest club={x} size={28} /><span className="flex-1">{x.name}</span><span className="tabular-nums stat-muted">{x.elo}</span></button>)}
         </section>
       ))}
     </div>
@@ -92,12 +92,12 @@ export function Start() {
   const t = usePrepWords();
   const { teams, signedIn } = usePrepSeason();
   const pair = usePair();
-  if (!teams.length) return <StatsPage className="pp pp-colors"><p className="grid flex-1 place-items-center min-h-[40svh] text-center text-[18px] st-muted">{t('noTeams')}</p></StatsPage>;
+  if (!teams.length) return <StatsPage className="pp pp-colors"><p className="grid flex-1 place-items-center min-h-[40svh] text-center text-[18px] stat-muted">{t('noTeams')}</p></StatsPage>;
   return (
     <StatsPage className="pp pp-colors">
       <Wide>
         <div className="pp-start">
-          <header><Back /><h1 className="font-logik-extended-bold">{t('title')}</h1>{!signedIn && <span className="ml-auto st-muted">{t('signIn')}</span>}</header>
+          <header><Back /><h1 className="font-logik-extended-bold">{t('title')}</h1>{!signedIn && <span className="ml-auto stat-muted">{t('signIn')}</span>}</header>
           <Next />
           <Band side="us" pair={pair} /><Band side="them" pair={pair} />
         </div>

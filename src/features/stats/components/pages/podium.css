@@ -8,7 +8,7 @@
 .pod-face { display: none; }
 .pod-name { width: 100%; min-width: 0; }
 .pod-team { display: block; font-size: 13px; line-height: 1.5; }
-@container st (min-width: 1024px) {
+@container stat (min-width: 1024px) {
   .pod { --stage: calc(100cqh - 232px); gap: 12px; }
   .pod-place { --value: 40px; --crest: min(calc(var(--stage) * .4), 360px); }
   .pod-place[data-first] { --value: 72px; --crest: min(calc(var(--stage) * .62), 360px); }
@@ -18,8 +18,8 @@
 
 /* Rankingi: the three, and everybody else beside them. */
 .rk { display: flex; flex-direction: column; gap: 32px; padding-top: 16px; }
-@container st (max-width: 1023px) { .rk-rest { --row: 48px !important; } }
-@container st (min-width: 1024px) {
+@container stat (max-width: 1023px) { .rk-rest { --row: 48px !important; } }
+@container stat (min-width: 1024px) {
   .rk { flex: 1; min-height: 0; display: grid; align-items: center; column-gap: 48px; grid-template-columns: 62fr 38fr; padding-top: 8px; }
   .rk[data-cols="2"] { grid-template-columns: 52fr 48fr; }
 }
@@ -33,7 +33,7 @@
 .lead .pod-place[data-first] { --value: 40px; --name: 23px; flex-grow: 1.35; }
 .lead .pod-value { margin-top: 12px; }
 .lead-rest { min-width: 0; display: flex; flex-direction: column; }
-@container st (min-width: 1024px) {
+@container stat (min-width: 1024px) {
   .lead { flex: 1; min-height: 0; display: grid; grid-template-columns: 23% minmax(0, 1fr) 25%; column-gap: 40px; padding-block: 16px 12px; --title: 46px; }
   .lead-stats { display: flex; flex-direction: column; justify-content: space-between; padding-block: 4px; }
   .lead-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 0 32px; }

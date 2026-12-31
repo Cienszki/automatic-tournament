@@ -24,7 +24,7 @@ export function StageLeaders({ view, held, slim }: StageProps) {
   return (
     <>
       <StageHead page="liderzy" link={t('overview.to.leaders')} slim={slim}>
-        <div key={l.key} className="st-up"><span className="step-title"><Big text={s(`name.${l.key}`)} min={14} /></span><Kicker>{t('overview.average')}</Kicker></div>
+        <div key={l.key} className="stat-up"><span className="step-title"><Big text={s(`name.${l.key}`)} min={14} /></span><Kicker>{t('overview.average')}</Kicker></div>
       </StageHead>
       <div className="steps">
         {STEPS.map(({ place, foot, up, tone }) => {
@@ -34,12 +34,12 @@ export function StageLeaders({ view, held, slim }: StageProps) {
             <To key={`${l.key}${place}`} to={at.player(r.player)} className="step" data-first={place ? undefined : ''}
               style={vars({ '--foot': foot, '--up': up, '--light': `${tone}%`, '--dark': `${Math.round(tone * 0.4)}%` })}>
               {p && p.hero > 0 && <Stand hero={p.hero} h="var(--hero)" i={4 - place} wide={1.2} lazy />}
-              <span className="step-block st-rise" style={vars({ '--i': 2 - place })} />
-              <span className="step-words st-up" style={vars({ '--i': 5 })}>
+              <span className="step-block stat-rise" style={vars({ '--i': 2 - place })} />
+              <span className="step-words stat-up" style={vars({ '--i': 5 })}>
                 <span className="step-value"><Big text={average(l.key, r.value)} className="!text-white" /></span>
                 <span className="step-who">
                   <Face person={p} size="var(--face)" ring="rgba(255,255,255,.75)" large />
-                  <span className="step-name"><Big text={p?.name ?? ''} min={9} className="st-name !text-white" />{!slim && <span className="step-team">{clubOf(r.player)?.name}</span>}</span>
+                  <span className="step-name"><Big text={p?.name ?? ''} min={9} className="stat-name !text-white" />{!slim && <span className="step-team">{clubOf(r.player)?.name}</span>}</span>
                 </span>
               </span>
             </To>

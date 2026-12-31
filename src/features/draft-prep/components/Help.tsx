@@ -36,7 +36,7 @@ export function Help({ close }: { close: () => void }) {
           <Point title={t('help.data')}>{t('help.dataText')}</Point>
           <Point title={t('help.know')}><span className="flex flex-wrap gap-x-5">{LEVELS.map((level) => <span key={level} className="pp-data"><i data-level={level} />{t(`help.level.${level}`)}</span>)}</span></Point>
         </dl>
-        <button type="button" autoFocus className="st-button mt-6" onClick={close}>{t('help.start')}</button>
+        <button type="button" autoFocus className="stat-button mt-6" onClick={close}>{t('help.start')}</button>
       </div>
     </div>
   );

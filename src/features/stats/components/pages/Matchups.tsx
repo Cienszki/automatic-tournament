@@ -22,7 +22,7 @@ export function Matchups({ view }: { view: HeroCompany[] }) {
   const h = view.find((x) => slug(x.id) === on) ?? view[0];
   return (
     <StatsPage>
-      <div className="match-heroes st-crests" data-keep="">
+      <div className="match-heroes stat-crests" data-keep="">
         {view.slice(0, ROW).map((x, i) => <button key={x.id} type="button" className={i >= ROW_SLIM ? 'match-more' : undefined} aria-label={hero(x.id)} data-tip={hero(x.id)} aria-pressed={x === h} onClick={() => { if (x !== h) pick(x.id); }}><HeroIcon hero={x.id} size={34} /></button>)}
       </div>
       <One key={h.id} hero={h} pick={pick} />
@@ -40,7 +40,7 @@ function One({ hero: h, pick }: { hero: HeroCompany; pick: (id: number) => void 
       <div className="match-one">
         <Stand hero={h.id} h="var(--stage)" big wide={1.15} />
         <span className="block mt-5"><Fit text={hero(h.id)} max={46} min={18} /></span>
-        <span className="flex justify-center gap-10 mt-2"><Num v={h.picks} label={t('picksWord', { n: h.picks })} max={32} /><Num v={<span className="st-mark">{percent(h.wins / h.picks)}</span>} label={t('won')} max={32} /></span>
+        <span className="flex justify-center gap-10 mt-2"><Num v={h.picks} label={t('picksWord', { n: h.picks })} max={32} /><Num v={<span className="stat-mark">{percent(h.wins / h.picks)}</span>} label={t('won')} max={32} /></span>
       </div>
       <Slim>{beside}</Slim>
       <Column title={t('matchups.against')} list={h.against} pick={pick} />
@@ -57,7 +57,7 @@ function Column({ title, list, pick, left }: { title: string; list: Company[]; p
     <div className="match-side" data-left={left ? '' : undefined}>
       <H className="match-title">{title}</H>
       {list.slice(0, n).map(([id, games, wins]) => (
-        <button key={id} type="button" onClick={() => pick(id)} className="st-li match-row">
+        <button key={id} type="button" onClick={() => pick(id)} className="stat-li match-row">
           <HeroWide hero={id} width={78} />
           <span className="flex-1 min-w-0"><Fit text={hero(id)} max={18} className="!text-[color:var(--ink)]" /><Muted className="text-[13px]">{t('games', { n: games })}</Muted></span>
           <b className="font-logik-extended-bold" style={{ color: strength(games, wins) >= 0.5 ? 'var(--win)' : 'var(--loss)' }}>{wins}:{games - wins}</b>

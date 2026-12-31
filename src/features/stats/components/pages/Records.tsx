@@ -42,7 +42,7 @@ function Record({ record: { key, best, next }, i, big, last }: { record: RecordO
           <span className="rec-value"><Fit text={show(best.value)} max="1em" className="!text-[color:var(--mark)] !leading-none" /></span>
           <span className="rec-man">
             <Face person={person(best.player)} size="var(--face)" />
-            <span className="flex-1 min-w-0"><Fit text={person(best.player)?.name ?? ''} max={20} min={10} className="st-name" /><Muted className="rec-rival">{rival && t('rival', { team: rival.name })}</Muted></span>
+            <span className="flex-1 min-w-0"><Fit text={person(best.player)?.name ?? ''} max={20} min={10} className="stat-name" /><Muted className="rec-rival">{rival && t('rival', { team: rival.name })}</Muted></span>
           </span>
           <span className="rec-next">{next.map((c, k) => <span key={k} data-tip-title={person(c.player)?.name}><Face person={person(c.player)} size={22} />{show(c.value)}</span>)}</span>
         </To>
