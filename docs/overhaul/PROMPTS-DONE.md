@@ -376,3 +376,19 @@ Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md (
 3. Fixes, merge all three with --no-ff, full checks, rebuild the local build. Show me each real page next to its approved prototype screen at 1920×1080 and on a phone (the phone navigation on every place, PDL S2's Swiss and LAN, Wiosenna's groups and bracket, PDL's divisions, the rules), and the rows left for later packages.
 End as in PROMPTS.md.
 ```
+
+---
+
+## S17 Design round 9 (WP-91): Statystyki and Start
+
+Before pasting: your marks in FEATURES.md "Statystyki and Gra karciana" (the Statystyki part), "Pick'em, Fantasy, Przygotowanie, Rankingi, the caster corner" rows 14 to 22, and "Start and the frame" rows 1 to 8. The step may take several sittings.
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md ("Design first, then build"), docs/overhaul/NAVIGATION.md, docs/overhaul/inventory/FEATURES.md, docs/overhaul/prototypes/navigation/START-REVIEW.md (proposals, not decisions), CLASSIC.md ("Round 7") and src/app/prototype/navigation/_shared/README.md. You are running step S17: design round 9 (WP-91) in the navigation prototype, for Statystyki (Przegląd, the pages, Rankingi, Przygotowanie do meczu) and Start. Nothing real is built in this step. As S14 went (owner, 2026-12-28): the prototype is a throwaway, so draw quickly, offer several versions behind the picker where a page has more than one good answer, and use no tests or reviewer agents; where this prompt says otherwise, this sentence wins.
+1. Per page, list the rows I kept that the prototype lacks or has only in part, and the new pieces: Przegląd without its Zagraj block, the room given to what matters more (propose what); Zagraj's tabs linking to Pick'em and Fantasy; on Start a teaser for every place of the rail (NAVIGATION.md section 6), one proposal per place.
+2. Implementer agents on wp/91-* branches from overhaul design them into the prototype as in S14 (fixtures where needed, the owner's rules, no variants unless I ask, every page at 1920×1080, 3440×1440 and 390 px, dark and light). An Opus reviewer plays each branch before it is merged with --no-ff.
+3. Show me each page before and after, and take my corrections in rounds until I write "approved" for a page.
+Also draw Start with the prizes as a part of it, for a tournament with only one or two of them (owner, 2026-12-30: "a great idea, let's not forget about this"); then the owner says whether Nagrody stays a page there.
+4. Record each approved page in NAVIGATION.md section 15 as in S14. A page not approved keeps this step "stopped".
+End as in PROMPTS.md.
+```
