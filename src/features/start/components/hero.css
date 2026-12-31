@@ -169,7 +169,7 @@
 .first-champ-crest > .moment-glow { background: radial-gradient(circle, color-mix(in srgb, var(--team) 60%, transparent), transparent 70%); }
 .first-champ-text { container-type: size; flex: 1 1 0; min-width: 0; height: min(100%, 330px); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
 .first-champ-kicker { font-size: 20px; line-height: 1.2; color: var(--mark); }
-.first-champ-name { --tall: (100cqh - 86px); display: block; flex: none; width: 100%; }
+.first-champ-name { --tall: max(100cqh - 86px, 34px); display: block; flex: none; width: 100%; }
 .first-final { margin-top: 6px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 18px; color: var(--site-text); font-variant-numeric: tabular-nums; }
 .first-final:hover { text-decoration: underline; text-underline-offset: 4px; }
 .first-champ[data-align="center"] { flex-direction: column; justify-content: center; gap: 16px; text-align: center; }
