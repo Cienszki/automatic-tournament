@@ -10,7 +10,7 @@ import { presentationSchema } from '@/platform/db/schema/json';
 import messages from '../../../../messages/pl.json';
 import { memberTeam } from '../domain/member';
 import type { StartPage } from '../domain/page';
-import { aShell, aStart, inGroup, playoffs, world, WORDS, type World } from '../domain/testing';
+import { aShell, aStart, inGroup, playoffs, world, type World } from '../domain/testing';
 import { StartScreen } from './StartScreen';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/liga', useRouter: () => ({ push: vi.fn(), prefetch: vi.fn(), replace: vi.fn() }) }));
@@ -108,7 +108,7 @@ describe('a member', () => {
     const { shell, season, view } = world(at);
     answers = {
       '/api/v1/me/places': { team: { id: 'd', slug: 'team-d', rival: 'team-b', captain: false }, caster: false, staff: false, steamId: null },
-      '/api/v1/start/team': memberTeam(season, view, WORDS, shell.theme, { id: 'd', stage: true }),
+      '/api/v1/start/team': memberTeam(season, view, shell.theme, { id: 'd', stage: true }),
     };
     auth.user = { uid: 'u', getIdToken: async () => 't' };
     show(aStart(at));
@@ -118,6 +118,16 @@ describe('a member', () => {
     expect([...document.querySelectorAll('.mine-form i')].map((i) => [i.getAttribute('data-r'), i.textContent])).toEqual([['drawn', 'R']]);
     expect(document.querySelector('.moment')).toHaveTextContent(/Team B/i);
     expect(document.querySelector('.start-short [data-mine]')).toHaveTextContent('Team D');
+  });
+  it('who is the captain is reminded of the times their rivals proposed', async () => {
+    const { shell, season, view } = world(at);
+    answers = {
+      '/api/v1/me/places': { team: { id: 'd', slug: 'team-d', rival: null, captain: true, asked: ['b', 'c'] }, caster: false, staff: false, steamId: null },
+      '/api/v1/start/team': memberTeam(season, view, shell.theme, { id: 'd', stage: true }),
+    };
+    auth.user = { uid: 'u', getIdToken: async () => 't' };
+    show(aStart(at));
+    await waitFor(() => expect([...document.querySelectorAll('.mine-todos li')].map((x) => x.textContent)).toEqual(['Potwierdź termin meczu z Team B', 'Potwierdź termin meczu z Team C']));
   });
   it('of nothing: a guest is asked for nothing', () => {
     show(aStart(at));

@@ -62,8 +62,8 @@ describe('the teams of the site map', () => {
 
 describe("the visitor's places in a tournament", () => {
   it.each([
-    ['captain-a', { team: { id: 'team-a', name: 'Drużyna A', slug: 'druzyna-a', rival: null, captain: true }, caster: false, staff: false, steamId: null }],
-    ['member', { team: { id: 'team-b', name: 'Drużyna B', slug: 'druzyna-b', rival: null, captain: false }, caster: false, staff: false, steamId: STEAM }],
+    ['captain-a', { team: { id: 'team-a', name: 'Drużyna A', slug: 'druzyna-a', rival: null, captain: true, asked: [] }, caster: false, staff: false, steamId: null }],
+    ['member', { team: { id: 'team-b', name: 'Drużyna B', slug: 'druzyna-b', rival: null, captain: false, asked: [] }, caster: false, staff: false, steamId: STEAM }],
     ['left', { team: null, caster: false, staff: false, steamId: GONE }],
     ['caster', { team: null, caster: true, staff: false, steamId: null }],
     ['referee', { team: null, caster: false, staff: false, steamId: null }],
@@ -81,6 +81,22 @@ describe("the visitor's places in a tournament", () => {
     expect(await readVisitorPlaces(t.db, 't-two', 'member')).toMatchObject({ team: null });
     expect(await readVisitorPlaces(t.db, 't-two', 'caster')).toMatchObject({ caster: false });
     expect(await readVisitorPlaces(t.db, 't-other', 'org-owner')).toMatchObject({ staff: false });
+  });
+
+  it('tells a captain, and nobody else, which rivals proposed a time and wait for the answer', async () => {
+    const [soon, late] = [new Date('2026-12-01T18:00:00Z'), new Date('2026-12-08T18:00:00Z')];
+    await t.db.insert(s.matches).values([
+      aMatch('t-one', { id: 'r3', stageId: 'swiss', round: 3, teamAId: 'team-b', teamBId: 'team-a' }), aMatch('t-one', { id: 'r4', stageId: 'swiss', round: 4, teamAId: 'team-a', teamBId: 'team-r' }),
+      aMatch('t-one', { id: 'r5', stageId: 'swiss', round: 5, teamAId: 'team-b', teamBId: 'team-r' }),
+    ]);
+    const ask = (matchId: string, teamId: string, proposedAt = soon, status: 'pending' | 'rejected' = 'pending') => ({ tournamentId: 't-one', id: `${matchId}-${teamId}-${status}`, matchId, teamId, proposedAt, status });
+    await t.db.insert(s.rescheduleRequests).values([
+      ask('r2', 'team-b', late), ask('r3', 'team-b', soon, 'rejected'), ask('r4', 'team-r'), ask('r5', 'team-r'), ask('r3', 'team-a'),
+    ]);
+    const asked = async (user: string) => (await readVisitorPlaces(t.db, 't-one', user)).team?.asked;
+    expect(await asked('captain-a')).toEqual(['team-r', 'team-b']);
+    expect(await asked('member')).toEqual([]);
+    expect(await asked('nobody')).toBeUndefined();
   });
 
   it('reads at most its statement ceiling', async () => {

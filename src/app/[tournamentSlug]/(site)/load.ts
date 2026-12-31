@@ -59,5 +59,5 @@ export async function loadMember(slug: string, teamId: string): Promise<MemberTe
   const parts = await loadParts(slug);
   if (!parts?.season.teamById.has(teamId)) return null;
   const { shell, season, view } = parts;
-  return memberTeam(season, view, await lineWords(shell), shell.theme, { id: teamId, stage: phaseOf(parts) === 'stage' });
+  return memberTeam(season, view, shell.theme, { id: teamId, stage: phaseOf(parts) === 'stage' });
 }

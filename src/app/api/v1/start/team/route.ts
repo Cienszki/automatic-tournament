@@ -1,6 +1,6 @@
 // GET /api/v1/start/team?tournamentId=<id>&teamId=<id>: a member's own part of Start (their five with the
-// hero each plays most, the team's place and form, a time to confirm). Asked for after the page is shown,
-// when the browser knows whose team it is; everything in it is public, so the answer is one for all and
+// hero each plays most, the team's place and form). Asked for after the page is shown,
+// when the browser knows whose team it is; every part of it is on the team's public page, so the answer is one for all and
 // the CDN keeps it a minute. A draft, an unknown tournament and a team of another one answer the same 404.
 
 import { z } from 'zod';

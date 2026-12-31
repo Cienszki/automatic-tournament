@@ -5,13 +5,13 @@ import 'server-only';
 import { and, asc, eq, inArray, isNotNull, isNull, ne, or } from 'drizzle-orm';
 import { can, loadRoles } from '@/platform/auth';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
-import { getDb, groups, matches, ruleSections, scoped, teamMembers, teams, tournaments, userLinks, type Db } from '@/platform/db';
+import { getDb, groups, matches, rescheduleRequests, ruleSections, scoped, teamMembers, teams, tournaments, userLinks, type Db } from '@/platform/db';
 import { playerSlugs, teamSlugs } from './domain/slugs';
 
 /** The visitor's places in one tournament: what the rail and the account menu show only to them. */
 export interface VisitorPlaces {
   /** The visitor's team: they captain it, or their linked Steam account is on its roster. */
-  team: { id: string; name: string; /** Its name in addresses. */ slug: string; /** The team it plays next, by its name in addresses. */ rival: string | null; /** The visitor is its captain. */ captain: boolean } | null;
+  team: { id: string; name: string; /** Its name in addresses. */ slug: string; /** The team it plays next, by its name in addresses. */ rival: string | null; /** The visitor is its captain. */ captain: boolean; /** For the captain alone: who proposed a time for a match with them and waits for the answer (ids). */ asked: string[] } | null;
   /** A caster of the tournament: the rail's Kącik castera. */
   caster: boolean;
   /** The tournament's staff (its organization's owners and admins, its admins): the account's Panel organizatora. */
@@ -20,8 +20,8 @@ export interface VisitorPlaces {
   steamId: string | null;
 }
 
-/** Statements `readVisitorPlaces` runs at most: the captaincy and the Steam link, the roster, the roles (2), the teams' names, the next match. */
-export const VISITOR_READS = 7;
+/** Statements `readVisitorPlaces` runs at most: the captaincy and the Steam link, the roster, the roles (2), the teams' names, the next match, the proposed times. */
+export const VISITOR_READS = 8;
 
 /** Who a team plays next: in its live match, or the first one with a time. */
 async function nextRival(db: Db, tournamentId: string, teamId: string): Promise<string | null> {
@@ -29,6 +29,18 @@ async function nextRival(db: Db, tournamentId: string, teamId: string): Promise<
     .from(matches, or(eq(matches.teamAId, teamId), eq(matches.teamBId, teamId)), inArray(matches.status, ['live', 'scheduled']), isNotNull(matches.teamAId), isNotNull(matches.teamBId), isNotNull(matches.scheduledAt))
     .orderBy(asc(matches.status), asc(matches.scheduledAt)).limit(1);
   return m ? (m.a === teamId ? m.b : m.a) : null;
+}
+
+/** The rivals whose proposed time waits for this team's answer, soonest first: only its captain is told. */
+async function askedBy(db: Db, tournamentId: string, teamId: string): Promise<string[]> {
+  const rows = await scoped(db, tournamentId).select({ team: rescheduleRequests.teamId })
+    .from(rescheduleRequests, eq(rescheduleRequests.status, 'pending'), ne(rescheduleRequests.teamId, teamId))
+    .innerJoin(matches, and(
+      eq(matches.tournamentId, rescheduleRequests.tournamentId), eq(matches.id, rescheduleRequests.matchId), eq(matches.status, 'scheduled'),
+      or(and(eq(matches.teamAId, teamId), eq(matches.teamBId, rescheduleRequests.teamId)), and(eq(matches.teamBId, teamId), eq(matches.teamAId, rescheduleRequests.teamId))),
+    ))
+    .orderBy(asc(rescheduleRequests.proposedAt));
+  return rows.map((r) => r.team);
 }
 
 export async function readVisitorPlaces(db: Db, tournamentId: string, userId: string): Promise<VisitorPlaces> {
@@ -46,7 +58,8 @@ export async function readVisitorPlaces(db: Db, tournamentId: string, userId: st
   }
   const slugs = team ? teamSlugs(await t.select({ id: teams.id, name: teams.name, registeredAt: teams.registeredAt }).from(teams)) : null;
   const rival = team ? await nextRival(db, tournamentId, team.id) : null;
-  return { team: team && { ...team, slug: slugs!.get(team.id)!, rival: (rival && slugs!.get(rival)) ?? null, captain: !!captain }, caster: roles.roles.has('caster'), staff: can(roles.roles, 'tournament.edit'), steamId: steam?.id ?? null };
+  const asked = captain ? await askedBy(db, tournamentId, captain.id) : [];
+  return { team: team && { ...team, slug: slugs!.get(team.id)!, rival: (rival && slugs!.get(rival)) ?? null, captain: !!captain, asked }, caster: roles.roles.has('caster'), staff: can(roles.roles, 'tournament.edit'), steamId: steam?.id ?? null };
 }
 
 /**

@@ -7,7 +7,7 @@ import { bestFive, lastCards, pickemTeaser, winnerOf, winnerPicks } from './game
 import { startHero, startWords } from './hero';
 import { lineup, memberTeam } from './member';
 import { recordOf } from './teams';
-import { aStart, inGroup, WORDS, world } from './testing';
+import { aStart, inGroup, world } from './testing';
 
 const PLAYED = [inGroup('m1', 'a', 'b', { ...played(2, 0), scheduledAt: day(-7) }), inGroup('m2', 'a', 'c', { ...played(1, 1), round: 2, scheduledAt: day(-6) })];
 const MODEL = aModel([
@@ -57,9 +57,7 @@ describe('the games of the last round', () => {
 });
 
 describe("a member's own part", () => {
-  const proposal = { matchId: 'm3', proposedAt: day(3), originalAt: day(2), teamId: 'b' };
-  const matches = [...PLAYED, inGroup('m3', 'b', 'a', { round: 3, scheduledAt: day(2), scheduleState: 'proposed' })];
-  const mine = (id: string) => { const { season, view, shell } = world({ matches, model: MODEL, proposals: [proposal] }); return memberTeam(season, view, WORDS, shell.theme, { id, stage: true }); };
+  const mine = (id: string) => { const { season, view, shell } = world({ matches: PLAYED, model: MODEL }); return memberTeam(season, view, shell.theme, { id, stage: true }); };
   it('has the five with their heroes, the place, the record and the form', () => {
     const team = mine('a');
     expect(team).toMatchObject({ id: 'a', place: 1, record: '1–1–0', form: ['won', 'drawn'] });
@@ -68,9 +66,10 @@ describe("a member's own part", () => {
     expect(some).toBe(true);
     expect(order[0].points).toBe(Math.max(...team.five.map((p) => p.points!)));
   });
-  it('asks only for an answer to a time the rival proposed', () => {
-    expect(mine('a').proposals).toEqual([{ match: 'm3', rival: 'Team B' }]);
-    expect(mine('b').proposals).toEqual([]);
+  it('says nothing of a proposed time, which no public page shows', () => {
+    const proposals = [{ matchId: 'm3', proposedAt: day(3), originalAt: null, teamId: 'b' }];
+    const { season, view, shell } = world({ matches: [...PLAYED, inGroup('m3', 'b', 'a', { round: 3, scheduledAt: day(3), scheduleState: 'proposed' })], model: MODEL, proposals });
+    expect(memberTeam(season, view, shell.theme, { id: 'a', stage: true })).toEqual(mine('a'));
   });
   it('has the five by position before their first game', () => {
     const { played: some, order } = lineup(mine('d').five);

@@ -11,6 +11,7 @@ import { HeroFigure, heroRenderOf } from '@/ui/hero-figure';
 import { lineup, type MemberPlayer, type MemberTeam } from '../domain/member';
 import type { StartTeam } from '../domain/teams';
 import { Area, Avatar, Crest, Line, Name, Role, vars } from './parts';
+import { useStart } from './start-context';
 import './member.css';
 
 function useMemberTeam(tournamentId: string, team: string): MemberTeam | null {
@@ -75,8 +76,9 @@ function Five({ team, five, me }: { team: StartTeam; five: MemberPlayer[]; me: s
 function Side({ team, member }: { team: StartTeam; member: MemberTeam }) {
   const t = useTranslations('start');
   const { visitor } = useFrame();
-  const { place, record, form, proposals } = member;
-  const todo = visitor.places.team?.captain ? proposals : [];
+  const { teamOf } = useStart();
+  const { place, record, form } = member;
+  const todo = (visitor.places.team?.asked ?? []).flatMap((id) => teamOf(id)?.name ?? []);
   return (
     <div className="mine-side">
       <Area to={{ kind: 'my-team' }} label={team.name} className="mine-head">
@@ -90,7 +92,7 @@ function Side({ team, member }: { team: StartTeam; member: MemberTeam }) {
       {todo.length > 0 && (
         <Area to={{ kind: 'my-team' }} label={t('mine.todo')} className="mine-todos">
           <p className="band-ask font-logik-extended-bold">{t('mine.todo')}</p>
-          <ul>{todo.map((x) => <li key={x.match}>{t('mine.confirmTime', { team: x.rival })}</li>)}</ul>
+          <ul>{todo.map((rival, i) => <li key={i}>{t('mine.confirmTime', { team: rival })}</li>)}</ul>
         </Area>
       )}
     </div>
