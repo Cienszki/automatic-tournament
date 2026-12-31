@@ -15,7 +15,7 @@
 @container st (min-width: 1024px) {
   .draft-steps { --tile: 84px; padding-top: 16px; overflow: visible; }
   .draft-steps > div { width: auto; }
-  .draft-one { --stage: calc(100cqh - 296px); flex: 1; min-height: 0; display: grid; grid-template-columns: 34% 24% minmax(0, 1fr); align-items: center; column-gap: 48px; margin-top: 0; padding-bottom: 12px; overflow: clip; overflow-clip-margin: 60px; }
+  .draft-one { --stage: calc(100cqh - 296px); flex: 1; min-height: 0; display: grid; grid-template-columns: 34% 24% minmax(0, 1fr); align-items: center; column-gap: 48px; margin-top: 0; padding-bottom: 12px; overflow-x: visible; overflow-y: clip; }
   .draft-one > .st-stand { align-self: end; }
   .draft-name { font-size: 60px; }
 }

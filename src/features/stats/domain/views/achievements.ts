@@ -9,7 +9,7 @@ export interface MedalHolder { player: string; value: number; tier: Tier; /** Of
 export interface Medal { id: string; thresholds: readonly [number, number, number]; byTier: readonly [number, number, number]; holders: MedalHolder[] }
 /** Medals packed around the middle: where each stands and how large it is, in units of the whole shape. */
 export interface Cabinet { w: number; h: number; spots: { x: number; y: number; r: number }[] }
-export interface AchievementsView { medals: Medal[]; /** The one that opens: the rarest of the highest metal. */ first: string; wide: Cabinet; slim: Cabinet }
+export interface AchievementsView { medals: Medal[]; /** The one that opens: the rarest of the highest metal. */ first: string; wide: Cabinet; broad: Cabinet; slim: Cabinet }
 
 const SHOWN = 12;
 export const topTier = (byTier: readonly [number, number, number]): Tier => (byTier[2] ? 2 : byTier[1] ? 1 : 0);
@@ -32,8 +32,8 @@ export function packed(radii: readonly number[], aspect: number, gap: number): C
   return { w: round(x1 - x0), h: round(y1 - y0), spots: out.map((p) => ({ x: round(p.x - (x0 + x1) / 2), y: round(p.y - (y0 + y1) / 2), r: round(p.r) })) };
 }
 
-/** The cabinet's shape on a computer (two thirds of the page) and on a phone. */
-const [WIDE, SLIM] = [1.2, 0.6];
+/** The cabinet's shape on a computer (two thirds of the page), on an ultrawide one and on a phone. */
+const [WIDE, BROAD, SLIM] = [1.2, 1.6, 0.6];
 
 export function achievementsView(model: Model): AchievementsView {
   const list = [...computeAchievements(model)].sort((a, b) => a.unlocks.length - b.unlocks.length);
@@ -42,7 +42,7 @@ export function achievementsView(model: Model): AchievementsView {
   // The rarer, the larger.
   const radii = list.map((x) => 1 + 0.75 * (1 - Math.min(1, x.unlocks.length / Math.max(1, model.players.length * 0.35))));
   return {
-    first: first.a.id, wide: packed(radii, WIDE, 0.1), slim: packed(radii, SLIM, 0.1),
+    first: first.a.id, wide: packed(radii, WIDE, 0.1), broad: packed(radii, BROAD, 0.1), slim: packed(radii, SLIM, 0.1),
     medals: list.map((x) => ({
       id: x.a.id, thresholds: x.a.thresholds, byTier: x.byTier,
       holders: x.unlocks.slice(0, SHOWN).map((u) => ({ player: u.player.id, value: u.value, tier: u.tier, hero: u.perf?.heroId || topHeroOf(u.player), game: !!u.perf })),
