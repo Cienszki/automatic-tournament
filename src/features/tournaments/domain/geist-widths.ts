@@ -1,4 +1,4 @@
-// The widths of Geist's bold letters, in thousandths of the font size and in the order of MEASURED
+// The widths of Geist's bold letters, in thousandths of the font size and in the order of RULED
 // (./font-widths). Geist is a variable font and its file says only how wide the regular letters are,
 // so these were measured in Edge with the file loaded; measure them again when the file changes.
 

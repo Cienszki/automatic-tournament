@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import {
   FONT_DISPLAY, FONT_FAMILIES, FONT_VARIABLES, fallbackName, familyStack, fontFileHref, fontFormat, type FontFace, type FontFamily,
 } from '../../../src/features/tournaments/domain/font-files';
+import { RULED } from '../../../src/platform/text/ruler';
 import { readMetrics, type FontMetrics } from './metrics';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -100,14 +101,11 @@ export function fontsCss(): string {
   return `${lines.join('\n')}\n`;
 }
 
-/** The characters whose widths are kept: printable ASCII and the Polish letters. */
-const MEASURED = `${Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('')}ĄĆĘŁŃÓŚŹŻąćęłńóśźż`;
-
 export function fontWidths(): string {
   const files = [...new Set(FONT_FAMILIES.flatMap((f) => f.faces.filter((x) => x.part !== 'rest').map((x) => x.file)))];
   const lines = files.map((file) => {
     const m = readMetrics(fs.readFileSync(path.join(ROOT, 'public', 'fonts', file)));
-    const widths = [...MEASURED].map((c) => {
+    const widths = [...RULED].map((c) => {
       const units = m.advance(c.codePointAt(0) ?? 0);
       return units === null ? '' : Math.round((units / m.unitsPerEm) * 1000);
     });
@@ -116,10 +114,7 @@ export function fontWidths(): string {
   return [
     '// Written by scripts/tools/fonts/build.ts from ./font-files and the files themselves. Do not edit.',
     '',
-    "/** The characters, in the order of each file's widths. */",
-    `export const MEASURED = ${JSON.stringify(MEASURED)};`,
-    '',
-    '/** By file: the width of each character in thousandths of the font size, empty when the file has none. */',
+    '/** By file: the width of each character of RULED (platform/text/ruler.ts) in thousandths of the font size, empty when the file has none. */',
     'export const FONT_WIDTHS: Readonly<Record<string, string>> = {',
     ...lines,
     '};',

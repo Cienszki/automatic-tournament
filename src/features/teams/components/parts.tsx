@@ -2,12 +2,12 @@
 // for a missing one, roles, and links inside Drużyny.
 'use client';
 
-import { Eye, HandHelping, Shield, Sparkles, Swords, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { forwardRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from 'react';
 import { useFrame } from '@/features/site/frame';
 import type { Place } from '@/features/site';
+import { roleIcon } from '@/ui/role-icons';
 import { TeamLogo } from '@/ui/TeamLogo';
 import type { HeroFaces } from '../domain/heroes';
 import type { TeamFit } from '../domain/band';
@@ -73,12 +73,11 @@ export function Hero({ id, faces, note, icon, className = '', style }: { id: num
 }
 
 export const ROLE_NAMES: Record<Position, string> = { carry: 'Carry', mid: 'Mid', offlane: 'Offlane', soft_support: 'Soft Support', hard_support: 'Hard Support' };
-const ROLE_ICONS: Record<Position, LucideIcon> = { carry: Swords, mid: Sparkles, offlane: Shield, soft_support: HandHelping, hard_support: Eye };
 
 /** `named`: the role's name stands beside it. */
 export function RoleIcon({ role, named }: { role: Position | null; named?: boolean }) {
-  if (!role) return named ? null : <span className="tm-role" />;
-  const Icon = ROLE_ICONS[role];
+  const Icon = roleIcon(role);
+  if (!role || !Icon) return named ? null : <span className="tm-role" />;
   return <span className="tm-role" data-tip-title={named ? undefined : ROLE_NAMES[role]}><Icon aria-hidden />{!named && <span className="sr-only">{ROLE_NAMES[role]}</span>}</span>;
 }
 
