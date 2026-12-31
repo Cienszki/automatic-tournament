@@ -72,7 +72,7 @@ function Opened({ side, i, turn, h, w }: { side: Side; i: number; turn: ReturnTy
       {ready && h > 0 && (
         <div className="pp-tells">
           <div className="flex-1 min-w-0"><Pool pm={pm} h={h - 146} cols={wide - 52 < 760 ? 42 : 58} slant={{ lean: TAN, base: 14 }} /></div>
-          {side.key === 'them' && input && <div className="pp-stops"><b style={{ transform: `translateX(${TAN * (h - 222)}px)` }}>{t('player.stop')}</b><Stops pm={pm} h={h - 250} slant={{ lean: TAN, base: 14 }} /></div>}
+          {side.key === 'them' && input && <div className="pp-stops"><Stops pm={pm} h={h - 250} slant={{ lean: TAN, base: 14 }} /></div>}
         </div>
       )}
     </div>

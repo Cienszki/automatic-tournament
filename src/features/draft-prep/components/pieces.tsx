@@ -72,9 +72,8 @@ export function HeroPic({ hero, width = '100%', ban, className = '' }: { hero: n
   return <span className={`pp-pic ${className}`} data-ban={ban ? '' : undefined} style={vars({ '--w': typeof width === 'number' ? `${width}px` : width })}><HeroWide hero={hero} />{ban && <i />}</span>;
 }
 
-/** Text as large as its box and its own size allow, never cut; in the page's font. */
-export const Plain = ({ text, max, min = 7.5, lines, muted }: { text: string; max: number; min?: number; lines?: 1 | 2; muted?: boolean }) =>
-  <Fit text={text} max={max} min={min} lines={lines} font="text" style={{ color: muted ? 'var(--ink-muted)' : 'var(--ink)' }} />;
+/** A hero's name under its portrait. */
+export const HeroWord = ({ hero, max, min = 7.5 }: { hero: number; max: number; min?: number }) => <Fit text={heroName(hero)} max={max} min={min} style={{ color: 'var(--ink)' }} />;
 
 export const Quiet = ({ className = '', children, ...rest }: ComponentPropsWithoutRef<'button'>) => <button type="button" className={`st-quiet pp-quiet ${className}`} {...rest}>{children}</button>;
 export const Restore = ({ children, onClick }: { children: ReactNode; onClick: () => void }) => <Quiet onClick={onClick}><RefreshCw aria-hidden />{children}</Quiet>;

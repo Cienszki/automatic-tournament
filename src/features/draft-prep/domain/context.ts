@@ -2,6 +2,8 @@
 // and the matches still to come with their stand-ins, as the live tool's context route gave them. Built
 // from rows that other pages read too, so a match or a name is the same everywhere. Pure; plain JSON.
 
+import type { DateContext } from '@/platform/format';
+
 /** The positions as the statistics and the draft engine name them. */
 export type PrepRole = 'Carry' | 'Mid' | 'Offlane' | 'Soft Support' | 'Hard Support';
 
@@ -37,7 +39,7 @@ export interface PrepStandin {
 
 export interface PrepMatch { id: string; a: string; b: string; bestOf: number; /** Its time in words; null while there is none. */ when: string | null; standins: PrepStandin[] }
 
-export interface PrepContext { teams: PrepTeam[]; /** The nearest first. */ matches: PrepMatch[] }
+export interface PrepContext { /** How the tournament writes its dates. */ dates: DateContext; teams: PrepTeam[]; /** The nearest first. */ matches: PrepMatch[] }
 
 const STEAM64 = 76561197960265728n;
 export const toAccount = (sid64: string): string => String(BigInt(sid64) - STEAM64);
@@ -51,6 +53,7 @@ export interface StandinRow {
 }
 
 export interface PrepInput {
+  dates: DateContext;
   /** In the order Drużyny lists them. */
   teams: readonly Omit<PrepTeam, 'players' | 'pastStandins'>[];
   members: readonly { teamId: string; steamId64: string | null; nickname: string; position: string | null; kind: string; leftAt: string | null; avatarUrl: string | null }[];
@@ -92,7 +95,7 @@ export function prepContext(input: PrepInput): PrepContext {
   const known = new Set(teams.map((x) => x.id));
   const sooner = (m: PrepInput['matches'][number]) => m.at ?? m.deadline ?? Infinity;
   return {
-    teams,
+    dates: input.dates, teams,
     matches: input.matches.filter((m) => !m.done && known.has(m.a) && known.has(m.b))
       .sort((x, y) => { const [a, b] = [sooner(x), sooner(y)]; return a === b ? 0 : a - b; })
       .map((m) => ({ id: m.id, a: m.a, b: m.b, bestOf: m.bestOf, when: m.when, standins: standinsOf(m.id) })),

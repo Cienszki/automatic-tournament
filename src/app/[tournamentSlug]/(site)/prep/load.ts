@@ -7,7 +7,7 @@ import { cache } from 'react';
 import { prepContext, type PrepContext } from '@/features/draft-prep';
 import { getStandins } from '@/features/draft-prep/queries';
 import { momentWords } from '@/features/schedule';
-import { eloNow } from '@/features/stats';
+import { allHeroes, eloNow, heroName, type StatsDirectory } from '@/features/stats';
 import { takesPart, teamDirectory, type Season } from '@/features/teams';
 import type { TournamentShellRow } from '@/features/tournaments';
 import { loadSeason } from '../teams/load';
@@ -32,5 +32,8 @@ export const loadPrep = cache(async (slug: string): Promise<{ shell: TournamentS
     .map(({ id, slug: name, name: title, tag, logo, color }) => ({ id, slug: name, name: title, tag, logo, color, elo: Math.round(elo.get(id) ?? START_ELO) }))
     // The order of the sign-ups, as the live tool lists them.
     .sort((a, b) => signed.get(a.id)! - signed.get(b.id)!);
-  return { shell, context: prepContext({ teams, members: season.rows.members, matches: matchesOf(season), standins: await getStandins(shell.id) }) };
+  return { shell, context: prepContext({ dates: { locale: shell.locale, timeZone: shell.timeZone }, teams, members: season.rows.members, matches: matchesOf(season), standins: await getStandins(shell.id) }) };
 });
+
+/** The pages of Statystyki know the season's people by id; preparation has its own teams and needs only the heroes' names. */
+export const NO_DIRECTORY: StatsDirectory = { format: '', people: [], clubs: [], heroes: Object.fromEntries(allHeroes().map((id) => [id, heroName(id)])) };

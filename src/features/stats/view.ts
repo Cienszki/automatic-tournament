@@ -6,7 +6,7 @@
 export { StatsProvider } from './components/stats-context';
 export { StatsTabs } from './components/StatsTabs';
 
-export { StatsPage, useFormOf, useRoom } from './components/kit/form';
+export { Slim, StatsPage, useFormOf, useRoom, Wide } from './components/kit/form';
 export { Crest, Face, Fit, HeroWide, Stand, To, Words } from './components/kit/parts';
 export { mist } from './components/mist';
 export { useSeasonModel } from './components/season-model';

@@ -32,13 +32,13 @@ export function usePrepSeason() {
   const context = useContext(Season);
   if (!context) throw new Error('usePrepSeason: outside match preparation');
   const { visitor, href, go } = useFrame();
-  const { teams, matches } = context;
+  const { teams, matches, dates } = context;
   const team = (id: string | null | undefined) => teams.find((x) => x.id === id) ?? null;
   const nextOf = (id: string) => matches.find((m) => m.a === id || m.b === id) ?? null;
   const mine = visitor.places.team?.captain ? team(visitor.places.team.id) : null;
   const next = mine && nextOf(mine.id);
   return {
-    teams, matches, team, nextOf,
+    teams, matches, dates, team, nextOf,
     signedIn: visitor.signedIn,
     /** The team the visitor captains, its next match and the rival in it. */
     captain: mine && { team: mine, next, rival: next && team(next.a === mine.id ? next.b : next.a) },
