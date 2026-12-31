@@ -96,7 +96,7 @@ const PrepPage = late(() => import('./prep').then((m) => m.PrepPage), 'ov');
 /** A page of its own over the whole window, in five versions the picker changes (WP-98, the owner's second round). */
 export function PrepScreen({ pair, ...props }: ScreenProps & { pair?: [string, string] }) {
   const season = useSeason();
-  const n = useVariant('stats-prep', t('places.prep'), ['Odprawa', 'Pulpit', 'Pasy', 'Oś draftu', 'Ekran draftu']);
+  const n = useVariant('stats-prep', t('places.prep'), ['Odprawa', 'Pulpit', 'Pasy', 'Oś draftu', 'Ekran draftu'], 3);
   if (pair && (pair[0] === pair[1] || !pair.every((x) => season.team(x)))) return <NotFoundScreen {...props} />;
   return <Screen {...props} title={false} scroll={false} fit={false} gutter={false} className="!pb-0"><h1 data-screen-title tabIndex={-1} className="sr-only">{t('places.prep')}</h1><PrepPage pair={pair} n={n} /></Screen>;
 }

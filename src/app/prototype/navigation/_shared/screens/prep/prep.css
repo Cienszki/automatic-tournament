@@ -93,3 +93,11 @@ button.pp-pas:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
 .pp-cell:hover img { opacity: 1; }
 .pp-cell[data-on] { box-shadow: 0 0 0 3px var(--ink); z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .pp *, .pp-pop { transition: none !important; animation: none !important; } }
+/* Pasy: the five steps as leaning bands; the current one full, those before it tinted. */
+.pp-way { display: flex; gap: 3px; flex-shrink: 0; padding-inline: 5px; }
+.pp-way button { height: 40px; padding: 0 24px; font-weight: 700; font-size: 15px; white-space: nowrap; color: var(--ink-muted); background: var(--wash); transform: skewX(-12deg); outline: none; transition: background 160ms, color 160ms; }
+.pp-way button > span { display: block; transform: skewX(12deg); }
+.pp-way button[data-past] { color: var(--ink); background: color-mix(in srgb, var(--accent) 32%, transparent); }
+.pp-way button:hover, .pp-way button:focus-visible { color: var(--ink); background: color-mix(in srgb, var(--accent) 48%, transparent); }
+.pp-way button[aria-current] { color: #fff; background: var(--accent); }
+@container pane (max-width: 1300px) { .pp-way button { padding: 0 15px; font-size: 14px; } }

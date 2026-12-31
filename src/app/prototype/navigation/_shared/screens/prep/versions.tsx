@@ -114,7 +114,6 @@ export function Odprawa({ w }: V) {
   const [sub, setSub] = useState<'players' | 'drafts'>('players');
   const plan = usePlan('empty');
   const theirs = useTheirDrafts();
-  const dp = usePrep();
   const k = CHAPTERS.findIndex((c) => c[0] === at);
   return (
     <>
@@ -122,7 +121,6 @@ export function Odprawa({ w }: V) {
       <div className="flex items-center gap-10 h-[54px] shrink-0">
         <Words big items={CHAPTERS} on={at} pick={setAt} />
         {at === 'rivals' && <Words className="pl-8 border-l border-[color:var(--line-strong)]" items={[['players', 'Gracze'], ['drafts', drafted(theirs?.rows.length ?? 0)]] as const} on={sub} pick={setSub} />}
-        {at === 'plan' && <span style={MUTED}>Wariant: <b style={{ color: COLOR[dp.usFirst ? 'us' : 'them'] }}>{dp.usFirst ? 'zaczynamy my' : 'zaczynają oni'}</b></span>}
         {CHAPTERS[k + 1] && <button type="button" className="sx-btn ml-auto !min-h-[38px]" onClick={() => mist(() => setAt(CHAPTERS[k + 1][0]))}>{CHAPTERS[k + 1][1]}<ArrowRight className="w-4 h-4" /></button>}
       </div>
       <Body className="pb-3">{(h) => at === 'lineups' ? <Duel h={h - 12} w={w} /> : at === 'rivals' ? (sub === 'players' ? <Rivals w={w} h={h - 12} /> : <TheirDrafts w={w} h={h - 12} />) : at === 'plan' ? <PlanColumns plan={plan} h={h - 12} /> : at === 'draft' ? <Bench w={w} h={h - 12} /> : <SheetView w={w} h={h - 12} />}</Body>
@@ -197,7 +195,21 @@ export function Pulpit({ w }: V) {
 
 // == 3. Pasy: their five as stripes, the open one tells everything ==============================================================
 
-const HELP_3 = [['Pasy', 'Każdy pas to gracz. Otwarty mówi, czym gra, kiedy wybiera i co mu zbanować. Przełącz na naszych, by zobaczyć nasze pule.'], ['Pasek na dole', 'Cały draft: blade ruchy to plan. Zagrane kroki można cofnąć albo przypisać innemu graczowi.'], ['Draft', 'Klikaj bohaterów; nad planszą widać, kto już wybrał.'], ['Ich drafty', 'Ostatnie gry w turnieju krok po kroku.'], ['Ściąga', 'Popraw kolejność i bohaterów i skopiuj tekst na Discorda.']] as const;
+const STEPS = [['players', 'Gracze'], ['drafts', 'Ich drafty'], ['plan', 'Plan'], ['draft', 'Draft'], ['sheet', 'Ściąga']] as const;
+type Step3 = (typeof STEPS)[number][0];
+const HELP_3 = [['Gracze', 'Każdy pas to gracz. Otwarty mówi, czym gra, kiedy wybiera i co mu zbanować. Obok przełączysz na naszych.'], ['Ich drafty', 'Co banują i wybierają najczęściej oraz ich ostatnie gry krok po kroku.'], ['Plan', 'Cały draft, zanim się zacznie: nasze najlepsze ruchy i ich najbardziej prawdopodobne. Sprawdź oba warianty: gdy zaczynamy my i gdy zaczynają oni.'], ['Draft', 'Klikaj bohaterów, a narzędzie podpowie nasz ruch i przewidzi ich. Pasek na dole zostaje na każdym kroku; zagrany ruch można w nim cofnąć albo przypisać innemu graczowi.'], ['Ściąga', 'Popraw kolejność i bohaterów i skopiuj tekst na Discorda.']] as const;
+/** The way through the preparation: five bands leaning like the stripes, what is behind you tinted, and the next step always at the right end. */
+function Way({ at, go, children }: { at: Step3; go: (x: Step3) => void; children?: React.ReactNode }) {
+  const k = STEPS.findIndex((x) => x[0] === at);
+  const next = STEPS[k + 1];
+  return (
+    <nav aria-label="Kroki przygotowania" className="flex items-center gap-7 h-[62px] shrink-0">
+      <ol data-keep="" className="pp-way">{STEPS.map(([id, label], i) => <li key={id}><button type="button" aria-current={i === k ? 'step' : undefined} data-past={i < k ? '' : undefined} onClick={() => { if (i !== k) mist(() => go(id)); }}><span>{label}</span></button></li>)}</ol>
+      {children}
+      {next && <button type="button" className="sx-btn ml-auto shrink-0 !min-h-[40px]" onClick={() => mist(() => go(next[0]))}>Dalej: {next[1]}<ArrowRight className="w-4 h-4" /></button>}
+    </nav>
+  );
+}
 const TAN = Math.tan((12 * Math.PI) / 180);
 function Stripes({ side, w, h, color }: { side: SideKey; w: number; h: number; color: string }) {
   const line = useLine(side);
@@ -223,7 +235,7 @@ function Stripes({ side, w, h, color }: { side: SideKey; w: number; h: number; c
             <button key={m.slot.key} type="button" className="pp-pas" style={style} aria-label={m.name} onClick={() => mist(() => setAt(k))}>
               <span className="absolute inset-y-0" style={{ left: -lean / 2, right: -lean / 2, transform: 'skewX(12deg)' }}>
                 <span className="absolute" style={{ left: lean * 0.56 - thin * 0.12, width: thin * 1.24, top: h * 0.16, height: h * 0.52 }}><Figure heroId={hero} w={640} wide={1.1} className="ov-shade" /></span>
-                <span className="absolute text-center" style={{ left: lean * 0.12, width: thin, bottom: 18 }}><span className="inline-block"><Face p={{ name: m.name, avatar: m.slot.avatar }} size={46} /></span><span className="block px-3 mt-1.5"><Big text={m.name} max={22} min={10} /></span><span className="flex items-center justify-center gap-2 mt-1 text-[13px]" style={MUTED}><RoleIcon role={m.slot.role ?? null} plain />{o ? `${o.k + 1}. pick` : ''}<DataDot pm={m.pm} /></span></span>
+                <span className="absolute text-center" style={{ left: lean * 0.12, width: thin, bottom: 18 }}><span className="inline-block"><Face p={{ name: m.name, avatar: m.slot.avatar }} size={46} /></span><span className="block px-2 mt-1.5"><Big text={m.name} max={22} min={7} /></span><span className="flex items-center justify-center gap-2 mt-1 text-[13px]" style={MUTED}><RoleIcon role={m.slot.role ?? null} plain />{o ? `${o.k + 1}. pick` : ''}<DataDot pm={m.pm} /></span></span>
               </span>
             </button>);
           return (
@@ -257,21 +269,24 @@ function Heads({ w }: { w: number }) {
 }
 export function Pasy({ w, color }: V) {
   const [help, show, hide] = useHelp();
-  const [at, setAt] = useStored<'them' | 'us' | 'draft' | 'plan' | 'drafts' | 'sheet'>('v3', 'them');
+  const [at, setAt] = useStored<Step3>('v3-step', 'players');
+  const [side, setSide] = useStored<SideKey>('v3-side', 'them');
   const dp = usePrep();
   const plan = usePlan('now');
   const empty = usePlan('empty');
   const a = useAdvice(6);
-  const theirs = useTheirDrafts();
   return (
     <>
-      <Head help={show} /><Loading />
-      <div className="flex items-center gap-8 h-[50px] shrink-0"><Words big items={[['them', dp.them?.name ?? 'Rywale'], ['us', dp.us?.name ?? 'My'], ['draft', 'Draft'], ['plan', 'Plan'], ['drafts', drafted(theirs?.rows.length ?? 0)], ['sheet', 'Ściąga']] as const} on={at} pick={setAt} /></div>
-      <Body>{(h) => at === 'them' || at === 'us' ? <Stripes key={at} side={at} w={w} h={h - 10} color={color(at === 'us' ? dp.us?.id : dp.them?.id)} />
+      <Head help={show} start={false} /><Loading />
+      <Way at={at} go={setAt}>
+        {at === 'players' && <Words className="!flex-nowrap" items={[['them', dp.them?.name ?? 'Rywale'], ['us', dp.us?.name ?? 'My']] as const} on={side} pick={setSide} />}
+        {(at === 'plan' || at === 'draft') && <StartPick className="shrink-0" />}
+      </Way>
+      <Body>{(h) => at === 'players' ? <Stripes key={side} side={side} w={w} h={h - 10} color={color(side === 'us' ? dp.us?.id : dp.them?.id)} />
         : at === 'draft' ? <div><Heads w={w} /><div className="flex gap-9 mt-2"><div style={{ width: w * 0.32 }}><b className="block h-[34px] pt-1.5">{a.done ? 'Składy' : a.ask}</b>{a.done ? <Final h={h - 160} /> : <Ideas a={a} h={h - 160} max={92} />}</div><Board w={w * 0.68 - 36} h={h - 118} /></div></div>
-          : at === 'plan' ? <PlanColumns plan={empty} h={h - 10} /> : at === 'drafts' ? <TheirDrafts w={w} h={h - 10} /> : <SheetView w={w} h={h - 10} />}</Body>
+          : at === 'plan' ? <PlanColumns plan={empty} h={h - 10} /> : at === 'drafts' ? <div className="pt-3"><TheirDrafts w={w} h={h - 22} /></div> : <SheetView w={w} h={h - 10} />}</Body>
       <footer className="shrink-0 h-[122px]" style={{ borderTop: '1px solid var(--line-strong)' }}>
-        <div className="flex items-center gap-7 h-[46px]"><button type="button" className={cn(title, 'text-[20px] outline-none hover:underline underline-offset-4')} style={{ color: stepColor(a) }} onClick={() => mist(() => setAt('draft'))}>{a.title}</button>{a.ideas.slice(0, 3).map((x) => <Tip key={x.hero} passive tip={x.note}><button type="button" className="flex items-center gap-2 outline-none hover:underline underline-offset-4" onClick={() => dp.pushHero(x.hero, x.owner)}><HeroWide heroId={x.hero} width={48} /><b className="text-[14px]">{heroName(x.hero)}</b>{x.value && <span className="tabular-nums" style={MUTED}>{x.value}</span>}</button></Tip>)}<Chance className="ml-auto" w={230} big={17} /><DraftTools help={w > 1400} /></div>
+        <div className="flex items-center gap-7 h-[46px]"><button type="button" className={cn(title, 'text-[20px] outline-none hover:underline underline-offset-4')} style={{ color: stepColor(a) }} onClick={() => mist(() => setAt('draft'))}>{a.title}</button>{at !== 'draft' && a.ideas.slice(0, 3).map((x) => <Tip key={x.hero} passive tip={x.note}><button type="button" className="flex items-center gap-2 outline-none hover:underline underline-offset-4" onClick={() => dp.pushHero(x.hero, x.owner)}><HeroWide heroId={x.hero} width={48} /><b className="text-[14px]">{heroName(x.hero)}</b>{x.value && <span className="tabular-nums" style={MUTED}>{x.value}</span>}</button></Tip>)}<Chance className="ml-auto" w={230} big={17} /><DraftTools help={w > 1400} /></div>
         <Strip w={w} plan={plan} max={92} />
       </footer>
       {help && <Help close={hide} steps={HELP_3} />}

@@ -6,7 +6,7 @@ import React, { useMemo, useState } from 'react';
 import { heroAttr, ATTR_COLOR, type HeroAttr } from '@/features/stats/domain/heroes';
 import type { Model, TeamX } from '@/features/stats/domain/model';
 import { pctRank } from '@/features/stats/domain/rank';
-import { winProb } from '@/features/stats/domain/season';
+import { fmtDay, winProb } from '@/features/stats/domain/season';
 import { getHeroData, heroIdToName } from '@/lib/hero-mapping';
 import { useIsLight } from '../../context';
 import { HeroWide } from '../../pieces/basics';
@@ -35,6 +35,32 @@ function Odds({ a, b, w }: { a: Hub['elo'][number]; b: Hub['elo'][number]; w: nu
   );
 }
 
+/** A game after midnight belongs to the evening before. */
+const NIGHT = 5 * 3600;
+/** The rating after every day of games, the same days for all: a team that did not play goes straight on, and
+ *  every line reaches today. A long season goes by its rounds or weeks. */
+function daysOf(hub: Hub) {
+  const dayOf = (at: number) => fmtDay(at - NIGHT);
+  const last = new Map<string, number>();
+  for (const g of [...hub.model.games].sort((p, q) => p.start - q.start)) last.set(dayOf(g.start), g.start);
+  if (last.size > 10 && hub.elo[0]?.ends) return { labels: hub.slices.map((x) => x.short), data: hub.elo.map((l) => l.ends!) };
+  const stops = [...last.values()];
+  return { labels: [...last.keys()], data: hub.elo.map((l) => [1500, ...stops.map((at) => l.points.filter((p, i) => i === 0 || p.at <= at).at(-1)!.r)]) };
+}
+/** Lines at (nearly) one height run side by side, `gap` apart, around the height they share. */
+function lanes(ys: number[], gap: number): number[] {
+  const blocks: { ids: number[]; sum: number }[] = [];
+  const top = (b: (typeof blocks)[number]) => b.sum / b.ids.length - ((b.ids.length - 1) / 2) * gap;
+  for (const i of ys.map((_, k) => k).sort((p, q) => ys[p] - ys[q] || p - q)) {
+    let b = { ids: [i], sum: ys[i] };
+    while (blocks.length && top(blocks[blocks.length - 1]) + blocks[blocks.length - 1].ids.length * gap > top(b)) { const up = blocks.pop()!; b = { ids: [...up.ids, ...b.ids], sum: up.sum + b.sum }; }
+    blocks.push(b);
+  }
+  const out = [...ys];
+  for (const b of blocks) b.ids.forEach((i, k) => { out[i] = top(b) + k * gap; });
+  return out;
+}
+
 /** 2: every team's line in its own colour; two chosen ones stand out and show their odds. */
 export function EloLinie() { return <Page>{(s, hub) => <Lines s={s} hub={hub} />}</Page>; }
 function Lines({ s, hub }: { s: S; hub: Hub }) {
@@ -43,7 +69,7 @@ function Lines({ s, hub }: { s: S; hub: Hub }) {
   const [hot, setHot] = useState('');
   const W = s.phone ? s.w : s.w * 0.74;
   const Hh = s.phone ? 480 : s.h - 24;
-  const data = hub.elo.map((l) => l.ends ?? l.points.map((q) => q.r));
+  const { labels, data } = useMemo(() => daysOf(hub), [hub]);
   const steps = Math.max(...data.map((d) => d.length)) - 1;
   const all = data.flat();
   const [lo, hi] = [Math.min(...all) - 8, Math.max(...all) + 8];
@@ -51,18 +77,20 @@ function Lines({ s, hub }: { s: S; hub: Hub }) {
   const x = (k: number) => 40 + (k / Math.max(1, steps)) * (W - side - 112);
   const y = (v: number) => Hh - 34 - ((v - lo) / (hi - lo)) * (Hh - 54);
   const gap = Math.min(40, (Hh - 40) / hub.elo.length);
+  // All start at one point, then each has its own lane.
+  const at = Array.from({ length: steps + 1 }, (_, k) => lanes(data.map((d) => y(d[k])), k ? (s.phone ? 4 : 9) : 0));
   const ys = apart(hub.elo.map((l) => y(l.rating)), gap, gap / 2, Hh - 34);
   const lit = (id: string) => (hot ? hot === id : id === a.team.id || id === b.team.id);
-  const step = hi - lo > 240 ? 100 : 50;
+  const step = hi - lo > 240 ? 100 : hi - lo > 110 ? 50 : 20;
   return (
     <div className={s.phone ? 'flex flex-col gap-8' : 'flex-1 min-h-0 flex gap-10 pt-4'}>
       <div className="relative shrink-0" style={{ width: W, height: Hh }} onMouseLeave={() => setHot('')}>
         <svg aria-hidden width={W} height={Hh} className="absolute inset-0 overflow-visible">
           {Array.from({ length: 12 }, (_, k) => Math.ceil(lo / step) * step + k * step).filter((v) => v < hi).map((v) => <g key={v}><line x1={40} x2={x(steps)} y1={y(v)} y2={y(v)} stroke="var(--line)" /><text x={32} y={y(v) + 4} fontSize={12} textAnchor="end" fill="var(--ink-muted)">{v}</text></g>)}
-          {hub.elo[0]?.ends && hub.slices.map((sl, k) => (s.phone ? k === 0 || k === hub.slices.length - 1 : hub.slices.length < 9 || k % 2 === 1) && <text key={sl.key} x={x(k + 1)} y={Hh - 8} fontSize={13} textAnchor="middle" fill="var(--ink-muted)">{sl.short}</text>)}
-          {hub.elo.map((l, i) => { const on = lit(l.team.id); const d = data[i]; const [ex, ey] = [x(d.length - 1), y(d[d.length - 1])]; const c = color(l.team.id); return (
-            <g key={l.team.id} opacity={on ? 1 : 0.3} style={{ transition: 'opacity 160ms' }}>
-              <path d={d.map((v, k) => `${k ? 'L' : 'M'}${x(k)} ${y(v)}`).join('')} strokeLinejoin="round" fill="none" stroke={c} strokeWidth={on ? 6 : 2.5} strokeLinecap="round" />
+          {labels.map((text, k) => (s.phone ? k === 0 || k === labels.length - 1 : labels.length < 11 || k % 2 === 1) && <text key={k} x={x(k + 1)} y={Hh - 8} fontSize={13} textAnchor="middle" fill="var(--ink-muted)">{text}</text>)}
+          {hub.elo.map((l, i) => { const on = lit(l.team.id); const [ex, ey] = [x(steps), at[steps][i]]; const c = color(l.team.id); return (
+            <g key={l.team.id} opacity={on ? 1 : hot ? 0.25 : 0.6} style={{ transition: 'opacity 160ms' }}>
+              <path d={at.map((row, k) => `${k ? 'L' : 'M'}${x(k)} ${row[i]}`).join('')} strokeLinejoin="round" fill="none" stroke={c} strokeWidth={on ? 6 : s.phone ? 2 : 3} strokeLinecap="round" />
               {/* The data ends in its dot. The label's thin grey pointer starts away from it. */}
               <circle cx={ex} cy={ey} r={on ? 8 : 5} fill={c} stroke="var(--surface)" strokeWidth={2} />
               <path d={`M${ex + 15} ${ey}L${W - side - 14} ${ys[i]}h12`} fill="none" stroke="var(--ink-muted)" strokeWidth={1} strokeDasharray="1.5 4" />

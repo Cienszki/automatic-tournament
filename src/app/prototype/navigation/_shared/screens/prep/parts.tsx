@@ -132,7 +132,7 @@ export function Loading() {
 }
 export const Back = () => <PlaceLink to={{ kind: 'stats' }} className="v9-link inline-flex items-center gap-1.5 shrink-0 max-[1400px]:text-[0px]" aria-label="Statystyki"><ArrowLeft className="w-4 h-4" />Statystyki</PlaceLink>;
 /** The match line of a version that keeps it on top. */
-export function Head({ help, children }: { help: () => void; children?: React.ReactNode }) {
+export function Head({ help, children, start = true }: { help: () => void; children?: React.ReactNode; start?: boolean }) {
   return (
     <header className="pp-head">
       <Back />
@@ -140,7 +140,7 @@ export function Head({ help, children }: { help: () => void; children?: React.Re
       <MatchInfo />
       {children}
       <span className="flex-1" />
-      <Standins /><StartPick />
+      <Standins />{start && <StartPick />}
       <button type="button" onClick={help} className="sx-quiet" aria-label="Jak korzystać" title="Jak korzystać"><CircleHelp className="w-5 h-5" /></button>
     </header>
   );
@@ -169,12 +169,12 @@ export function Pool({ pm, h, cols = 64, sources = true, max = 12, slant }: { pm
   const row = Math.min(60, room / n);
   const list = usePool(pm, sort, n);
   const grid = { gridTemplateColumns: `minmax(0, 1fr) repeat(4, ${cols}px) 58px` };
-  const head = (k: Sort, text: string, tip?: React.ReactNode) => <Tip key={k} passive tip={tip} className="flex justify-end"><button type="button" onClick={() => mist(() => setSort(k))} aria-pressed={sort === k} className="text-[13px] outline-none hover:underline underline-offset-4 inline-flex items-center" style={{ color: sort === k ? 'var(--ink)' : 'var(--ink-muted)', fontWeight: sort === k ? 700 : 400 }}>{sort === k && <ChevronDown className="w-3.5 h-3.5" />}{text}</button></Tip>;
+  const head = (k: Sort, text: string, tip?: React.ReactNode) => <Tip key={k} passive tip={tip} className="flex justify-end"><button type="button" onClick={() => mist(() => setSort(k))} aria-pressed={sort === k} className="text-[13px] whitespace-nowrap tracking-tight outline-none hover:underline underline-offset-4 inline-flex items-center" style={{ color: sort === k ? 'var(--ink)' : 'var(--ink-muted)', fontWeight: sort === k ? 700 : 400 }}>{sort === k && <ChevronDown className="w-3.5 h-3.5" />}{text}</button></Tip>;
   if (!pm.p.heroes.size) return <p className="pt-4 max-w-[46ch]" style={MUTED}>Brak gier tego gracza, więc nie wiemy, czym gra. Bany lepiej wydać na pozostałych.</p>;
   return (
     <div className="flex flex-col min-h-0" style={{ height: h }}>
       {sources && <div className="h-[38px] shrink-0 flex items-center" style={at(slant, h - 19)}><SourcePick /></div>}
-      <div className="grid items-center h-[28px] shrink-0 gap-x-2" style={{ ...grid, ...at(slant, room + 14) }}><span />{WINDOWS.map((w) => head(w, WINDOW_LABEL[w], `Gry i procent wygranych${w === 'all' ? ', cała historia' : w === 'patch' ? ' w obecnym patchu' : `, ostatnie ${w === '6m' ? '6 miesięcy' : '3 miesiące'}`}`))}{head('chance', 'Szansa', 'Jak często wybierze tego bohatera w drafcie. Liczone ze wszystkich gier naraz, z wagami, więc wybór źródeł jej nie zmienia')}</div>
+      <div className="grid items-center h-[28px] shrink-0 gap-x-2 whitespace-nowrap" style={{ ...grid, ...at(slant, room + 14) }}><span />{WINDOWS.map((w) => head(w, WINDOW_LABEL[w], `Gry i procent wygranych${w === 'all' ? ', cała historia' : w === 'patch' ? ' w obecnym patchu' : `, ostatnie ${w === '6m' ? '6 miesięcy' : '3 miesiące'}`}`))}{head('chance', 'Szansa', 'Jak często wybierze tego bohatera w drafcie. Liczone ze wszystkich gier naraz, z wagami, więc wybór źródeł jej nie zmienia')}</div>
       {list.map((hero, k) => (
         <div key={hero} className="pp-row grid items-center gap-x-2" style={{ ...grid, height: row, ...at(slant, room - row * (k + 0.5)) }}>
           <span className="flex items-center gap-3 min-w-0"><HeroWide heroId={hero} width={Math.min(78, (row - 7) * 1.78)} /><span className="flex-1 min-w-0"><Big text={heroName(hero)} max={16} min={9} style={{ color: 'var(--ink)' }} /></span></span>
