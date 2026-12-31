@@ -22,7 +22,7 @@ import { datasetDifferences, differenceKinds } from '@/features/stats/testing/da
 import { tournaments } from '@/platform/db';
 import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { runImport } from '../../../../scripts/import/run';
-import { oldDataset } from './old-stats';
+import { oldDataset, oldRankings, storedRankings, type OldRanking } from './old-stats';
 
 const ROOT = join(__dirname, '../../../..');
 const FIXTURES = join(ROOT, 'fixtures', 'exports');
@@ -117,6 +117,32 @@ function parity(root: string, slugs: readonly string[], published: string[], fol
     const { format, ours, repairs } = await both(slug);
     const [now, before] = [pagesOf(deriveModel(ours), format), pagesOf(deriveModel(repairs), format)];
     for (const page of Object.keys(now) as (keyof typeof now)[]) expect(now[page], page).toEqual(before[page]);
+  }, 120_000);
+
+  // Letnia never had the page. Wiosenna's stored lists count two games twice, and differ by that alone:
+  // src/features/stats/season.parity.db.test.ts.
+  it.each(slugs.filter((s) => s.startsWith('pdl')))('%s: Rankingi are the old calculator’s lists, entry by entry', async (slug) => {
+    const { ours } = await both(slug);
+    const name = new Map([...ours.players, ...ours.teams].map((x) => [x.id, x.name]));
+    const row = (who: string, points: number, games: number) => [who.trim(), Math.round(points * 1e9) / 1e9, games];
+    const now = Object.fromEntries(rankingsView(deriveModel(ours)).map((l) => [l.key.toLowerCase().replace(' ', '-'), l.rows.map((r) => row(name.get(r.id)!, r.points, r.games))]));
+    const lists = (rankings: Record<string, OldRanking>) => Object.fromEntries(Object.entries(rankings).map(([key, l]) => [key, l.entries.map((e) => row(e.name, e.avgScore, e.games))]));
+    if (slug === 'pdl-s2') {
+      expect(lists(await oldRankings(root, slug))).toEqual(now);
+      expect(lists(storedRankings(join(root, slug)))).toEqual(now);
+      return;
+    }
+    // PDL's rosters were stored without Steam accounts, so the old calculator could not tell whose almost half
+    // of the performances were, and left them out. With the accounts in the documents it gives our lists.
+    expect((await oldRankings(root, slug)).teams.gameCount).toBe(618);
+    const account = new Map(ours.players.map((p) => [`${p.teamId}/${p.name.trim()}`, p.id]));
+    const named = await oldRankings(root, slug, (d) => {
+      const [, team] = /teams\/([^/]+)\/players\/[^/]+$/.exec(d.path) ?? [];
+      const [, account32] = /performances\/unknown_(\d+)$/.exec(d.path) ?? [];
+      const steamId = team ? account.get(`${team}/${String(d.data.nickname).trim()}`) : account32 && String(BigInt(account32) + 76561197960265728n);
+      return steamId ? { ...d, data: { ...d.data, steamId } } : d;
+    });
+    expect(lists(named)).toEqual(now);
   }, 120_000);
 
   it.each(slugs)('%s: the old numbers are the ones the site published', async (slug) => {
