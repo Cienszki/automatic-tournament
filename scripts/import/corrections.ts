@@ -117,7 +117,8 @@ const siteCorrection = z.object({
   tournament,
   set: z.object({
     logo: z.string().startsWith('/').optional(),
-    sponsor: presentationSchema.shape.sponsor.pick({ name: true, mark: true }).optional(),
+    // The mark is a part of the sponsor's own wordmark (its first picture), so no address is written here.
+    sponsor: z.object({ name: z.string(), mark: presentationSchema.shape.sponsor.shape.mark.unwrap().omit({ src: true }).optional() }).strict().optional(),
   }).strict(),
 }).strict();
 
@@ -144,10 +145,15 @@ export type PrizesCorrection = z.infer<typeof prizesCorrection>;
 export type SiteCorrection = z.infer<typeof siteCorrection>;
 
 /** A tournament's theme and presentation with what a site correction says. */
-export const correctedSite = ({ set }: SiteCorrection, { theme, presentation }: { theme: Theme; presentation: Presentation }) => ({
-  theme: set.logo ? { ...theme, logos: { ...theme.logos, main: set.logo } } : theme,
-  presentation: set.sponsor ? { ...presentation, sponsor: { ...presentation.sponsor, ...set.sponsor } } : presentation,
-});
+export function correctedSite({ set }: SiteCorrection, { theme, presentation }: { theme: Theme; presentation: Presentation }) {
+  const { sponsor } = presentation;
+  const src = sponsor.slides.find((s) => s.type === 'image')?.content;
+  const mark = set.sponsor?.mark && src ? { src, ...set.sponsor.mark } : sponsor.mark;
+  return {
+    theme: set.logo ? { ...theme, logos: { ...theme.logos, main: set.logo } } : theme,
+    presentation: set.sponsor ? { ...presentation, sponsor: { ...sponsor, name: set.sponsor.name, ...(mark && { mark }) } } : presentation,
+  };
+}
 
 /** The rows of `app.prizes` a prizes correction stands for, in its order. */
 export const correctedPrizes = (c: PrizesCorrection) => c.prizes.map((p, position) => ({

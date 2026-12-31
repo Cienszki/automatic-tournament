@@ -146,6 +146,11 @@ describe('wiosenna specifics', () => {
     ]);
   });
 
+  it('names the sponsor and cuts its mark out of its own wordmark', () => {
+    const { sponsor } = m.rows.get(s.tournaments).find((t) => t.slug === 'wiosenna')!.presentation;
+    expect(sponsor).toMatchObject({ name: 'Dream Machines', mark: { src: sponsor.slides.find((x) => x.type === 'image')!.content, ratio: 5 } });
+  });
+
   it('takes a bracket match\'s finish time from its mirror when the bracket times are a bulk rewrite', () => {
     expect(byId(matches, 'ub-r1-p1').completedAt).toEqual(new Date('2026-07-12T21:43:24.991Z'));
     expect(m.ctx.findings.filter((f) => f.reason.startsWith('the bracket result time is a bulk rewrite')).map((f) => f.about?.matchId).sort())

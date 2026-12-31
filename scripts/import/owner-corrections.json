@@ -309,7 +309,6 @@
         "sponsor": {
           "name": "Dream Machines",
           "mark": {
-            "src": "https://firebasestorage.googleapis.com/v0/b/tournament-tracker-f35tb.firebasestorage.app/o/tournament-assets%2Fwiosenna%2Fwiosenna-sponsor-674fb1ec-0600-4772-8b6e-ec93ef4bcc33.png?alt=media&token=81b45d4a-c0b6-4644-ad18-062cde15edc0",
             "ratio": 5,
             "x": [0.0565, 0.1765],
             "y": [0.2, 0.8]
