@@ -25,7 +25,11 @@
 .st-title { font-size: 22px; line-height: 1.15; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-heading); text-wrap: balance; }
 .st-desc { max-width: 68ch; margin-top: 12px; padding-left: 16px; border-left: 2px solid var(--accent); font-size: 15px; line-height: 1.6; color: var(--ink-muted); text-wrap: pretty; }
 .st-words > .v9-links { margin-top: 18px; }
-.st-social { display: flex; gap: 4px; margin: 10px 0 0 -7px; } .st-social a { display: grid; place-items: center; width: 35px; height: 32px; color: var(--ink-muted); opacity: .75; transition: opacity 150ms, color 150ms; } .st-social a:is(:hover, :focus-visible) { opacity: 1; color: var(--ink-heading); }
+.st-follow { display: flex; gap: 6px; } .st-follow:empty { display: none; }
+.st-social { display: grid; place-items: center; width: 44px; height: 44px; color: var(--ink-heading); background: var(--wash); transition: background-color 150ms; } .st-social:is(:hover, :focus-visible) { background: var(--accent-wash); }
+.st-follow > a { white-space: nowrap; }
+@media (max-width: 1023px) { .st-follow { gap: 4px; } .st-social { width: 36px; } .st-follow > a:not(.st-social) { padding-inline: 13px; gap: 8px; font-size: 11px; } }
+@media (min-width: 1024px) and (max-width: 1500px) { .st-foot .st-title { font-size: 25px; } }
 .st-small-logo { height: 100%; min-height: 110px; max-height: 190px; }
 
 /* The first screen is the whole window, in every style. The row with the words has one height whatever the moment

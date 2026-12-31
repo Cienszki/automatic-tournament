@@ -1,9 +1,9 @@
 'use client';
 
 // The words of Start's first screen: the tournament's title, its description, and the links row (Discord,
-// Zwiastun, Regulamin, Nagrody, Inne turnieje), and the socials under it.
+// Zwiastun, Regulamin, Nagrody, Inne turnieje), after the Discord button and the socials.
 
-import { ChevronDown, Youtube } from 'lucide-react';
+import { ChevronDown, Play } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useLayoutEffect, useState } from 'react';
 import { CHAMFER_CLIP as CHAMFER } from '@/components/ui/chamfer';
@@ -23,7 +23,6 @@ export function Words({ prizes }: { prizes: boolean }) {
       <h2 className="st-title font-logik-extended-bold">{tournament?.heroTitle || tournament?.name}</h2>
       {description ? <p className="st-desc">{description}</p> : null}
       <LinksRow prizes={prizes} />
-      <Socials />
     </div>
   );
 }
@@ -104,11 +103,10 @@ function Editions() {
   );
 }
 
-/** The other places of the tournament, as icons under the Discord button. */
+/** The other places of the tournament, as icons beside the Discord button, one group with it. */
 function Socials() {
   const links = useSocialLinks().filter((x) => x.key !== 'discord');
-  if (!links.length) return null;
-  return <div className="st-social">{links.map(({ key, name, href, Icon }) => <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}><Icon width={21} height={21} /></a>)}</div>;
+  return links.map(({ key, name, href, Icon }) => <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name} className="st-social"><Icon width={20} height={20} /></a>);
 }
 
 /** Discord, Zwiastun, Regulamin, Nagrody and Inne turnieje, on the first screen. */
@@ -118,12 +116,13 @@ export function LinksRow({ prizes }: { prizes: boolean }) {
   const { tournament } = useTournament();
   return (
     <div className="v9-links flex flex-wrap items-center gap-x-6 gap-y-3 text-[14px] font-semibold" style={{ color: 'var(--ink-heading)' }}>
-      {tournament?.discordUrl && (
-        <a href={tournament.discordUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 px-5 h-11 font-logik-extended-bold text-[12px] uppercase tracking-wider text-white hover:brightness-110" style={{ background: '#5865F2', clipPath: CHAMFER }}>
+      <div className="st-follow">
+        {tournament?.discordUrl && <a href={tournament.discordUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 px-5 h-11 font-logik-extended-bold text-[12px] uppercase tracking-wider text-white hover:brightness-110" style={{ background: '#5865F2', clipPath: CHAMFER }}>
           <DiscordIcon width={18} height={18} />{t('links.discord')}
-        </a>
-      )}
-      {tournament?.trailerUrl && <a href={tournament.trailerUrl} target="_blank" rel="noopener noreferrer" className="v9-link inline-flex items-center gap-2 min-h-[40px]"><Youtube className="w-4 h-4" aria-hidden />{t('links.trailer')}</a>}
+        </a>}
+        <Socials />
+      </div>
+      {tournament?.trailerUrl && <a href={tournament.trailerUrl} target="_blank" rel="noopener noreferrer" className="v9-link inline-flex items-center gap-2 min-h-[40px]"><Play className="w-4 h-4" aria-hidden />{t('links.trailer')}</a>}
       {season.has.rules && <PlaceLink to={{ kind: 'rules' }} className="v9-link inline-flex items-center min-h-[40px]">{t('links.rules')}</PlaceLink>}
       {prizes && season.has.prizes && <PlaceLink to={{ kind: 'prizes' }} className="v9-link inline-flex items-center min-h-[40px]">{t('links.prizes')}</PlaceLink>}
       <Editions />
