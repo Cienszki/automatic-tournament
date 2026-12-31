@@ -375,6 +375,7 @@ The scroll bar stands only on pages that scroll, thin and in the page's colours 
 
 - **Przygotowanie do meczu is not in the navigation and has no tabs of Statystyki.** Its ways in: Przegląd's radar, a match, my team, Terminarz, the search.
 - **Wyścig is out.**
+- **Przegląd's small Elo chart is built like Ranking Elo** (owner, 2026-12-31): by days of games, a long season by its rounds or weeks, every line up to today, equal ratings side by side. The prototype's Przegląd still draws the old one; here this line wins.
 - **Zagraj is not approved.** The quick games (three live ones and ten new) get their own step (S17c); the prototype's are the starting point. Until then the three live games stay as they are.
 - **A whole hero never stands behind a rectangle, comes out of the mist and then moves** without a blink, a shadow of its own or a visible change from picture to film.
 
