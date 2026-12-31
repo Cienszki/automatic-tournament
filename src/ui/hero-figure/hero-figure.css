@@ -43,5 +43,5 @@
 @keyframes hf-shade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .hf-body[data-in]:not([data-in="early"]), .hf-body[data-out], .hf-ghost[data-in] { animation: none; }
-  .hf-body:not([data-in], [data-out], [data-awake]), .hf-body[data-in="early"] { animation-duration: 1ms; }
+  .hf-body:not([data-in], [data-out], [data-awake]), .hf-body[data-in="early"] { opacity: 1; animation: none; }
 }
