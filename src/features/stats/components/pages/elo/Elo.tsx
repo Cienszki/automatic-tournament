@@ -64,11 +64,11 @@ function Upsets({ list }: { list: EloView['upsets'] }) {
     <div>
       <H className="mb-1">{t('elo.upsets')}</H>
       {list.map((u, i) => (
-        <div key={i} className="st-li upset">
+        <div key={i} className="stat-li upset">
           <To to={at.match(u.match)}>
             <Crest club={club(u.winner)} size={32} />
-            <span className="flex-1 min-w-0"><Fit text={club(u.winner)?.name ?? ''} max={15} className="st-name !text-[color:var(--ink)]" /><Fit text={t('elo.beat', { team: club(u.loser)?.name ?? '' })} max={13} min={8} className="st-muted" /></span>
-            <b className="st-mark tabular-nums">{percent(u.chance)}</b>
+            <span className="flex-1 min-w-0"><Fit text={club(u.winner)?.name ?? ''} max={15} className="stat-name !text-[color:var(--ink)]" /><Fit text={t('elo.beat', { team: club(u.loser)?.name ?? '' })} max={13} min={8} className="stat-muted" /></span>
+            <b className="stat-mark tabular-nums">{percent(u.chance)}</b>
           </To>
         </div>
       ))}

@@ -55,7 +55,7 @@ function One({ id, right }: { id: string; right?: boolean }) {
       <Stand hero={p?.hero ?? 0} h="var(--stage)" big className="twin-hero" />
       <span className="twin-who">
         <Face person={p} size="var(--face)" large ring={right ? 'var(--b)' : 'var(--mark)'} />
-        <span className="flex-1 min-w-0"><Fit text={p?.name ?? ''} max={30} min={12} className="st-name" /><Muted className="block">{about(id)}</Muted></span>
+        <span className="flex-1 min-w-0"><Fit text={p?.name ?? ''} max={30} min={12} className="stat-name" /><Muted className="block">{about(id)}</Muted></span>
       </span>
     </To>
   );

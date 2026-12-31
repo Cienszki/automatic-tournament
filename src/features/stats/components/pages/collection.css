@@ -14,7 +14,7 @@
 .coll-tile > b { position: absolute; right: 0; bottom: 0; padding-inline: 4px; font-size: 12px; line-height: 16px; color: #fff; background: rgba(0, 0, 0, .72); }
 .coll-side { --stage: 240px; margin-top: 24px; }
 .coll-count { font-size: 72px; line-height: 1; color: var(--mark); }
-@container st (min-width: 1024px) {
+@container stat (min-width: 1024px) {
   .coll { --head: 132px; flex: 1; min-height: 0; display: flex; gap: 40px; margin-top: 12px; }
   .coll-album { --room: calc(73cqw - 6px); --tall: calc(100cqh - var(--head) - 104px); --w: var(--tile); flex: none; width: 73cqw; }
   .coll-side { --stage: 44cqh; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; margin-top: 0; padding-bottom: 24px; }

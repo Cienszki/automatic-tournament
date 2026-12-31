@@ -41,7 +41,7 @@ export function Fingerprints({ view }: { view: FingerprintsView }) {
         <Wide><Wheel {...{ id: club.id, traits: data.traits, hot, setHot }} /></Wide>
         <Slim><Wheel {...{ id: club.id, traits: data.traits, hot, setHot }} slim /></Slim>
         <div className="fing-side">
-          <To to={at.team(club.id)} className="fing-name"><span className="fing-big"><Fit text={club.name} max="1em" min={18} className="st-name" /></span><Wide><Stand hero={club.hero} w="34cqh" h="30cqh" /></Wide></To>
+          <To to={at.team(club.id)} className="fing-name"><span className="fing-big"><Fit text={club.name} max="1em" min={18} className="stat-name" /></span><Wide><Stand hero={club.hero} w="34cqh" h="30cqh" /></Wide></To>
           <div className="fing-nums">{sides.map(([v, label]) => <Num key={label} v={v} label={label} max={36} />)}</div>
           <div className="fing-facts">
             <Facts title={t('fingerprints.best')} rows={list.slice(0, 4)} setHot={setHot} />
@@ -60,7 +60,7 @@ function Facts({ title, rows, setHot }: { title: string; rows: TraitOf[]; setHot
     <div className="min-w-0">
       <H>{title}</H>
       <ul>{rows.map((x) => (
-        <li key={x.key} className="st-li fing-fact" onMouseEnter={() => setHot(x.key)} onMouseLeave={() => setHot(null)}>
+        <li key={x.key} className="stat-li fing-fact" onMouseEnter={() => setHot(x.key)} onMouseLeave={() => setHot(null)}>
           <b className="fing-place font-logik-extended-bold">{t('placeShort', { place: x.place })}</b><span className="flex-1">{t(`fingerprints.trait.${x.key}`)}</span><span className="tabular-nums">{show(x)}</span>
         </li>
       ))}</ul>
@@ -78,7 +78,7 @@ function Wheel({ id, traits, hot, setHot, slim }: { id: string; traits: Fingerpr
   const slice = (i: number, r: number) => { const [a, b] = [i * step - Math.PI / 2 + 0.02, (i + 1) * step - Math.PI / 2 - 0.02]; return `M${point(a, HOLE)}L${point(a, r)}A${r} ${r} 0 0 1 ${point(b, r)}L${point(b, HOLE)}A${HOLE} ${HOLE} 0 0 0 ${point(a, HOLE)}Z`; };
   const told = traits.find((x) => x.key === hot);
   return (
-    <div className="wheel st-pop" data-slim={slim ? '' : undefined} style={vars({ '--c': club(id)?.color })}>
+    <div className="wheel stat-pop" data-slim={slim ? '' : undefined} style={vars({ '--c': club(id)?.color })}>
       <div className="wheel-in">
         <svg aria-hidden viewBox="-1 -1 2 2" onMouseLeave={() => setHot(null)}>
           {[0.33, 0.66, 1].map((k) => <circle key={k} r={HOLE + (1 - HOLE) * k} vectorEffect="non-scaling-stroke" />)}

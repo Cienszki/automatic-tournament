@@ -16,7 +16,7 @@
 .sc-face { flex: none; display: grid; place-items: center; width: 44px; height: 44px; }
 .sc-topic { display: block; font-size: 17px; }
 .sc-line { display: block; font-size: 13px; line-height: 1.375; color: var(--ink-muted); }
-.sc-clock { position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent); transform-origin: 0 50%; animation: st-draw linear both; }
+.sc-clock { position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent); transform-origin: 0 50%; animation: stat-draw linear both; }
 @container page (max-height: 759px) {
   .sc-topics b { font-size: 18px; }
   .sc-topic { font-size: 13.5px; }

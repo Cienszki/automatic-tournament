@@ -38,7 +38,7 @@ export function Picture({ rows, kind, title, sub, file, site, onDone }: PictureP
   }, [file]);
   return createPortal(
     <div aria-hidden className="tier-off">
-      <div ref={sheet} className="st-colors tier-sheet">
+      <div ref={sheet} className="stat-colors tier-sheet">
         <div className="tier-sheet-head"><b className="font-logik-extended-bold">{title}</b><span>{sub}</span></div>
         {rows.map((r) => (
           <div key={r.tier} className="tier-sheet-row" data-tier-is={r.tier}>

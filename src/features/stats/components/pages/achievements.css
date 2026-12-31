@@ -23,7 +23,7 @@
 .medal-metals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
 .medal-metals > span { display: block; padding-top: 6px; border-top: 3px solid; font-size: 13px; line-height: 1.25; }
 .medal-metals b { font-size: 16px; font-variant-numeric: tabular-nums; }
-@container st (min-width: 1024px) {
+@container stat (min-width: 1024px) {
   .medals { flex: 1; min-height: 0; flex-direction: row; gap: 48px; padding-top: 12px; }
   .medals-all { width: 68%; height: calc(100% - 14px); --least: 60px; --name: 100px; }
   .medal-detail { --tall: max(170px, 42cqh); flex: 1; min-height: 0; overflow: clip; overflow-clip-margin: 60px; }

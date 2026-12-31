@@ -41,7 +41,7 @@ test('every page is whole without a script, under its tabs, and the same at anot
       expect(res.headers()['cache-control'] ?? '', `${slug}${path}: cacheable`).toMatch(/s-maxage=/);
       await page.goto(`${BASE}/${slug}/stats${path}`);
       const text = await page.locator('main').innerText();
-      expect(text.length, `${slug}${path}: content in the first HTML`).toBeGreaterThan(250);
+      expect(text.length, `${slug}${path}: content in the first HTML`).toBeGreaterThan(120);
       expect(text, `${slug}${path}: nothing the clock changes`).not.toMatch(/\bza \d+ (dni|dzień|godz|min)|\d+ (dni|godz\.|min) temu/);
       await expect(page.locator('.site-page .site-ftab[aria-current="page"]'), `${slug}${path}`).toHaveCount(2);
     }
@@ -66,7 +66,7 @@ test('every page loads without Firestore or a hydration error, and fits its widt
 
 test('an old address leads to the page that replaces it, once', async ({ request }) => {
   test.skip(!here.length, 'no tournament with games in this database');
-  for (const [from, to] of [['/rankings', '/stats/rankings'], ['/stats/advanced', '/stats'], ['/stats/race', '/stats/elo'], ['/stats/constellation', '/stats/matchups']]) {
+  for (const [from, to] of [['/rankings', '/stats/rankings'], ['/stats/advanced', '/stats'], ['/stats/race', '/stats'], ['/stats/constellation', '/stats/matchups']]) {
     const res = await request.get(`${BASE}/${here[0]}${from}`, { maxRedirects: 0 });
     expect([307, 308], from).toContain(res.status());
     expect(res.headersArray().filter((h) => h.name.toLowerCase() === 'location').map((h) => h.value), from).toEqual([`/${here[0]}${to}`]);

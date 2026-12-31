@@ -41,10 +41,10 @@
 .lab-who { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
 .lab-value { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .lab-value > span { line-height: 1.25; }
-.lab-value .st-muted { display: block; font-size: 12.5px; }
+.lab-value .stat-muted { display: block; font-size: 12.5px; }
 .lab-value > b { font-size: 24px; font-variant-numeric: tabular-nums; color: var(--mark); }
-@container st (max-width: 1023px) { .lab-chart { --dot: 24px !important; } }
-@container st (min-width: 1024px) {
+@container stat (max-width: 1023px) { .lab-chart { --dot: 24px !important; } }
+@container stat (min-width: 1024px) {
   .lab-study { --tall: 36cqh; flex: 1; min-height: 0; display: flex; margin-top: 12px; }
   .lab-chart { --l: 84px; --r: 16px; flex: none; width: 75%; height: 100%; }
   .lab-plot { touch-action: none; }
@@ -66,5 +66,5 @@
 .lab-place { flex: none; width: 24px; text-align: right; font-variant-numeric: tabular-nums; }
 .lab-table tbody td { text-align: center; font-variant-numeric: tabular-nums; background-clip: padding-box; border: 1px solid transparent; box-shadow: 0 -1px 0 var(--line); }
 .lab-table tbody td[data-on] { font-weight: 700; }
-@container st (max-width: 1023px) { .lab-table { overflow-x: auto; } }
-@container st (min-width: 1024px) { .lab-table { margin-top: 12px; } .lab-table > table { min-width: 0; } .lab-table thead td { width: 236px; } }
+@container stat (max-width: 1023px) { .lab-table { overflow-x: auto; } }
+@container stat (min-width: 1024px) { .lab-table { margin-top: 12px; } .lab-table > table { min-width: 0; } .lab-table thead td { width: 236px; } }

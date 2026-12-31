@@ -38,7 +38,7 @@ function Scattered({ medals, cabinet, broad = cabinet, on, pick, hover }: { meda
         const best = m.holders[0];
         const chosen = m.id === on;
         return (
-          <li key={m.id} className="medal st-pop" style={vars({ '--x1': x, '--y1': y, '--x2': b.x, '--y2': b.y, '--r': r, '--i': i / 2 })}>
+          <li key={m.id} className="medal stat-pop" style={vars({ '--x1': x, '--y1': y, '--x2': b.x, '--y2': b.y, '--r': r, '--i': i / 2 })}>
             <button type="button" aria-pressed={chosen} onClick={() => pick(m.id)} onMouseEnter={hover ? () => pick(m.id) : undefined}
               className="medal-float" style={{ ...vars({ '--t': `${5 + (i % 5)}s`, '--f': i % 2 ? 1 : -1 }), animationDelay: `${-((i * 1.3) % 7)}s` }}>
               <span className="medal-ring">
@@ -63,7 +63,7 @@ function Detail({ medal }: { medal: Medal }) {
   const best = medal.holders[0];
   const rows = phone ? 5 : h === null ? 9 : Math.max(3, Math.floor((h * 0.58 - 176) / 42));
   return (
-    <div className="medal-detail st-fresh">
+    <div className="medal-detail stat-fresh">
       {best && <Stand hero={best.hero} h="var(--tall)" big />}
       <div className="mt-4"><Fit text={s(`achievement.${medal.id}.name`)} max={34} min={16} /></div>
       <p className="medal-asked">{asked(medal.id, medal.thresholds, topTier(medal.byTier))}</p>

@@ -23,7 +23,7 @@ function TeamList({ on, off, pick }: { on: string; off?: string; pick: (team: Pr
     <div className="grid gap-x-4 min-[480px]:grid-cols-2">
       {teams.filter((x) => x.id !== off).map((x) => (
         <button key={x.id} type="button" className="pp-opt" aria-pressed={x.id === on} onClick={() => pick(x)}>
-          <Crest club={x} size={28} /><span className="flex-1 min-w-0"><Fit text={x.name} max={15} style={{ color: 'var(--ink)' }} /></span><span className="tabular-nums text-[13px] st-muted">{x.elo}</span>
+          <Crest club={x} size={28} /><span className="flex-1 min-w-0"><Fit text={x.name} max={15} style={{ color: 'var(--ink)' }} /></span><span className="tabular-nums text-[13px] stat-muted">{x.elo}</span>
         </button>
       ))}
     </div>
@@ -60,7 +60,7 @@ export function MatchInfo({ className = '' }: { className?: string }) {
   const own = captain?.rival && !(captain.team.id === us.team.id && captain.next?.id === match?.id) ? captain : null;
   return (
     <span className={`pp-match ${className}`}>
-      <span className="st-muted">{match ? `${match.when ?? t('noTime')}, ${t('bestOf', { n: match.bestOf })}` : t('notPlanned')}</span>
+      <span className="stat-muted">{match ? `${match.when ?? t('noTime')}, ${t('bestOf', { n: match.bestOf })}` : t('notPlanned')}</span>
       <span className="flex gap-4">
         <button type="button" className="pp-link" onClick={openStart}>{t('otherMatch')}</button>
         {own ? <button type="button" className="pp-link" onClick={() => openPair(own.team, own.rival!)}>{t('nextMatch')}</button>
@@ -85,11 +85,11 @@ export function Head({ help }: { help: () => void }) {
   return (
     <header className="pp-head">
       <Back />
-      <TeamButton side="us" /><span className="st-muted">{t('versus')}</span><TeamButton side="them" />
+      <TeamButton side="us" /><span className="stat-muted">{t('versus')}</span><TeamButton side="them" />
       <MatchInfo />
       <span className="flex-1" />
       <Standins />
-      <button type="button" onClick={help} className="st-quiet" aria-label={t('help.open')} data-tip-title={t('help.open')}><CircleHelp aria-hidden /></button>
+      <button type="button" onClick={help} className="stat-quiet" aria-label={t('help.open')} data-tip-title={t('help.open')}><CircleHelp aria-hidden /></button>
     </header>
   );
 }
@@ -109,7 +109,7 @@ export function Way({ at, go, children }: { at: Step; go: (step: Step) => void; 
         {STEPS.map((step, i) => <li key={step}><button type="button" aria-current={i === now ? 'step' : undefined} data-past={i < now ? '' : undefined} onClick={() => { if (i !== now) mist(() => go(step)); }}><span>{t(`steps.${step}`)}</span></button></li>)}
       </ol>
       {children}
-      {next && <button type="button" className="st-button pp-next" onClick={() => mist(() => go(next))}>{t('steps.next', { step: t(`steps.${next}`) })}<ArrowRight aria-hidden /></button>}
+      {next && <button type="button" className="stat-button pp-next" onClick={() => mist(() => go(next))}>{t('steps.next', { step: t(`steps.${next}`) })}<ArrowRight aria-hidden /></button>}
     </nav>
   );
 }

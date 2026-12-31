@@ -31,7 +31,7 @@ export function SheetText() {
       <div>{sheetView(lines).map((line, k) => (
         <p key={k} data-bold={line.bold ? '' : undefined}>{line.parts.map((x, j) => (typeof x === 'string' ? x : <span key={j} className="pp-sheet-role"><RoleGlyph role={x.role} named={x.short} />{!x.short && roleLabel(x.role)}</span>))}</p>
       ))}</div>
-      <button type="button" className="st-button" onClick={copy}>{done ? <Check aria-hidden /> : <Copy aria-hidden />}{t(done ? 'sheet.copied' : 'sheet.copy')}</button>
+      <button type="button" className="stat-button" onClick={copy}>{done ? <Check aria-hidden /> : <Copy aria-hidden />}{t(done ? 'sheet.copied' : 'sheet.copy')}</button>
     </div>
   );
 }

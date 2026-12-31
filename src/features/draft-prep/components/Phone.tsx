@@ -22,10 +22,10 @@ function Rival({ i, turn }: { i: number; turn: number | null }) {
     <div className="pp-rival">
       <div className="flex items-center gap-3">
         <Face person={slot} size={44} />
-        <span className="flex-1 min-w-0"><Nick slot={slot} max={18} style={{ color: 'var(--ink)' }} /><span className="flex items-center gap-2 text-[13px] st-muted"><RoleGlyph role={slot.role} />{[facts.origin, facts.games].filter(Boolean).join(', ')}{ready && <DataDot pm={pm} />}</span></span>
-        {turn !== null && <span className="text-right text-[13px] st-muted">{t('player.pick', { n: turn })}</span>}
+        <span className="flex-1 min-w-0"><Nick slot={slot} max={18} style={{ color: 'var(--ink)' }} /><span className="flex items-center gap-2 text-[13px] stat-muted"><RoleGlyph role={slot.role} />{[facts.origin, facts.games].filter(Boolean).join(', ')}{ready && <DataDot pm={pm} />}</span></span>
+        {turn !== null && <span className="text-right text-[13px] stat-muted">{t('player.pick', { n: turn })}</span>}
       </div>
-      <div className="pp-rival-heroes">{ready && topHeroes(pm, 5).map((hero) => { const { games } = gamesWith(pm, hero); return <span key={hero} className="min-w-0"><HeroPic hero={hero} /><HeroWord hero={hero} max={12} /><span className="block text-[12px] st-muted">{games ? t('hero.games', { n: games }) : t('hero.inMeta')}</span></span>; })}</div>
+      <div className="pp-rival-heroes">{ready && topHeroes(pm, 5).map((hero) => { const { games } = gamesWith(pm, hero); return <span key={hero} className="min-w-0"><HeroPic hero={hero} /><HeroWord hero={hero} max={12} /><span className="block text-[12px] stat-muted">{games ? t('hero.games', { n: games }) : t('hero.inMeta')}</span></span>; })}</div>
     </div>
   );
 }
@@ -42,7 +42,7 @@ function Drafts() {
   const t = usePrepWords();
   const past = usePastDrafts();
   if (!past) return null;
-  if (!past.drafts.length) return <p className="st-muted">{t('drafts.nonePhone')}</p>;
+  if (!past.drafts.length) return <p className="stat-muted">{t('drafts.nonePhone')}</p>;
   return <div className="flex flex-col gap-5"><Tally title={t('drafts.bans')} heroes={past.bans.slice(0, 5)} width={62} /><Tally title={t('drafts.picks')} heroes={past.picks.slice(0, 5)} width={62} /><Tally title={t('drafts.first')} heroes={past.first} width={62} /></div>;
 }
 
@@ -56,14 +56,14 @@ export function Phone({ step, go }: { step: Step; go: (step: Step) => void }) {
   const view: View = VIEWS.find((v) => v === step) ?? 'players';
   return (
     <div>
-      <div className="flex items-center gap-3"><TeamButton side="us" slim /><span className="st-muted">{t('versus')}</span><TeamButton side="them" slim /></div>
+      <div className="flex items-center gap-3"><TeamButton side="us" slim /><span className="stat-muted">{t('versus')}</span><TeamButton side="them" slim /></div>
       <MatchInfo className="mt-2" />
       <Words<View> className="my-3 !gap-x-7" items={[['players', t('rivals')], ['drafts', t('draftsPhone')], ['sheet', t('steps.sheet')]]} on={view} pick={go} />
       {view === 'players' && <Rivals />}
       {view === 'drafts' && <Drafts />}
       {view === 'sheet' && <SheetText />}
-      <p className="mt-5 text-[13px] st-muted">{t('phoneNote')}</p>
-      {!signedIn && <p className="mt-1 text-[13px] st-muted">{t('signInPhone')}</p>}
+      <p className="mt-5 text-[13px] stat-muted">{t('phoneNote')}</p>
+      {!signedIn && <p className="mt-1 text-[13px] stat-muted">{t('signInPhone')}</p>}
     </div>
   );
 }

@@ -22,11 +22,11 @@
 .stk-heroes > span { position: absolute; top: 6px; width: var(--icon); transform: translateX(-50%); }
 .stk-list { min-width: 0; }
 .stk-list > ol { margin-top: 8px; }
-.stk-list .st-li { height: 42px; }
+.stk-list .stat-li { height: 42px; }
 .stk-spark { flex: none; width: 56px; height: 16px; overflow: visible; }
 .stk-change { width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
 .stk-price-of { width: 48px; text-align: right; font-size: 17px; font-variant-numeric: tabular-nums; }
-@container st (min-width: 1024px) {
+@container stat (min-width: 1024px) {
   .stk { --face: 100px; flex: 1; min-height: 0; flex-direction: row; gap: 48px; margin-top: 0; padding-top: 16px; }
   .stk-line { flex: none; width: 62%; display: flex; flex-direction: column; }
   .stk-chart { flex: 1; min-height: 0; height: auto; margin-bottom: 84px; }

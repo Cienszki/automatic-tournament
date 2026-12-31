@@ -56,10 +56,10 @@ function One({ hero: h }: { hero: HeroStat }) {
   const { phone, h: height } = useFormOf();
   const rows = phone ? 4 : height === null ? h.players.length : Math.max(2, Math.floor((height * 0.58 - 230) / 40));
   return (
-    <div className="wall-one st-fresh">
+    <div className="wall-one stat-fresh">
       <Stand hero={h.id} h="var(--stage)" big />
       <span className="block mt-5"><Fit text={hero(h.id)} max={42} min={18} /></span>
-      <div className="mt-3 flex gap-7"><Num v={h.picks} label={t('picksWord', { n: h.picks })} max={34} /><Num v={h.bans} label={t('bansWord', { n: h.bans })} max={34} /><Num v={<span className="st-mark">{h.picks ? percent(rate(h)) : '–'}</span>} label={t('won')} max={34} /></div>
+      <div className="mt-3 flex gap-7"><Num v={h.picks} label={t('picksWord', { n: h.picks })} max={34} /><Num v={h.bans} label={t('bansWord', { n: h.bans })} max={34} /><Num v={<span className="stat-mark">{h.picks ? percent(rate(h)) : '–'}</span>} label={t('won')} max={34} /></div>
       <Rows className="mt-4" h={40} rows={h.players.slice(0, rows).map(([id, games, wins]) => ({ id, player: id, value: `${wins}:${games - wins}` }))} />
     </div>
   );

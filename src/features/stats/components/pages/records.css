@@ -12,7 +12,7 @@
 @container (max-height: 250px) { .rec-next { display: none; } }
 @container (max-height: 229px) { .rec-who { --face: 36px; } }
 @container (max-height: 200px) { .rec-rival { display: none; } }
-@container st (min-width: 1024px) {
+@container stat (min-width: 1024px) {
   .recs { flex: 1; min-height: 0; display: grid; margin-top: 0; column-gap: 40px; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
   .rec { height: calc((100cqh - 60px) / var(--lines)); }
   .rec[data-last] { border-bottom: 0; }

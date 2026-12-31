@@ -45,19 +45,19 @@ export function StatsPage({ children, className = '', style }: { children: React
     return () => watcher.disconnect();
   }, []);
   return (
-    <div ref={pane} className="st-pane">
-      <FormContext.Provider value={now}><div ref={inner} className={`st ${className}`} style={style}>{children}</div></FormContext.Provider>
+    <div ref={pane} className="stat-pane">
+      <FormContext.Provider value={now}><div ref={inner} className={`stat ${className}`} style={style}>{children}</div></FormContext.Provider>
     </div>
   );
 }
 
 /** Only in the computer's form. */
 export function Wide({ children }: { children: ReactNode }) {
-  return useContext(FormContext).form === 'slim' ? null : <div className="st-wide">{children}</div>;
+  return useContext(FormContext).form === 'slim' ? null : <div className="stat-wide">{children}</div>;
 }
 /** Only on a phone. */
 export function Slim({ children }: { children: ReactNode }) {
-  return useContext(FormContext).form === 'wide' ? null : <div className="st-slim">{children}</div>;
+  return useContext(FormContext).form === 'wide' ? null : <div className="stat-slim">{children}</div>;
 }
 
 /** The size of a box, measured after the page is shown and again whenever it changes; null before. */

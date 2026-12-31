@@ -20,7 +20,7 @@ export function Feature({ kind, hero, crest, title, value, children }: { kind: '
     <>
       <div className="feat-hero" data-kind={kind}>{crest ?? <Stand hero={hero} h="100%" big lazy wide={1} />}</div>
       <div className="feat" data-kind={kind}>
-        <div className="feat-in st-up">
+        <div className="feat-in stat-up">
           <span className="feat-title"><Big text={title} min={14} /></span>
           <span className="feat-value"><Big text={value} className="!text-[color:var(--mark)] !leading-none" /></span>
           {children}
@@ -48,11 +48,11 @@ export function StageRankings({ view, held, slim }: StageProps) {
   return (
     <>
       <StageHead page="rankingi" link={t('overview.to.rankings')} slim={slim}><Kicker>{t('overview.perGame')}</Kicker></StageHead>
-      <Feature key={key} kind="rank" hero={hero} crest={teams ? <span className="feat-crest st-pop"><Crest club={club(top.id)} size="var(--crest)" /></span> : undefined} title={titleOf(key)} value={top.points.toFixed(1)}>
+      <Feature key={key} kind="rank" hero={hero} crest={teams ? <span className="feat-crest stat-pop"><Crest club={club(top.id)} size="var(--crest)" /></span> : undefined} title={titleOf(key)} value={top.points.toFixed(1)}>
         <To to={to(top.id)} className="feat-who">
           {!teams && <Face person={person(top.id)} size="var(--face)" large />}
           <span className="flex-1 min-w-0">
-            <span className="feat-name"><Big text={nameOf(top.id)} className="st-name" /></span>
+            <span className="feat-name"><Big text={nameOf(top.id)} className="stat-name" /></span>
             {!teams && <span className="block text-[15px] leading-snug">{clubOf(top.id)?.name}{hero > 0 && <Muted className="block">{t('overview.plays', { hero: heroName(hero) })}</Muted>}</span>}
           </span>
         </To>
@@ -62,7 +62,7 @@ export function StageRankings({ view, held, slim }: StageProps) {
               <To to={to(r.id)}>
                 <span className="feat-place">{t('placeShort', { place: k + 2 })}</span>
                 {teams ? <Crest club={club(r.id)} size="var(--small)" /> : <Face person={person(r.id)} size="var(--small)" />}
-                <span className="flex-1 min-w-0 text-[16px]"><Big text={nameOf(r.id)} min={9} className="st-name !text-[color:var(--ink)]" /></span>
+                <span className="flex-1 min-w-0 text-[16px]"><Big text={nameOf(r.id)} min={9} className="stat-name !text-[color:var(--ink)]" /></span>
                 <b className="font-logik-extended-bold">{r.points.toFixed(1)}</b>
               </To>
             </li>
@@ -94,9 +94,9 @@ export function StageRecords({ view, held, slim }: StageProps) {
       <Feature key={key} kind="record" hero={best.hero} title={s(`name.${key}`)} value={metric(key).fmt(best.value)}>
         <To to={at.player(best.player)} className="feat-who">
           <Face person={person(best.player)} size="var(--face)" large />
-          <span className="flex-1 min-w-0"><span className="feat-name"><Big text={person(best.player)?.name ?? ''} className="st-name" /></span><span className="block text-[16px]">{club(best.team)?.name}</span></span>
+          <span className="flex-1 min-w-0"><span className="feat-name"><Big text={person(best.player)?.name ?? ''} className="stat-name" /></span><span className="block text-[16px]">{club(best.team)?.name}</span></span>
         </To>
-        <To to={at.match(best.match)} className="feat-match"><Muted className="st-name">{line}</Muted></To>
+        <To to={at.match(best.match)} className="feat-match"><Muted className="stat-name">{line}</Muted></To>
       </Feature>
       <Turns items={list.map((x) => ({ key: x.key, label: s(`name.${x.key}`), value: metric(x.key).fmt(x.best.value) }))} on={i} pick={pick} />
     </>

@@ -31,7 +31,7 @@ export function Leaders({ view }: { view: LeadersView }) {
   return (
     <StatsPage>
       <div className="lead">
-        <Slim><Words label={t('statistics')} items={named(LEADER_KEYS)} on={key} pick={setKey} className="st-scroll" /></Slim>
+        <Slim><Words label={t('statistics')} items={named(LEADER_KEYS)} on={key} pick={setKey} className="stat-scroll" /></Slim>
         <Wide>
           <div className="lead-stats">
             {LEADER_GROUPS.map(([group, keys]) => <div key={group}><H>{s(`group.${group}`)}</H><Words label={s(`group.${group}`)} items={named(keys)} on={key} pick={setKey} className="!gap-x-4 !gap-y-0" /></div>)}

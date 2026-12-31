@@ -28,7 +28,7 @@ function Games({ pm, hero, window }: { pm: PlayerModel; hero: number; window: Wi
   const { games, wins } = gamesWith(pm, hero, window);
   return (
     <span className="pp-games" {...heroNote(pm, hero, window)}>
-      <span className={games ? undefined : 'st-muted'}>{games || '–'}</span>
+      <span className={games ? undefined : 'stat-muted'}>{games || '–'}</span>
       {games > 0 && <span className="pp-share" style={{ color: tone(games, wins / games) }}>{percent(wins / games)}</span>}
     </span>
   );
@@ -40,7 +40,7 @@ export function Pool({ pm, h, cols, slant }: { pm: PlayerModel; h: number; cols:
   const room = h - HEAD;
   const n = Math.max(3, Math.min(MOST, Math.floor(room / LOW)));
   const row = Math.min(HIGH, room / n);
-  if (!pm.p.heroes.size) return <p className="pt-4 max-w-[46ch] st-muted" style={at(slant, h / 2)}>{t('player.noGames')}</p>;
+  if (!pm.p.heroes.size) return <p className="pt-4 max-w-[46ch] stat-muted" style={at(slant, h / 2)}>{t('player.noGames')}</p>;
   const grid = { gridTemplateColumns: `minmax(0, 1fr) repeat(4, ${cols}px) 58px` };
   const head = (key: Sort) => (
     <button key={key} type="button" aria-pressed={sort === key} className="pp-sort" data-tip-title={t(`window.${key}Tip`)} onClick={() => mist(() => setSort(key))}>{sort === key && <ChevronDown aria-hidden />}{t(`window.${key}`)}</button>
@@ -79,11 +79,11 @@ export function Stops({ pm, h, slant }: { pm: PlayerModel; h: number; slant: Sla
   return (
     <>
       <b style={at(slant, full + 28)}>{t('player.stop')}</b>
-      {!stops.length && <p className="pt-2 pb-6 st-muted" style={at(slant, 28)}>{t('player.noStops')}</p>}
+      {!stops.length && <p className="pt-2 pb-6 stat-muted" style={at(slant, 28)}>{t('player.noStops')}</p>}
       {stops.map((stop, k) => (
         <div key={stop.hero} className="pp-row flex items-center gap-4" style={{ height: row, ...at(slant, full - row * (k + 0.5)) }} {...note(t('player.ban', { hero: heroName(stop.hero) }), stop.parts.map((p) => say(p.label)).join(', '))}>
           <HeroPic hero={stop.hero} width={`min(150px, ${(row - 16) * 1.78}px, 50%)`} />
-          <span className="flex-1 min-w-0"><Fit text={heroName(stop.hero)} max={19} min={10} style={{ color: 'var(--ink)' }} /><span className="block text-[13px] leading-tight mt-1 st-muted">{why(stop)}</span></span>
+          <span className="flex-1 min-w-0"><Fit text={heroName(stop.hero)} max={19} min={10} style={{ color: 'var(--ink)' }} /><span className="block text-[13px] leading-tight mt-1 stat-muted">{why(stop)}</span></span>
         </div>
       ))}
     </>

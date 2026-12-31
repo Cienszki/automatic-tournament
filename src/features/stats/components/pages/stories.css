@@ -4,7 +4,7 @@
 .tale-bars > button:not(.tale-hold) { flex: 1; padding-block: 8px; }
 .tale-bars > button > span { position: relative; display: block; height: 3px; overflow: hidden; background: var(--line-strong); }
 .tale-bars > button > span[data-past] { background: var(--accent-ink); }
-.tale-bars i { position: absolute; inset: 0; background: var(--accent-ink); transform-origin: 0 50%; animation: st-draw 6s linear both; }
+.tale-bars i { position: absolute; inset: 0; background: var(--accent-ink); transform-origin: 0 50%; animation: stat-draw 6s linear both; }
 .tale-bars i[data-held] { animation: none; }
 .tale-bars > button:focus-visible { outline: 2px solid var(--accent-ink); }
 .tale-hold { margin-left: 8px; }
@@ -12,7 +12,7 @@
 .tale-page { --alone: 150px; --who: 56px; position: relative; display: block; width: 100%; height: 560px; text-align: left; outline: none; }
 .tale-page:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
 .tale-hero { position: absolute; display: block; right: -6%; bottom: 0; width: 92%; height: 300px; }
-.tale-hero > .st-floor { left: 14%; right: 14%; height: 36px; }
+.tale-hero > .stat-floor { left: 14%; right: 14%; height: 36px; }
 .tale-crest { display: grid; place-items: center; }
 .tale-words { position: relative; display: flex; flex-direction: column; height: 100%; }
 .tale-kicker { display: block; font-size: 20px; }
@@ -28,7 +28,7 @@
 .tale-turn:is(:hover, :focus-visible) { border-color: var(--accent-ink); background: linear-gradient(180deg, var(--accent-wash), transparent); }
 .tale-neighbour { display: none; min-width: 0; }
 .tale-neighbour > b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@container st (min-width: 1024px) {
+@container stat (min-width: 1024px) {
   .tale { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-block: 16px 12px; }
   .tale-page { --alone: 320px; --who: 88px; flex: 1; min-height: 0; height: auto; }
   .tale-hero { right: 2%; top: 2%; bottom: 8px; width: 48%; height: auto; }

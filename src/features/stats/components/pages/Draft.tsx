@@ -14,7 +14,7 @@ export function Draft({ view }: { view: DraftView }) {
   const t = useWords();
   const [on, setOn] = useState(() => Math.max(0, view.steps.findIndex((s) => s.pick)));
   const step = view.steps[on];
-  if (!step) return <StatsPage><p className="pt-10 st-muted">{t('draft.none')}</p></StatsPage>;
+  if (!step) return <StatsPage><p className="pt-10 stat-muted">{t('draft.none')}</p></StatsPage>;
   const strip = (first: boolean) => (
     <div className="draft-strip">
       {view.steps.map((s, i) => (
@@ -46,7 +46,7 @@ function Step({ step, firstWins }: { step: DraftView['steps'][number]; firstWins
   const [first, ...rest] = step.heroes;
   const rows = phone ? 6 : h === null ? 14 : Math.max(4, Math.floor((h - 390) / 42));
   return (
-    <div className="draft-one st-fresh">
+    <div className="draft-one stat-fresh">
       <Stand hero={first?.[0] ?? 0} h="var(--stage)" big />
       <div className="draft-word">
         <span className="draft-name"><Fit text={t(step.pick ? 'draft.pick' : 'draft.ban', { no: step.no })} max="1em" /></span>
@@ -55,7 +55,7 @@ function Step({ step, firstWins }: { step: DraftView['steps'][number]; firstWins
       </div>
       <div className="min-w-0">
         <Rows h="var(--row-h)" rows={rest.slice(0, rows).map(([id, n]) => ({ id: String(id), hero: id, value: `${n}×`, bar: n / (first?.[1] || 1), to: null }))} />
-        <p className="mt-4">{t.rich('draft.firstWins', { share: percent(firstWins), b: (x) => <b className="st-mark">{x}</b> })}</p>
+        <p className="mt-4">{t.rich('draft.firstWins', { share: percent(firstWins), b: (x) => <b className="stat-mark">{x}</b> })}</p>
       </div>
     </div>
   );

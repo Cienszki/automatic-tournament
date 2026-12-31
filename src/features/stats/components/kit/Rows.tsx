@@ -30,7 +30,7 @@ export interface RowsProps { rows: Row[]; /** A row's height: pixels, or a lengt
 
 export function Rows({ rows, h = 44, cols = 1, gap = 40, on, pick, hover, subs = true, className = '' }: RowsProps) {
   return (
-    <ol data-keep={pick ? '' : undefined} className={`st-rows ${className}`} style={vars({ '--cols': cols, '--rows': Math.ceil(rows.length / cols), '--row': typeof h === 'number' ? `${h}px` : h, '--gap': `${gap}px` })}>
+    <ol data-keep={pick ? '' : undefined} className={`stat-rows ${className}`} style={vars({ '--cols': cols, '--rows': Math.ceil(rows.length / cols), '--row': typeof h === 'number' ? `${h}px` : h, '--gap': `${gap}px` })}>
       {rows.map((row) => <Item key={row.id} {...{ row, on, pick, hover, subs }} />)}
     </ol>
   );
@@ -43,22 +43,22 @@ function Item({ row, on, pick, hover, subs }: { row: Row } & Pick<RowsProps, 'on
   const size = 'min(36px, var(--row) - 10px)';
   const inner = (
     <>
-      {row.place !== undefined && <span className="st-row-place">{row.place}</span>}
+      {row.place !== undefined && <span className="stat-row-place">{row.place}</span>}
       {p ? <Face person={p} size={size} /> : c ? <Crest club={c} size={size} /> : row.hero ? <HeroIcon hero={row.hero} size={size} /> : null}
-      <span className="st-row-name">
-        <Fit text={row.name ?? p?.name ?? c?.name ?? hero(row.hero ?? 0)} max={16} className="st-name !font-semibold !text-[color:var(--ink)]" />
-        {subs && row.sub && <Fit text={row.sub} max={13} className="st-row-sub" />}
+      <span className="stat-row-name">
+        <Fit text={row.name ?? p?.name ?? c?.name ?? hero(row.hero ?? 0)} max={16} className="stat-name !font-semibold !text-[color:var(--ink)]" />
+        {subs && row.sub && <Fit text={row.sub} max={13} className="stat-row-sub" />}
       </span>
-      {row.value !== undefined && <span className="st-row-value font-logik-extended-bold">{row.value}</span>}
+      {row.value !== undefined && <span className="stat-row-value font-logik-extended-bold">{row.value}</span>}
     </>
   );
   const chosen = on === row.id;
   return (
-    <li className="st-li" data-on={chosen ? '' : undefined}>
+    <li className="stat-li" data-on={chosen ? '' : undefined}>
       {pick
-        ? <button type="button" aria-pressed={chosen} className="st-row" onClick={() => { if (!chosen) mist(() => pick(row.id)); }} onMouseEnter={hover ? () => pick(row.id) : undefined}>{inner}</button>
-        : <To to={row.to !== undefined ? row.to : p ? at.player(p.id) : at.team(c?.id)} className="st-row">{inner}</To>}
-      {row.bar !== undefined && <span aria-hidden className="st-bar" style={{ width: `${Math.max(0, Math.min(1, row.bar)) * 100}%`, ...vars({ '--c': row.color }) }} />}
+        ? <button type="button" aria-pressed={chosen} className="stat-row" onClick={() => { if (!chosen) mist(() => pick(row.id)); }} onMouseEnter={hover ? () => pick(row.id) : undefined}>{inner}</button>
+        : <To to={row.to !== undefined ? row.to : p ? at.player(p.id) : at.team(c?.id)} className="stat-row">{inner}</To>}
+      {row.bar !== undefined && <span aria-hidden className="stat-bar" style={{ width: `${Math.max(0, Math.min(1, row.bar)) * 100}%`, ...vars({ '--c': row.color }) }} />}
     </li>
   );
 }
@@ -74,10 +74,10 @@ export function usePager<T>(list: readonly T[], per: number, key = ''): { rows: 
   const pages = Math.max(1, Math.ceil(list.length / Math.max(1, per)));
   const at = Math.min(page, pages - 1);
   const pager = pages < 2 ? null : (
-    <span data-keep="" className="st-pager">
-      <button type="button" aria-label={t('previous')} className="st-quiet" disabled={at === 0} onClick={() => mist(() => setPage(at - 1))}><ChevronLeft aria-hidden /></button>
+    <span data-keep="" className="stat-pager">
+      <button type="button" aria-label={t('previous')} className="stat-quiet" disabled={at === 0} onClick={() => mist(() => setPage(at - 1))}><ChevronLeft aria-hidden /></button>
       <Muted>{t('pageOf', { n: at + 1, all: pages })}</Muted>
-      <button type="button" aria-label={t('next')} className="st-quiet" disabled={at >= pages - 1} onClick={() => mist(() => setPage(at + 1))}><ChevronRight aria-hidden /></button>
+      <button type="button" aria-label={t('next')} className="stat-quiet" disabled={at >= pages - 1} onClick={() => mist(() => setPage(at + 1))}><ChevronRight aria-hidden /></button>
     </span>
   );
   return { rows: list.slice(at * per, (at + 1) * per), from: at * per, pager };

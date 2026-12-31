@@ -33,7 +33,7 @@ export function Table({ things, kind, axes }: { things: readonly Thing[]; kind: 
       <table>
         <thead>
           <tr><td />{cols.map((c) => (
-            <th key={c.key} scope="col" aria-sort={c.key === by ? (up ? 'ascending' : 'descending') : undefined} className="st-words" data-tip-title={c.label} data-tip={t(c.low ? 'lab.noteLow' : 'lab.noteOf', { note: c.note, unit: c.unitText })}>
+            <th key={c.key} scope="col" aria-sort={c.key === by ? (up ? 'ascending' : 'descending') : undefined} className="stat-words" data-tip-title={c.label} data-tip={t(c.low ? 'lab.noteLow' : 'lab.noteOf', { note: c.note, unit: c.unitText })}>
               <button type="button" aria-pressed={c.key === by} onClick={() => press(c.key)}>{c.label}{c.key === by && <Arrow aria-hidden />}</button>
             </th>
           ))}</tr>

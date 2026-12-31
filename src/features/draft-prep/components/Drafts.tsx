@@ -14,7 +14,7 @@ import { usePrep, usePrepSeason } from './prep-state';
 export function Tally({ title, heroes, width }: { title: string; heroes: readonly [number, number][]; width: number }) {
   return (
     <div>
-      <span className="text-[12.5px] st-muted">{title}</span>
+      <span className="text-[12.5px] stat-muted">{title}</span>
       <span className="flex gap-1.5 mt-1.5">{heroes.length ? heroes.map(([hero, n]) => <span key={hero} className="block text-center" {...note(`${heroName(hero)}: ${n}×`)}><HeroPic hero={hero} width={width} /><span className="block text-[13px] tabular-nums mt-0.5">{n}×</span></span>) : '–'}</span>
     </div>
   );
@@ -53,7 +53,7 @@ function Game({ draft, height, two, w }: { draft: PastDraft; height: number; two
         <Crest club={opponent} size={34} />
         <span className="flex-1 min-w-0">
           <Fit text={opponent?.name ?? '?'} max={16} style={{ color: 'var(--ink)' }} />
-          <span className="block text-[12.5px] st-muted"><b style={{ color: draft.won ? 'var(--win)' : 'var(--loss)' }}>{t(draft.won ? 'drafts.won' : 'drafts.lost')}</b>, {t(draft.began ? 'drafts.startedIt' : 'drafts.second')}, {formatDay(draft.start * 1000, 'short', dates)}</span>
+          <span className="block text-[12.5px] stat-muted"><b style={{ color: draft.won ? 'var(--win)' : 'var(--loss)' }}>{t(draft.won ? 'drafts.won' : 'drafts.lost')}</b>, {t(draft.began ? 'drafts.startedIt' : 'drafts.second')}, {formatDay(draft.start * 1000, 'short', dates)}</span>
         </span>
       </span>
       <span className="flex-1 min-w-0 flex flex-col gap-1.5" style={{ maxWidth: two ? ((height / 2 - 14) * 1.78 * 16) / 1.5 : undefined }}>
@@ -68,7 +68,7 @@ export function TheirDrafts() {
   const { them } = usePrep();
   const [box, room] = useRoom<HTMLDivElement>();
   const past = usePastDrafts();
-  if (past && !past.drafts.length) return <p className="pt-8 text-[16px] max-w-[60ch] st-muted">{t('drafts.none', { team: them.team.name })}</p>;
+  if (past && !past.drafts.length) return <p className="pt-8 text-[16px] max-w-[60ch] stat-muted">{t('drafts.none', { team: them.team.name })}</p>;
   const { w, h } = room ?? { w: 0, h: 0 };
   const two = w < TWO_ROWS;
   const free = h - HEAD - FOOT;
@@ -79,11 +79,11 @@ export function TheirDrafts() {
     <div ref={box} className="h-full overflow-hidden">
       {past && room && <>
         <div className="flex items-start justify-between gap-6" style={{ height: HEAD }}>
-          <span className="shrink-0"><span className="block font-logik-extended-bold tabular-nums text-[34px] leading-none">{past.wins}:{past.drafts.length - past.wins}</span><span className="block mt-1.5 text-[13px] st-muted">{t('drafts.began', { n: past.began, all: past.drafts.length })}</span></span>
+          <span className="shrink-0"><span className="block font-logik-extended-bold tabular-nums text-[34px] leading-none">{past.wins}:{past.drafts.length - past.wins}</span><span className="block mt-1.5 text-[13px] stat-muted">{t('drafts.began', { n: past.began, all: past.drafts.length })}</span></span>
           <Tally title={t('drafts.bans')} heroes={past.bans} width={picture} /><Tally title={t('drafts.picks')} heroes={past.picks} width={picture} /><Tally title={t('drafts.first')} heroes={past.first} width={picture} />
         </div>
         {past.drafts.slice(0, fit).map((d) => <Game key={d.id} draft={d} height={height} two={two} w={w} />)}
-        {past.drafts.length > fit && <p className="pt-1.5 text-[13px] st-muted">{t('drafts.older', { n: past.drafts.length - fit })}</p>}
+        {past.drafts.length > fit && <p className="pt-1.5 text-[13px] stat-muted">{t('drafts.older', { n: past.drafts.length - fit })}</p>}
       </>}
     </div>
   );

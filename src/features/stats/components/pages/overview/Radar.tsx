@@ -34,7 +34,7 @@ export function Radar({ radar, slim }: { radar: OverviewView['radar']; slim?: bo
   return (
     <To to={to} aria-label={t('overview.prep.title')} className="radar group" data-slim={slim ? '' : undefined}>
       <span className="radar-words">
-        {!slim && <span className="radar-title"><Big text={t('overview.prep.title')} lines={2} className="st-name !text-[color:var(--ink-heading)]" /></span>}
+        {!slim && <span className="radar-title"><Big text={t('overview.prep.title')} lines={2} className="stat-name !text-[color:var(--ink-heading)]" /></span>}
         <span className="radar-line">{t('overview.prep.line')}</span>
         <span className="radar-go">{t('overview.prep.go')}<ChevronRight aria-hidden className="transition-transform group-hover:translate-x-0.5" /></span>
       </span>

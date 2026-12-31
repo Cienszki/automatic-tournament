@@ -53,7 +53,7 @@ export function StageHeroes({ view: { heroes }, slim }: StageProps) {
           return (
             <span key={h.hero} className="contents" data-first={p.n ? undefined : ''}>
               <span className="line-hero" style={vars({ '--x': p.x, '--w': p.w, '--h': p.h, '--z': p.z })}><Stand hero={h.hero} h="100%" wide={1} i={Math.abs(i - 2) * 2} big={!p.n} lazy /></span>
-              <span className="line-words st-up" style={vars({ '--x': p.x })}>
+              <span className="line-words stat-up" style={vars({ '--x': p.x })}>
                 <span className="line-times"><Big text={times(h)} className={p.n ? '!leading-none' : '!text-[color:var(--mark)] !leading-none'} /></span>
                 <span className="line-name"><Big text={hero(h.hero)} /></span>
                 <Muted className="block text-[13px]">{t('overview.picks', { n: h.picks })} · {t('overview.bans', { n: h.bans })}</Muted>
@@ -96,19 +96,19 @@ export function StageAchievements({ view: { achievements: { lit, total, rare } }
     <>
       <StageHead page="osiagniecia" link={t('overview.to.achievements')} slim={slim}>{!slim && <Kicker>{t('overview.reached', { n: lit, all: total })}</Kicker>}</StageHead>
       <div className="rare">
-        <div key={`ring ${a.id}`} className="rare-ring st-pop" style={vars({ '--metal': metal(a.tier) })}>
+        <div key={`ring ${a.id}`} className="rare-ring stat-pop" style={vars({ '--metal': metal(a.tier) })}>
           <Ring byTier={a.byTier} width={4.4} />
           <Stand hero={a.hero} h="114%" w="106%" wide={1} big lazy />
         </div>
         {/* The list keeps its place whatever is above it, so pointing at a row never moves the rows. */}
         <div className="rare-side">
-          <div key={a.id} className="rare-words st-up">
+          <div key={a.id} className="rare-words stat-up">
             <span className="rare-name"><Big text={s(`achievement.${a.id}.name`)} min={18} lines={2} /></span>
             <p className="rare-asked">{asked(a.id, a.thresholds, a.tier)}</p>
             <To to={at.player(a.player)} className="feat-who mt-6">
               <Face person={person(a.player)} size="var(--face)" ring={metal(a.tier)} large />
               <span className="flex-1 min-w-0">
-                <span className="feat-name"><Big text={person(a.player)?.name ?? ''} className="st-name" /></span>
+                <span className="feat-name"><Big text={person(a.player)?.name ?? ''} className="stat-name" /></span>
                 <span className="block text-[15px]">{clubOf(a.player)?.name}</span>
                 <Muted className="block text-[15px]">{t('overview.holders', { n: a.byTier[a.tier], metal: String(a.tier), name: s(`metal.${a.tier}`) })}</Muted>
               </span>

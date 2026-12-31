@@ -10,8 +10,8 @@ interface Transition { finished: Promise<void>; ready: Promise<void>; updateCall
 let running: Transition | null = null;
 
 function nameKept(on: boolean): void {
-  document.querySelectorAll<HTMLElement>('.st [data-keep]').forEach((el, i) => {
-    if (on) { el.style.setProperty('view-transition-name', `st-keep-${i}`); el.style.setProperty('view-transition-class', 'st-keep'); return; }
+  document.querySelectorAll<HTMLElement>('.stat [data-keep]').forEach((el, i) => {
+    if (on) { el.style.setProperty('view-transition-name', `stat-keep-${i}`); el.style.setProperty('view-transition-class', 'stat-keep'); return; }
     el.style.removeProperty('view-transition-name');
     el.style.removeProperty('view-transition-class');
   });
