@@ -1,0 +1,17 @@
+.match-heroes { flex-wrap: nowrap; gap: 0 8px; padding-top: 12px; overflow-x: auto; scrollbar-width: none; }
+@container st (max-width: 1023px) { .match-more { display: none; } }
+.match { --stage: 280px; display: flex; flex-direction: column; gap: 32px; margin-top: 16px; }
+.match-one { min-width: 0; text-align: center; }
+.match-side { min-width: 0; }
+.match-title { margin-bottom: 4px; font-size: 19px; }
+.match-row { display: flex; align-items: center; gap: 16px; width: 100%; height: 60px; text-align: left; outline: none; }
+.match-row > * { position: relative; }
+.match-row:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.match-row > b { font-size: 24px; font-variant-numeric: tabular-nums; }
+@container st (min-width: 1024px) {
+  .match { --stage: calc(100cqh - 226px); flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr minmax(0, 1.25fr) 1fr; gap: 0 40px; margin-top: 0; }
+  .match-one { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 16px; }
+  .match-side { align-self: center; }
+  .match-side[data-left], .match-side[data-left] .match-row { text-align: right; }
+  .match-side[data-left] .match-row { flex-direction: row-reverse; }
+}

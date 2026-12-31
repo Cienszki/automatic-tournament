@@ -10,25 +10,14 @@ import { useClub } from '../use-choice';
 import { TeamPick } from '../kit/Fan';
 import { StatsPage } from '../kit/form';
 import { Fit, HeroWide, Muted, Stand } from '../kit/parts';
+import { tileOf } from '../kit/tiles';
 import './collection.css';
-
-/**
- * The largest tile with which every hero fits: for each number of tiles in a row, what the width and the
- * height of the album leave for one, and the best of those. The style sheet has the two sizes.
- */
-function tileOf(groups: CollectionView['groups']): string {
-  const each = Array.from({ length: 24 }, (_, i) => i + 6).map((n) => {
-    const lines = groups.reduce((sum, g) => sum + Math.ceil(g.heroes.length / n), 0);
-    return `min((var(--room) - 6px) / ${n} - 4px, ((var(--tall) - 104px) / ${lines} - 4px) / .5625)`;
-  });
-  return `max(40px, min(96px, max(${each.join(', ')})))`;
-}
 
 export function Collection({ view }: { view: CollectionView }) {
   const t = useWords();
   const { clubs, hero } = useStats();
   const [club, pick] = useClub(view.first);
-  const tile = useMemo(() => tileOf(view.groups), [view.groups]);
+  const tile = useMemo(() => tileOf(view.groups.map((g) => g.heroes.length), { gap: 4, least: 40, most: 96 }), [view.groups]);
   const heroes = view.teams.find((x) => x.id === club.id)?.heroes ?? [];
   const own = new Map(heroes.map(([id, games, wins]) => [id, { games, wins }]));
   const ranked = view.teams.flatMap((x) => clubs.find((c) => c.id === x.id) ?? []);

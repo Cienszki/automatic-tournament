@@ -2304,6 +2304,39 @@
     "collection": {
       "of": "z {all} bohaterów",
       "most": "Najczęściej <b>{hero}</b>, {result}"
+    },
+    "attributes": "Atrybut",
+    "heroes": {
+      "contest": "W drafcie",
+      "picks": "Picki",
+      "bans": "Bany",
+      "wins": "Wygrane"
+    },
+    "picksWord": "{n, plural, one {pick} few {picki} many {picków} other {picku}}",
+    "bansWord": "{n, plural, one {ban} few {bany} many {banów} other {bana}}",
+    "won": "wygranych",
+    "inDrafts": "w drafcie",
+    "draft": {
+      "none": "Brak zapisanych draftów.",
+      "pick": "Pick {no}",
+      "ban": "Ban {no}",
+      "begin": "Zaczynają",
+      "answer": "Odpowiadają",
+      "byBeginning": "drużyny zaczynającej",
+      "byAnswering": "drużyny odpowiadającej",
+      "ofDrafts": "draftów",
+      "firstWins": "Drużyna z pierwszym pickiem wygrywa <b>{share}</b> gier"
+    },
+    "meta": {
+      "up": "Rosną",
+      "down": "Spadają",
+      "most": "Najczęściej w drafcie",
+      "next": "Następni",
+      "ofDrafts": "{share} draftów"
+    },
+    "matchups": {
+      "beside": "Najlepiej u boku",
+      "against": "Najtrudniejsi rywale"
     }
   }
 }

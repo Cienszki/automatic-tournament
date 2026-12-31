@@ -2203,6 +2203,39 @@
     "collection": {
       "of": "of {all} heroes",
       "most": "Most often <b>{hero}</b>, {result}"
+    },
+    "attributes": "Attribute",
+    "heroes": {
+      "contest": "In drafts",
+      "picks": "Picks",
+      "bans": "Bans",
+      "wins": "Wins"
+    },
+    "picksWord": "{n, plural, one {pick} other {picks}}",
+    "bansWord": "{n, plural, one {ban} other {bans}}",
+    "won": "won",
+    "inDrafts": "in drafts",
+    "draft": {
+      "none": "No drafts recorded.",
+      "pick": "Pick {no}",
+      "ban": "Ban {no}",
+      "begin": "Going first",
+      "answer": "Answering",
+      "byBeginning": "of the team going first",
+      "byAnswering": "of the team answering",
+      "ofDrafts": "of drafts",
+      "firstWins": "The team with the first pick wins <b>{share}</b> of games"
+    },
+    "meta": {
+      "up": "Rising",
+      "down": "Falling",
+      "most": "Most in drafts",
+      "next": "Next",
+      "ofDrafts": "{share} of drafts"
+    },
+    "matchups": {
+      "beside": "Best beside it",
+      "against": "Hardest rivals"
     }
   }
 }
