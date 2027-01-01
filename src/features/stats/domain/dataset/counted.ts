@@ -29,7 +29,7 @@ export function countedMatches(input: TournamentInput): InputMatch[] {
 const time = (m: InputMatch) => (m.completedAt ?? m.scheduledAt)?.getTime() ?? 0;
 export const compareIds = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-/** When a game began, in unix seconds. One kept without its time (four of Letnia's) has its match's; 0 when neither is known. */
+/** When a game began, in unix seconds. One kept without its time has its match's; 0 when neither is known. */
 export function startsOf(matches: readonly InputMatch[]): (g: InputGame) => number {
   const planned = new Map(matches.map((m) => [m.id, m.scheduledAt ?? m.completedAt]));
   return (g) => Math.floor(((g.startedAt ?? planned.get(g.matchId))?.getTime() ?? 0) / 1000);
