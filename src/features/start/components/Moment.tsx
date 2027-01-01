@@ -6,15 +6,16 @@
 
 import { Tv } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { CHAMFER_CLIP } from '@/components/ui/chamfer';
 import { useFrame } from '@/features/site/frame';
 import type { MomentLine } from '../domain/lines';
-import { timeLeftNow, untilNow, type LiveNow, type Moment as MomentState } from '../domain/moment';
+import { momentNow, NOBODY, timeLeftNow, untilNow, type LiveNow, type Moment as MomentState } from '../domain/moment';
 import { Crest, PlaceLink, vars } from './parts';
 import { useNow, useStart } from './start-context';
 import './moment.css';
 
+type Shown = Exclude<MomentState, { kind: 'champion' }>;
 type Of<K extends MomentState['kind']> = Extract<MomentState, { kind: K }>;
 
 function Kicker({ children, live }: { children: ReactNode; live?: boolean }) {
@@ -63,33 +64,47 @@ function AlsoLive({ list }: { list: readonly LiveNow[] }) {
   );
 }
 
-function Live({ m }: { m: Of<'live'> }) {
+function LiveSaid({ m: { line, score, game } }: { m: Of<'live'> }) {
   const t = useTranslations('start');
-  const { line, score, game } = m;
   return (
     <>
       <Kicker live>{t('live')}<span className="moment-quiet">{line.context}</span></Kicker>
       <Pair line={line} label={`${line.names[0]} ${score.join(':')} ${line.names[1]}`} middle={<span className="moment-big">{score[0]}<span className="moment-colon">:</span>{score[1]}</span>} />
       <p className="moment-line">{t('game', { n: game })}</p>
-      <div className="moment-links">
-        {line.stream && <Main href={line.stream}><Tv className="h-4 w-4" aria-hidden />{t('watch')}</Main>}
-        <PlaceLink to={{ kind: 'match', id: line.id }} className="start-link">{t('details')}</PlaceLink>
-      </div>
-      <AlsoLive list={m.others} />
     </>
   );
 }
 
-function Next({ m }: { m: Of<'next'> }) {
+function LiveRest({ m: { line, others } }: { m: Of<'live'> }) {
   const t = useTranslations('start');
-  const { now, mine, teamOf } = useStart();
-  const { line, ours } = m;
-  const until = line.at !== null && now !== null ? untilNow(line.at, now) : null;
-  const rival = ours && mine ? teamOf(line.teams.find((id) => id !== mine.id)) : null;
+  return (
+    <>
+      <div className="moment-links">
+        {line.stream && <Main href={line.stream}><Tv className="h-4 w-4" aria-hidden />{t('watch')}</Main>}
+        <PlaceLink to={{ kind: 'match', id: line.id }} className="start-link">{t('details')}</PlaceLink>
+      </div>
+      <AlsoLive list={others} />
+    </>
+  );
+}
+
+function NextSaid({ m: { line } }: { m: Of<'next'> }) {
+  const t = useTranslations('start');
   return (
     <>
       <Kicker>{t('next')}{line.at !== null && <span className="moment-quiet">{line.context}</span>}</Kicker>
       <Pair line={line} label={[line.names.join(' – '), line.time].filter(Boolean).join(', ')} middle={<span className={line.at === null ? 'moment-big moment-round' : 'moment-big'}>{line.at === null ? line.context : line.time}</span>} />
+    </>
+  );
+}
+
+function NextRest({ m: { line, ours } }: { m: Of<'next'> }) {
+  const t = useTranslations('start');
+  const { now, mine, teamOf } = useStart();
+  const until = line.at !== null && now !== null ? untilNow(line.at, now) : null;
+  const rival = ours && mine ? teamOf(line.teams.find((id) => id !== mine.id)) : null;
+  return (
+    <>
       <p className="moment-line">{line.at === null ? t('noTime') : <><span className="first-letter">{line.longDate}</span>{until && ` · ${t(`until.${until.unit}`, { n: until.n })}`}{now !== null && !until && ` · ${t('now')}`}</>}</p>
       <div className="moment-links">
         {rival && mine && <PlaceLink to={{ kind: 'prep', pair: [mine.slug, rival.slug] }} className="start-link">{t('prep')}</PlaceLink>}
@@ -108,7 +123,7 @@ function Countdown({ to }: { to: number }) {
 }
 
 /** Sign-ups, and the wait for the draw after them: nobody enters the draw's date, so only the teams are said. */
-function SigningUp({ m }: { m: Of<'registration'> | Of<'draw'> }) {
+function SigningUpRest({ m }: { m: Of<'registration'> | Of<'draw'> }) {
   const t = useTranslations('start');
   const { mine, teamOf } = useStart();
   const { data } = useFrame();
@@ -116,7 +131,6 @@ function SigningUp({ m }: { m: Of<'registration'> | Of<'draw'> }) {
   const inside = m.places ? t('places', { n: m.count, all: m.places }) : t('teamsIn', { n: m.count });
   return (
     <>
-      <Kicker>{reg ? t('registration') : t('draw')}</Kicker>
       {reg?.closes ? <Countdown to={reg.closes} /> : <span className="moment-big moment-clock">{t('teams', { n: m.count })}</span>}
       {reg && <p className="moment-line">{[reg.closesWords && t('closes', { when: reg.closesWords }), (reg.closes || m.places) && inside].filter(Boolean).join(' · ')}</p>}
       <div className="moment-links">
@@ -128,13 +142,26 @@ function SigningUp({ m }: { m: Of<'registration'> | Of<'draw'> }) {
   );
 }
 
-/** The moment as type, the second column of Start's first screen. The champion has the first screen itself (Hero.tsx). */
+/** What a screen reader is told when it changes: what is on, who plays and the score. Nothing the clock changes by itself. */
+function Said({ m }: { m: Shown }) {
+  const t = useTranslations('start');
+  return m.kind === 'live' ? <LiveSaid m={m} /> : m.kind === 'next' ? <NextSaid m={m} /> : <Kicker>{t(m.kind)}</Kicker>;
+}
+
+/**
+ * The moment as type, the second column of Start's first screen. The champion has the first screen itself (Hero.tsx).
+ * One that the server drew and the clock took away (a match nobody started, long after its time) leaves its room empty: on
+ * a phone it stands over the words, which would jump up under the visitor's finger.
+ */
 export function Moment() {
-  const { moment: m } = useStart();
+  const { moment, page } = useStart();
+  const drawn = useMemo(() => momentNow(page.moments, NOBODY), [page.moments]);
+  const m = moment ?? drawn;
   if (!m || m.kind === 'champion') return null;
   return (
-    <section className="moment" aria-live="polite">
-      {m.kind === 'live' ? <Live m={m} /> : m.kind === 'next' ? <Next m={m} /> : <SigningUp m={m} />}
+    <section className="moment" data-gone={moment ? undefined : ''}>
+      <div aria-live="polite"><Said m={m} /></div>
+      {m.kind === 'live' ? <LiveRest m={m} /> : m.kind === 'next' ? <NextRest m={m} /> : <SigningUpRest m={m} />}
     </section>
   );
 }

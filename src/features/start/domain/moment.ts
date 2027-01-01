@@ -36,6 +36,9 @@ export type Moment =
 /** Who looks: their clock and team; both null in the server's page. */
 export interface Looking { now: number | null; team: string | null; live: LiveState | null }
 
+/** The server's own page: no clock, nobody in particular. */
+export const NOBODY: Looking = { now: null, team: null, live: null };
+
 /** A match nobody has started this long after its time is not the next one (the live endpoint gives up then too). */
 const LATE = 3 * 3_600_000;
 

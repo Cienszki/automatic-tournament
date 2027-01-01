@@ -1,6 +1,6 @@
 // Start as a visitor sees it (NAVIGATION.md section 15): the words and the links row, the moment before and
 // after the browser's clock, what a member gets besides, one or two prizes, and the champion.
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -90,6 +90,27 @@ describe('the moment', () => {
     const moment = document.querySelector<HTMLElement>('.moment')!;
     expect(moment).toHaveTextContent('Następny mecz');
     expect(within(moment).getByRole('link', { name: 'Szczegóły meczu' })).toHaveAttribute('href', '/liga/matches/m3');
+  });
+  it('leaves its room, empty, when the clock takes away the match the server drew', () => {
+    const page = aStart({ matches: GROUPS });
+    expect(renderToString(screenOf(page))).not.toMatch(/data-gone/);
+    vi.setSystemTime(Date.parse(day(30)));
+    show(page);
+    const moment = document.querySelector<HTMLElement>('.moment')!;
+    expect(moment).toHaveAttribute('data-gone');
+    expect(moment).toHaveTextContent('Następny mecz');
+  });
+  it('tells a screen reader what is on, and never the clock', () => {
+    show(open);
+    const said = () => document.querySelector('.moment [aria-live]')!;
+    expect(said()).toHaveTextContent(/^Zapisy trwają$/);
+    expect(said()).not.toContainElement(screen.getByRole('timer'));
+    cleanup();
+    vi.setSystemTime(Date.parse(day(-1)));
+    show(aStart({ matches: GROUPS }));
+    expect(said()).toHaveTextContent(/Następny mecz.*Team A/);
+    expect(said().textContent).not.toMatch(/\bza \d|minut|godzin/);
+    expect(document.querySelector('.moment')).toHaveTextContent(/za \d+ (godz|dni)/);
   });
   it('is the champion after the final, with the final and the places behind it', () => {
     show(aStart(FINISHED));
