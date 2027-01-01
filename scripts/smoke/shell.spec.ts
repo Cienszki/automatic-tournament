@@ -573,8 +573,9 @@ test("Tabela's pages are whole without a script, mark its place, and a match ope
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path}: wider than a window of ${size.width}`).toBeLessThanOrEqual(0);
       }
       await plain.goto(`${BASE}${path}`);
-      // The same boxes and rows, at the same places, as the server wrote them.
-      const drawn = (p: Page) => p.evaluate(() => [...document.querySelectorAll('.mb, .st-row')].map((el) => { const b = el.getBoundingClientRect(); return [b.x, b.y, b.width].map(Math.round).join(); }));
+      // The same boxes and rows, at the same places, as the server wrote them. A phone's bracket opens on the round being
+      // played, by a script of a line: its places are those in the pane, wherever it stands.
+      const drawn = (p: Page) => p.evaluate(() => [...document.querySelectorAll('.mb, .st-row')].map((el) => { const b = el.getBoundingClientRect(); return [b.x + (el.closest('.pg')?.scrollLeft ?? 0), b.y, b.width].map(Math.round).join(); }));
       await plain.setViewportSize(page.viewportSize()!);
       expect(await drawn(page), `${path}: a script moves nothing`).toEqual(await drawn(plain));
       const match = page.locator(`main a[href^="/${slug}/matches/"]`).filter({ visible: true }).first();
