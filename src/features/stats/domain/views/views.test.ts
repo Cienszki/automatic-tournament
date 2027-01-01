@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { deriveModel } from '../derive';
 import { heroName } from '../heroes';
+import { eloNow, profiles, seasonPeriods, SUBJECTS, winProb } from '../season';
 import { PERF_NUM_FIELDS, type StatsDataset } from '../types';
 import { achievementsView } from './achievements';
 import { collectionView } from './collection';
@@ -17,6 +18,7 @@ import { overviewView } from './overview';
 import { pastView } from './past';
 import { rankingsView } from './rankings';
 import { chronicleView, recordsView } from './records';
+import { alike, nearest, twinsView } from './twins';
 
 const load = (slug: string) => JSON.parse(readFileSync(join(__dirname, '../../../../../fixtures/exports', slug, 'published/stats-dataset.json'), 'utf8')) as StatsDataset;
 const LINKS: StatsLinks = { team: () => null, player: () => null, match: (id) => id };
@@ -120,6 +122,30 @@ describe.each([['pdl-s2', 'swiss'], ['wiosenna', 'mmr-limited']])('the pages of 
       expect(new Set(m.holders.map((h) => h.player)).size, m.id).toBe(m.holders.length);
       for (const h of m.holders) expect(h.value, m.id).toBeGreaterThanOrEqual(m.thresholds[h.tier]);
     }
+  });
+
+  it('a number on the page is the raw one rounded once', () => {
+    // Meta: a hero's share of a part's drafts against the two parts before, counted from the rows.
+    const share = seasonPeriods(model, format).list.filter((p) => p.perfs.length).map((p) => {
+      const games = [...new Set(p.perfs.map((x) => x.game))];
+      return (hero: number) => games.filter((g) => g.pb.some(([h]) => h === hero) || g.perfs.some((x) => x.heroId === hero)).length / games.length;
+    });
+    metaView(model, format).forEach((part, i) => {
+      for (const [hero, now, change] of [...(part.up ?? []), ...(part.down ?? [])]) {
+        const before = share.slice(Math.max(0, i - 2), i);
+        const raw = share[i](hero) - before.reduce((sum, x) => sum + x(hero), 0) / before.length;
+        expect([Math.round(now * 100), Math.round(Math.abs(change) * 100)], `${part.key} ${heroName(hero)}`).toEqual([Math.round(share[i](hero) * 100), Math.round(Math.abs(raw) * 100)]);
+      }
+    });
+    // Ranking Elo and the odds drawn from it.
+    const raw = eloNow(model);
+    const { lines } = eloView(model, format, LINKS);
+    for (const l of lines) expect(Math.round(l.rating), l.team).toBe(Math.round(raw.get(l.team)!));
+    for (const a of lines) for (const b of lines) expect(Math.round(winProb(a.rating, b.rating) * 100)).toBe(Math.round(winProb(raw.get(a.team)!, raw.get(b.team)!) * 100));
+    // Bliźniacy.
+    const styles = new Map([...profiles(model, false)].map(([id, p]) => [id, SUBJECTS.map((s) => p[s.key] ?? 0.5)]));
+    const view = twinsView(model);
+    for (const id of styles.keys()) for (const x of nearest(view, id)) expect(Math.round(x.share * 100), `${id} ${x.id}`).toBe(Math.round(alike(styles.get(id)!, styles.get(x.id)!) * 100));
   });
 
   it('Przegląd says what the other pages say', () => {

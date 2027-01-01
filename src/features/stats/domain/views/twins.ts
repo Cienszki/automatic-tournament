@@ -4,6 +4,7 @@
 import type { Model } from '../model';
 import { profiles, SUBJECTS } from '../season';
 import { firstPlayer } from './dossier';
+import { short } from './leaders';
 
 export const TRAITS = SUBJECTS.map((s) => s.key);
 /** Places from 0 to 1, in the order of `TRAITS`. */
@@ -11,7 +12,7 @@ export type Style = number[];
 export interface TwinsView { first: string; styles: Record<string, Style> }
 
 export function twinsView(model: Model): TwinsView {
-  const styles = [...profiles(model, false)].map(([id, p]): [string, Style] => [id, SUBJECTS.map((s) => Math.round((p[s.key] ?? 0.5) * 1000) / 1000)]);
+  const styles = [...profiles(model, false)].map(([id, p]): [string, Style] => [id, SUBJECTS.map((s) => short(p[s.key] ?? 0.5))]);
   const first = firstPlayer(model);
   return { first: styles.some(([id]) => id === first) ? first : styles[0]?.[0] ?? '', styles: Object.fromEntries(styles) };
 }

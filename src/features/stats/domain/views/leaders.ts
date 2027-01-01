@@ -22,7 +22,7 @@ export type LeaderRow = [person: number, value: number, hero: number];
 
 export interface LeadersView { people: string[]; lists: Partial<Record<MetricKey, Record<RankMode, LeaderRow[]>>> }
 
-/** Digits enough for every format of the site. */
+/** Digits enough for every format of the site: the page rounds, once, so a view never rounds what is read. */
 export const short = (v: number): number => Number(v.toPrecision(8));
 
 export function leadersView(model: Model): LeadersView {

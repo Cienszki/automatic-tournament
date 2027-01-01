@@ -3,6 +3,7 @@
 import { heroAttr, type HeroAttr } from '../heroes';
 import type { Model, Perf } from '../model';
 import { seasonPeriods } from '../season';
+import { short } from './leaders';
 
 // -- Bohaterowie -------------------------------------------------------------------------------------
 
@@ -88,7 +89,7 @@ export function metaView(model: Model, format: string): MetaPart[] {
       const now = p.share.get(hero) ?? 0;
       return [hero, now, before.length ? now - before.reduce((sum, x) => sum + (x.share.get(hero) ?? 0), 0) / before.length : 0];
     });
-    const tidy = (w: Wave): Wave => [w[0], Math.round(w[1] * 1000) / 1000, Math.round(w[2] * 1000) / 1000];
+    const tidy = (w: Wave): Wave => [w[0], short(w[1]), short(w[2])];
     return {
       key: p.key, contests: p.contests.slice(0, 1 + 2 * MOVES),
       up: before.length ? waves.filter((w) => w[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, MOVES).map(tidy) : null,

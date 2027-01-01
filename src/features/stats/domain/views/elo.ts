@@ -5,6 +5,7 @@
 import type { Model } from '../model';
 import { eveningOf, seasonPeriods, winProb } from '../season';
 import type { StatsLinks } from './directory';
+import { short } from './leaders';
 
 /** A season of more days than this is drawn by its rounds or weeks. */
 const DAYS = 10;
@@ -12,7 +13,7 @@ const [START, STEP] = [1500, 32];
 /** A win against such odds is a surprise; the most the page lists. */
 const [SURPRISE, UPSETS] = [0.495, 5];
 
-export interface EloLine { team: string; rating: number; /** Before the first game, then at each stop. */ at: number[] }
+export interface EloLine { team: string; rating: number; /** Before the first game, then at each stop: for the drawing, to a tenth. */ at: number[] }
 export interface Upset { winner: string; loser: string; /** What the winner's chances were. */ chance: number; match: string | null }
 export interface EloView { /** Days ("2026-07-12") or the season's parts (`usePeriods`). */ stops: string[]; /** Best first. */ lines: EloLine[]; upsets: Upset[] }
 
@@ -45,7 +46,7 @@ export function eloView(model: Model, format: string, links: StatsLinks): EloVie
   return {
     stops: stops.map(([key]) => key),
     lines: model.teams.map((t) => ({ team: t.id, rating: now.get(t.id)!, at: [START, ...stops.map(([, at]) => Math.round(upTo(t.id, at) * 10) / 10)] }))
-      .sort((a, b) => b.rating - a.rating).map((l) => ({ ...l, rating: Math.round(l.rating * 10) / 10 })),
-    upsets: upsets.filter((u) => u.chance < SURPRISE).sort((a, b) => a.chance - b.chance).slice(0, UPSETS).map((u) => ({ ...u, chance: Math.round(u.chance * 1000) / 1000 })),
+      .sort((a, b) => b.rating - a.rating).map((l) => ({ ...l, rating: short(l.rating) })),
+    upsets: upsets.filter((u) => u.chance < SURPRISE).sort((a, b) => a.chance - b.chance).slice(0, UPSETS).map((u) => ({ ...u, chance: short(u.chance) })),
   };
 }
