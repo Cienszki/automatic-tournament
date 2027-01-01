@@ -11,7 +11,7 @@ import type { Model } from '@/lib/stats-lab/derive';
 import { C, LabView, WithModel, ink, mix, onDark, useHeaderFont } from '@/components/stats-lab/kit';
 import { PAGE_BY_ID, pageTitle } from './catalog';
 import { useTournament } from '@/context/TournamentContext';
-import { useStatsNav } from './nav';
+import { useStatsNav } from '@/features/stats/components/games/nav';
 import { buildOverview, type OverviewData } from './overview-data';
 import { ColumnHead, MAIN_IDS, NEXT_MS, PlayColumn, TeaserFrame, mainFace, useCycle, type MainId } from './overview-kit';
 

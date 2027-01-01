@@ -1,0 +1,13 @@
+.wall-head { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 32px; padding-top: 12px; }
+.wall { display: flex; flex-direction: column-reverse; gap: 32px; margin-top: 12px; }
+.wall-tiles { --w: calc((100cqw - 16px) / 5); display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; }
+.wall-tile { position: relative; width: var(--w); height: calc(var(--w) * .5625); overflow: hidden; container-type: inline-size; outline: none; }
+.wall-tile[aria-pressed="true"] { z-index: 2; box-shadow: 0 0 0 3px var(--accent-ink); }
+.wall-tile > b { position: absolute; right: 0; bottom: 0; padding-inline: 6px; font-size: 13px; line-height: 18px; color: #fff; background: rgba(0, 0, 0, .72); font-variant-numeric: tabular-nums; }
+@container (max-width: 62px) { .wall-tile > b { display: none; } }
+.wall-one { --stage: 260px; min-width: 0; }
+@container stat (min-width: 1024px) {
+  .wall { flex: 1; min-height: 0; flex-direction: row; gap: 48px; }
+  .wall-tiles { --room: 66cqw; --tall: calc(100cqh - 74px); --w: var(--tile); flex: none; width: var(--room); gap: 5px; }
+  .wall-one { --stage: 42cqh; flex: 1; display: flex; flex-direction: column; overflow: clip; overflow-clip-margin: 60px; }
+}

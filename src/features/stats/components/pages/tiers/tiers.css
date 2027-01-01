@@ -1,0 +1,56 @@
+/* The things of one tier are as large as its shelf allows: the best of one to five rows of them, each row
+   holding --r1 to --r5 things (`--room` by `--tall`). */
+.tier-head { padding-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 36px; }
+.tier-tools { display: flex; align-items: center; gap: 24px; }
+.tier-agree { color: var(--ink); font-variant-numeric: tabular-nums; }
+.tier-tool > svg { width: 16px; height: 16px; }
+.tier-small { --wide: 1.78; --h: 33px; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.tier-small[data-faces] { --wide: 1; }
+.tier-thing, .tier-man { position: relative; display: block; }
+.tier-was { position: absolute; top: -4px; right: -4px; z-index: 1; display: grid; place-items: center; width: 20px; height: 20px; font-size: 12px; color: var(--site-on-accent, #fff); background: var(--accent); }
+.tier-grip { display: block; cursor: grab; touch-action: none; outline: none; }
+.tier-grip:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.tier-best { --stage: 150px; display: flex; align-items: flex-end; gap: 24px; margin-top: 4px; padding-bottom: 12px; border-bottom: 2px solid var(--accent-ink); }
+.tier-shelf { display: flex; align-items: center; gap: 24px; min-height: 60px; padding-block: 10px; border-bottom: 1px solid var(--line); }
+[data-tier][data-lit] { background: linear-gradient(90deg, var(--accent-wash), transparent); box-shadow: inset 4px 0 0 var(--accent-ink); }
+.tier-letter { flex: none; width: 34px; font-size: 40px; line-height: 1; color: var(--ink-heading); }
+.tier-best > .tier-letter { width: 48px; font-size: 64px; color: var(--mark); }
+.tier-stand { flex: 1; min-width: 0; display: flex; }
+.tier-man { flex: 1 1 0; min-width: 0; max-width: 260px; }
+.tier-name { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding-inline: 4px; }
+.tier-face { display: none; }
+.tier-crowd { flex: 1; min-width: 0; align-self: center; }
+@container stat (min-width: 1024px) {
+  .tiers { --head: 100px; }
+  .tier-tools { margin-left: auto; }
+  .tier-face { display: block; }
+  .tier-best { --stage: calc(100cqh * var(--stage-k)); min-height: calc(var(--stage) + 12px); }
+  .tier-best > .tier-letter { width: 130px; font-size: min(150px, calc(var(--stage) * .5)); }
+  .tier-letter { width: 60px; }
+  .tier-shelf { --tall: calc((100cqh - 100cqh * var(--stage-k) - var(--head)) / 4); --room: calc(100cqw - 110px); height: var(--tall); padding-block: 0; }
+  .tier-crowd { --tall: var(--stage); --room: calc(100cqw - 180px); }
+  .tier-small {
+    --h: max(20px, min(64px, var(--tall) - 14px, max(
+      min(var(--tall) - 14px, (var(--room) / var(--r1) - 8px) / var(--wide)), min(var(--tall) / 2 - 10px, (var(--room) / var(--r2) - 8px) / var(--wide)), min(var(--tall) / 3 - 9px, (var(--room) / var(--r3) - 8px) / var(--wide)),
+      min(var(--tall) / 4 - 8px, (var(--room) / var(--r4) - 8px) / var(--wide)), min(var(--tall) / 5 - 8px, (var(--room) / var(--r5) - 8px) / var(--wide)))));
+  }
+}
+@container page (max-width: 1499px) { .tier-best, .tier-shelf { --head: 128px; } }
+.tier-ghost { position: fixed; z-index: 57; pointer-events: none; transform: translate(-50%, -50%) rotate(-4deg); filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .5)); }
+
+/* The picture. */
+.tier-off { position: fixed; left: -20000px; top: 0; pointer-events: none; }
+.tier-sheet { width: 1600px; padding: 44px 56px; background: var(--surface); color: var(--ink); }
+.tier-sheet-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; font-size: 20px; color: var(--ink-muted); }
+.tier-sheet-head > b { font-size: 58px; line-height: 1; text-transform: uppercase; color: var(--ink-title); }
+.tier-sheet-row { display: flex; align-items: center; gap: 32px; min-height: 118px; padding-block: 20px; border-top: 1px solid var(--line-strong); }
+.tier-sheet-row[data-tier-is="S"] { border-top: 4px solid var(--accent); }
+.tier-sheet-row > b { flex: none; width: 96px; font-size: 72px; line-height: 1; color: var(--ink-heading); }
+.tier-sheet-row[data-tier-is="S"] > b { font-size: 104px; color: var(--mark); }
+.tier-sheet-row > span { display: flex; flex-wrap: wrap; gap: 12px; }
+.tier-sheet-row > span > span { display: block; width: 122px; text-align: center; }
+.tier-sheet-row > span > span[data-kind="players"] { width: 98px; }
+.tier-sheet-row img { width: 122px; height: 69px; object-fit: cover; }
+.tier-sheet-row [data-kind="players"] img { width: 84px; height: 84px; margin-inline: auto; border-radius: 999px; }
+.tier-sheet-row i { display: block; margin-top: 6px; overflow: hidden; font-size: 14px; font-style: normal; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.tier-sheet-foot { padding-top: 20px; font-size: 18px; border-top: 1px solid var(--line-strong); color: var(--ink-muted); }

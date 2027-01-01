@@ -32,7 +32,7 @@ import { checkIfAdmin } from '@/lib/auth';
 import { getFontFamily } from '@/lib/dynamic-fonts';
 import { NavbarLogos, type NavbarLogoImages } from '@/features/tournaments/components/NavbarLogos';
 import { SignInSpace } from '@/features/tournaments/components/SignInSpace';
-import { useHomeNavigation, getHomeSectionIndex, STATS_VIEW_KEYS } from '@/context/HomeNavigationContext';
+import { useHomeNavigation, getHomeSectionIndex } from '@/context/HomeNavigationContext';
 import React from 'react';
 
 // ------------------------------------------------------------------
@@ -146,7 +146,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [hasMounted, setHasMounted] = React.useState(false);
   const [isAdmin, setIsAdmin] = React.useState(false);
-  const { goToHomeSection, isHomeActive, setStatsView } = useHomeNavigation();
+  const { goToHomeSection, isHomeActive } = useHomeNavigation();
 
   React.useEffect(() => {
     setHasMounted(true);
@@ -179,14 +179,14 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
   // Navigate to a homepage section, or push to homepage with ?view= param
   const handleViewNavigation = (viewKey: string) => {
     const sectionIndex = getHomeSectionIndex(viewKey, { pickemEnabled: !!tournament.pickem?.enabled }) ?? 0;
-    // Views that live inside the stats section (e.g. rankings) open there
-    if (STATS_VIEW_KEYS[viewKey]) setStatsView(STATS_VIEW_KEYS[viewKey]);
     if (isHomeActive()) {
       goToHomeSection(sectionIndex);
     } else {
       router.push(`${getTournamentPath('')}?view=${viewKey}`);
     }
   };
+
+  const open = (path: string) => router.push(getTournamentPath(path));
 
   // Tabela has its own pages: the tables, one group's, and the playoffs' bracket or the LAN's
   const tablesPath = getTournamentPath('/tables');
@@ -348,7 +348,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
                 {/* Stats */}
                 <Button
                   variant="ghost"
-                  onClick={() => { handleViewNavigation('stats'); setIsMobileMenuOpen(false); }}
+                  onClick={() => { open('/stats'); setIsMobileMenuOpen(false); }}
                   className="w-full justify-start text-base py-3 px-3"
                   style={{ color: navTextColor }}
                 >
@@ -616,8 +616,8 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
               return (
                 <button
                   key="stats"
-                  onClick={() => handleViewNavigation('stats')}
-                  onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); window.open(`${getTournamentPath('')}?view=stats`, '_blank'); } }}
+                  onClick={() => open('/stats')}
+                  onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); window.open(getTournamentPath('/stats'), '_blank'); } }}
                   className={cn(
                     "relative text-sm font-medium shrink-0 px-3 py-2 transition-all duration-200 group flex items-center gap-2",
                     "hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-text)]",

@@ -1,0 +1,22 @@
+/* The strips of the two teams over each other: a step stands in the row of the team that takes it. */
+.draft-steps { overflow-x: auto; scrollbar-width: none; }
+.draft-steps > div { width: calc(var(--n) * 50px); }
+.draft-strip { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; height: var(--tile, 62px); }
+.draft-strip button { display: block; width: 100%; height: 100%; overflow: hidden; border-bottom: 4px solid var(--line-strong); outline: none; }
+.draft-strip button[data-pick] { border-color: var(--accent-ink); }
+.draft-strip button[aria-pressed="true"] { border-color: var(--mark); }
+.draft-strip button:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+.draft-strip .stat-hero-wide { height: 100%; aspect-ratio: auto; opacity: .8; filter: grayscale(1) brightness(.6); }
+.draft-strip button[data-pick] .stat-hero-wide { filter: none; }
+.draft-strip button[aria-pressed="true"] .stat-hero-wide { opacity: 1; }
+.draft-one { --stage: 260px; --row-h: 42px; margin-top: 24px; }
+.draft-name { display: block; font-size: 40px; }
+.draft-share { display: block; margin-top: 4px; font-size: 64px; line-height: 1; color: var(--mark); }
+@container stat (min-width: 1024px) {
+  .draft-steps { --tile: 84px; padding-top: 16px; overflow: visible; }
+  .draft-steps > div { width: auto; }
+  .draft-one { --stage: calc(100cqh - 296px); flex: 1; min-height: 0; display: grid; grid-template-columns: 34% 24% minmax(0, 1fr); align-items: center; column-gap: 48px; margin-top: 0; padding-bottom: 12px; overflow-x: visible; overflow-y: clip; }
+  .draft-one > .stat-stand { align-self: end; }
+  .draft-name { font-size: 60px; }
+}
+@container page (max-height: 759px) { .draft-steps { --tile: 64px; } .draft-one { --stage: calc(100cqh - 250px); --row-h: 36px; } }

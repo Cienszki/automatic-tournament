@@ -5,7 +5,7 @@
 // and `data-tip`. A note that explains a number belongs to a button, so that a keyboard reaches it too; a
 // finger reaches any that is not in a link. A link that is only a picture (a crest) has
 // `data-tip-tap`: a finger's first tap says its name, the second one follows it. It is drawn over the
-// page, beside what it explains.
+// page, beside what it explains. A line of its own follows a line break, a number at its right a tab.
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -98,7 +98,7 @@ export function Tips({ root }: { root: RefObject<HTMLElement> }) {
   return createPortal(
     <div ref={box} key={`${tipTitle}|${tip}`} role="tooltip" id={id} className="site-tip" style={{ visibility: 'hidden' }}>
       {tipTitle && <b>{tipTitle}</b>}
-      {tip && <span>{tip}</span>}
+      {tip?.split('\n').map((line, i) => { const [text, number] = line.split('\t'); return <span key={i}>{text}{number && <b>{number}</b>}</span>; })}
     </div>,
     home,
   );

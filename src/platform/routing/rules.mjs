@@ -31,6 +31,7 @@ import { toOrigin } from '../origins/config.mjs';
 export const PLATFORM_PAGES = [
   '/teams', '/teams/[teamId]', '/teams/[teamId]/players/[playerId]', '/team/[teamId]', '/team/[teamId]/[playerId]', '/schedule', '/schedule/[step]',
   '/matches/[matchId]', '/match/[matchId]', '/tables', '/tables/[group]', '/bracket', '/swiss', '/lan', '/rules', '/rules/[section]', '/prizes', '/privacy',
+  '/stats', '/stats/[page]', '/rankings', '/prep', '/prep/[team]/[rival]',
   '/groups', '/divisions', '/divisions/[divisionId]', '/playoffs', '/opengraph-image',
 ];
 

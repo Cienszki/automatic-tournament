@@ -1,0 +1,48 @@
+/* A story over the whole page: its hero at the right, its number at the left, on a phone one under another. */
+.tale { position: relative; }
+.tale-bars { display: flex; align-items: center; gap: 6px; }
+.tale-bars > button:not(.tale-hold) { flex: 1; padding-block: 8px; }
+.tale-bars > button > span { position: relative; display: block; height: 3px; overflow: hidden; background: var(--line-strong); }
+.tale-bars > button > span[data-past] { background: var(--accent-ink); }
+.tale-bars i { position: absolute; inset: 0; background: var(--accent-ink); transform-origin: 0 50%; animation: stat-draw 6s linear both; }
+.tale-bars i[data-held] { animation: none; }
+.tale-bars > button:focus-visible { outline: 2px solid var(--accent-ink); }
+.tale-hold { margin-left: 8px; }
+.tale-hold > svg { width: 16px; height: 16px; }
+@container stat (max-width: 1023px) {
+  .tale-bars > button { position: relative; }
+  .tale-bars > button::before { content: ""; position: absolute; inset: -13px -3px; }
+  .tale-bars > .tale-hold::before { inset: -2px -14px; }
+}
+.tale-page { --alone: 150px; --who: 56px; position: relative; display: block; width: 100%; height: 560px; text-align: left; outline: none; }
+.tale-page:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
+.tale-hero { position: absolute; display: block; right: -6%; bottom: 0; width: 92%; height: 300px; }
+.tale-hero > .stat-floor { left: 14%; right: 14%; height: 36px; }
+.tale-crest { display: grid; place-items: center; }
+.tale-words { position: relative; display: flex; flex-direction: column; height: 100%; }
+.tale-kicker { display: block; font-size: 20px; }
+.tale-big { display: block; font-size: 96px; }
+.tale-who { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+.tale-title { display: block; font-size: 26px; }
+.tale-sub { display: block; margin-top: 4px; font-size: 15px; }
+.tale-turns { display: flex; align-items: stretch; gap: 12px; padding-top: 8px; }
+.tale-at { align-self: center; padding-inline: 12px; font-size: 17px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tale-turn { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px 0 4px; border-top: 2px solid var(--line-strong); outline: none; transition: border-color 150ms, background 150ms; }
+.tale-turn:last-child { justify-content: flex-end; text-align: right; padding: 0 4px 0 12px; }
+.tale-turn > svg { flex: none; width: 28px; height: 28px; color: var(--mark); }
+.tale-turn:is(:hover, :focus-visible) { border-color: var(--accent-ink); background: linear-gradient(180deg, var(--accent-wash), transparent); }
+.tale-neighbour { display: none; min-width: 0; }
+.tale-neighbour > b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container stat (min-width: 1024px) {
+  .tale { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-block: 16px 12px; }
+  .tale-page { --alone: 320px; --who: 88px; flex: 1; min-height: 0; height: auto; }
+  .tale-hero { right: 2%; top: 2%; bottom: 8px; width: 48%; height: auto; }
+  .tale-crest { right: 0; top: 0; bottom: 0; width: 46%; }
+  .tale-words { width: 56%; justify-content: center; }
+  .tale-kicker { font-size: 30px; }
+  .tale-big { font-size: min(260px, 34cqh); }
+  .tale-title { font-size: 44px; }
+  .tale-sub { font-size: 18px; }
+  .tale-turns { width: 56%; }
+  .tale-neighbour { display: block; }
+}

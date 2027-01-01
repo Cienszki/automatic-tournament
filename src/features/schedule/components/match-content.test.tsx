@@ -52,7 +52,7 @@ describe('a match to be played', () => {
     expect(screen.getByRole('link', { name: 'Team A' })).toHaveAttribute('href', '/liga/teams/team-a');
     const calendar = new URL(href('Dodaj do kalendarza Google')!);
     expect([calendar.searchParams.get('text'), calendar.searchParams.get('location')]).toEqual(['Liga: Team A – Team B', 'https://twitch.tv/liga']);
-    expect(href('Przygotuj draft')).toBe('/liga?view=prep');
+    expect(href('Przygotuj draft')).toBe('/liga/prep/team-a/team-b');
   });
 
   it('faces the line-ups by role, with MMR, a stand-in with both MMRs, and only registered substitutes', () => {

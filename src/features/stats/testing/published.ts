@@ -48,12 +48,13 @@ export function totalsOf(stats: TournamentStats): Omit<PublishedTotals, 'ranking
 }
 
 /** One list of the rankings page: a position's players, or the teams. */
-export interface RankingList { role: string; gameCount: number | null; entries: RankingEntry[] }
+export interface RankingList { role: string; gameCount: number | null; entries: Omit<RankingEntry, 'id'>[] }
 
 /** The rankings page from the new compute, every field `RankingsView` draws. */
 export function rankingsViewOf(stats: TournamentStats): RankingList[] {
   const { gameCount, ...lists } = stats.rankings;
-  return Object.entries(lists).map(([role, entries]) => ({ role, gameCount, entries }));
+  // Whose entry it is was not part of the old document: the names are compared.
+  return Object.entries(lists).map(([role, entries]) => ({ role, gameCount, entries: entries.map(({ id: _id, ...entry }) => entry) }));
 }
 
 /** The old site's stored rankings documents (`performanceRankings/{role}`), with every field, as captured. */

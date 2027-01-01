@@ -10,6 +10,8 @@ export const POS_OF: Record<string, number> = { Carry: 1, Mid: 2, Offlane: 3, 'S
 export const ROLE_LABEL: Record<string, string> = { Carry: 'Carry', Mid: 'Mid', Offlane: 'Offlane', 'Soft Support': 'Soft support', 'Hard Support': 'Hard support' };
 
 const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' });
+/** The day (Polish time) of an evening of games: one after midnight belongs to the evening before. */
+export const eveningOf = (unix: number): string => dayFmt.format(new Date((unix - 5 * 3600) * 1000));
 /** ISO date (yyyy-mm-dd) of the Monday of the game's week, Warsaw time */
 export function mondayOf(unix: number): string {
   const d = new Date(dayFmt.format(new Date(unix * 1000)) + 'T00:00:00Z');
@@ -174,6 +176,9 @@ export function profiles(model: Model, byRole = false, subjects = SUBJECTS): Map
 }
 
 // ── Elo through the season ───────────────────────────────────────────────
+
+/** Each team's Elo after its last counted game. */
+export const eloNow = (model: Model): ReadonlyMap<string, number> => eloTimeline(model).now;
 
 /** Ratings before every game (start 1500, K=32) and the final table */
 export function eloTimeline(model: Model) {

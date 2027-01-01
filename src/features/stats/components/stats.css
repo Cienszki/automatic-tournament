@@ -1,0 +1,186 @@
+/* Statystyki (NAVIGATION.md section 15): open pages, hairlines, whole heroes; no panels. On a computer a
+   page fills the window under the two rows of tabs; on a phone it flows. Every size is the style sheet's
+   own, from the page's width and height (`.stat` is a container) and the numbers a component writes as
+   variables, so the first paint is right. Colours through the theme's variables; white text only on hero
+   art and team colours. Motion: transform and opacity, none with reduced motion. */
+
+.stat-pane { container: stat / inline-size; }
+/* A hero's glow and the moving parts of its film reach past its place: they end with the window, and never
+   make the page scroll. */
+.site-page:has(.stat-pane) { overflow: clip; }
+.stat, .stat-colors {
+  --ink: var(--site-text); --ink-heading: var(--site-heading); --ink-title: var(--tournament-title, var(--site-text)); --ink-muted: var(--site-muted);
+  --mark: var(--tournament-mark, var(--site-heading)); --line: var(--site-line); --line-strong: var(--site-line-strong); --wash: var(--site-wash);
+  --accent: var(--site-accent); --accent-ink: var(--site-accent-ink); --accent-wash: var(--site-accent-wash); --surface: var(--site-surface);
+  /* The second colour of any comparison, a win and a loss; and how much of a team's colour a light page can bear. */
+  --b: #e3b341; --win: #3fbf7f; --loss: #e5534b; --tone: 100%;
+  --metal-0: #c98a55; --metal-1: #c9d1db; --metal-2: #f2c94c;
+}
+.stat {
+  --st-z: 1;
+  color: var(--ink); font-size: 14px; padding-block: 18px 28px;
+}
+.site[data-light] :is(.stat, .stat-colors) { --b: #12626d; --win: #1a7446; --loss: #b52f20; --tone: 74%; --metal-0: #9a5a2a; --metal-1: #6b7685; --metal-2: #a67c00; }
+@container stat (min-width: 1024px) {
+  .stat {
+    container: page / size; display: flex; flex-direction: column; padding-block: 0; zoom: var(--st-z);
+    /* The two rows of tabs are 100 px of the frame's own zoom. */
+    height: max(590px, calc((100dvh - 100px * var(--site-z) - var(--site-foot, 0px)) / var(--st-z)));
+  }
+}
+/* A laptop's window: the same page a little smaller, as large windows get it larger. */
+@container stat (min-width: 1024px) and (max-width: 1239px) { .stat { --st-z: .87; } }
+@container stat (min-width: 1240px) and (max-width: 1420px) { .stat { --st-z: .94; } }
+@container stat (min-width: 1900px) { .stat { --st-z: 1.15; } }
+@container stat (min-width: 2200px) { .stat { --st-z: 1.3; } }
+@container stat (min-width: 2500px) { .stat { --st-z: 1.45; } }
+.stat-wide, .stat-slim { display: contents; }
+@container stat (max-width: 1023px) { .stat-wide { display: none; } }
+@container stat (min-width: 1024px) { .stat-slim { display: none; } }
+
+/* -- Text ----------------------------------------------------------------------------------------------- */
+.stat-fit { display: block; width: 100%; min-width: 0; container-type: inline-size; }
+.stat-fit-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink-title); font-size: clamp(var(--min), 100cqw / var(--em), var(--max)); }
+.stat-fit-text[data-lines] { white-space: normal; }
+.stat-h { font-size: 14px; font-weight: 700; color: var(--ink-heading); }
+.stat-muted { color: var(--ink-muted); }
+.stat-mark { color: var(--mark); }
+.stat-num { display: block; min-width: 0; }
+.stat-num > b { display: block; font-size: var(--max); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-title); }
+.stat-num > span { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-muted); }
+.stat-versus { display: flex; gap: 4px; width: 100%; }
+.stat-versus > i:first-child { transition: width 300ms; }
+.stat-versus > i:last-child { flex: 1; }
+
+/* -- Links and choices ------------------------------------------------------------------------------------- */
+.stat-to { outline: none; }
+.stat-to:is(:hover, :focus-visible) .stat-name { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; }
+.stat-to:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
+.stat-words { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; }
+.stat-words > button { position: relative; padding: 5px 0 6px; font-size: 14px; line-height: 1.25; color: var(--ink-muted); white-space: nowrap; outline: none; }
+.stat-words > button::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--accent-ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform 200ms cubic-bezier(.2, .8, .2, 1); }
+.stat-words > button:is(:hover, :focus-visible, [aria-pressed="true"]) { color: var(--ink); }
+.stat-words > button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+.stat-words > button[aria-pressed="true"] { font-weight: 700; }
+.stat-words > button[aria-pressed="true"]::after { transform: scaleX(1); }
+@container stat (max-width: 1023px) { .stat-words.stat-scroll-slim { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
+.stat-scroll-slim > * { flex-shrink: 0; }
+.stat-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.stat-scroll > * { flex-shrink: 0; }
+@container stat (max-width: 1023px) {
+  .stat-words > button { min-height: 40px; }
+  /* A finger's 44 px, past what is drawn. */
+  .stat-words > button::before { content: ""; position: absolute; inset: -2px -10px; }
+}
+.stat-quiet { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; font-weight: 700; color: var(--mark); outline: none; }
+.stat-quiet:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+.stat-quiet:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -4px; }
+.stat-quiet:disabled { opacity: .35; pointer-events: none; }
+.stat-quiet > svg { width: 20px; height: 20px; }
+/* The one filled button: "Całość", "Pobierz obraz". */
+.stat-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; font-size: 15px; font-weight: 700; color: var(--site-on-accent, #fff); background: var(--accent); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); transition: filter 150ms; outline: none; }
+.stat-button:is(:hover, :focus-visible) { filter: brightness(1.18); }
+.stat-button:disabled { opacity: .4; pointer-events: none; }
+.stat-button > svg { width: 16px; height: 16px; }
+.stat-pager { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+
+/* -- Faces, crests, heroes ----------------------------------------------------------------------------------- */
+.stat-face, .stat-crest, .stat-hero-icon { flex: none; display: block; width: var(--size); height: var(--size); }
+.stat-face { border-radius: 999px; object-fit: cover; }
+.stat-face[data-ring] { box-shadow: 0 0 0 2px var(--ring); }
+span.stat-face { display: grid; place-items: center; font-weight: 700; font-size: max(9px, calc(var(--size) * .36)); background: var(--accent-wash); color: var(--ink); }
+.stat-hero-icon { object-fit: cover; }
+.stat-hero-wide { flex: none; display: block; width: var(--size); aspect-ratio: 16 / 9; object-fit: cover; }
+span:is(.stat-hero-icon, .stat-hero-wide) { background: var(--wash); }
+.stat-stand { position: relative; display: block; flex-shrink: 0; }
+/* The floor a figure stands on: its shadow. */
+.stat-floor { position: absolute; left: 10%; right: 10%; bottom: -10px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .5), transparent); pointer-events: none; transition: opacity 240ms calc(var(--i, 0) * 80ms + 160ms); }
+:has(> .hf .hf-body:not([data-in], [data-out])) > .stat-floor { opacity: 0; transition: none; }
+
+/* -- A list ------------------------------------------------------------------------------------------------- */
+.stat-rows { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), var(--row)); grid-auto-flow: column; column-gap: var(--gap); }
+@container stat (max-width: 1023px) { .stat-rows { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: var(--row); grid-auto-flow: row; } }
+.stat-li { position: relative; min-width: 0; border-bottom: 1px solid var(--line); }
+.stat-li::before { content: ""; position: absolute; inset: 0 -10px; background: linear-gradient(90deg, var(--accent-wash), transparent); opacity: 0; transition: opacity 150ms; pointer-events: none; }
+.stat-li:is(:hover, [data-on])::before { opacity: 1; }
+.stat-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; text-align: left; outline: none; }
+.stat-row-place { flex: none; width: 24px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+.stat-row-name { flex: 1; min-width: 0; }
+.stat-row-sub { color: var(--ink-muted); }
+.stat-row-value { flex: none; font-size: 16px; font-variant-numeric: tabular-nums; }
+.stat-bar { position: absolute; left: 0; bottom: -1px; height: 2px; background: color-mix(in srgb, var(--c, var(--accent-ink)) var(--tone), #000); transform-origin: 0 50%; animation: stat-draw 520ms cubic-bezier(.2, .8, .2, 1) backwards; }
+
+/* -- Choosing a team or a player (Fan.tsx) --------------------------------------------------------------------- */
+.stat-crests { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.stat-crests > button { position: relative; flex-shrink: 0; padding: 4px 0 8px; opacity: .42; outline: none; transition: opacity 150ms, transform 150ms; }
+.stat-crests > button:is(:hover, :focus-visible, [aria-pressed="true"]) { opacity: 1; }
+.stat-crests > button[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--accent-ink); }
+.stat-crests > button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+@container stat (max-width: 1023px) { .stat-crests { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }
+.stat-pick { display: flex; flex-direction: column; gap: 4px; }
+.stat-pick-five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.stat-pick-five > button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 6px 0 4px; border-bottom: 3px solid transparent; opacity: .65; }
+.stat-pick-five > button[aria-pressed="true"] { border-color: var(--accent-ink); opacity: 1; }
+.stat-pick-five svg { width: 14px; height: 14px; }
+.fan { --lean: calc(var(--fan-h) * .2493); --gap: 3px; position: relative; flex-shrink: 0; height: var(--fan-h); container-type: inline-size; }
+.fan-row {
+  --room: calc(100cqw - var(--lean)); --open: min(var(--most), max(var(--least), calc(var(--room) * var(--share)))); --shut: calc((var(--room) - var(--open) - var(--gap) * (var(--n) - 1)) / (var(--n) - 1));
+  --fan-crest: min(calc(var(--fan-h) * .52), calc(var(--shut) - 10px));
+  position: absolute; inset-block: 0; left: calc(var(--lean) / 2); width: var(--room); overflow: hidden; transform: skewX(-14deg);
+}
+.fan[data-one] .fan-row { --open: var(--room); --shut: 0px; }
+.fan-stripe {
+  position: absolute; inset-block: 0; left: 0; width: var(--full); overflow: hidden; color: #fff; text-align: left; outline: none; box-shadow: -3px 0 0 var(--surface);
+  --tint: color-mix(in srgb, var(--c) var(--tone), #000);
+  /* With two teams the closed stripe is the wider one. */
+  --full: max(var(--open), var(--shut));
+  transform: translateX(calc(var(--k) * (var(--shut) + var(--gap)) + var(--past) * (var(--open) - var(--shut)))); transition: filter 160ms;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 78%, #0e0e12), color-mix(in srgb, var(--tint) 34%, #0b0b10));
+}
+.fan[data-painted] .fan-stripe { transition: transform 380ms cubic-bezier(.2, .8, .2, 1), filter 160ms; }
+.fan-stripe[data-on] { background: linear-gradient(100deg, color-mix(in srgb, var(--tint) 88%, #0e0e12), color-mix(in srgb, var(--tint) 40%, #0b0b10) 70%); }
+button.fan-stripe:hover { filter: brightness(1.28); }
+button.fan-stripe:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
+.fan-in { position: absolute; inset-block: 0; left: calc(var(--lean) / -2); width: calc(var(--full) + var(--lean)); display: block; transform: skewX(14deg); }
+.fan-fold { position: absolute; inset-block: 0; display: flex; align-items: center; transition: opacity 200ms 110ms; }
+.fan-fold[data-off] { opacity: 0; pointer-events: none; transition-delay: 0ms; }
+.fan-shut { left: calc(var(--lean) / 2); width: var(--shut); flex-direction: column; justify-content: center; gap: 6px; }
+.fan-open { left: calc(var(--lean) / 2 + 18px); width: calc(var(--open) - 32px); gap: 16px; }
+.fan-word { display: block; width: 100%; padding-inline: 4px; text-align: center; }
+.fan-name { flex: 1; min-width: 0; }
+.fan-name-short { width: 21%; min-width: 0; }
+.fan-value { flex: none; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
+.fan-five { flex: 1; min-width: 0; height: 100%; display: grid; align-items: stretch; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.fan-man { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; outline: none; opacity: .74; transition: opacity 140ms, background 140ms; }
+.fan-man > .fan-word { margin-top: 6px; }
+.fan-man:is(:hover, :focus-visible, [aria-pressed="true"]) { opacity: 1; }
+.fan-man:hover { background: rgba(255, 255, 255, .1); }
+.fan-man:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
+.fan-man[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 12% 0; height: 4px; background: #fff; }
+.fan-face { position: relative; display: block; }
+.fan-role { position: absolute; right: -9px; bottom: -3px; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: #0e0e12; color: #fff; }
+.fan-role > svg { width: 14px; height: 14px; }
+
+/* -- What comes ------------------------------------------------------------------------------------------------- */
+@keyframes stat-up { from { opacity: 0; filter: blur(12px); } }
+@keyframes stat-pop { from { opacity: 0; transform: scale(.86); } }
+@keyframes stat-rise { from { transform: scaleY(0); } }
+@keyframes stat-draw { from { transform: scaleX(0); } }
+.stat-up, .stat-pop { animation: stat-up 420ms calc(var(--i, 0) * 60ms) cubic-bezier(.2, .8, .2, 1) backwards; }
+.stat-pop { animation-name: stat-pop; }
+.stat-rise { animation: stat-rise 520ms calc(var(--i, 0) * 60ms) cubic-bezier(.2, .8, .2, 1) backwards; transform-origin: 50% 100%; }
+/* What the pointer or a choice changed comes out of the mist; its hero has an entrance of its own. */
+.stat-fresh > :not(.stat-stand) { animation: stat-up 340ms ease-out backwards; }
+
+/* "Mgła" for a choice inside a page (mist.ts): the page changes through the mist, the choices stand still. */
+html[data-st-pick]::view-transition-old(site-main) { animation: site-blur-out 170ms ease-in both; }
+html[data-st-pick]::view-transition-new(site-main) { animation: site-blur-in 300ms 70ms ease-out both; }
+html[data-st-pick]::view-transition-old(site-band) { animation: none; opacity: 0; }
+html[data-st-pick]::view-transition-new(site-band) { animation: none; }
+::view-transition-group(.stat-keep) { z-index: 3; animation: none; }
+::view-transition-old(.stat-keep) { animation: none; opacity: 0; }
+::view-transition-new(.stat-keep) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stat *, .stat *::before, .stat *::after { animation: none !important; transition: none !important; }
+}

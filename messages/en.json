@@ -1634,5 +1634,876 @@
     "later": "The pairings come after round {n}.",
     "coming": "Teams that can still come here",
     "winner": "Winner"
+  },
+  "statistic": {
+    "name": {
+      "kills": "Kills",
+      "deaths": "Deaths",
+      "assists": "Assists",
+      "kda": "KDA",
+      "kp": "Kill participation",
+      "streak": "Kill streak",
+      "heroDamage": "Hero damage",
+      "hdpm": "Hero damage / min",
+      "gpm": "Gold / min",
+      "xpm": "Experience / min",
+      "lastHits": "Last hits",
+      "lhpm": "Last hits / min",
+      "denies": "Denies",
+      "netWorth": "Net worth",
+      "neutralKills": "Neutral creeps",
+      "wards": "Wards placed",
+      "obsPlaced": "Observer Wards",
+      "senPlaced": "Sentry Wards",
+      "dewards": "Wards destroyed",
+      "runes": "Runes",
+      "stacks": "Camps stacked",
+      "heroHealing": "Healing",
+      "towerDamage": "Building damage",
+      "towerKills": "Towers destroyed",
+      "roshanKills": "Roshans",
+      "courierKills": "Couriers killed",
+      "score": "Fantasy points",
+      "buybacks": "Buybacks",
+      "multi": "Multi-kills",
+      "rampages": "Rampages",
+      "fastestWin": "Fastest win"
+    },
+    "note": {
+      "kills": "Enemy heroes killed in one game",
+      "deaths": "How often the player died in a game; fewer is better",
+      "assists": "A part in a kill without the last hit",
+      "kda": "(kills + assists) ÷ deaths: how well a player fights",
+      "kp": "The share of the team's kills the player made or assisted",
+      "streak": "The longest run of kills without a death in one game",
+      "heroDamage": "All damage dealt to enemy heroes in a game",
+      "hdpm": "Hero damage per minute, whatever the game's length",
+      "gpm": "Gold earned per minute: how fast a player farms",
+      "xpm": "Experience earned per minute: how fast a player levels",
+      "lastHits": "Creeps finished off, the main source of gold",
+      "lhpm": "Creeps finished off per minute",
+      "denies": "Own creeps finished off so that the enemy gets no gold for them",
+      "netWorth": "The value of items and gold at the end of the game",
+      "neutralKills": "Neutral creeps killed in the jungle",
+      "wards": "Observer and Sentry Wards placed in a game",
+      "obsPlaced": "Observer Wards placed: they show the map",
+      "senPlaced": "Sentry Wards placed: they reveal the invisible and enemy wards",
+      "dewards": "Enemy wards destroyed (Observer and Sentry)",
+      "runes": "Runes picked up in one game",
+      "stacks": "How often the player stacked a neutral camp",
+      "heroHealing": "Health restored to allied heroes",
+      "towerDamage": "Damage dealt to enemy towers and buildings",
+      "towerKills": "Towers the player finished off",
+      "roshanKills": "Roshans finished off by the player",
+      "courierKills": "Enemy couriers killed",
+      "score": "A score for the game that counts the role and the game's length",
+      "buybacks": "Buying oneself back to life for gold",
+      "multi": "Triple kills, ultra kills and rampages together",
+      "rampages": "Five kills within a short time"
+    },
+    "role": {
+      "carry": "Carry",
+      "mid": "Mid",
+      "offlane": "Offlane",
+      "soft_support": "Soft Support",
+      "hard_support": "Hard Support"
+    },
+    "group": {
+      "combat": "Fighting",
+      "farm": "Farm",
+      "vision": "Vision and support",
+      "objectives": "Objectives",
+      "special": "Special"
+    },
+    "roleShort": {
+      "carry": "Carry",
+      "mid": "Mid",
+      "offlane": "Offlane",
+      "soft_support": "Soft Sup.",
+      "hard_support": "Hard Sup."
+    },
+    "achievement": {
+      "butcher": {
+        "name": "Butcher",
+        "text": "At least {t} kills in one game"
+      },
+      "helper": {
+        "name": "Everywhere at once",
+        "text": "At least {t} assists in one game"
+      },
+      "immortal": {
+        "name": "Immortal",
+        "text": "A game without a death and with at least {t} kills and assists"
+      },
+      "streak": {
+        "name": "Beyond Godlike",
+        "text": "At least {t} kills in a row without a death"
+      },
+      "multi": {
+        "name": "Multi-kill",
+        "text": "{tier, select, 0 {Triple kill} 1 {Ultra kill} other {Rampage}}"
+      },
+      "midas": {
+        "name": "Golden touch",
+        "text": "At least {t} gold per minute"
+      },
+      "scholar": {
+        "name": "Scholar",
+        "text": "At least {t} experience per minute"
+      },
+      "farmer": {
+        "name": "Harvester",
+        "text": "At least {t} last hits in one game"
+      },
+      "artillery": {
+        "name": "Artillery",
+        "text": "At least {t} damage to heroes in one game"
+      },
+      "siege": {
+        "name": "Battering ram",
+        "text": "At least {t} damage to buildings in one game"
+      },
+      "medic": {
+        "name": "Medic",
+        "text": "At least {t} health restored to allies"
+      },
+      "rich": {
+        "name": "Croesus",
+        "text": "A net worth of at least {t} at the end of a game"
+      },
+      "eyes": {
+        "name": "Eyes on the map",
+        "text": "At least {t} wards placed in one game"
+      },
+      "hunter": {
+        "name": "Ward hunter",
+        "text": "At least {t} enemy wards destroyed"
+      },
+      "stacker": {
+        "name": "Stacker",
+        "text": "At least {t} camps stacked in one game"
+      },
+      "runes": {
+        "name": "Rune collector",
+        "text": "At least {t} runes picked up in one game"
+      },
+      "courier": {
+        "name": "No mail today",
+        "text": "At least {t} {n, plural, one {courier} other {couriers}} killed in one game"
+      },
+      "rosh": {
+        "name": "Roshan slayer",
+        "text": "At least {t} {n, plural, one {Roshan} other {Roshans}} finished off in one game"
+      },
+      "denier": {
+        "name": "Miser",
+        "text": "At least {t} denies in one game"
+      },
+      "fb": {
+        "name": "First blood",
+        "text": "First blood in at least {t} {n, plural, one {game} other {games}} of the tournament"
+      },
+      "winstreak": {
+        "name": "Winning streak",
+        "text": "At least {t} games won in a row"
+      },
+      "pool": {
+        "name": "Versatile",
+        "text": "At least {t} different heroes in the tournament"
+      },
+      "veteran": {
+        "name": "Veteran",
+        "text": "At least {t} {n, plural, one {game} other {games}} played"
+      }
+    },
+    "metal": {
+      "0": "bronze",
+      "1": "silver",
+      "2": "gold"
+    },
+    "from": "from {n}"
+  },
+  "statsPages": {
+    "title": "Statistics",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "{n} of {all}",
+    "tabs": "Kinds of statistics",
+    "pagesOf": "Pages of this kind",
+    "category": {
+      "overview": "Overview",
+      "records": "Records",
+      "players": "Players",
+      "teams": "Teams",
+      "heroes": "Heroes",
+      "play": "Play"
+    },
+    "page": {
+      "overview": "Season statistics",
+      "rankings": "Rankings",
+      "records": "Records",
+      "leaders": "Leaders",
+      "heroes": "Heroes",
+      "team-of-the-week": "Team of the week",
+      "team-of-the-round": "Team of the round",
+      "achievements": "Achievements",
+      "elo": "Elo ranking",
+      "dotadle": "Dotadle",
+      "who-is-it": "Who is it?",
+      "higher-lower": "Higher or lower",
+      "dossier": "Player dossier",
+      "stocks": "Player stocks",
+      "tiers": "Tier list",
+      "twins": "Twins",
+      "fingerprints": "Team fingerprints",
+      "collection": "Hero collection",
+      "draft": "Draft room",
+      "meta": "Meta of the week",
+      "matchups": "Duos and counters",
+      "stories": "Stories",
+      "chronicle": "Record chronicle",
+      "lab": "Laboratory"
+    },
+    "none": "Statistics appear after the first games.",
+    "doors": {
+      "register": "Sign up a team",
+      "live": "Live match",
+      "myTeam": "My team",
+      "next": "Next match",
+      "schedule": "Schedule",
+      "trailer": "Trailer"
+    },
+    "teams": "Teams",
+    "positions": "Positions",
+    "anyPosition": "Any position",
+    "everyone": "Everyone",
+    "games": "{n, plural, one {# game} other {# games}}",
+    "statistics": "Statistics",
+    "counted": "How it is counted",
+    "mode": {
+      "avg": "On average",
+      "total": "In total",
+      "best": "In one game"
+    },
+    "periods": "Part of the season",
+    "period": {
+      "playoffs": "Playoffs",
+      "playoffsShort": "PO",
+      "both": "Round {r} · matchday {k}",
+      "bothShort": "R{r} M{k}",
+      "matchday": "Matchday {k}",
+      "matchdayShort": "M{k}",
+      "round": "Round {r}",
+      "roundShort": "R{r}"
+    },
+    "against": "{result} vs {team}",
+    "perGameShort": "pts a game",
+    "previousPage": "Previous statistics page",
+    "nextPage": "Next statistics page",
+    "nobodyYet": "Nobody has it yet",
+    "rival": "against {team}",
+    "withAgainst": "{hero} against {team}",
+    "pause": "Pause",
+    "resume": "Resume",
+    "previousStory": "Previous story",
+    "nextStory": "Next story",
+    "previousOne": "Previous",
+    "nextOne": "Next",
+    "at": "{n} <muted>of {all}</muted>",
+    "story": {
+      "record": {
+        "kicker": "Record · {statistic}",
+        "sub": "{hero} vs {rival}"
+      },
+      "mvp": {
+        "kicker": "MVP of the tournament",
+        "sub": "fantasy points a game · {n, plural, one {# game} other {# games}}"
+      },
+      "hero": {
+        "kicker": "Hero of the tournament",
+        "title": "{hero}",
+        "sub": "in the draft · {picks, plural, one {# pick} other {# picks}} · {bans, plural, one {# ban} other {# bans}} · {wr}% won"
+      },
+      "long": {
+        "kicker": "Longest game",
+        "title": "{team} vs {rival}"
+      },
+      "fast": {
+        "kicker": "Fastest win",
+        "title": "{team}",
+        "sub": "vs {rival}"
+      },
+      "blood": {
+        "kicker": "Bloodiest game",
+        "title": "kills in one game",
+        "sub": "{team} vs {rival}"
+      },
+      "rosh": {
+        "kicker": "What wins matches",
+        "title": "won with more Roshans",
+        "sub": "{n, plural, one {# game} other {# games}} with uneven Roshans"
+      },
+      "side": {
+        "kicker": "War of the sides",
+        "title": "won by the Radiant",
+        "sub": "Dire: {n}%"
+      },
+      "elo": {
+        "kicker": "Strength ranking",
+        "sub": "the highest Elo"
+      },
+      "collector": {
+        "kicker": "Achievement collector",
+        "sub": "points · {n, plural, one {# gold} other {# golds}}"
+      },
+      "streak": {
+        "kicker": "Winning streak",
+        "sub": "games won in a row"
+      },
+      "race": {
+        "kicker": "Race of the season",
+        "sub": "fantasy points in total"
+      },
+      "duo": {
+        "kicker": "Best duo",
+        "title": "{hero} + {other}",
+        "sub": "won in {n, plural, one {# game} other {# games}} together"
+      },
+      "firstpick": {
+        "kicker": "First pick",
+        "title": "won by the team with the first pick",
+        "sub": "{n, plural, one {# draft} other {# drafts}}"
+      },
+      "roast": "Blunder · {what}",
+      "roasts": {
+        "tourist": {
+          "label": "Tourist",
+          "told": "{name} visited the map to see the sights"
+        },
+        "donor": {
+          "label": "Organ donor",
+          "told": "{name} gave gold away to the rivals"
+        },
+        "pacifist": {
+          "label": "Pacifist",
+          "told": "{name} helps everybody and hurts nobody"
+        },
+        "blind": {
+          "label": "Wards? What wards?",
+          "told": "{name} played support in the dark"
+        },
+        "thief": {
+          "label": "Farm thief",
+          "told": "{name} took all of the carry''s gold"
+        },
+        "jobless": {
+          "label": "Jobless carry",
+          "told": "{name}: a carry who carried mostly wards"
+        },
+        "vegan": {
+          "label": "Vegetarian",
+          "told": "{name} did not touch the creeps"
+        },
+        "richloser": {
+          "label": "Rich loser",
+          "told": "{name} died with a full wallet"
+        },
+        "bb3": {
+          "label": "Eternal return",
+          "told": "{name} bought lives wholesale"
+        },
+        "massacre": {
+          "label": "Massacre",
+          "told": "{name}: defence? Never heard of it"
+        },
+        "nailbiter": {
+          "label": "Down to the wire",
+          "told": "{name} won by a photo finish"
+        },
+        "fbvictim": {
+          "label": "First victim",
+          "told": "{name} started with a false start"
+        }
+      }
+    },
+    "thousands": "{n}k",
+    "lab": {
+      "kinds": "What to compare",
+      "kind": {
+        "players": "Players",
+        "teams": "Teams",
+        "heroes": "Heroes"
+      },
+      "form": "View",
+      "chart": "Chart",
+      "table": "Table",
+      "x": "X axis",
+      "y": "Y axis",
+      "pairs": "Ready pairs",
+      "median": "median {n}",
+      "whole": "Whole chart",
+      "points": "{n, plural, one {# point} other {# points}} on the chart",
+      "reversed": ", reversed",
+      "strength": {
+        "none": "No link",
+        "weak": "Weak link",
+        "clear": "Clear link",
+        "strong": "Strong link"
+      },
+      "betterThan": "Better than {n}%",
+      "noteOf": "{note} ({unit})",
+      "noteLow": "{note} ({unit}). Less is better",
+      "pair": {
+        "farm": "Farm and damage",
+        "fights": "Deaths and kills",
+        "vision": "Vision",
+        "share": "Participation and wins",
+        "kills": "Kills and wins",
+        "wards": "Vision and deaths",
+        "pool": "Pool and wins",
+        "picks": "Picks and wins",
+        "bans": "Bans and picks"
+      },
+      "axis": {
+        "wr": "Wins",
+        "games": "Games",
+        "pool": "Hero pool",
+        "damage": "Damage",
+        "buildings": "Buildings",
+        "wards": "Wards",
+        "dewards": "Dewards",
+        "stacks": "Stacks",
+        "roshans": "Roshans",
+        "duration": "Game length",
+        "picks": "Picks",
+        "bans": "Bans",
+        "players": "Players"
+      },
+      "unit": {
+        "points": "points a game",
+        "gold": "gold a minute",
+        "experience": "experience a minute",
+        "damage": "damage a minute",
+        "lastHits": "last hits a minute",
+        "shareOfKills": "% of the team''s kills",
+        "kda": "(kills + assists) ÷ deaths",
+        "perGame": "average a game",
+        "shareOfGames": "% of games",
+        "games": "number of games",
+        "heroes": "different heroes",
+        "players": "different players",
+        "teamGold": "gold a minute, the whole team",
+        "toHeroes": "to heroes, average a game",
+        "damagePerGame": "damage, average a game",
+        "minutes": "minutes"
+      },
+      "note": {
+        "players": {
+          "wr": "Share of games won",
+          "games": "Games played",
+          "pool": "Number of different heroes"
+        },
+        "teams": {
+          "wr": "Share of games won",
+          "kills": "The team''s kills",
+          "deaths": "The team''s deaths",
+          "gpm": "The team''s gold per minute together",
+          "damage": "Damage to heroes",
+          "buildings": "Damage to buildings",
+          "wards": "Wards placed",
+          "dewards": "Wards destroyed",
+          "stacks": "Camps stacked",
+          "roshans": "Roshans killed",
+          "duration": "Average game length",
+          "pool": "Different heroes the team picked"
+        },
+        "heroes": {
+          "picks": "How often picked",
+          "bans": "How often banned",
+          "wr": "Share of games won",
+          "kills": "Average kills",
+          "deaths": "Average deaths",
+          "assists": "Average assists",
+          "gpm": "Average gold per minute",
+          "players": "How many different players played it"
+        }
+      }
+    },
+    "gamesWord": "games",
+    "heroesOf": "{n, plural, one {hero} other {heroes}}",
+    "placeOf": "{place} of {of}",
+    "order": "Order",
+    "inLastThree": "in 3 games",
+    "pointsWith": "{hero}: {n} pts",
+    "stocks": {
+      "now": "Highest",
+      "up": "Rising",
+      "down": "Falling"
+    },
+    "opposite": "The opposite",
+    "sharedStyle": "of a shared style",
+    "trait": {
+      "kda": "Fighting",
+      "gpm": "Farm",
+      "xpm": "Growth",
+      "hdpm": "Damage",
+      "kp": "Teamwork",
+      "wards": "Vision",
+      "deaths": "Survival",
+      "towerDamage": "Sieges"
+    },
+    "tiers": {
+      "hero": "{picks, plural, one {# pick} other {# picks}}, {bans, plural, one {# ban} other {# bans}}, {wins} won",
+      "unplayed": "{bans, plural, one {# ban} other {# bans}}, not played",
+      "player": "{score} fantasy points per game, {team}",
+      "moved": "{note}. By the data: tier {tier}",
+      "tier": "Tier {tier}",
+      "means": {
+        "S": "The best 8%",
+        "A": "The next 17%",
+        "B": "The upper half",
+        "C": "The lower half",
+        "D": "The weakest 25%"
+      },
+      "whose": "Whose list",
+      "data": "By the data",
+      "mine": "Your list",
+      "agree": "in line with the data",
+      "again": "Start again",
+      "saving": "Saving…",
+      "download": "Download the picture",
+      "myList": "My tier list",
+      "heroes": "heroes",
+      "players": "players"
+    },
+    "elo": {
+      "upsets": "The biggest upsets",
+      "beat": "beat {team}"
+    },
+    "asRadiant": "as Radiant",
+    "asDire": "as Dire",
+    "placeShort": "{place}.",
+    "fingerprints": {
+      "best": "Strongest",
+      "worst": "Weakest",
+      "trait": {
+        "kills": "Kills",
+        "deaths": "Deaths",
+        "damage": "Damage",
+        "firstBlood": "First blood",
+        "gold": "Gold",
+        "winTime": "Time to win",
+        "sieges": "Sieges",
+        "roshans": "Roshans",
+        "wards": "Wards",
+        "dewards": "Dewards",
+        "stacks": "Stacks",
+        "healing": "Healing"
+      }
+    },
+    "attribute": {
+      "str": "Strength",
+      "agi": "Agility",
+      "int": "Intelligence",
+      "all": "Universal"
+    },
+    "someOf": "{n} of {all}",
+    "collection": {
+      "of": "of {all} heroes",
+      "most": "Most often <b>{hero}</b>, {result}"
+    },
+    "attributes": "Attribute",
+    "heroes": {
+      "contest": "In drafts",
+      "picks": "Picks",
+      "bans": "Bans",
+      "wins": "Wins"
+    },
+    "picksWord": "{n, plural, one {pick} other {picks}}",
+    "bansWord": "{n, plural, one {ban} other {bans}}",
+    "won": "won",
+    "inDrafts": "in drafts",
+    "draft": {
+      "none": "No drafts recorded.",
+      "pick": "Pick {no}",
+      "ban": "Ban {no}",
+      "begin": "Going first",
+      "answer": "Answering",
+      "byBeginning": "of the team going first",
+      "byAnswering": "of the team answering",
+      "ofDrafts": "of drafts",
+      "firstWins": "The team with the first pick wins <b>{share}</b> of games"
+    },
+    "meta": {
+      "up": "Rising",
+      "down": "Falling",
+      "most": "Most in drafts",
+      "next": "Next",
+      "ofDrafts": "{share} of drafts"
+    },
+    "matchups": {
+      "beside": "Best beside it",
+      "against": "Hardest rivals"
+    },
+    "overview": {
+      "perGame": "Fantasy points per game",
+      "average": "per game on average",
+      "bestSeries": "The best series at each position",
+      "against": "vs {team}",
+      "mostContested": "Most often in the draft",
+      "sixTeams": "The six strongest teams",
+      "newRecord": "record, {statistic}",
+      "climb": "Elo gained",
+      "banned": "most bans",
+      "you": "Your numbers",
+      "ofPlayers": "of {n}",
+      "recordPlace": "no. {n} of the tournament",
+      "picks": "{n, plural, one {# pick} other {# picks}}",
+      "bans": "{n, plural, one {# ban} other {# bans}}",
+      "reached": "Tiers reached: {n} of {all}",
+      "holders": "{n, plural, one {the only {name} of the tournament} other {# players have {name}}}",
+      "since": {
+        "round": "Since the last round",
+        "matchday": "Since the last matchday",
+        "week": "Since last week",
+        "playoffs": "In the playoffs"
+      },
+      "to": {
+        "rankings": "The whole ranking",
+        "records": "All records",
+        "leaders": "All leaders",
+        "heroes": "All heroes",
+        "team-of-the-round": "Every matchday",
+        "team-of-the-week": "Every week",
+        "achievements": "All achievements",
+        "elo": "The whole Elo ranking"
+      },
+      "plays": "Most played: {hero}",
+      "prep": {
+        "title": "Match preparation",
+        "line": "Whom will the rival ban? Who plays what?",
+        "go": "Step into the war room"
+      }
+    },
+    "past": {
+      "edition": "The previous edition",
+      "allTime": "All-time records",
+      "champion": "champion: {team}",
+      "teams": "{n, plural, one {# team} other {# teams}}"
+    },
+    "gameFailed": "The season could not be loaded. Refresh the page."
+  },
+  "matchPrep": {
+    "title": "Match preparation",
+    "back": "Statistics",
+    "versus": "vs",
+    "mine": "My team",
+    "rival": "Opponent",
+    "yours": "yours",
+    "nearest": "next",
+    "signIn": "Sign in as a captain and pick your next match with one click.",
+    "signInPhone": "Sign in as a captain and the tool picks your match for you.",
+    "nextMatch": "Your next match",
+    "nextMatchWith": "Your next match: {team}",
+    "noTeams": "This tournament has no teams yet.",
+    "noTime": "time to be set",
+    "notPlanned": "no match planned",
+    "bestOf": "Bo{n}",
+    "otherMatch": "Another match",
+    "nearestRival": "Next opponent: {team}",
+    "changeMine": "Change our team",
+    "changeRival": "Change the opponent",
+    "steps": {
+      "label": "Preparation steps",
+      "players": "Players",
+      "drafts": "Their drafts",
+      "plan": "Plan",
+      "draft": "Draft",
+      "sheet": "Cheat sheet",
+      "next": "Next: {step}"
+    },
+    "starts": {
+      "title": "Who starts the draft",
+      "tip": "The team that starts has the first ban and the first pick. It is settled in the lobby just before the game, so prepare both ways",
+      "us": "We start",
+      "them": "They start"
+    },
+    "slot": {
+      "change": "Change",
+      "changeTitle": "Change the player: {role}",
+      "title": "{role}: instead of {name}",
+      "restore": "Bring the roster back",
+      "waiting": "Reported, waiting for the organizer",
+      "series": "whole series",
+      "games": "games {games}",
+      "past": "Stood in for {team} before",
+      "matches": "{n, plural, one {# match} other {# matches}}",
+      "bench": "From the bench",
+      "anyone": "Somebody else: a nick, or a link to Steam, Dotabuff, OpenDota or Stratz",
+      "field": "Nick or link",
+      "badLink": "This Steam link could not be read.",
+      "account": "Use account {account}",
+      "accountName": "Player {account}",
+      "nobody": "Nobody like that."
+    },
+    "standins": "Stand-ins",
+    "standinsChanged": "{n, plural, one {# change} other {# changes}}",
+    "standinsWaiting": "{n, plural, one {# reported} other {# reported}}",
+    "origin": {
+      "bench": "from the bench",
+      "approved": "stand-in",
+      "pending": "stand-in, waiting for approval",
+      "manual": "added by hand",
+      "instead": "{origin} for {name}"
+    },
+    "player": {
+      "games": "{n, plural, =0 {no games in the tournament} one {# game in the tournament} other {# games in the tournament}}",
+      "usually": "usually pick {n}",
+      "probably": "probably pick {n}",
+      "usuallyTip": "So it was in {p} of their drafts, evened out between the players",
+      "probablyTip": "So it usually is in the league. This team has no drafts in the tournament yet",
+      "pick": "pick {n}",
+      "careful": "Take the predictions for this player as a rough guide.",
+      "noGames": "No games of this player, so we do not know what they play. Spend the bans on the others.",
+      "stop": "How to stop them",
+      "noStops": "Too little data to aim bans at them.",
+      "ban": "Ban: {hero}",
+      "record": "{n, plural, one {# game} other {# games}}, {wins} won",
+      "rare": "hardly plays it, fits the role and the meta",
+      "meta": "fits their role and the meta"
+    },
+    "hero": {
+      "never": "Has not played it yet, but it fits their role and the meta",
+      "chance": "Chance they pick it: {p}",
+      "positions": "Positions: {list}",
+      "games": "{n, plural, one {# game} other {# games}}",
+      "inMeta": "meta"
+    },
+    "window": {
+      "all": "All",
+      "6m": "6 mo.",
+      "3m": "3 mo.",
+      "patch": "Patch",
+      "allTip": "Games and share of wins, the whole tournament",
+      "6mTip": "Games and share of wins, the last 6 months",
+      "3mTip": "Games and share of wins, the last 3 months",
+      "patchTip": "Games and share of wins in the current patch",
+      "chance": "Chance",
+      "chanceTip": "How often they will pick this hero in the draft"
+    },
+    "drafts": {
+      "none": "{team} have not played in this tournament yet, so there are no drafts of theirs. The predictions rest on the games of each player.",
+      "nonePhone": "They have not played in this tournament yet.",
+      "began": "started the draft in {n} of {all, plural, one {# game} other {# games}}",
+      "bans": "They ban most",
+      "picks": "They pick most",
+      "first": "First pick",
+      "won": "won",
+      "lost": "lost",
+      "startedIt": "started",
+      "second": "second",
+      "older": "{n, plural, one {and # older game, counted above} other {and # older games, counted above}}",
+      "move": "{pick, select, true {Pick} other {Ban}} {n}: {hero}",
+      "opponent": "the opponent"
+    },
+    "plan": {
+      "bans": "Bans",
+      "picks": "Picks",
+      "we": "we",
+      "they": "they",
+      "weBan": "we ban",
+      "theyBan": "they ban",
+      "against": "{who}, against: {name}",
+      "late": "Chance this player picks before our next ban",
+      "note": "{pick, select, true {Pick} other {Ban}} {n}, {us, select, true {us} other {them}}: {hero}",
+      "tooLate": "{p} chance {name} picks before our next ban and it is too late"
+    },
+    "draft": {
+      "step": "{pick, select, true {Pick} other {Ban}} {n}: {us, select, true {us} other {them}}",
+      "stepOf": "{pick, select, true {Pick} other {Ban}} {n}, {us, select, true {us} other {them}}",
+      "ready": "The draft is ready",
+      "lineups": "Line-ups",
+      "whatPick": "What to pick",
+      "whatBan": "What to ban",
+      "theyPick": "What they will likely pick",
+      "theyBan": "What they will likely ban",
+      "pick": "pick",
+      "ban": "ban",
+      "whoPlays": "Who plays: {hero}",
+      "backTo": "Back to step {n}",
+      "undo": "Undo",
+      "reset": "Start over",
+      "chance": "chance",
+      "thin": "little data",
+      "chanceTitle": "Estimated chance to win",
+      "chanceTip": "The Elo of both teams, the heroes in these players' hands and the counters. An estimate, not a certainty",
+      "chanceThin": "The Elo of both teams, the heroes in these players' hands and the counters. We know little about several players, take it as a rough guide",
+      "strength": "How many games they win with this hero, the number of games taken into account",
+      "search": "Type a hero's name, Enter picks",
+      "taken": "already in the draft",
+      "how": "How does the draft work?",
+      "mode": "Captains Mode",
+      "modeText": "24 moves in turn: each team has 7 bans and 5 picks. Team A starts; it is settled in the lobby before the game.",
+      "modeNote": "The opponent's picks before your next ban phase can be blocked only now, so the tool aims bans at the players who pick early.",
+      "picksCount": "{n, plural, one {# pick} other {# picks}}",
+      "bansCount": "{n, plural, one {# ban} other {# bans}}"
+    },
+    "attribute": {
+      "str": "Strength",
+      "agi": "Agility",
+      "int": "Intelligence",
+      "all": "Universal"
+    },
+    "sheet": {
+      "earlier": "{name} picks earlier",
+      "later": "{name} picks later",
+      "wont": "{name} will not play: {hero}",
+      "add": "Add a hero {name} will play",
+      "hero": "Hero's name",
+      "restore": "Bring the predictions back",
+      "copy": "Copy for Discord",
+      "copied": "Copied",
+      "line": {
+        "versus": "Draft vs",
+        "theirOrder": "Their pick order",
+        "theirHeroes": "Their heroes",
+        "ourOrder": "Our pick order",
+        "weStart": "If we start",
+        "theyStart": "If they start",
+        "ourBans": "Our bans (step)",
+        "theirBans": "They will likely ban",
+        "ourPicks": "Our picks"
+      }
+    },
+    "help": {
+      "open": "How to use it",
+      "title": "How to prepare for a match",
+      "players": "Each stripe is a player. The open one says what they play, when they pick and what to ban. Beside it you switch to ours.",
+      "drafts": "What they ban and pick most, and their latest games step by step.",
+      "plan": "The whole draft before it starts: our best moves and their most likely ones. Check both ways: when we start and when they do.",
+      "draft": "Click heroes: the tool advises our move and predicts theirs. The strip at the bottom stays on every step; a move played can be taken back there or given to another player.",
+      "sheet": "Correct the order and the heroes and copy the text for Discord.",
+      "data": "Where the data is from",
+      "dataText": "The games of this tournament. Newer games weigh more. The percentages are estimates, not certainties.",
+      "know": "How much we know about a player",
+      "level": {
+        "good": "a lot",
+        "ok": "some",
+        "low": "little",
+        "none": "nothing"
+      },
+      "start": "Let's start"
+    },
+    "level": {
+      "good": "a lot of data",
+      "ok": "some data",
+      "low": "little data",
+      "none": "no data"
+    },
+    "rivals": "Opponents",
+    "draftsPhone": "Drafts",
+    "phoneNote": "The ban plan and the draft simulation wait on a computer.",
+    "failedSeason": "The tournament's games could not be loaded. Refresh the page.",
+    "failedMeta": "OpenDota does not respond, so there are no predictions. Refresh the page in a moment."
   }
 }

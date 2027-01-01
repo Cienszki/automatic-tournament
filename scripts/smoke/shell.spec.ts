@@ -533,8 +533,9 @@ test("an old address of the one-page home goes to the place that replaces it", a
   expect(await to(`/${FIRST}?view=schedule`)).toEqual([307, `/${FIRST}/schedule`]);
   expect(await to(`/${FIRST}?view=groups`)).toEqual([307, `/${FIRST}/tables`]);
   expect((await to(`/${FIRST}?view=playoffs`))[0]).toBe(307);
-  // The places not built yet stay on the home page's section.
-  for (const view of ['stats', 'cards']) expect((await to(`/${FIRST}?view=${view}`))[0], view).toBe(200);
+  expect(await to(`/${FIRST}?view=stats`)).toEqual([307, `/${FIRST}/stats`]);
+  // The place not built yet stays on the home page's section.
+  expect((await to(`/${FIRST}?view=cards`))[0]).toBe(200);
 });
 
 /** The folder tabs of a page, as addresses. */
@@ -648,7 +649,9 @@ test('the rail and the folder tabs stand at the same pixel on every page of the 
     // Tabela with its own tabs, and a group's page, which keeps the tab of the tables.
     const tables = await tablesPages(page, FIRST);
     const seen: Awaited<ReturnType<typeof framePositions>>[] = [];
-    for (const place of [`/${FIRST}/teams`, ...steps, ...tables]) {
+    // Statystyki has two rows of tabs: the upper one is the band.
+    const stats = ['', '/records', '/elo', '/dotadle'].map((path) => `/${FIRST}/stats${path}`);
+    for (const place of [`/${FIRST}/teams`, ...steps, ...tables, ...stats]) {
       await page.goto(`${BASE}${place}`);
       await page.waitForLoadState('load');
       await page.evaluate(() => document.fonts.ready);

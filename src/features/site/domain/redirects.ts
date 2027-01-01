@@ -9,35 +9,33 @@
 //     home page's section until that place's package lands).
 // Pure; the middleware calls it.
 
-import { ID, parsePath, pathOf, type Place, type PlaceKind } from './places';
+import { ID, parsePath, pathOf, STATS_PATHS, type Place, type PlaceKind } from './places';
 
 /**
  * The places with a page of their own in the frame (`src/app/[tournamentSlug]/(site)`): Terminarz
  * with its steps, a match (its window over the page it was opened from), Tabela with its groups, chart,
- * LAN and bracket, Drużyny with every team and player, Regulamin with its sections, Nagrody and
+ * LAN and bracket, Drużyny with every team and player, Statystyki with its pages, Przygotowanie do meczu, Regulamin with its sections, Nagrody and
  * Prywatność.
  */
 export function isBuilt(place: Place): boolean {
   switch (place.kind) {
     case 'schedule': case 'match': case 'teams': case 'team': case 'player': return true;
     case 'tables': case 'group': case 'bracket': case 'swiss': case 'lan': return true;
+    case 'stats': case 'stats-page': case 'prep': return true;
     case 'rules': case 'prizes': case 'privacy': return true;
     default: return false;
   }
 }
 
 /** The kinds of place that have a page in the frame in some form. */
-export const BUILT_KINDS: readonly PlaceKind[] = ['schedule', 'match', 'teams', 'team', 'player', 'tables', 'group', 'bracket', 'swiss', 'lan', 'rules', 'prizes', 'privacy'];
+export const BUILT_KINDS: readonly PlaceKind[] = ['schedule', 'match', 'teams', 'team', 'player', 'tables', 'group', 'bracket', 'swiss', 'lan', 'stats', 'stats-page', 'prep', 'rules', 'prizes', 'privacy'];
 
-const view = (key: string, extra: Record<string, string> = {}) => `?${new URLSearchParams({ view: key, ...extra }).toString()}`;
+const view = (key: string) => `?view=${key}`;
 
 /** Today's address of a place that has no page of its own yet (after the slug, with its query). */
 function standIn(place: Place): string {
   switch (place.kind) {
     case 'start': return '';
-    case 'stats': case 'stats-advanced': return view('stats');
-    case 'stats-page': return view('stats', { sv: place.id });
-    case 'prep': return view('prep');
     case 'pickem': return view('pickem');
     case 'cards': case 'card-game': return view('cards');
     // The old account has no sub-pages: a tab opens the page.
@@ -52,6 +50,12 @@ export const pathNow = (place: Place): string => (isBuilt(place) ? pathOf(place)
 
 const teamPlace = (team: string | null): Place => (team && ID.test(team) ? { kind: 'team', id: team } : { kind: 'teams' });
 
+/** A view of the old statistics by its id. */
+function statsPlace(id: string | null): Place {
+  if (id === 'przygotowanie') return { kind: 'prep' };
+  return id && Object.hasOwn(STATS_PATHS, id) ? { kind: 'stats-page', id } : { kind: 'stats' };
+}
+
 /** The place an old address of the one-page home names, or null when it names none. */
 export function oldHomePlace(query: URLSearchParams): Place | null {
   const key = query.get('view');
@@ -65,7 +69,8 @@ export function oldHomePlace(query: URLSearchParams): Place | null {
     case 'schedule': return { kind: 'schedule' };
     // `team` is the team's id here.
     case 'teams': case 'team': return teamPlace(team);
-    case 'stats': return sub ? { kind: 'stats-page', id: sub } : { kind: 'stats' };
+    // A page that is gone (Zaawansowane, Wyścig) opens Przegląd.
+    case 'stats': return statsPlace(sub);
     case 'rankings': return { kind: 'stats-page', id: 'rankingi' };
     case 'prep': return { kind: 'prep' };
     case 'cards': return { kind: 'cards' };

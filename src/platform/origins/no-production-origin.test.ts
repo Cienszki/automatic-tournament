@@ -20,6 +20,7 @@ const ALLOWED: Record<string, string> = {
   'bot-worker/': 'a separate app with its own environment; its defaults are WP-22',
   'scripts/tools/capture/': 'reads the live site through its public pages, on purpose (WP-12)',
   'scripts/tools/measure-pages.js': 'an example command in its usage comment',
+  'src/app/prototype/': 'the design prototypes: they show real pictures and games, are not part of a build, and leave with WP-98',
   'src/lib/translations.ts': "the old root tournament's rules text names its official website",
 };
 

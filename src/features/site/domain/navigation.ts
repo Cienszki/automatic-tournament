@@ -24,7 +24,7 @@ export interface SiteFeatures {
 /** Who is looking, as far as the rail cares; known only after the page is shown. */
 export interface Visitor {
   /** The visitor's team in this tournament (captain or on its roster), with its name in addresses and the team it plays next. */
-  team: { id: string; slug: string; rival?: string | null } | null;
+  team: { id: string; slug: string; rival?: string | null; captain?: boolean } | null;
   /** A caster of this tournament. */
   caster: boolean;
   /** A captain's task is open (WP-17 brings the tasks; false until then). */
@@ -70,7 +70,7 @@ export function wordOf(place: Place): Word | null {
     case 'schedule': case 'match': return 'schedule';
     case 'tables': case 'group': case 'bracket': case 'swiss': case 'lan': return 'tables';
     case 'teams': case 'team': case 'player': return 'teams';
-    case 'stats': case 'stats-advanced': case 'stats-page': case 'prep': return 'stats';
+    case 'stats': case 'stats-page': case 'prep': return 'stats';
     case 'pickem': return 'pickem';
     case 'fantasy': return 'fantasy';
     case 'cards': case 'card-game': case 'card-duel': return 'cards';
@@ -141,8 +141,8 @@ export const phonePlaces = (model: NavigationModel): NavEntry[] => [{ ...model.h
 /**
  * Statystyki's categories, the first row of its folder tabs; each category's pages are the second
  * (WP-09f draws them with their titles). Every category has at least two pages, so the second row
- * never comes and goes. Przegląd also has the season page and Zaawansowane; Drużyny ends with
- * Przygotowanie do meczu; Zagraj may list Pick'em and Fantasy as links to their own places.
+ * never comes and goes. Przegląd begins with the season page. Przygotowanie do meczu is a page of its
+ * own, outside the tabs (NAVIGATION.md section 15).
  */
 export const CATEGORY_IDS = ['overview', 'records', 'players', 'teams', 'heroes', 'play'] as const;
 export type CategoryId = (typeof CATEGORY_IDS)[number];
@@ -150,7 +150,7 @@ export type CategoryId = (typeof CATEGORY_IDS)[number];
 export const CATEGORY_PAGES: Readonly<Record<CategoryId, readonly string[]>> = {
   overview: ['rankingi', 'liderzy', 'druzyna-tygodnia', 'osiagniecia'],
   records: ['rekordy', 'kronika', 'historie', 'laboratorium'],
-  players: ['dossier', 'gielda', 'tiery', 'blizniacy', 'wyscig'],
+  players: ['dossier', 'gielda', 'tiery', 'blizniacy'],
   teams: ['elo', 'odciski', 'kolekcja'],
   heroes: ['bohaterowie', 'draft', 'meta', 'konstelacja'],
   play: ['dotadle', 'kto-to', 'wyzej-nizej'],
@@ -159,15 +159,13 @@ export const CATEGORY_PAGES: Readonly<Record<CategoryId, readonly string[]>> = {
 /** Each category's places in order: what its second row of tabs shows and ← and → walk through. */
 export function categoryPlaces(id: CategoryId): Place[] {
   const pages = CATEGORY_PAGES[id].map((page): Place => ({ kind: 'stats-page', id: page }));
-  if (id === 'overview') return [{ kind: 'stats' }, ...pages, { kind: 'stats-advanced' }];
-  if (id === 'teams') return [...pages, { kind: 'prep' }];
+  if (id === 'overview') return [{ kind: 'stats' }, ...pages];
   return pages;
 }
 
 export function categoryOf(place: Place): CategoryId | null {
   switch (place.kind) {
-    case 'stats': case 'stats-advanced': return 'overview';
-    case 'prep': return 'teams';
+    case 'stats': return 'overview';
     case 'stats-page': return CATEGORY_IDS.find((k) => CATEGORY_PAGES[k].includes(place.id)) ?? null;
     default: return null;
   }

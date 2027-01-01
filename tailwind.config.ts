@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 export default {
 	darkMode: ["class"],
@@ -154,5 +155,12 @@ export default {
 		}
 	}
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // Statystyki follows the width of its own column, not the window's (src/features/stats/components/stats.css).
+    plugin(({ addVariant }) => {
+      addVariant('wide', '@container stat (min-width: 1024px)');
+      addVariant('slim', '@container stat (max-width: 1023px)');
+    }),
+  ],
 } satisfies Config;

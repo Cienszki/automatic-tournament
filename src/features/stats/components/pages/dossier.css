@@ -1,0 +1,29 @@
+/* The hero on the right of the page, the player beside it, the games along the bottom. */
+.doss-pick { padding-top: 12px; }
+.doss { --face: 72px; --num: 40px; margin-top: 16px; }
+.doss-hero { display: block; height: 280px; }
+.doss-who { margin-top: 16px; }
+.doss-name { display: flex; align-items: center; gap: 20px; }
+.doss-big { display: block; font-size: 40px; }
+.doss-team { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.doss-nums { display: flex; gap: 40px; margin-top: 20px; }
+.doss-list { margin-top: 24px; }
+.doss-list > li { position: relative; display: flex; align-items: baseline; gap: 12px; padding-block: 8px; border-bottom: 1px solid var(--line); }
+.doss-list b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.doss-place { width: 64px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; }
+.doss-games { --strip: 116px; display: flex; margin-top: 32px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line-strong); }
+.doss-game { display: block; flex: 1 0 112px; max-width: 190px; height: var(--strip); padding: 8px 12px 0 0; }
+.doss-game > .doss-art { aspect-ratio: auto; height: calc(var(--strip) - 58px); border-top: 3px solid var(--c); }
+.doss-kda { display: flex; justify-content: space-between; margin-top: 4px; font-variant-numeric: tabular-nums; }
+@container stat (min-width: 1024px) {
+  .doss { --face: 112px; --num: 60px; --strip: 116px; position: relative; flex: 1; min-height: 0; margin-top: 0; }
+  .doss-hero { position: absolute; top: 0; right: 0; bottom: calc(var(--strip) + 8px); width: 44%; height: auto; }
+  .doss-who { display: flex; flex-direction: column; justify-content: center; width: 56%; height: 100%; margin-top: 0; padding-bottom: calc(var(--strip) + 12px); }
+  .doss-big { font-size: min(84px, 11cqh); }
+  .doss-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; margin-top: 20px; padding-right: 40px; }
+  .doss-games { --strip: inherit; position: absolute; inset: auto 0 8px; flex-wrap: wrap; height: calc(var(--strip) + 1px); margin-top: 0; overflow: hidden; }
+  .doss-game { flex: 1 1 150px; }
+}
+@container page (max-height: 759px) { .doss { --face: 88px; --strip: 104px; } }
+@container page (max-height: 695px) { .doss-list > li:nth-child(n + 7) { display: none; } }
+@container page (max-height: 651px) { .doss-list > li:nth-child(n + 5) { display: none; } }

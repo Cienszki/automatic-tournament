@@ -1,0 +1,40 @@
+/* The lines stand 40 px from the left; right of them 72 px for the pointers, then the teams (--side). */
+.elo-chart { --side: 250px; position: relative; min-width: 0; }
+.elo-chart[data-slim] { --side: 92px; }
+.elo-plot { position: absolute; inset: 0 calc(var(--side) + 72px) 0 40px; }
+.elo-plot > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.elo-plot path { fill: none; stroke: color-mix(in srgb, var(--c) var(--tone), #000); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .6; transition: opacity 160ms; }
+.elo-chart[data-slim] .elo-plot path { stroke-width: 2; }
+.elo-chart[data-hot] .elo-plot path, .elo-chart[data-hot] .elo-dot { opacity: .25; }
+.elo-chart .elo-plot path[data-on] { stroke-width: 6; opacity: 1; }
+.elo-mark { position: absolute; inset-inline: 0; border-top: 1px solid var(--line); }
+.elo-mark > i { position: absolute; right: calc(100% + 8px); transform: translateY(-50%); font-size: 12px; font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+.elo-stop { position: absolute; bottom: 2px; transform: translateX(-50%); font-size: 13px; line-height: 1.4; white-space: nowrap; color: var(--ink-muted); }
+.elo-dot { position: absolute; left: 100%; width: 12px; height: 12px; border: 2px solid var(--surface); box-sizing: border-box; border-radius: 50%; background: color-mix(in srgb, var(--c) var(--tone), #000); transform: translate(-50%, -50%); opacity: .6; transition: opacity 160ms; }
+.elo-chart .elo-dot[data-on] { width: 18px; height: 18px; opacity: 1; }
+.elo-lead { position: absolute; inset-block: 0; right: var(--side); width: 72px; height: 100%; overflow: visible; }
+.elo-lead > path { fill: none; stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 1.5 4; opacity: .6; transition: opacity 160ms; }
+.elo-chart[data-hot] .elo-lead > path { opacity: .25; }
+.elo-chart .elo-lead > path[data-on] { opacity: 1; }
+.elo-team { position: absolute; right: 0; display: flex; align-items: center; gap: 10px; width: calc(var(--side) - 6px); text-align: left; transform: translateY(-50%); opacity: .72; outline: none; }
+.elo-team:is([data-on], :focus-visible) { opacity: 1; }
+.elo-team:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
+.elo-team > b { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+/* Ranking Elo: the chart, and beside it two teams' odds and the season's surprises. */
+.elo { display: flex; flex-direction: column; gap: 32px; }
+.elo .elo-chart { height: 480px; }
+.elo-side { display: flex; flex-direction: column; gap: 24px; }
+.odds { container-type: inline-size; }
+.odds-row { --crest: min(92px, 17cqw); display: flex; align-items: center; gap: 16px; }
+.odds-shares { flex: 1; display: flex; justify-content: space-between; font-size: min(52px, calc((100cqw - 2 * var(--crest) - 56px) / 7)); line-height: 1; font-variant-numeric: tabular-nums; }
+.odds-names { display: flex; justify-content: space-between; gap: 24px; margin-top: 8px; }
+.odds-names > span { flex: 1; min-width: 0; }
+.upset { height: 46px; }
+.upset > .stat-to { display: flex; align-items: center; gap: 12px; height: 100%; }
+@container stat (min-width: 1024px) {
+  .elo { flex: 1; min-height: 0; flex-direction: row; gap: 40px; padding-top: 16px; }
+  .elo .elo-chart { flex: none; width: 74%; height: auto; margin-bottom: 8px; }
+  .elo-side { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 16px; }
+}
+@container page (max-height: 759px) { .upset:nth-of-type(n + 4) { display: none; } }

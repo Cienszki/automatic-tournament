@@ -1,7 +1,7 @@
 // Reads about tournaments as a whole (server only).
 
 import 'server-only';
-import { asc, eq, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, lt, ne, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
 import { getDb, tournaments, type Db } from '@/platform/db';
@@ -31,6 +31,32 @@ export async function listListedTournaments(db: Db = getDb()): Promise<(ListedTo
     .where(ne(tournaments.status, 'draft'))
     .orderBy(asc(tournaments.slug));
 }
+
+/** The most earlier editions a page looks back on: each costs the read of its whole season. */
+export const EDITIONS = 6;
+
+/** The ids of the organizer's tournaments that began before this one, the newest first and at most `EDITIONS`. A statement across tournaments on purpose, inside one organization. */
+export async function listEarlierEditions(db: Db, tournamentId: string): Promise<string[]> {
+  const own = alias(tournaments, 'own');
+  const rows = await db
+    .select({ id: tournaments.id })
+    .from(tournaments)
+    .innerJoin(own, and(eq(own.id, tournamentId), eq(own.organizationId, tournaments.organizationId)))
+    .where(and(ne(tournaments.id, tournamentId), ne(tournaments.status, 'draft'), isNotNull(tournaments.startsAt), lt(tournaments.startsAt, sql`coalesce(${own.startsAt}, 'infinity'::timestamptz)`)))
+    .orderBy(desc(tournaments.startsAt), asc(tournaments.slug))
+    .limit(EDITIONS);
+  return rows.map((r) => r.id);
+}
+
+/**
+ * The earlier editions, kept with this tournament's `core` tag. Only ids, so that an edition's name,
+ * address and status come from its own shell, which carries its own tags. An older edition that is
+ * published or given a start later joins when this tournament itself changes next.
+ */
+export const getEarlierEditions = cachedQuery(
+  (tournamentId: string) => listEarlierEditions(getDb(), tournamentId),
+  { name: 'tournaments.earlier_editions', tags: (tournamentId) => tournamentTags(tournamentId, 'core') },
+);
 
 /** What every page of a tournament shows around its content. */
 export interface TournamentFrame {

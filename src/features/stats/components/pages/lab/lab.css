@@ -1,0 +1,70 @@
+/* Laboratorium. The plot is a box inset by the room of its numbers and names; every mark is at its share
+   of the box. */
+.lab-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 36px; padding-top: 12px; }
+.lab-choose { display: inline-flex; align-items: center; gap: 8px; }
+.lab-choose > select { padding-block: 4px; font-size: 16px; font-weight: 700; color: var(--ink); background: transparent; border: 0; border-bottom: 2px solid var(--accent-ink); outline: none; }
+.lab-choose > select:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.lab-choose option { color: #111; background: #fff; }
+.lab-study { --tall: 200px; margin-top: 16px; }
+.lab-chart { --l: 58px; --r: 6px; position: relative; height: 480px; }
+.lab-plot { position: absolute; inset: 16px var(--r) 62px var(--l); cursor: crosshair; user-select: none; border: solid color-mix(in srgb, var(--ink) 65%, transparent); border-width: 0 0 1.5px 1.5px; }
+.lab-plot[data-drag] { cursor: zoom-in; }
+.lab-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.lab-grid { stroke: var(--ink); stroke-opacity: .16; }
+.lab-grid[data-faint] { stroke-opacity: .06; }
+.lab-median { stroke: var(--b); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.lab-trend { stroke: var(--mark); stroke-width: 3; stroke-opacity: .6; }
+.lab-median-text { display: none; position: absolute; font-size: 12.5px; white-space: nowrap; color: var(--b); pointer-events: none; }
+.lab-tick { position: absolute; font-size: 13px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lab-tick::before { content: ""; position: absolute; background: color-mix(in srgb, var(--ink) 65%, transparent); }
+.lab-tick[data-across] { top: calc(100% + 13px); transform: translateX(-50%); }
+.lab-tick[data-across]::before { left: 50%; top: -12px; width: 1px; height: 6px; }
+.lab-tick[data-up] { right: calc(100% + 12px); transform: translateY(-50%); }
+.lab-tick[data-up]::before { top: 50%; right: -11px; width: 6px; height: 1px; }
+.lab-axis { position: absolute; font-size: 13.5px; white-space: nowrap; color: var(--ink-muted); }
+.lab-axis > b { font-size: 15px; color: var(--ink-heading); }
+.lab-axis[data-across] { left: calc(50% + (var(--l) - var(--r)) / 2); bottom: 3px; transform: translateX(-50%); }
+.lab-axis[data-up] { left: 12px; top: calc(50% - 23px); transform: translate(-50%, -50%) rotate(-90deg); }
+.lab-dot { position: absolute; display: block; width: max-content; outline: none; transform: translate(-50%, -50%) scale(var(--on)); transition: left 320ms cubic-bezier(.2, .8, .2, 1), top 320ms cubic-bezier(.2, .8, .2, 1), transform 140ms; }
+.lab-dot:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 50%; }
+.lab-name { display: none; position: absolute; left: 50%; top: 100%; margin-top: 2px; transform: translateX(-50%); font-size: 12.5px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 5px var(--surface), 0 0 5px var(--surface); }
+.lab-drag { position: absolute; z-index: 10; pointer-events: none; background: var(--accent-wash); outline: 1.5px solid var(--accent-ink); }
+.lab-cross { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.lab-cross > i { position: absolute; border: 0 solid var(--mark); }
+.lab-cross > b { position: absolute; padding: 2px 7px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--site-on-accent, #fff); background: var(--accent); }
+.lab-cross > b[data-across] { top: calc(100% + 3px); transform: translateX(-50%); }
+.lab-cross > b[data-up] { right: calc(100% + 3px); transform: translateY(-50%); }
+.lab-whole { position: absolute; z-index: 20; right: 10px; top: 10px; min-height: 36px; font-size: 14px; }
+.lab-side { margin-top: 24px; }
+.lab-r { font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--mark); }
+.lab-strength { display: block; margin-top: 6px; font-size: 15px; font-weight: 700; }
+.lab-who { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+.lab-value { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.lab-value > span { line-height: 1.25; }
+.lab-value .stat-muted { display: block; font-size: 12.5px; }
+.lab-value > b { font-size: 24px; font-variant-numeric: tabular-nums; color: var(--mark); }
+@container stat (max-width: 1023px) { .lab-chart { --dot: 24px !important; } }
+@container stat (min-width: 1024px) {
+  .lab-study { --tall: 36cqh; flex: 1; min-height: 0; display: flex; margin-top: 12px; }
+  .lab-chart { --l: 84px; --r: 16px; flex: none; width: 75%; height: 100%; }
+  .lab-plot { touch-action: none; }
+  .lab-axis[data-up] { left: 17px; }
+  .lab-median-text, .lab-name { display: block; }
+  .lab-side { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; margin-top: 0; padding: 0 0 16px 36px; }
+}
+
+.lab-table { margin-top: 16px; }
+.lab-table > table { border-collapse: separate; width: 100%; min-width: 700px; table-layout: fixed; border-spacing: 0; }
+.lab-table thead td { width: 150px; }
+.lab-table thead th { height: 50px; vertical-align: bottom; padding-bottom: 4px; text-align: center; font-weight: 400; display: table-cell; }
+.lab-table thead button { font-size: 13px; line-height: 1.25; white-space: normal; text-align: center; }
+.lab-table thead svg { display: inline; width: 14px; height: 14px; }
+.lab-table tbody tr { height: 38px; }
+.lab-table tbody th { border-top: 1px solid var(--line); }
+.lab-table tbody th { padding-right: 12px; text-align: left; font-weight: 400; }
+.lab-table tbody th { height: 38px; display: flex; align-items: center; gap: 10px; }
+.lab-place { flex: none; width: 24px; text-align: right; font-variant-numeric: tabular-nums; }
+.lab-table tbody td { text-align: center; font-variant-numeric: tabular-nums; background-clip: padding-box; border: 1px solid transparent; box-shadow: 0 -1px 0 var(--line); }
+.lab-table tbody td[data-on] { font-weight: 700; }
+@container stat (max-width: 1023px) { .lab-table { overflow-x: auto; } }
+@container stat (min-width: 1024px) { .lab-table { margin-top: 12px; } .lab-table > table { min-width: 0; } .lab-table thead td { width: 236px; } }

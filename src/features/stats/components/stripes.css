@@ -1,0 +1,48 @@
+/* Five slanted stripes, always dark, in their teams' colours (Stripes.tsx). `.fives` is the band: every
+   length comes from its height and width. A length used inside a Fit is a font size of its wrapper (1em),
+   because the text's own box is a container too. */
+.fives { position: relative; flex: 1; min-height: 0; margin-top: 16px; container-type: size; }
+.fives-row {
+  --lean: calc(100cqh * .2126); --gap: 5px;
+  --room: calc(100cqw - var(--lean) - var(--gap) * (var(--n) - 1));
+  /* The open stripe is about two and a half closed ones, never too narrow for its numbers. */
+  --open: max(var(--room) * .385, min(500px, var(--room) * .45));
+  --shut: calc((var(--room) - var(--open)) / max(1, var(--n) - 1));
+  position: absolute; inset-block: 0; left: calc(var(--lean) / 2); width: calc(100cqw - var(--lean)); overflow: hidden; transform: skewX(-12deg); animation: stat-up 420ms ease-out backwards;
+}
+.five {
+  --photo: min(var(--shut) * .52, 108px);
+  position: absolute; inset-block: 0; left: 0; width: var(--open); overflow: hidden; color: #fff; outline: none; box-shadow: -5px 0 0 var(--surface);
+  transform: translateX(calc(var(--k) * (var(--shut) + var(--gap)) + var(--past) * (var(--open) - var(--shut)))); transition: transform 420ms cubic-bezier(.2, .8, .2, 1);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 86%, #0e0e12), color-mix(in srgb, var(--c) 30%, #0b0b10) 82%);
+}
+.five:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+.five-in { position: absolute; inset-block: 0; left: calc(var(--lean) / -2); width: calc(var(--open) + var(--lean)); display: block; transform: skewX(12deg); }
+.five-hero { position: absolute; top: 0; left: 0; display: block; width: var(--shut); height: 98cqh; transform: translateX(calc(var(--lean) * .74)); transition: transform 420ms cubic-bezier(.2, .8, .2, 1); }
+.five[data-on] .five-hero { transform: translateX(calc(var(--open) - var(--shut) * 1.12 + var(--lean) * .62)); }
+.five-veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(8, 8, 12, .42), transparent 16%, transparent 38%, rgba(8, 8, 12, .9) 82%); }
+.five-role { position: absolute; top: 18px; left: calc(var(--lean) * .95 + 20px); display: block; width: calc(var(--shut) - 30px); text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.five-fold { position: absolute; bottom: 22px; transition: opacity 220ms 120ms; }
+.five-fold[data-off] { opacity: 0; transition: opacity 120ms; pointer-events: none; }
+.five-shut { display: block; left: calc(var(--lean) * .05 + 18px); width: calc(var(--shut) - 30px); }
+.five-points { display: block; margin-top: 12px; font-size: min(58px, var(--shut) * .27); }
+.five-open { --photo: min(150px, 24cqh); --crest: 32px; display: flex; flex-direction: column; align-items: flex-start; left: calc(var(--lean) * .05 + 24px); width: calc(var(--open) * .66); }
+.five-face { display: block; margin-left: calc(var(--lean) * .5); }
+.five-name { display: block; margin: 12px 0 0 calc(var(--lean) * .39); width: calc(var(--open) * .66 - var(--lean) * .39); font-size: min(56px, 10cqh); }
+.five-team { display: flex; align-items: center; gap: 10px; margin: 4px 0 0 calc(var(--lean) * .33); font-size: 17px; font-weight: 700; line-height: 1.25; }
+.five-rival { display: block; font-size: 14px; font-weight: 400; color: rgba(255, 255, 255, .8); }
+.five-total { display: flex; align-items: baseline; gap: 12px; margin: 8px 0 0 calc(var(--lean) * .16); }
+.five-total > b { font-size: min(112px, 17cqh); line-height: 1; font-variant-numeric: tabular-nums; }
+.five-total > span { font-size: 15px; white-space: nowrap; color: rgba(255, 255, 255, .8); }
+.five-numbers { display: flex; column-gap: 24px; margin-top: 12px; }
+.five-numbers > span > b { display: block; font-size: 21px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.five-numbers > span > span { display: block; font-size: 13px; white-space: nowrap; color: rgba(255, 255, 255, .75); }
+@container (max-height: 419px) { .five-open { --photo: 16cqh; } }
+@container (max-height: 379px) { .five-open { --crest: 24px; } .five-rival { display: none; } }
+
+.fives-slim { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+.five-slim { position: relative; display: block; height: 148px; overflow: hidden; color: #fff; background: linear-gradient(100deg, color-mix(in srgb, var(--c) 40%, #0b0b10), color-mix(in srgb, var(--c) 86%, #0e0e12)); }
+.five-slim[data-top] { height: 210px; }
+.five-slim-hero { position: absolute; inset-block: 0; right: 0; width: 56%; }
+.five-slim-veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 8, 12, .72) 30%, transparent 85%); }
+.five-slim-who { position: absolute; inset: 0; padding-left: 16px; display: flex; align-items: center; gap: 16px; }

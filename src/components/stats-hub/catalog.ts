@@ -1,3 +1,6 @@
+// The old stats hub's views. The site shows none of them any more (WP-09f: src/features/stats); only the
+// navigation prototype's version "Obecna" does, and they leave with it.
+//
 // Every view the stats hub can show: its title (shown in the hub header), where it sits
 // (overview gallery, "play" column or the advanced index), and a lazy loader. Kept free of the
 // views' own code so the hub and the preloader can read it without pulling any view in.
@@ -31,9 +34,9 @@ const VIEWS: Record<string, Pick<StatsPage, 'icon' | 'load'>> = {
   'druzyna-tygodnia': { icon: MapIcon, load: () => import('@/components/stats-lab/designs/D15TeamOfWeek') },
   osiagniecia: { icon: Award, load: () => import('@/components/stats-lab/designs/D08Achievements') },
   elo: { icon: TrendingUp, load: () => import('@/components/stats-lab/designs/D23Elo') },
-  dotadle: { icon: Grid3x3, load: () => import('./pages/Dotadle') },
-  'kto-to': { icon: CircleHelp, load: () => import('./pages/Quiz') },
-  'wyzej-nizej': { icon: ArrowUpDown, load: () => import('@/components/stats-lab/designs/D19HigherLower') },
+  dotadle: { icon: Grid3x3, load: () => import('./pages/games').then((m) => ({ default: m.DotadleView })) },
+  'kto-to': { icon: CircleHelp, load: () => import('./pages/games').then((m) => ({ default: m.WhoIsItView })) },
+  'wyzej-nizej': { icon: ArrowUpDown, load: () => import('./pages/games').then((m) => ({ default: m.HigherLowerView })) },
   dossier: { icon: UserSearch, load: () => import('@/components/stats-lab/designs/D16Dossier') },
   gielda: { icon: ChartCandlestick, load: () => import('@/components/stats-lab/designs/D21Stocks') },
   tiery: { icon: ListOrdered, load: () => import('@/components/stats-lab/designs/D22TierList') },

@@ -1,0 +1,36 @@
+@keyframes stk-tape { to { transform: translateX(-50%); } }
+.stk-tape { margin-top: 12px; flex-shrink: 0; overflow: hidden; border-block: 1px solid var(--line-strong); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.stk-tape > div { display: flex; width: max-content; animation: stk-tape var(--t) linear infinite; }
+.stk-tape:is(:hover, :focus-within) > div { animation-play-state: paused; }
+.stk-tape button { display: flex; align-items: center; gap: 9px; height: 40px; padding: 0 20px; white-space: nowrap; font-variant-numeric: tabular-nums; outline: none; }
+.stk-tape button:is(:hover, :focus-visible) { background: var(--accent-wash); }
+.stk { --face: 64px; display: flex; flex-direction: column; gap: 32px; margin-top: 24px; }
+.stk-line { min-width: 0; }
+.stk-who { display: flex; align-items: flex-end; gap: 20px; }
+.stk-name { display: block; font-size: 30px; }
+.stk-now { display: block; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; }
+/* The plot stands 40 px from the left edge, 60 from the right one, over the heroes of the games. */
+.stk-chart { position: relative; height: 280px; margin-top: 20px; }
+.stk-grid { position: absolute; inset-inline: 0; border-top: 1px solid var(--line); }
+.stk-grid > i { position: absolute; left: 0; bottom: 4px; font-size: 12px; line-height: 1; font-style: normal; color: var(--ink-muted); }
+.stk-plot { position: absolute; inset: 30px 60px 44px 40px; }
+.stk-plot > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.stk-price { fill: none; stroke: var(--mark); stroke-width: 4; stroke-linecap: round; }
+.stk-gap { position: absolute; border-left: 1px dashed var(--ink-muted); }
+.stk-dot { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; }
+.stk-heroes { --icon: min(28px, calc(100cqw / var(--n) - 2px)); position: absolute; inset: auto 60px 0 40px; height: 40px; container-type: inline-size; }
+.stk-heroes > span { position: absolute; top: 6px; width: var(--icon); transform: translateX(-50%); }
+.stk-list { min-width: 0; }
+.stk-list > ol { margin-top: 8px; }
+.stk-list .stat-li { height: 42px; }
+.stk-spark { flex: none; width: 56px; height: 16px; overflow: visible; }
+.stk-change { width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+.stk-price-of { width: 48px; text-align: right; font-size: 17px; font-variant-numeric: tabular-nums; }
+@container stat (min-width: 1024px) {
+  .stk { --face: 100px; flex: 1; min-height: 0; flex-direction: row; gap: 48px; margin-top: 0; padding-top: 16px; }
+  .stk-line { flex: none; width: 62%; display: flex; flex-direction: column; }
+  .stk-chart { flex: 1; min-height: 0; height: auto; margin-bottom: 84px; }
+  .stk-name { font-size: 48px; }
+  .stk-now { font-size: 64px; }
+  .stk-list { flex: 1; display: flex; flex-direction: column; overflow: hidden; margin-inline: -10px; padding-inline: 10px; }
+}

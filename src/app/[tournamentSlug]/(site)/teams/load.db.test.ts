@@ -33,6 +33,8 @@ const { tagsForChange } = await import('@/platform/cache/changes');
 const { insertPermissionWorld } = await import('@/platform/auth/testing');
 const { getCachedDataset } = await import('@/features/stats/queries');
 const { loadSchedule } = await import('../schedule/load');
+const { loadStats } = await import('../stats/load');
+const { loadPrep } = await import('../prep/load');
 const { loadMatch } = await import('../matches/load');
 const { loadPlayer, loadReadable, loadTeam, loadTeamAddress, loadTeamsLayout } = await import('./load');
 const { aMatch, aMember, aStage } = await import('../../../../../scripts/seed');
@@ -63,6 +65,8 @@ const publicReads = async () => ({
   address: await loadTeamAddress('t-one', 'team-a'),
   player: await loadPlayer('t-one', 'druzyna-a', 'doge'),
   dataset: await getCachedDataset('t-one'),
+  stats: await loadStats('t-one'),
+  prep: await loadPrep('t-one'),
   match: await loadMatch('t-one', 'm1'),
 });
 
@@ -76,13 +80,15 @@ describe('unpublishing a tournament', () => {
     expect(before.player).toMatchObject({ data: { page: { name: 'Doge' }, teamName: 'Drużyna A' }, href: '/t-one/teams/druzyna-a/players/doge' });
     expect(before.dataset).not.toBeNull();
     expect(before.match?.m.id).toBe('m1');
+    expect(before.stats?.model).toBeNull();
+    expect(before.prep?.context.teams.map((team) => [team.slug, team.players.map((p) => p.name)])).toEqual([['druzyna-a', ['Doge']]]);
 
     await setStatus('draft');
     try {
       // Cached, the old answers stand until the command's invalidation.
       expect(Object.values(await publicReads())).not.toContain(null);
       cache().invalidate(tagsForChange('t-one', 'status'));
-      expect(Object.values(await publicReads())).toEqual(Array(7).fill(null));
+      expect(Object.values(await publicReads())).toEqual(Array(9).fill(null));
     } finally {
       await setStatus('active');
       cache().invalidate(tagsForChange('t-one', 'status'));
@@ -94,6 +100,8 @@ describe('unpublishing a tournament', () => {
     for (const slug of ['Not A Slug', 'no-such']) {
       expect(await loadTeamsLayout(slug)).toBeNull();
       expect(await loadSchedule(slug)).toBeNull();
+      expect(await loadStats(slug)).toBeNull();
+      expect(await loadPrep(slug)).toBeNull();
       expect(await loadTeamAddress(slug, 'team-a')).toBeNull();
     }
   });

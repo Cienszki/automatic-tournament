@@ -8,7 +8,7 @@ import { STATS_PAGES, statsPageTitle } from './pages';
 describe('the stats pages', () => {
   it('are the catalogue’s pages, in its order, each with an icon and its code', () => {
     expect(PAGES.map((p) => p.id)).toEqual(STATS_PAGES.map((p) => p.id));
-    expect(PAGES).toHaveLength(23);
+    expect(PAGES).toHaveLength(22);
     for (const p of PAGES) {
       expect(typeof p.load, p.id).toBe('function');
       expect(p.icon, p.id).toBeTruthy();

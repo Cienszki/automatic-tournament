@@ -11,7 +11,7 @@
 export { sitemapEntries, type ListedTournament, type SitemapEntry } from './domain/sitemap';
 export { flatThemeCssVariables, themeCssVariables, type CssVariables } from './domain/theme';
 export { firstScreen, rulesFonts, textFonts, type FirstScreen } from './domain/first-screen';
-export { asText, longestPiece, nameWidths, type HeadingStyle } from './domain/heading-width';
+export { asText, headingRuler, longestPiece, nameWidths, type HeadingStyle } from './domain/heading-width';
 export { themeStyle, type ThemeStyle } from './domain/theme-style';
 export { BUILT_IN_LOCAL_FONT_IDS, OXANIUM_FONTS, fontFamily, type CustomFont } from './domain/fonts';
 export { legacyTheme, toTournamentConfig, type ShellStage, type TournamentShellRow } from './domain/legacy-config';

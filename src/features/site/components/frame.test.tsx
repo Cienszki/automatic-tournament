@@ -59,14 +59,14 @@ describe('the rail', () => {
   it("shows a guest the places everyone sees, each opening today's page for it", () => {
     frame();
     expect(words()).toEqual([
-      ['Start: PDL S2', '/pdl-s2'], ['Terminarz', '/pdl-s2/schedule'], ['Drabinka', '/pdl-s2/swiss'], ['Drużyny', '/pdl-s2/teams'], ['Statystyki', '/pdl-s2?view=stats'],
+      ['Start: PDL S2', '/pdl-s2'], ['Terminarz', '/pdl-s2/schedule'], ['Drabinka', '/pdl-s2/swiss'], ['Drużyny', '/pdl-s2/teams'], ['Statystyki', '/pdl-s2/stats'],
     ]);
   });
 
   it("adds Pick'em, Fantasy and Gra karciana after Statystyki only when the organizer switched them on", () => {
     frame({ ...DATA, features: { pickem: true, fantasy: true, cards: true }, tables: 'bracket' });
     expect(words().slice(2)).toEqual([
-      ['Drabinka', '/pdl-s2/bracket'], ['Drużyny', '/pdl-s2/teams'], ['Statystyki', '/pdl-s2?view=stats'],
+      ['Drabinka', '/pdl-s2/bracket'], ['Drużyny', '/pdl-s2/teams'], ['Statystyki', '/pdl-s2/stats'],
       ['Pick’em', '/pdl-s2?view=pickem'], ['Fantasy', '/pdl-s2/fantasy'], ['Gra karciana', '/pdl-s2?view=cards'],
     ]);
   });
@@ -95,7 +95,7 @@ describe('the rail', () => {
     expect(words().map(([w]) => w)).not.toContain('Moja drużyna');
     await waitFor(() => expect(words().map(([w]) => w)).toContain('Kącik castera'));
     expect(words().slice(3)).toEqual([
-      ['Drużyny', '/pdl-s2/teams/bociarnia'], ['Statystyki', '/pdl-s2?view=stats'], ['Moja drużyna', '/pdl-s2/my-team'], ['Kącik castera', '/pdl-s2/caster'],
+      ['Drużyny', '/pdl-s2/teams/bociarnia'], ['Statystyki', '/pdl-s2/stats'], ['Moja drużyna', '/pdl-s2/my-team'], ['Kącik castera', '/pdl-s2/caster'],
     ]);
   });
 
@@ -125,7 +125,7 @@ describe('the keys', () => {
     await press('1');
     expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2/schedule');
     await press('4');
-    expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2?view=stats');
+    expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2/stats');
     await press('Escape');
     expect(nav.push).toHaveBeenLastCalledWith('/pdl-s2');
   });
@@ -308,7 +308,7 @@ describe('moves', () => {
     expect(frameLinkOf(click('/pdl-s2/teams?team=x'), '/pdl-s2')).toBe('/pdl-s2/teams?team=x');
     expect(frameLinkOf(click('/pdl-s2?view=stats'), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('/pdl-s2/teams/x'), '/pdl-s2')).toBe('/pdl-s2/teams/x');
-    expect(frameLinkOf(click('/pdl-s2/stats'), '/pdl-s2')).toBeNull();
+    expect(frameLinkOf(click('/pdl-s2/stats'), '/pdl-s2')).toBe('/pdl-s2/stats');
     expect(frameLinkOf(click('/wiosenna/teams'), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('https://example.com/pdl-s2/teams'), '/pdl-s2')).toBeNull();
     expect(frameLinkOf(click('/pdl-s2/schedule', { ctrlKey: true }), '/pdl-s2')).toBeNull();

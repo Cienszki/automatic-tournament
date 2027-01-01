@@ -4,7 +4,7 @@
 
 import type { InputGame, InputMatch, InputPerformance, InputStage, TournamentInput } from '../input';
 import { PERF_NUM_FIELDS, type DsGame, type DsGroup, type DsMatch, type DsTeam, type PerfNumField, type StatsDataset } from '../types';
-import { compareIds, countedGames, countedMatches, startSeconds } from './counted';
+import { compareIds, countedGames, countedMatches, startsOf } from './counted';
 import { datasetPlayers } from './players';
 
 /**
@@ -53,10 +53,10 @@ function toMatch(m: InputMatch, stageById: ReadonlyMap<string, InputStage>): DsM
   };
 }
 
-function toGame(g: InputGame): DsGame {
+function toGame(g: InputGame, start: number): DsGame {
   return {
     id: g.id, matchId: g.matchId, radiant: g.radiantTeamId!, dire: g.direTeamId!, radiantWin: !!g.radiantWin,
-    duration: g.durationSeconds ?? 0, start: startSeconds(g), firstBlood: g.firstBloodSeconds ?? 0,
+    duration: g.durationSeconds ?? 0, start, firstBlood: g.firstBloodSeconds ?? 0,
     pb: g.picksBans.map((x) => [x.heroId, x.isPick ? 1 : 0, x.team, x.order]),
   };
 }
@@ -74,6 +74,7 @@ export function buildDataset(input: TournamentInput): StatsDataset {
   const matches = countedMatches(input);
   const games = countedGames(input, matches);
   const perfs = toPerfs(input, games);
+  const start = startsOf(matches);
   return {
     tournamentId: input.tournament.id,
     generatedAt: input.loadedAt.toISOString(),
@@ -81,7 +82,7 @@ export function buildDataset(input: TournamentInput): StatsDataset {
     groups: toGroups(input),
     players: datasetPlayers(input, new Set(perfs.map((r) => r[1]))),
     matches: matches.map((m) => toMatch(m, stageById)),
-    games: games.map(toGame),
+    games: games.map((g) => toGame(g, start(g))),
     perfs,
   };
 }

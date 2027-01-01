@@ -61,7 +61,7 @@ describe('the search index', () => {
   it('lists the stats pages only once a match is played', () => {
     expect(searchSourceOf(rows(), ctx(), t).statsPages).toEqual([]);
     const played = searchSourceOf(rows(), ctx({ format: 'league', schedule: { played: true, matches: [], steps: [] } }), t).statsPages;
-    expect(played).toHaveLength(23);
+    expect(played).toHaveLength(22);
     expect(played.find((p) => p.id === 'druzyna-tygodnia')?.title).toBe('Drużyna kolejki');
   });
 });

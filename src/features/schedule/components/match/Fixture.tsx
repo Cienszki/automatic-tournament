@@ -87,7 +87,7 @@ function Doors({ w }: { w: MatchWindow }) {
       <Casters w={w} />
       {m.status === 'live' && stream && <a href={stream} target="_blank" rel="noopener noreferrer" className="mx-door"><StreamIcon href={stream} size={16} />{t(isTwitch(stream) ? 'watch' : 'watchStream')}</a>}
       {m.status === 'upcoming' && m.at !== null && <a href={googleCalendarUrl(title, m.at, stream)} target="_blank" rel="noopener noreferrer" className="mx-door"><CalendarPlus aria-hidden />{t('calendar')}</a>}
-      {a && b && m.status !== 'done' && <ToPlace view={view} to={{ kind: 'prep', pair: [a.id, b.id] }} className="mx-door"><ClipboardList aria-hidden />{t('prep')}</ToPlace>}
+      {a && b && m.status !== 'done' && <ToPlace view={view} to={{ kind: 'prep', pair: [a.slug, b.slug] }} className="mx-door"><ClipboardList aria-hidden />{t('prep')}</ToPlace>}
       {a && b && m.status === 'upcoming' && !detail.casters.length && <CastLink matchId={m.id} className="mx-door" />}
     </div>
   );

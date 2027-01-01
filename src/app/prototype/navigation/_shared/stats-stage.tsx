@@ -8,7 +8,7 @@ import { NextIntlClientProvider, useMessages } from 'next-intl';
 import React, { useEffect, useMemo } from 'react';
 import { loadStatsModel, LabEmbedded } from '@/components/stats-lab/kit';
 import { ADVANCED, OVERVIEW, PAGES } from '@/components/stats-hub/catalog';
-import { StatsNavCtx, type StatsNav } from '@/components/stats-hub/nav';
+import { StatsNavCtx, type StatsNav } from '@/features/stats/components/games/nav';
 import { HomeNavigationProvider, useHomeNavigation } from '@/context/HomeNavigationContext';
 import { TournamentProvider, useTournament } from '@/context/TournamentContext';
 import type { StatsDataset } from '@/features/stats';
