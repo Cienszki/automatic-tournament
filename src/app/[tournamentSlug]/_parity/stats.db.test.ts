@@ -49,6 +49,9 @@ const REPAIRS: Record<string, Repairs> = {
   // Games stored without wards (three) or without one side's numbers (8423006415), taken from OpenDota;
   // one whose labels named no team, so the old builder left it out; and one (8430102930) where a stand-in
   // was stored without a team or a hero, so the old pages counted his game for nobody.
+  // Four of them (UNTIMED) have no time of their own. The old pages put them in 1969: a week of its own
+  // before the season, and the first games of Elo. Ours have their match's time,
+  // which moves some teams' Elo by at most 2.1 points.
   letnia: { games: ['8427125277', '8431558092', '8431678099', '8423006415', '8433022489', '8430102930'] },
   // A best of five stored as 2:0, a series given to Bociarnia Junior by the organizer, and Joxxi's account:
   // the six games on the other one were Kildren's (owner corrections, scripts/import/owner-corrections.json).
@@ -58,6 +61,8 @@ const REPAIRS: Record<string, Repairs> = {
   // had spoilt, a draw stored as a win, the final's time, and a stand-in known by two nicknames.
   wiosenna: { matches: ['cxozIoYGO0ViB55POI36', 'HVwwRd87bSFsCzkph25p', 'ub-r1-p3', 'ub-r4-p1'], games: ['8904592446', '8910469903'], players: ['76561198117411098'] },
 };
+
+const UNTIMED = ['8427125277', '8431558092', '8431678099', '8430102930'];
 
 /**
  * The old payload with the repairs. Series lost by forfeiting every game are added too: the old builder
@@ -103,7 +108,7 @@ function parity(root: string, slugs: readonly string[], published: string[], fol
     const [row] = await t.db.select().from(tournaments).where(eq(tournaments.slug, slug));
     const ours = computeTournament((await loadTournamentInput(row.id, t.db))!).dataset;
     const old = await oldDataset(root, slug);
-    return { format: row.formatPreset, ours, old, repairs: repaired(old, ours, REPAIRS[slug]) };
+    return { format: row.formatPreset, startsAt: row.startsAt!, ours, old, repairs: repaired(old, ours, REPAIRS[slug]) };
   };
 
   it.each(slugs)('%s: the payload differs from the old one only by the listed repairs', async (slug) => {
@@ -117,6 +122,23 @@ function parity(root: string, slugs: readonly string[], published: string[], fol
     const { format, ours, repairs } = await both(slug);
     const [now, before] = [pagesOf(deriveModel(ours), format), pagesOf(deriveModel(repairs), format)];
     for (const page of Object.keys(now) as (keyof typeof now)[]) expect(now[page], page).toEqual(before[page]);
+  }, 120_000);
+
+  it.each(slugs)('%s: no game lies before the tournament', async (slug) => {
+    const { format, ours, old, startsAt } = await both(slug);
+    // PDL's first games were played up to five days before the start it was stored with.
+    const first = startsAt.getTime() / 1000 - 7 * 86400;
+    expect(ours.games.filter((g) => g.start < first).map((g) => g.id)).toEqual([]);
+    expect(old.games.filter((g) => g.start < first).map((g) => g.id).sort()).toEqual(slug === 'letnia' ? [...UNTIMED].sort() : []);
+    if (slug !== 'letnia') return;
+    // What their times alone change: the week of 1969 goes, and the ratings move a little.
+    const untimed = { ...ours, games: ours.games.map((g) => (UNTIMED.includes(g.id) ? { ...g, start: 0 } : g)) };
+    const [now, before] = [deriveModel(ours), deriveModel(untimed)];
+    expect([metaView(before, format)[0].key, metaView(now, format)[0].key]).toEqual(['1969-12-29', '2025-08-11']);
+    const rated = (m: Model) => new Map(eloView(m, format, LINKS).lines.map((l) => [l.team, l.rating]));
+    const moved = [...rated(now)].map(([team, r]) => Math.abs(r - rated(before).get(team)!));
+    expect(Math.max(...moved)).toBeGreaterThan(0);
+    expect(Math.max(...moved)).toBeLessThan(3);
   }, 120_000);
 
   // Letnia never had the page. Wiosenna's stored lists count two games twice, and differ by that alone:

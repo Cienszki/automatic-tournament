@@ -29,12 +29,17 @@ export function countedMatches(input: TournamentInput): InputMatch[] {
 const time = (m: InputMatch) => (m.completedAt ?? m.scheduledAt)?.getTime() ?? 0;
 export const compareIds = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-export const startSeconds = (g: InputGame) => (g.startedAt ? Math.floor(g.startedAt.getTime() / 1000) : 0);
+/** When a game began, in unix seconds. One kept without its time (four of Letnia's) has its match's; 0 when neither is known. */
+export function startsOf(matches: readonly InputMatch[]): (g: InputGame) => number {
+  const planned = new Map(matches.map((m) => [m.id, m.scheduledAt ?? m.completedAt]));
+  return (g) => Math.floor(((g.startedAt ?? planned.get(g.matchId))?.getTime() ?? 0) / 1000);
+}
 
 /** Played games of the counted matches, with both teams known, in order of start. */
 export function countedGames(input: TournamentInput, matches: readonly InputMatch[]): InputGame[] {
   const ids = new Set(matches.map((m) => m.id));
+  const start = startsOf(matches);
   return input.games
     .filter((g) => ids.has(g.matchId) && !g.isForfeit && g.radiantTeamId && g.direTeamId)
-    .sort((a, b) => startSeconds(a) - startSeconds(b) || compareIds(a.id, b.id));
+    .sort((a, b) => start(a) - start(b) || compareIds(a.id, b.id));
 }

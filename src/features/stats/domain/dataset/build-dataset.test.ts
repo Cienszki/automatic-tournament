@@ -43,6 +43,16 @@ function input(over: Partial<TournamentInput> = {}): TournamentInput {
   };
 }
 
+describe('buildDataset: when a game began', () => {
+  it('is the time of its match when its own was not kept, so that no week lies before the season', () => {
+    const { games } = buildDataset(input({
+      matches: [match('m', { scheduledAt: at(3), completedAt: at(9) }), match('unplanned', { completedAt: at(5) })],
+      games: [game('late', 'm', 4), game('untimed', 'm', 4, { startedAt: null }), game('only', 'unplanned', 4, { startedAt: null })],
+    }));
+    expect(games.map((g) => [g.id, g.start])).toEqual([['untimed', at(3).getTime() / 1000], ['late', at(4).getTime() / 1000], ['only', at(5).getTime() / 1000]]);
+  });
+});
+
 describe('buildDataset: which series count', () => {
   const ds = buildDataset(input({
     matches: [
