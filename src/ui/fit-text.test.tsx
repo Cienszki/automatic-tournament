@@ -2,7 +2,7 @@
 // a size is measured only once it is there.
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { useFitText } from './fit';
+import { useFitText } from './fit-text';
 
 /** The text is ten times as wide as its letters are tall; while a transition may run, it still has the size before. */
 let shown = 100;

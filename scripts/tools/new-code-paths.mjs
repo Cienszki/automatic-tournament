@@ -9,6 +9,7 @@ export const NEW_INSIDE_OLD = [
   'src/app/api/platform',
   'src/app/[tournamentSlug]/layout.tsx',
   'src/app/[tournamentSlug]/load-shell.ts',
+  'src/app/[tournamentSlug]/load-shell.test.ts',
   'src/app/[tournamentSlug]/opengraph-image.tsx',
   'src/app/[tournamentSlug]/_parity',
   'src/app/[tournamentSlug]/(site)',

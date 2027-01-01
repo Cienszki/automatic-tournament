@@ -1,7 +1,7 @@
 import type { HeroLayout, HeroMediaSlot, HeroSlotMedia, HeroSlotVideo } from '@/types/tournament';
 
 /**
- * Hero video helpers of the admin editor (whether a visitor's browser plays one: hero-video-playback.ts).
+ * Hero video helpers of the admin editor (whether a visitor's browser plays one: src/ui/video-playback.ts).
  *
  * Where videos live: super admins upload to the platform's Bunny Stream library
  * (which transcodes, so raw files are fine); every other organizer hosts the

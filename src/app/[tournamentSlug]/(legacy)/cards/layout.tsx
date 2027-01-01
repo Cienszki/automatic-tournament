@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { featureOnly } from '../feature-only';
+import { onlyWith } from '../../load-shell';
 
 // The card game and its duels (/cards/duel/[id], shared by link): kept out of search engines
 export const metadata: Metadata = {
@@ -7,10 +7,4 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type Props = { children: React.ReactNode; params: Promise<{ tournamentSlug: string }> };
-
-/** Only where the organizer has the game. */
-export default async function CardsLayout({ children, params }: Props) {
-  await featureOnly(params, 'cards');
-  return children;
-}
+export default onlyWith('cards');
