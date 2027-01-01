@@ -1966,6 +1966,14 @@
       "lab": "Laboratorium"
     },
     "none": "Statystyki pojawią się po pierwszych rozegranych grach.",
+    "doors": {
+      "register": "Zapisz drużynę",
+      "live": "Mecz na żywo",
+      "myTeam": "Moja drużyna",
+      "next": "Następny mecz",
+      "schedule": "Terminarz",
+      "trailer": "Zwiastun"
+    },
     "teams": "Drużyny",
     "positions": "Pozycje",
     "anyPosition": "Każda pozycja",

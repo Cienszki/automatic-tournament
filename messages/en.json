@@ -1865,6 +1865,14 @@
       "lab": "Laboratory"
     },
     "none": "Statistics appear after the first games.",
+    "doors": {
+      "register": "Sign up a team",
+      "live": "Live match",
+      "myTeam": "My team",
+      "next": "Next match",
+      "schedule": "Schedule",
+      "trailer": "Trailer"
+    },
     "teams": "Teams",
     "positions": "Positions",
     "anyPosition": "Any position",

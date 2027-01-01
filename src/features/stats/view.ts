@@ -5,6 +5,7 @@
 
 export { StatsProvider } from './components/stats-context';
 export { StatsTabs } from './components/StatsTabs';
+export { NothingYet } from './components/NothingYet';
 
 export { Slim, StatsPage, useFormOf, useRoom, Wide } from './components/kit/form';
 export { Crest, Face, Fit, HeroWide, Stand, To, Words } from './components/kit/parts';

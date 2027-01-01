@@ -1,0 +1,8 @@
+/* A page before the first game (NothingYet.tsx). */
+.stat-nothing { display: flex; flex-direction: column; align-items: center; }
+.stat-nothing > p { display: grid; place-items: center; min-height: 128px; padding-inline: 24px; font-size: 16px; text-align: center; color: var(--ink-muted); }
+.stat-doors { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.stat-door { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 12px 24px; font-size: 14px; line-height: 20px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; border: 1px solid transparent; outline: none; transition: filter 150ms; }
+.stat-door:is(:hover, :focus-visible) { filter: brightness(1.1); }
+.stat-door > svg { flex: none; }
+.stat-door-main { border: 0; color: #fff; background: var(--accent); }
