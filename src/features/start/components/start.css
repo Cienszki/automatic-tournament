@@ -52,6 +52,8 @@
 /* -- The round of the playoffs being played: the way to the final ------------------------------------- */
 .start-rounds { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 12px; font-size: 13px; white-space: nowrap; }
 .start-rounds > li { display: flex; align-items: center; color: var(--site-text); } .start-rounds > li + li::before { content: ""; width: 24px; height: 1px; margin-right: 12px; background: var(--site-line-strong); }
+/* "1/8 finału" is a little longer than the word a phone's line was drawn for: the strokes between the rounds give way. */
+@media (max-width: 479px) { .start-rounds > li + li::before { width: 18px; } }
 .start-rounds > [data-state="done"] { color: var(--site-muted); } .start-rounds > [data-state="now"] { font-weight: 700; color: var(--site-heading); }
 .start-rounds > [data-state="now"] > i { width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--site-accent); }
 .start-placings > div { display: flex; align-items: center; gap: 16px; min-width: 0; } .start-placings > div > :last-child { min-width: 0; }
