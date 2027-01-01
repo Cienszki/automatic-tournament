@@ -18,6 +18,15 @@ export function useFitText<T extends HTMLElement>(text: string, max: number, min
     const fits = (px: number) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= Math.min(maxHeight, Math.ceil(px * lineHeight * lines) + 2);
     const fit = () => {
       if (!el.clientWidth) return;
+      // With reduced motion the frame gives every change of size a millisecond (site.css): measured inside it, the
+      // text still has its old size, and every size looks too large.
+      const { transitionProperty } = el.style;
+      el.style.transitionProperty = 'none';
+      search();
+      void el.offsetWidth;
+      el.style.transitionProperty = transitionProperty;
+    };
+    const search = () => {
       el.style.lineHeight = String(lineHeight);
       el.style.overflowWrap = 'normal';
       el.style.fontSize = `${max}px`;
