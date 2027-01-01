@@ -40,7 +40,7 @@ export function Pool({ pm, h, cols, slant }: { pm: PlayerModel; h: number; cols:
   const room = h - HEAD;
   const n = Math.max(3, Math.min(MOST, Math.floor(room / LOW)));
   const row = Math.min(HIGH, room / n);
-  if (!pm.p.heroes.size) return <p className="pt-4 max-w-[46ch] stat-muted" style={at(slant, h / 2)}>{t('player.noGames')}</p>;
+  if (!pm.p.heroes.size) return <p className="pt-4 max-w-[46ch] stat-muted" style={at(slant, h)}>{t('player.noGames')}</p>;
   const grid = { gridTemplateColumns: `minmax(0, 1fr) repeat(4, ${cols}px) 58px` };
   const head = (key: Sort) => (
     <button key={key} type="button" aria-pressed={sort === key} className="pp-sort" data-tip-title={t(`window.${key}Tip`)} onClick={() => mist(() => setSort(key))}>{sort === key && <ChevronDown aria-hidden />}{t(`window.${key}`)}</button>
