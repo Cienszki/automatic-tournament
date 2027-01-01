@@ -130,19 +130,22 @@ span:is(.stat-hero-icon, .stat-hero-wide) { background: var(--wash); }
 }
 .fan[data-one] .fan-row { --open: var(--room); --shut: 0px; }
 .fan-stripe {
-  position: absolute; inset-block: 0; left: 0; width: var(--open); overflow: hidden; color: #fff; text-align: left; outline: none; box-shadow: -3px 0 0 var(--surface);
+  position: absolute; inset-block: 0; left: 0; width: var(--full); overflow: hidden; color: #fff; text-align: left; outline: none; box-shadow: -3px 0 0 var(--surface);
   --tint: color-mix(in srgb, var(--c) var(--tone), #000);
-  transform: translateX(calc(var(--k) * (var(--shut) + var(--gap)) + var(--past) * (var(--open) - var(--shut)))); transition: transform 380ms cubic-bezier(.2, .8, .2, 1), filter 160ms;
+  /* With two teams the closed stripe is the wider one. */
+  --full: max(var(--open), var(--shut));
+  transform: translateX(calc(var(--k) * (var(--shut) + var(--gap)) + var(--past) * (var(--open) - var(--shut)))); transition: filter 160ms;
   background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 78%, #0e0e12), color-mix(in srgb, var(--tint) 34%, #0b0b10));
 }
+.fan[data-painted] .fan-stripe { transition: transform 380ms cubic-bezier(.2, .8, .2, 1), filter 160ms; }
 .fan-stripe[data-on] { background: linear-gradient(100deg, color-mix(in srgb, var(--tint) 88%, #0e0e12), color-mix(in srgb, var(--tint) 40%, #0b0b10) 70%); }
 button.fan-stripe:hover { filter: brightness(1.28); }
 button.fan-stripe:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
-.fan-in { position: absolute; inset-block: 0; left: calc(var(--lean) / -2); width: calc(var(--open) + var(--lean)); display: block; transform: skewX(14deg); }
+.fan-in { position: absolute; inset-block: 0; left: calc(var(--lean) / -2); width: calc(var(--full) + var(--lean)); display: block; transform: skewX(14deg); }
 .fan-fold { position: absolute; inset-block: 0; display: flex; align-items: center; transition: opacity 200ms 110ms; }
 .fan-fold[data-off] { opacity: 0; pointer-events: none; transition-delay: 0ms; }
 .fan-shut { left: calc(var(--lean) / 2); width: var(--shut); flex-direction: column; justify-content: center; gap: 6px; }
-.fan-open { left: calc(var(--lean) / 2 + 18px); right: calc(var(--lean) / 2 + 14px); gap: 16px; }
+.fan-open { left: calc(var(--lean) / 2 + 18px); width: calc(var(--open) - 32px); gap: 16px; }
 .fan-word { display: block; width: 100%; padding-inline: 4px; text-align: center; }
 .fan-name { flex: 1; min-width: 0; }
 .fan-name-short { width: 21%; min-width: 0; }

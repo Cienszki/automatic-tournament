@@ -57,11 +57,22 @@ interface FanProps {
   share?: number;
 }
 
+/** The stripes slide when another opens, not into place while the page comes: only after they were painted once. */
+function usePainted(): boolean {
+  const [painted, setPainted] = useState(false);
+  useEffect(() => {
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setPainted(true)); });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return painted;
+}
+
 function Fan({ clubs, on, pick, h = 104, people, person, pickPerson, value, share }: FanProps) {
+  const painted = usePainted();
   const at = Math.max(0, clubs.findIndex((c) => c.id === on));
   const style = vars({ '--fan-h': typeof h === 'number' ? `${h}px` : h, '--n': clubs.length, '--share': share ?? (people ? 0.5 : 0.3), '--least': people ? '600px' : '330px', '--most': people ? '940px' : '560px' });
   return (
-    <div data-keep="" className="fan" data-one={clubs.length < 2 ? '' : undefined} style={style}>
+    <div data-keep="" className="fan" data-one={clubs.length < 2 ? '' : undefined} data-painted={painted ? '' : undefined} style={style}>
       <div className="fan-row">
         {clubs.map((club, k) => {
           const open = k === at;
