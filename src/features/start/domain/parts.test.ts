@@ -5,9 +5,10 @@ import { defaultTheme } from '../../../../scripts/seed/defaults';
 import { accountOf, aModel } from '@/features/teams/testing';
 import { bestFive, lastCards, pickemTeaser } from './games';
 import { startHero, startWords } from './hero';
-import { lineup, memberTeam } from './member';
+import { memberTeam } from './member';
 import { recordOf } from './teams';
 import { aStart, inGroup, world } from './testing';
+import { lineup } from './visitor';
 
 const PLAYED = [inGroup('m1', 'a', 'b', { ...played(2, 0), scheduledAt: day(-7) }), inGroup('m2', 'a', 'c', { ...played(1, 1), round: 2, scheduledAt: day(-6) })];
 const MODEL = aModel([

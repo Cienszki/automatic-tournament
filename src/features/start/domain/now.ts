@@ -71,14 +71,3 @@ export function stageNow({ view, places, drawn, over }: NowInput, words: LineWor
   if (over) return placingsOf(places);
   return (playoffsStarted(view.schedule.season.matches) && playoffsOf(view, words)) || tablesNow(view);
 }
-
-const ROWS = 6;
-
-/** The rows Start shows: the visitor's own table, six rows around their team; else the first six of the first. */
-export function shortTable(tables: readonly ShortTable[], team: string | null): Omit<ShortTable, 'id'> {
-  const mine = team ? tables.find((t) => t.lines.some((l) => l.team === team)) : undefined;
-  const { slug, name, lines } = mine ?? tables[0];
-  const at = mine ? lines.findIndex((l) => l.team === team) : 0;
-  const from = Math.max(0, Math.min(at - 3, lines.length - ROWS));
-  return { slug, name, lines: lines.slice(from, from + ROWS) };
-}

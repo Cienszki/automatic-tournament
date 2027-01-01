@@ -39,9 +39,3 @@ export function memberTeam(season: TeamsSeason, view: TablesView, theme: Theme, 
     form: seriesOf(view.schedule, id).filter((x) => x.match.status === 'done').slice(-FORM).map((x) => x.result),
   };
 }
-
-/** The five in one line: fourth, second, best, third, fifth by points, the best in the middle; by position before the first game. */
-export function lineup(five: readonly MemberPlayer[]): { played: boolean; order: MemberPlayer[] } {
-  const played = five.some((p) => p.hero > 0);
-  return { played, order: played ? [...five].sort((a, b) => (b.points ?? -1) - (a.points ?? -1)) : [...five] };
-}

@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   cleanHeroMedia,
-  shouldPlayHeroVideo,
   checkHeroUploadFile,
   checkHeroVideoMetadata,
   checkHeroVideoSize,
@@ -10,6 +9,7 @@ import {
   HERO_UPLOAD_MAX_BYTES,
   HERO_LINK_SOFT_MAX_BYTES,
 } from '@/lib/hero-video';
+import { shouldPlayHeroVideo } from '@/lib/hero-video-playback';
 
 const url = 'https://example.test/hero.mp4';
 const other = 'https://example.test/other.mp4';

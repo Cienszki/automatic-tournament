@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { readPlaybackEnvironment, shouldPlayHeroVideo } from '@/lib/hero-video';
+import { readPlaybackEnvironment, shouldPlayHeroVideo } from '@/lib/hero-video-playback';
 
 export type HeroVideoEdge = 'left' | 'right' | 'top' | 'bottom';
 type Edge = HeroVideoEdge;

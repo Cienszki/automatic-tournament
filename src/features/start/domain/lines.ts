@@ -100,20 +100,3 @@ export function results(view: ScheduleView, words: LineWords): Results {
     days: shown.filter((m) => m.at !== null && days.has(key(m))).sort(inOrder).map((m) => matchLine(view, m, words)),
   };
 }
-
-const RANK = { live: 0, upcoming: 1, done: 2 } as const;
-const SHOWN = 5;
-
-/**
- * What the list shows: on a match day (a match is on, or still to come) that day's matches, live first, then
- * to come, then played; on other days the latest results. `today` null: nobody's clock is known yet, so only
- * a live match tells the day. `besides`: the matches the page shows already.
- */
-export function resultsNow({ latest, days }: Results, today: string | null, besides: ReadonlySet<string>): { matchday: boolean; lines: MatchLine[] } {
-  const day = today ?? days.find((m) => m.status === 'live')?.day;
-  const its = days.filter((m) => m.day === day);
-  const matchday = its.some((m) => m.status !== 'done');
-  // Played matches come newest first; the days are in the order of time.
-  const list = matchday ? its.map((m, i) => [m, m.status === 'done' ? -i : i] as const).sort(([a, i], [b, j]) => RANK[a.status] - RANK[b.status] || i - j).map(([m]) => m) : latest;
-  return { matchday, lines: list.filter((m) => !besides.has(m.id)).slice(0, SHOWN) };
-}

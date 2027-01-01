@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { day, MONDAY, played } from '@/features/schedule/testing';
 import { momentNow, timeLeftNow, untilNow } from './moment';
-import { shortTable } from './now';
-import { resultsNow } from './lines';
-import { stagesNow } from './stages';
+import { resultsNow, shortTable, stagesNow } from './visitor';
 import { aStart, inGroup, playoffs, type World } from './testing';
 
 const HOUR = 3_600_000;

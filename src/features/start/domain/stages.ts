@@ -91,7 +91,3 @@ export function stagesOf(input: StageInput): Stage[] {
     ...parts.map((p, i): Stage => ({ id: p.id, name: p.name, dates: datesOf(p, season), state: stateOf(i) })),
   ];
 }
-
-/** The stages by the visitor's clock: sign-ups whose end has passed are over, whatever the organizer still has to do. */
-export const stagesNow = (stages: readonly Stage[], closes: number | null, now: number | null): readonly Stage[] =>
-  (closes !== null && now !== null && now >= closes ? stages.map((s) => (s.name.kind === 'registration' && s.state === 'now' ? { ...s, state: 'done' as const } : s)) : stages);
