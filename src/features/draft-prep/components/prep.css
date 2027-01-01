@@ -23,7 +23,7 @@
 .pp-data > i[data-level="good"] { background: #45c07a; }
 .pp-link { color: var(--ink-heading); white-space: nowrap; outline: none; }
 /* A finger's 44 px on a phone, past what is drawn. */
-@container stat (max-width: 1023px) { .pp-link { position: relative; } .pp-link::before { content: ""; position: absolute; inset: -13px -8px; } }
+@container stat (max-width: 1023px) { .pp-link { position: relative; } .pp-link::before { content: ""; position: absolute; inset: -17px -8px -9px; } }
 .pp-link:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 .pp-quiet { min-height: 32px; font-size: 14px; white-space: nowrap; }
 .pp-quiet > svg { width: 16px; height: 16px; }
