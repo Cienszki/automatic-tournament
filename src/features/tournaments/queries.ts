@@ -32,20 +32,27 @@ export async function listListedTournaments(db: Db = getDb()): Promise<(ListedTo
     .orderBy(asc(tournaments.slug));
 }
 
-export interface EarlierEdition { id: string; slug: string; name: string }
+/** The most earlier editions a page looks back on: each costs the read of its whole season. */
+export const EDITIONS = 6;
 
-/** The organizer's tournaments that began before this one, the newest first. A statement across tournaments on purpose, inside one organization. */
-export async function listEarlierEditions(db: Db, tournamentId: string): Promise<EarlierEdition[]> {
+/** The ids of the organizer's tournaments that began before this one, the newest first and at most `EDITIONS`. A statement across tournaments on purpose, inside one organization. */
+export async function listEarlierEditions(db: Db, tournamentId: string): Promise<string[]> {
   const own = alias(tournaments, 'own');
-  return db
-    .select({ id: tournaments.id, slug: tournaments.slug, name: tournaments.name })
+  const rows = await db
+    .select({ id: tournaments.id })
     .from(tournaments)
     .innerJoin(own, and(eq(own.id, tournamentId), eq(own.organizationId, tournaments.organizationId)))
     .where(and(ne(tournaments.id, tournamentId), ne(tournaments.status, 'draft'), isNotNull(tournaments.startsAt), lt(tournaments.startsAt, sql`coalesce(${own.startsAt}, 'infinity'::timestamptz)`)))
-    .orderBy(desc(tournaments.startsAt), asc(tournaments.slug));
+    .orderBy(desc(tournaments.startsAt), asc(tournaments.slug))
+    .limit(EDITIONS);
+  return rows.map((r) => r.id);
 }
 
-/** The earlier editions, kept with this tournament's `core` tag: what matters to it changes with its own start and status. */
+/**
+ * The earlier editions, kept with this tournament's `core` tag. Only ids, so that an edition's name,
+ * address and status come from its own shell, which carries its own tags. An older edition that is
+ * published or given a start later joins when this tournament itself changes next.
+ */
 export const getEarlierEditions = cachedQuery(
   (tournamentId: string) => listEarlierEditions(getDb(), tournamentId),
   { name: 'tournaments.earlier_editions', tags: (tournamentId) => tournamentTags(tournamentId, 'core') },

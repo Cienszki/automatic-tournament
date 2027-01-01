@@ -4,7 +4,7 @@ import { createTestDb, type TestDb } from '@/platform/db/testing';
 import { insertPermissionWorld } from '@/platform/auth/testing';
 import { tournaments } from '@/platform/db';
 import { aTournament, buildSeed, insertWorld } from '../../../scripts/seed';
-import { findPublicTournamentId, getTournamentShellRow, listEarlierEditions, listListedTournaments } from './queries';
+import { EDITIONS, findPublicTournamentId, getTournamentShellRow, listEarlierEditions, listListedTournaments } from './queries';
 
 describe('listListedTournaments', () => {
   let t: TestDb;
@@ -42,10 +42,16 @@ describe('listEarlierEditions', () => {
   afterAll(() => t.close());
 
   it('names the organizer’s editions that started before, the newest first; no draft and nobody else’s', async () => {
-    expect((await listEarlierEditions(t.db, 'autumn')).map((x) => x.id)).toEqual(['spring', 'winter']);
-    expect((await listEarlierEditions(t.db, 'undated')).map((x) => x.id)).toEqual(['next', 'autumn', 'spring', 'winter']);
+    expect(await listEarlierEditions(t.db, 'autumn')).toEqual(['spring', 'winter']);
+    expect(await listEarlierEditions(t.db, 'undated')).toEqual(['next', 'autumn', 'spring', 'winter']);
     expect(await listEarlierEditions(t.db, 'winter')).toEqual([]);
     expect(await listEarlierEditions(t.db, 'nope')).toEqual([]);
+  });
+
+  it('stops at the newest few, however long the organizer has been at it', async () => {
+    const years = Array.from({ length: EDITIONS + 2 }, (_, i) => i);
+    await t.db.insert(tournaments).values(years.map((i) => aTournament({ id: `old-${i}`, organizationId: 'org-1', startsAt: new Date(Date.UTC(2010 + i, 0, 1)) })));
+    expect(await listEarlierEditions(t.db, 'winter')).toEqual(years.reverse().slice(0, EDITIONS).map((i) => `old-${i}`));
   });
 });
 
