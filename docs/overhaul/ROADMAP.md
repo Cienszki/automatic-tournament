@@ -389,6 +389,12 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 - **Design.** S17c: the owner chooses which games stay and corrects them. Open: which open for each kind of tournament (small ones have little data), one puzzle a day for all or endless play, and whether a result is kept or shared.
 - **Acceptance.** Each kept game approved in `NAVIGATION.md` section 15, then built on the cached dataset with its code loaded on first use. **Dependencies.** WP-09f. **Size.** M. **Review.** Opus by playing.
 
+### WP-100. Design round 11 in the prototype: Moja drużyna and the team's sign-up form
+
+- **Goal.** Both are designed and approved before WP-17 and WP-44 build them (owner, 2026-12-31): what a captain and a player do, Dostępność (each player marks when they can play, the captain sees the squad together), and every state of the sign-up form.
+- **Files.** `src/app/prototype/navigation/` only, and `NAVIGATION.md` section 15.
+- **Acceptance.** As WP-90, WP-91 and WP-98. **Dependencies.** None. **Size.** M. **Review.** The owner approves each page.
+
 ### WP-10. Start, and the one-page home leaves
 
 > **Rewritten on 2026-12-21 (S12d).** The home page no longer keeps its one-page design: the owner chose separate places in a frame (`NAVIGATION.md`). This package builds Start and removes what is left of the one-page home.

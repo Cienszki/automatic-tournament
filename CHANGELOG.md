@@ -13,6 +13,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- New platform (not deployed): Start is a page of its own instead of one long snapping page; it says what happens now, and every old address of the home page leads to its new place.
+- New platform (not deployed): Statystyki, Rankingi and Przygotowanie do meczu have new designs and open with their numbers already in the page; match preparation uses the tournament's own games.
 - New platform (not deployed): on a phone a bracket and a Swiss show one round at a time; on a computer a large bracket scrolls sideways. Drużyny opens with the team that plays next, and has a list of all teams on a phone. A rule's number copies its link, and every prize has its name.
 - New platform (not deployed): the match window shows the game being played, opens last hits and hero damage with a tap on a phone, keeps each player's most played heroes beside the name, and numbers the semifinals and quarterfinals teams will come from; a winner's name is brighter.
 - New platform (not deployed): the standings are called "Drabinka", with a bracket icon, once a tournament's playoffs start; touch tablets get the phone's navigation; the current place is easier to see; search forgives typos and recovers after a failed load.
