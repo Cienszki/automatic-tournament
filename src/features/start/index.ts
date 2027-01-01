@@ -6,7 +6,7 @@
 // Entry points: buildStart (the page, on the server), memberTeam (a member's part, asked for once the
 // browser knows whose team it is); the reads are in queries.ts, the components in view.ts.
 
-export { winnerPicks, type Prediction, type WinnerPicks } from './domain/games';
+export type { WinnerPicks } from './domain/games';
 export type { LineWords } from './domain/lines';
 export { memberTeam, type MemberTeam } from './domain/member';
 export { buildStart, phaseOf, type PrizeLine, type StartPage } from './domain/page';

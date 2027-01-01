@@ -112,16 +112,23 @@ describe('one or two prizes', () => {
 it("counts the winners people picked, and names nobody", async () => {
   await t.db.delete(pickemPicks).where(eq(pickemPicks.tournamentId, 'seed-liga'));
   const [a, b] = world.teams.filter((x) => x.tournamentId === 'seed-liga').map((x) => x.id);
-  await t.db.insert(users).values(['p1', 'p2', 'p3', 'p4'].map((id) => ({ id }))).onConflictDoNothing();
-  await t.db.insert(pickemPicks).values([
-    { tournamentId: 'seed-liga', userId: 'p1', predictions: { kind: 'placement-baskets', baskets: { place_1: [a] } } },
-    { tournamentId: 'seed-liga', userId: 'p2', predictions: { kind: 'team-scores', scores: { [a]: 3, [b]: 1 } } },
-    { tournamentId: 'seed-liga', userId: 'p3', predictions: { kind: 'placement-baskets', baskets: { place_1: [b] } } },
-    { tournamentId: 'seed-liga', userId: 'p4', predictions: { kind: 'older', teams: [] } as never },
-  ]);
+  const [first, second] = [a, b].sort();
+  const answers = [
+    { kind: 'placement-baskets', baskets: { place_1: [a], place_2: [b] } }, { kind: 'placement-baskets', baskets: { place_1: [b, a] } },
+    { kind: 'team-scores', scores: { [b]: 9, [a]: 10 } },
+    // As many points for two teams: the first by id.
+    { kind: 'team-scores', scores: { [second]: 3, [first]: 3 } },
+    // Nobody chosen, or not an answer.
+    { kind: 'placement-baskets', baskets: {} }, { kind: 'placement-baskets', baskets: { place_1: [] } }, { kind: 'team-scores', scores: {} },
+    { kind: 'team-scores', scores: [a] }, { kind: 'team-scores', scores: { [a]: 'x' } }, { kind: 'older', teams: [a] }, {},
+  ];
+  await t.db.insert(users).values(answers.map((_, i) => ({ id: `p${i}` }))).onConflictDoNothing();
+  await t.db.insert(pickemPicks).values(answers.map((predictions, i) => ({ tournamentId: 'seed-liga', userId: `p${i}`, predictions: predictions as never })));
+  const expected = { [a]: 2, [b]: 1 };
+  expected[first] += 1;
   const run = vi.spyOn(t.client, 'query');
   run.mockClear();
-  expect(await readWinnerPicks(t.db, 'seed-liga')).toEqual({ total: 3, byTeam: { [a]: 2, [b]: 1 } });
+  expect(await readWinnerPicks(t.db, 'seed-liga')).toEqual({ total: 4, byTeam: expected });
   expect(run).toHaveBeenCalledTimes(1);
 });
 

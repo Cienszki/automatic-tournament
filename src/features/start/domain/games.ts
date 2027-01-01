@@ -14,22 +14,6 @@ import { faceOf, type Player, type Position } from './teams';
 /** How many people chose each team as the winner, and how many chose at all. */
 export interface WinnerPicks { total: number; byTeam: Readonly<Record<string, number>> }
 
-/** One person's answer: baskets of final places, or points a team would get (the older kind). */
-export type Prediction = { kind: 'placement-baskets'; baskets: Record<string, string[]> } | { kind: 'team-scores'; scores: Record<string, number> };
-
-/** The team a person puts first; null when their answer names none. */
-export function winnerOf(p: Prediction): string | null {
-  if (p.kind === 'placement-baskets') return p.baskets.place_1?.[0] ?? null;
-  const [first] = Object.entries(p.scores).sort(([a, x], [b, y]) => y - x || (a < b ? -1 : 1));
-  return first?.[0] ?? null;
-}
-
-export function winnerPicks(list: readonly Prediction[]): WinnerPicks {
-  const byTeam: Record<string, number> = {};
-  for (const p of list) { const id = winnerOf(p); if (id) byTeam[id] = (byTeam[id] ?? 0) + 1; }
-  return { total: Object.values(byTeam).reduce((s, n) => s + n, 0), byTeam };
-}
-
 export interface PickemTeaser {
   /** `share` in whole percent; null while nobody has picked. */
   teams: { team: string; share: number | null }[];

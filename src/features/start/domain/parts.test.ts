@@ -3,7 +3,7 @@ import { day, played } from '@/features/schedule/testing';
 import { presentationSchema, themeSchema, type Presentation } from '@/platform/db/schema/json';
 import { defaultTheme } from '../../../../scripts/seed/defaults';
 import { accountOf, aModel } from '@/features/teams/testing';
-import { bestFive, lastCards, pickemTeaser, winnerOf, winnerPicks } from './games';
+import { bestFive, lastCards, pickemTeaser } from './games';
 import { startHero, startWords } from './hero';
 import { lineup, memberTeam } from './member';
 import { recordOf } from './teams';
@@ -16,13 +16,9 @@ const MODEL = aModel([
 ]);
 
 describe("whom people pick to win", () => {
-  it('reads both kinds of answer', () => {
-    expect([winnerOf({ kind: 'placement-baskets', baskets: { place_1: ['a'], place_2: ['b'] } }), winnerOf({ kind: 'placement-baskets', baskets: {} }), winnerOf({ kind: 'team-scores', scores: { b: 3, a: 3, c: 1 } })]).toEqual(['a', null, 'a']);
-  });
-  const picks = winnerPicks([{ kind: 'team-scores', scores: { b: 1 } }, { kind: 'team-scores', scores: { b: 1 } }, { kind: 'team-scores', scores: { c: 1 } }, { kind: 'team-scores', scores: {} }]);
-  it('counts them, and has the champion among the teams even when nobody believed in them', () => {
+  const picks = { total: 3, byTeam: { b: 2, c: 1 } };
+  it('are in percent, with the champion among the teams even when nobody believed in them', () => {
     const { season } = world({ matches: PLAYED });
-    expect(picks).toEqual({ total: 3, byTeam: { b: 2, c: 1 } });
     expect(pickemTeaser(season, picks, { champion: null, deadline: '2026-06-20T18:00:00Z' })).toEqual({ champion: null, closes: Date.parse('2026-06-20T18:00:00Z'), teams: [{ team: 'b', share: 67 }, { team: 'c', share: 33 }] });
     expect(pickemTeaser(season, picks, { champion: 'a', deadline: undefined })).toMatchObject({ champion: 'a', closes: Date.parse(day(-7)), teams: [{ team: 'b' }, { team: 'c' }, { team: 'a', share: 0 }] });
   });
