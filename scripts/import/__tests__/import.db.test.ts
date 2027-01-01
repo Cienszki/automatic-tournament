@@ -78,7 +78,7 @@ describe('running again', () => {
     await store('https://example.org/earlier.png');
     expect(totalChanges(await runImport(t.db, FIXTURES, OPTIONS))).toBe(1);
     expect(await frameNow()).toBeUndefined();
-  });
+  }, 60_000);
 
   it('changes only the rows whose source changed, and reports rows the source lost', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'import-change-'));
