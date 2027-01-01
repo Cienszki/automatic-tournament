@@ -78,7 +78,7 @@ describe('a match to be played', () => {
   });
 
   it('names its casters with their streams, and tells about a new time and a penalty', () => {
-    const moved = testView('mmr-limited', [matchRow({ id: 'm1', scheduleState: 'proposed' })], { proposals: [{ matchId: 'm1', originalAt: day(0), proposedAt: day(1) }] });
+    const moved = testView('mmr-limited', [matchRow({ id: 'm1', scheduleState: 'proposed' })], { proposals: [{ matchId: 'm1', teamId: 'a', originalAt: day(0), proposedAt: day(1) }] });
     show(moved, 'm1', {
       penalties: [{ teamId: 'b', level: 1, games: [1], reason: 'za spóźnienie' }, { teamId: 'a', level: 3, games: [] }],
       casters: [{ name: 'Ryuzaki', avatarUrl: null, streamUrl: null, isMain: false }, { name: 'Odin', avatarUrl: null, streamUrl: 'https://twitch.tv/odin', isMain: true }],

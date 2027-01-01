@@ -49,7 +49,7 @@ export async function listSchedule(db: Db, tournamentId: string): Promise<Schedu
     t.select({ id: stages.id, kind: stages.kind, name: stages.name, position: stages.position, bestOf: stages.defaultBestOf, settings: stages.settings }).from(stages).orderBy(asc(stages.position)),
     t.select({ matchId: matchCasters.matchId, nickname: users.nickname, streamUrl: users.streamUrl, isMain: matchCasters.isMain })
       .from(matchCasters).innerJoin(users, eq(users.id, matchCasters.userId)).orderBy(asc(matchCasters.addedAt), asc(matchCasters.userId)),
-    t.select({ matchId: rescheduleRequests.matchId, originalAt: rescheduleRequests.originalAt, proposedAt: rescheduleRequests.proposedAt })
+    t.select({ matchId: rescheduleRequests.matchId, teamId: rescheduleRequests.teamId, originalAt: rescheduleRequests.originalAt, proposedAt: rescheduleRequests.proposedAt })
       .from(rescheduleRequests, eq(rescheduleRequests.status, 'pending')),
     t.select({ matchId: standinRequests.matchId, teamId: standinRequests.teamId, nickname: standinRequests.standinNickname })
       .from(standinRequests, inArray(standinRequests.status, [...ACCEPTED])).orderBy(asc(standinRequests.createdAt), asc(standinRequests.id)),
@@ -64,7 +64,7 @@ export async function listSchedule(db: Db, tournamentId: string): Promise<Schedu
     groups: groupRows.map(({ settings, ...g }) => ({ ...g, medalUrl: settings.medalUrl ?? null })),
     stages: stageRows.map(stageRow),
     casters: casterRows.map((c) => ({ matchId: c.matchId, name: casterName(c), streamUrl: webAddress(c.streamUrl), isMain: c.isMain })),
-    proposals: proposalRows.map((p) => ({ matchId: p.matchId, originalAt: iso(p.originalAt), proposedAt: p.proposedAt.toISOString() })),
+    proposals: proposalRows.map((p) => ({ matchId: p.matchId, teamId: p.teamId, originalAt: iso(p.originalAt), proposedAt: p.proposedAt.toISOString() })),
     standins: standinRows,
   };
 }

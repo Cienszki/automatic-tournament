@@ -266,11 +266,3 @@ export function CardStage({ children, embedded = false }: { children: React.Reac
 export default function CardLab() {
   return <CardStage><Gate /></CardStage>;
 }
-
-/** The home page's card section: mounted the first time it comes on screen (no collection is
- *  created and no intro pops up for visitors who never scroll down to it) */
-export function CardsSection({ active }: { active: boolean }) {
-  const [seen, setSeen] = useState(active);
-  useEffect(() => { if (active) setSeen(true); }, [active]);
-  return <CardStage embedded>{seen ? <Gate /> : null}</CardStage>;
-}

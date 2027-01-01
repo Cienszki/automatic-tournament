@@ -30,7 +30,7 @@
 /** Pages, redirects of old addresses and metadata routes: address -> reason. */
 export const PAGES = {
   // ── The main site of a tournament (SCREENS.md 2) ──
-  '/[tournamentSlug]': 'the main site: the eight sections of the home page (SCREENS.md 2)',
+  '/[tournamentSlug]': "Start (WP-10): the tournament's first screen and what goes on in it now; the logo and the rail link it",
   '/[tournamentSlug]/rules': "Regulamin in the frame (WP-09g): the rulebook and 'ask the rules'; linked from Start, registration and search",
   '/[tournamentSlug]/rules/[section]': "a section of the rulebook at its own address (NAVIGATION.md 3): the same page open there; the contents and search link it",
   '/[tournamentSlug]/prizes': "Nagrody in the frame (WP-09g), where the organizer switches prizes on; the old pages' navbar, search and the site map link it",
@@ -70,7 +70,7 @@ export const PAGES = {
   '/[tournamentSlug]/stats/higher-lower': "the quick game Wyżej, niżej, as it was (WP-09f); a folder tab",
   '/[tournamentSlug]/prep': "Przygotowanie do meczu (WP-09f): the two teams are chosen; linked from Przegląd's radar, a match and search",
   '/[tournamentSlug]/prep/[us]/[them]': 'Przygotowanie do meczu of one pair of teams (WP-09f): the match window links it',
-  '/[tournamentSlug]/pickem': "pick'em, shown on the main page where the organizer switches it on (SCREENS.md 4.2)",
+  '/[tournamentSlug]/pickem': "pick'em, where the organizer switches it on (SCREENS.md 4.2); the rail's Pick'em, Start",
   '/[tournamentSlug]/fantasy': 'fantasy: kept for WP-16 (SCREENS.md 4.2); no link today, also when an organizer switches it on',
   '/[tournamentSlug]/cards/duel/[id]': 'a card duel: the challenge link one player sends another (SCREENS.md 3)',
   '/[tournamentSlug]/opengraph-image': "the tournament's preview image for shared links",
@@ -95,8 +95,8 @@ export const PAGES = {
   '/[tournamentSlug]/stats/advanced': 'old address: Zaawansowane is gone, redirect to Statystyki (WP-09f)',
   '/[tournamentSlug]/stats/race': 'old address: Wyścig is gone, redirect to Statystyki (WP-09f)',
   '/[tournamentSlug]/stats/constellation': 'old address: redirect to Duety i kontry (WP-09f)',
-  '/[tournamentSlug]/cards': 'old address: redirect to the card game section',
-  '/[tournamentSlug]/karty': 'old address (Polish, the testers\' link): redirect to the card game section',
+  '/[tournamentSlug]/cards': "the card game on a page of its own; the rail's Gra karciana, Start",
+  '/[tournamentSlug]/karty': 'old address (Polish, the testers\' link): redirect to the card game',
   '/[tournamentSlug]/konto': 'old address (Polish): redirect to the account',
   '/[tournamentSlug]/teams/[teamId]': "a team's page (WP-09e): the band, the site map and search link it",
   '/[tournamentSlug]/team/[teamId]': "a team by its id (WP-09e): the middleware sends every old address of a team here, and it answers with the readable one",
@@ -151,11 +151,12 @@ export const API = {
   '/api/stats/img': { callers: ['src/components/stats-lab/kit.tsx', 'src/components/teams-section/fit.ts'], reason: 'same-origin copies of images the stats pages draw onto a canvas' },
   '/api/v1/live': { callers: ['src/features/site/components/live.tsx'], reason: 'the matches being played, asked for only while one is played or about to start (ADR-16, WP-09c)' },
   '/api/v1/search': { callers: ['src/features/site/components/SearchDialog.tsx'], reason: "the frame's search index, loaded the first time search opens (WP-09b)" },
+  '/api/v1/start/team': { callers: ['src/features/start/components/Member.tsx'], reason: "a member's own part of Start, asked for after the page is shown (WP-10)" },
   '/api/v1/me/places': { callers: ['src/features/site/components/use-visitor.ts'], reason: "the frame's per-person places: the visitor's team, caster and staff roles (WP-09b)" },
   '/api/v1/stats/dataset': { callers: ['src/features/stats/components/season-model.ts'], reason: "the season's numbers from PostgreSQL, for what a page of Statystyki draws after a choice, the quick games and match preparation" },
   '/api/rules-assistant': { callers: ['src/features/content/components/rules/talk.ts'], reason: 'the AI that answers questions about the rules' },
   '/api/player-heroes': { callers: ['src/components/team/MyTeamView.tsx'], reason: "a player's heroes in the team views" },
-  '/api/casters': { callers: ['src/components/account/CasterDesk.tsx', 'src/components/tournament/FullScreenHomePage.tsx', 'src/features/site/components/use-visitor.ts'], reason: "casters of a match, the caster desk, and the frame's caster check" },
+  '/api/casters': { callers: ['src/components/account/CasterDesk.tsx', 'src/features/site/components/use-visitor.ts'], reason: "casters of a match, the caster desk, and the frame's caster check" },
   '/api/caster-requests': { callers: ['src/components/account/AccountPage.tsx', 'src/components/caster-corner/CasterCorner.tsx'], reason: 'asking to cast' },
   '/api/caster-corner': { callers: ['src/components/caster-corner/data.tsx'], reason: "the caster corner's data" },
 

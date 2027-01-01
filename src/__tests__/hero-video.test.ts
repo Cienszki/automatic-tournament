@@ -1,10 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  slotVideo,
-  resolveHeroLayout,
-  heroVideoUrls,
   cleanHeroMedia,
-  shouldPlayHeroVideo,
   checkHeroUploadFile,
   checkHeroVideoMetadata,
   checkHeroVideoSize,
@@ -13,78 +9,11 @@ import {
   HERO_UPLOAD_MAX_BYTES,
   HERO_LINK_SOFT_MAX_BYTES,
 } from '@/lib/hero-video';
+import { shouldPlayHeroVideo } from '@/ui/video-playback';
 
 const url = 'https://example.test/hero.mp4';
 const other = 'https://example.test/other.mp4';
 const vid = (u = url) => ({ type: 'video' as const, video: { url: u } });
-
-describe('slotVideo', () => {
-  it('returns the video only when the panel is switched to video', () => {
-    expect(slotVideo({ heroMedia: { promo: vid() } }, 'promo')?.url).toBe(url);
-    // Switched back to image: the clip is kept but not shown.
-    expect(slotVideo({ heroMedia: { promo: { type: 'image', video: { url } } } }, 'promo')).toBeNull();
-    expect(slotVideo({ heroMedia: { promo: { video: { url } } } }, 'promo')).toBeNull();
-  });
-
-  it('treats a video panel with no clip yet as its image', () => {
-    expect(slotVideo({ heroMedia: { left: { type: 'video' } } }, 'left')).toBeNull();
-  });
-
-  it('needs no type for the full-width slot', () => {
-    expect(slotVideo({ heroMedia: { full: { video: { url } } } }, 'full')?.url).toBe(url);
-  });
-
-  it('tolerates a tournament that has not loaded', () => {
-    expect(slotVideo(null, 'logo')).toBeNull();
-  });
-
-  it('ignores HLS playlists — only Safari plays them in a plain <video>, so the panel shows its image', () => {
-    const hls = 'https://vz-x.b-cdn.net/f0229ff9-72f2-4454-b07c-d12ca606638e/playlist.m3u8';
-    expect(slotVideo({ heroMedia: { promo: vid(hls) } }, 'promo')).toBeNull();
-    expect(slotVideo({ heroMedia: { promo: vid(`${hls}?v=1`) } }, 'promo')).toBeNull();
-    expect(heroVideoUrls({ heroLayout: 'logo-promo', heroMedia: { promo: vid(hls) } })).toEqual([]);
-  });
-
-  it('ignores non-https links — organizers paste these, and browsers block http video on an https page', () => {
-    expect(slotVideo({ heroMedia: { promo: vid('http://example.test/hero.mp4') } }, 'promo')).toBeNull();
-    expect(slotVideo({ heroMedia: { promo: vid('javascript:alert(1)') } }, 'promo')).toBeNull();
-  });
-});
-
-describe('resolveHeroLayout', () => {
-  it('defaults to logo-promo', () => {
-    expect(resolveHeroLayout({})).toBe('logo-promo');
-  });
-
-  it('falls back to logo-promo when the video layout has no clip', () => {
-    expect(resolveHeroLayout({ heroLayout: 'video' })).toBe('logo-promo');
-    expect(resolveHeroLayout({ heroLayout: 'video', heroMedia: { full: { video: { url } } } })).toBe('video');
-  });
-});
-
-describe('heroVideoUrls', () => {
-  it('lists the videos of the panels the active layout renders', () => {
-    const t = {
-      heroLayout: 'three-images' as const,
-      heroMedia: { left: vid(url), logo: vid(other), promo: vid('https://example.test/unused.mp4') },
-    };
-    expect(heroVideoUrls(t)).toEqual([url, other]);
-  });
-
-  it('shares the logo panel between the 2- and 3-panel layouts', () => {
-    const heroMedia = { logo: vid() };
-    expect(heroVideoUrls({ heroLayout: 'logo-promo', heroMedia })).toEqual([url]);
-    expect(heroVideoUrls({ heroLayout: 'three-images', heroMedia })).toEqual([url]);
-  });
-
-  it('lists a clip used by two panels once', () => {
-    expect(heroVideoUrls({ heroLayout: 'logo-promo', heroMedia: { logo: vid(), promo: vid() } })).toEqual([url]);
-  });
-
-  it('is empty when every panel shows an image', () => {
-    expect(heroVideoUrls({ heroLayout: 'logo-promo', heroMedia: { promo: { video: { url } } } })).toEqual([]);
-  });
-});
 
 describe('cleanHeroMedia', () => {
   it('drops undefined fields Firestore would reject', () => {

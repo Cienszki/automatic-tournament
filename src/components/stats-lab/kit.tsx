@@ -105,8 +105,8 @@ export function useStatsModel(): { model: Model | null; loading: boolean; error:
 // ── Layout ─────────────────────────────────────────────────────────────
 
 /**
- * The body of one stats view: fills its parent (a home-page section or the preview frame),
- * never scrolls. Leaves room on the right for the home page's dot navigation on desktop.
+ * The body of one stats view: fills its parent,
+ * never scrolls. Leaves room on the right on desktop.
  */
 export function LabView({ children, className }: { children: React.ReactNode; className?: string }) {
   return (

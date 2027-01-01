@@ -27,7 +27,7 @@ vi.mock('@/lib/auth', () => ({ checkIfAdmin: async () => auth.admin }));
 
 const DATA: FrameData = {
   tournamentId: 't1', base: '/pdl-s2', name: 'PDL S2', features: { pickem: false, fantasy: false, cards: false }, tables: 'swiss', prizes: false,
-  logos: { organizer: null, inline: { src: 'https://x/inline.png' } }, light: false, rail: { font: null, ink: null },
+  logos: { organizer: null, inline: { src: 'https://x/inline.png' } }, sponsor: null, light: false, rail: { font: null, ink: null },
 };
 const EVERYTHING: FrameData = { ...DATA, features: { pickem: true, fantasy: true, cards: true } };
 const USER = { uid: 'u1', getIdToken: async () => 'tok', displayName: 'Doge' };

@@ -17,7 +17,6 @@ import { cn } from '@/lib/utils';
 import { Avatar, C, HeroImg, HeroRender, TeamLogo, Tip, TipBody, ink, mix, onDark, useHeaderFont, useMetals } from '@/components/stats-lab/kit';
 import { ADVANCED, ADVANCED_GROUPS, MATCH_PREP, MATCH_PREP_PATH, PAGES } from './catalog';
 import { useStatsNav } from '@/features/stats/components/games/nav';
-import { getHomeSectionIndex, useHomeNavigation } from '@/context/HomeNavigationContext';
 import { GALLERY_RENDER_SIZES, type OverviewData } from './overview-data';
 import { count } from '@/lib/plural';
 
@@ -456,15 +455,10 @@ export function AdvancedDoor({ className }: { className?: string }) {
   );
 }
 
-/** Goes to the card game: its home-page section, or the home page opened on it */
+/** Goes to the card game, which whoever shows the hub gives a page of its own. */
 export function useOpenCards() {
-  const { tournament, getTournamentPath } = useTournament();
-  const { goToHomeSection, isHomeActive } = useHomeNavigation();
-  return () => {
-    const i = getHomeSectionIndex('cards', { pickemEnabled: !!tournament?.pickem?.enabled });
-    if (isHomeActive() && i !== undefined) goToHomeSection(i);
-    else window.location.assign(getTournamentPath('/?view=cards'));
-  };
+  const nav = useStatsNav();
+  return () => nav?.go('cards');
 }
 
 /** The "Zagraj" column: four games, the match-prep door, the advanced door */

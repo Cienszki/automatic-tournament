@@ -3,23 +3,22 @@
 //
 //   - `BUILT`: the places whose page stands in the new frame now. Each later package adds its own.
 //   - `pathNow(place)`: where a place's address leads today: its own page when it is built, else the
-//     old page or the old one-page home's section that shows it (`?view=…`).
+//     old page that shows it.
 //   - `oldHomeRedirect(query)`: where an old address of the one-page home (`?view=…&group=…&team=…
-//     &sv=…`) goes: the place that replaces it when that place is built, else null (it stays on the
-//     home page's section until that place's package lands).
+//     &sv=…`) goes: the place that replaces it, always (WP-10: the one-page home is gone).
 // Pure; the middleware calls it.
 
 import { ID, parsePath, pathOf, STATS_PATHS, type Place, type PlaceKind } from './places';
 
 /**
- * The places with a page of their own in the frame (`src/app/[tournamentSlug]/(site)`): Terminarz
+ * The places with a page of their own in the frame (`src/app/[tournamentSlug]/(site)`): Start, Terminarz
  * with its steps, a match (its window over the page it was opened from), Tabela with its groups, chart,
  * LAN and bracket, Drużyny with every team and player, Statystyki with its pages, Przygotowanie do meczu, Regulamin with its sections, Nagrody and
  * Prywatność.
  */
 export function isBuilt(place: Place): boolean {
   switch (place.kind) {
-    case 'schedule': case 'match': case 'teams': case 'team': case 'player': return true;
+    case 'start': case 'schedule': case 'match': case 'teams': case 'team': case 'player': return true;
     case 'tables': case 'group': case 'bracket': case 'swiss': case 'lan': return true;
     case 'stats': case 'stats-page': case 'prep': return true;
     case 'rules': case 'prizes': case 'privacy': return true;
@@ -28,16 +27,13 @@ export function isBuilt(place: Place): boolean {
 }
 
 /** The kinds of place that have a page in the frame in some form. */
-export const BUILT_KINDS: readonly PlaceKind[] = ['schedule', 'match', 'teams', 'team', 'player', 'tables', 'group', 'bracket', 'swiss', 'lan', 'stats', 'stats-page', 'prep', 'rules', 'prizes', 'privacy'];
-
-const view = (key: string) => `?view=${key}`;
+export const BUILT_KINDS: readonly PlaceKind[] = ['start', 'schedule', 'match', 'teams', 'team', 'player', 'tables', 'group', 'bracket', 'swiss', 'lan', 'stats', 'stats-page', 'prep', 'rules', 'prizes', 'privacy'];
 
 /** Today's address of a place that has no page of its own yet (after the slug, with its query). */
 function standIn(place: Place): string {
   switch (place.kind) {
-    case 'start': return '';
-    case 'pickem': return view('pickem');
-    case 'cards': case 'card-game': return view('cards');
+    // The card game is one page until WP-40 gives its match an address.
+    case 'cards': case 'card-game': return pathOf({ kind: 'cards' });
     // The old account has no sub-pages: a tab opens the page.
     case 'account': return pathOf({ kind: 'account' });
     // These old pages exist at their own addresses already.
@@ -95,14 +91,12 @@ function oldPath(place: Place): string {
 }
 
 /**
- * Where an old address of the one-page home goes, after the slug, or null when it stays where it is
- * (the home page draws that section until its place is built). `noredirect=1` (an old edition's
- * page asked for itself) is kept.
+ * Where an old address of the one-page home goes, after the slug ('' is Start), or null for a query that
+ * names no place (Start is drawn as it is). `noredirect=1` (an old edition's page asked for itself) is kept.
  */
 export function oldHomeRedirect(query: URLSearchParams): string | null {
   const place = oldHomePlace(query);
-  if (!place || !isBuilt(place)) return null;
-  return keepingEdition(oldPath(place), query);
+  return place && keepingEdition(oldPath(place), query);
 }
 
 const keepingEdition = (path: string, query: URLSearchParams) => (query.get('noredirect') === '1' ? `${path}?noredirect=1` : path);
@@ -137,6 +131,5 @@ export function oldIdRedirect(path: string, query: URLSearchParams): string | nu
  */
 export function hrefOf(base: string, place: Place): string {
   const path = pathNow(place);
-  if (!path) return base || '/';
-  return path.startsWith('?') ? `${base || '/'}${path}` : `${base}${path}`;
+  return `${base}${path}` || '/';
 }

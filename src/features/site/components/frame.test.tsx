@@ -26,7 +26,7 @@ vi.mock('@/lib/auth', () => ({ checkIfAdmin: async () => false }));
 
 const DATA: FrameData = {
   tournamentId: 't1', base: '/pdl-s2', name: 'PDL S2', features: { pickem: false, fantasy: false, cards: false }, tables: 'swiss', prizes: false,
-  logos: { organizer: null, inline: { src: 'https://x/inline.png' } }, light: false, rail: { font: null, ink: null },
+  logos: { organizer: null, inline: { src: 'https://x/inline.png' } }, sponsor: null, light: false, rail: { font: null, ink: null },
 };
 
 let answers: Record<string, unknown> = {};
@@ -67,7 +67,7 @@ describe('the rail', () => {
     frame({ ...DATA, features: { pickem: true, fantasy: true, cards: true }, tables: 'bracket' });
     expect(words().slice(2)).toEqual([
       ['Drabinka', '/pdl-s2/bracket'], ['Drużyny', '/pdl-s2/teams'], ['Statystyki', '/pdl-s2/stats'],
-      ['Pick’em', '/pdl-s2?view=pickem'], ['Fantasy', '/pdl-s2/fantasy'], ['Gra karciana', '/pdl-s2?view=cards'],
+      ['Pick’em', '/pdl-s2/pickem'], ['Fantasy', '/pdl-s2/fantasy'], ['Gra karciana', '/pdl-s2/cards'],
     ]);
   });
 

@@ -7,6 +7,6 @@
 // next.config.mjs.
 
 export {
-  legacyFallbackRewrites, platformRewrites, readRoutingConfig, routingHeaders, NOT_SLUGS, PLATFORM_PAGES,
+  legacyFallbackRewrites, platformRewrites, readRoutingConfig, routingHeaders, NOT_SLUGS, PAGES_BESIDE, PLATFORM_PAGES,
   type RoutingConfig,
 } from './rules.mjs';

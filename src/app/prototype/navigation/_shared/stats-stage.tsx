@@ -9,7 +9,6 @@ import React, { useEffect, useMemo } from 'react';
 import { loadStatsModel, LabEmbedded } from '@/components/stats-lab/kit';
 import { ADVANCED, OVERVIEW, PAGES } from '@/components/stats-hub/catalog';
 import { StatsNavCtx, type StatsNav } from '@/features/stats/components/games/nav';
-import { HomeNavigationProvider, useHomeNavigation } from '@/context/HomeNavigationContext';
 import { TournamentProvider, useTournament } from '@/context/TournamentContext';
 import type { StatsDataset } from '@/features/stats';
 import { useSeason } from './context';
@@ -64,18 +63,9 @@ export function StatsPreload() {
 export function statsPlace(id: string): Place {
   if (id === OVERVIEW.id || id === ADVANCED.id) return { kind: 'stats' };
   if (id === 'przygotowanie') return { kind: 'prep' };
+  // The live overview's door to the card game.
+  if (id === 'cards') return { kind: 'cards' };
   return { kind: 'stats-page', id };
-}
-
-/** The live overview opens the card game through the home page's sections; here it is a place. */
-function CardsDoor({ children }: { children: React.ReactNode }) {
-  const { registerGoToSection } = useHomeNavigation();
-  const { go } = useNav();
-  useEffect(() => {
-    registerGoToSection(() => go({ kind: 'cards' }));
-    return () => registerGoToSection(null);
-  }, [registerGoToSection, go]);
-  return <>{children}</>;
 }
 
 /** Everything a live stats page needs around it. */
@@ -89,15 +79,13 @@ export function StatsStage({ view, children }: { view: string; children: React.R
   const nav = useMemo<StatsNav>(() => ({ view, go: (id) => go(statsPlace(id)), back: () => { up(); } }), [view, go, up]);
   return (
     <TournamentProvider tournament={config}>
-      <HomeNavigationProvider>
         <NextIntlClientProvider locale="pl" messages={messages}>
           <StatsNavCtx.Provider value={nav}>
             <LabEmbedded.Provider value>
-              <CardsDoor key={key}>{children}</CardsDoor>
+              <React.Fragment key={key}>{children}</React.Fragment>
             </LabEmbedded.Provider>
           </StatsNavCtx.Provider>
         </NextIntlClientProvider>
-      </HomeNavigationProvider>
     </TournamentProvider>
   );
 }

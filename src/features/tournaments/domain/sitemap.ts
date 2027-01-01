@@ -17,7 +17,7 @@ export interface ListedTournament {
   updatedAt: Date;
   /** The addresses Tabela has beside `/tables`, for example `/swiss`: the format decides. */
   tables?: readonly string[];
-  /** The organizer shows the prizes page (`features.prizes.enabled`). */
+  /** The tournament has a prizes page: the organizer shows the prizes, and they are more than Start has room for. */
   prizesEnabled: boolean;
 }
 

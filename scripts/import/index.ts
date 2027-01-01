@@ -24,6 +24,7 @@
 
 import { writeFileSync } from 'node:fs';
 import { fillCrests } from './crests';
+import { fillLogoFrames } from './logo-frames';
 import { openTarget } from './database';
 import { renderReport, totalChanges } from './report';
 import { runImport } from './run';
@@ -82,8 +83,12 @@ async function main(): Promise<void> {
     else console.log(report);
     console.error(`import: ${result.tournaments.length} tournaments, ${totalChanges(result)} rows written${args.report ? `; report in ${args.report}` : ''}`);
     if (args.skipCrests) return;
-    const crests = await fillCrests(db, undefined, result.tournaments.map((t) => t.mapped.capture.tournamentId));
-    console.error(`import: ${crests.written} team logos read, ${crests.problems.length} could not be`);
+    const ids = result.tournaments.map((t) => t.mapped.capture.tournamentId);
+    const [crests, frames] = [await fillCrests(db, undefined, ids), await fillLogoFrames(db, undefined, ids)];
+    console.error(`import: ${crests.written} team logos read, ${crests.problems.length} could not be; ${frames.written} tournaments' logos measured, ${frames.problems.length} could not be`);
+    // Names nothing but ids, so it may stand in any log.
+    for (const p of crests.problems) console.error(`import:   the logo of the team ${p.tournamentId}/${p.teamId}: ${p.reason}`);
+    for (const p of frames.problems) console.error(`import:   the logo of the tournament ${p.tournamentId}: ${p.reason}`);
   } finally {
     await close();
   }

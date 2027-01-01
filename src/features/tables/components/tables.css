@@ -167,6 +167,8 @@ a.st-head:is(:hover, :focus-visible) h2 { text-decoration: underline; text-under
   a.st-head { min-height: 44px; }
   .st-link { min-height: 44px; }
   .st-tied::after { content: ""; position: absolute; inset: -6px; }
+  .st-tip { position: relative; }
+  .st-tip::after { content: ""; position: absolute; inset: -16px -8px; }
   .xb :is(th, thead td) { min-width: 46px; }
   .xb-crest { position: relative; }
   .xb-crest::after { content: ""; position: absolute; inset: -8px; }

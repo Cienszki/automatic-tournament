@@ -1,0 +1,14 @@
+/* A part that opens its place wherever it is clicked: the link lies under what is inside (Area.tsx). Under the mouse
+   two corners of a frame close in on it; not while the mouse is on a match or a button, which open something else. */
+.band-area { position: relative; min-width: 0; }
+.band-area-link { position: absolute; inset: -14px -18px; outline: none; }
+.band-area-link:focus-visible { box-shadow: 0 0 0 2px var(--site-accent); }
+.band-area-in { position: relative; pointer-events: none; } .band-area-in .band-door { pointer-events: auto; }
+@media (hover: hover) and (min-width: 1024px) {
+  .band-area-link::before, .band-area-link::after { content: ""; position: absolute; width: 22px; height: 22px; border: 0 solid var(--site-accent); opacity: 0; transition: opacity 180ms, transform 220ms var(--site-ease); }
+  .band-area-link::before { left: 0; top: 0; border-width: 2px 0 0 2px; transform: translate(-8px, -8px); }
+  .band-area-link::after { right: 0; bottom: 0; border-width: 0 2px 2px 0; transform: translate(8px, 8px); }
+  .band-area:hover:not(:has(.band-door:hover)) > .band-area-link::before, .band-area:hover:not(:has(.band-door:hover)) > .band-area-link::after { opacity: 1; transform: none; }
+}
+@media (max-width: 1023px) { .band-area-link { inset: -8px -10px; } }
+@media (prefers-reduced-motion: reduce) { .band-area-link::before, .band-area-link::after { transition: none !important; } }

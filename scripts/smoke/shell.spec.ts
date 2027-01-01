@@ -225,9 +225,9 @@ test('a team is a page of its own: its address opens it, the keys move to the ne
   await page.waitForLoadState('networkidle');
   await expectMarked(page, `/${SECOND}/teams`);
   // A closed series opens in its place, and the address stays. A phone shows one open at a time.
-  const closed = page.locator('main .tm-series button:visible').first();
+  const closed = page.locator('main .tm-series:not([data-open]) button:visible').first();
   if (info.project.name === 'phone' || (await closed.count())) {
-    const series = page.locator('main .tm-series').filter({ has: page.locator('button.tm-over-all:visible') }).first();
+    const series = page.locator('main .tm-series:not([data-open])').filter({ has: page.locator('button.tm-over-all:visible') }).first();
     const at = await series.evaluate((el) => [...el.parentElement!.children].indexOf(el));
     await closed.click();
     await expect(page.locator('main .tm-series').nth(at).locator('.tm-series-games')).toBeVisible();
@@ -377,7 +377,7 @@ test("a match opens over a team's page and a player's panel: the arrows are its 
   // The chart of a player is on the page only when their panel is open. The panel's address is read apart: a second visit
   // to one page never gets quiet, because Edge asks for its kept prefetches again and leaves those answers open for 28 s.
   const player = new RegExp(`/${SECOND}/teams/${team.slug}/players/[a-z0-9-]+`).exec(await (await request.get(own)).text())![0];
-  for (const [at, link] of [[own, `main .tm-series a.tm-over-all[href*="/matches/"]`], [`${BASE}${player}`, 'main .tm-detail[href*="/matches/"]']]) {
+  for (const [at, link] of [[own, `main .tm-series a[href*="/matches/"]`], [`${BASE}${player}`, 'main .tm-detail[href*="/matches/"]']]) {
     await page.goto(at);
     await page.waitForLoadState('networkidle');
     const opener = page.locator(link).filter({ visible: true }).first();
@@ -399,6 +399,7 @@ test("a match opens over a team's page and a player's panel: the arrows are its 
     await closed(at);
     expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
     await opener.click();
+    await page.waitForURL((url) => url.pathname.includes('/matches/'));
     await expect(window_).toBeVisible();
     await page.keyboard.press('Escape');
     await closed(at);
@@ -522,22 +523,6 @@ test('the keys move between the places and open search, which finds a team', asy
   await expect(search).toBeHidden();
 });
 
-test("an old address of the one-page home goes to the place that replaces it", async ({ request }) => {
-  const to = async (path: string) => {
-    const res = await request.get(`${BASE}${path}`, { maxRedirects: 0 });
-    return [res.status(), res.headers()['location'] ?? null];
-  };
-  // Relative, so it works behind any host that forwards to us.
-  expect(await to(`/${FIRST}?view=teams`)).toEqual([307, `/${FIRST}/teams`]);
-  expect(await to(`/${FIRST}?view=teams&team=x`)).toEqual([307, `/${FIRST}/team/x`]);
-  expect(await to(`/${FIRST}?view=schedule`)).toEqual([307, `/${FIRST}/schedule`]);
-  expect(await to(`/${FIRST}?view=groups`)).toEqual([307, `/${FIRST}/tables`]);
-  expect((await to(`/${FIRST}?view=playoffs`))[0]).toBe(307);
-  expect(await to(`/${FIRST}?view=stats`)).toEqual([307, `/${FIRST}/stats`]);
-  // The place not built yet stays on the home page's section.
-  expect((await to(`/${FIRST}?view=cards`))[0]).toBe(200);
-});
-
 /** The folder tabs of a page, as addresses. */
 const tabsOf = (page: Page) => page.locator('.site-page .site-ftab').evaluateAll((all) => all.map((a) => a.getAttribute('href')).filter((h): h is string => h !== null));
 
@@ -588,8 +573,9 @@ test("Tabela's pages are whole without a script, mark its place, and a match ope
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path}: wider than a window of ${size.width}`).toBeLessThanOrEqual(0);
       }
       await plain.goto(`${BASE}${path}`);
-      // The same boxes and rows, at the same places, as the server wrote them.
-      const drawn = (p: Page) => p.evaluate(() => [...document.querySelectorAll('.mb, .st-row')].map((el) => { const b = el.getBoundingClientRect(); return [b.x, b.y, b.width].map(Math.round).join(); }));
+      // The same boxes and rows, at the same places, as the server wrote them. A phone's bracket opens on the round being
+      // played, by a script of a line: its places are those in the pane, wherever it stands.
+      const drawn = (p: Page) => p.evaluate(() => [...document.querySelectorAll('.mb, .st-row')].map((el) => { const b = el.getBoundingClientRect(); return [b.x + (el.closest('.pg')?.scrollLeft ?? 0), b.y, b.width].map(Math.round).join(); }));
       await plain.setViewportSize(page.viewportSize()!);
       expect(await drawn(page), `${path}: a script moves nothing`).toEqual(await drawn(plain));
       const match = page.locator(`main a[href^="/${slug}/matches/"]`).filter({ visible: true }).first();
@@ -781,10 +767,15 @@ test("on a phone Tabela's pages end above the bar, which names them, their targe
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       const under = await page.evaluate(() => {
         const bar = document.querySelector('.site-bar')!.getBoundingClientRect().top;
-        const pane = document.querySelector('.bk');
-        const cut = pane && getComputedStyle(pane).overflowY !== 'visible' ? pane.getBoundingClientRect().bottom : Infinity;
-        return Math.max(...[...document.querySelectorAll('.mb, .st-row, .xb')].map((el) => Math.min(el.getBoundingClientRect().bottom, cut) - bar));
+        // A bracket's pane, or the rounds side by side (a longer round beside the one shown is out of the window).
+        const cut = (el: Element) => { const pane = el.closest('.bk, .pg'); return pane && getComputedStyle(pane).overflowY !== 'visible' ? pane.getBoundingClientRect().bottom : Infinity; };
+        return Math.max(...[...document.querySelectorAll('.mb, .st-row, .xb')].map((el) => Math.min(el.getBoundingClientRect().bottom, cut(el)) - bar));
       });
+      const hidden = await page.evaluate(() => [...document.querySelectorAll('.pg .mb')].filter((el) => {
+        const [b, pane] = [el.getBoundingClientRect(), el.closest('.pg')!.getBoundingClientRect()];
+        return b.right > pane.left + 1 && b.left < pane.right - 1 && b.bottom > pane.bottom + 1;
+      }).length);
+      expect(hidden, `${at}: boxes of the round shown that its pane cuts off`).toBe(0);
       expect(under, `${at}: its end under the bar`).toBeLessThanOrEqual(0);
       // "Kto z kim" scrolls under a finger that moves sideways; the page, the bar and the address stay.
       const wide = page.locator('.xb-scroll');

@@ -1,0 +1,209 @@
+/* Start's first screen in ten styles (Hero.tsx). Colours only through the theme's variables. Everything here is
+   inside `.start`, which is drawn larger in large windows (`--site-z`), so lengths of the window are divided by it. */
+
+/* `--first-bar`: what the phone's bar takes from the window; `--first-side`: the rail, under which the media go on. */
+.start {
+  zoom: var(--site-z);
+  --mark: var(--tournament-mark, var(--site-heading));
+  --first-side: 0px;
+  --first-gut: calc(var(--site-gut) / var(--site-z));
+  /* The page's one column: everything on Start begins and ends at these two edges, at every width. */
+  --first-m: max(var(--first-gut), calc((100% - 2104px) / 2));
+  --first-win: calc((100dvh - var(--site-foot)) / var(--site-z));
+}
+@media (min-width: 1024px) and (hover: hover) { .start { --first-side: var(--site-rail); } }
+/* As much room above the highest thing of the first screen as below the lowest; the chevron stands in the lower. */
+@media (min-width: 1024px) { .start { --pt: 60px; --pb: 60px; } }
+.start-gutter { padding-inline: var(--first-m); }
+
+.first-hero { position: relative; }
+.first-in { position: relative; display: flex; flex-direction: column; }
+/* To the real edges of the screen, behind the rail too. */
+.first-bleed { position: absolute; top: 0; bottom: 0; right: 0; left: calc(-1 * var(--first-side)); overflow: hidden; pointer-events: none; }
+.first-media { position: relative; flex: 1 1 0; min-height: 0; pointer-events: none; }
+.first-media a { pointer-events: auto; }
+.first-main { position: absolute; top: 0; bottom: 0; left: var(--first-m); right: var(--first-m); }
+.first-foot { position: relative; isolation: isolate; display: grid; gap: 28px 56px; align-items: start; padding-inline: var(--first-m); }
+
+.first-title { font-size: 22px; line-height: 1.15; text-transform: uppercase; letter-spacing: .04em; color: var(--site-heading); text-wrap: balance; }
+.first-desc { max-width: 68ch; margin-top: 12px; padding-left: 16px; border-left: 2px solid var(--site-accent); font-size: 15px; line-height: 1.6; color: var(--site-muted); text-wrap: pretty; }
+.first-words > .start-links { margin-top: 18px; }
+.start-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 14px; font-weight: 600; color: var(--site-heading); }
+.start-link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: var(--site-heading); text-underline-offset: 4px; outline: none; } .start-link:is(:hover, :focus-visible) { text-decoration: underline; }
+.start-discord { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding-inline: 20px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #fff; background: #5865f2; outline: none; } .start-discord:is(:hover, :focus-visible) { filter: brightness(1.1); }
+
+/* A picture whole in its box: with its margins, or without them where they were measured (`--ratio`: what is left). */
+.first-whole { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.first-crop { position: absolute; inset: 0; container-type: size; display: grid; align-items: center; justify-items: center; }
+.first-crop[data-at="left"] { justify-items: start; } .first-crop[data-at^="right"] { justify-items: end; } .first-crop[data-at="right-bottom"] { align-items: end; }
+.first-crop > span { position: relative; width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio); } .first-crop img { position: absolute; max-width: none; }
+/* A name as large as its room: on one line or on two, whichever is larger; `--tall`: how high the letters may stand
+   together. The letters are .7 em tall and .2 em apart; the lines' empty tops and bottoms are taken off. */
+.first-name, .first-champ-name { --most: 132px; --tall: 100cqh; text-transform: uppercase; color: var(--tournament-title); line-height: .9; text-wrap: balance; }
+.first-name > span, .first-champ-name > span { display: block; margin-block: -.1em; font-size: max(min(var(--most), 100cqw / var(--w1), var(--tall) / .72), min(var(--most), 100cqw / var(--w2), var(--tall) / 1.62)); }
+.first-name { --most: 400px; position: absolute; inset: 0; container-type: size; display: grid; align-items: center; text-align: center; } .first-name[data-at="left"] { text-align: left; } .first-name[data-at="right-bottom"] { text-align: right; align-items: end; }
+/* The socials: plain icons, in one of two places. */
+.first-socials { display: flex; align-items: center; gap: 4px; margin-left: -9px; } .first-socials > a { display: grid; place-items: center; width: 40px; height: 40px; color: var(--site-heading); opacity: .78; transition: opacity 150ms, transform 150ms; } .first-socials > a:is(:hover, :focus-visible) { opacity: 1; transform: scale(1.12); }
+.first-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 28px; } .first-title-row > .first-socials { margin-left: 0; }
+.first-socials-at { display: none; }
+@media (min-width: 1024px) {
+  .first-socials-phone { display: none; }
+  .first-socials-at { position: absolute; display: flex; margin: 0; right: calc(var(--first-m) - 9px); top: 14px; }
+}
+@media (min-width: 1024px) and (max-height: 800px) { .first-socials-at { top: 2px; } }
+@media (min-width: 1024px) and (max-width: 1500px) { .first-title-row { flex-wrap: nowrap; gap: 14px; } .first-title-row .first-socials { gap: 0; } .first-title-row .first-socials > a { width: 32px; height: 30px; } .first-foot .first-title { font-size: 25px; } }
+.first-small-logo { position: relative; height: 100%; min-height: 110px; max-height: 190px; }
+
+/* The first screen is the whole window, in every style. The row with the words has one height whatever the moment
+   says, and both of its columns stand on its bottom line: a longer moment grows upwards and nothing else moves. */
+@media (min-width: 1024px) {
+  .first-in { height: max(620px, var(--first-win)); padding-block: var(--pt) var(--pb); gap: 20px; }
+  .first-foot { flex: none; height: 270px; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); align-items: end; }
+  .first-title { font-size: 34px; }
+  .first-desc { font-size: 16px; }
+}
+@media (min-width: 1024px) and (max-height: 800px) { .start { --pt: 34px; --pb: 38px; } .first-in { gap: 10px; } }
+@media (max-width: 1023px) {
+  .first-in { padding: 18px 0 30px; gap: 26px; }
+  .first-media { flex: none; height: min(54vw, 340px); }
+  .first-foot > :last-child { order: -1; }
+  .first-small-logo { display: none; }
+}
+
+/* -- 1. Logo: large, in the theme's own lights ------------------------------------------------------- */
+.first-lights i { position: absolute; top: -20%; bottom: -10%; width: 26%; left: 24%; transform: skewX(-16deg); background: linear-gradient(180deg, color-mix(in srgb, var(--site-accent) 55%, transparent), transparent 82%); filter: blur(46px); opacity: .55; }
+.first-lights i + i { left: 56%; width: 17%; background: linear-gradient(180deg, color-mix(in srgb, var(--tournament-secondary, var(--site-accent)) 60%, transparent), transparent 74%); opacity: .4; }
+.site[data-light] .first-lights i + i { opacity: .2; }
+.first-lights b { position: absolute; left: 18%; right: 14%; top: 4%; height: 62%; background: radial-gradient(closest-side, color-mix(in srgb, var(--site-accent) 26%, transparent), transparent); }
+.first-hero[data-champ] .first-lights i:first-child { background: linear-gradient(180deg, color-mix(in srgb, var(--team) 60%, transparent), transparent 82%); }
+.first-hero[data-champ] .first-lights b { background: radial-gradient(closest-side, color-mix(in srgb, var(--team) 34%, transparent), transparent); }
+
+/* -- 2. The logo in one half of the page, a soft-edged clip in the other ------------------------------- */
+.first-clip { position: absolute; inset: 0; background: #1a1e1d; }
+.first-clip img { width: 100%; height: 100%; object-fit: cover; }
+.first-half-clip .first-clip { background: none; }
+@media (min-width: 1024px) {
+  .first-hero[data-hero="clip"] .first-main { right: calc(54% + var(--first-m) * .46); }
+  /* The clip's own edges are soft, so its box goes a little over the column's edge to look level with it. */
+  .first-half-clip { position: absolute; right: calc(var(--first-m) - 36px); top: 50%; width: calc(52% - var(--first-m) * .5); aspect-ratio: 16 / 9; max-height: 108%; transform: translateY(-50%); }
+}
+
+/* -- 3. The logo between two pictures that grow out of the screen's edges ----------------------------- */
+.first-side { position: absolute; top: -20px; bottom: -12px; width: 44%; pointer-events: none; }
+.first-side[data-at="left"] { left: calc(-1 * var(--first-side)); }
+.first-side[data-at="right"] { right: 0; }
+.first-side[data-art="hero"] { top: calc(-1 * var(--pt, 44px)); bottom: -26px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 98%); mask-image: linear-gradient(180deg, #000 58%, transparent 98%); }
+.first-side[data-art="hero"] img { position: absolute; top: 0; height: 178%; width: auto; max-width: none; aspect-ratio: 1; }
+.first-side[data-art="hero"][data-at="left"] img { left: 0; transform: translateX(-22%) scaleX(var(--m, 1)); }
+.first-side[data-art="hero"][data-at="right"] img { right: 0; transform: translateX(22%) scaleX(var(--m, 1)); }
+/* A hero never reaches the logo: narrower, and faded towards it. */
+@media (min-width: 1024px) {
+  .first-side[data-art="hero"] { width: 31%; --in: linear-gradient(90deg, #000 62%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 98%), var(--in); mask-image: linear-gradient(180deg, #000 58%, transparent 98%), var(--in); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .first-side[data-art="hero"][data-at="right"] { --in: linear-gradient(270deg, #000 62%, transparent); }
+}
+/* An organizer's own pictures: each in its half of the window, whole from the outer edge, and the logo over the
+   exact middle of the window, as on the page before. Only under the rail a little fainter, for its icons. */
+@media (min-width: 1024px) {
+  .first-side[data-art="pic"] { top: calc(-1 * var(--pt)); bottom: -20px; width: calc((100% + var(--first-side)) / 2); }
+  .first-side[data-at="left"][data-art="pic"] { -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55) 50px, #000 96px); mask-image: linear-gradient(90deg, rgba(0, 0, 0, .55) 50px, #000 96px); }
+  .first-hero[data-hero="sides"] .first-main { --w: calc((100% + var(--first-side)) * .42); width: var(--w); right: auto; left: calc((100% - var(--first-side) - var(--w)) / 2); }
+}
+
+/* -- 4. A wide clip behind the logo -------------------------------------------------------------------- */
+.first-band { top: calc(-1 * var(--pt, 44px)); bottom: -34px; }
+.first-band .first-clip { -webkit-mask-image: linear-gradient(180deg, #000 66%, transparent); mask-image: linear-gradient(180deg, #000 66%, transparent); }
+.first-band .first-veil { background: radial-gradient(52% 78% at 50% 48%, color-mix(in srgb, var(--site-surface) 88%, transparent), color-mix(in srgb, var(--site-surface) 66%, transparent) 52%, transparent), linear-gradient(90deg, color-mix(in srgb, var(--site-surface) 80%, transparent), transparent 9%); -webkit-mask-image: linear-gradient(180deg, #000 66%, transparent); mask-image: linear-gradient(180deg, #000 66%, transparent); }
+
+/* -- 5, 6 and 10. The whole window: a clip, one still artwork, or several ------------------------------ */
+/* The picture itself runs out into the page's background, so there is no edge where the first screen ends. */
+.first-full { -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent); mask-image: linear-gradient(180deg, #000 58%, transparent); }
+.first-veil { position: absolute; inset: 0; }
+.first-full .first-veil { background: linear-gradient(0deg, color-mix(in srgb, var(--site-surface) 82%, transparent) 10%, color-mix(in srgb, var(--site-surface) 46%, transparent) 46%, transparent 76%), linear-gradient(90deg, color-mix(in srgb, var(--site-surface) 88%, transparent), color-mix(in srgb, var(--site-surface) 62%, transparent) 32%, transparent 62%); }
+@media (min-width: 1024px) { .first-hero:is([data-hero="full-clip"], [data-hero="full-picture"], [data-hero="show"]) .first-main { top: auto; height: min(100%, 360px); right: 46%; } }
+
+.first-still { position: absolute; inset: 0; overflow: hidden; }
+.first-still-light { position: absolute; inset: 0; background: radial-gradient(46% 62% at 70% 42%, color-mix(in srgb, var(--site-accent) 62%, transparent), transparent), radial-gradient(60% 90% at 96% 0%, color-mix(in srgb, var(--tournament-secondary, var(--site-accent)) 26%, transparent), transparent), color-mix(in srgb, var(--site-accent) 9%, #08080c); }
+.site[data-light] .first-still-light { background: radial-gradient(50% 66% at 60% 40%, color-mix(in srgb, var(--site-accent) 40%, transparent), transparent), color-mix(in srgb, var(--site-accent) 16%, var(--site-surface)); }
+.first-still-hero { position: absolute; top: -4%; left: 71%; height: 176%; width: auto; max-width: none; aspect-ratio: 1; transform: translateX(-50%) scaleX(var(--m, 1)); }
+.first-still-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 45%; }
+.first-still-branch { position: absolute; right: 0; top: -2%; width: 78%; height: 88%; }
+.first-show .first-still { transition: opacity 1400ms ease; } .first-show .first-still[data-off] { opacity: 0; }
+.first-dots { position: absolute; right: var(--first-m); bottom: 22px; display: flex; gap: 8px; }
+.first-dots > button { width: 34px; height: 24px; display: grid; align-items: center; outline: none; } .first-dots > button::before { content: ""; height: 3px; background: var(--site-text); opacity: .3; transition: opacity 200ms; }
+.first-dots > button:is(:hover, :focus-visible)::before { opacity: .7; } .first-dots > [aria-current]::before { opacity: 1; background: var(--site-accent); }
+
+/* -- 7. A slanted cut: one picture in two slices with a thread of the accent beside them ---------------- */
+.first-cut { -webkit-mask-image: linear-gradient(180deg, #000 44%, transparent 72%); mask-image: linear-gradient(180deg, #000 44%, transparent 72%); --edge: .06%; }
+.first-cut-pic, .first-cut-line { position: absolute; inset: 0; }
+.first-cut-pic { --cut: linear-gradient(106deg, transparent 53.2%, #000 calc(53.2% + var(--edge)) 57%, transparent calc(57% + var(--edge)) 57.9%, #000 calc(57.9% + var(--edge))); -webkit-mask-image: var(--cut); mask-image: var(--cut); }
+.first-cut-line { background: var(--site-accent); --cut: linear-gradient(106deg, transparent 52.2%, #000 calc(52.2% + var(--edge)) 52.5%, transparent calc(52.5% + var(--edge))); -webkit-mask-image: var(--cut); mask-image: var(--cut); }
+.first-cut .first-still-hero { left: 79%; height: 150%; top: 0; }
+.first-cut .first-still-light { background: radial-gradient(34% 60% at 78% 36%, color-mix(in srgb, var(--site-accent) 78%, transparent), transparent), linear-gradient(106deg, color-mix(in srgb, var(--site-accent) 40%, #08080c) 52%, color-mix(in srgb, var(--site-accent) 12%, #08080c)); }
+.first-cut .first-still::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--site-surface) 90%, transparent) 12%, color-mix(in srgb, var(--site-surface) 60%, transparent) 34%, transparent 56%); }
+.site[data-light] .first-cut .first-still::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(200deg, color-mix(in srgb, var(--site-accent) 38%, transparent), color-mix(in srgb, var(--site-accent) 12%, transparent)); mix-blend-mode: multiply; } .site[data-light] .first-cut .first-still::after { z-index: 2; }
+@media (min-width: 1024px) { .first-hero[data-hero="cut"] .first-main { right: 47%; } }
+
+/* -- 8. A cover: the logo and the picture stand on one line, which begins at the page's column and runs out of the
+   window on the right. The picture fades before the rail; the line touches neither the rail nor the logo. -- */
+.first-cover-pic { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 52%); mask-image: linear-gradient(90deg, transparent 12%, #000 52%); }
+.first-cover-line { position: absolute; bottom: 0; right: 0; left: calc(var(--first-side) + var(--first-m)); height: 2px; background: var(--site-accent); }
+@media (min-width: 1024px) {
+  .first-cover { bottom: auto; height: calc(100% - 270px - var(--pb) - 40px); }
+  .first-hero[data-hero="cover"] .first-main { top: auto; height: min(78%, 420px); right: 50%; bottom: 52px; }
+}
+@media (min-width: 1024px) and (max-height: 800px) { .first-cover { height: calc(100% - 270px - var(--pb) - 24px); } .first-hero[data-hero="cover"] .first-main { bottom: 36px; } }
+
+/* -- 9. Three pictures side by side, the logo over the place where they run out into the page ----------- */
+.first-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; bottom: auto; height: 78%; -webkit-mask-image: linear-gradient(180deg, #000 34%, transparent 92%); mask-image: linear-gradient(180deg, #000 34%, transparent 92%); }
+.first-trio > div { position: relative; overflow: hidden; transform: skewX(-8deg); } .first-trio > div:first-child { margin-left: -12%; } .first-trio > div:nth-child(3) { margin-right: -12%; }
+.first-trio > div > div { position: absolute; inset: 0 -10%; transform: skewX(8deg); }
+.first-trio .first-still-hero { left: 50%; top: 0; height: 128%; } .first-trio .first-still-light { background: radial-gradient(60% 56% at 50% 34%, color-mix(in srgb, var(--site-accent) 66%, transparent), transparent), color-mix(in srgb, var(--site-accent) 14%, #08080c); }
+.site[data-light] .first-trio .first-still-light { background: radial-gradient(60% 56% at 50% 34%, color-mix(in srgb, var(--site-accent) 44%, transparent), transparent), color-mix(in srgb, var(--site-accent) 14%, var(--site-surface)); }
+.first-trio .first-veil { background: radial-gradient(40% 46% at 50% 68%, color-mix(in srgb, var(--site-surface) 78%, transparent), transparent); }
+@media (min-width: 1024px) { .first-hero[data-hero="triptych"] .first-main { top: auto; height: 54%; left: 24%; right: 24%; } }
+
+/* -- After the final ------------------------------------------------------------------------------------ */
+.first-champ { position: absolute; inset: 0; display: flex; align-items: center; gap: clamp(28px, 3vw, 56px); }
+.first-champ-crest { position: relative; flex: none; height: min(100%, 340px); aspect-ratio: 1; }
+.first-champ-crest > :last-child { position: relative; width: 100% !important; height: 100% !important; }
+.first-champ-crest > .moment-glow { background: radial-gradient(circle, color-mix(in srgb, var(--team) 60%, transparent), transparent 70%); }
+.first-champ-text { container-type: size; flex: 1 1 0; min-width: 0; height: min(100%, 330px); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.first-champ-kicker { font-size: 20px; line-height: 1.2; color: var(--mark); }
+.first-champ-name { --tall: max(100cqh - 86px, 34px); display: block; flex: none; width: 100%; }
+.first-final { margin-top: 6px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 18px; color: var(--site-text); font-variant-numeric: tabular-nums; }
+.first-final:hover { text-decoration: underline; text-underline-offset: 4px; }
+.first-champ[data-align="center"] { flex-direction: column; justify-content: center; gap: 16px; text-align: center; }
+.first-champ[data-align="center"] .first-champ-crest { height: min(48%, 280px); }
+.first-champ[data-align="center"] .first-champ-text { flex: 0 1 230px; width: 100%; align-items: center; gap: 12px; }
+.first-hero[data-hero="sides"][data-champ] .first-main { left: 30%; right: 34%; }
+.first-cut-team { position: absolute; inset: 0; background: var(--team); } .first-cut-team > .start-crest { position: absolute; right: 4%; top: 2%; width: 40% !important; height: auto !important; aspect-ratio: 1; }
+
+@media (max-width: 1023px) {
+  .first-hero[data-hero="clip"] .first-media { height: calc(44vw + 58vw); max-height: 620px; }
+  .first-hero[data-hero="clip"] .first-main { bottom: auto; height: 40vw; max-height: 240px; }
+  .first-half-clip { position: absolute; left: 0; right: 0; bottom: 0; top: calc(min(40vw, 240px) + 18px); }
+  .first-hero[data-hero="sides"] .first-media { height: min(66vw, 420px); }
+  .first-hero[data-hero="sides"] .first-main { left: 15%; right: 15%; }
+  .first-side { width: 52%; }
+  /* Two heroes face each other over the logo. */
+  .first-side[data-art="hero"] { top: -18px; bottom: 42%; width: 50%; } .first-side[data-art="hero"] img { height: 210%; }
+  .first-media:has([data-art="hero"]) { height: 84vw !important; } .first-side[data-art="hero"] ~ .first-main { left: 14% !important; right: 14% !important; top: 44%; }
+  .first-hero[data-hero="band"] .first-media { height: min(68vw, 420px); }
+  .first-hero[data-hero="band"] .first-main { left: 12%; right: 12%; top: 6%; bottom: 14%; }
+  .first-hero:is([data-hero="full-clip"], [data-hero="full-picture"], [data-hero="show"]) .first-media { height: 300px; }
+  .first-hero:is([data-hero="full-clip"], [data-hero="full-picture"], [data-hero="show"]) .first-main { top: auto; right: 30%; height: 150px; }
+  .first-full { bottom: auto; height: 470px; } .first-full .first-veil { background: linear-gradient(0deg, color-mix(in srgb, var(--site-surface) 80%, transparent) 20%, transparent 74%); }
+  .first-still-hero, .first-cut .first-still-hero { height: 116%; top: 0; left: 62%; }
+  .first-still-branch { width: 120%; height: 70%; }
+  .first-dots { top: 296px; bottom: auto; }
+  .first-hero[data-hero="cut"] .first-media { height: min(80vw, 460px); } .first-hero[data-hero="cut"] .first-main { right: 54%; }
+  .first-cut { bottom: auto; height: calc(min(80vw, 460px) + 18px); --edge: .3%; } .first-cut .first-still-hero { left: 78%; }
+  .first-cover { bottom: auto; height: 300px; } .first-cover-pic { -webkit-mask-image: none; mask-image: none; } .first-cover-pic .first-veil { background: linear-gradient(0deg, color-mix(in srgb, var(--site-surface) 70%, transparent), transparent 70%); } .first-hero[data-hero="cover"] .first-media { height: 300px; } .first-hero[data-hero="cover"] .first-main { top: auto; bottom: 34px; height: 130px; right: 34%; }
+  .first-trio { height: 330px; } .first-trio .first-still-hero { height: 100%; top: 4%; } .first-hero[data-hero="triptych"] .first-media { height: 310px; } .first-hero[data-hero="triptych"] .first-main { top: auto; height: 170px; left: 12%; right: 12%; }
+  .first-foot .moment { min-height: 222px; }
+  .first-hero[data-champ]:is([data-hero="logo"], [data-hero="sides"], [data-hero="band"]) .first-media { height: 330px !important; }
+  .first-hero[data-champ] .first-media:not(:has([data-art="hero"])) > .first-main { left: 16px !important; right: 16px !important; } .first-hero[data-champ] .first-side { bottom: auto; height: 190px; opacity: .5; }
+  .first-hero[data-champ] .first-side ~ .first-main { left: 16px !important; right: 16px !important; top: 0; }
+  .first-champ { gap: 18px; } .first-champ-crest { height: 34vw; max-height: 100%; } .first-champ-kicker { font-size: 15px; } .first-final { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .first-show .first-still { transition: none; } }

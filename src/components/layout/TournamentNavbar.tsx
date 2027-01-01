@@ -32,7 +32,6 @@ import { checkIfAdmin } from '@/lib/auth';
 import { getFontFamily } from '@/lib/dynamic-fonts';
 import { NavbarLogos, type NavbarLogoImages } from '@/features/tournaments/components/NavbarLogos';
 import { SignInSpace } from '@/features/tournaments/components/SignInSpace';
-import { useHomeNavigation, getHomeSectionIndex } from '@/context/HomeNavigationContext';
 import React from 'react';
 
 // ------------------------------------------------------------------
@@ -146,7 +145,6 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [hasMounted, setHasMounted] = React.useState(false);
   const [isAdmin, setIsAdmin] = React.useState(false);
-  const { goToHomeSection, isHomeActive } = useHomeNavigation();
 
   React.useEffect(() => {
     setHasMounted(true);
@@ -174,16 +172,6 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
       return pathname === fullPath;
     }
     return pathname.startsWith(fullPath);
-  };
-
-  // Navigate to a homepage section, or push to homepage with ?view= param
-  const handleViewNavigation = (viewKey: string) => {
-    const sectionIndex = getHomeSectionIndex(viewKey, { pickemEnabled: !!tournament.pickem?.enabled }) ?? 0;
-    if (isHomeActive()) {
-      goToHomeSection(sectionIndex);
-    } else {
-      router.push(`${getTournamentPath('')}?view=${viewKey}`);
-    }
   };
 
   const open = (path: string) => router.push(getTournamentPath(path));
@@ -300,7 +288,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
                   return (
                     <Button
                       variant="ghost"
-                      onClick={() => { handleViewNavigation('groups'); setIsMobileMenuOpen(false); }}
+                      onClick={() => { open('/tables'); setIsMobileMenuOpen(false); }}
                       className="w-full justify-start text-base py-3 px-3"
                       style={{ color: navTextColor }}
                     >
@@ -314,7 +302,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
                 {playoffsStarted && (
                   <Button
                     variant="ghost"
-                    onClick={() => { handleViewNavigation('playoffs'); setIsMobileMenuOpen(false); }}
+                    onClick={() => { open('/playoffs'); setIsMobileMenuOpen(false); }}
                     className="w-full justify-start text-base py-3 px-3"
                     style={{ color: navTextColor }}
                   >
@@ -360,7 +348,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
                 {tournament.pickem?.enabled && (
                   <Button
                     variant="ghost"
-                    onClick={() => { handleViewNavigation('pickem'); setIsMobileMenuOpen(false); }}
+                    onClick={() => { open('/pickem'); setIsMobileMenuOpen(false); }}
                     className="w-full justify-start text-base py-3 px-3"
                     style={{ color: navTextColor }}
                   >
@@ -372,7 +360,7 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
                 {/* Card game */}
                 <Button
                   variant="ghost"
-                  onClick={() => { handleViewNavigation('cards'); setIsMobileMenuOpen(false); }}
+                  onClick={() => { open('/cards'); setIsMobileMenuOpen(false); }}
                   className="w-full justify-start text-base py-3 px-3"
                   style={{ color: navTextColor }}
                 >
@@ -643,14 +631,14 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
               );
             })()}
 
-            {/* ── Pick'em — snap-scroll section ──────────────── */}
+            {/* ── Pick'em ── */}
             {tournament.pickem?.enabled && (() => {
               const active = isActive('/pickem');
               return (
                 <button
                   key="pickem"
-                  onClick={() => handleViewNavigation('pickem')}
-                  onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); window.open(`${getTournamentPath('')}?view=pickem`, '_blank'); } }}
+                  onClick={() => open('/pickem')}
+                  onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); window.open(getTournamentPath('/pickem'), '_blank'); } }}
                   className={cn(
                     "relative text-sm font-medium shrink-0 px-3 py-2 transition-all duration-200 group flex items-center gap-2",
                     "hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-text)]",
@@ -676,14 +664,14 @@ export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
               );
             })()}
 
-            {/* ── Card game — its home-page section, under the stats ── */}
+            {/* ── Card game ── */}
             {(() => {
               const active = isActive('/cards');
               return (
                 <button
                   key="cards"
-                  onClick={() => handleViewNavigation('cards')}
-                  onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); window.open(`${getTournamentPath('')}?view=cards`, '_blank'); } }}
+                  onClick={() => open('/cards')}
+                  onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); window.open(getTournamentPath('/cards'), '_blank'); } }}
                   className={cn(
                     "relative text-sm font-medium shrink-0 px-3 py-2 transition-all duration-200 group flex items-center gap-2",
                     "hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-text)]",

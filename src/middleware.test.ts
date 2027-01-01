@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { getRewrittenUrl, unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
+import { getRewrittenUrl, unstable_doesMiddlewareMatch, unstable_getResponseFromNextConfig } from 'next/experimental/testing/server';
+import { platformRewrites, readRoutingConfig } from '@/platform/routing';
 
 const BASE = 'http://localhost:3100';
 
@@ -109,6 +110,13 @@ describe('old addresses of the one-page home (WP-09b)', () => {
     ['/pdl-s2?view=stats&sv=wyscig', '/pdl-s2/stats'],
     ['/pdl-s2?view=rankings', '/pdl-s2/stats/rankings'],
     ['/pdl?view=prep&noredirect=1', '/pdl/prep?noredirect=1'],
+    ['/pdl-s2?view=start', '/pdl-s2'],
+    ['/pdl?view=start&noredirect=1', '/pdl?noredirect=1'],
+    ['/pdl-s2.rsc?view=start', '/pdl-s2'],
+    ['/pdl-s2?view=cards', '/pdl-s2/cards'],
+    ['/pdl-s2?view=pickem', '/pdl-s2/pickem'],
+    ['/letnia?view=my-team', '/letnia/my-team'],
+    ['/pdl-s2?view=prep', '/pdl-s2/prep'],
   ])('sends %s to the page that replaces it', async (path, to) => {
     for (const routing of ['on', 'off'] as const) {
       expect(await redirected(path, routing), `${path} (${routing})`).toEqual({ status: 307, to: `${BASE}${to}` });
@@ -116,11 +124,10 @@ describe('old addresses of the one-page home (WP-09b)', () => {
   });
 
   it.each([
-    '/pdl-s2?view=cards', '/pdl-s2?view=pickem', '/pdl-s2?view=my-team', '/pdl-s2?view=start',
     '/pdl-s2?view=nope', '/pdl-s2?team=x', '/pdl-s2/teams?team=', '/pdl-s2/teams/x?team=y', '/pdl-s2/teams/psy', '/pdl-s2/teams/psy/players/doge',
     // Readable names as long as an id.
     '/pdl-s2/teams/najlepszadruzynaliga', '/pdl-s2/teams/psy/players/najlepszadruzynaliga',
-  ])('leaves %s on the home page, whose section draws it until its place is built', async (path) => {
+  ])('leaves %s where it is', async (path) => {
     expect((await redirected(path)).status).not.toBe(307);
   });
 
@@ -130,8 +137,8 @@ describe('old addresses of the one-page home (WP-09b)', () => {
     expect(middleware(new NextRequest(`${BASE}/pdl-s2?view=teams`)).status).toBe(307);
   });
 
-  it('never takes a reserved word or a deeper path for a home page', async () => {
-    for (const path of ['/api?view=teams', '/platform?view=teams', '/pdl-s2/teams?view=schedule']) {
+  it('never takes a reserved word, a page beside the tournaments or a deeper path for a home page', async () => {
+    for (const path of ['/api?view=teams', '/platform?view=teams', '/creator?view=schedule', '/organizer.rsc?view=teams', '/pdl-s2/teams?view=schedule']) {
       expect((await redirected(path)).status, path).not.toBe(307);
     }
   });
@@ -147,5 +154,52 @@ describe('old addresses of the one-page home (WP-09b)', () => {
     expect(match('/pdl-s2/teams?team=x')).toBe(true);
     for (const id of ['/teams/2f2hIwdITgZW7UjwmGQY', '/teams/2f2hIwdITgZW7UjwmGQY/players/76561198001236924', '/teams/psy/players/2f2hIwdITgZW7UjwmGQY', '/matches/2f2hIwdITgZW7UjwmGQY']) expect(match(`/pdl-s2${id}`), id).toBe(true);
     for (const page of ['/teams/psy', '/teams/bardzo-dluga-nazwa-xx', '/teams/psy/players/doge', '/team/2f2hIwdITgZW7UjwmGQY', '/matches/abcdefghi-vs-jklmnop', '/matches/ub-r1-p3', '/match/2f2hIwdITgZW7UjwmGQY']) expect(match(`/pdl-s2${page}`), page).toBe(false);
+  });
+});
+
+/**
+ * The pages of the old site (branch feature/multi-tournament-platform) that answer with its one-page home:
+ * `cards` and `karty` on its server, the others in the browser (`HomeViewRedirect`). That home's address comes
+ * back to this app, whose middleware sends it to a page: were one of these forwarded, the two would never end.
+ */
+const OLD_PAGES_GOING_HOME: [page: string, home: string][] = [
+  ['/cards', '?view=cards'], ['/karty', '?view=cards'], ['/rankings', '?view=rankings'], ['/stats', '?view=stats'],
+  ['/teams/t1', '?view=teams&team=t1'], ['/teams/t1/players/p1', '?view=teams&team=t1'],
+];
+
+/** Every view the old home had, with its details, and what the old site's own links add. */
+const OLD_VIEWS = [
+  'hero', 'start', 'schedule', 'groups', 'groups&group=g1', 'playoffs', 'teams', 'teams&team=t1', 'team&team=t1', 'stats', 'stats&sv=rekordy',
+  'stats&sv=przygotowanie', 'stats&sv=nope', 'rankings', 'prep', 'cards', 'pickem', 'my-team',
+];
+
+describe('a build that forwards to the old site', () => {
+  const OLD = 'https://old.example';
+  const rules = platformRewrites(readRoutingConfig({ PLATFORM_ROUTING: 'on', LEGACY_ORIGIN: OLD, LEGACY_SLUGS: 'pdl' }));
+  const forwarded = async (path: string) => {
+    const res = await unstable_getResponseFromNextConfig({ url: `${BASE}${path}`, nextConfig: { rewrites: async () => ({ beforeFiles: rules, afterFiles: [], fallback: [] }) } });
+    return getRewrittenUrl(res)?.startsWith(OLD) ?? false;
+  };
+
+  it('answers every page the old site sends to its one-page home itself', async () => {
+    for (const [page] of OLD_PAGES_GOING_HOME) expect(await forwarded(`/pdl-s2${page}`), page).toBe(false);
+  });
+
+  it('ends every old address: no page it leads to sends the visitor back', async () => {
+    const { middleware } = await load('on', 'pdl');
+    for (const view of OLD_VIEWS) {
+      let at = `/pdl-s2?view=${view}`;
+      const seen: string[] = [];
+      for (;;) {
+        expect(seen, `${view}: ${seen.join(' > ')}`).not.toContain(at);
+        seen.push(at);
+        const to = middleware(new NextRequest(`${BASE}${at}`)).headers.get('location');
+        if (to) { at = to.slice(BASE.length); continue; }
+        if (!await forwarded(at)) break;
+        const home = OLD_PAGES_GOING_HOME.find(([page]) => at.split('?')[0] === `/pdl-s2${page}`)?.[1];
+        if (!home) break;
+        at = `/pdl-s2${home}`;
+      }
+    }
   });
 });

@@ -5,7 +5,8 @@
 // by placement.ts; roster Steam ids by teams.ts.
 
 import * as s from '@/platform/db/schema';
-import { correctedPrizes, type MatchCorrection } from '../corrections';
+import type { Presentation, Theme } from '@/platform/db/schema/json';
+import { correctedPrizes, correctedSite, type MatchCorrection } from '../corrections';
 import type { Row } from '../rows';
 import type { MapState } from './state';
 
@@ -127,6 +128,16 @@ export function applyPrizesCorrections(state: MapState): void {
     const off = !features.prizes.enabled;
     if (off) tournament.features = { ...features, prizes: { enabled: true } };
     state.corrections.applied(c, `${listed.length} prizes${off ? ', the prizes page switched on' : ''}`);
+  }
+}
+
+/** The logo and the sponsor the owner named for the tournament's site. */
+export function applySiteCorrections(state: MapState): void {
+  const tournament = state.rows.get(s.tournaments).find((t) => t.id === state.tournamentId);
+  for (const c of state.corrections.of('site')) {
+    if (!tournament) continue;
+    Object.assign(tournament, correctedSite(c, tournament as unknown as { theme: Theme; presentation: Presentation }));
+    state.corrections.applied(c, [c.set.logo && 'the main logo', c.set.sponsor && 'the sponsor in the navigation'].filter(Boolean).join(', '));
   }
 }
 

@@ -153,11 +153,6 @@ body {
 }
 
 /* Animation keyframes */
-/* The home page's loading screen ends at its cap even before JavaScript runs (HeroGate). */
-@keyframes hero-gate-out {
-  to { opacity: 0; visibility: hidden; }
-}
-
 @keyframes shimmer {
   0% {
     background-position: 200% 0;

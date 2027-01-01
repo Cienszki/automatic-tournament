@@ -46,6 +46,10 @@ export interface GCard {
   totw: boolean;
 }
 
+/** What decides a card's strength, and all that its face and note say: a page that only shows a card needs no more of it. */
+export type CardWorth = Pick<GCard, 'ovr' | 'role' | 'totw'>;
+export type CardOnShow = CardWorth & Pick<GCard, 'name' | 'heroId' | 'standin'> & { player: Pick<PlayerX, 'name' | 'avatar'>; team?: Pick<TeamX, 'name' | 'tag' | 'logoUrl'>; series: Pick<GCard['series'], 'result' | 'label'> & { opp?: Pick<TeamX, 'name'> } };
+
 /** A team-of-the-week / round card keeps its series' rating and plays +1 stronger (see baseMight) */
 export const TOTW_STRENGTH = 1;
 
@@ -60,7 +64,7 @@ export const TIER: Record<Tier, { label: string; color: string }> = {
 };
 /** Rarity = the strength the card shows (SIŁA): 1–2 wooden, 3–4 bronze, 5–6 silver, 7–8 gold,
  *  9+ elite. Worked out from the card each time, so every card ever issued follows it. */
-export function tierOf(c: GCard): Tier {
+export function tierOf(c: CardWorth): Tier {
   if (c.totw) return 'totw';
   const m = baseMight(c);
   return m >= 9 ? 'elite' : m >= 7 ? 'gold' : m >= 5 ? 'silver' : m >= 3 ? 'bronze' : 'wood';

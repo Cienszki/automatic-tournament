@@ -2,7 +2,7 @@
 // PGlite in tests; pages call the cached ones.
 
 import 'server-only';
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, eq, isNull, ne, sql } from 'drizzle-orm';
 import { playerSlugs, teamSlugs } from '@/features/site';
 import { deriveModel, standingsPerGroup, type StatsDataset } from '@/features/stats';
 import { cachedQuery, tournamentTags } from '@/platform/cache';
@@ -11,7 +11,7 @@ import {
 } from '@/platform/db';
 import type { Contest } from './domain/contest';
 import { placesOfTeams } from './domain/placings';
-import { buildRace, needsStatistics, personKey, type PrizeRow, type PrizeTeam, type RaceLine } from './domain/race';
+import { buildRace, needsStatistics, personKey, prizesPlace, type PrizeRow, type PrizesPlace, type PrizeTeam, type RaceLine } from './domain/race';
 import { buildRulebook, type RulebookSection } from './domain/rulebook';
 
 /** Statements of each read, whatever the size of the tournament. */
@@ -60,6 +60,17 @@ const getPrizes = cachedQuery(
   (tournamentId: string) => listPrizes(getDb(), tournamentId),
   { name: 'content.prizes', tags: (tournamentId) => tournamentTags(tournamentId, 'content', 'teams') },
 );
+
+/** Where a tournament shows its prizes; null while its organizer has them switched off. */
+export const getPrizesPlace = async ({ id, features }: { id: string; features: { prizes: { enabled: boolean } } }): Promise<PrizesPlace | null> =>
+  (features.prizes.enabled ? prizesPlace((await getPrizes(id)).length) : null);
+
+/** The tournaments whose few prizes stand on Start, by their names in addresses, for the site map. One statement across tournaments on purpose. */
+export async function listPrizesOnStart(db: Db = getDb()): Promise<Set<string>> {
+  const rows = await db.select({ slug: tournaments.slug, n: count() }).from(prizes).innerJoin(tournaments, eq(tournaments.id, prizes.tournamentId))
+    .where(and(eq(prizes.visible, true), ne(tournaments.status, 'draft'))).groupBy(tournaments.slug);
+  return new Set(rows.filter(({ n }) => prizesPlace(n) === 'start').map(({ slug }) => slug));
+}
 
 export interface ContestView { contest: Contest; teams: PrizeTeam[]; players: Record<string, string>; outOfPlay: string[]; thrownOut: string[] }
 

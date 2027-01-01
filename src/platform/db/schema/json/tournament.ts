@@ -56,6 +56,17 @@ export const brandingSchema = themeSchema.partial();
 const heroVideo = z.object({
   url, mobileUrl: url.optional(), posterUrl: url.optional(), bunnyVideoId: z.string().optional(),
 }).strict();
+/**
+ * A picture without its empty margins: the part that is drawn on, as shares of its width (`x`) and height
+ * (`y`). `src`: the file it was measured from, so that a new one is not cut by the old one's numbers.
+ */
+const pictureFrame = z.object({ src: z.string(), ratio: z.number().positive(), x: z.tuple([z.number(), z.number()]), y: z.tuple([z.number(), z.number()]) }).strict();
+export type PictureFrame = z.infer<typeof pictureFrame>;
+
+/** The ten first screens of Start, in the order the organizer chooses from (NAVIGATION.md section 15). */
+export const HERO_STYLES = ['logo', 'clip', 'sides', 'band', 'full-clip', 'full-picture', 'cut', 'cover', 'triptych', 'show'] as const;
+export type HeroStyle = (typeof HERO_STYLES)[number];
+
 const heroSlot = z.object({ type: z.enum(['image', 'video']).optional(), video: heroVideo.optional() }).strict();
 
 export const presentationSchema = z.object({
@@ -69,6 +80,11 @@ export const presentationSchema = z.object({
     }).strict().optional(),
     videoCrt: z.boolean().optional(),
     trailerUrl: url.optional(),
+    // Start's first screen (WP-10). The organizer's panel writes them (WP-18); without them the page keeps the approved defaults.
+    style: z.enum(HERO_STYLES).optional(), glow: z.boolean().optional(), socials: z.enum(['corner', 'title']).optional(),
+    logoFrame: pictureFrame.optional(),
+    /** The heroes of the styles made of pictures, for a tournament without pictures of its own. */
+    heroes: z.array(z.object({ id: z.number().int().positive(), mirror: z.boolean().optional() }).strict()).max(3).optional(),
   }).strict(),
   sponsor: z.object({
     enabled: z.boolean(),
@@ -76,6 +92,8 @@ export const presentationSchema = z.object({
       id: z.string(), type: z.enum(['text', 'image']), content: z.string(), altText: z.string().optional(),
     }).strict()),
     url: url.optional(), intervalMs: z.number().int().positive().optional(), widthPx: z.number().int().positive().optional(),
+    /** The sponsor in the navigation: its name, and a square mark drawn in the icons' colour (WP-18 writes them). */
+    name: z.string().optional(), mark: pictureFrame.optional(),
   }).strict(),
   links: z.object({
     twitch: url.optional(), discord: url.optional(), youtube: url.optional(), instagram: url.optional(), tiktok: url.optional(),

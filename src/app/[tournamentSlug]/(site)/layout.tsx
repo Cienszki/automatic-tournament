@@ -11,6 +11,7 @@ import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { preload } from 'react-dom';
+import { getPrizesPlace } from '@/features/content/queries';
 import { comingOf, liveOf } from '@/features/schedule';
 import { getScheduleView } from '@/features/schedule/queries';
 import { frameDataOf, LiveProvider, SiteFrame } from '@/features/site/frame';
@@ -36,7 +37,7 @@ export default async function SitePagesLayout({ children, sheet, params }: Props
   // The phone's bar has a bold word on every page.
   const bold = textFonts(shell.theme, [700], assetOrigin());
   // Only the frame's own words: the pages give their client parts their own namespaces.
-  const [{ site }, schedule] = await Promise.all([getMessages(), getScheduleView(shell)]);
+  const [{ site }, schedule, prizes] = await Promise.all([getMessages(), getScheduleView(shell), getPrizesPlace(shell)]);
   const { registration } = shell.settings;
   const signUps = schedule.season.matches.length === 0 && signUpsOpen(shell.status, registration) && registration.closesAt;
   const ahead = { closes: signUps ? Date.parse(signUps) : null, matches: comingOf(schedule) };
@@ -46,7 +47,7 @@ export default async function SitePagesLayout({ children, sheet, params }: Props
       {bold.map(({ href, type }) => <link key={href} rel="preload" as="font" href={href} type={type} crossOrigin="anonymous" media="(max-width: 1023px), (hover: none)" />)}
       <WarmLogos logos={logos} />
       <LiveProvider tournamentId={shell.id} state={liveOf(schedule)} ahead={ahead}>
-        <SiteFrame data={frameDataOf(shell, images, tablesDoor(shapeOf(shell.stages), schedule.season.matches))} background={images.background} sheet={sheet}>
+        <SiteFrame data={frameDataOf(shell, images, tablesDoor(shapeOf(shell.stages), schedule.season.matches), prizes === 'page')} background={images.background} sheet={sheet}>
           {children}
         </SiteFrame>
       </LiveProvider>

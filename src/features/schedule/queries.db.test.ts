@@ -61,7 +61,7 @@ describe('listSchedule', () => {
     ]);
     const rows = await listSchedule(t.db, 'seed-grupy');
     expect(rows.casters).toEqual([{ matchId: m.id, name: 'Dzoszkuna', streamUrl: null, isMain: true }]);
-    expect(rows.proposals).toEqual([{ matchId: m.id, originalAt: m.scheduledAt?.toISOString() ?? null, proposedAt: '2026-11-25T19:00:00.000Z' }]);
+    expect(rows.proposals).toEqual([{ matchId: m.id, teamId: m.teamAId, originalAt: m.scheduledAt?.toISOString() ?? null, proposedAt: '2026-11-25T19:00:00.000Z' }]);
     expect(rows.standins).toEqual([{ matchId: m.id, teamId: m.teamAId, nickname: 'Wchodzi' }]);
     expect(JSON.stringify(rows)).not.toMatch(/hidden@|4100/);
     expect((await listSchedule(t.db, 'seed-liga')).casters).toEqual([]);

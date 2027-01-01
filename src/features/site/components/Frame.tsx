@@ -55,7 +55,9 @@ export function frameLinkOf(event: MouseEvent, base: string): string | null {
   if (a.hasAttribute('data-site-own') || (url.hash && url.pathname === window.location.pathname)) return null;
   const rest = pathAfter(base, url.pathname);
   if (rest === null) return null;
-  return isBuilt(parsePath(rest)) || a.closest(FRAME_NAV) ? `${url.pathname}${url.search}${url.hash}` : null;
+  // An address of the old one-page home names another page than its path; the server knows which.
+  const framePage = !url.searchParams.has('view') && isBuilt(parsePath(rest));
+  return framePage || a.closest(FRAME_NAV) ? `${url.pathname}${url.search}${url.hash}` : null;
 }
 
 function ProgressLine() {

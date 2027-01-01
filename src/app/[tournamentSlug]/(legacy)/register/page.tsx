@@ -647,8 +647,7 @@ export default function RegisterPage() {
       }
 
       if (result.success) {
-        // Success - redirect to my team view on main page
-        router.push(getTournamentPath('') + '?view=my-team');
+        router.push(getTournamentPath('/my-team'));
       } else {
         // Show error message
         const errorMessage = result.errors

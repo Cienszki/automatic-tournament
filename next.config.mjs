@@ -157,6 +157,10 @@ const buildConfig = (phase) => {
     },
     async headers() {
         return [...routingHeaders(ROUTING), {
+            // A sponsor's mark is drawn as a CSS mask, which a browser fetches with CORS from an asset origin.
+            source: '/_next/image',
+            headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
+        }, {
             // The site's fonts (src/app/fonts.css): their addresses carry a version, so they are kept
             // for a year; with an asset origin they are loaded from another site, hence the CORS header.
             source: '/fonts/:path*',

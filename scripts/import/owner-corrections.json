@@ -299,6 +299,33 @@
       "source": "WP-33c, 2026-11-26, owner's answer to STATUS.md question 44c (left to us)"
     },
     {
+      "id": "wiosenna-sponsor",
+      "kind": "site",
+      "tournament": "wiosenna",
+      "label": "Wiosenna Furia, sponsor: Dream Machines in the navigation, with the square at the start of its wordmark",
+      "reason": "The old site shows the sponsor as a wordmark in the top bar and stores no name. The new navigation shows a square mark and the name.",
+      "source": "owner, 2026-12-30, docs/overhaul/NAVIGATION.md section 15 (WP-91)",
+      "set": {
+        "sponsor": {
+          "name": "Dream Machines",
+          "mark": {
+            "ratio": 5,
+            "x": [0.0565, 0.1765],
+            "y": [0.2, 0.8]
+          }
+        }
+      }
+    },
+    {
+      "id": "letnia-logo",
+      "kind": "site",
+      "tournament": "letnia",
+      "label": "Letnia Batalia, main logo: the same drawing without its painted background",
+      "reason": "The stored logo is a picture with a background of its own, which shows as a box on Start. The transparent file is the organizer's own and already in public/.",
+      "source": "owner, 2026-12-30, docs/overhaul/NAVIGATION.md section 15 (WP-91, the first screens)",
+      "set": { "logo": "/logos/letnia/letnia-logo-transparent.png" }
+    },
+    {
       "id": "wiosenna-prizes",
       "kind": "prizes",
       "tournament": "wiosenna",

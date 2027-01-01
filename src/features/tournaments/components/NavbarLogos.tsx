@@ -3,10 +3,9 @@
 // The navbar's two logos: the organizer's (or PD2IH's), which leads to the landing page, and the
 // tournament's, which leads to its home page.
 
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useHomeNavigation } from '@/context/HomeNavigationContext';
 import { useTournament } from '@/context/TournamentContext';
 import { ResizedImage, type ImageSource } from '@/ui/resized-image';
 
@@ -59,18 +58,9 @@ function OrganizerLogo({ url, offered }: { url: string | null | undefined; offer
 
 export function NavbarLogos({ images, fontFamily, color }: Props) {
   const { tournament, theme, getTournamentPath } = useTournament();
-  const { goToHomeSection, isHomeActive } = useHomeNavigation();
   const [inlineFailed, setInlineFailed] = useState(false);
   // A new address (the theme was replaced) gets a new try.
   useEffect(() => setInlineFailed(false), [theme.inlineLogoUrl]);
-
-  // Plain left-click on the homepage scrolls back to the top section instead of reloading;
-  // modified clicks keep the browser default.
-  const onTournamentClick = (e: MouseEvent) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !isHomeActive()) return;
-    e.preventDefault();
-    goToHomeSection(0);
-  };
 
   return (
     <div className="flex items-center gap-1.5 shrink-0">
@@ -80,7 +70,7 @@ export function NavbarLogos({ images, fontFamily, color }: Props) {
         <OrganizerLogo url={theme?.organizerLogoUrl} offered={images?.organizerLogo} />
       </Link>
       {/* A real link so middle/ctrl-click opens a new tab */}
-      <Link href={getTournamentPath('')} prefetch={false} onClick={onTournamentClick} className="flex items-center self-stretch">
+      <Link href={getTournamentPath('')} prefetch={false} className="flex items-center self-stretch">
         {theme.inlineLogoUrl && !inlineFailed ? (
           <ResizedImage
             source={sourceOf(theme.inlineLogoUrl, images?.inlineLogo)}

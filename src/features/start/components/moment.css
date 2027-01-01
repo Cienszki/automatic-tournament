@@ -1,0 +1,35 @@
+/* Start's moment as type (Moment.tsx). Colours only through the theme's variables: the accent (the organizer's), --mark
+   (winners and lit things), --site-live. */
+
+.moment { min-width: 0; border-left: 2px solid var(--site-accent); padding-left: 24px; }
+/* Gone by the visitor's clock: its room stays (Moment.tsx), and nothing in it can be reached. */
+.moment[data-gone] { visibility: hidden; }
+.moment-kicker { display: flex; align-items: center; gap: 10px; min-height: 22px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .18em; color: var(--mark); }
+.moment-quiet { margin-left: auto; font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--site-muted); }
+.moment-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--site-live); }
+.moment-pair { margin-top: 14px; }
+.moment-faces { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; }
+.moment-mid { text-align: center; }
+/* The names under the crests, each with half the width: one size for the two: the largest, up to 22 px, at which the wider
+   one stands on two lines, broken only between words. */
+.moment-names { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 10px; align-items: start; }
+.moment-name { min-width: 0; container-type: inline-size; }
+.moment-name-b { text-align: right; }
+.moment-name > a { display: block; outline: none; } .moment-name > a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+.moment-name-in { display: block; font-size: min(22px, 99cqw / var(--em)); line-height: 1.1; text-transform: uppercase; text-wrap: balance; color: var(--tournament-title); } .moment-name-in[data-open] { color: var(--site-muted); }
+/* The other matches on at the same time: one line. */
+.moment-also { display: flex; align-items: center; gap: 10px 26px; margin-top: 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.moment-also-row { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; font-size: 16px; color: var(--site-heading); font-variant-numeric: tabular-nums; }
+.moment-also-row:is(:hover, :focus-visible) > span { color: var(--mark); }
+.moment-big { font-family: 'Logik', system-ui, sans-serif; font-weight: 700; font-size: 46px; line-height: 1; color: var(--site-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.moment-colon { margin-inline: .2em; color: var(--site-muted); opacity: .6; }
+.moment-line { margin-top: 12px; font-size: 15px; line-height: 1.6; color: var(--site-muted); font-variant-numeric: tabular-nums; }
+.moment-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--site-heading); }
+.moment-glow { position: absolute; inset: -22%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--mark) 40%, transparent), transparent 70%); }
+.moment-loser { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; filter: grayscale(1); opacity: .6; }
+@media (max-width: 1023px) { .moment { padding-left: 16px; } .moment-big { font-size: 36px; } .moment-faces, .moment-names { gap: 12px; } }
+.moment-round { font-size: 24px; line-height: 52px; }
+.moment-clock { display: block; margin-top: 12px; }
+.moment-main { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding-inline: 20px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #fff; background: var(--site-accent); outline: none; } .moment-main:is(:hover, :focus-visible) { filter: brightness(1.1); }
+.moment-teams { display: flex; align-items: center; min-height: 40px; } .moment-teams > * { border-radius: 50%; overflow: hidden; } .moment-teams > :not(:first-child) { margin-left: -6px; }
+.first-letter { display: inline-block; } .first-letter::first-letter { text-transform: uppercase; }

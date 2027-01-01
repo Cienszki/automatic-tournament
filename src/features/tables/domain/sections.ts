@@ -103,6 +103,19 @@ function finalOrder(q: Qualifier, record: (id: string) => Record): QualifierSect
   return { id: 'order', rows: q.placements.map((p) => ({ ...record(p.teamId), place: p.place })), lines: lan ? [line(lan, 'lan'), last(q.placements.length, 'out')] : [] };
 }
 
+/**
+ * The whole field in one list by what every match has given so far, seeded and Swiss together (they play at
+ * one pace); once every place is certain, in the final order. For a short table that has room for one list.
+ */
+export function qualifierRecords(view: TablesView): QualifierRow[] {
+  const { qualifier } = view;
+  if (!qualifier?.view) return [];
+  const [first] = qualifierSections(view);
+  if (first.id === 'order') return first.rows;
+  const { matches } = view.schedule.season;
+  return ranked(qualifier.field.map((id) => recordOf(id, matches.filter((m) => m.id in qualifier.stageOf))));
+}
+
 export function qualifierSections({ schedule: { season }, qualifier }: TablesView): QualifierSection[] {
   const q = qualifier?.view;
   if (!q) return [];

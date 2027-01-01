@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROUND_ROBIN_DEFAULT, SWISS_DEFAULT } from '@/features/formats';
 import * as s from '@/platform/db/schema';
-import { jsonColumnSchemas } from '@/platform/db/schema/json';
+import { jsonColumnSchemas, type Presentation } from '@/platform/db/schema/json';
 import { getTableColumns, getTableName } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { ImportContext } from '../context';
@@ -142,8 +142,13 @@ describe('wiosenna specifics', () => {
     expect(byId(matches, 'ub-r1-p3')).toMatchObject({ scoreA: 2, scoreB: 0, winnerTeamId: 'u6kMrDWsUi2WF6GKhWH5' });
     expect(m.state.corrections.finish().map((o) => [o.id, o.status])).toEqual([
       ['wiosenna-b-chrupek-adas-draw', 'applied'], ['wiosenna-game-8910469903', 'applied'], ['wiosenna-b-puck-adas', 'applied'],
-      ['wiosenna-game-8904592446', 'applied'], ['wiosenna-u1c-adas-dwa-razy', 'applied'], ['player-kildren', 'applied'], ['wiosenna-prizes', 'applied'],
+      ['wiosenna-game-8904592446', 'applied'], ['wiosenna-u1c-adas-dwa-razy', 'applied'], ['player-kildren', 'applied'], ['wiosenna-sponsor', 'applied'], ['wiosenna-prizes', 'applied'],
     ]);
+  });
+
+  it('names the sponsor and cuts its mark out of its own wordmark', () => {
+    const { sponsor } = m.rows.get(s.tournaments).find((t) => t.slug === 'wiosenna')!.presentation as Presentation;
+    expect(sponsor).toMatchObject({ name: 'Dream Machines', mark: { src: sponsor.slides.find((x) => x.type === 'image')!.content, ratio: 5 } });
   });
 
   it('takes a bracket match\'s finish time from its mirror when the bracket times are a bulk rewrite', () => {

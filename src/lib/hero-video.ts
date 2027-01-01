@@ -1,8 +1,7 @@
-import type { HeroLayout, HeroMediaSlot, HeroSlotMedia, HeroSlotVideo, TournamentConfig } from '@/types/tournament';
+import type { HeroLayout, HeroMediaSlot, HeroSlotMedia, HeroSlotVideo } from '@/types/tournament';
 
 /**
- * Hero video helpers shared by the home page, the tournament layout's loading
- * gate and the admin editor.
+ * Hero video helpers of the admin editor (whether a visitor's browser plays one: src/ui/video-playback.ts).
  *
  * Where videos live: super admins upload to the platform's Bunny Stream library
  * (which transcodes, so raw files are fine); every other organizer hosts the
@@ -17,7 +16,6 @@ export const HERO_VIDEO_SOFT_MAX_SECONDS = 30;
 export const HERO_VIDEO_SOFT_MAX_WIDTH = 1920;
 const UPLOAD_EXTENSIONS = ['mp4', 'm4v', 'mov', 'webm', 'mkv', 'avi'];
 
-type HeroFields = Pick<TournamentConfig, 'heroLayout' | 'heroMedia'>;
 type HeroMedia = Partial<Record<HeroMediaSlot, HeroSlotMedia>>;
 
 /** Panels each layout renders, in visual order. */
@@ -36,27 +34,8 @@ export const HERO_SLOT_VIDEO_SHAPE: Record<HeroMediaSlot, string> = {
   full: 'Wideo wypełnia całą szerokość ekranu (16:9) — na telefonach boki są mocno przycinane, ważne elementy trzymaj w środku.',
 };
 
-const isHttps = (url: string | undefined): url is string => !!url && url.startsWith('https://');
 /** HLS playlists play natively only in Safari — a plain <video> elsewhere shows nothing. */
 const isHlsPlaylist = (url: string) => /\.m3u8(?:[?#]|$)/i.test(url);
-
-/**
- * The panel's video when that panel is set to show one, else null. Ignored, so
- * the panel shows its image instead: non-https URLs (browsers block http video
- * on an https page) and HLS playlists (a Bunny link whose conversion to MP4
- * failed, or any other .m3u8 an organizer pasted).
- */
-export function slotVideo(t: HeroFields | null | undefined, slot: HeroMediaSlot): HeroSlotVideo | null {
-  const media = t?.heroMedia?.[slot];
-  if (!isHttps(media?.video?.url) || isHlsPlaylist(media!.video!.url)) return null;
-  return slot === 'full' || media!.type === 'video' ? media!.video! : null;
-}
-
-/** The layout actually rendered: 'video' without a clip falls back to 'logo-promo'. */
-export function resolveHeroLayout(t: HeroFields | null | undefined): HeroLayout {
-  const layout = t?.heroLayout ?? 'logo-promo';
-  return layout === 'video' && !slotVideo(t, 'full') ? 'logo-promo' : layout;
-}
 
 /**
  * Firestore-safe copy of the per-panel map: trims URLs, drops undefined fields
@@ -84,14 +63,6 @@ export function cleanHeroMedia(media: HeroMedia): HeroMedia {
   return out;
 }
 
-/** Every distinct video the hero will show — what the loading gate waits for. */
-export function heroVideoUrls(t: HeroFields | null | undefined): string[] {
-  const urls = HERO_LAYOUT_SLOTS[resolveHeroLayout(t)]
-    .map((slot) => slotVideo(t, slot)?.url)
-    .filter((url): url is string => !!url);
-  return Array.from(new Set(urls));
-}
-
 /**
  * Bunny videos referenced anywhere in the map — including panels switched to
  * 'image' and panels of other layouts, since both can be switched back.
@@ -102,38 +73,6 @@ export function bunnyVideoIds(media: HeroMedia | null | undefined): Set<string> 
     if (entry?.video?.bunnyVideoId) ids.add(entry.video.bunnyVideoId);
   }
   return ids;
-}
-
-export interface PlaybackEnvironment {
-  prefersReducedMotion: boolean;
-  saveData?: boolean;
-  /** NetworkInformation.effectiveType: 'slow-2g' | '2g' | '3g' | '4g' */
-  effectiveType?: string;
-}
-
-/**
- * Whether to play the video or fall back to the static poster. Reduced-motion
- * users get the poster (a looping background is exactly what that setting asks
- * to avoid), as do data-saver and 2G connections, where a multi-MB file would
- * cost real money and never finish before the gate timeout anyway.
- */
-export function shouldPlayHeroVideo(env: PlaybackEnvironment): boolean {
-  if (env.prefersReducedMotion) return false;
-  if (env.saveData) return false;
-  if (env.effectiveType === 'slow-2g' || env.effectiveType === '2g') return false;
-  return true;
-}
-
-/** Reads the playback environment from the browser. Client-only. */
-export function readPlaybackEnvironment(): PlaybackEnvironment {
-  const connection = (navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string };
-  }).connection;
-  return {
-    prefersReducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    saveData: connection?.saveData,
-    effectiveType: connection?.effectiveType,
-  };
 }
 
 export interface HeroVideoCheck {

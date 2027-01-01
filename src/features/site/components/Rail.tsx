@@ -8,7 +8,7 @@
 //     its name, which is part of the link all over;
 //   - the current place's icon filled in the accent colour, and one accent bar at the screen's edge
 //     that slides to the new place (Start included);
-//   - search and the account at the bottom. Nothing the page shows itself is here.
+//   - the sponsor, search and the account at the bottom. Nothing the page shows itself is here.
 // The rows are lower where a short window has no room for them all, and the bar follows them: both are
 // worked out in CSS from the number of places (site.css), so they are right in the server's HTML.
 
@@ -22,6 +22,7 @@ import { isBuilt } from '../domain/redirects';
 import { AccountItem } from './Account';
 import { useFrame } from './frame-context';
 import { PlaceIcon } from './icons';
+import { SponsorLink, SponsorMark } from './Sponsor';
 
 function Mark() {
   const { data } = useFrame();
@@ -76,19 +77,31 @@ function RailSearch() {
   );
 }
 
-/** The rail: Start, the places, then search and the account at the bottom. */
+function RailSponsor() {
+  const { sponsor } = useFrame().data;
+  if (!sponsor) return null;
+  return (
+    <SponsorLink sponsor={sponsor} className="site-row" data-rail-row="sponsor">
+      <span className="site-slot" data-rail-icon="sponsor"><span className="site-glyph"><SponsorMark sponsor={sponsor} size={28} /></span></span>
+      <b className="site-word" aria-hidden>{sponsor.name}</b>
+    </SponsorLink>
+  );
+}
+
+/** The rail: Start, the places, then the sponsor, search and the account at the bottom. */
 export function Rail() {
-  const { model } = useFrame();
+  const { model, data } = useFrame();
   const t = useTranslations('site');
   const places = railPlaces(model);
   const at = places.findIndex((p) => p.current);
   return (
-    <nav aria-label={t('rail.label')} className="site-rail-nav" style={{ '--places': places.length } as CSSProperties}>
+    <nav aria-label={t('rail.label')} className="site-rail-nav" style={{ '--places': places.length, '--below': data.sponsor ? 3 : 2 } as CSSProperties}>
       {/* Beside the current place, beside Start, or nowhere. */}
       <span aria-hidden className="site-edge" data-at={model.home.current ? 'start' : at < 0 ? 'none' : 'place'} style={{ '--at': Math.max(at, 0) } as CSSProperties} />
       <RailStart />
       <div className="site-places">{places.map((p) => <RailPlace key={p.id} entry={p} />)}</div>
       <div className="site-rail-bottom">
+        <RailSponsor />
         <RailSearch />
         <AccountItem />
       </div>

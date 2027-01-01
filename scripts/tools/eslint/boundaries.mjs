@@ -85,13 +85,13 @@ export const BOUNDARIES = {
     message: 'platform is the kernel: it imports no feature and no old code (src/features, src/lib, src/components, src/server, src/hooks, src/context, src/app)',
   },
   // index.ts, or its component entries beside it (`frame.ts`, `view.ts`): those hold React and its
-  // style sheets apart from index.ts, which scripts and route handlers load. A test may also use the
+  // style sheets apart from index.ts, which scripts and route handlers load. A test, or a helper of tests, may also use the
   // rows another feature builds for its own tests (`testing.ts`).
   'feature-imports-other-feature-index-only': {
     applies: (f) => featureOf(f) !== null,
     forbids: (t, f) => {
       const match = /^src\/features\/([^/]+)\/(.+)$/.exec(t);
-      const entries = ['index', 'frame', 'view', ...(/\.test\.tsx?$/.test(f) ? ['testing'] : [])];
+      const entries = ['index', 'frame', 'view', ...(isTest(f) ? ['testing'] : [])];
       return match !== null && match[1] !== featureOf(f) && !entries.includes(match[2]);
     },
     message: 'A feature imports another feature only through its index.ts (@/features/<name>), or its components through frame.ts or view.ts',

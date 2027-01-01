@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { HeroVideo } from '@/components/tournament/HeroVideo';
 import { useTournament } from '@/context/TournamentContext';
 import { heroRender } from '@/lib/stats-lab/heroes';
-import { slotVideo } from '@/lib/hero-video';
+import { slotVideo } from '../../../_shared/pieces/heroLayout';
 import { imageCopies, isResizable } from '@/ui/image-copies';
 import { useSeason } from '../../../_shared/context';
 import { CLIP_FIXTURE, heroKit, type Cropped, type HeroKit, type Side, type Still as StillArt } from '../../../_shared/fixtures/heroMedia';

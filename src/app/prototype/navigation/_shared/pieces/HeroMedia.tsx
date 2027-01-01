@@ -6,7 +6,7 @@ import React, { useSyncExternalStore } from 'react';
 import { cn } from '@/lib/utils';
 import { HeroVideo, type HeroVideoEdge } from '@/components/tournament/HeroVideo';
 import { useTournament } from '@/context/TournamentContext';
-import { resolveHeroLayout, slotVideo } from '@/lib/hero-video';
+import { resolveHeroLayout, slotVideo } from './heroLayout';
 import { TournamentLogo } from './links';
 
 /* eslint-disable @next/next/no-img-element -- an organizer's own files, shown at the size they come in */

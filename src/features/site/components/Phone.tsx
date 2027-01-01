@@ -20,6 +20,7 @@ import { Dot, PlaceIcon } from './icons';
 import { prefersReducedMotion } from './motion';
 import { barKey, PhoneLive, useBarState } from './PhoneLive';
 import { PhoneSheet } from './PhoneSheet';
+import { SponsorLink, SponsorMark } from './Sponsor';
 import { useBrowserLayoutEffect } from './use-page-lock';
 import './phone.css';
 
@@ -91,7 +92,7 @@ function useGlide(beside: string) {
 }
 
 export function PhoneBar() {
-  const { here, model, tabs } = useFrame();
+  const { here, model, tabs, data: { sponsor } } = useFrame();
   const t = useTranslations('site');
   const [open, setOpen] = useState(false);
   const places = phonePlaces(model);
@@ -119,6 +120,7 @@ export function PhoneBar() {
           <span className="site-bar-words"><b>{word}</b><small>{step ?? '\u00a0'}</small></span>
           <span ref={arrow} aria-hidden className="site-bar-up"><ChevronUp />{waiting && <Dot />}</span>
         </button>
+        {sponsor && <SponsorLink sponsor={sponsor} className="site-bar-sponsor"><SponsorMark sponsor={sponsor} size={26} /></SponsorLink>}
         <PhoneLive state={state} />
       </div>
       {open && <PlacesSheet places={places} onClose={() => setOpen(false)} />}

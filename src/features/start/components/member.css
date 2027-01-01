@@ -1,0 +1,34 @@
+/* The member's part of Start (Mine.tsx). On the page itself, in the theme's inks. */
+.mine { --t: color-mix(in srgb, var(--c, var(--site-accent)) 78%, var(--site-text)); }
+.mine-name { color: var(--tournament-title); text-transform: uppercase; }
+.mine-sub { display: block; font-size: 15px; line-height: 1.4; color: var(--site-muted); font-variant-numeric: tabular-nums; }
+.mine-head-text { flex: 1 1 0; min-width: 0; display: grid; gap: 7px; } .mine-head-text > b { font-size: 18px; line-height: 1.2; color: var(--site-heading); }
+.mine-head > .band-area-in { display: flex; align-items: center; gap: 24px; }
+.mine-form { display: flex; gap: 5px; } .mine-form i { width: 24px; height: 24px; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; color: var(--site-muted); box-shadow: inset 0 0 0 1px var(--site-line-strong); } .mine-form [data-r="won"] { color: var(--site-surface); background: var(--mark); box-shadow: none; }
+.mine-todos li { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-block: 11px; font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--site-text); } .mine-todos li + li { border-top: 1px solid var(--site-line); } .mine-todos li:first-child { padding-top: 0; }
+.mine-todos small { flex: none; font-size: 13.5px; font-weight: 400; color: var(--site-muted); font-variant-numeric: tabular-nums; } .mine-todos [data-late] { font-weight: 700; color: var(--mark); }
+.mine-player { font-size: 14px; font-weight: 600; text-align: center; color: var(--site-text); }
+
+.mine-wrap { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 40px 72px; align-items: center; } .mine-side { display: grid; gap: 34px; }
+.mine-five { container-type: inline-size; }
+/* The line-up: figures stand on one floor and may reach over their neighbours; nothing is cut. */
+.mine-line { --foot: 120px; --up: clamp(270px, 23vw, 430px); position: relative; display: block; height: calc(var(--up) + var(--foot)); } .mine-line[data-faces] { --up: 140px; --foot: 60px; }
+.mine-stand { position: absolute; left: calc(var(--x) - var(--w) / 2); width: var(--w); height: calc(var(--up) * var(--h)); bottom: var(--foot); display: grid; place-items: end center; }
+.mine-stand[data-hero]::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: -12px; height: 28px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .45), transparent); }
+.mine-one { position: absolute; inset: 0; pointer-events: none; }
+.mine-foot { position: absolute; left: calc(var(--x) - 9%); width: 18%; bottom: 0; height: calc(var(--foot) - 16px); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 3px; text-align: center; }
+.mine-foot b { font-size: 30px; line-height: 1; color: var(--tournament-title); font-variant-numeric: tabular-nums; } .mine-foot .mine-player { width: 100%; font-size: 16px; font-weight: 700; } .mine-role { color: var(--site-muted); }
+.mine-one[data-first] .mine-foot b { font-size: 42px; } .mine-one[data-first] .mine-player { font-size: 20px; } .mine-one[data-me] .mine-foot :is(b, .mine-player) { color: var(--mark) !important; }
+.mine-five-foot { text-align: center; font-size: 13.5px; }
+
+@media (max-width: 1500px) and (min-width: 1024px) { .mine-wrap { column-gap: 48px; } .mine-head > .band-area-in { gap: 16px; } .mine-head .band-area-in > :first-child { width: 72px !important; height: 72px !important; } .mine-todos li { flex-direction: column; gap: 2px; } .mine-stand:not([data-hero]) > * { width: 88px !important; height: 88px !important; } }
+@media (max-width: 1023px) {
+  /* The outermost figures may reach past the edge of a phone; the page stays as wide as the window. */
+  .band-first { overflow-x: clip; }
+  .mine-wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .mine-line { --up: clamp(170px, 48vw, 380px); --foot: 100px; } .mine-line[data-faces] { --up: 76px; }
+  .mine-stand:not([data-hero]) > * { width: 58px !important; height: 58px !important; }
+  .mine-foot b { font-size: 20px; } .mine-one[data-first] .mine-foot b { font-size: 23px; } .mine-foot .mine-player { font-size: 13px; } .mine-one[data-first] .mine-player { font-size: 15px; }
+  .mine-head > .band-area-in { gap: 16px; } .mine-head .band-area-in > :first-child { width: 76px !important; height: 76px !important; }
+  .mine-todos li { flex-direction: column; gap: 2px; padding-block: 10px; font-size: 16px; }
+}
