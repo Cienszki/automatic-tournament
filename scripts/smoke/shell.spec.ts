@@ -767,10 +767,15 @@ test("on a phone Tabela's pages end above the bar, which names them, their targe
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       const under = await page.evaluate(() => {
         const bar = document.querySelector('.site-bar')!.getBoundingClientRect().top;
-        const pane = document.querySelector('.bk');
-        const cut = pane && getComputedStyle(pane).overflowY !== 'visible' ? pane.getBoundingClientRect().bottom : Infinity;
-        return Math.max(...[...document.querySelectorAll('.mb, .st-row, .xb')].map((el) => Math.min(el.getBoundingClientRect().bottom, cut) - bar));
+        // A bracket's pane, or the rounds side by side (a longer round beside the one shown is out of the window).
+        const cut = (el: Element) => { const pane = el.closest('.bk, .pg'); return pane && getComputedStyle(pane).overflowY !== 'visible' ? pane.getBoundingClientRect().bottom : Infinity; };
+        return Math.max(...[...document.querySelectorAll('.mb, .st-row, .xb')].map((el) => Math.min(el.getBoundingClientRect().bottom, cut(el)) - bar));
       });
+      const hidden = await page.evaluate(() => [...document.querySelectorAll('.pg .mb')].filter((el) => {
+        const [b, pane] = [el.getBoundingClientRect(), el.closest('.pg')!.getBoundingClientRect()];
+        return b.right > pane.left + 1 && b.left < pane.right - 1 && b.bottom > pane.bottom + 1;
+      }).length);
+      expect(hidden, `${at}: boxes of the round shown that its pane cuts off`).toBe(0);
       expect(under, `${at}: its end under the bar`).toBeLessThanOrEqual(0);
       // "Kto z kim" scrolls under a finger that moves sideways; the page, the bar and the address stay.
       const wide = page.locator('.xb-scroll');
