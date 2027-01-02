@@ -2473,7 +2473,8 @@
       "champion": "mistrz: {team}",
       "teams": "{n, plural, one {# drużyna} few {# drużyny} many {# drużyn} other {# drużyny}}"
     },
-    "gameFailed": "Nie udało się wczytać sezonu. Odśwież stronę."
+    "gameFailed": "Nie udało się wczytać sezonu. Odśwież stronę.",
+    "missing": { "title": "Nie udało się wczytać statystyk", "again": "Spróbuj ponownie" }
   },
   "matchPrep": {
     "title": "Przygotowanie do meczu",

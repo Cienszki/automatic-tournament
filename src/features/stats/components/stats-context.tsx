@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from 'react';
 import { lineWidths, type Ruler } from '@/platform/text';
 import type { StatsClub, StatsDirectory, StatsPerson } from '../domain/views/directory';
+import { SectionMissing } from './SectionMissing';
 import { useSectionData, type SectionSource } from './section-data';
 
 export interface Rulers { heading: Ruler; text: Ruler }
@@ -50,8 +51,9 @@ export function StatsProvider({ directory, rulers, children }: { directory: Stat
 
 /** The same for Statystyki, whose pages share their data (section-data.tsx). */
 export function StatsSection({ source, children }: { source: SectionSource; children: ReactNode }) {
-  const { data, element } = useSectionData(source);
-  return <>{element}<StatsProvider {...data}>{children}</StatsProvider></>;
+  const section = useSectionData(source);
+  if (!section) return <SectionMissing version={source.version} />;
+  return <>{section.element}<StatsProvider {...section.data}>{children}</StatsProvider></>;
 }
 
 /** The section's words; the names of the statistics and of the positions are `statistic`. */

@@ -2291,7 +2291,8 @@
       "champion": "champion: {team}",
       "teams": "{n, plural, one {# team} other {# teams}}"
     },
-    "gameFailed": "The season could not be loaded. Refresh the page."
+    "gameFailed": "The season could not be loaded. Refresh the page.",
+    "missing": { "title": "The statistics could not be loaded", "again": "Try again" }
   },
   "matchPrep": {
     "title": "Match preparation",

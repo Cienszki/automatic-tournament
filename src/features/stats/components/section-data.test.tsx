@@ -1,13 +1,16 @@
 // What Statystyki's pages share reaches the browser once a visit: in the HTML of the first page, or from
 // its own address on a move, and never again.
 
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { Suspense } from 'react';
 import { renderToString } from 'react-dom/server';
 import { hydrateRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import messages from '../../../../messages/pl.json';
 import { shareSection } from '../section';
-import { useSectionData, type SectionData, type SectionSource } from './section-data';
+import type { SectionData, SectionSource } from './section-data';
+import { StatsSection, useStats } from './stats-context';
 
 const RULER = {} as SectionData['rulers']['heading'];
 const season = (name: string): SectionData => ({
@@ -15,10 +18,10 @@ const season = (name: string): SectionData => ({
   rulers: { heading: RULER, text: RULER },
 });
 
-function Page({ source }: { source: SectionSource }) {
-  const { data, element } = useSectionData(source);
-  return <div>{element}<p>{data.directory.people[0].name}</p></div>;
-}
+const Name = () => <p>{useStats().people[0].name}</p>;
+const Page = ({ source }: { source: SectionSource }) => (
+  <NextIntlClientProvider locale="pl" messages={{ statsPages: messages.statsPages } as never}><div><StatsSection source={source}><Name /></StatsSection></div></NextIntlClientProvider>
+);
 
 /** The server's render: there, no browser stands around it. */
 function html(source: SectionSource): string {
@@ -81,5 +84,37 @@ describe('a move to the section', () => {
     await move(source);
     expect(await screen.findByText('Iza')).toBeTruthy();
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  // React renders again when what it waited for ends, and must not ask each time. Half a second is its own pace for a second try in a row.
+  const settle = () => act(async () => { await new Promise((r) => { setTimeout(r, 700); }); });
+
+  it.each([
+    ['the address fails for good', async () => new Response('', { status: 500 })],
+    ['the browser is offline', async () => { throw new TypeError('Failed to fetch'); }],
+  ])('stops after two requests when %s, and says so', async (_name, answer) => {
+    const source = shareSection('liga', season(`Ula ${_name}`));
+    vi.mocked(fetch).mockImplementation(answer);
+    await move(source);
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('heading', { name: 'Nie udało się wczytać statystyk' })).toBeTruthy();
+    expect(screen.queryByText(/^Ula/)).toBeNull();
+  });
+
+  it('asks again only when the visitor does: the button loads the page whole, a new move asks anew', async () => {
+    const source = shareSection('liga', season('Ada'));
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    await move(source);
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Spróbuj ponownie' }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    cleanup();
+    answers = [JSON.stringify(season('Ada'))];
+    await move(source);
+    expect(await screen.findByText('Ada')).toBeTruthy();
+    expect(fetch).toHaveBeenCalledTimes(3);
   });
 });

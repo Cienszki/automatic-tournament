@@ -88,6 +88,23 @@ test('a choice is in the address, stays after a reload, and Back leaves the page
   await expect(page.locator('main').getByRole('button', { name: 'Mid', exact: true }).first()).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('without what the pages share, a move here ends in a message and a way on, not in asking without end', async ({ page }) => {
+  test.skip(!here.length, 'no tournament with games in this database');
+  let asked = 0;
+  await page.route('**/api/v1/stats/section**', (route) => { asked += 1; return route.fulfill({ status: 500, body: '' }); });
+  await page.goto(`${BASE}/${here[0]}/rules`);
+  await page.waitForLoadState('networkidle');
+  // The rail is in the page on a phone too, where CSS hides it.
+  await page.locator(`.site-rail a[href="/${here[0]}/stats"]`).first().dispatchEvent('click');
+  await expect(page.getByRole('heading', { name: 'Nie udało się wczytać statystyk' })).toBeVisible();
+  await page.waitForTimeout(1_000);
+  expect(asked).toBe(2);
+  // The page's own HTML has it all, so loading it whole helps where the address fails.
+  await page.getByRole('button', { name: 'Spróbuj ponownie' }).click();
+  await expect(page.locator('.site-page .site-ftab[aria-current="page"]')).toHaveCount(2);
+  expect(asked).toBe(2);
+});
+
 test('preparation goes from two teams to the text for Discord', async ({ page }) => {
   test.skip(!here.length, 'no tournament with games in this database');
   const seen = watch(page);
