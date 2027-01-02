@@ -28,6 +28,10 @@ describe('HeroFigure', () => {
     expect(html).toContain('renders%2Faxe.png&amp;w=640');
     expect(html).not.toContain('data-in');
   });
+  it('is fetched only where it is shown, when only some devices show it', () => {
+    expect(renderToString(<HeroFigure heroId={AXE} />)).not.toContain('loading="lazy"');
+    expect(renderToString(<HeroFigure heroId={AXE} only="(min-width: 1024px)" />)).toContain('loading="lazy"');
+  });
   it('comes once the picture is here', () => {
     vi.useFakeTimers();
     const { container } = render(<HeroFigure heroId={AXE} />);

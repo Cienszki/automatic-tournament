@@ -166,7 +166,8 @@ export async function slowView(browser: Browser, base: string, path: string): Pr
     await page.route((url) => url.protocol.startsWith('http') && url.origin !== origin, (route) => route.abort());
     await throttle(cdp, SLOW_4G);
     await page.goto(`${base}${path}`, { waitUntil: 'load', timeout: 60_000 });
-    await requests.settled(600, 8_000);
+    // A large hero comes out of the mist up to a second after the line went quiet, and it is the largest paint.
+    await requests.settled(1_500, 10_000);
     const seen = (await page.evaluate('window.__fp')) as Probed;
     return {
       lcpMs: round(seen.lcp[0], 0), lcpElement: seen.lcp[1], cls: round(seen.shifts.reduce((s, e) => s + e.value, 0), 4),

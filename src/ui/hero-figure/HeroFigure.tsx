@@ -5,6 +5,7 @@
 // picture to film. The box it stands in has a position and a size of its own; the figure fills it.
 
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import * as ReactDOM from 'react-dom';
 import { imageCopies } from '../image-copies';
 import type { ImageSource } from '../resized-image';
 import { filmOf } from './films';
@@ -34,6 +35,11 @@ export interface HeroFigureProps {
   shadow?: boolean;
   /** Its picture may wait until it is near the window: for figures far down a phone's page. */
   lazy?: boolean;
+  /**
+   * For a figure that only some devices show: their media query. They fetch its picture with the page, the
+   * others never (a picture that is not lazy is fetched also where it is hidden).
+   */
+  only?: string;
   /** Who stands here after this one: their picture is fetched once this one's is here. */
   next?: number;
   className?: string;
@@ -74,7 +80,7 @@ function useLeaving(now: Past | null): Past | null {
   return gone && gone.id !== id ? gone : null;
 }
 
-export function HeroFigure({ heroId, face, zoom, wide, at, width = 1080, lead, melt, shadow, lazy = false, next, className = '', style }: HeroFigureProps) {
+export function HeroFigure({ heroId, face, zoom, wide, at, width = 1080, lead, melt, shadow, lazy = false, only, next, className = '', style }: HeroFigureProps) {
   const host = useRef<HTMLSpanElement>(null);
   const render = heroRenderOf(heroId);
   const vars = render && figureVars(render, { face, zoom, wide, at });
@@ -82,11 +88,14 @@ export function HeroFigure({ heroId, face, zoom, wide, at, width = 1080, lead, m
   if (!render || !vars) return null;
   const flag = (on: boolean | undefined) => (on ? '' : undefined);
   const old = gone && sourceOf(gone.name, width);
+  const source = sourceOf(render.name, width);
+  const main = lead ?? (width === 1080 && !face);
+  if (only) ReactDOM.preload?.(source.src, { as: 'image', imageSrcSet: source.srcSet, media: only, fetchPriority: main ? 'high' : undefined });
   return (
     <span ref={host} aria-hidden className={`hf ${className}`} data-face={flag(Boolean(face))} data-melt={flag(melt)} data-shadow={flag(shadow)} style={style}>
       {/* eslint-disable-next-line @next/next/no-img-element -- the picture that is on the screen already */}
       {old && gone && <span key={`old-${gone.id}`} className="hf-body" data-out=""><img src={old.srcSet ?? old.src} alt="" draggable={false} style={gone.vars} /></span>}
-      <HeroBody key={heroId} source={sourceOf(render.name, width)} film={filmOf(render.name)} main={lead ?? (width === 1080 && !face)} bottom={render.bottom} vars={vars} host={host} lazy={lazy}
+      <HeroBody key={heroId} source={source} film={filmOf(render.name)} main={main} bottom={render.bottom} vars={vars} host={host} lazy={lazy || Boolean(only)}
         onHere={next ? () => fetchFigures([next], width) : undefined} />
     </span>
   );

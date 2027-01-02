@@ -32,6 +32,8 @@ export function Stripes({ picks }: { picks: StripePick[] }) {
   );
 }
 
+/** Where the stripes stand beside each other (`Wide`), for the browser's choice before there is a layout. */
+const COMPUTER = '(min-width: 1024px) and (hover: hover)';
 const WHITE = '!text-white';
 
 function Stripe({ pick: { role, best }, k, on, enter }: { pick: StripePick; k: number; on: number; enter: () => void }) {
@@ -49,7 +51,7 @@ function Stripe({ pick: { role, best }, k, on, enter }: { pick: StripePick; k: n
       style={{ zIndex: k, ...vars({ '--k': k, '--past': k > on ? 1 : 0, '--c': team?.color ?? 'var(--accent)' }) }}>
       <span className="five-in">
         {/* The hero, close up in a closed stripe; an open one gives it the right half. */}
-        {best.hero > 0 && <span className="five-hero"><HeroFigure heroId={best.hero} width={1080} face={[0.5, 0.27]} zoom={1.02} lead={open} /></span>}
+        {best.hero > 0 && <span className="five-hero"><HeroFigure heroId={best.hero} width={1080} face={[0.5, 0.27]} zoom={1.02} lead={open} only={COMPUTER} /></span>}
         <span className="five-veil" />
         <span className="five-role"><Fit text={s(`role.${roleKey(role)}`)} max={15} min={8} className={WHITE} /></span>
         <span className="five-fold five-shut" data-off={open ? '' : undefined}>

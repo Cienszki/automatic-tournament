@@ -105,6 +105,20 @@ test('without what the pages share, a move here ends in a message and a way on, 
   expect(asked).toBe(2);
 });
 
+// Hidden pictures are fetched like any other unless they are lazy: Przegląd's five stripes, which only a
+// computer shows, were 220 kB at the head of a phone's line and held the page back by over a second.
+test('Przegląd asks a phone for no picture of a hero that only a computer shows', async ({ page }) => {
+  test.skip(!isPhone(page), 'a computer shows them');
+  for (const slug of here) {
+    const html = await (await page.request.get(`${BASE}/${slug}/stats`)).text();
+    const ahead = [...html.matchAll(/<link[^>]*rel="preload"[^>]*as="image"[^>]*>/g)].map(([link]) => link).filter((link) => link.includes('renders'));
+    expect(ahead.filter((link) => !link.includes('media="(min-width: 1024px)')), `${slug}: fetched ahead by a phone too`).toEqual([]);
+    const wide = [...html.matchAll(/<img[^>]*>(?=<canvas class="hf-film")/g)].map(([img]) => img);
+    expect(wide.length, slug).toBeGreaterThan(0);
+    expect(wide.filter((img) => !img.includes('loading="lazy"')), `${slug}: fetched where it is hidden`).toEqual([]);
+  }
+});
+
 test('preparation goes from two teams to the text for Discord', async ({ page }) => {
   test.skip(!here.length, 'no tournament with games in this database');
   const seen = watch(page);
