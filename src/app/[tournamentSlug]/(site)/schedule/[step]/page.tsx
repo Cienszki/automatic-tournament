@@ -25,7 +25,7 @@ async function load({ params }: Props) {
   const { tournamentSlug, step: key } = await params;
   const data = await loadSchedule(tournamentSlug);
   const step = data && stepAt(data.view.steps, key);
-  if (!step) return nothingHere();
+  if (!step) return nothingHere(tournamentSlug);
   setRequestLocale(data.shell.locale);
   return { ...data, step, key };
 }

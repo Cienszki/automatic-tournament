@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: MatchProps): Promise<Metadata
 export default async function UnderMatchPage({ params }: MatchProps) {
   const { tournamentSlug, matchId } = await params;
   const found = await loadMatch(tournamentSlug, matchId);
-  if (!found) return nothingHere();
+  if (!found) return nothingHere(tournamentSlug);
   const { view, m } = found;
   return (
     <>

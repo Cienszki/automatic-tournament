@@ -139,3 +139,6 @@ export async function getPublicTournamentShell(slug: string): Promise<Tournament
   const shell = await getTournamentShell(id);
   return shell && shell.status !== 'draft' && shell.slug === slug ? shell : null;
 }
+
+/** Whether a tournament has this slug, a draft too: for a caller that must tell a draft from nothing, and says neither. */
+export const isSlugTaken = async (slug: string): Promise<boolean> => SLUG.test(slug) && (await getTournamentIdBySlug(slug)) !== null;

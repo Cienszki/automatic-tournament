@@ -25,7 +25,7 @@ async function load({ params }: Props) {
   const { tournamentSlug, group } = await params;
   const data = await loadTables(tournamentSlug);
   const found = data && ID.test(group) ? groupAt(data.view.groups, group) : null;
-  if (!data || !found) return nothingHere();
+  if (!data || !found) return nothingHere(tournamentSlug);
   setRequestLocale(data.shell.locale);
   return { ...data, group: found };
 }

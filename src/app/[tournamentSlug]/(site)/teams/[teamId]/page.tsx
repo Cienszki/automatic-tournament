@@ -26,6 +26,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TeamPage({ params }: Props) {
   const { tournamentSlug, teamId } = await params;
   const found = await loadTeamAddress(tournamentSlug, teamId);
-  if (!found) return nothingHere();
+  if (!found) return nothingHere(tournamentSlug);
   return 'moved' in found ? <Moved to={found.moved} /> : null;
 }

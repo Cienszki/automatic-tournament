@@ -12,7 +12,7 @@ interface Address { tournamentSlug: string; section?: string }
 
 export async function rulesMetadata({ tournamentSlug, section }: Address): Promise<Metadata> {
   const data = await load(tournamentSlug, section);
-  if (!data) return nothingHere();
+  if (!data) return nothingHere(tournamentSlug);
   setRequestLocale(data.frame.locale);
   const t = await getTranslations('rulesPage');
   return { title: `${data.section?.title ?? t('title')} – ${data.frame.name}` };
@@ -20,7 +20,7 @@ export async function rulesMetadata({ tournamentSlug, section }: Address): Promi
 
 export async function RulesPage({ tournamentSlug, section }: Address) {
   const data = await load(tournamentSlug, section);
-  if (!data) return nothingHere();
+  if (!data) return nothingHere(tournamentSlug);
   setRequestLocale(data.frame.locale);
   // The rules may have a font of their own, which no other page loads.
   for (const { href, type } of data.fonts) preload(href, { as: 'font', type, crossOrigin: 'anonymous' });

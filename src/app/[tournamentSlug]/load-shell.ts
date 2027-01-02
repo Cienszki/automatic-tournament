@@ -2,24 +2,36 @@
 // for it while one page renders (React's per-request cache). Null: unknown slug, or a draft.
 
 import 'server-only';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache, type ReactNode } from 'react';
-import { getPublicTournamentShell } from '@/features/tournaments/queries';
+import { getPublicTournamentShell, isSlugTaken } from '@/features/tournaments/queries';
 import { countMadeUp } from '@/platform/http';
 
-/** A page asks from its metadata, its layouts and itself; that is one made-up address. */
-const madeUp = cache(() => countMadeUp());
+export const loadShell = cache(getPublicTournamentShell);
 
-export const loadShell = cache(async (slug: string) => {
-  const shell = await getPublicTournamentShell(slug);
-  // Every page of a made-up tournament ends here; its 404 is stored, so it is counted.
-  if (!shell) await madeUp();
-  return shell;
+/**
+ * Counts one made-up address, however many parts of the page ask, where the answer is stored: a page made to
+ * be stored gets no headers (Next's `force-static`), and one made for its visitor has at least the host's.
+ */
+const counted = cache(async () => {
+  if (![...(await headers()).keys()].length) await countMadeUp();
 });
 
-/** In place of `notFound()` in a page whose address holds a name: `if (!found) return nothingHere();` */
-export async function nothingHere(): Promise<never> {
-  await madeUp();
+/** In place of `notFound()` where the tournament itself is missing. The answers of a draft go with its own tags. */
+export async function noTournament(slug: string): Promise<never> {
+  if (!(await isSlugTaken(slug))) await counted();
+  notFound();
+}
+
+/** Counts an address that names nothing in a tournament there is. The layout counts a made-up tournament. */
+export async function countUnknown(slug: string): Promise<void> {
+  if (await loadShell(slug)) await counted();
+}
+
+/** In place of `notFound()` in a page whose address holds a name: `if (!found) return nothingHere(slug);` */
+export async function nothingHere(slug: string): Promise<never> {
+  await countUnknown(slug);
   notFound();
 }
 
