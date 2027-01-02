@@ -198,13 +198,14 @@ const DOTS_AT_THE_END = new RegExp(`(?:^|${SEPARATOR})${DOT}{1,2}$`);
 
 /**
  * An address without the suffix of a client navigation, for src/middleware.ts; null where a dot segment
- * would be left. The redirects have sent those away already; this keeps the middleware safe without them.
+ * would be left. Next has taken `.rsc` off by then, so of `.prefetch.rsc` the first half is left. The
+ * redirects have sent the dot segments away already; this keeps the middleware safe without them.
  * @param {string} pathname
  * @returns {string | null}
  */
 export function withoutRscSuffix(pathname) {
-  const path = pathname.replace(/(\.prefetch)?\.rsc$/, '') || '/';
-  return path !== pathname && DOTS_AT_THE_END.test(path) ? null : path;
+  const path = pathname.replace(/(?:\.prefetch)?(?:\.rsc)?$/, '') || '/';
+  return DOTS_AT_THE_END.test(path) ? null : path;
 }
 
 /**

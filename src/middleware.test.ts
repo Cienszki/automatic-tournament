@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { getRewrittenUrl, unstable_doesMiddlewareMatch, unstable_getResponseFromNextConfig } from 'next/experimental/testing/server';
+import { normalizeRscURL } from 'next/dist/shared/lib/router/utils/app-paths';
 import { platformRewrites, readRoutingConfig } from '@/platform/routing';
 
 const BASE = 'http://localhost:3100';
@@ -39,12 +40,18 @@ describe('middleware, as before WP-06 (routing off)', () => {
     ['/.rsc', '/'],
   ])('strips the .rsc suffix the community site forwards: %s', async (path, served) => {
     expect((await servedAt(path)).url).toBe(`${BASE}${served}`);
+    // Next takes `.rsc` off an address before it calls the middleware.
+    expect((await servedAt(normalizeRscURL(path))).url).toBe(`${BASE}${served}`);
   });
 
   // The redirects of next.config.mjs send these away before the middleware; it must not make one by itself.
   it('answers 404 itself where the suffix hides a dot segment, and never rewrites to one', async () => {
     for (const path of ['/pdl-s2/teams/...rsc', '/x/teams/%2e%2e.prefetch.rsc', '/pdl/teams/..rsc', '/x/teams/.%2E.rsc', '/pdl-s2/teams/x%5c...rsc', '/pdl-s2/teams/x%2f%2e.rsc']) {
       const { res } = await servedAt(path);
+      expect([res.status, getRewrittenUrl(res)], path).toEqual([404, null]);
+    }
+    for (const path of ['/x/teams/...prefetch.rsc', '/pdl-s2/teams/x%5c...rsc', '/pdl-s2/teams/x%2f%2e.rsc']) {
+      const { res } = await servedAt(normalizeRscURL(path));
       expect([res.status, getRewrittenUrl(res)], path).toEqual([404, null]);
     }
     // Two suffixes: only the last one goes, and what is left is a name.
