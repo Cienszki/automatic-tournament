@@ -839,7 +839,9 @@ test('on a phone the account over the places is closed alone, by Escape and by a
 
 test('on a phone nothing moves when the browser adds how long the sign-ups last', async ({ page }, info) => {
   const slug = process.env.SHELL_SIGNUPS;
-  test.skip(info.project.name !== 'phone' || !slug, 'needs SHELL_SIGNUPS, a tournament whose sign-ups are open');
+  test.skip(info.project.name !== 'phone', 'a phone');
+  if (process.env.CI) expect(slug, 'CI seeds a tournament whose sign-ups are open and names it').toBeTruthy();
+  test.skip(!slug, 'needs SHELL_SIGNUPS, a tournament whose sign-ups are open');
   await page.addInitScript(() => {
     const w = window as unknown as { shift: number };
     w.shift = 0;
