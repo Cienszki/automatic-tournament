@@ -4,10 +4,11 @@
 // global-error.tsx need the page's script), so this is the one file of the Pages Router. It sends no
 // script, and no other page sends any for it.
 
+import type { PageConfig } from 'next';
 import Head from 'next/head';
 import messages from '../../messages/pl.json';
 
-export const config = { unstable_runtimeJS: false };
+export const config: PageConfig = { unstable_runtimeJS: false };
 
 type Words = Record<'heading' | 'description' | 'tryAgain' | 'homePage', string>;
 
