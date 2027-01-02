@@ -179,7 +179,8 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
       - name: Seed, with the moments of a season
         run: |
-          npm run db:seed -- --phase seed-mmr=registration
+          npm run db:seed
+          npm run db:seed -- --only seed-lan --phase seed-lan=registration --facts none
           npm run db:moment -- --tournament seed-grupy --every
           npm run db:moment -- --tournament seed-swiss --at finished
       - name: Serve the build
@@ -187,7 +188,7 @@ jobs:
       - name: Flow 1
         env:
           SHELL_BASE_URL: http://localhost:3108
-          SHELL_SIGNUPS: seed-mmr
+          SHELL_SIGNUPS: seed-lan
         run: npm run flow:shell
       - uses: actions/upload-artifact@v4
         if: failure()

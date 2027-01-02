@@ -79,9 +79,15 @@ export interface PageBudget {
   path: string;
   /** Words that the first HTML must already have, before any script. */
   html: readonly string[];
-  /** Requests to the site, pictures included, and the kB they bring without the pictures. */
+  /** Requests to the site and the kB they bring, without the pictures: the same in every run. */
   requests: number;
   kB: number;
+  /**
+   * Pictures from the site, and requests to other hosts (pictures of heroes and players). How far ahead
+   * of a visitor a browser fetches them depends on the browser, so these budgets have room.
+   */
+  pictures: number;
+  elsewhere: number;
   /** The largest paint on a slow phone (Lighthouse's "slow 4G", CPU four times slower), the median of the runs. */
   lcpMs?: number;
 }
@@ -91,20 +97,21 @@ export const TOURNAMENT = 'seed-liga';
 export const LAYOUT_SHIFT = 0.1;
 
 export const PAGES: readonly PageBudget[] = [
-  { name: 'Start', path: '', html: ['Liga testowa'], requests: 28, kB: 305, lcpMs: 2500 },
-  { name: 'Terminarz', path: '/schedule', html: ['Czerwone Smoki'], requests: 26, kB: 282, lcpMs: 2500 },
-  { name: 'Tabela', path: '/tables', html: ['Czerwone Smoki'], requests: 29, kB: 294, lcpMs: 2500 },
-  { name: 'Drużyny', path: '/teams', html: ['Czerwone Smoki'], requests: 27, kB: 305, lcpMs: 2500 },
-  { name: 'Drużyna', path: '/teams/czerwone-smoki', html: ['Czerwone Smoki'], requests: 28, kB: 306, lcpMs: 2500 },
+  { name: 'Start', path: '', html: ['Liga testowa'], requests: 27, kB: 305, pictures: 2, elsewhere: 0, lcpMs: 2500 },
+  { name: 'Terminarz', path: '/schedule', html: ['Czerwone Smoki'], requests: 26, kB: 282, pictures: 0, elsewhere: 0, lcpMs: 2500 },
+  { name: 'Tabela', path: '/tables', html: ['Czerwone Smoki'], requests: 29, kB: 294, pictures: 0, elsewhere: 0, lcpMs: 2500 },
+  // Each player's heroes, from Valve's servers.
+  { name: 'Drużyny', path: '/teams', html: ['Czerwone Smoki'], requests: 27, kB: 305, pictures: 0, elsewhere: 80, lcpMs: 2500 },
+  { name: 'Drużyna', path: '/teams/czerwone-smoki', html: ['Czerwone Smoki'], requests: 28, kB: 306, pictures: 0, elsewhere: 80, lcpMs: 2500 },
   // Its first screen is five large hero renders side by side; they are what is painted last.
-  { name: 'Statystyki, Przegląd', path: '/stats', html: ['Żelazna Pięść'], requests: 51, kB: 342, lcpMs: 6000 },
-  { name: 'Statystyki, Liderzy', path: '/stats/leaders', html: ['Czerwone Smoki'], requests: 36, kB: 346, lcpMs: 3500 },
-  { name: 'Przygotowanie do meczu', path: '/prep', html: ['Czerwone Smoki'], requests: 35, kB: 349, lcpMs: 2500 },
+  { name: 'Statystyki, Przegląd', path: '/stats', html: ['Żelazna Pięść'], requests: 34, kB: 342, pictures: 26, elsewhere: 3, lcpMs: 6000 },
+  { name: 'Statystyki, Liderzy', path: '/stats/leaders', html: ['Czerwone Smoki'], requests: 32, kB: 346, pictures: 5, elsewhere: 0, lcpMs: 2500 },
+  { name: 'Przygotowanie do meczu', path: '/prep', html: ['Czerwone Smoki'], requests: 35, kB: 349, pictures: 0, elsewhere: 0, lcpMs: 2500 },
 ];
 
 /**
  * One visit from place to place, each after the one before: what the move alone asks for, from the
- * moment the visitor points at the link, so what is fetched in advance counts. kB without the pictures.
+ * moment the visitor points at the link, so what is fetched in advance counts. Without the pictures.
  */
 export interface MoveBudget { name: string; path: string; requests: number; kB: number }
 
@@ -113,6 +120,6 @@ export const MOVES: readonly MoveBudget[] = [
   { name: 'Terminarz do Tabeli', path: '/tables', requests: 6, kB: 26 },
   { name: 'Tabela do Drużyn', path: '/teams', requests: 6, kB: 42 },
   // The first page of Statystyki brings the season's names and pictures, once a visit.
-  { name: 'Drużyny do Statystyk', path: '/stats', requests: 30, kB: 70 },
-  { name: 'Przegląd do Liderów', path: '/stats/leaders', requests: 7, kB: 51 },
+  { name: 'Drużyny do Statystyk', path: '/stats', requests: 14, kB: 70 },
+  { name: 'Przegląd do Liderów', path: '/stats/leaders', requests: 4, kB: 51 },
 ];

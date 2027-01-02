@@ -11,7 +11,7 @@ export type Device = 'phone' | 'computer';
 export type Kind = 'document' | 'page' | 'prefetch' | 'script' | 'style' | 'font' | 'image' | 'data' | 'other';
 
 export interface Seen { url: string; kind: Kind; kB: number }
-export interface Cost { requests: number; kB: number; byKind: Partial<Record<Kind, { requests: number; kB: number }>>; seen: Seen[] }
+export interface Cost { requests: number; kB: number; byKind: Partial<Record<Kind, { requests: number; kB: number }>>; seen: Seen[]; /** Requests to other hosts: pictures of heroes and players. */ elsewhere: number }
 
 const COMPUTER_CONTEXT = { viewport: { width: 1366, height: 900 }, locale: 'pl-PL', serviceWorkers: 'block' } as const;
 
@@ -67,7 +67,8 @@ export class Requests {
 
   /** What the site was asked for since the start, or the last `clear`. */
   cost(): Cost {
-    const seen = [...this.all.values()].filter((r) => !r.cached && r.url.startsWith(`${this.origin}/`))
+    const sent = [...this.all.values()].filter((r) => !r.cached && r.url.startsWith('http'));
+    const seen = sent.filter((r) => r.url.startsWith(`${this.origin}/`))
       .map((r) => ({ url: r.url.slice(this.origin.length), kind: r.kind, kB: round(r.bytes / 1024) }));
     const byKind: Cost['byKind'] = {};
     for (const s of seen) {
@@ -75,7 +76,7 @@ export class Requests {
       k.requests++;
       k.kB = round(k.kB + s.kB);
     }
-    return { requests: seen.length, kB: round(seen.reduce((sum, s) => sum + s.kB, 0)), byKind, seen };
+    return { requests: seen.length, kB: round(seen.reduce((sum, s) => sum + s.kB, 0)), byKind, seen, elsewhere: sent.length - seen.length };
   }
 }
 
@@ -138,12 +139,17 @@ export async function visit(browser: Browser, base: string, paths: readonly stri
 
 export interface Timing { lcpMs: number; lcpElement: string; cls: number; shifts: string[] }
 
-/** A first view on a phone on a slow line: when the largest thing was painted, and what moved. */
+/**
+ * A first view on a phone on a slow line: when the largest thing was painted, and what moved. Other hosts
+ * are not asked: how fast they send their pictures differs from run to run, and the line is shared.
+ */
 export async function slowView(browser: Browser, base: string, path: string): Promise<Timing> {
   const context = await openContext(browser, 'phone');
   try {
     const { page, cdp, requests } = await openPage(context, base);
     await page.addInitScript(PROBE);
+    const { origin } = new URL(base);
+    await page.route((url) => url.protocol.startsWith('http') && url.origin !== origin, (route) => route.abort());
     await throttle(cdp, SLOW_4G);
     await page.goto(`${base}${path}`, { waitUntil: 'load', timeout: 60_000 });
     await requests.settled(600, 8_000);
