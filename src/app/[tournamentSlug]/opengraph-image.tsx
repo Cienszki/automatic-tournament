@@ -2,7 +2,7 @@
 // per tournament on first request and cached like a page until the tournament's data changes.
 
 import { TOURNAMENT_IMAGE_SIZE, logoData, tournamentImage } from '@/features/tournaments/components/tournament-image';
-import { countNoTournament, loadShell } from './load-shell';
+import { countMissing, loadShell } from './load-shell';
 
 export const size = TOURNAMENT_IMAGE_SIZE;
 export const contentType = 'image/png';
@@ -19,7 +19,7 @@ export default async function OpenGraphImage({ params }: Props) {
   const { tournamentSlug } = await params;
   const shell = await loadShell(tournamentSlug);
   if (!shell) {
-    await countNoTournament(tournamentSlug);
+    await countMissing();
     // With a word in it: Next does not store the empty answer of `notFound()` here, and would make and count it each time.
     return new Response('Not found', { status: 404 });
   }

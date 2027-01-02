@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>, parent
 export default async function TournamentLayout({ children, params }: Props) {
   const { tournamentSlug } = await params;
   const shell = await loadShell(tournamentSlug);
-  if (!shell) return noTournament(tournamentSlug);
+  if (!shell) return noTournament();
   setRequestLocale(shell.locale);
   const style = themeStyle(shell.theme);
   // Asked for with the HTML, not after the style sheet and the layout: the first paint has them.

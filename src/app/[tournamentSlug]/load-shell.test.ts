@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({
-  shells: {} as Record<string, { features: Record<string, { enabled: boolean }> }>, drafts: [] as string[],
+  shells: {} as Record<string, { features: Record<string, { enabled: boolean }> }>,
   headers: {} as Record<string, string>, full: false, counted: 0,
 }));
 /** One render: what React keeps for it, forgotten before the next one. */
@@ -18,7 +18,6 @@ vi.mock('react', async () => ({
 }));
 vi.mock('@/features/tournaments/queries', () => ({
   getPublicTournamentShell: async (slug: string) => state.shells[slug] ?? null,
-  isSlugTaken: async (slug: string) => slug in state.shells || state.drafts.includes(slug),
 }));
 vi.mock('next/headers', () => ({ headers: async () => new Headers(state.headers) }));
 vi.mock('@/platform/http', () => ({ countMadeUp: async () => { state.counted += 1; if (state.full) throw new Error('used up'); } }));
@@ -26,7 +25,7 @@ import { countUnknown, loadShell, noTournament, nothingHere, onlyWith } from './
 
 const NOT_FOUND = /404|NOT_FOUND/;
 const open = (feature: Parameters<typeof onlyWith>[0]) => onlyWith(feature)({ children: 'the page', params: Promise.resolve({ tournamentSlug: 'pdl-s2' }) });
-beforeEach(() => { render.kept.clear(); Object.assign(state, { shells: {}, drafts: [], headers: {}, full: false, counted: 0 }); });
+beforeEach(() => { render.kept.clear(); Object.assign(state, { shells: {}, headers: {}, full: false, counted: 0 }); });
 
 describe('the layout of a page the organizer switches on', () => {
   it('answers 404 where it is off', async () => {
@@ -46,8 +45,8 @@ describe('the made-up addresses that are counted', () => {
   const there = { features: {} };
 
   it('are a tournament nobody has, once a render', async () => {
-    await expect(noTournament('nobody')).rejects.toThrow(NOT_FOUND);
-    await expect(noTournament('nobody')).rejects.toThrow(NOT_FOUND);
+    await expect(noTournament()).rejects.toThrow(NOT_FOUND);
+    await expect(noTournament()).rejects.toThrow(NOT_FOUND);
     expect(state.counted).toBe(1);
   });
 
@@ -60,7 +59,7 @@ describe('the made-up addresses that are counted', () => {
 
   it('are not those whose answer nothing stores', async () => {
     state.headers = { host: 'dota2inhouse.pl' };
-    await expect(noTournament('nobody')).rejects.toThrow(NOT_FOUND);
+    await expect(noTournament()).rejects.toThrow(NOT_FOUND);
     expect(state.counted).toBe(0);
   });
 
@@ -75,16 +74,17 @@ describe('the made-up addresses that are counted', () => {
     expect(state.counted).toBe(0);
   });
 
-  it('are never those of a draft, which stay a 404 when the limit is used up', async () => {
-    Object.assign(state, { drafts: ['pdl-s3'], full: true });
-    await expect(noTournament('pdl-s3')).rejects.toThrow(NOT_FOUND);
-    await expect(nothingHere('pdl-s3')).rejects.toThrow(NOT_FOUND);
-    expect(state.counted).toBe(0);
+  // A draft is null to the read, as nothing is: its 404 and its error are those of any made-up tournament.
+  it('are those of a draft too, so that no answer tells of one', async () => {
+    Object.assign(state, { headers: {}, full: true });
+    await expect(noTournament()).rejects.toThrow('used up');
+    await expect(nothingHere('a-draft')).rejects.toThrow(NOT_FOUND);
+    expect(state.counted).toBe(1);
   });
 
   it('fail when the limit is used up, so that nothing stores them', async () => {
     Object.assign(state, { shells: { 'pdl-s2': there }, full: true });
-    await expect(noTournament('nobody')).rejects.toThrow('used up');
+    await expect(noTournament()).rejects.toThrow('used up');
     render.kept.clear();
     await expect(nothingHere('pdl-s2')).rejects.toThrow('used up');
   });
