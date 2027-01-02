@@ -2,6 +2,10 @@
   "name": "dota2inhouse",
   "version": "0.1.0",
   "private": true,
+  "sideEffects": [
+    "**/*.css",
+    "./src/instrumentation*.ts"
+  ],
   "engines": {
     "node": "22"
   },
