@@ -71,6 +71,17 @@ test('an unknown slug answers 404', async ({ request }) => {
   }
 });
 
+// A made-up address is counted where its 404 is made (platform/http/made-up.ts), so one that is asked for
+// again must come from the store. The preview image's had no content, which Next refuses to store.
+test('a 404 under a made-up tournament is made once, its preview image too', async ({ request }) => {
+  const nobody = `nobody-${Date.now().toString(36)}`;
+  for (const path of [`/${nobody}`, `/${nobody}/opengraph-image`]) {
+    expect((await request.get(`${BASE}${path}`)).status(), path).toBe(404);
+    const again = await request.get(`${BASE}${path}`);
+    expect([again.status(), again.headers()['x-nextjs-cache']], path).toEqual([404, 'HIT']);
+  }
+});
+
 test('an address with a dot segment cannot put a 404 in the place of a page', async ({ request }) => {
   // As it is on the line: a browser, fetch and Playwright work the segment out before they ask.
   const raw = (path: string) => new Promise<number>((resolve, reject) => {

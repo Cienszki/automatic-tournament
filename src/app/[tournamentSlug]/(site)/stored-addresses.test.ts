@@ -31,7 +31,7 @@ describe('the addresses Next stores', () => {
   it('all stand under a tournament, whose own name the layout and the preview image check', () => {
     expect(open.length).toBeGreaterThan(30);
     expect(open.filter((f) => !f.startsWith('[tournamentSlug]/'))).toEqual([]);
-    for (const file of ['layout.tsx', 'opengraph-image.tsx']) expect(readFileSync(join(APP, '[tournamentSlug]', file), 'utf8')).toContain('return noTournament(');
+    for (const [file, counts] of [['layout.tsx', 'return noTournament('], ['opengraph-image.tsx', 'await countNoTournament(']]) expect(readFileSync(join(APP, '[tournamentSlug]', file), 'utf8')).toContain(counts);
   });
 
   it('count every name nobody has', () => {

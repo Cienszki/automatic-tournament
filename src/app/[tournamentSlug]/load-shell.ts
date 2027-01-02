@@ -18,9 +18,14 @@ const counted = cache(async () => {
   if (![...(await headers()).keys()].length) await countMadeUp();
 });
 
-/** In place of `notFound()` where the tournament itself is missing. The answers of a draft go with its own tags. */
-export async function noTournament(slug: string): Promise<never> {
+/** Counts an address of a tournament there is not. The answers of a draft go with its own tags. */
+export async function countNoTournament(slug: string): Promise<void> {
   if (!(await isSlugTaken(slug))) await counted();
+}
+
+/** In place of `notFound()` where the tournament itself is missing. */
+export async function noTournament(slug: string): Promise<never> {
+  await countNoTournament(slug);
   notFound();
 }
 
