@@ -110,8 +110,95 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The pages of the new platform are on and the build says what its files are made of (.next/bundle.json).
       - name: Build with blank secrets and no network
-        run: node scripts/tools/build-offline.mjs
+        run: npm run budgets:build
+      # The same build for the two jobs below. The cache stays here: a page's first view must be a first view.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: |
+            .next
+            !.next/cache
+          include-hidden-files: true
+          retention-days: 1
+
+  # The performance budgets (scripts/measure/budget-table.ts, TEST_STRATEGY.md level 7): the built files of
+  # every page, then the main pages and the moves between them in a browser, on the seed. The report and the
+  # list of what the script is made of are on the run's summary page and in the artifact.
+  budgets:
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+          path: .next
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run db:seed
+      - name: Serve the build
+        run: bash scripts/tools/serve-build.sh
+      - name: Budgets
+        run: npm run budgets -- --base http://localhost:3108
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: budgets
+          path: .local/budgets
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - name: The site's log
+        if: failure()
+        run: tail -n 200 .local/serve.log
+
+  # Flow 1 (scripts/smoke/shell.config.ts): the public pages in a browser at a phone's and a computer's width.
+  # The seed alone has every state the tests look at: a tournament in its sign-ups, one at each later moment
+  # of its season, and one that is over. Only the tests of one width are skipped at the other.
+  flow:
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+          path: .next
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Seed, with the moments of a season
+        run: |
+          npm run db:seed -- --phase seed-mmr=registration
+          npm run db:moment -- --tournament seed-grupy --every
+          npm run db:moment -- --tournament seed-swiss --at finished
+      - name: Serve the build
+        run: bash scripts/tools/serve-build.sh
+      - name: Flow 1
+        env:
+          SHELL_BASE_URL: http://localhost:3108
+          SHELL_SIGNUPS: seed-mmr
+        run: npm run flow:shell
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: flow-results
+          path: .local/flow-results
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - name: The site's log
+        if: failure()
+        run: tail -n 200 .local/serve.log
 
   # The lobby bot (bot-worker/). Its tests run with the root's vitest against fakes
   # only: no Steam login, no Firestore, no network. The image is built exactly as
