@@ -5,7 +5,7 @@
 //   if (limited) return limited;
 //
 // A route that anybody may call is limited by address (client-address.ts). Where the caller is
-// known, pass `user`: an address may be shared by a household, or by everybody behind a proxy.
+// known, pass `user` (`callerOf`): an address may be shared by a household, or by everybody behind a proxy.
 //
 // When the database does not answer, `checkRateLimit` must not take the route down with it: the
 // instance counts for itself until the database is back. What costs money per call is guarded by
@@ -16,13 +16,15 @@ import { createHash } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { getDb, type Db } from '@/platform/db';
 import { log } from '@/platform/log';
-import { clientAddress } from './client-address';
+import { clientAddress, isOneVisitors } from './client-address';
 
 export interface RateLimit {
   /** What is limited, in kebab case; the first part of the bucket's name. */
   name: string;
   /** Requests allowed in one window. The window starts with the first of them. */
   limit: number;
+  /** Requests allowed to an address that may be many people's (client-address.ts); without it, `limit`. */
+  shared?: number;
   windowMs: number;
   /** What a refused caller reads. */
   message?: string;
@@ -113,12 +115,12 @@ function countHere(bucket: string, windowMs: number, now: number): Counted {
   return { count: entry.count, retryAfterSec: Math.max(1, Math.ceil((entry.endsAt - now) / 1000)) };
 }
 
-function refusal(rule: RateLimit, retryAfterSec: number): Response {
+function refusal(rule: RateLimit, limit: number, retryAfterSec: number): Response {
   return Response.json({ error: rule.message ?? 'Too many requests. Please try again later.', retryAfter: retryAfterSec }, {
     status: 429,
     headers: {
       'Cache-Control': 'no-store', 'Retry-After': String(retryAfterSec),
-      'X-RateLimit-Limit': String(rule.limit), 'X-RateLimit-Remaining': '0',
+      'X-RateLimit-Limit': String(limit), 'X-RateLimit-Remaining': '0',
     },
   });
 }
@@ -127,7 +129,9 @@ function refusal(rule: RateLimit, retryAfterSec: number): Response {
 export async function checkRateLimit(
   request: { headers: Headers }, rule: RateLimit, subject: RateLimitSubject = {}, deps: RateLimitDeps = {},
 ): Promise<Response | null> {
-  const bucket = bucketName(rule.name, subject, subject.user ? null : clientAddress(request, deps.env));
+  const address = subject.user ? null : clientAddress(request, deps.env);
+  const bucket = bucketName(rule.name, subject, address);
+  const limit = subject.user || isOneVisitors(address, deps.env) ? rule.limit : rule.shared ?? rule.limit;
   let counted: Counted;
   try {
     counted = await withPatience(countRequest((deps.db ?? getDb)(), bucket, rule.windowMs));
@@ -135,7 +139,7 @@ export async function checkRateLimit(
     log.warn('rate_limit.database_down', { name: rule.name, reason: error instanceof Error ? error.message : String(error) });
     counted = countHere(bucket, rule.windowMs, (deps.now ?? Date.now)());
   }
-  return counted.count <= rule.limit ? null : refusal(rule, counted.retryAfterSec);
+  return counted.count <= limit ? null : refusal(rule, limit, counted.retryAfterSec);
 }
 
 /** An allowance over a calendar span (this minute, this day), named and dated by its caller. */

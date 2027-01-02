@@ -76,6 +76,21 @@ describe('checkRateLimit', () => {
     expect(await statuses(4, (i) => ask(rule(), request(`203.0.113.${i}`), { user: 'u1' }))).toEqual([200, 200, 200, 429]);
   });
 
+  // Behind dota2inhouse.pl all visitors come from the community site's servers until it passes their addresses on.
+  it('allows more where an address may be everybody\'s, and never more to one person', async () => {
+    const r = rule({ shared: 5 });
+    const SECRET = 'a-secret-of-at-least-thirty-two-characters';
+    expect(await statuses(6, () => ask(r))).toEqual([200, 200, 200, 200, 200, 429]);
+    expect((await ask(r))!.headers.get('X-RateLimit-Limit')).toBe('5');
+    expect(await statuses(6, () => ask(r, { headers: new Headers() }))).toEqual([200, 200, 200, 200, 200, 429]);
+    expect(await statuses(4, () => ask(r, request(), { user: 'u1' }))).toEqual([200, 200, 200, 429]);
+    // With the secret set here, an address is one visitor's: proven by the site in front, or connected directly.
+    const env = { ...VERCEL, VISITOR_PROXY_SECRET: SECRET };
+    const proven = request('203.0.113.99', { 'x-visitor-address': '198.51.100.7', 'x-visitor-proxy': SECRET });
+    expect(await statuses(4, () => ask(r, proven, {}, { env }))).toEqual([200, 200, 200, 429]);
+    expect(await statuses(4, () => ask(r, request('203.0.113.50'), {}, { env }))).toEqual([200, 200, 200, 429]);
+  });
+
   it('keeps no address and no user id in the table', async () => {
     await ask(rule());
     await ask(rule(), request(), { user: 'somebody' });

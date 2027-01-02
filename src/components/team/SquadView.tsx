@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label as FieldLabel } from '@/components/ui/label';
+import { authorization } from '@/features/accounts';
 import { uploadScreenshot } from '@/lib/storage';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -346,7 +347,7 @@ export function SquadView({
       // Validate Steam profile and fetch full player data
       const response = await fetch('/api/validate-steam', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await authorization()) },
         body: JSON.stringify({ steamProfileUrl: newSteamUrl.trim() }),
       });
 
@@ -416,7 +417,7 @@ export function SquadView({
     try {
       const response = await fetch('/api/validate-steam', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await authorization()) },
         body: JSON.stringify({ steamProfileUrl: player.steamProfileUrl }),
       });
 

@@ -4,6 +4,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { authorization } from './session';
 
 type Person = { uid: string; getIdToken: () => Promise<string> };
 const firebase = vi.hoisted(() => ({
@@ -99,6 +100,15 @@ describe('what a guest’s page loads', () => {
     expect(await screen.findByText('a guest')).toBeTruthy();
     expect(firebase.watchers.size).toBe(0);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('tells our server who asks only for someone signed in, without Firebase for a guest', async () => {
+    keeps(null);
+    expect(await authorization()).toEqual({});
+    keeps(['firebase:authUser:key:[DEFAULT]']);
+    expect(await authorization()).toEqual({});
+    firebase.currentUser = ola;
+    expect(await authorization()).toEqual({ Authorization: 'Bearer token-of-ola' });
   });
 
   it('follows the person a browser remembers', async () => {

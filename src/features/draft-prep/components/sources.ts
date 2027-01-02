@@ -7,11 +7,12 @@
 // them the engine uses the tournament's games and OpenDota's matchups, as it always did when they were missing.
 
 import { useEffect, useState } from 'react';
+import { authorization } from '@/features/accounts';
 import type { MatchupTable } from '@/lib/draft-prep/engine';
 import type { DpMeta } from '@/lib/draft-prep/types';
 
-const getJson = async <T,>(url: string): Promise<T> => {
-  const r = await fetch(url);
+const getJson = async <T,>(url: string, headers?: Record<string, string>): Promise<T> => {
+  const r = await fetch(url, { headers });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json() as Promise<T>;
 };
@@ -54,7 +55,7 @@ export function useMatchups(heroes: readonly (number | null)[]): MatchupTable {
 export interface Found { account: string; name: string; avatar?: string }
 /** People by nick, for a stand-in nobody has reported yet. */
 export const searchPeople = (q: string): Promise<Found[]> =>
-  getJson<Found[]>(`/api/draft-prep/search?q=${encodeURIComponent(q)}`).then((x) => (Array.isArray(x) ? x : []), () => []);
+  authorization().then((who) => getJson<Found[]>(`/api/draft-prep/search?q=${encodeURIComponent(q)}`, who)).then((x) => (Array.isArray(x) ? x : []), () => []);
 /** The account behind a named Steam address (steamcommunity.com/id/…); empty when it cannot be read. */
 export const accountOfAddress = (url: string): Promise<string> =>
-  getJson<{ account?: string | null }>(`/api/draft-prep/resolve?url=${encodeURIComponent(url)}`).then((x) => x.account ?? '', () => '');
+  authorization().then((who) => getJson<{ account?: string | null }>(`/api/draft-prep/resolve?url=${encodeURIComponent(url)}`, who)).then((x) => x.account ?? '', () => '');

@@ -14,8 +14,8 @@
 //   on a developer's computer
 //                        nobody. `next start` passes on what the client wrote, so no header counts.
 //
-// `null` means that the address is not known. Limits then count all such callers together, which
-// limits too much rather than nothing.
+// `null` means that the address is not known. Limits then count all such callers together, and a limit
+// says how much a bucket of many people may have (`RateLimit.shared`).
 
 import { timingSafeEqual } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -29,10 +29,15 @@ const VERCEL_HEADER = 'x-vercel-forwarded-for';
 /** A shorter secret can be guessed by asking often enough, so it is treated as not set. */
 const MIN_SECRET_LENGTH = 32;
 
-function provenProxy(headers: Headers, env: Env): boolean {
+function proxySecret(env: Env): string | null {
   const secret = env.VISITOR_PROXY_SECRET?.trim() ?? '';
+  return secret.length < MIN_SECRET_LENGTH ? null : secret;
+}
+
+function provenProxy(headers: Headers, env: Env): boolean {
+  const secret = proxySecret(env);
   const shown = headers.get(VISITOR_PROXY_HEADER) ?? '';
-  if (secret.length < MIN_SECRET_LENGTH) return false;
+  if (secret === null) return false;
   const a = Buffer.from(shown);
   const b = Buffer.from(secret);
   return a.length === b.length && timingSafeEqual(a, b);
@@ -66,3 +71,10 @@ export function clientAddress(request: { headers: Headers }, env: Env = process.
   const header = env.CLIENT_ADDRESS_HEADER?.trim() || (env.VERCEL === '1' ? VERCEL_HEADER : null);
   return header ? visitor(headers.get(header)) : null;
 }
+
+/**
+ * Whether an address from `clientAddress` is one visitor's. Without the secret the site in front says
+ * nothing of its visitors, so any address may be that site's and everybody's. With it, a request that
+ * comes without the proof connected here directly. So set the secret there first, then here.
+ */
+export const isOneVisitors = (address: string | null, env: Env = process.env): boolean => address !== null && proxySecret(env) !== null;

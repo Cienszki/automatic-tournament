@@ -62,14 +62,16 @@ The report is in `.local/budgets`. Run the last one alone: paint times of a busy
 
 **Flow 1** (`scripts/smoke/shell.config.ts` says how to run it) has all its data after `npm run db:seed`, `npm run db:seed -- --only seed-lan --phase seed-lan=registration --facts none`, `npm run db:moment -- --tournament seed-grupy --every` and `npm run db:moment -- --tournament seed-swiss --at finished`, with `SHELL_SIGNUPS=seed-lan`. This is what CI does.
 
-**Limits by address** (`src/platform/http/client-address.ts`). On Vercel nothing is to be set. Two optional variables, read at run time:
+**Limits by address** (`src/platform/http/client-address.ts`, the numbers in `limits.ts`). A signed-in person is counted by account, a guest by address. Two variables, read at run time:
 
 | Variable | Meaning |
 |---|---|
 | `CLIENT_ADDRESS_HEADER` | on a host that is not Vercel: the header in which its own proxy writes the visitor's address. Name only one that the proxy always overwrites or appends to |
 | `VISITOR_PROXY_SECRET` | 32 characters or more, the same in the site that forwards visitors to this one. That site then sends it in `x-visitor-proxy` and the visitor's address in `x-visitor-address` |
 
-Without them every caller of unknown address shares one limit, as on a developer's computer.
+**A condition for going live on dota2inhouse.pl.** The community site forwards every visitor of that address, so to this app they all have one address until the community site passes their own on. Without `VISITOR_PROXY_SECRET` this app therefore treats every address as many people's, and a guest's limits are the `shared` ones: everybody together gets 100 Steam checks in 10 minutes instead of 10 each, for example, and one careless or hostile visitor can use them up for all guests. To end that, in this order: the community site sends the two headers on every forwarded request and deploys; then the same secret is set here and this app is redeployed. In the other order the community site's own address would count as one visitor's, with a single visitor's limits.
+
+On a developer's computer no address is known, and all callers share one limit.
 
 **The ops endpoints** (WP-07, `src/platform/ops/`). `PLATFORM_OPS_SECRET` switches on two endpoints for the measuring scripts and operators: `POST /api/platform/ops/invalidate` (body `{"slug": "pdl-s2"}` for the whole tournament, or with `"change": "teams"` for one kind; an audited command) and `GET /api/platform/ops/probe?slug=pdl-s2` (timed database reads, never cached). Callers send `Authorization: Bearer <secret>`. Without the variable, or with a value shorter than 32 characters, both answer 404; a wrong secret gets 401. The secret gives a system actor that may only invalidate caches and read the probe. Make one with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` and give the same value to the scripts (`--secret`, or `PLATFORM_OPS_SECRET` in their environment): `ttfb.ts --slug`, `invalidation.ts` and `concurrency.ts` use them. They replace the hosting trial's endpoints under `/api/platform/trial/` (behind `PLATFORM_TRIAL_SECRET`), removed on 2026-11-24.
 

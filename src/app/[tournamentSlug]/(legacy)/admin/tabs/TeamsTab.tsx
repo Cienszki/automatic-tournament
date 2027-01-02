@@ -441,7 +441,7 @@ export function TeamsTab() {
           try {
             const res = await fetch('/api/validate-steam', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await user?.getIdToken()}` },
               body: JSON.stringify({ profileUrl: url }),
             });
             if (res.ok) {

@@ -24,6 +24,15 @@ export async function idToken(): Promise<string> {
   return user.getIdToken();
 }
 
+/**
+ * The header that tells our server who asks, for an address anybody may ask of: none for a guest, for whom
+ * Firebase is not loaded either. Signed in, a limit counts the person and not the address they share.
+ */
+export async function authorization(): Promise<Record<string, string>> {
+  if (!(await hasStoredSignIn())) return {};
+  return idToken().then((token) => ({ Authorization: `Bearer ${token}` }), () => ({}));
+}
+
 /** Once the browser has nothing more urgent: the page has shown and answers clicks. */
 const whenIdle = (): Promise<void> => new Promise((resolve) => {
   if ('requestIdleCallback' in window) window.requestIdleCallback(() => resolve(), { timeout: 1000 });

@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSteam64IdFromUrl, getOpenDotaAccountIdFromUrl } from '@/lib/server-utils';
 import { getAdminDb, ensureAdminInitialized } from '@/lib/admin';
 import { fetchSteamProfile } from '@/lib/steam-id-utils';
-import { checkRateLimit, LIMITS } from '@/platform/http';
+import { callerOf, checkRateLimit, LIMITS } from '@/platform/http';
 
 export async function POST(request: NextRequest) {
-  const rateLimitRes = await checkRateLimit(request, LIMITS.steamId);
+  const rateLimitRes = await checkRateLimit(request, LIMITS.steamId, await callerOf(request));
   if (rateLimitRes) return rateLimitRes;
 
   try {
