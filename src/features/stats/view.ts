@@ -3,7 +3,7 @@
 // pages are not listed here: each route takes its own from `./pages/<page>`, so a page's code loads only
 // with that page. The second half is what match preparation (`draft-prep`) draws with, in the same look.
 
-export { StatsProvider } from './components/stats-context';
+export { StatsProvider, StatsSection } from './components/stats-context';
 export { StatsTabs } from './components/StatsTabs';
 export { NothingYet } from './components/NothingYet';
 

@@ -1,12 +1,14 @@
 'use client';
 
 // What every page of Statystyki uses: the season's people and teams by id, the heroes' names, how wide a
-// text is in the tournament's fonts, and the words. The layout of the section gives it once.
+// text is in the tournament's fonts, and the words. The layout of the section gives it: Statystyki's own
+// pages share one copy a visit (`StatsSection`), match preparation has its own (`StatsProvider`).
 
 import { useLocale, useTranslations } from 'next-intl';
 import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from 'react';
 import { lineWidths, type Ruler } from '@/platform/text';
 import type { StatsClub, StatsDirectory, StatsPerson } from '../domain/views/directory';
+import { useSectionData, type SectionSource } from './section-data';
 
 export interface Rulers { heading: Ruler; text: Ruler }
 
@@ -44,6 +46,12 @@ export function StatsProvider({ directory, rulers, children }: { directory: Stat
     };
   }, [directory, rulers]);
   return <StatsContext.Provider value={value}>{children}</StatsContext.Provider>;
+}
+
+/** The same for Statystyki, whose pages share their data (section-data.tsx). */
+export function StatsSection({ source, children }: { source: SectionSource; children: ReactNode }) {
+  const { data, element } = useSectionData(source);
+  return <>{element}<StatsProvider {...data}>{children}</StatsProvider></>;
 }
 
 /** The section's words; the names of the statistics and of the positions are `statistic`. */

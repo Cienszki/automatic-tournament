@@ -15,4 +15,4 @@ export {
   defineQueryRoute, type QueryAccess, type QueryContext, type QueryDeps, type QueryRoute, type QueryRouteDefinition,
 } from './define-query-route';
 export { errorJson, MAX_BODY_BYTES, parseInput, privateJson, readJsonBody, searchParamsInput } from './respond';
-export { publicJson, type CdnCache } from './public-json';
+export { FOREVER, publicJson, type CdnCache } from './public-json';

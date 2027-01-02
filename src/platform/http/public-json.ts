@@ -4,6 +4,9 @@
 
 import { gzipSync } from 'node:zlib';
 
+/** For an address that names its content's version: whoever has the answer never asks again. */
+export const FOREVER = 'forever';
+
 export interface CdnCache {
   /** Seconds the CDN serves the response without asking the server. */
   sMaxAge: number;
@@ -11,12 +14,13 @@ export interface CdnCache {
   staleWhileRevalidate: number;
 }
 
-export function publicJson(request: Request, body: unknown, cache: CdnCache): Response {
+export function publicJson(request: Request, body: unknown, cache: CdnCache | typeof FOREVER): Response {
   const json = JSON.stringify(body);
   const headers = new Headers({
     'Content-Type': 'application/json; charset=utf-8',
     // max-age=0: browsers ask again; the CDN answers from its copy.
-    'Cache-Control': `public, max-age=0, s-maxage=${cache.sMaxAge}, stale-while-revalidate=${cache.staleWhileRevalidate}`,
+    'Cache-Control': cache === FOREVER ? 'public, max-age=31536000, s-maxage=31536000, immutable'
+      : `public, max-age=0, s-maxage=${cache.sMaxAge}, stale-while-revalidate=${cache.staleWhileRevalidate}`,
     Vary: 'Accept-Encoding',
   });
   if (!/\bgzip\b/i.test(request.headers.get('accept-encoding') ?? '')) return new Response(json, { headers });
