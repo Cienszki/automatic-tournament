@@ -13,9 +13,10 @@ import '../stats.css';
 const WIDE = 1024;
 /**
  * The same by the window, for a picture asked for before there is a layout: beside the page's column stand
- * the rail (72 px) and the two gutters (24 px each), on a touch screen the gutters alone (site.css).
+ * the rail (72 px), the two gutters (24 px each) and the scrollbar (up to 10 px), on a touch screen the
+ * gutters alone (site.css). Where a scrollbar takes no room, ten widths ask for their pictures later.
  */
-export const WIDE_WINDOW = '(min-width: 1144px) and (hover: hover), (min-width: 1072px) and (hover: none)';
+export const WIDE_WINDOW = '(min-width: 1154px) and (hover: hover), (min-width: 1072px) and (hover: none)';
 
 type Form = 'both' | 'wide' | 'slim';
 const FormContext = createContext<{ form: Form; w: number | null; h: number | null }>({ form: 'both', w: null, h: null });

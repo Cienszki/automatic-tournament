@@ -123,13 +123,13 @@ test('the five stripes are asked for ahead by computers only, and by Przegląd b
   }
 });
 
-// The page's form goes by its own column, the pictures asked for ahead by the window: the rail and the gutters apart.
+// The page's form goes by its own column, the pictures asked for ahead by the window: the rail, the gutters and the scrollbar apart.
 test('Drużyna kolejki asks for its pictures ahead exactly where its stripes stand', async ({ page }) => {
   test.skip(!here.length, 'no tournament with games in this database');
   await page.goto(`${BASE}/${here[0]}/stats/team-of-the-week`);
   await expect(page.locator('.fives-slim, .fives').filter({ visible: true })).toHaveCount(1);
   const media = await page.locator('link[rel="preload"][as="image"][media*="min-width"]').first().getAttribute('media');
-  for (const width of [1023, 1060, 1071, 1072, 1143, 1144, 1280]) {
+  for (const width of [1023, 1060, 1071, 1072, 1143, 1154, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     const asked = await page.evaluate((query) => window.matchMedia(query).matches, media!);
     await expect(page.locator(asked ? '.fives' : '.fives-slim'), `${width} px`).toBeVisible();
