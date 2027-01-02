@@ -451,7 +451,7 @@ advancement: [
 - A page lists the tags of the queries it uses; nothing else is needed to keep it fresh.
 - Responses that depend on the user are never cached by the CDN and never share a URL with public data.
 - No client polls an endpoint that renders a page (ADR-16).
-- Rate limits and the rules-assistant quota move from instance memory to a table, keyed per tournament. The client address comes from the forwarding header that the front proxy sets, read in one helper.
+- Rate limits and the rules-assistant quota move from instance memory to a table, keyed by whom they count, hashed, and by tournament where the limit protects that tournament. The assistant's are a person's across all tournaments, because all share one Gemini key (WP-11). The client address comes from the forwarding header that the front proxy sets, read in one helper.
 
 ---
 

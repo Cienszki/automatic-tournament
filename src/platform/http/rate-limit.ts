@@ -48,13 +48,15 @@ const SWEEP = 5;
 
 interface Counted { count: number; retryAfterSec: number }
 
-/**
- * The bucket's name. The subject is hashed: the table then holds no address and no user id.
- */
+/** Whoever a bucket counts is hashed: the table then holds no address and no user id. */
+const hashed = (who: string): string => createHash('sha256').update(who).digest('hex').slice(0, 32);
+
+/** A user's part of a bucket's name, for a caller of `takeFromAll`, which names its own buckets. */
+export const userKey = (user: string): string => hashed(`user:${user}`);
+
 function bucketName(name: string, subject: RateLimitSubject, address: string | null): string {
-  const who = subject.user ? `user:${subject.user}` : `address:${address ?? 'unknown'}`;
-  const hash = createHash('sha256').update(who).digest('hex').slice(0, 32);
-  return [name, ...(subject.tournamentId ? [subject.tournamentId] : []), hash].join(':');
+  const who = subject.user ? userKey(subject.user) : hashed(`address:${address ?? 'unknown'}`);
+  return [name, ...(subject.tournamentId ? [subject.tournamentId] : []), who].join(':');
 }
 
 /** postgres.js answers with the rows; PGlite (tests) with an object around them. */

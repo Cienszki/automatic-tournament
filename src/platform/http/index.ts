@@ -16,7 +16,7 @@ export {
 } from './define-query-route';
 export { errorJson, MAX_BODY_BYTES, parseInput, privateJson, readJsonBody, searchParamsInput } from './respond';
 export { FOREVER, publicJson, type CdnCache } from './public-json';
-export { checkRateLimit, takeFromAll, type Allowance, type RateLimit, type RateLimitSubject } from './rate-limit';
+export { checkRateLimit, takeFromAll, userKey, type Allowance, type RateLimit, type RateLimitSubject } from './rate-limit';
 export { LIMITS } from './limits';
 export { clientAddress } from './client-address';
 export { countMadeUp } from './made-up';

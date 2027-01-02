@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Ten turniej nie ma jeszcze regulaminu.' }, { status: 404 });
     }
 
-    const quota = await consumeRulesAssistantQuota(uid, tournamentId);
+    const quota = await consumeRulesAssistantQuota(uid);
     if (!quota.allowed) {
       return NextResponse.json(
         { error: DENIAL_MESSAGES[quota.reason], reason: quota.reason, retryAfter: quota.retryAfterSec },

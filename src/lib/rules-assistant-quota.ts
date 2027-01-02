@@ -1,12 +1,12 @@
 // src/lib/rules-assistant-quota.ts
 // What the rules assistant may spend. Every question costs money at Gemini, so the counts are in the
 // database, shared by all server instances, and a question that cannot be counted is not asked.
-// A player's allowance is per tournament (ADR-12); the global caps protect the one Gemini key that
-// all tournaments share.
+// A person's allowance counts all tournaments together: they share the one Gemini key and its day, so
+// an allowance in each tournament would let one account use up everybody's.
 
 import 'server-only';
 import type { Db } from '@/platform/db';
-import { takeFromAll, type Allowance } from '@/platform/http';
+import { takeFromAll, userKey, type Allowance } from '@/platform/http';
 
 function envInt(name: string, fallback: number): number {
   const value = Number.parseInt(process.env[name] ?? '', 10);
@@ -45,20 +45,18 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 
 /**
- * Count one question against the global quota and the caller's in this tournament, or deny it.
+ * Count one question against the global quota and the caller's own, or deny it.
  * Counting happens before the Gemini call, so failed calls still use quota
  * (deliberate: a failing upstream must not become an unmetered retry loop).
  * Throws when the database does not answer: then nothing may be spent.
  */
-export async function consumeRulesAssistantQuota(
-  uid: string, tournamentId: string, { db, now = new Date() }: { db?: Db; now?: Date } = {},
-): Promise<QuotaResult> {
+export async function consumeRulesAssistantQuota(uid: string, { db, now = new Date() }: { db?: Db; now?: Date } = {}): Promise<QuotaResult> {
   const time = now.getTime();
   const minute = Math.floor(time / MINUTE);
   const hour = Math.floor(time / HOUR);
   const day = pacificDay(now);
   const dayEnds = new Date(time + secondsUntilNextPacificDay(now) * 1000);
-  const mine = `rules-assistant:${tournamentId}:${uid}`;
+  const mine = `rules-assistant:${userKey(uid)}`;
 
   const allowances: Allowance<QuotaDenial>[] = [
     { reason: 'global_minute', bucket: `rules-assistant:m${minute}`, limit: QUOTA.globalPerMinute, endsAt: new Date((minute + 1) * MINUTE) },
