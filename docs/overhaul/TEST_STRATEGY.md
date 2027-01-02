@@ -96,10 +96,10 @@ Rules for this level: each test creates what it needs and does not depend on ano
 | Measure | Budget | Before WP-11 | WP-11 |
 |---|---|---|---|
 | Content in the first HTML response | yes, eight main pages | yes | yes |
-| Largest Contentful Paint, slow phone, median | under 2.5 s; Statystyki's Przegląd 6 s (five large heroes) | 1.4 to 1.6 s; 11.1 s | 1.0 to 1.4 s; 5.0 s |
-| First Load JS, public page | each page's own, 173 to 207 kB; Przygotowanie 225 and 235; the old games 305. The aim stays 200 | 334 to 416 kB | 168 to 202; 220 and 230; 300 |
+| Largest Contentful Paint, slow phone, median | under 2.5 s; **not met** by Statystyki's Przegląd and Liderzy, 4.5 s (the hero comes out of the mist with the page's script) | 1.4 to 1.6 s; 11.1 s | 1.0 to 1.3 s; 3.7 and 3.8 s |
+| First Load JS, public page | the aim stays 200 kB; **not met** by Przegląd 207, Przygotowanie 225 and 235, the old games 305. Every page has its own, from 173 | 334 to 416 kB | 168 to 203; 220 and 230; 300 |
 | Requests to the site, cold view, without pictures | 26 to 35 a page | 43 to 93 | 24 to 33 |
-| A move, without pictures | 4 to 7 requests, 25 to 51 kB; into Statystyki 14 and 70 | up to 29 and 324 kB | 3 to 6; 12 and 63 |
+| A move, without pictures | 4 to 7 requests, 25 to 51 kB; into Statystyki 14 and 70; the phone's sheet, once, 5 and 42 | up to 29 and 324 kB | 3 to 6; 11 and 62; 4 and 38 |
 | Layout shift | under 0.1 | 0 | 0 |
 | Work on a cached page view | the second answer is from the store, with `s-maxage`; a guest's page asks for no data | yes | yes |
 | Firestore, Storage and Functions in the browser | on no page but the old ones named in the table, seen in the built files | on no moved page | the same, now checked |
