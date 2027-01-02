@@ -1,6 +1,7 @@
 // @vitest-environment node
 // What Statystyki's pages share, at its own address: the same data the layout gives them, kept for good
-// under its version and under no other.
+// under its version and under no other, by the browser that
+// has it; a CDN lets go of it in minutes, because no tag takes a name off it when a tournament is unpublished.
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { TestDb } from '@/platform/db/testing';
 import type { SectionData } from '@/features/stats/components/section-data';
@@ -25,7 +26,7 @@ describe('GET /api/v1/stats/section', () => {
   it('answers the version the pages name, for good', async () => {
     const own = sectionOf((await loadStats('pdl-s2'))!);
     const res = await ask(shareSection('pdl-s2', own).href);
-    expect(res.headers.get('Cache-Control')).toBe('public, max-age=31536000, s-maxage=31536000, immutable');
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=31536000, s-maxage=300, immutable');
     const body = await res.json() as SectionData;
     expect(body).toEqual(JSON.parse(JSON.stringify(own)));
     expect(body.directory.people.length).toBeGreaterThan(40);
