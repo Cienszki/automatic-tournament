@@ -43,7 +43,7 @@ function Picker({ onPick }: { onPick: (l: Level) => void }) {
 }
 
 function Game() {
-  const q = useSearchParams();
+  const q = useSearchParams()!;
   const router = useRouter();
   const level = LEVEL_KEYS.find((l) => l === q.get('level'));
   const seed0 = int(q.get('seed')) ?? 1;

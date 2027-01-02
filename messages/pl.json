@@ -1148,6 +1148,7 @@
       "reportBug": "Zgłoś błąd (dev)",
       "errorDetails": "Szczegóły błędu (dev)"
     },
+    "serverError": { "heading": "Nie udało się wczytać strony", "description": "Błąd jest po naszej stronie i zwykle szybko mija.", "tryAgain": "Spróbuj ponownie", "homePage": "Strona główna" },
     "globalError": {
       "heading": "Wystąpił błąd aplikacji",
       "description": "Spróbuj odświeżyć widok lub wrócić do strony głównej.",

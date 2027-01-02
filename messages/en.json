@@ -1047,6 +1047,7 @@
       "reportBug": "Report bug (dev)",
       "errorDetails": "Error details (dev)"
     },
+    "serverError": { "heading": "The page could not be loaded", "description": "The fault is on our side and usually passes soon.", "tryAgain": "Try again", "homePage": "Home page" },
     "globalError": {
       "heading": "Application error",
       "description": "Try refreshing the page or returning to the home page.",

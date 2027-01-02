@@ -129,7 +129,7 @@ function NavbarSponsor({
 }
 
 export function TournamentNavbar({ images }: { images?: NavbarLogoImages }) {
-  const pathname = usePathname();
+  const pathname = usePathname()!;
   const router = useRouter();
   const { tournament, getTournamentPath, theme } = useTournament();
   // The groups or divisions come with the tournament from the server (they used to be read from
