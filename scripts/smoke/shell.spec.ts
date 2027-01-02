@@ -335,14 +335,17 @@ test('a day that is not the first of its page shows the page and goes on to its 
   // In the seed, seed-mmr is the tournament whose captains set the times: its pages are days.
   test.skip(!FIRST.startsWith('seed-'), 'needs a tournament with pages of days');
   const html = await (await request.get(`${BASE}/seed-mmr/schedule`)).text();
-  const first = [...html.matchAll(/href="\/seed-mmr\/schedule\/(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]).sort()[0];
-  const before = new Date(Date.parse(first) - 86_400_000).toISOString().slice(0, 10);
+  const pages = [...html.matchAll(/href="\/seed-mmr\/schedule\/(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]).sort();
+  const after = (date: string) => new Date(Date.parse(date) + 86_400_000).toISOString().slice(0, 10);
+  const inside = pages.slice(0, -1).map(after).find((date) => !pages.includes(date))!;
   // No redirect a browser could keep, and none with two addresses in it: the page itself, out of the search engines.
-  const res = await request.get(`${BASE}/seed-mmr/schedule/${before}`, { maxRedirects: 0 });
+  const res = await request.get(`${BASE}/seed-mmr/schedule/${inside}`, { maxRedirects: 0 });
   expect([res.status(), res.headers()['location']]).toEqual([200, undefined]);
   expect(await res.text()).toContain('<meta name="robots" content="noindex"/>');
-  await page.goto(`${BASE}/seed-mmr/schedule/${before}`);
-  await page.waitForURL(`${BASE}/seed-mmr/schedule/${first}`);
+  await page.goto(`${BASE}/seed-mmr/schedule/${inside}`);
+  await page.waitForURL((url) => url.pathname === '/seed-mmr/schedule' || pages.some((date) => url.pathname === `/seed-mmr/schedule/${date}`));
+  // Every answer is stored, so only the season's own days are addresses.
+  for (const date of ['1000-01-01', '9999-12-31']) expect((await request.get(`${BASE}/seed-mmr/schedule/${date}`)).status(), date).toBe(404);
 });
 
 test("a match's id leads to its address, once", async ({ page, request }) => {

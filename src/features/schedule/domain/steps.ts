@@ -103,13 +103,14 @@ export function buildSteps(season: Season): Step[] {
 }
 
 /**
- * The step an address names, or null. A day opens the page it stands in, or the next one after it;
- * `playoffs` opens their first round.
+ * The step an address names, or null. A day of the season opens the page it stands in, or the next one
+ * after it; a day before the first or after the last is nobody's (each answer is stored, and dates have no
+ * end). `playoffs` opens their first round.
  */
 export function stepAt(steps: readonly Step[], key: string): Step | null {
   if (/^\d{4}-\d{2}-\d{2}$/.test(key)) {
-    if (Number.isNaN(Date.parse(key)) || !steps.some((s) => s.days)) return null;
-    return steps.find((s) => s.days!.at(-1)!.key >= key) ?? steps[steps.length - 1];
+    if (Number.isNaN(Date.parse(key)) || !steps[0]?.days || key < steps[0].key) return null;
+    return steps.find((s) => s.days!.at(-1)!.key >= key) ?? null;
   }
   if (key === 'playoffs') return steps.find((s) => s.group.kind === 'playoffs') ?? null;
   return steps.find((s) => s.key === key) ?? null;

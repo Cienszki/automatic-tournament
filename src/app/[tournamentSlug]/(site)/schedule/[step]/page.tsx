@@ -1,7 +1,7 @@
 // One step of Terminarz at its own address: `round-2`, `matchday-3`, `playoffs-2`, `lan`, or a page
-// of days by its first day. Any other day of the page, and `playoffs` alone, show the same step, and the
-// browser goes on to its own address: a match that moves can change which day a page begins with, so no
-// redirect may be kept.
+// of days by its first day. Any other day of the season, and `playoffs` alone, show the step they stand
+// in, and the browser goes on to its own address: a match that moves can change which day a page begins
+// with, so no redirect may be kept. A day outside the season names nothing.
 
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
