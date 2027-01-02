@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- New platform (not deployed): pages send about half the script and about half the requests; CI stops a change that makes a page heavier. Limits on lookups and questions are counted across all servers, and a mistyped address can never stand in for a real page.
 - New platform (not deployed): Start is a page of its own instead of one long snapping page; it says what happens now, and every old address of the home page leads to its new place.
 - New platform (not deployed): Statystyki, Rankingi and Przygotowanie do meczu have new designs and open with their numbers already in the page; match preparation uses the tournament's own games.
 - New platform (not deployed): on a phone a bracket and a Swiss show one round at a time; on a computer a large bracket scrolls sideways. Drużyny opens with the team that plays next, and has a list of all teams on a phone. A rule's number copies its link, and every prize has its name.

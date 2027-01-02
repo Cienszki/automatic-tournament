@@ -35,8 +35,8 @@ Two rules every session keeps:
 | S17c | The quick games of Zagraj (WP-99) in the prototype | not started | Any time; nothing waits for it |
 | S18 | Build WP-09f Statystyki and WP-10 Start, as approved; the one-page home leaves | **done 2027-01-01** | Statystyki's twenty pages, Rankingi, Przygotowanie do meczu and Start are real, each reviewed, fixed and merged; the one-page home is deleted; reports `spikes/WP-09f.md`, `WP-10.md`; question 50 for the owner |
 | S18b | Design round 11 (WP-100) in the prototype: Moja drużyna and the team's sign-up form | not started | Any time before WP-17 and WP-44 |
-| S19 | WP-11 speed budgets and a lighter bundle | after S18 | |
-| S20 | The owner's review kit (end of stage 2, question 40) | after S19 | |
+| S19 | WP-11 speed budgets and a lighter bundle | **done 2027-01-02** | Merged after two Opus reviews and their fixes: budgets and flow 1 fail CI, script about halved (Start 354 to 187 kB), limits in the database, made-up addresses bounded; short of the aims on Przegląd, Liderzy, Przygotowanie and the old games; report `spikes/WP-11.md`; question 51 for the owner |
+| S20 | The owner's review kit (end of stage 2, question 40) | next | |
 
 Stages 3 to 7 get their steps while stage 2 is under way (S20 may change them). S9 changed them as follows, and their prompts must carry it: stage 3's WP-13b has grown (the captains' score, the lineup check, placement by date, forfeits by hand, one match's format) and may split into a second branch; its reviewer list is in `ROADMAP.md` WP-13b; it moves WP-33b's placement and team rules into `features/results/domain`. WP-14 adds the league poll and four job types. WP-16 includes the bot-account test for ticketless games (needs a staging Steam account, stage 4). Stage 6 gains WP-67 (theme library and sharing) after WP-27 and WP-45. WP-68 (league import, The International first) is outside the target and can run after WP-13b and WP-34. S12d changed them too: WP-16 keeps only the players' fantasy points; Pick'em and the Fantasy game are new systems (WP-87, WP-88, stage 5, each with a design the owner approves first); WP-17 builds Moja drużyna in the frame and deletes `/newcaptain`; WP-38 puts the account, the notifications and the caster corner in the frame; WP-40 puts the card game in the frame. Every report and message to the owner names matches, teams and players as `CONVENTIONS.md` section 13 says.
 
@@ -56,7 +56,7 @@ Every prompt below says "End as in PROMPTS.md". That means, in this order:
 4. Commit with Conventional Commits and push `overhaul` and the step's `wp/*` branches without asking (owner, 2026-11-23; these pushes deploy nothing while previews are off). Never push any other branch. Delete a `wp/*` branch and its worktree once it is merged and pushed, without asking: nothing deploys from it and no code is lost. Anything that touches production or a deployed service still needs the owner's yes, with one Polish sentence explaining the step.
 5. The last message to the owner: what was done; what the owner must do or decide, each item with full context (tournament, stage or round, the teams, the date, the score; never a bare id); the git state; and **"Next: paste step SN (name)"**. Refer to every file as a clickable markdown link relative to the `overhaul` worktree, for example [STATUS.md](docs/overhaul/STATUS.md). A file that exists only on another branch is linked in that branch's worktree, for example [WP-06.md](../wp-06-hosting-trial/docs/overhaul/spikes/WP-06.md).
 
-Rules inside every step: implementation goes to `implementer` agents, and every branch gets an Opus `reviewer` agent before it is merged (`--no-ff` into `overhaul`). A package that `ROADMAP.md` marks "Fable review" gets an Opus reviewer whose prompt lists what to check. Agents commit in small steps; an agent stopped by the 5-hour limit is resumed with a message after the reset, not restarted. Do not end a turn to wait for an agent: wait in the foreground.
+Rules inside every step: implementation goes to `implementer` agents, and every branch gets an Opus `reviewer` agent before it is merged (`--no-ff` into `overhaul`). A package that `ROADMAP.md` marks "Fable review" gets an Opus reviewer whose prompt lists what to check. Agents commit in small steps; an agent stopped by the 5-hour limit is resumed with a message after the reset, not restarted. Do not end a turn to wait for an agent: wait in the foreground. Every new page needs its row in `scripts/measure/budget-table.ts`, or CI fails (WP-11); a budget is raised only with a reason in the package's report.
 
 ---
 
@@ -102,22 +102,10 @@ End as in PROMPTS.md.
 
 ---
 
-## S19 WP-11: speed budgets and a lighter bundle
-
-```text
-Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md, docs/overhaul/NAVIGATION.md section 11 and docs/overhaul/ROADMAP.md section WP-11. You are running step S19: WP-11.
-1. Implementer agent on branch wp/11-perf-budgets from overhaul.
-2. Opus reviewer with this list besides the acceptance criteria: the budgets fail CI when exceeded (show it), including a budget for requests per cold page view (WP-06 measured 51; WP-08 measured 43 to the site on the teams page, 32 of them scripts; target about 30, COSTS.md) and one for a warm move between places in the frame (the new page's own requests only, prefetch included; WP-09f measured 385 kB prefetched from Przegląd, of which about 27 kB for each stats page is the same directory of names from the layout: send it once per visit); the first-load script of every page (Start 327 kB, Terminarz 312 kB, Statystyki 320 to 346 kB, Przygotowanie 372 and 383 kB); the font Oxanium Medium leaves the shell's preload list if no page uses it on its first screen; no page ships the Firebase data SDK; WP-08's Playwright flow 1 (npm run flow:shell) runs in CI on a production build with the seed; the made-up-slug 404s that Next 15.5 stores as pages are bounded (WP-08.md, "Not done": Next 16 cache components or a Vercel firewall rule on 404 bursts; decide and record); npm run ratchet passes.
-3. Fixes, merge with --no-ff, full checks.
-End as in PROMPTS.md.
-```
-
----
-
 ## S20 The owner's review kit
 
 ```text
-Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md (question 40), docs/overhaul/PROMPTS.md and docs/overhaul/NAVIGATION.md. You are running step S20: prepare my review of stage 2. Produce one page I can open: the staging link of every public place of Letnia, PDL, PDL S2 and Wiosenna in the chosen navigation, at the moments of WP-86 where staging has them; the live site's picture (SCREENS.md) and the new page side by side with every difference listed (compare-sites; an implementer builds it if it does not exist); per page, the rows of inventory/FEATURES.md built, dropped by me and left for later packages; the import report with counts per table and every unmapped field; load times on a phone profile next to today's site. Name every match and team with its tournament, stage and date. Then tell me how to go through it.
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md (question 40), docs/overhaul/PROMPTS.md and docs/overhaul/NAVIGATION.md. You are running step S20: prepare my review of stage 2. Produce one page I can open: the staging link of every public place of Letnia, PDL, PDL S2 and Wiosenna in the chosen navigation, at the moments of WP-86 where staging has them; the live site's picture (SCREENS.md) and the new page side by side with every difference listed (compare-sites; an implementer builds it if it does not exist); per page, the rows of inventory/FEATURES.md built, dropped by me and left for later packages; the import report with counts per table and every unmapped field; load times on a phone profile next to today's site. Before that, on staging, run the three checks of docs/overhaul/spikes/WP-11.md, "To check on staging", and time the first byte of a stored page (budget 300 ms); a failed check is fixed first. Take the phone times with the scripts of WP-11 (scripts/measure). Name every match and team with its tournament, stage and date. Then tell me how to go through it.
 End as in PROMPTS.md.
 ```
 

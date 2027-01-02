@@ -419,3 +419,15 @@ Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md (
 3. Fixes, merge both with --no-ff, full checks, rebuild the local build. Show me each real page next to its approved prototype screen at 1920×1080, 3440×1440 and on a phone at every WP-86 moment, and the rows left for later packages.
 End as in PROMPTS.md.
 ```
+
+---
+
+## S19 WP-11: speed budgets and a lighter bundle
+
+```text
+Read docs/overhaul/BRIEF.md, docs/overhaul/STATUS.md, docs/overhaul/PROMPTS.md, docs/overhaul/NAVIGATION.md section 11 and docs/overhaul/ROADMAP.md section WP-11. You are running step S19: WP-11.
+1. Implementer agent on branch wp/11-perf-budgets from overhaul.
+2. Opus reviewer with this list besides the acceptance criteria: the budgets fail CI when exceeded (show it), including a budget for requests per cold page view (WP-06 measured 51; WP-08 measured 43 to the site on the teams page, 32 of them scripts; target about 30, COSTS.md) and one for a warm move between places in the frame (the new page's own requests only, prefetch included; WP-09f measured 385 kB prefetched from Przegląd, of which about 27 kB for each stats page is the same directory of names from the layout: send it once per visit); the first-load script of every page (Start 327 kB, Terminarz 312 kB, Statystyki 320 to 346 kB, Przygotowanie 372 and 383 kB); the font Oxanium Medium leaves the shell's preload list if no page uses it on its first screen; no page ships the Firebase data SDK; WP-08's Playwright flow 1 (npm run flow:shell) runs in CI on a production build with the seed; the made-up-slug 404s that Next 15.5 stores as pages are bounded (WP-08.md, "Not done": Next 16 cache components or a Vercel firewall rule on 404 bursts; decide and record); npm run ratchet passes.
+3. Fixes, merge with --no-ff, full checks.
+End as in PROMPTS.md.
+```

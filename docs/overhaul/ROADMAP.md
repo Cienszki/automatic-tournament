@@ -420,6 +420,14 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
 - **Dependencies.** WP-10.
 - **Size.** M. **Review.** Opus.
 
+### WP-101. Small copies of the heroes' pictures on Drużyny
+
+- **Goal.** Drużyny reacts as fast as the other pages on a slow phone. Today it loads 64 pictures from Valve's servers (1.35 MB), ten of them 65 kB each and drawn 40 px wide; they delay the page's script from 2.2 to 4.7 s (`spikes/WP-11.md`, "Not done").
+- **Design.** Small copies of the heroes' pictures (about 130) in the repository, made by a script, loaded with a version in their address; the page looks the same. Waits for the owner's answer to question 51 b.
+- **Acceptance.** The budget table's rows for Drużyny's pictures and other hosts are lowered to the new values; the script starts on a slow phone within 2.5 s with other hosts not blocked; requests to the site stay within the budget, or the report says why not.
+- **Dependencies.** WP-11.
+- **Size.** S. **Review.** Opus.
+
 ### WP-35. Go-live step one: the archive
 
 > **Replaced on 2026-12-03** (owner): nothing goes live before everything does (ADR-15, "one switch"). What stays of this package: `compare-sites.mjs`, used by WP-39 and by the rehearsal in WP-37.
@@ -830,6 +838,7 @@ What waits for the owner: WP-03 (staging part), WP-06 and WP-35 need the account
   - Moving PDL S2, between two match days: confirm the mirror report (WP-39) shows no unexplained difference; run the owner's export of the private data (users, accounts, links, roles, card collections, bot settings); import it; play one test lobby with the new bot and its own Steam accounts; set `serving` to `live`; watch the first match day with the owner. The way back is setting `serving` to `mirror`; results entered on the new side since the move are then entered again on the old side by hand, and the runbook lists how to find them.
   - New seasons: backups confirmed (WP-36); creation is open to the allowlist.
   - Retiring: import the last finished seasons; switch off the old bot and the old hosting; keep a Firestore export; turn the Firestore rules to deny all for the tournament collections (the inhouse bot's collections stay); rename `overhaul` to `main` and retire `master` (question 10: remind the owner).
+- **Before the switch (WP-11):** the community site sends each visitor's address with the shared secret, that site first and then `VISITOR_PROXY_SECRET` here (`docs/DEV_SETUP.md`, "Limits by address"; question 51 a); the three checks of `spikes/WP-11.md`, "To check on staging", have passed, the third one through dota2inhouse.pl too.
 - **Before the public launch (owner, 2026-11-26, question 45):** a native speaker has checked each of Russian, Ukrainian, Spanish and Chinese (simplified), and English; WP-29 is merged.
 - **Acceptance.** Rehearsal reports for the three runbooks; after the move, a real PDL S2 series is played end to end on the new platform with no admin action between lobby creation and updated standings, and the card game works for its players; after retiring, no request reaches the old hosting for a week before it is removed.
 - **Dependencies.** M3, M4, WP-36, WP-39, WP-40, WP-30.
