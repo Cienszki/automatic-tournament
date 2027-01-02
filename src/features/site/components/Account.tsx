@@ -8,7 +8,7 @@
 import { LogIn } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import React, { useContext, useId, useRef, useState } from 'react';
+import React, { useContext, useEffect, useId, useRef, useState } from 'react';
 import { useInbox } from '@/features/accounts';
 import { useAuth } from '@/context/AuthContext';
 import { AccountContent, Avatar, Count, InboxContext } from './AccountMenus';
@@ -43,14 +43,15 @@ function useLabel(): string {
 /** The rail's: its slot is the same before the visitor is known. */
 export function AccountItem() {
   const t = useTranslations('site');
-  const { user, loading } = useAuth();
+  const { user, loading, prepareSignIn } = useAuth();
   const label = useLabel();
   const unread = useUnread();
   const button = useRef<HTMLButtonElement>(null);
   const id = useId();
   /** Null until it is opened for the first time, when what opens is mounted to stay. */
   const [open, setOpen] = useState<boolean | null>(null);
-  const warm = () => { void loadPopover(); };
+  // For a guest also Google's window: Safari opens it only from the click itself, so nothing may be left to load by then.
+  const warm = () => { void loadPopover(); if (!user) prepareSignIn(); };
   if (loading) return <span aria-hidden className="site-row site-account" data-rail-row="account"><span className="site-slot" data-rail-icon="account" /></span>;
   return (
     <>
@@ -69,9 +70,12 @@ export function AccountItem() {
 
 /** The phone's, in the head of the sheet of places: a target that opens `AccountSheet` over it. */
 export function PhoneAccount({ open, onOpen }: { open: boolean; onOpen: () => void }) {
-  const { user, loading } = useAuth();
+  const { user, loading, prepareSignIn } = useAuth();
   const label = useLabel();
   const unread = useUnread();
+  // Google's window again: no finger hovers, so it is got ready as the sheet this stands in opens.
+  const guest = !user && !loading;
+  useEffect(() => { if (guest) prepareSignIn(); }, [guest, prepareSignIn]);
   if (loading) return <span aria-hidden className="site-sheet-account" />;
   return (
     <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open} onClick={onOpen} className="site-sheet-account">

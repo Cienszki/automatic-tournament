@@ -37,6 +37,14 @@ describe('the account item', { timeout: 30_000 }, () => {
     expect(screen.getByRole('button', { name: /Google/ })).toBeTruthy();
   });
 
+  // Safari opens Google's window only from the tap itself, so nothing may be left to load by then.
+  it('gets Google’s window ready as the account is reached for, and not before', async () => {
+    frame();
+    expect(auth.prepareSignIn).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.pointerEnter(screen.getByRole('button', { name: 'Zaloguj się' })); });
+    expect(auth.prepareSignIn).toHaveBeenCalled();
+  });
+
   it('hides Discord sign-in when the site turned it off', async () => {
     auth.discordLogin = false;
     frame();
