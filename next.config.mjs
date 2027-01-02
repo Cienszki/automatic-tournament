@@ -1,5 +1,6 @@
 import { withSentryConfig } from '@sentry/nextjs/config';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { BundleReportPlugin } from './scripts/measure/bundle-plugin.mjs';
 import {
   resolveAssetOrigin, resolveServerActionHosts, resolveUploadPatterns,
 } from './src/platform/origins/config.mjs';
@@ -92,7 +93,9 @@ const buildConfig = (phase) => {
     },
     pageExtensions: ['tsx', 'ts', 'jsx', 'js'],
     // Exclude _archive from webpack processing
-    webpack: (config) => {
+    webpack: (config, { isServer, dev }) => {
+        // What the browser's files are made of, for the budgets (scripts/measure/bundle.ts).
+        if (process.env.BUNDLE_REPORT === 'on' && !isServer && !dev) config.plugins.push(new BundleReportPlugin());
         config.watchOptions = {
             ...config.watchOptions,
             ignored: ['**/_archive/**', '**/node_modules/**'],
