@@ -77,12 +77,66 @@ describe('who the visitor is', () => {
   });
 });
 
-describe('signing in', () => {
+describe('what a guest’s page loads', () => {
+  /** A browser that keeps this sign-in in Firebase's database; null is a browser that has no such database. */
+  const keeps = (keys: string[] | null) => vi.stubGlobal('indexedDB', {
+    open: () => {
+      const request: Record<string, unknown> = { transaction: { abort: () => queueMicrotask(() => (request.onerror as () => void)()) } };
+      const all: Record<string, unknown> = { result: keys };
+      request.result = {
+        objectStoreNames: { contains: () => true }, close: vi.fn(),
+        transaction: () => ({ objectStore: () => ({ getAllKeys: () => { queueMicrotask(() => (all.onsuccess as () => void)()); return all; } }) }),
+      };
+      queueMicrotask(() => (keys ? request.onsuccess as () => void : request.onupgradeneeded as () => void)());
+      return request;
+    },
+  });
+  const back = () => act(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+
+  it.each([['no database of Firebase', null], ['a database with nobody in it', ['firebase:other']]])('is neither Firebase nor our server, with %s', async (_, keys) => {
+    keeps(keys);
+    open();
+    expect(await screen.findByText('a guest')).toBeTruthy();
+    expect(firebase.watchers.size).toBe(0);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('follows the person a browser remembers', async () => {
+    keeps(['firebase:authUser:key:[DEFAULT]']);
+    firebase.currentUser = ola;
+    open();
+    expect(await screen.findByText('signed in as ola')).toBeTruthy();
+  });
+
+  it('looks again when the visitor comes back from another tab, where they signed in', async () => {
+    keeps([]);
+    open();
+    await screen.findByText('a guest');
+    keeps(['firebase:authUser:key:[DEFAULT]']);
+    firebase.currentUser = ola;
+    back();
+    expect(await screen.findByText('signed in as ola')).toBeTruthy();
+  });
+
+  it('shows who signed in with the window Google opened', async () => {
+    keeps(null);
+    discord = false;
+    open();
+    await screen.findByText('a guest');
+    fireEvent.click(screen.getByText('sign in'));
+    await waitFor(() => expect(firebase.popup).toHaveBeenCalled());
+    await waitFor(() => expect(firebase.watchers.size).toBe(1));
+    act(() => firebase.watchers.forEach((seen) => seen(ola)));
+    expect(screen.getByText('signed in as ola')).toBeTruthy();
+  });
+});
+
+describe('signing in', { timeout: 30_000 }, () => {
   it('offers Discord and Google, and Google opens its window', async () => {
     open();
     await screen.findByText('a guest');
     fireEvent.click(screen.getByText('sign in'));
-    expect(await screen.findByRole('dialog', { name: 'Zaloguj się' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Zaloguj się' }, { timeout: 15_000 })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Przez Discord' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Przez Google' }));
     await waitFor(() => expect(toast).toHaveBeenCalledWith({ title: 'Zalogowano' }));

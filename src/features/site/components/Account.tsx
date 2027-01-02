@@ -7,14 +7,16 @@
 
 import { LogIn } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useContext, useState } from 'react';
+import dynamic from 'next/dynamic';
+import React, { useContext, useId, useRef, useState } from 'react';
 import { useInbox } from '@/features/accounts';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useAuth } from '@/context/AuthContext';
 import { AccountContent, Avatar, Count, InboxContext } from './AccountMenus';
-import { useFrame } from './frame-context';
 import { closeLayers } from './layers';
 import { PhoneSheet } from './PhoneSheet';
+
+const loadPopover = () => import('./AccountPopover').then((m) => m.AccountPopover);
+const AccountPopover = dynamic(loadPopover, { ssr: false });
 
 /** Polls the inbox once for the whole frame. */
 export function AccountProvider({ children }: { children: React.ReactNode }) {
@@ -42,29 +44,26 @@ function useLabel(): string {
 export function AccountItem() {
   const t = useTranslations('site');
   const { user, loading } = useAuth();
-  const { data } = useFrame();
   const label = useLabel();
   const unread = useUnread();
-  const [open, setOpen] = useState(false);
-  const [view, setView] = useState<'menu' | 'inbox'>('menu');
-  const onOpen = (o: boolean) => { setOpen(o); if (!o) setView('menu'); };
+  const button = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  /** Null until it is opened for the first time, when what opens is mounted to stay. */
+  const [open, setOpen] = useState<boolean | null>(null);
+  const warm = () => { void loadPopover(); };
   if (loading) return <span aria-hidden className="site-row site-account" data-rail-row="account"><span className="site-slot" data-rail-icon="account" /></span>;
   return (
-    <Popover open={open} onOpenChange={onOpen}>
-      <PopoverTrigger asChild>
-        <button type="button" aria-label={label} className="site-row site-account" data-rail-row="account">
-          <span className="site-slot" data-rail-icon="account">
-            {user ? <span className="site-glyph site-ring-avatar"><Avatar /><Count n={unread} /></span>
-              : <span className="site-glyph site-ring"><LogIn className="h-5 w-5" aria-hidden /></span>}
-          </span>
-          {!user && <b className="site-word" aria-hidden>{t('account.signIn')}</b>}
-        </button>
-      </PopoverTrigger>
-      <PopoverContent side="right" align="end" sideOffset={10} data-light={data.light ? '' : undefined}
-        className={`site-pop ${view === 'inbox' ? 'w-[400px]' : 'w-[300px]'} max-w-[calc(100vw-16px)] p-0 overflow-hidden`}>
-        <AccountContent close={() => onOpen(false)} onView={setView} />
-      </PopoverContent>
-    </Popover>
+    <>
+      <button ref={button} type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={!!open} aria-controls={id} data-state={open ? 'open' : 'closed'}
+        onPointerEnter={warm} onFocus={warm} onClick={() => setOpen(!open)} className="site-row site-account" data-rail-row="account">
+        <span className="site-slot" data-rail-icon="account">
+          {user ? <span className="site-glyph site-ring-avatar"><Avatar /><Count n={unread} /></span>
+            : <span className="site-glyph site-ring"><LogIn className="h-5 w-5" aria-hidden /></span>}
+        </span>
+        {!user && <b className="site-word" aria-hidden>{t('account.signIn')}</b>}
+      </button>
+      {open !== null && <AccountPopover button={button} id={id} open={open} onOpen={setOpen} />}
+    </>
   );
 }
 

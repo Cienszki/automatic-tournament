@@ -2,15 +2,18 @@
 
 // The bell in the old navbar: the account's notifications. Opening it marks everything read (what
 // was new stays highlighted until it closes). Its polling and its panel are the account's inbox
-// (src/features/accounts, `useInbox` and `InboxPanel`), which the new frame's account item uses too.
+// (src/features/accounts, `useInbox` and its panel), which the new frame's account item uses too.
 
+import dynamic from 'next/dynamic';
 import React, { useState } from 'react';
 import { Bell } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { NavLogin } from '@/components/auth/NavLogin';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { C } from '@/components/stats-lab/kit';
-import { InboxPanel, useInbox } from '@/features/accounts';
+import { loadInboxPanel, useInbox } from '@/features/accounts';
+
+const InboxPanel = dynamic(loadInboxPanel, { ssr: false });
 
 export function NotificationBell({ color }: { color?: string }) {
   const { user, loading } = useAuth();

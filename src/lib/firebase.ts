@@ -1,8 +1,7 @@
 
 import { initializeApp, getApp, getApps } from "firebase/app";
 import type { FirebaseApp } from "firebase/app";
-import type { Auth } from "firebase/auth";
-import { browserAuth } from "@/features/accounts";
+import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, Firestore } from "firebase/firestore";
 import { getStorage, FirebaseStorage } from "firebase/storage";
 import { getFunctions, Functions } from "firebase/functions";
@@ -30,8 +29,8 @@ if (typeof window !== 'undefined') {
   // should have caught this already via the check in next.config.ts.
   try {
     app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-    // The same Auth instance the shell uses (src/features/accounts), so a sign-in is seen by both.
-    auth = browserAuth();
+    // One app has one Auth: the shell (src/features/accounts) gets this same one, so both see a sign-in.
+    auth = getAuth(app);
     auth.tenantId = null;
     db = getFirestore(app);
     storage = getStorage(app);

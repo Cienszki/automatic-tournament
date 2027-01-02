@@ -12,9 +12,9 @@
 import dynamic from 'next/dynamic';
 import { Suspense, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { PackFinder } from '@/components/card-lab/PackFinder';
 import { PageAtmosphere } from '@/components/ui/PageAtmosphere';
 import { TournamentRedirect } from '@/components/tournament/TournamentRedirect';
+import { useAuth } from '@/context/AuthContext';
 import { useTournament } from '@/context/TournamentContext';
 import { TournamentBackground, type ChromeImages } from '@/features/tournaments';
 import { parsePath } from '../domain/places';
@@ -27,6 +27,8 @@ import { Rail } from './Rail';
 import { Tips } from './Tips';
 
 const SearchDialog = dynamic(() => import('./SearchDialog'), { ssr: false });
+/** Packs are hidden only for signed-in visitors: a guest never loads what draws them. */
+const PackFinder = dynamic(() => import('@/components/card-lab/PackFinder').then((m) => m.PackFinder), { ssr: false });
 
 /** Search is loaded the first time it opens, and stays. */
 function SearchHost() {
@@ -68,6 +70,7 @@ function ProgressLine() {
 export function FrameRoot({ background, sheet, children }: { background: ChromeImages['background']; sheet?: ReactNode; children: ReactNode }) {
   const { data, go } = useFrame();
   const { tournament, theme } = useTournament();
+  const { user } = useAuth();
   const root = useRef<HTMLDivElement>(null);
   useBackCloses();
   useEffect(() => {
@@ -106,7 +109,7 @@ export function FrameRoot({ background, sheet, children }: { background: ChromeI
       <ErrorBoundary key={tournament?.slug} section="match">{sheet}</ErrorBoundary>
       <FrameKeys />
       <SearchHost />
-      <PackFinder />
+      {user && <PackFinder />}
       <Tips root={root} />
       {/* The redirect to a newer edition reads the query (`?noredirect=1`), which a static page only
           knows in the browser; it renders nothing (FEATURES row 7). */}

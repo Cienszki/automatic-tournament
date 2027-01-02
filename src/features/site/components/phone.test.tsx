@@ -20,7 +20,7 @@ const nav = vi.hoisted(() => ({ path: '/pdl-s2/schedule', push: vi.fn(), replace
 vi.mock('next/navigation', () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push, replace: nav.replace, prefetch: nav.prefetch, refresh: vi.fn() }) }));
 const auth = vi.hoisted(() => ({
   user: null as null | { uid: string; getIdToken: () => Promise<string>; displayName: string }, loading: false, discordLogin: true as boolean | null, admin: false,
-  signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn(), signOut: vi.fn(), connectSteam: vi.fn(),
+  prepareSignIn: vi.fn(), signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn(), signOut: vi.fn(), connectSteam: vi.fn(),
 }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('@/lib/auth', () => ({ checkIfAdmin: async () => auth.admin }));

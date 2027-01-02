@@ -6,7 +6,7 @@ import pl from '../../../../../messages/pl.json';
 import { EXAMPLE_QUESTIONS } from '../../domain/examples';
 import { buildRulebook } from '../../domain/rulebook';
 
-const auth = vi.hoisted(() => ({ user: null as { getIdToken: () => Promise<string> } | null, loading: false, discordLogin: true, signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn() }));
+const auth = vi.hoisted(() => ({ user: null as { getIdToken: () => Promise<string> } | null, loading: false, discordLogin: true, prepareSignIn: vi.fn(), signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn() }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('@/features/site/frame', () => ({
   useFrame: () => ({ data: { tournamentId: 't1' }, href: (p: { kind: string; section?: string }) => `/liga/${p.kind}${p.section ? `/${p.section}` : ''}` }),

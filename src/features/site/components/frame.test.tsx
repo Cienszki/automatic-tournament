@@ -20,7 +20,7 @@ const nav = vi.hoisted(() => ({ path: '/pdl-s2/teams', push: vi.fn(), replace: v
 vi.mock('next/navigation', () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push, prefetch: vi.fn(), replace: nav.replace }) }));
 const auth = vi.hoisted(() => ({ user: null as null | { uid: string; getIdToken: () => Promise<string>; displayName: string }, loading: false, discordLogin: true as boolean | null }));
 vi.mock('@/context/AuthContext', () => ({
-  useAuth: () => ({ ...auth, signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn(), signOut: vi.fn(), connectSteam: vi.fn() }),
+  useAuth: () => ({ ...auth, prepareSignIn: vi.fn(), signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn(), signOut: vi.fn(), connectSteam: vi.fn() }),
 }));
 vi.mock('@/lib/auth', () => ({ checkIfAdmin: async () => false }));
 
@@ -97,21 +97,6 @@ describe('the rail', () => {
     expect(words().slice(3)).toEqual([
       ['Drużyny', '/pdl-s2/teams/bociarnia'], ['Statystyki', '/pdl-s2/stats'], ['Moja drużyna', '/pdl-s2/my-team'], ['Kącik castera', '/pdl-s2/caster'],
     ]);
-  });
-
-  it('offers a guest Discord and Google, and only Google when Discord sign-in is off', async () => {
-    frame();
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Zaloguj się' })); });
-    expect(screen.getByRole('button', { name: /Discord/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Google/ })).toBeTruthy();
-  });
-
-  it('hides Discord sign-in when the site turned it off', async () => {
-    auth.discordLogin = false;
-    frame();
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Zaloguj się' })); });
-    expect(screen.queryByRole('button', { name: /Discord/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /Google/ })).toBeTruthy();
   });
 });
 

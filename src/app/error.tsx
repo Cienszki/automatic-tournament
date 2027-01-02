@@ -2,10 +2,14 @@
 
 import { useEffect } from 'react';
 import { AlertTriangle, RefreshCw, Home, Bug } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTranslations } from 'next-intl';
 import { reportError } from '@/lib/error-reporting';
+
+// Every page carries this one, so its card and buttons are written out instead of taken from
+// src/components/ui, whose class merger alone is 9 kB (WP-11).
+const BUTTON = 'inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0';
+const MAIN = `${BUTTON} h-11 px-8 bg-primary text-primary-foreground hover:bg-primary/90`;
+const OTHER = `${BUTTON} h-10 px-4 py-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground`;
 
 export default function Error({
   error,
@@ -30,47 +34,35 @@ export default function Error({
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 to-orange-100 dark:from-gray-900 dark:to-gray-800 px-4">
-      <Card className="w-full max-w-md text-center shadow-xl">
-        <CardHeader className="space-y-4">
+      <div className="w-full max-w-md rounded-lg border bg-card text-center text-card-foreground shadow-xl">
+        <div className="flex flex-col space-y-4 p-6">
           <div className="flex justify-center">
             <AlertTriangle className="w-16 h-16 text-red-500" />
           </div>
-          <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <div className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
             {t('heading')}
-          </CardTitle>
-          <CardDescription className="text-gray-600 dark:text-gray-400">
+          </div>
+          <div className="text-sm text-gray-600 dark:text-gray-400">
             {t('description')}
-          </CardDescription>
-        </CardHeader>
+          </div>
+        </div>
         
-        <CardContent className="space-y-4">
+        <div className="space-y-4 p-6 pt-0">
           <div className="space-y-3">
-            <Button 
-              onClick={reset} 
-              className="w-full" 
-              size="lg"
-            >
+            <button type="button" onClick={reset} className={MAIN}>
               <RefreshCw className="w-4 h-4 mr-2" />
               {t('tryAgain')}
-            </Button>
+            </button>
             
-            <Button 
-              variant="outline" 
-              className="w-full"
-              onClick={() => window.location.href = '/'}
-            >
+            <button type="button" onClick={() => { window.location.href = '/'; }} className={OTHER}>
               <Home className="w-4 h-4 mr-2" />
               {t('homePage')}
-            </Button>
+            </button>
             
-            <Button 
-              variant="outline" 
-              className="w-full text-sm"
-              onClick={handleReport}
-            >
+            <button type="button" onClick={handleReport} className={OTHER}>
               <Bug className="w-4 h-4 mr-2" />
               {t('reportBug')}
-            </Button>
+            </button>
           </div>
           
           {process.env.NODE_ENV === 'development' && (
@@ -86,8 +78,8 @@ export default function Error({
               </details>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

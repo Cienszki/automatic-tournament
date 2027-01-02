@@ -3,7 +3,6 @@ import localFont from 'next/font/local';
 import { NextIntlClientProvider } from 'next-intl';
 import './globals.css';
 import { siteUrl } from '@/platform/origins';
-import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from '@/context/AuthContext';
 import { TimeProvider } from '@/context/TimeContext';
 import { TournamentProvider } from '@/context/TournamentContext';
@@ -11,6 +10,7 @@ import { neonBines } from '@/app/fonts';
 import { defaultLocale } from '@/i18n/config';
 import { flatThemeCssVariables } from '@/features/tournaments';
 import { LETNIA_THEME } from '@/lib/themes';
+import { Toasts } from '@/ui/Toasts';
 
 // Served from our own files, not next/font/google, so a build downloads nothing (WP-03). The
 // files are public/fonts/space-mono cut to Latin and Latin Extended, which covers Polish.
@@ -87,7 +87,7 @@ export default async function RootLayout({
             <TournamentProvider>
               <TimeProvider>
                 {children}
-                <Toaster />
+                <Toasts />
               </TimeProvider>
             </TournamentProvider>
           </AuthProvider>

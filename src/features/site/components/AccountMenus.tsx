@@ -6,14 +6,17 @@
 // list, mute with "Cofnij", Discord settings), Steam, Panel organizatora, Kącik castera, Prywatność
 // and Wyloguj.
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ChevronLeft, ExternalLink, Mic, Settings2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { DiscordMark, GoogleMark } from '@/components/auth/BrandMarks';
-import { InboxPanel, type InboxState } from '@/features/accounts';
+import { loadInboxPanel, type InboxState } from '@/features/accounts';
 import { useAuth } from '@/context/AuthContext';
 import { useFrame } from './frame-context';
+
+const InboxPanel = dynamic(loadInboxPanel, { ssr: false });
 
 export const InboxContext = createContext<InboxState | null>(null);
 
@@ -21,8 +24,9 @@ export const Count = ({ n }: { n: number }) => (n > 0 ? <span className="site-co
 
 function SignInMenu({ close, phone }: { close: () => void; phone: boolean }) {
   const t = useTranslations('site');
-  const { signInWithDiscord, signInGoogleDirect, discordLogin } = useAuth();
+  const { signInWithDiscord, signInGoogleDirect, discordLogin, prepareSignIn } = useAuth();
   const { href } = useFrame();
+  useEffect(prepareSignIn, [prepareSignIn]);
   return (
     <div className="site-menu-pad">
       {!phone && <p className="site-menu-note">{t('account.signInWith')}</p>}
@@ -44,6 +48,8 @@ function AccountMenu({ close, openInbox }: { close: () => void; openInbox: () =>
   const { user, signOut, connectSteam } = useAuth();
   const { href, visitor } = useFrame();
   const inbox = useContext(InboxContext);
+  // One click away from here.
+  useEffect(() => { void loadInboxPanel(); }, []);
   const link = (to: Parameters<typeof href>[0], label: React.ReactNode) => (
     <Link href={href(to)} prefetch={false} onClick={close} className="site-menu-row">{label}</Link>
   );

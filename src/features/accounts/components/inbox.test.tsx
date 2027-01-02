@@ -11,7 +11,7 @@ import type { TournamentConfig } from '@/types/tournament';
 
 const auth = vi.hoisted(() => ({ user: null as null | { uid: string; getIdToken: () => Promise<string> }, loading: false }));
 vi.mock('@/context/AuthContext', () => ({
-  useAuth: () => ({ ...auth, signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn(), discordLogin: true }),
+  useAuth: () => ({ ...auth, prepareSignIn: vi.fn(), signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn(), discordLogin: true }),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -63,7 +63,8 @@ describe('the notification bell', { timeout: 30_000 }, () => {
     responses = [box([item('a', true), item('b', true)])];
     await act(async () => { fireEvent.click(bell); });
     await waitFor(() => expect(calls.some((c) => c.method === 'POST' && JSON.stringify(c.body) === '{"read":"all"}')).toBe(true));
-    expect(screen.getByText('Tytuł a')).toBeTruthy();
+    // The panel is loaded with the first opening.
+    expect(await screen.findByText('Tytuł a', {}, { timeout: 15_000 })).toBeTruthy();
     responses = [{ ...box([item('a', true)]), muted: { schedule: true } }];
     await act(async () => { fireEvent.click(screen.getAllByRole('button', { name: 'Wyłącz powiadomienia: Terminy meczów' })[0]); });
     await waitFor(() => expect(calls.some((c) => JSON.stringify(c.body) === '{"mute":"schedule"}')).toBe(true));

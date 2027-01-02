@@ -3,13 +3,14 @@
 // Before the first pack: rivals and the ranking see a name, so an account without its own nick
 // and without Discord picks one here (saved to the account through /api/account) or links Discord.
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { C, ink, mix, useHeaderFont } from '@/components/stats-lab/kit';
 
 export function NameStep({ onDone, compact = false }: { onDone: () => void; compact?: boolean }) {
-  const { user, linkDiscord, discordLogin } = useAuth();
+  const { user, linkDiscord, discordLogin, prepareSignIn } = useAuth();
+  useEffect(prepareSignIn, [prepareSignIn]);
   const font = useHeaderFont();
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);

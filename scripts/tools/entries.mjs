@@ -142,7 +142,7 @@ export const API = {
   '/api/register-pdl-team': { callers: ['src/app/[tournamentSlug]/(legacy)/register/page.tsx'], reason: 'registration of a team' },
 
   // ── Notifications ──
-  '/api/inbox': { callers: ['src/features/accounts/components/inbox.tsx'], reason: "the account's notifications: the old navbar's bell and the frame's account item" },
+  '/api/inbox': { callers: ['src/features/accounts/components/use-inbox.ts'], reason: "the account's notifications: the old navbar's bell and the frame's account item" },
   '/api/notify': { callers: ['src/components/admin/NotifyPrompt.tsx', 'src/components/team/MyTeamView.tsx'], reason: 'event hints from pages that write to Firestore themselves' },
   '/api/notify/off': { callers: ['src/server/notify/mute.ts'], external: 'the turn-off link in Discord direct messages', reason: 'turns one kind of notification off from a Discord message' },
 

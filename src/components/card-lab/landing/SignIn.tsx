@@ -3,7 +3,7 @@
 // The signed-out cards page: the headline and both ways in on the left, every card of the tournament
 // drifting past on the right.
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/context/AuthContext';
 import { useTournament } from '@/context/TournamentContext';
@@ -15,7 +15,8 @@ import { DiscordMark, GoogleMark } from '@/components/auth/BrandMarks';
 
 /** Both ways in at once, in the providers' own colours */
 export function LoginButtons() {
-  const { signInWithDiscord, signInGoogleDirect, discordLogin } = useAuth();
+  const { signInWithDiscord, signInGoogleDirect, discordLogin, prepareSignIn } = useAuth();
+  useEffect(prepareSignIn, [prepareSignIn]);
   const btn = 'h-[62px] px-9 text-[17px] rounded-[8px] flex items-center justify-center gap-3 font-semibold transition-[filter,transform] hover:brightness-110 active:scale-[0.98]';
   return (
     <div className="flex gap-3">
