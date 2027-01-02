@@ -3,11 +3,11 @@
 // that only looks like a slug (`ub-r1-p3`) opens the match, and the browser goes on to its readable address.
 
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { matchPlace, matchTitle, stepOf } from '@/features/schedule';
 import { hrefOf } from '@/features/site';
 import { Moved } from '@/features/site/frame';
+import { nothingHere } from '../../../load-shell';
 import { loadMatch } from '../load';
 import type { MatchProps } from '../sheet';
 import { StepPage } from '../../step-page';
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: MatchProps): Promise<Metadata
 export default async function UnderMatchPage({ params }: MatchProps) {
   const { tournamentSlug, matchId } = await params;
   const found = await loadMatch(tournamentSlug, matchId);
-  if (!found) notFound();
+  if (!found) return nothingHere();
   const { view, m } = found;
   return (
     <>

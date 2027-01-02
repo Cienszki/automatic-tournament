@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Prep } from '@/features/draft-prep/components/Prep';
 import { hrefOf } from '@/features/site';
 import { Moved } from '@/features/site/frame';
 import { tournamentHref } from '@/features/tournaments';
+import { nothingHere } from '../../../../load-shell';
 import { loadPrep } from '../../load';
 
 export const dynamic = 'force-static';
@@ -29,14 +29,14 @@ async function pairOf({ params }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const pair = await pairOf(props);
-  if (!pair) notFound();
+  if (!pair) return nothingHere();
   const t = await getTranslations({ locale: pair.shell.locale, namespace: 'matchPrep' });
   return { title: `${pair.us.name} ${t('versus')} ${pair.them.name} – ${t('title')}` };
 }
 
 export default async function PrepPairPage(props: Props) {
   const pair = await pairOf(props);
-  if (!pair) notFound();
+  if (!pair) return nothingHere();
   setRequestLocale(pair.shell.locale);
   if (!pair.own) return <Moved to={hrefOf(tournamentHref(pair.shell), { kind: 'prep', pair: [pair.us.slug, pair.them.slug] })} />;
   return <Prep us={pair.us} them={pair.them} />;

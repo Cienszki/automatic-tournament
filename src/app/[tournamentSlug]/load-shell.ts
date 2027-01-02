@@ -5,8 +5,23 @@ import 'server-only';
 import { notFound } from 'next/navigation';
 import { cache, type ReactNode } from 'react';
 import { getPublicTournamentShell } from '@/features/tournaments/queries';
+import { countMadeUp } from '@/platform/http';
 
-export const loadShell = cache(getPublicTournamentShell);
+/** A page asks from its metadata, its layouts and itself; that is one made-up address. */
+const madeUp = cache(() => countMadeUp());
+
+export const loadShell = cache(async (slug: string) => {
+  const shell = await getPublicTournamentShell(slug);
+  // Every page of a made-up tournament ends here; its 404 is stored, so it is counted.
+  if (!shell) await madeUp();
+  return shell;
+});
+
+/** In place of `notFound()` in a page whose address holds a name: `if (!found) return nothingHere();` */
+export async function nothingHere(): Promise<never> {
+  await madeUp();
+  notFound();
+}
 
 /**
  * The layout of an old page of something the organizer switches on: a 404 where it is off, which leaves no trace

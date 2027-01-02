@@ -2,10 +2,9 @@
 // of one who left the team leads to the team; old addresses with ids are answered in ../../../../team.
 
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { Moved } from '@/features/site/frame';
 import { PlayerPanel } from '@/features/teams/view';
-import { loadShell } from '../../../../../load-shell';
+import { loadShell, nothingHere } from '../../../../../load-shell';
 import { loadPlayer } from '../../../load';
 
 // Kept as a page is (see ../../../page.tsx).
@@ -28,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PlayerPage({ params }: Props) {
   const { tournamentSlug, teamId, playerId } = await params;
   const found = await loadPlayer(tournamentSlug, teamId, playerId);
-  if (!found) notFound();
+  if (!found) return nothingHere();
   if ('moved' in found) return <Moved to={found.moved} />;
   const { page, faces, fits } = found.data;
   return <PlayerPanel page={page} faces={faces} fits={fits} />;

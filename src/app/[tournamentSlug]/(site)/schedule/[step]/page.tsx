@@ -4,12 +4,12 @@
 // redirect may be kept.
 
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { hrefOf } from '@/features/site';
 import { Moved } from '@/features/site/frame';
 import { stepAt, stepName } from '@/features/schedule';
 import { StepScreen } from '@/features/schedule/view';
+import { nothingHere } from '../../../load-shell';
 import { loadSchedule } from '../load';
 
 export const dynamic = 'force-static';
@@ -25,7 +25,7 @@ async function load({ params }: Props) {
   const { tournamentSlug, step: key } = await params;
   const data = await loadSchedule(tournamentSlug);
   const step = data && stepAt(data.view.steps, key);
-  if (!step) notFound();
+  if (!step) return nothingHere();
   setRequestLocale(data.shell.locale);
   return { ...data, step, key };
 }

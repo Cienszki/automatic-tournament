@@ -16,6 +16,8 @@ export async function register() {
 // Errors thrown while rendering a page or running a route handler.
 export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {
   if (!process.env.SENTRY_DSN_WEB?.trim()) return;
+  // Said once by the limit itself (platform/http/made-up.ts), not once for every made-up address.
+  if (error instanceof Error && error.name === 'TooManyMadeUpAddresses') return;
   const Sentry = await import('@sentry/nextjs');
   const slug = tournamentSlugFromRoute(context.routePath, request.path);
   Sentry.withScope((scope) => {
