@@ -91,20 +91,22 @@ Rules for this level: each test creates what it needs and does not depend on ano
 
 ### Level 7. Performance
 
-Budgets, measured by Lighthouse CI on a production build with seeded data, phone profile, for the home page, teams, schedule and one team page:
+**Built in WP-11** (`spikes/WP-11.md`): `npm run budgets` on a production build with the seed, in CI's job `budgets`, with Playwright and the browser's own protocol instead of Lighthouse CI. Every number is in one file, `scripts/measure/budget-table.ts`.
 
-| Measure | Budget | Today |
-|---|---|---|
-| Content in the first HTML response | yes, every public page | none |
-| Largest Contentful Paint | under 2.5 s | 7.0 s (January 2026) |
-| First Load JS, public page | under 200 kB | 243-489 kB |
-| Layout shift | under 0.1 | not measured |
-| Time to first byte from the CDN, staging | under 300 ms | about 300 ms for an empty shell |
-| Database work per cached page view | none | 10 or more Firestore reads |
-| Firestore SDK in the browser | not loaded on any page | loaded on every page |
+| Measure | Budget | Before WP-11 | WP-11 |
+|---|---|---|---|
+| Content in the first HTML response | yes, eight main pages | yes | yes |
+| Largest Contentful Paint, slow phone, median | under 2.5 s; Statystyki's Przegląd 6 s (five large heroes) | 1.4 to 1.6 s; 11.1 s | 1.0 to 1.4 s; 5.0 s |
+| First Load JS, public page | each page's own, 173 to 207 kB; Przygotowanie 225 and 235; the old games 305. The aim stays 200 | 334 to 416 kB | 168 to 202; 220 and 230; 300 |
+| Requests to the site, cold view, without pictures | 26 to 35 a page | 43 to 93 | 24 to 33 |
+| A move, without pictures | 4 to 7 requests, 25 to 51 kB; into Statystyki 14 and 70 | up to 29 and 324 kB | 3 to 6; 12 and 63 |
+| Layout shift | under 0.1 | 0 | 0 |
+| Work on a cached page view | the second answer is from the store, with `s-maxage`; a guest's page asks for no data | yes | yes |
+| Firestore, Storage and Functions in the browser | on no page but the old ones named in the table, seen in the built files | on no moved page | the same, now checked |
+| Time to first byte from the CDN, staging | under 300 ms | measured on staging, not in CI | |
 
-- CI fails a pull request that breaks a budget. Budgets start at today's values for pages not yet converted and tighten as each page is converted.
-- The bundle check lists the largest modules, so a new dependency in the shared bundle is seen in review.
+- CI fails a pull request that breaks a budget, and names the page, the measure, the value and the budget. Old pages have today's value and may not grow. A budget far above its value is named too, so that it is lowered.
+- The run's summary page and its artifact list the largest modules, so a new dependency in the shared bundle is seen in review.
 - Real-user web vitals from production are the final measure (ADR-13).
 
 The headless browser cannot run in the local agent sandbox (S0 found this). Levels 6 to 8 therefore run in GitHub Actions, and a developer runs them locally with `npm run e2e`.

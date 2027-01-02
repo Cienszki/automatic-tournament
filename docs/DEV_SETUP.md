@@ -49,6 +49,28 @@ Their images are on the old site's bucket, so a build shows the originals (a bac
 | `LEGACY_ORIGIN` | the old site's address; unset means nothing is forwarded | unset | the old site's hosting address |
 | `LEGACY_SLUGS` | comma-separated slugs the old site still serves; they are forwarded whole | unset | every captured slug that is not imported into staging |
 
+**Performance budgets** (WP-11, `scripts/measure/budget-table.ts`, `docs/overhaul/spikes/WP-11.md`). CI runs them; here:
+
+```bash
+npm run budgets:build                                  # a production build that says what its files are made of
+npm run budgets                                        # every page's script against its budget, a few seconds
+npm run dev:local -- --start --port 3108               # serve it (npm run db:seed first)
+npm run budgets -- --base http://localhost:3108 --channel msedge    # and the pages in a browser, two minutes
+```
+
+The report is in `.local/budgets`. Run the last one alone: paint times of a busy computer are not the page's. After `db:seed`, delete `.next/cache/fetch-cache`.
+
+**Flow 1** (`scripts/smoke/shell.config.ts` says how to run it) has all its data after `npm run db:seed`, `npm run db:seed -- --only seed-lan --phase seed-lan=registration --facts none`, `npm run db:moment -- --tournament seed-grupy --every` and `npm run db:moment -- --tournament seed-swiss --at finished`, with `SHELL_SIGNUPS=seed-lan`. This is what CI does.
+
+**Limits by address** (`src/platform/http/client-address.ts`). On Vercel nothing is to be set. Two optional variables, read at run time:
+
+| Variable | Meaning |
+|---|---|
+| `CLIENT_ADDRESS_HEADER` | on a host that is not Vercel: the header in which its own proxy writes the visitor's address. Name only one that the proxy always overwrites or appends to |
+| `VISITOR_PROXY_SECRET` | 32 characters or more, the same in the site that forwards visitors to this one. That site then sends it in `x-visitor-proxy` and the visitor's address in `x-visitor-address` |
+
+Without them every caller of unknown address shares one limit, as on a developer's computer.
+
 **The ops endpoints** (WP-07, `src/platform/ops/`). `PLATFORM_OPS_SECRET` switches on two endpoints for the measuring scripts and operators: `POST /api/platform/ops/invalidate` (body `{"slug": "pdl-s2"}` for the whole tournament, or with `"change": "teams"` for one kind; an audited command) and `GET /api/platform/ops/probe?slug=pdl-s2` (timed database reads, never cached). Callers send `Authorization: Bearer <secret>`. Without the variable, or with a value shorter than 32 characters, both answer 404; a wrong secret gets 401. The secret gives a system actor that may only invalidate caches and read the probe. Make one with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` and give the same value to the scripts (`--secret`, or `PLATFORM_OPS_SECRET` in their environment): `ttfb.ts --slug`, `invalidation.ts` and `concurrency.ts` use them. They replace the hosting trial's endpoints under `/api/platform/trial/` (behind `PLATFORM_TRIAL_SECRET`), removed on 2026-11-24.
 
 **Sign-in for the new platform's routes.** Commands verify the Firebase ID token against the project in `FIREBASE_PROJECT_ID`, else `NEXT_PUBLIC_FIREBASE_PROJECT_ID` (`src/platform/auth/token.ts`); without either, a request that carries a token fails with 500 and anonymous requests still work.
