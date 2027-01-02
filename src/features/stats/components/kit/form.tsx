@@ -11,6 +11,11 @@ import '../stats.css';
 
 /** From this width of the page's own column on, the computer's form (stats.css has the same number). */
 const WIDE = 1024;
+/**
+ * The same by the window, for a picture asked for before there is a layout: beside the page's column stand
+ * the rail (72 px) and the two gutters (24 px each), on a touch screen the gutters alone (site.css).
+ */
+export const WIDE_WINDOW = '(min-width: 1144px) and (hover: hover), (min-width: 1072px) and (hover: none)';
 
 type Form = 'both' | 'wide' | 'slim';
 const FormContext = createContext<{ form: Form; w: number | null; h: number | null }>({ form: 'both', w: null, h: null });

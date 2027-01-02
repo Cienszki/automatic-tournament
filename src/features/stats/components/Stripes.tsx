@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { HeroFigure } from '@/ui/hero-figure';
 import type { SeriesPick } from '../domain/views/team-of-the-week';
-import { Slim, Wide } from './kit/form';
+import { Slim, Wide, WIDE_WINDOW } from './kit/form';
 import { roleKey } from './kit/Fan';
 import { Crest, Face, Fit, To, usePlaces } from './kit/parts';
 import { useNumbers, useStatistic, useStats, useWords, vars } from './stats-context';
@@ -15,25 +15,24 @@ import './stripes.css';
 
 export interface StripePick { role: string; best: SeriesPick }
 
-export function Stripes({ picks }: { picks: StripePick[] }) {
+/** `form`: for a page that stands in one form already, so that the other one's pictures are not asked for. */
+export function Stripes({ picks, form }: { picks: StripePick[]; form?: 'wide' | 'slim' }) {
   const top = picks.reduce((a, p, i) => (p.best.points > picks[a].best.points ? i : a), 0);
   const [on, setOn] = useState(top);
   return (
     <>
-      <Wide>
+      {form !== 'slim' && <Wide>
         <div className="fives">
           <div className="fives-row" style={vars({ '--n': picks.length })}>
             {picks.map((p, k) => <Stripe key={p.role} pick={p} k={k} on={on} enter={() => setOn(k)} />)}
           </div>
         </div>
-      </Wide>
-      <Slim><div className="fives-slim">{picks.map((p, i) => <SlimStripe key={p.role} pick={p} top={i === top} />)}</div></Slim>
+      </Wide>}
+      {form !== 'wide' && <Slim><div className="fives-slim">{picks.map((p, i) => <SlimStripe key={p.role} pick={p} top={i === top} />)}</div></Slim>}
     </>
   );
 }
 
-/** Where the stripes stand beside each other (`Wide`), for the browser's choice before there is a layout. */
-const COMPUTER = '(min-width: 1024px) and (hover: hover)';
 const WHITE = '!text-white';
 
 function Stripe({ pick: { role, best }, k, on, enter }: { pick: StripePick; k: number; on: number; enter: () => void }) {
@@ -51,7 +50,7 @@ function Stripe({ pick: { role, best }, k, on, enter }: { pick: StripePick; k: n
       style={{ zIndex: k, ...vars({ '--k': k, '--past': k > on ? 1 : 0, '--c': team?.color ?? 'var(--accent)' }) }}>
       <span className="five-in">
         {/* The hero, close up in a closed stripe; an open one gives it the right half. */}
-        {best.hero > 0 && <span className="five-hero"><HeroFigure heroId={best.hero} width={1080} face={[0.5, 0.27]} zoom={1.02} lead={open} only={COMPUTER} /></span>}
+        {best.hero > 0 && <span className="five-hero"><HeroFigure heroId={best.hero} width={1080} face={[0.5, 0.27]} zoom={1.02} lead={open} only={WIDE_WINDOW} /></span>}
         <span className="five-veil" />
         <span className="five-role"><Fit text={s(`role.${roleKey(role)}`)} max={15} min={8} className={WHITE} /></span>
         <span className="five-fold five-shut" data-off={open ? '' : undefined}>

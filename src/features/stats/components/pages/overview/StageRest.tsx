@@ -76,7 +76,7 @@ export function StageWeek({ view: { week }, slim }: StageProps) {
         <span className="week-title"><Big text={words(week.key).label} min={14} /></span>
         <Kicker>{t('overview.bestSeries')}</Kicker>
       </StageHead>
-      <Stripes picks={week.positions} />
+      <Stripes picks={week.positions} form={slim ? 'slim' : 'wide'} />
     </>
   );
 }
