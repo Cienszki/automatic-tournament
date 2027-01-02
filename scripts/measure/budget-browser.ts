@@ -49,8 +49,8 @@ export async function checkPages(browser: Browser, base: string, runs: number): 
     rows.push({ page: label(page), measure: `kB without pictures on a ${device}`, value: own.kB, budget: page.kB, unit: 'kB' });
     rows.push({ page: label(page), measure: `pictures on a ${device}`, value: pictures(cost), budget: page.pictures, fixed: true });
     rows.push({ page: label(page), measure: `requests to other hosts on a ${device}`, value: cost.elsewhere, budget: page.elsewhere, fixed: true });
-    const asked = cost.seen.filter((s) => s.kind === 'data' || s.url.startsWith('/api/')).map((s) => s.url);
-    if (asked.length) faults.push(`Requests of a guest: ${label(page)} asks the server for ${asked.join(', ')} on a ${device}`);
+    const asked = cost.seen.filter((s) => ['data', 'page', 'prefetch'].includes(s.kind) || s.url.startsWith('/api/')).map((s) => s.url);
+    if (asked.length) faults.push(`Nothing asked for it: ${label(page)} fetches ${asked.join(', ')} on a ${device}`);
   }
   tables.push('## A cold view', table(['Page', 'Device', 'All requests', 'Without pictures', 'Budget', 'kB without pictures', 'Budget', 'Pictures', 'Budget', 'Other hosts', 'Budget', 'Of them'],
     views.map(({ page, device, cost }) => {

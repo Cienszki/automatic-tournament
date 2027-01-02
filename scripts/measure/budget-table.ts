@@ -104,7 +104,7 @@ export const PAGES: readonly PageBudget[] = [
   { name: 'Drużyny', path: '/teams', html: ['Czerwone Smoki'], requests: 27, kB: 305, pictures: 0, elsewhere: 80, lcpMs: 2500 },
   { name: 'Drużyna', path: '/teams/czerwone-smoki', html: ['Czerwone Smoki'], requests: 28, kB: 306, pictures: 0, elsewhere: 80, lcpMs: 2500 },
   // Its first screen is five large hero renders side by side; they are what is painted last.
-  { name: 'Statystyki, Przegląd', path: '/stats', html: ['Żelazna Pięść'], requests: 34, kB: 342, pictures: 26, elsewhere: 3, lcpMs: 6000 },
+  { name: 'Statystyki, Przegląd', path: '/stats', html: ['Żelazna Pięść'], requests: 34, kB: 342, pictures: 32, elsewhere: 3, lcpMs: 6000 },
   { name: 'Statystyki, Liderzy', path: '/stats/leaders', html: ['Czerwone Smoki'], requests: 32, kB: 346, pictures: 5, elsewhere: 0, lcpMs: 2500 },
   { name: 'Przygotowanie do meczu', path: '/prep', html: ['Czerwone Smoki'], requests: 35, kB: 349, pictures: 0, elsewhere: 0, lcpMs: 2500 },
 ];

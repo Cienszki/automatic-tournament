@@ -82,6 +82,10 @@ export class Requests {
 
 async function openPage(context: BrowserContext, base: string): Promise<{ page: Page; cdp: CDPSession; requests: Requests }> {
   const page = await context.newPage();
+  // A new page's pointer is in the corner at 0,0, where the link to Start is, and a browser may or may not
+  // tell the page so: a link that is pointed at fetches its page.
+  const size = page.viewportSize();
+  if (size) await page.mouse.move(size.width - 2, size.height - 2);
   const cdp = await context.newCDPSession(page);
   return { page, cdp, requests: await Requests.listen(cdp, new URL(base).origin) };
 }
