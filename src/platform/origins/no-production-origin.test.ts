@@ -52,7 +52,7 @@ describe('production origin', () => {
       });
     }
     expect(offenders).toEqual([]);
-  });
+  }, 60_000); // it reads every file of the repository
 
   it('every allowed path still exists, so the list cannot go stale', () => {
     const files = trackedFiles();
