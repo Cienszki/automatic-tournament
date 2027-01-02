@@ -74,9 +74,11 @@ export class Bundle {
 
   kB(files: readonly string[]): number { return round(files.reduce((sum, f) => sum + this.size(f), 0) / 1000); }
 
+  modulesOf(file: string): string[] { return Object.values(this.report.files[file] ?? {}).flat().map((m) => m.name); }
+
   /** Modules of the data SDK that a page sends, or may load later. */
   dataSdk(page: Page): string[] {
-    return [...new Set([...page.first, ...page.later].flatMap((f) => Object.values(this.report.files[f] ?? {}).flat().map((m) => m.name)))].filter(isDataSdk);
+    return [...new Set([...page.first, ...page.later].flatMap((f) => this.modulesOf(f)))].filter(isDataSdk);
   }
 
   /**

@@ -1,0 +1,83 @@
+// What the budgets say about the site as a browser sees it: a cold view and a visit's moves, on a
+// running production build with the seed. Counts and bytes are the same in every run, so one run is
+// enough and pages are measured side by side; only the paint on a slow phone is repeated, alone.
+
+import type { Browser } from 'playwright';
+import { coldView, slowView, visit, type Cost, type Device } from './browser-views';
+import { median, missingWords, table, type Measured } from './budget-check';
+import { LAYOUT_SHIFT, MOVES, PAGES, TOURNAMENT, type PageBudget } from './budget-table';
+import { cacheVerdict, round, timedFetch } from './lib';
+
+export interface BrowserFindings { rows: Measured[]; faults: string[]; tables: string }
+
+const DEVICES: readonly Device[] = ['phone', 'computer'];
+const addressOf = (path: string) => `/${TOURNAMENT}${path}`;
+const label = (p: PageBudget) => `${p.name} (${addressOf(p.path)})`;
+/** Pictures come from Steam through the image optimizer, so their bytes are not ours to hold steady. */
+const withoutPictures = (c: Cost) => round(c.kB - (c.byKind.image?.kB ?? 0));
+const kinds = (c: Cost) => Object.entries(c.byKind).map(([kind, v]) => `${kind} ${v.requests}`).join(', ');
+
+/** The first HTML has the page's words, and the second answer comes from the store: no render, no database. */
+async function checkAnswers(base: string): Promise<string[]> {
+  const faults: string[] = [];
+  for (const page of PAGES) {
+    const url = `${base}${addressOf(page.path)}`;
+    const html = await (await fetch(url)).text();
+    const missing = missingWords(html, page.html);
+    if (missing.length) faults.push(`Content in the first HTML: ${label(page)} does not have "${missing.join('", "')}"`);
+    const second = await timedFetch(url);
+    if (cacheOf(second.headers) !== 'HIT' || !/s-maxage=\d+/.test(second.headers['cache-control'] ?? '')) {
+      faults.push(`Work on a cached view: ${label(page)} answers its second visitor from ${cacheVerdict(second)}, Cache-Control "${second.headers['cache-control'] ?? ''}"`);
+    }
+  }
+  return faults;
+}
+const cacheOf = (headers: Record<string, string>) => headers['x-nextjs-cache'] ?? headers['x-vercel-cache'] ?? '';
+
+export async function checkPages(browser: Browser, base: string, runs: number): Promise<BrowserFindings> {
+  const rows: Measured[] = [];
+  const faults = await checkAnswers(base);
+  const tables: string[] = [];
+
+  const views = await inGroups(3, PAGES.flatMap((page) => DEVICES.map((device) => ({ page, device }))), async ({ page, device }) =>
+    ({ page, device, cost: await coldView(browser, base, addressOf(page.path), device) }));
+  for (const { page, device, cost } of views) {
+    rows.push({ page: label(page), measure: `requests on a ${device}`, value: cost.requests, budget: page.requests });
+    rows.push({ page: label(page), measure: `kB without pictures on a ${device}`, value: withoutPictures(cost), budget: page.kB, unit: 'kB' });
+    const asked = cost.seen.filter((s) => s.kind === 'data' || s.url.startsWith('/api/')).map((s) => s.url);
+    if (asked.length) faults.push(`Requests of a guest: ${label(page)} asks the server for ${asked.join(', ')} on a ${device}`);
+  }
+  tables.push('## A cold view', table(['Page', 'Device', 'Requests', 'Budget', 'kB without pictures', 'Budget', 'Of them'],
+    views.map(({ page, device, cost }) => [page.name, device, cost.requests, page.requests, withoutPictures(cost), page.kB, kinds(cost)])));
+
+  const visits = await Promise.all(DEVICES.map((device) => visit(browser, base, ['', ...MOVES.map((m) => m.path)].map(addressOf), device)));
+  const moved = MOVES.flatMap((move, i) => DEVICES.map((device, d) => ({ move, device, cost: visits[d][i] })));
+  for (const { move, device, cost } of moved) {
+    rows.push({ page: `Move: ${move.name}`, measure: `requests on a ${device}`, value: cost.requests, budget: move.requests });
+    rows.push({ page: `Move: ${move.name}`, measure: `kB without pictures on a ${device}`, value: withoutPictures(cost), budget: move.kB, unit: 'kB' });
+  }
+  tables.push('## Moves of one visit', table(['Move', 'Device', 'Requests', 'Budget', 'kB without pictures', 'Budget', 'Of them'],
+    moved.map(({ move, device, cost }) => [move.name, device, cost.requests, move.requests, withoutPictures(cost), move.kB, kinds(cost)])));
+
+  const slow = [];
+  for (const page of PAGES) {
+    if (page.lcpMs === undefined) continue;
+    const seen = [];
+    for (let i = 0; i < runs; i++) seen.push(await slowView(browser, base, addressOf(page.path)));
+    const lcp = median(seen.map((s) => s.lcpMs));
+    const shift = median(seen.map((s) => s.cls));
+    rows.push({ page: label(page), measure: 'largest paint on a slow phone', value: lcp, budget: page.lcpMs, unit: 'ms', fixed: true });
+    rows.push({ page: label(page), measure: 'layout shift on a slow phone', value: shift, budget: LAYOUT_SHIFT, fixed: true });
+    if (shift > LAYOUT_SHIFT) faults.push(`What moved on ${label(page)}: ${seen[0].shifts.join('; ')}`);
+    slow.push([page.name, seen.map((s) => s.lcpMs).join(', '), lcp, page.lcpMs, seen.map((s) => s.cls).join(', '), seen[0].lcpElement.slice(0, 60)]);
+  }
+  tables.push(`## A slow phone, ${runs} runs`, table(['Page', 'Largest paint, ms', 'Median', 'Budget', `Layout shift (budget ${LAYOUT_SHIFT})`, 'The largest thing'], slow));
+  return { rows, faults, tables: tables.join('\n\n') };
+}
+
+/** Runs `size` at a time, answers in order. */
+async function inGroups<A, B>(size: number, items: readonly A[], one: (item: A) => Promise<B>): Promise<B[]> {
+  const out: B[] = [];
+  for (let i = 0; i < items.length; i += size) out.push(...await Promise.all(items.slice(i, i + size).map(one)));
+  return out;
+}

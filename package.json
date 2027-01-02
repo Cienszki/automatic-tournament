@@ -21,6 +21,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit && tsc --noEmit -p scripts/tools/capture/tsconfig.json && tsc --noEmit -p scripts/tools/card-sim/tsconfig.json && tsc --noEmit -p scripts/seed/tsconfig.json && tsc --noEmit -p scripts/smoke/tsconfig.json && tsc --noEmit -p scripts/import/tsconfig.json && tsc --noEmit -p scripts/measure/tsconfig.json",
+    "budgets": "tsx scripts/measure/budgets.ts",
+    "budgets:build": "node scripts/tools/build-offline.mjs --report",
     "check:unreachable": "node scripts/tools/unreachable.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/db/migrate.ts",
