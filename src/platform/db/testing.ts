@@ -92,7 +92,7 @@ export async function createServerDb(url: string, connections: number): Promise<
   const target = new URL(url);
   target.pathname = `/${name}`;
   await migrateDatabase(target.toString());
-  const client = postgres(target.toString(), { max: connections, prepare: false });
+  const client = postgres(target.toString(), scriptPoolOptions({ max: connections }));
   return {
     db: drizzleServer(client, { schema }),
     close: async () => {

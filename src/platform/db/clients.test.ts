@@ -78,6 +78,7 @@ describe('database clients', () => {
       'src/platform/db/__tests__/harness.ts',
       'src/platform/db/client.ts',
       'src/platform/db/migrations.ts',
+      'src/platform/db/testing.ts',
     ]);
   });
 
