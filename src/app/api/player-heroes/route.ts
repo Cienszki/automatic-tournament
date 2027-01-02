@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ensureAdminInitialized, getAdminDb } from '@/lib/admin';
-import { checkRateLimit, type RateLimit } from '@/platform/http';
+import { checkRateLimit, LIMITS } from '@/platform/http';
 
-/** Asks OpenDota for every player of the tournament. */
-const REFRESH_LIMIT: RateLimit = {
-  name: 'player-heroes-refresh', limit: 5, windowMs: 60 * 60_000,
-  message: 'Sync limit reached. You can trigger a sync at most 5 times per hour.',
-};
 import { requireAdmin } from '@/server/lib/require-admin';
 
 interface OpenDotaHeroStat {
@@ -92,7 +87,7 @@ export async function POST(request: NextRequest) {
       const caller = await requireAdmin(request, String(body.tournamentId));
       if (caller instanceof NextResponse) return caller;
 
-      const rateLimitRes = await checkRateLimit(request, REFRESH_LIMIT, { user: caller.uid, tournamentId: String(body.tournamentId) });
+      const rateLimitRes = await checkRateLimit(request, LIMITS.playerHeroes, { user: caller.uid, tournamentId: String(body.tournamentId) });
       if (rateLimitRes) return rateLimitRes;
 
       ensureAdminInitialized();

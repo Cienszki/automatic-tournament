@@ -1,6 +1,7 @@
 // Statystyki's section: the page column with its two rows of folder tabs, the six kinds and the pages of
 // the current one (NAVIGATION.md sections 2, 9 and 15), and the season's people, which every page names by
-// id and a browser gets once a visit (src/features/stats/components/section-data.tsx). It stays mounted while the visitor moves between its pages, so the tabs never re-mount.
+// id and a browser gets once a visit (section-data.tsx). It stays mounted while the visitor moves between
+// its pages, so the tabs never re-mount.
 
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';

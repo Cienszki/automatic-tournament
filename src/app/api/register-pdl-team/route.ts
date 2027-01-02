@@ -2,13 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { registerPDLTeam, PDLTeamRegistrationData } from '@/lib/pdl-registration-actions';
 import { getAdminAuth, ensureAdminInitialized } from '@/server/lib/admin';
-import { checkRateLimit, type RateLimit } from '@/platform/http';
+import { checkRateLimit, LIMITS } from '@/platform/http';
 import { captainDiscord } from '@/server/accounts/discord-gate';
-
-const LIMIT: RateLimit = {
-  name: 'register-pdl-team', limit: 10, windowMs: 60 * 60_000,
-  message: 'Registration limit reached. You can submit up to 10 times per hour.',
-};
 
 /**
  * POST /api/register-pdl-team
@@ -54,7 +49,7 @@ export async function POST(req: NextRequest) {
             );
         }
 
-        const rateLimitRes = await checkRateLimit(req, LIMIT, { user: authenticatedUserId });
+        const rateLimitRes = await checkRateLimit(req, LIMITS.registration, { user: authenticatedUserId });
         if (rateLimitRes) return rateLimitRes;
 
         const body = await req.json();

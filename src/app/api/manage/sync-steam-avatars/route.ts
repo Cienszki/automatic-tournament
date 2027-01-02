@@ -12,13 +12,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/server/lib/require-admin';
 import { getAdminDb, ensureAdminInitialized } from '@/server/lib/admin';
 import { fetchSteamProfile } from '@/lib/steam-id-utils';
-import { checkRateLimit, type RateLimit } from '@/platform/http';
-
-/** Asks Steam for every player of the tournament. */
-const LIMIT: RateLimit = {
-  name: 'sync-steam-avatars', limit: 5, windowMs: 60 * 60_000,
-  message: 'Sync limit reached. You can trigger a sync at most 5 times per hour.',
-};
+import { checkRateLimit, LIMITS } from '@/platform/http';
 
 export async function POST(req: NextRequest) {
   try {
@@ -33,7 +27,7 @@ export async function POST(req: NextRequest) {
 
     const caller = await requireAdmin(req, tournamentId);
     if (caller instanceof NextResponse) return caller;
-    const rateLimitRes = await checkRateLimit(req, LIMIT, { user: caller.uid, tournamentId });
+    const rateLimitRes = await checkRateLimit(req, LIMITS.steamAvatars, { user: caller.uid, tournamentId });
     if (rateLimitRes) return rateLimitRes;
 
     ensureAdminInitialized();

@@ -2,16 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSteam64IdFromUrl, getOpenDotaAccountIdFromUrl } from '@/lib/server-utils';
 import { getAdminDb, ensureAdminInitialized } from '@/lib/admin';
 import { fetchSteamProfile } from '@/lib/steam-id-utils';
-import { checkRateLimit, type RateLimit } from '@/platform/http';
-
-/** Each check asks Steam, whose own daily limit all visitors share. */
-const LIMIT: RateLimit = {
-  name: 'validate-steam', limit: 10, windowMs: 10 * 60_000,
-  message: 'Too many Steam validation requests. Please wait a few minutes.',
-};
+import { checkRateLimit, LIMITS } from '@/platform/http';
 
 export async function POST(request: NextRequest) {
-  const rateLimitRes = await checkRateLimit(request, LIMIT);
+  const rateLimitRes = await checkRateLimit(request, LIMITS.steamId);
   if (rateLimitRes) return rateLimitRes;
 
   try {
