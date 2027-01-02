@@ -35,8 +35,8 @@ export const LIMITS = {
   },
   /** The public games of a player (OpenDota, 3,000 a minute with a key), kept six hours; a preparation asks for ten or more. */
   prepHistory: { name: 'draft-prep-history', limit: 120, shared: 600, windowMs: 60_000 },
-  /** The account behind a named Steam address. Steam's, like `steamId`; both together stay near its day. */
-  prepResolve: { name: 'draft-prep-resolve', limit: 20, shared: 40, windowMs: 60_000 },
+  /** The account behind a named Steam address, one question to Steam. Both shared limits, used all day, are 86,400 of its 100,000. */
+  prepResolve: { name: 'draft-prep-resolve', limit: 20, shared: 30, windowMs: 60_000 },
   /** A player by nick (OpenDota), while somebody types. */
   prepSearch: { name: 'draft-prep-search', limit: 20, shared: 200, windowMs: 60_000 },
 } as const satisfies Record<string, RateLimit>;
