@@ -46,6 +46,8 @@
 
 .band-five [data-top] .band-player { color: var(--mark); }
 .band-fan { position: relative; display: grid; place-items: center; }
+/* The height the cards will have (CardFan: a card is 1/2.5 of the width, at most 178 px, and 1.62 high). */
+.band-fan-room { aspect-ratio: 2.5 / 1.62; max-height: 288px; }
 .band-fan > span { position: absolute; left: 50%; top: 14px; margin-left: calc(var(--w) / -2); transform: translate(calc(var(--i) * var(--w) * .72), calc(var(--i) * var(--i) * 18px)) rotate(calc(var(--i) * 8deg)); transition: transform 260ms var(--site-ease); }
 .band-area:hover .band-fan > span { transform: translate(calc(var(--i) * var(--w) * .8), calc(var(--i) * var(--i) * 18px - 6px)) rotate(calc(var(--i) * 10deg)); }
 .band-game, .band-game > .band-area-in { display: flex; flex-direction: column; } .band-game > .band-area-in { flex: 1; }

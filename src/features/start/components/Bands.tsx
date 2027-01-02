@@ -6,9 +6,10 @@
 
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { ResizedImage } from '@/ui/resized-image';
 import { imageCopies, isResizable } from '@/ui/image-copies';
+import { useNear } from '@/ui/use-near';
 import { heroRenderOf } from '@/ui/hero-figure';
 import type { FantasyPick, PickemTeaser as Pickem } from '../domain/games';
 import type { PrizeLine, RecordCard as Record } from '../domain/page';
@@ -17,7 +18,14 @@ import { Area, Avatar, Crest, Line, Name, PlaceLink, Play, Role, vars } from './
 import { useStart } from './start-context';
 import './bands.css';
 
-const CardFan = dynamic(() => import('./CardFan'), { ssr: false, loading: () => <div className="band-fan band-fan-room" /> });
+const fanRoom = <div className="band-fan band-fan-room" />;
+const LoadedFan = dynamic(() => import('./CardFan'), { ssr: false, loading: () => fanRoom });
+
+/** The card game's drawing is a third of Start's script again, so it is fetched when the cards come near. */
+function CardFan({ cards }: { cards: ComponentProps<typeof LoadedFan>['cards'] }) {
+  const [ref, near] = useNear<HTMLDivElement>();
+  return <div ref={ref}>{near ? <LoadedFan cards={cards} /> : fanRoom}</div>;
+}
 
 /** Matches nobody casts yet: for casters only. */
 export function CasterBand() {
