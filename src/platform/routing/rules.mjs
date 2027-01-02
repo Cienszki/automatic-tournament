@@ -167,6 +167,16 @@ export function legacyFallbackRewrites(config) {
 }
 
 /**
+ * An address with a `.` or `..` in it, as it is or as `%2e`: browsers never send one, they work it out
+ * first. Next 15.5 matches it as it came, to no page, and stores that 404 under the address worked out:
+ * `/pdl-s2/teams/..` would put a 404 in the place of the tournament's Start, for everyone.
+ * @returns {{ source: string, destination: string, permanent: boolean }[]}
+ */
+export function dotSegmentRedirects() {
+  return [{ source: '/:path((?:.*/)?(?:\\.|%2[eE]){1,2}(?:/.*)?)', destination: '/', permanent: false }];
+}
+
+/**
  * `x-platform-route: platform` on the moved pages, for the WP-06 measurements. Forwards carry no
  * mark: a header rule matches the original path, where the forward's pattern also matches a moved
  * page. They are told apart by their content (scripts/measure/forwarding.ts).

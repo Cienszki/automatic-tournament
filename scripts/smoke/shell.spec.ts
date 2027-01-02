@@ -8,6 +8,8 @@
 // loading screen, no page asks Firestore or reports a hydration error, and the preview image answers.
 // Read-only. Settings and how to run it: shell.config.ts.
 
+import http from 'node:http';
+import https from 'node:https';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 const BASE = (process.env.SHELL_BASE_URL ?? '').replace(/\/$/, '');
@@ -67,6 +69,16 @@ test('an unknown slug answers 404', async ({ request }) => {
   for (const path of ['/no-such-tournament/teams', '/no-such-tournament']) {
     expect((await request.get(`${BASE}${path}`)).status(), path).toBe(404);
   }
+});
+
+test('an address with a dot segment cannot put a 404 in the place of a page', async ({ request }) => {
+  // As it is on the line: a browser, fetch and Playwright work the segment out before they ask.
+  const raw = (path: string) => new Promise<number>((resolve, reject) => {
+    const { hostname, port, protocol } = new URL(BASE);
+    (protocol === 'https:' ? https : http).get({ hostname, port, path }, (res) => { res.resume(); resolve(res.statusCode ?? 0); }).on('error', reject);
+  });
+  for (const path of [`/${FIRST}/teams/..`, `/${FIRST}/teams/%2e%2e`, `/${FIRST}/x/%2e%2e/teams`]) expect([307, 308, 400], path).toContain(await raw(path));
+  for (const path of [`/${FIRST}?noredirect=1`, `/${FIRST}/teams`]) expect((await request.get(`${BASE}${path}`)).status(), path).toBe(200);
 });
 
 test('the preview image answers with a PNG', async ({ request }) => {

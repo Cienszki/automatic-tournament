@@ -1,7 +1,9 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { getRewrittenUrl, unstable_getResponseFromNextConfig } from 'next/experimental/testing/server';
-import { legacyFallbackRewrites, platformRewrites, readRoutingConfig, routingHeaders, type RoutingConfig } from './index';
+// @ts-expect-error -- Next's own copy, which it matches every `source` with, has no types.
+import { pathToRegexp as toRegexp } from 'next/dist/compiled/path-to-regexp';
+import { dotSegmentRedirects, legacyFallbackRewrites, platformRewrites, readRoutingConfig, routingHeaders, type RoutingConfig } from './index';
 
 const OLD = 'https://old.example';
 const on = (env: Record<string, string> = {}) => readRoutingConfig({ PLATFORM_ROUTING: 'on', ...env });
@@ -242,4 +244,17 @@ describe('readRoutingConfig', () => {
     expect(() => on({ LEGACY_ORIGIN: 'ftp://old.example' })).toThrow(/LEGACY_ORIGIN/);
     expect(() => on({ LEGACY_SLUGS: 'pdl, a b' })).toThrow(/LEGACY_SLUGS/);
   });
+});
+
+// Next matches a page by the address as it came, and stores the answer under the address without its dot
+// segments: `/pdl-s2/teams/..` matches nothing, and its 404 would be stored as the page `/pdl-s2`.
+describe('an address with a dot segment', () => {
+  const sources = dotSegmentRedirects().map((r) => (toRegexp as (source: string) => RegExp)(r.source));
+  const leaves = (path: string) => sources.some((s) => s.test(path));
+
+  it.each(['/..', '/.', '/pdl-s2/teams/..', '/pdl-s2/teams/%2e%2e', '/pdl-s2/teams/%2E.', '/pdl-s2/teams/.%2e', '/pdl-s2/x/%2e%2e/teams', '/pdl-s2/./teams', '/a/b/%2e'])(
+    '%s goes to the front page', (path) => { expect(leaves(path)).toBe(true); });
+
+  it.each(['/', '/pdl-s2', '/pdl-s2/teams/abc.rsc', '/pdl-s2/teams/..a', '/pdl-s2/teams/...', '/.well-known/x', '/icon.png', '/pdl-s2/(.)matches/x', '/pdl-s2/teams/%2ea', '/_next/static/a.b.js'])(
+    '%s does not', (path) => { expect(leaves(path)).toBe(false); });
 });
