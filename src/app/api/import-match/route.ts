@@ -6,12 +6,15 @@ import { transformMatchData, fetchOpenDotaMatch, isMatchParsed, requestOpenDotaM
 import { addUnparsedMatchAdmin } from "@/lib/unparsed-matches-admin";
 import { recalculateMatchScoresAdmin } from "@/lib/admin-match-actions-server";
 import { updateStatsAfterMatchChange } from "@/lib/stats-service-simple";
-import { checkRateLimit, LIMIT_MATCH_IMPORT } from "@/lib/rate-limit";
+import { checkRateLimit, type RateLimit } from "@/platform/http";
+
+/** Only admins import, but a loop that runs away must not use up OpenDota's limit. */
+const LIMIT: RateLimit = {
+  name: 'import-match', limit: 20, windowMs: 60_000,
+  message: 'Too many import requests. Please wait before trying again.',
+};
 
 export async function POST(req: NextRequest) {
-  const rateLimitRes = checkRateLimit(req, 'import-match', LIMIT_MATCH_IMPORT);
-  if (rateLimitRes) return rateLimitRes;
-
   // Require admin authentication
   const authHeader = req.headers.get('Authorization');
   if (!authHeader?.startsWith('Bearer ')) {
@@ -26,6 +29,9 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'Unauthorized: Invalid token' }, { status: 401 });
   }
+
+  const rateLimitRes = await checkRateLimit(req, LIMIT, { user: decodedUid });
+  if (rateLimitRes) return rateLimitRes;
 
   try {
     const body = await req.json();

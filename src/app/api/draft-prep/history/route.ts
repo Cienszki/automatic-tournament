@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { unstable_cache } from 'next/cache';
 import { HISTORY_FRESH_WINDOW_MS, accountHistory, historyCacheState, mergeHistories, playerAccounts } from '@/lib/draft-prep/server';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkRateLimit } from '@/platform/http';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +25,7 @@ async function cacheKey(): Promise<string> {
  * ?account=<steamId32>   → any single account (manually added standins)
  */
 export async function GET(req: NextRequest) {
-  const limited = checkRateLimit(req, 'draft-prep-history', { limit: 120, windowMs: 60_000 });
+  const limited = await checkRateLimit(req, { name: 'draft-prep-history', limit: 120, windowMs: 60_000 });
   if (limited) return limited;
   const q = new URL(req.url).searchParams;
   const tournamentId = q.get('tournamentId'); const sid64 = q.get('sid64'); const account = q.get('account');
