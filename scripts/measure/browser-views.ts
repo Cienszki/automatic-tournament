@@ -127,24 +127,37 @@ async function moveTo(page: Page, path: string, device: Device): Promise<void> {
   await page.waitForFunction((to) => window.location.pathname === to, path, { timeout: 15_000 });
 }
 
+/** What a visit cost: each move, and on a phone the first opening of the sheet of places. */
+export interface Visit { moves: Cost[]; sheet: Cost | null }
+
 /**
  * The moves of one visit, one after another: for each, everything asked for from the moment the visitor
- * points at the link until the new page has all it wants.
+ * points at the link until the new page has all it wants. The phone's sheet is opened once before them,
+ * because its first opening gets the sign-in ready, which is no part of a move.
  */
-export async function visit(browser: Browser, base: string, paths: readonly string[], device: Device): Promise<Cost[]> {
+export async function visit(browser: Browser, base: string, paths: readonly string[], device: Device): Promise<Visit> {
   const context = await openContext(browser, device);
   try {
     const { page, requests } = await openPage(context, base);
     await open(page, `${base}${paths[0]}`, device);
     await requests.settled();
-    const costs: Cost[] = [];
+    const moves: Cost[] = [];
+    let sheet: Cost | null = null;
+    if (device === 'phone') {
+      requests.clear();
+      await page.locator('.site-bar-open').tap();
+      await requests.settled();
+      sheet = requests.cost();
+      await page.keyboard.press('Escape');
+      await page.locator('.site-tiles').waitFor({ state: 'detached', timeout: 15_000 });
+    }
     for (const path of paths.slice(1)) {
       requests.clear();
       await moveTo(page, path, device);
       await requests.settled();
-      costs.push(requests.cost());
+      moves.push(requests.cost());
     }
-    return costs;
+    return { moves, sheet };
   } finally {
     await context.close();
   }

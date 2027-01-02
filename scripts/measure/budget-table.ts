@@ -103,9 +103,9 @@ export const PAGES: readonly PageBudget[] = [
   // Each player's heroes, from Valve's servers.
   { name: 'Drużyny', path: '/teams', html: ['Czerwone Smoki'], requests: 27, kB: 305, pictures: 0, elsewhere: 80, lcpMs: 2500 },
   { name: 'Drużyna', path: '/teams/czerwone-smoki', html: ['Czerwone Smoki'], requests: 28, kB: 306, pictures: 0, elsewhere: 80, lcpMs: 2500 },
-  // Its largest paint is the hero of the first stage, which comes out of the mist once the page's script runs.
+  // The largest paint of these two is a hero, and a hero comes out of the mist only once the page's script runs.
   { name: 'Statystyki, Przegląd', path: '/stats', html: ['Żelazna Pięść'], requests: 34, kB: 342, pictures: 32, elsewhere: 3, lcpMs: 4500 },
-  { name: 'Statystyki, Liderzy', path: '/stats/leaders', html: ['Czerwone Smoki'], requests: 32, kB: 346, pictures: 5, elsewhere: 0, lcpMs: 2500 },
+  { name: 'Statystyki, Liderzy', path: '/stats/leaders', html: ['Czerwone Smoki'], requests: 32, kB: 346, pictures: 5, elsewhere: 0, lcpMs: 4500 },
   { name: 'Przygotowanie do meczu', path: '/prep', html: ['Czerwone Smoki'], requests: 35, kB: 349, pictures: 0, elsewhere: 0, lcpMs: 2500 },
 ];
 
@@ -114,6 +114,9 @@ export const PAGES: readonly PageBudget[] = [
  * moment the visitor points at the link, so what is fetched in advance counts. Without the pictures.
  */
 export interface MoveBudget { name: string; path: string; requests: number; kB: number }
+
+/** The first time the phone's sheet of places opens: a guest's sign-in is got ready, so that Safari lets Google's window open from the tap. */
+export const FIRST_SHEET: MoveBudget = { name: 'Arkusz miejsc, pierwszy raz', path: '', requests: 5, kB: 42 };
 
 export const MOVES: readonly MoveBudget[] = [
   { name: 'Start do Terminarza', path: '/schedule', requests: 7, kB: 25 },

@@ -5,7 +5,7 @@
 import type { Browser } from 'playwright';
 import { coldView, slowView, visit, type Cost, type Device, type Timing } from './browser-views';
 import { median, medianOf, missingWords, table, type Measured } from './budget-check';
-import { LAYOUT_SHIFT, MOVES, PAGES, TOURNAMENT, type PageBudget } from './budget-table';
+import { FIRST_SHEET, LAYOUT_SHIFT, MOVES, PAGES, TOURNAMENT, type PageBudget } from './budget-table';
 import { cacheVerdict, round, timedFetch } from './lib';
 
 export interface BrowserFindings { rows: Measured[]; faults: string[]; tables: string }
@@ -62,7 +62,8 @@ export async function checkPages(browser: Browser, base: string, runs: number): 
     })));
 
   const visits = await Promise.all(DEVICES.map((device) => visit(browser, base, ['', ...MOVES.map((m) => m.path)].map(addressOf), device)));
-  const moved = MOVES.flatMap((move, i) => DEVICES.map((device, d) => ({ move, device, cost: visits[d][i] })));
+  const moved = MOVES.flatMap((move, i) => DEVICES.map((device, d) => ({ move, device, cost: visits[d].moves[i] })));
+  for (const [d, { sheet }] of visits.entries()) if (sheet) moved.unshift({ move: FIRST_SHEET, device: DEVICES[d], cost: sheet });
   for (const { move, device, cost } of moved) {
     if (cost.unfinished.length) faults.push(unfinishedText(`the move ${move.name} on a ${device}`, cost));
     rows.push({ page: `Move: ${move.name}`, measure: `requests without pictures on a ${device}`, value: withoutPictures(cost).requests, budget: move.requests });
