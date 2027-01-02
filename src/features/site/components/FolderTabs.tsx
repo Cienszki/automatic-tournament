@@ -15,8 +15,8 @@ import Link from 'next/link';
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { useScrollEdges } from '@/ui/scroll-edges';
 import { pathOf, samePlace, type Place } from '../domain/places';
-import { isBuilt } from '../domain/redirects';
 import { useFrame, type TabRow } from './frame-context';
+import { useReach } from './use-reach';
 
 /** The width of a soft edge (px): a tab under it counts as out of view. */
 const FADE = 36;
@@ -73,6 +73,7 @@ export function currentTab(row: TabRow, here: Place): string | null {
 
 function FolderTabRow({ row, level, at }: { row: TabRow; level: 1 | 2; at: Place | undefined }) {
   const { here, href } = useFrame();
+  const reach = useReach();
   const strip = useRef<HTMLDivElement>(null);
   const current = currentTab(row, at ?? here);
   const update = useScrollEdges(strip);
@@ -85,7 +86,7 @@ function FolderTabRow({ row, level, at }: { row: TabRow; level: 1 | 2; at: Place
           {row.tabs.map((x, i) => (
             <React.Fragment key={x.key}>
               {i > 0 && x.group && x.group !== row.tabs[i - 1].group && <span aria-hidden className="site-ftab-gap" />}
-              <Link href={href(x.place)} prefetch={isBuilt(x.place) ? undefined : false} aria-current={x.key === current ? 'page' : undefined}
+              <Link href={href(x.place)} {...reach(x.place)} aria-current={x.key === current ? 'page' : undefined}
                 className="site-ftab" data-tab={x.key}>
                 {x.label}
                 {x.dot && <span aria-hidden className="site-live-dot" />}

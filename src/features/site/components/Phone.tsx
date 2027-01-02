@@ -12,7 +12,6 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ResizedImage } from '@/ui/resized-image';
 import { pageName, phonePlaces, type NavEntry } from '../domain/navigation';
-import { isBuilt } from '../domain/redirects';
 import { AccountSheet, PhoneAccount, useUnread } from './Account';
 import { currentTab } from './FolderTabs';
 import { useFrame } from './frame-context';
@@ -22,6 +21,7 @@ import { barKey, PhoneLive, useBarState } from './PhoneLive';
 import { PhoneSheet } from './PhoneSheet';
 import { SponsorLink, SponsorMark } from './Sponsor';
 import { useBrowserLayoutEffect } from './use-page-lock';
+import { useReach } from './use-reach';
 import './phone.css';
 
 /** Whose site it is. Not a link: Start is the first place under it. */
@@ -39,6 +39,7 @@ function Logo() {
 
 function PlacesSheet({ places, onClose }: { places: NavEntry[]; onClose: () => void }) {
   const { href, setSearchOpen } = useFrame();
+  const reach = useReach();
   const t = useTranslations('site');
   const [account, setAccount] = useState(false);
   return (
@@ -50,7 +51,7 @@ function PlacesSheet({ places, onClose }: { places: NavEntry[]; onClose: () => v
           <ul className="site-tiles">
             {places.map((p) => (
               <li key={p.id}>
-                <Link href={href(p.place)} prefetch={isBuilt(p.place) ? undefined : false} aria-current={p.current ? 'page' : undefined} className="site-tile">
+                <Link href={href(p.place)} {...reach(p.place)} aria-current={p.current ? 'page' : undefined} className="site-tile">
                   <PlaceIcon name={p.name} dot={p.dot} /><span>{t(`words.${p.name}`)}</span>
                 </Link>
               </li>

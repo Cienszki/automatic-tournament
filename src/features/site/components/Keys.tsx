@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { parentOf } from '../domain/places';
 import { currentTab } from './FolderTabs';
 import { useFrame } from './frame-context';
+import { useFetchAhead } from './use-reach';
 
 export const typing = (target: EventTarget | null): boolean => {
   const el = target as HTMLElement | null;
@@ -34,6 +35,7 @@ export interface KeyEntry { keys: string; label: string; run: () => boolean | vo
 
 function useEntries(): KeyEntry[] {
   const { model, here, href, go, tabs, beside, setSearchOpen } = useFrame();
+  const ahead = useFetchAhead();
   const t = useTranslations('site');
   const step = useCallback((dir: -1 | 1): boolean => {
     if (beside) {
@@ -47,8 +49,11 @@ function useEntries(): KeyEntry[] {
     const to = i >= 0 ? row.tabs[i + dir] : undefined;
     if (!to) return false;
     go(href(to.place));
+    // Whoever goes through the tabs by the keys goes on.
+    const beyond = row.tabs[i + 2 * dir];
+    if (beyond) ahead(beyond.place);
     return true;
-  }, [tabs, beside, here, go, href]);
+  }, [tabs, beside, here, go, href, ahead]);
   return useMemo(() => [
     ...(model.home.key === '0' ? [{ keys: '0', label: t('keys.start'), run: () => go(href(model.home.place)) }] : []),
     ...model.places.map((p) => ({ keys: p.key, label: t(`words.${p.name}`), run: () => go(href(p.place)) })),

@@ -16,8 +16,8 @@ import { moveScope, startMove } from './motion';
 import SearchDialog from './SearchDialog';
 import { Rail } from './Rail';
 
-const nav = vi.hoisted(() => ({ path: '/pdl-s2/teams', push: vi.fn(), replace: vi.fn() }));
-vi.mock('next/navigation', () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push, prefetch: vi.fn(), replace: nav.replace }) }));
+const nav = vi.hoisted(() => ({ path: '/pdl-s2/teams', push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }));
+vi.mock('next/navigation', () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push, prefetch: nav.prefetch, replace: nav.replace }) }));
 const auth = vi.hoisted(() => ({ user: null as null | { uid: string; getIdToken: () => Promise<string>; displayName: string }, loading: false, discordLogin: true as boolean | null }));
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ ...auth, prepareSignIn: vi.fn(), signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn(), signOut: vi.fn(), connectSteam: vi.fn() }),
@@ -34,6 +34,7 @@ beforeEach(() => {
   nav.path = '/pdl-s2/teams';
   nav.push.mockReset();
   nav.replace.mockReset();
+  nav.prefetch.mockReset();
   answers = {};
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   // jsdom has none.
@@ -97,6 +98,16 @@ describe('the rail', () => {
     expect(words().slice(3)).toEqual([
       ['Drużyny', '/pdl-s2/teams/bociarnia'], ['Statystyki', '/pdl-s2/stats'], ['Moja drużyna', '/pdl-s2/my-team'], ['Kącik castera', '/pdl-s2/caster'],
     ]);
+  });
+});
+
+describe('a page fetched ahead', () => {
+  it('is the one the visitor reaches for, not every one in sight, nor the page they are on or a page of the old site', () => {
+    frame({ ...DATA, features: { pickem: true, fantasy: false, cards: false } });
+    expect(nav.prefetch).not.toHaveBeenCalled();
+    for (const name of ['Terminarz', 'Drużyny', 'Pick’em']) fireEvent.pointerEnter(within(rail()).getByRole('link', { name }));
+    fireEvent.focus(within(rail()).getByRole('link', { name: 'Start: PDL S2' }));
+    expect(nav.prefetch.mock.calls).toEqual([['/pdl-s2/schedule'], ['/pdl-s2']]);
   });
 });
 
