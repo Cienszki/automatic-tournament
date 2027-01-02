@@ -77,6 +77,23 @@ for (const [moment, words] of Object.entries(MOMENTS)) {
   });
 }
 
+// The shell asks for the text font at 400 with the HTML (features/tournaments/domain/first-screen.ts). A text at 500
+// would wait for a file of its own. What Start says follows the season, so every moment is looked at.
+test('no text on the first screen of Start waits for the medium weight of its font', async ({ page, request }) => {
+  let looked = 0;
+  for (const slug of [...SLUGS, 'seed-mmr', ...COPIED.flatMap((s) => Object.keys(MOMENTS).map((moment) => `${s}-${moment}`))]) {
+    if (!await isHere(request, slug)) continue;
+    looked += 1;
+    await page.goto(`${BASE}/${slug}?noredirect=1`);
+    expect(await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => {
+      const { top, bottom, width } = e.getBoundingClientRect();
+      const own = [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+      return own && width > 0 && top < window.innerHeight && bottom > 0 && getComputedStyle(e).fontWeight === '500';
+    }).map((e) => `${e.className}: ${e.textContent}`)), slug).toEqual([]);
+  }
+  expect(looked).toBeGreaterThan(0);
+});
+
 test('after the final Start is the champion’s', async ({ page, request }) => {
   let looked = 0;
   for (const [slug, champion] of Object.entries(CHAMPIONS)) {
