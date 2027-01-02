@@ -4,14 +4,13 @@
 // hero with its huge number, and the previous edition along the bottom.
 
 import { useEffect, useState } from 'react';
-import { useWarmFigures } from '@/ui/hero-figure';
 import type { PastPlayer, PastView } from '../../../domain/views/past';
 import type { StatsPerson } from '../../../domain/views/directory';
 import { useNumbers, useStatistic, useWords } from '../../stats-context';
 import { roleKey } from '../../kit/Fan';
 import { Slim, StatsPage, useFormOf, Wide } from '../../kit/form';
 import { Face, Fit, Muted } from '../../kit/parts';
-import { Big, still } from './pieces';
+import { after, Big, reaching, still } from './pieces';
 import { Feature } from './StageFeature';
 import './overview.css';
 import './stages.css';
@@ -28,7 +27,6 @@ function Records({ view: { records } }: { view: PastView }) {
   const [on, setOn] = useState(0);
   const [over, setOver] = useState(false);
   const n = records.length;
-  useWarmFigures(records.map((r) => r.hero), 1080);
   useEffect(() => {
     if (over || phone || n < 2 || still()) return;
     const timer = window.setTimeout(() => setOn((i) => (i + 1) % n), NEXT_MS);
@@ -39,14 +37,14 @@ function Records({ view: { records } }: { view: PastView }) {
     <div className="past" onMouseEnter={() => setOver(true)} onMouseLeave={() => setOver(false)}>
       <div className="past-head"><h2 className="past-title"><Big text={t('past.allTime')} className="!text-[color:var(--ink-heading)]" /></h2><p>{t('none')}</p></div>
       <div className="past-stage">
-        <Feature key={r.key} kind="past" hero={r.hero} title={s(`name.${r.key}`)} value={r.text}>
+        <Feature key={r.key} kind="past" hero={r.hero} next={phone ? 0 : after(records, on).hero} title={s(`name.${r.key}`)} value={r.text}>
           <span className="feat-who">
             <Face person={someone(r.player)} size="var(--face)" large />
             <span className="flex-1 min-w-0"><span className="feat-name"><Big text={r.player.name} /></span>{r.team && <span className="block text-[16px]">{r.team}</span>}<Muted className="block text-[15px]">{r.heroName} · {r.edition}</Muted></span>
           </span>
         </Feature>
       </div>
-      <ol className="sc-topics past-list">
+      <ol className="sc-topics past-list" onPointerEnter={reaching(records.map((x) => x.hero), 1080)}>
         {records.map((x, i) => (
           <li key={x.key} data-on={i === on ? '' : undefined}>
             <button type="button" aria-pressed={i === on} onClick={() => setOn(i)} onMouseEnter={() => setOn(i)}>

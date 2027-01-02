@@ -4,7 +4,7 @@
 // never stands behind a rectangle; it comes out of the mist, then moves without a visible change from
 // picture to film. The box it stands in has a position and a size of its own; the figure fills it.
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { imageCopies } from '../image-copies';
 import type { ImageSource } from '../resized-image';
 import { filmOf } from './films';
@@ -34,6 +34,8 @@ export interface HeroFigureProps {
   shadow?: boolean;
   /** Its picture may wait until it is near the window: for figures far down a phone's page. */
   lazy?: boolean;
+  /** Who stands here after this one: their picture is fetched once this one's is here. */
+  next?: number;
   className?: string;
   style?: CSSProperties;
 }
@@ -72,7 +74,7 @@ function useLeaving(now: Past | null): Past | null {
   return gone && gone.id !== id ? gone : null;
 }
 
-export function HeroFigure({ heroId, face, zoom, wide, at, width = 1080, lead, melt, shadow, lazy = false, className = '', style }: HeroFigureProps) {
+export function HeroFigure({ heroId, face, zoom, wide, at, width = 1080, lead, melt, shadow, lazy = false, next, className = '', style }: HeroFigureProps) {
   const host = useRef<HTMLSpanElement>(null);
   const render = heroRenderOf(heroId);
   const vars = render && figureVars(render, { face, zoom, wide, at });
@@ -84,23 +86,18 @@ export function HeroFigure({ heroId, face, zoom, wide, at, width = 1080, lead, m
     <span ref={host} aria-hidden className={`hf ${className}`} data-face={flag(Boolean(face))} data-melt={flag(melt)} data-shadow={flag(shadow)} style={style}>
       {/* eslint-disable-next-line @next/next/no-img-element -- the picture that is on the screen already */}
       {old && gone && <span key={`old-${gone.id}`} className="hf-body" data-out=""><img src={old.srcSet ?? old.src} alt="" draggable={false} style={gone.vars} /></span>}
-      <HeroBody key={heroId} source={sourceOf(render.name, width)} film={filmOf(render.name)} main={lead ?? (width === 1080 && !face)} bottom={render.bottom} vars={vars} host={host} lazy={lazy} />
+      <HeroBody key={heroId} source={sourceOf(render.name, width)} film={filmOf(render.name)} main={lead ?? (width === 1080 && !face)} bottom={render.bottom} vars={vars} host={host} lazy={lazy}
+        onHere={next ? () => fetchFigures([next], width) : undefined} />
     </span>
   );
 }
 
-/** Fetches the pictures of heroes the page will turn to next, so that none arrives late. */
-export function useWarmFigures(heroes: readonly number[], width: FigureWidth): void {
-  const key = heroes.join();
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      for (const id of key.split(',')) {
-        const render = heroRenderOf(Number(id));
-        if (!render) continue;
-        const { src, srcSet } = sourceOf(render.name, width);
-        new Image().src = srcSet ?? src;
-      }
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [key, width]);
+/** Fetches the pictures of heroes before they are shown, so that none arrives late. */
+export function fetchFigures(heroes: readonly number[], width: FigureWidth): void {
+  for (const id of heroes) {
+    const render = heroRenderOf(id);
+    if (!render) continue;
+    const { src, srcSet } = sourceOf(render.name, width);
+    new Image().src = srcSet ?? src;
+  }
 }

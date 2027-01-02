@@ -96,13 +96,13 @@ export function HeroWide({ hero, width = '100%', className = '', style }: { hero
   return <Picture src={name ? `${CDN}/${name}.png` : null} alt={useStats().hero(hero)} {...own} fallback={<span aria-hidden {...own} />} />;
 }
 
-interface StandProps { hero: number; h: number | string; w?: number | string; wide?: number; /** Its turn among those that come together. */ i?: number; melt?: boolean; /** The page's main hero: sharper, and it moves by itself. */ big?: boolean; lazy?: boolean; className?: string; style?: CSSProperties }
+interface StandProps { hero: number; h: number | string; w?: number | string; wide?: number; /** Its turn among those that come together. */ i?: number; melt?: boolean; /** The page's main hero: sharper, and it moves by itself. */ big?: boolean; lazy?: boolean; /** Who stands here next. */ next?: number; className?: string; style?: CSSProperties }
 /** A whole hero on the page, on its own shadow. */
-export function Stand({ hero, h, w = '100%', wide = 1.1, i = 0, melt, big, lazy, className = '', style }: StandProps) {
+export function Stand({ hero, h, w = '100%', wide = 1.1, i = 0, melt, big, lazy, next, className = '', style }: StandProps) {
   return (
     <span className={`stat-stand ${className}`} style={{ ...vars({ '--i': i }), width: css(w), height: css(h), ...style }}>
       {!melt && <span className="stat-floor" />}
-      {hero > 0 && <HeroFigure heroId={hero} width={big ? 1080 : 640} wide={wide} shadow melt={melt} lazy={lazy} />}
+      {hero > 0 && <HeroFigure heroId={hero} width={big ? 1080 : 640} wide={wide} shadow melt={melt} lazy={lazy} next={next} />}
     </span>
   );
 }

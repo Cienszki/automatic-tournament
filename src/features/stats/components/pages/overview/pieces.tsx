@@ -4,11 +4,12 @@
 // that turns a stage through what it shows.
 
 import { ChevronRight } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { metric, type MetricKey } from '../../../domain/metrics';
 import type { OverviewView } from '../../../domain/views/overview';
 import { useNumbers, vars } from '../../stats-context';
 import { Fit, To, usePlaces } from '../../kit/parts';
+import { fetchFigures, type FigureWidth } from '@/ui/hero-figure';
 
 export interface StageProps { view: OverviewView; /** Somebody points at the stage: it stands still. */ held: boolean; slim?: boolean }
 
@@ -45,10 +46,19 @@ export function useTurn(key: string, n: number, held: boolean): [number, (i: num
   return [Math.min(i, Math.max(0, n - 1)), setI];
 }
 
+/**
+ * For a mouse that is about to go through a stage's list: all its heroes, fetched as it gets there. A stage
+ * that turns by itself fetches only the next one (`Stand`'s `next`), and a finger shows one at a time.
+ */
+export const reaching = (heroes: readonly number[], width: FigureWidth) => (e: PointerEvent) => { if (e.pointerType === 'mouse') fetchFigures(heroes, width); };
+
+/** What a stage shows after `i`. */
+export const after = <T,>(list: readonly T[], i: number): T => list[(i + 1) % list.length];
+
 /** Everything a stage turns through; pointing at one shows it. */
-export function Turns({ items, on, pick }: { items: { key: string; label: string; value?: string }[]; on: number; pick: (i: number) => void }) {
+export function Turns({ items, on, pick, reach }: { items: { key: string; label: string; value?: string }[]; on: number; pick: (i: number) => void; reach: (e: PointerEvent) => void }) {
   return (
-    <div className="sc-turns">
+    <div className="sc-turns" onPointerEnter={reach}>
       {items.map((x, i) => (
         <button key={x.key} type="button" aria-pressed={i === on} onClick={() => pick(i)} onMouseEnter={() => pick(i)}>
           {x.value && <b className="font-logik-extended-bold">{x.value}</b>}<span>{x.label}</span>

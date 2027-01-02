@@ -5,7 +5,7 @@
 // geometry is the style sheet's, from the size of the band. On a phone the five stand one under another.
 
 import { useState } from 'react';
-import { HeroFigure, useWarmFigures } from '@/ui/hero-figure';
+import { HeroFigure } from '@/ui/hero-figure';
 import type { SeriesPick } from '../domain/views/team-of-the-week';
 import { Slim, Wide } from './kit/form';
 import { roleKey } from './kit/Fan';
@@ -18,7 +18,6 @@ export interface StripePick { role: string; best: SeriesPick }
 export function Stripes({ picks }: { picks: StripePick[] }) {
   const top = picks.reduce((a, p, i) => (p.best.points > picks[a].best.points ? i : a), 0);
   const [on, setOn] = useState(top);
-  useWarmFigures(picks.map((p) => p.best.hero), 1080);
   return (
     <>
       <Wide>
@@ -79,7 +78,7 @@ function SlimStripe({ pick: { role, best }, top }: { pick: StripePick; top: bool
   const p = person(best.player);
   return (
     <To to={at.player(best.player)} className="five-slim" data-top={top ? '' : undefined} style={vars({ '--c': clubOf(best.player)?.color ?? 'var(--accent)' })}>
-      <span className="five-slim-hero"><HeroFigure heroId={best.hero} width={1080} face={[0.55, 0.36]} zoom={top ? 1.7 : 1.9} /></span>
+      <span className="five-slim-hero"><HeroFigure heroId={best.hero} width={1080} face={[0.55, 0.36]} zoom={top ? 1.7 : 1.9} lazy /></span>
       <span className="five-slim-veil" />
       <span className="five-slim-who">
         <Face person={p} size={top ? 104 : 80} ring="rgba(255,255,255,.7)" />

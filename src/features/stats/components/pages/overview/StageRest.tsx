@@ -3,7 +3,6 @@
 // The other stages of Przegląd: Bohaterowie the five most contested heroes side by side, Drużyna kolejki
 // its five stripes, Osiągnięcia the rarest medal, Elo the strongest teams' lines, drawn as Ranking Elo's.
 
-import { useWarmFigures } from '@/ui/hero-figure';
 import { playsRounds } from '../../../domain/pages';
 import type { Contest } from '../../../domain/views/heroes';
 import { useStatistic, useStats, useWords, vars } from '../../stats-context';
@@ -12,7 +11,7 @@ import { Face, Muted, Stand, To, usePlaces } from '../../kit/parts';
 import { Stripes } from '../../Stripes';
 import { EloChart } from '../elo/EloChart';
 import { metal, Ring, useAsked } from '../../kit/medal';
-import { Big, Kicker, StageHead, useTurn, type StageProps } from './pieces';
+import { after, Big, Kicker, reaching, StageHead, useTurn, type StageProps } from './pieces';
 
 /** Fourth, second, first, third, fifth: where each stands (percent), how wide and tall, how far back. */
 const LINEUP = [
@@ -89,7 +88,6 @@ export function StageAchievements({ view: { achievements: { lit, total, rare } }
   const asked = useAsked();
   const { person, clubOf } = useStats();
   const [i, pick] = useTurn('rare', rare.length, held);
-  useWarmFigures(rare.map((x) => x.hero), 1080);
   const a = rare[i];
   if (!a) return null;
   return (
@@ -98,7 +96,7 @@ export function StageAchievements({ view: { achievements: { lit, total, rare } }
       <div className="rare">
         <div key={`ring ${a.id}`} className="rare-ring stat-pop" style={vars({ '--metal': metal(a.tier) })}>
           <Ring byTier={a.byTier} width={4.4} />
-          <Stand hero={a.hero} h="114%" w="106%" wide={1} big lazy />
+          <Stand hero={a.hero} next={after(rare, i).hero} h="114%" w="106%" wide={1} big lazy />
         </div>
         {/* The list keeps its place whatever is above it, so pointing at a row never moves the rows. */}
         <div className="rare-side">
@@ -115,7 +113,7 @@ export function StageAchievements({ view: { achievements: { lit, total, rare } }
             </To>
           </div>
           {rare.length > 1 && (
-            <ul className="rare-list">
+            <ul className="rare-list" onPointerEnter={reaching(rare.map((x) => x.hero), 1080)}>
               {rare.map((x, k) => (
                 <li key={x.id}>
                   <button type="button" aria-pressed={k === i} onClick={() => pick(k)} onMouseEnter={() => pick(k)} onFocus={() => pick(k)}>
