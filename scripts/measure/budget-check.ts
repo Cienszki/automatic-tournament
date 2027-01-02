@@ -10,17 +10,22 @@ export interface Measured {
   unit?: 'kB' | 'ms';
   /** Set by hand and not by what a page costs today: never called loose. */
   fixed?: boolean;
+  /** Nothing at all is a real answer here: no pictures, no movement. Anywhere else 0 means that it was not measured. */
+  mayBeZero?: boolean;
 }
 
-export interface Verdict { over: Measured[]; loose: Measured[] }
+export interface Verdict { over: Measured[]; loose: Measured[]; unmeasured: Measured[] }
 
 /** A budget a quarter above the value no longer notices what it is for. */
 const LOOSE = 0.75;
 
 export function judge(rows: readonly Measured[]): Verdict {
+  const isMeasured = (r: Measured) => Number.isFinite(r.value) && (r.value > 0 || (r.value === 0 && r.mayBeZero === true));
+  const real = rows.filter(isMeasured);
   return {
-    over: rows.filter((r) => r.value > r.budget),
-    loose: rows.filter((r) => !r.fixed && r.value < r.budget * LOOSE),
+    over: real.filter((r) => r.value > r.budget),
+    loose: real.filter((r) => !r.fixed && r.value < r.budget * LOOSE),
+    unmeasured: rows.filter((r) => !isMeasured(r)),
   };
 }
 
@@ -28,6 +33,7 @@ const amount = (n: number, unit?: string): string => (unit ? `${n} ${unit}` : St
 
 export const overText = (r: Measured): string =>
   `Budget exceeded: ${r.page}, ${r.measure}: ${amount(r.value, r.unit)}, budget ${amount(r.budget, r.unit)}`;
+export const unmeasuredText = (r: Measured): string => `Not measured: ${r.page}, ${r.measure}: ${r.value}`;
 export const looseText = (r: Measured): string =>
   `Loose budget: ${r.page}, ${r.measure}: ${amount(r.value, r.unit)}, budget ${amount(r.budget, r.unit)}. Lower it in scripts/measure/budget-table.ts`;
 
@@ -49,6 +55,12 @@ export function median(values: readonly number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+/** The median of the runs that measured something (a page's paint is never at 0 ms); NaN with fewer of them than asked for. */
+export function medianOf(values: readonly number[], atLeast: number): number {
+  const real = values.filter((v) => Number.isFinite(v) && v > 0);
+  return real.length < atLeast ? Number.NaN : median(real);
 }
 
 /** The words that are not in a page's HTML. Entities are read as the browser reads them. */

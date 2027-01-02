@@ -16,7 +16,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { checkPages } from './budget-browser';
 import { checkBundle } from './budget-bundle';
-import { judge, looseText, overText, type Measured } from './budget-check';
+import { judge, looseText, overText, unmeasuredText, type Measured } from './budget-check';
 import { Bundle } from './bundle';
 import { baseUrl, numberOption, option, parseOptions, run } from './lib';
 
@@ -48,8 +48,8 @@ run(async () => {
     }
   }
 
-  const { over, loose } = judge(rows);
-  const failures = [...over.map(overText), ...faults];
+  const { over, loose, unmeasured } = judge(rows);
+  const failures = [...over.map(overText), ...unmeasured.map(unmeasuredText), ...faults];
   if (failures.length) report.splice(1, 0, ['## Failed', ...failures.map((f) => `- ${f}`)].join('\n'));
   const text = report.join('\n\n');
   fs.mkdirSync(out, { recursive: true });

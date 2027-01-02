@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { judge, looseText, median, missingWords, overText, rowFor, table, unusedRows, type Measured } from './budget-check';
+import { judge, looseText, median, medianOf, missingWords, overText, rowFor, table, unmeasuredText, unusedRows, type Measured } from './budget-check';
 import { FIRST_LOAD_KB, MOVES, OLD_PAGES_KB, PAGES } from './budget-table';
 
 const row = (value: number, more: Partial<Measured> = {}): Measured =>
@@ -9,6 +9,16 @@ describe('judge', () => {
   it('passes a value at its budget and fails one above it', () => {
     expect(judge([row(30)]).over).toEqual([]);
     expect(judge([row(30.1)]).over).toHaveLength(1);
+  });
+
+  // A number nobody measured starts at 0, and 0 is under every budget.
+  it('fails what was not measured: no number, or a zero where there cannot be one', () => {
+    const wrong = [row(0), row(Number.NaN), row(-1), row(Infinity), row(undefined as unknown as number)];
+    expect(judge(wrong).unmeasured).toEqual(wrong);
+    expect(judge(wrong).over).toEqual([]);
+    expect(judge([row(0, { mayBeZero: true }), row(1)]).unmeasured).toEqual([]);
+    expect(judge([row(Number.NaN, { mayBeZero: true })]).unmeasured).toHaveLength(1);
+    expect(unmeasuredText(row(0))).toBe('Not measured: Drużyny (/seed-liga/teams), requests on a phone: 0');
   });
 
   it('names a budget that no longer bites, except one that is a fixed goal', () => {
@@ -38,6 +48,12 @@ describe('rowFor', () => {
 it('median is the middle run, so one slow run of three changes nothing', () => {
   expect(median([1200, 9000, 1250])).toBe(1250);
   expect(median([1, 3])).toBe(2);
+});
+
+it('medianOf counts only the runs that saw a paint, and is no number when too few did', () => {
+  expect(medianOf([1200, 0, 1250, 1300], 3)).toBe(1250);
+  expect(medianOf([1200, 0, Number.NaN], 3)).toBeNaN();
+  expect(medianOf([], 3)).toBeNaN();
 });
 
 it('missingWords reads the HTML and not the payload in its scripts', () => {

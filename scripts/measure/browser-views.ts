@@ -11,7 +11,7 @@ export type Device = 'phone' | 'computer';
 export type Kind = 'document' | 'page' | 'prefetch' | 'script' | 'style' | 'font' | 'image' | 'data' | 'other';
 
 export interface Seen { url: string; kind: Kind; kB: number }
-export interface Cost { requests: number; kB: number; byKind: Partial<Record<Kind, { requests: number; kB: number }>>; seen: Seen[]; /** Requests to other hosts: pictures of heroes and players. */ elsewhere: number }
+export interface Cost { requests: number; kB: number; byKind: Partial<Record<Kind, { requests: number; kB: number }>>; seen: Seen[]; /** Requests to other hosts: pictures of heroes and players. */ elsewhere: number; /** The site's answers that had not ended when the wait did. */ unfinished: string[] }
 
 const COMPUTER_CONTEXT = { viewport: { width: 1366, height: 900 }, locale: 'pl-PL', serviceWorkers: 'block' } as const;
 
@@ -68,7 +68,8 @@ export class Requests {
   /** What the site was asked for since the start, or the last `clear`. */
   cost(): Cost {
     const sent = [...this.all.values()].filter((r) => !r.cached && r.url.startsWith('http'));
-    const seen = sent.filter((r) => r.url.startsWith(`${this.origin}/`))
+    const own = sent.filter((r) => r.url.startsWith(`${this.origin}/`));
+    const seen = own
       .map((r) => ({ url: r.url.slice(this.origin.length), kind: r.kind, kB: round(r.bytes / 1024) }));
     const byKind: Cost['byKind'] = {};
     for (const s of seen) {
@@ -76,7 +77,7 @@ export class Requests {
       k.requests++;
       k.kB = round(k.kB + s.kB);
     }
-    return { requests: seen.length, kB: round(seen.reduce((sum, s) => sum + s.kB, 0)), byKind, seen, elsewhere: sent.length - seen.length };
+    return { requests: seen.length, kB: round(seen.reduce((sum, s) => sum + s.kB, 0)), byKind, seen, elsewhere: sent.length - seen.length, unfinished: own.filter((r) => !r.done).map((r) => r.url) };
   }
 }
 
@@ -149,6 +150,7 @@ export async function visit(browser: Browser, base: string, paths: readonly stri
   }
 }
 
+/** `lcpMs` is 0 when the browser reported no paint. */
 export interface Timing { lcpMs: number; lcpElement: string; cls: number; shifts: string[] }
 
 /**
