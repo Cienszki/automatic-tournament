@@ -5,9 +5,9 @@
 // geometry is the style sheet's, from the size of the band. On a phone the five stand one under another.
 
 import { useState } from 'react';
-import { HeroFigure, useWarmFigures } from '@/ui/hero-figure';
+import { HeroFigure } from '@/ui/hero-figure';
 import type { SeriesPick } from '../domain/views/team-of-the-week';
-import { Slim, Wide } from './kit/form';
+import { Slim, Wide, WIDE_WINDOW } from './kit/form';
 import { roleKey } from './kit/Fan';
 import { Crest, Face, Fit, To, usePlaces } from './kit/parts';
 import { useNumbers, useStatistic, useStats, useWords, vars } from './stats-context';
@@ -15,20 +15,20 @@ import './stripes.css';
 
 export interface StripePick { role: string; best: SeriesPick }
 
-export function Stripes({ picks }: { picks: StripePick[] }) {
+/** `form`: for a page that stands in one form already, so that the other one's pictures are not asked for. */
+export function Stripes({ picks, form }: { picks: StripePick[]; form?: 'wide' | 'slim' }) {
   const top = picks.reduce((a, p, i) => (p.best.points > picks[a].best.points ? i : a), 0);
   const [on, setOn] = useState(top);
-  useWarmFigures(picks.map((p) => p.best.hero), 1080);
   return (
     <>
-      <Wide>
+      {form !== 'slim' && <Wide>
         <div className="fives">
           <div className="fives-row" style={vars({ '--n': picks.length })}>
             {picks.map((p, k) => <Stripe key={p.role} pick={p} k={k} on={on} enter={() => setOn(k)} />)}
           </div>
         </div>
-      </Wide>
-      <Slim><div className="fives-slim">{picks.map((p, i) => <SlimStripe key={p.role} pick={p} top={i === top} />)}</div></Slim>
+      </Wide>}
+      {form !== 'wide' && <Slim><div className="fives-slim">{picks.map((p, i) => <SlimStripe key={p.role} pick={p} top={i === top} />)}</div></Slim>}
     </>
   );
 }
@@ -50,7 +50,7 @@ function Stripe({ pick: { role, best }, k, on, enter }: { pick: StripePick; k: n
       style={{ zIndex: k, ...vars({ '--k': k, '--past': k > on ? 1 : 0, '--c': team?.color ?? 'var(--accent)' }) }}>
       <span className="five-in">
         {/* The hero, close up in a closed stripe; an open one gives it the right half. */}
-        {best.hero > 0 && <span className="five-hero"><HeroFigure heroId={best.hero} width={1080} face={[0.5, 0.27]} zoom={1.02} lead={open} /></span>}
+        {best.hero > 0 && <span className="five-hero"><HeroFigure heroId={best.hero} width={1080} face={[0.5, 0.27]} zoom={1.02} lead={open} only={WIDE_WINDOW} /></span>}
         <span className="five-veil" />
         <span className="five-role"><Fit text={s(`role.${roleKey(role)}`)} max={15} min={8} className={WHITE} /></span>
         <span className="five-fold five-shut" data-off={open ? '' : undefined}>
@@ -79,7 +79,7 @@ function SlimStripe({ pick: { role, best }, top }: { pick: StripePick; top: bool
   const p = person(best.player);
   return (
     <To to={at.player(best.player)} className="five-slim" data-top={top ? '' : undefined} style={vars({ '--c': clubOf(best.player)?.color ?? 'var(--accent)' })}>
-      <span className="five-slim-hero"><HeroFigure heroId={best.hero} width={1080} face={[0.55, 0.36]} zoom={top ? 1.7 : 1.9} /></span>
+      <span className="five-slim-hero"><HeroFigure heroId={best.hero} width={1080} face={[0.55, 0.36]} zoom={top ? 1.7 : 1.9} lazy /></span>
       <span className="five-slim-veil" />
       <span className="five-slim-who">
         <Face person={p} size={top ? 104 : 80} ring="rgba(255,255,255,.7)" />

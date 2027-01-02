@@ -10,16 +10,17 @@ import { useAuth } from '@/context/AuthContext';
 import { DiscordMark, GoogleMark } from './BrandMarks';
 
 export function NavLogin({ color }: { color?: string }) {
-  const { signInWithDiscord, signInGoogleDirect, discordLogin } = useAuth();
+  const { signInWithDiscord, signInGoogleDirect, discordLogin, prepareSignIn } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
+    prepareSignIn();
     const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('pointerdown', away); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
-  }, [open]);
+  }, [open, prepareSignIn]);
 
   const round = 'w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform hover:scale-110 active:scale-95';
   return (

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,14 +14,8 @@ import {
   DialogTrigger,
   DialogFooter,
 } from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { useEffect } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { authorization } from '@/features/accounts';
 import {
   UserPlus,
   CheckCircle,
@@ -223,11 +217,12 @@ export function PDLStandinRequestSection({
         setResolvedSteamId32s(prev => ({ ...prev, [req.id]: fromUrl }));
       } else if (req.standinSteamProfileUrl) {
         // Vanity URL — resolve via validate-steam endpoint
-        fetch('/api/validate-steam', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ steamProfileUrl: req.standinSteamProfileUrl }),
-        })
+        authorization()
+          .then(who => fetch('/api/validate-steam', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...who },
+            body: JSON.stringify({ steamProfileUrl: req.standinSteamProfileUrl }),
+          }))
           .then(r => r.json())
           .then(data => {
             if (data.steamId32) {

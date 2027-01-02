@@ -75,10 +75,13 @@ describe('the pages of a tournament whose captains set the times', () => {
     expect(steps.flatMap((s) => s.matches.map((m) => m.id))).toEqual(['x']);
   });
 
-  it('opens any day on its page, a day without matches on the next one, and the last page after the end', () => {
+  it('opens any day of the season on its page, a day without matches on the next one, and no day before or after', () => {
     const steps = buildSteps(season('mmr-limited', calendar));
-    expect(['2026-06-24', '2026-06-26', '2026-06-28', '2026-07-05', '2026-12-01'].map((k) => stepAt(steps, k)?.key))
-      .toEqual(['2026-06-22', '2026-06-22', '2026-06-29', '2026-07-07', '2026-07-07']);
+    expect(['2026-06-22', '2026-06-24', '2026-06-26', '2026-06-28', '2026-07-05', '2026-07-08'].map((k) => stepAt(steps, k)?.key))
+      .toEqual(['2026-06-22', '2026-06-22', '2026-06-22', '2026-06-29', '2026-07-07', '2026-07-07']);
+    // Each answer is stored whole: with every date allowed there would be no end to them.
+    expect(steps.at(-1)!.days!.at(-1)!.key).toBe('2026-07-08');
+    for (const outside of ['2026-06-21', '2026-07-09', '1000-01-01', '9999-12-31']) expect(stepAt(steps, outside), outside).toBeNull();
     expect(stepAt(steps, 'round-1')).toBeNull();
     for (const wrong of ['2026-13-45', '2026-06-22zzz', '2026-06-22-2', 'x2026-06-22']) expect(stepAt(steps, wrong), wrong).toBeNull();
   });

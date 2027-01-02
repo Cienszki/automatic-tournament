@@ -20,12 +20,11 @@ import path from 'node:path';
 import { chromium, type Browser, type CDPSession, type Page } from 'playwright';
 import { contactSheet, frameAt, visibleChanges, type Frame } from './filmstrip-sheet';
 import { baseUrl, numberOption, option, parseOptions, percentile, round, run, type Options } from './lib';
+import { PHONE, PHONE_CONTEXT, PROBE, SLOW_4G, throttle, type Probed, type Shift } from './phone';
 
-const PHONE = { width: 390, height: 844, scale: 2 };
 /** Files whose arrival is reported one by one. */
 const FONT_FILE = /\.(woff2?|ttf|otf)(\?|$)/i;
 
-interface Shift { t: number; value: number; sources: string[] }
 interface Loaded { url: string; kB: number; startMs: number; endMs: number; priority: string }
 interface RunResult {
   fcpMs: number; lcpMs: number; lcpElement: string; cls: number; shifts: Shift[];
@@ -36,24 +35,6 @@ interface RunResult {
   backgroundMs: (number | null)[]; backgroundUrls: string[];
   preloadWarnings: string[]; visible: { t: number; changedPct: number }[];
   requests: number; transferKB: number; minRequestMs: number;
-}
-
-/** Runs in the page before its own scripts; tsx must not rename anything inside (no named functions). */
-const PROBE = `(() => {
-  const w = window; w.__fp = { shifts: [], lcp: [0, ''], faces: [] };
-  const name = (n) => !n || !n.tagName ? String(n && n.nodeName || '?') : n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className ? '.' + n.className.trim().split(/\\s+/).slice(0, 3).join('.') : '');
-  new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) w.__fp.shifts.push({ t: e.startTime, value: e.value, sources: e.sources.map((s) => name(s.node) + ' ' + [s.previousRect, s.currentRect].map((r) => Math.round(r.x) + ',' + Math.round(r.y) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)).join(' -> ')) }); }).observe({ type: 'layout-shift', buffered: true });
-  new PerformanceObserver((l) => { for (const e of l.getEntries()) w.__fp.lcp = [e.startTime, name(e.element) + (e.url ? ' ' + e.url.slice(0, 80) : '')]; }).observe({ type: 'largest-contentful-paint', buffered: true });
-  document.fonts.addEventListener('loadingdone', (e) => w.__fp.faces.push({ t: performance.now(), faces: e.fontfaces.map((f) => f.family + ' ' + f.weight) }));
-})()`;
-
-async function throttle(cdp: CDPSession, o: Options): Promise<void> {
-  await cdp.send('Network.enable');
-  await cdp.send('Network.emulateNetworkConditions', {
-    offline: false, latency: numberOption(o, 'rtt', 150),
-    downloadThroughput: (numberOption(o, 'kbps', 1600) * 1000) / 8, uploadThroughput: (750 * 1000) / 8,
-  });
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: numberOption(o, 'cpu', 4) });
 }
 
 /** Frames as the browser presents them, with wall-clock times. */
@@ -87,7 +68,7 @@ async function collect(page: Page, priority: Map<string, string>) {
       res: res.map((r) => ({ url: r.name, kind: r.initiatorType, size: r.transferSize, start: r.startTime, end: r.responseEnd })) };
   })()`) as {
     origin: number; fcp: number; bg: string[];
-    fp: { shifts: Shift[]; lcp: [number, string]; faces: { t: number; faces: string[] }[] };
+    fp: Probed;
     res: { url: string; kind: string; size: number; start: number; end: number }[];
   };
   const loaded = (r: (typeof raw.res)[number]): Loaded => ({
@@ -97,10 +78,7 @@ async function collect(page: Page, priority: Map<string, string>) {
 }
 
 async function oneRun(browser: Browser, url: string, o: Options): Promise<{ result: RunResult; frames: Frame[] }> {
-  const context = await browser.newContext({
-    viewport: { width: PHONE.width, height: PHONE.height }, deviceScaleFactor: PHONE.scale, isMobile: true, hasTouch: true, locale: 'pl-PL',
-    serviceWorkers: 'block',
-  });
+  const context = await browser.newContext(PHONE_CONTEXT);
   try {
     const page = await context.newPage();
     await page.addInitScript(PROBE);
@@ -108,7 +86,7 @@ async function oneRun(browser: Browser, url: string, o: Options): Promise<{ resu
     page.on('console', (m) => { if (/preload/i.test(m.text())) warnings.push(m.text().slice(0, 300)); });
     const cdp = await context.newCDPSession(page);
     const priority = priorities(cdp);
-    await throttle(cdp, o);
+    await throttle(cdp, { rttMs: numberOption(o, 'rtt', SLOW_4G.rttMs), kbps: numberOption(o, 'kbps', SLOW_4G.kbps), cpu: numberOption(o, 'cpu', SLOW_4G.cpu) });
     const film = await record(cdp);
     await page.goto(url, { waitUntil: 'commit', timeout: 60_000 });
     await page.waitForTimeout(numberOption(o, 'duration', 7000));

@@ -1,16 +1,12 @@
 // src/lib/rules-assistant-quota.ts
-// Firestore-backed usage limits for the rules assistant. The in-memory limiter in
-// rate-limit.ts is per serverless instance (we run up to 10), so it can't protect a
-// shared Gemini quota — these counters live in Firestore and are updated in a transaction.
-//
-// Docs: rulesAssistantUsage/{bucketKey} = { count, expiresAt }. Enable a Firestore TTL
-// policy on `expiresAt` for this collection so old buckets are deleted automatically.
+// What the rules assistant may spend. Every question costs money at Gemini, so the counts are in the
+// database, shared by all server instances, and a question that cannot be counted is not asked.
+// A person's allowance counts all tournaments together: they share the one Gemini key and its day, so
+// an allowance in each tournament would let one account use up everybody's.
 
 import 'server-only';
-import { FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { getAdminDb } from '@/lib/admin';
-
-const COLLECTION = 'rulesAssistantUsage';
+import type { Db } from '@/platform/db';
+import { takeFromAll, userKey, type Allowance } from '@/platform/http';
 
 function envInt(name: string, fallback: number): number {
   const value = Number.parseInt(process.env[name] ?? '', 10);
@@ -45,53 +41,31 @@ function secondsUntilNextPacificDay(now: Date): number {
   return Math.max(60, Math.ceil((probe - now.getTime()) / 1000));
 }
 
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+
 /**
- * Count one question against the caller's and the global quota — or deny it.
+ * Count one question against the global quota and the caller's own, or deny it.
  * Counting happens before the Gemini call, so failed calls still use quota
  * (deliberate: a failing upstream must not become an unmetered retry loop).
+ * Throws when the database does not answer: then nothing may be spent.
  */
-export async function consumeRulesAssistantQuota(uid: string): Promise<QuotaResult> {
-  const db = getAdminDb();
-  const now = new Date();
-  const minute = Math.floor(now.getTime() / 60_000);
-  const hour = Math.floor(now.getTime() / 3_600_000);
+export async function consumeRulesAssistantQuota(uid: string, { db, now = new Date() }: { db?: Db; now?: Date } = {}): Promise<QuotaResult> {
+  const time = now.getTime();
+  const minute = Math.floor(time / MINUTE);
+  const hour = Math.floor(time / HOUR);
   const day = pacificDay(now);
+  const dayEnds = new Date(time + secondsUntilNextPacificDay(now) * 1000);
+  const mine = `rules-assistant:${userKey(uid)}`;
 
-  const userKey = `uid_${uid}`;
-  const perHour = QUOTA.userPerHour;
-  const perDay = QUOTA.userPerDay;
-  const dayTtl = 2 * 24 * 3600 * 1000;
-
-  const buckets: { reason: QuotaDenial; key: string; limit: number; ttlMs: number; retryAfterSec: () => number }[] = [
-    { reason: 'global_minute', key: `global_m_${minute}`, limit: QUOTA.globalPerMinute, ttlMs: 3600 * 1000,
-      retryAfterSec: () => 60 - now.getUTCSeconds() },
-    { reason: 'global_day', key: `global_d_${day}`, limit: QUOTA.globalPerDay, ttlMs: dayTtl,
-      retryAfterSec: () => secondsUntilNextPacificDay(now) },
-    { reason: 'user_hour', key: `user_${userKey}_h_${hour}`, limit: perHour, ttlMs: 2 * 3600 * 1000,
-      retryAfterSec: () => 3600 - Math.floor((now.getTime() % 3_600_000) / 1000) },
-    { reason: 'user_day', key: `user_${userKey}_d_${day}`, limit: perDay, ttlMs: dayTtl,
-      retryAfterSec: () => secondsUntilNextPacificDay(now) },
+  const allowances: Allowance<QuotaDenial>[] = [
+    { reason: 'global_minute', bucket: `rules-assistant:m${minute}`, limit: QUOTA.globalPerMinute, endsAt: new Date((minute + 1) * MINUTE) },
+    { reason: 'global_day', bucket: `rules-assistant:d${day}`, limit: QUOTA.globalPerDay, endsAt: dayEnds },
+    { reason: 'user_hour', bucket: `${mine}:h${hour}`, limit: QUOTA.userPerHour, endsAt: new Date((hour + 1) * HOUR) },
+    { reason: 'user_day', bucket: `${mine}:d${day}`, limit: QUOTA.userPerDay, endsAt: dayEnds },
   ];
-
-  return db.runTransaction(async tx => {
-    const refs = buckets.map(b => db.collection(COLLECTION).doc(b.key));
-    const snaps = await tx.getAll(...refs);
-    const counts = snaps.map(s => (s.exists ? Number(s.data()?.count) || 0 : 0));
-
-    for (let i = 0; i < buckets.length; i++) {
-      if (counts[i] >= buckets[i].limit) {
-        return { allowed: false, reason: buckets[i].reason, retryAfterSec: buckets[i].retryAfterSec() };
-      }
-    }
-
-    buckets.forEach((b, i) => {
-      tx.set(refs[i], {
-        count: FieldValue.increment(1),
-        expiresAt: Timestamp.fromMillis(now.getTime() + b.ttlMs),
-      }, { merge: true });
-    });
-
-    const userDayIndex = buckets.findIndex(b => b.reason === 'user_day');
-    return { allowed: true, remainingToday: Math.max(0, perDay - counts[userDayIndex] - 1) };
-  });
+  const taken = await takeFromAll(allowances, db);
+  if (taken.taken) return { allowed: true, remainingToday: taken.left.user_day };
+  const { endsAt } = allowances.find((a) => a.reason === taken.reason)!;
+  return { allowed: false, reason: taken.reason, retryAfterSec: Math.max(1, Math.ceil((endsAt.getTime() - time) / 1000)) };
 }

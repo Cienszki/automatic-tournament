@@ -18,11 +18,11 @@ import { useTranslations } from 'next-intl';
 import { useState, type CSSProperties } from 'react';
 import { ResizedImage } from '@/ui/resized-image';
 import { railPlaces, type NavEntry } from '../domain/navigation';
-import { isBuilt } from '../domain/redirects';
 import { AccountItem } from './Account';
 import { useFrame } from './frame-context';
 import { PlaceIcon } from './icons';
 import { SponsorLink, SponsorMark } from './Sponsor';
+import { useReach } from './use-reach';
 
 function Mark() {
   const { data } = useFrame();
@@ -40,11 +40,11 @@ function Wide() {
 
 function RailStart() {
   const { model, href, data } = useFrame();
+  const reach = useReach();
   const t = useTranslations('site');
   return (
     <div className="site-markrow">
-      {/* The home page is the old site's while it is not moved: nothing to prefetch (WP-08). */}
-      <Link href={href(model.home.place)} prefetch={false} aria-label={t('rail.start', { name: data.name })}
+      <Link href={href(model.home.place)} {...reach(model.home.place)} aria-label={t('rail.start', { name: data.name })}
         aria-current={model.home.current ? 'page' : undefined} className="site-start" data-rail-row="start">
         <span className="site-slot" data-rail-icon="start"><span className="site-glyph site-startmark"><Mark /></span></span>
         <span className="site-startwide"><Wide /></span>
@@ -55,10 +55,11 @@ function RailStart() {
 
 function RailPlace({ entry }: { entry: NavEntry }) {
   const { href } = useFrame();
+  const reach = useReach();
   const t = useTranslations('site');
   const label = t(`words.${entry.name}`);
   return (
-    <Link href={href(entry.place)} prefetch={isBuilt(entry.place) ? undefined : false} aria-current={entry.current ? 'page' : undefined}
+    <Link href={href(entry.place)} {...reach(entry.place)} aria-current={entry.current ? 'page' : undefined}
       aria-label={label} className="site-row site-place" data-rail-row={entry.id}>
       <span className="site-slot" data-rail-icon={entry.id}><span className="site-glyph"><PlaceIcon name={entry.name} dot={entry.dot} /></span></span>
       <b className="site-word" aria-hidden>{label}</b>

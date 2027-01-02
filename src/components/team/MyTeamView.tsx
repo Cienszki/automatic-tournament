@@ -35,6 +35,7 @@ import { checkReschedule, reschedulePolicy } from "@/lib/reschedule-rules";
 import { lobbyNameFor } from '@/lib/bot/lobby-name';
 import { COACH_CHANGE_LOCK_HOURS, coachModeOption, isPerMatchCoachMode, isTeamLevelCoachMode, isWithinCoachLock, teamCoachLock } from "@/lib/coach-rules";
 import { upsertGlobalPlayerProfilesAction, clearPlayerCurrentTeamsAction } from "@/lib/player-profile-actions";
+import { authorization } from '@/features/accounts';
 import { count } from '@/lib/plural';
 
 
@@ -1320,7 +1321,7 @@ export default function MyTeamView({ embedded = false, banner, linkedDiscord, no
         try {
           const res = await fetch('/api/validate-steam', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...(await authorization()) },
             body: JSON.stringify({ profileUrl: smurf.steamProfileUrl }),
           });
           if (res.ok) {

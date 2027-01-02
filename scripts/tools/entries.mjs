@@ -142,7 +142,7 @@ export const API = {
   '/api/register-pdl-team': { callers: ['src/app/[tournamentSlug]/(legacy)/register/page.tsx'], reason: 'registration of a team' },
 
   // ── Notifications ──
-  '/api/inbox': { callers: ['src/features/accounts/components/inbox.tsx'], reason: "the account's notifications: the old navbar's bell and the frame's account item" },
+  '/api/inbox': { callers: ['src/features/accounts/components/use-inbox.ts'], reason: "the account's notifications: the old navbar's bell and the frame's account item" },
   '/api/notify': { callers: ['src/components/admin/NotifyPrompt.tsx', 'src/components/team/MyTeamView.tsx'], reason: 'event hints from pages that write to Firestore themselves' },
   '/api/notify/off': { callers: ['src/server/notify/mute.ts'], external: 'the turn-off link in Discord direct messages', reason: 'turns one kind of notification off from a Discord message' },
 
@@ -153,6 +153,7 @@ export const API = {
   '/api/v1/search': { callers: ['src/features/site/components/SearchDialog.tsx'], reason: "the frame's search index, loaded the first time search opens (WP-09b)" },
   '/api/v1/start/team': { callers: ['src/features/start/components/Member.tsx'], reason: "a member's own part of Start, asked for after the page is shown (WP-10)" },
   '/api/v1/me/places': { callers: ['src/features/site/components/use-visitor.ts'], reason: "the frame's per-person places: the visitor's team, caster and staff roles (WP-09b)" },
+  '/api/v1/stats/section': { callers: ['src/features/stats/section.ts'], reason: "what Statystyki's pages share, for a visitor who comes from another place of the site (WP-11)" },
   '/api/v1/stats/dataset': { callers: ['src/features/stats/components/season-model.ts'], reason: "the season's numbers from PostgreSQL, for what a page of Statystyki draws after a choice, the quick games and match preparation" },
   '/api/rules-assistant': { callers: ['src/features/content/components/rules/talk.ts'], reason: 'the AI that answers questions about the rules' },
   '/api/player-heroes': { callers: ['src/components/team/MyTeamView.tsx'], reason: "a player's heroes in the team views" },

@@ -67,7 +67,7 @@ describe('the shell of every tournament page', () => {
     // The walk does reach the client parts: the frame (WP-09b), the bell's inbox it reuses, sign-in.
     expect(rel).toEqual(expect.arrayContaining([
       'src/features/site/components/Rail.tsx', 'src/features/site/components/Account.tsx', 'src/features/site/components/SearchDialog.tsx',
-      'src/features/accounts/components/inbox.tsx', 'src/context/AuthContext.tsx',
+      'src/features/accounts/components/use-inbox.ts', 'src/context/AuthContext.tsx',
     ]));
     // The old navbar is the old pages' only (their layout, which is not part of the shell).
     expect(rel).not.toContain('src/components/layout/TournamentNavbar.tsx');

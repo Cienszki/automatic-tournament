@@ -2,12 +2,12 @@
 // addresses' ids name the same page.
 
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { groupAt } from '@/features/schedule';
 import { hrefOf, ID } from '@/features/site';
 import { Moved } from '@/features/site/frame';
 import { GroupScreen, TablesScreen } from '@/features/tables/view';
+import { nothingHere } from '../../../../load-shell';
 import { loadTables } from '../../load';
 
 // Rendered on the first request for each tournament, then served from the cache until a tag of its
@@ -25,7 +25,7 @@ async function load({ params }: Props) {
   const { tournamentSlug, group } = await params;
   const data = await loadTables(tournamentSlug);
   const found = data && ID.test(group) ? groupAt(data.view.groups, group) : null;
-  if (!data || !found) notFound();
+  if (!data || !found) return nothingHere(tournamentSlug);
   setRequestLocale(data.shell.locale);
   return { ...data, group: found };
 }

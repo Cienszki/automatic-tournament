@@ -14,7 +14,7 @@ import { preconnect, preload } from 'react-dom';
 import { TournamentProvider } from '@/context/TournamentContext';
 import { chromeImages, firstScreen, openGraphLocale, themeStyle, toTournamentConfig } from '@/features/tournaments';
 import { assetOrigin } from '@/platform/origins';
-import { loadShell } from './load-shell';
+import { loadShell, noTournament } from './load-shell';
 
 // A page that waits on the database fails in seconds instead of holding a function for minutes
 // (the pool's statement timeout is 10 s, docs/overhaul/spikes/WP-06.md).
@@ -41,8 +41,9 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>, parent
 }
 
 export default async function TournamentLayout({ children, params }: Props) {
-  const shell = await loadShell((await params).tournamentSlug);
-  if (!shell) notFound();
+  const { tournamentSlug } = await params;
+  const shell = await loadShell(tournamentSlug);
+  if (!shell) return noTournament();
   setRequestLocale(shell.locale);
   const style = themeStyle(shell.theme);
   // Asked for with the HTML, not after the style sheet and the layout: the first paint has them.

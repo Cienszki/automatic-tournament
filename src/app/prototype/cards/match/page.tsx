@@ -25,7 +25,7 @@ const STATES = ['plan', 'fight', 'reveal', 'end'] as const;
 const int = (v: string | null): number | undefined => (v !== null && /^\d+$/.test(v) ? Number(v) : undefined);
 
 function Match() {
-  const q = useSearchParams();
+  const q = useSearchParams()!;
   const [again, setAgain] = useState(0);
   const hideDevMark = q.get('shot') ? <style>{'nextjs-portal{display:none}'}</style> : null;
   const frame = /^(\d+)x(\d+)$/.exec(q.get('frame') ?? '');

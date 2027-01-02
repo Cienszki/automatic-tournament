@@ -20,7 +20,7 @@ const nav = vi.hoisted(() => ({ path: '/pdl-s2/schedule', push: vi.fn(), replace
 vi.mock('next/navigation', () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push, replace: nav.replace, prefetch: nav.prefetch, refresh: vi.fn() }) }));
 const auth = vi.hoisted(() => ({
   user: null as null | { uid: string; getIdToken: () => Promise<string>; displayName: string }, loading: false, discordLogin: true as boolean | null, admin: false,
-  signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn(), signOut: vi.fn(), connectSteam: vi.fn(),
+  prepareSignIn: vi.fn(), signInWithDiscord: vi.fn(), signInGoogleDirect: vi.fn(), signOut: vi.fn(), connectSteam: vi.fn(),
 }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('@/lib/auth', () => ({ checkIfAdmin: async () => auth.admin }));
@@ -43,7 +43,7 @@ const signedIn = (places: Record<string, unknown> = {}, unread = 0) => {
 };
 beforeEach(() => {
   nav.path = '/pdl-s2/schedule';
-  [nav.push, nav.replace, nav.prefetch, auth.signInWithDiscord, auth.signInGoogleDirect].forEach((f) => f.mockReset());
+  [nav.push, nav.replace, nav.prefetch, auth.signInWithDiscord, auth.signInGoogleDirect, auth.prepareSignIn].forEach((f) => f.mockReset());
   Object.assign(auth, { user: null, loading: false, discordLogin: true, admin: false });
   answers = {};
   // Motion off: a sheet is gone the moment it is closed.
@@ -258,6 +258,24 @@ describe('the account in the sheet', () => {
     auth.discordLogin = false;
     view.rerender(phone({ matches: [] }));
     expect(within(dialog).queryByRole('button', { name: /Discord/ })).toBeNull();
+  });
+
+  it('gets Google’s window ready for a guest as the sheet of places opens, and not before', async () => {
+    render(phone());
+    expect(auth.prepareSignIn).not.toHaveBeenCalled();
+    await open();
+    expect(auth.prepareSignIn).toHaveBeenCalled();
+  });
+
+  it('gets nothing ready for a visitor who is signed in, or not known yet', async () => {
+    signedIn();
+    const known = render(phone());
+    await open();
+    known.unmount();
+    Object.assign(auth, { user: null, loading: true });
+    render(phone());
+    await open();
+    expect(auth.prepareSignIn).not.toHaveBeenCalled();
   });
 
   it.each<[string, Record<string, unknown>, string[], string[]]>([

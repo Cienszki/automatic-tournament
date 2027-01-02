@@ -2,7 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { registerPDLTeam, PDLTeamRegistrationData } from '@/lib/pdl-registration-actions';
 import { getAdminAuth, ensureAdminInitialized } from '@/server/lib/admin';
-import { checkRateLimit, LIMIT_REGISTRATION } from '@/lib/rate-limit';
+import { checkRateLimit, LIMITS } from '@/platform/http';
+import { captainDiscord } from '@/server/accounts/discord-gate';
 
 /**
  * POST /api/register-pdl-team
@@ -22,12 +23,7 @@ import { checkRateLimit, LIMIT_REGISTRATION } from '@/lib/rate-limit';
  *   "coach": {...}
  * }
  */
-import { captainDiscord } from '@/server/accounts/discord-gate';
-
 export async function POST(req: NextRequest) {
-    const rateLimitRes = checkRateLimit(req, 'register-pdl-team', LIMIT_REGISTRATION);
-    if (rateLimitRes) return rateLimitRes;
-
     try {
         // Verify authentication
         const authHeader = req.headers.get('Authorization');
@@ -52,6 +48,9 @@ export async function POST(req: NextRequest) {
                 { status: 401 }
             );
         }
+
+        const rateLimitRes = await checkRateLimit(req, LIMITS.registration, { user: authenticatedUserId });
+        if (rateLimitRes) return rateLimitRes;
 
         const body = await req.json();
 

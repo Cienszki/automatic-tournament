@@ -8,6 +8,8 @@
 // loading screen, no page asks Firestore or reports a hydration error, and the preview image answers.
 // Read-only. Settings and how to run it: shell.config.ts.
 
+import http from 'node:http';
+import https from 'node:https';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 const BASE = (process.env.SHELL_BASE_URL ?? '').replace(/\/$/, '');
@@ -67,6 +69,28 @@ test('an unknown slug answers 404', async ({ request }) => {
   for (const path of ['/no-such-tournament/teams', '/no-such-tournament']) {
     expect((await request.get(`${BASE}${path}`)).status(), path).toBe(404);
   }
+});
+
+// A made-up address is counted where its 404 is made (platform/http/made-up.ts), so one that is asked for
+// again must come from the store. The preview image's had no content, which Next refuses to store.
+test('a 404 under a made-up tournament is made once, its preview image too', async ({ request }) => {
+  const nobody = `nobody-${Date.now().toString(36)}`;
+  for (const path of [`/${nobody}`, `/${nobody}/opengraph-image`]) {
+    expect((await request.get(`${BASE}${path}`)).status(), path).toBe(404);
+    const again = await request.get(`${BASE}${path}`);
+    expect([again.status(), again.headers()['x-nextjs-cache']], path).toEqual([404, 'HIT']);
+  }
+});
+
+test('an address spelled to look like another cannot put a 404 in its place', async ({ request }) => {
+  // As it is on the line: a browser, fetch and Playwright work the segment out before they ask.
+  const raw = (path: string) => new Promise<number>((resolve, reject) => {
+    const { hostname, port, protocol } = new URL(BASE);
+    (protocol === 'https:' ? https : http).get({ hostname, port, path }, (res) => { res.resume(); resolve(res.statusCode ?? 0); }).on('error', reject);
+  });
+  const odd = ['..', '%2e%2e', '...rsc', '%2e%2e.prefetch.rsc', '...rsc.prefetch.rsc', '..rsc', 'x%2f..', 'x%5c..%5c..'].map((end) => `/${FIRST}/teams/${end}`);
+  for (const path of [...odd, `/${FIRST}/x/%2e%2e/teams`, '/icon%2Epng', '/robots%2Etxt']) expect([307, 308, 400], path).toContain(await raw(path));
+  for (const path of [`/${FIRST}?noredirect=1`, `/${FIRST}/teams`, '/icon.png', '/robots.txt']) expect((await request.get(`${BASE}${path}`)).status(), path).toBe(200);
 });
 
 test('the preview image answers with a PNG', async ({ request }) => {
@@ -335,14 +359,17 @@ test('a day that is not the first of its page shows the page and goes on to its 
   // In the seed, seed-mmr is the tournament whose captains set the times: its pages are days.
   test.skip(!FIRST.startsWith('seed-'), 'needs a tournament with pages of days');
   const html = await (await request.get(`${BASE}/seed-mmr/schedule`)).text();
-  const first = [...html.matchAll(/href="\/seed-mmr\/schedule\/(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]).sort()[0];
-  const before = new Date(Date.parse(first) - 86_400_000).toISOString().slice(0, 10);
+  const pages = [...html.matchAll(/href="\/seed-mmr\/schedule\/(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]).sort();
+  const after = (date: string) => new Date(Date.parse(date) + 86_400_000).toISOString().slice(0, 10);
+  const inside = pages.slice(0, -1).map(after).find((date) => !pages.includes(date))!;
   // No redirect a browser could keep, and none with two addresses in it: the page itself, out of the search engines.
-  const res = await request.get(`${BASE}/seed-mmr/schedule/${before}`, { maxRedirects: 0 });
+  const res = await request.get(`${BASE}/seed-mmr/schedule/${inside}`, { maxRedirects: 0 });
   expect([res.status(), res.headers()['location']]).toEqual([200, undefined]);
   expect(await res.text()).toContain('<meta name="robots" content="noindex"/>');
-  await page.goto(`${BASE}/seed-mmr/schedule/${before}`);
-  await page.waitForURL(`${BASE}/seed-mmr/schedule/${first}`);
+  await page.goto(`${BASE}/seed-mmr/schedule/${inside}`);
+  await page.waitForURL((url) => url.pathname === '/seed-mmr/schedule' || pages.some((date) => url.pathname === `/seed-mmr/schedule/${date}`));
+  // Every answer is stored, so only the season's own days are addresses.
+  for (const date of ['1000-01-01', '9999-12-31']) expect((await request.get(`${BASE}/seed-mmr/schedule/${date}`)).status(), date).toBe(404);
 });
 
 test("a match's id leads to its address, once", async ({ page, request }) => {
@@ -839,7 +866,9 @@ test('on a phone the account over the places is closed alone, by Escape and by a
 
 test('on a phone nothing moves when the browser adds how long the sign-ups last', async ({ page }, info) => {
   const slug = process.env.SHELL_SIGNUPS;
-  test.skip(info.project.name !== 'phone' || !slug, 'needs SHELL_SIGNUPS, a tournament whose sign-ups are open');
+  test.skip(info.project.name !== 'phone', 'a phone');
+  if (process.env.CI) expect(slug, 'CI seeds a tournament whose sign-ups are open and names it').toBeTruthy();
+  test.skip(!slug, 'needs SHELL_SIGNUPS, a tournament whose sign-ups are open');
   await page.addInitScript(() => {
     const w = window as unknown as { shift: number };
     w.shift = 0;

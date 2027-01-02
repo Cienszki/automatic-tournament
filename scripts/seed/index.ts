@@ -86,7 +86,9 @@ export function buildSeed(options: SeedOptions): SeedWorld {
       throw new Error(`${t.id} (${t.format}) has no phase "${phase}"; it has ${t.phases.join(', ')}`);
     }
     const ctx: DraftContext = { random: createRandom(`${options.seed ?? 'seed'}:${t.id}`), counters, now: options.now };
-    drafts.set(t.id, { draft: t.build(ctx, phase, names), phase });
+    const draft = t.build(ctx, phase, names);
+    if (phase === 'registration') closeSignUps(draft, new Date(options.now.getTime() + SIGN_UPS_LAST_MS));
+    drafts.set(t.id, { draft, phase });
   }
   const notes = applyFacts(drafts, facts, options.now);
   const worlds = [...drafts.values()].map((d) => d.draft.world);
@@ -99,6 +101,14 @@ export function buildSeed(options: SeedOptions): SeedWorld {
   giveSlugs(world);
   world.facts = [...notes, ...unplaced(facts, notes)];
   return world;
+}
+
+/** Open sign-ups have an end, so a page has a time left to count. */
+const SIGN_UPS_LAST_MS = 9.5 * 24 * 3_600_000;
+function closeSignUps({ world }: TournamentDraft, at: Date): void {
+  for (const t of world.tournaments) {
+    t.settings = { ...t.settings!, registration: { ...t.settings!.registration, closesAt: at.toISOString() } };
+  }
 }
 
 /** The matches' addresses, once every match and team is there. */

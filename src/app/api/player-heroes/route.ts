@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ensureAdminInitialized, getAdminDb } from '@/lib/admin';
-import { checkRateLimit, LIMIT_ADMIN_SYNC } from '@/lib/rate-limit';
+import { checkRateLimit, LIMITS } from '@/platform/http';
+
 import { requireAdmin } from '@/server/lib/require-admin';
 
 interface OpenDotaHeroStat {
@@ -86,7 +87,7 @@ export async function POST(request: NextRequest) {
       const caller = await requireAdmin(request, String(body.tournamentId));
       if (caller instanceof NextResponse) return caller;
 
-      const rateLimitRes = checkRateLimit(request, 'player-heroes-refresh', LIMIT_ADMIN_SYNC);
+      const rateLimitRes = await checkRateLimit(request, LIMITS.playerHeroes, { user: caller.uid, tournamentId: String(body.tournamentId) });
       if (rateLimitRes) return rateLimitRes;
 
       ensureAdminInitialized();

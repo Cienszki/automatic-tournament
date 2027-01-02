@@ -2,9 +2,8 @@
 // address (the team's id, every link before WP-09e) is answered before it gets here (../../team).
 
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { Moved } from '@/features/site/frame';
-import { loadShell } from '../../../load-shell';
+import { loadShell, nothingHere } from '../../../load-shell';
 import { loadTeamAddress } from '../load';
 
 // Kept as a page is (see ../page.tsx): a made-up team's 404 too, until the teams change.
@@ -27,6 +26,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TeamPage({ params }: Props) {
   const { tournamentSlug, teamId } = await params;
   const found = await loadTeamAddress(tournamentSlug, teamId);
-  if (!found) notFound();
+  if (!found) return nothingHere(tournamentSlug);
   return 'moved' in found ? <Moved to={found.moved} /> : null;
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import { cn } from '@/lib/utils';
 import { readPlaybackEnvironment, shouldPlayHeroVideo } from '@/ui/video-playback';
 
 export type HeroVideoEdge = 'left' | 'right' | 'top' | 'bottom';
@@ -79,7 +78,7 @@ export function HeroVideo({ src, mobileSrc, poster, fallbackImage, crt, fade = A
   return (
     <div
       ref={wrapperRef}
-      className={cn('hero-video', fade.length === ALL_EDGES.length && 'hero-video--all-edges', className)}
+      className={['hero-video', fade.length === ALL_EDGES.length && 'hero-video--all-edges', className].filter(Boolean).join(' ')}
       style={fadeStyle}
     >
       {play && !failed ? (

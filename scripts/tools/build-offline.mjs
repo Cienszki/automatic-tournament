@@ -4,6 +4,8 @@
 // when anything in it, in any process, tried to reach the network. CI runs it on every push.
 //
 //   node scripts/tools/build-offline.mjs
+//   node scripts/tools/build-offline.mjs --report     the same build as staging has (PLATFORM_ROUTING=on),
+//                                                     with .next/bundle.json for `npm run budgets`
 //
 // Variables from .env files are blanked too (a developer's .env.local may hold production
 // credentials), and the Firebase web config gets placeholders: next.config.mjs requires it.
@@ -23,7 +25,7 @@ const SECRETS = [
   'DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET', 'CRON_SECRET', 'SENTRY_AUTH_TOKEN', 'SENTRY_DSN_WEB', 'NEXT_PUBLIC_SENTRY_DSN',
   'ALERT_DISCORD_WEBHOOK_URL', 'OPENDOTA_API_KEY', 'STRATZ_API_KEY', 'TWITCH_CLIENT_ID', 'TWITCH_CLIENT_SECRET',
   'BUNNY_STREAM_API_KEY', 'DATABASE_URL', 'DATABASE_URL_SESSION', 'NOTIFY_SECRET', 'TWITCH_TOKEN', 'DISCORD_BOT_CLIENT_ID',
-  'PLATFORM_OPS_SECRET',
+  'PLATFORM_OPS_SECRET', 'VISITOR_PROXY_SECRET',
 ];
 const FIREBASE_PLACEHOLDERS = {
   NEXT_PUBLIC_FIREBASE_API_KEY: 'offline-placeholder',
@@ -57,6 +59,11 @@ function guardedEnv(log, trace) {
   env.NO_NETWORK_TRACE = trace;
   env.NODE_OPTIONS = `${process.env.NODE_OPTIONS ?? ''} --require ${JSON.stringify(GUARD)}`.trim();
   return env;
+}
+
+if (process.argv.includes('--report')) {
+  process.env.BUNDLE_REPORT = 'on';
+  process.env.PLATFORM_ROUTING ??= 'on';
 }
 
 const readLines = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter(Boolean) : []);

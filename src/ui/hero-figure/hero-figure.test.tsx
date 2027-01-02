@@ -28,6 +28,10 @@ describe('HeroFigure', () => {
     expect(html).toContain('renders%2Faxe.png&amp;w=640');
     expect(html).not.toContain('data-in');
   });
+  it('is fetched only where it is shown, when only some devices show it', () => {
+    expect(renderToString(<HeroFigure heroId={AXE} />)).not.toContain('loading="lazy"');
+    expect(renderToString(<HeroFigure heroId={AXE} only="(min-width: 1024px)" />)).toContain('loading="lazy"');
+  });
   it('comes once the picture is here', () => {
     vi.useFakeTimers();
     const { container } = render(<HeroFigure heroId={AXE} />);
@@ -54,6 +58,15 @@ describe('HeroFigure', () => {
     act(() => { vi.advanceTimersByTime(300); });
     expect(container.querySelector('[data-out]')).toBeNull();
     expect(container.querySelectorAll('img')).toHaveLength(1);
+  });
+  it('fetches who stands here next, once its own picture is here', () => {
+    const asked: string[] = [];
+    vi.stubGlobal('Image', class { set src(address: string) { asked.push(address); } });
+    const { container } = render(<HeroFigure heroId={AXE} width={640} next={LINA} />);
+    expect(asked).toEqual([]);
+    fireEvent.load(container.querySelector('img')!);
+    expect(asked).toEqual([expect.stringMatching(/lina\.png&w=640/)]);
+    vi.unstubAllGlobals();
   });
   it('draws nothing for a hero nobody knows', () => {
     expect(render(<HeroFigure heroId={99999} />).container.innerHTML).toBe('');

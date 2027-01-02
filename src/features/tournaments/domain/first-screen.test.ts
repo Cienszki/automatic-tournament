@@ -16,7 +16,7 @@ describe('firstScreen', () => {
   it('asks for the text’s weights and the title’s file, and nothing the theme names only elsewhere', () => {
     expect(files(theme({
       header: 'local-oxanium-extrabold', body: 'var(--font-geist-sans)', text: 'local-oxanium', readable: 'local-logik-6', rulesContent: 'local-logik-3', navbar: 'logik',
-    }))).toEqual(['oxanium/Oxanium-Regular.woff2', 'oxanium/Oxanium-Medium.woff2', 'oxanium/Oxanium-ExtraBold.woff2']);
+    }))).toEqual(['oxanium/Oxanium-Regular.woff2', 'oxanium/Oxanium-ExtraBold.woff2']);
     expect(files(theme({ header: 'local-logik-extended-bold', text: 'local-logik-6' }))).toEqual(['logik/logik-6.woff2', 'logik/Logik-ExtendedBold.woff2']);
   });
 

@@ -1,15 +1,15 @@
 // One step of Terminarz at its own address: `round-2`, `matchday-3`, `playoffs-2`, `lan`, or a page
-// of days by its first day. Any other day of the page, and `playoffs` alone, show the same step, and the
-// browser goes on to its own address: a match that moves can change which day a page begins with, so no
-// redirect may be kept.
+// of days by its first day. Any other day of the season, and `playoffs` alone, show the step they stand
+// in, and the browser goes on to its own address: a match that moves can change which day a page begins
+// with, so no redirect may be kept. A day outside the season names nothing.
 
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { hrefOf } from '@/features/site';
 import { Moved } from '@/features/site/frame';
 import { stepAt, stepName } from '@/features/schedule';
 import { StepScreen } from '@/features/schedule/view';
+import { nothingHere } from '../../../load-shell';
 import { loadSchedule } from '../load';
 
 export const dynamic = 'force-static';
@@ -25,7 +25,7 @@ async function load({ params }: Props) {
   const { tournamentSlug, step: key } = await params;
   const data = await loadSchedule(tournamentSlug);
   const step = data && stepAt(data.view.steps, key);
-  if (!step) notFound();
+  if (!step) return nothingHere(tournamentSlug);
   setRequestLocale(data.shell.locale);
   return { ...data, step, key };
 }

@@ -46,7 +46,7 @@ export default function NewTournamentPage() {
 }
 
 function NewTournamentContent() {
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()!;
   const router = useRouter();
   const { user } = useAuth();
   const { isSuperAdmin } = useCreatorAccess();

@@ -56,3 +56,6 @@ export function directoryOf({ model, links, format }: StatsData): StatsDirectory
 
 /** How wide a text is in the headings' font and in the page's own, for the browser. */
 export const rulersOf = ({ theme }: TournamentShellRow): { heading: Ruler; text: Ruler } => ({ heading: headingRuler(theme, 'name'), text: headingRuler(asText(theme), 'name') });
+
+/** What all pages of the section share, for their layout and for its own address (/api/v1/stats/section). */
+export const sectionOf = (data: StatsData) => ({ directory: directoryOf(data), rulers: rulersOf(data.shell) });

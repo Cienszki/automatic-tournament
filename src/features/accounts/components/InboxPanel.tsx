@@ -1,14 +1,12 @@
 'use client';
 
-// The signed-in account's inbox (/api/inbox), shared by the old navbar's bell
-// (src/components/notify/NotificationBell.tsx) and the frame's account item (src/features/site):
-// `useInbox` polls it while the tab is visible and acts on it, `InboxPanel` is what opens: the list,
-// newest first, with what was new highlighted, a kind muted from an item with "Cofnij" to undo it,
-// and the Discord view, which chooses which kinds also come as a DM, says why DMs don't arrive when
-// Discord refuses them, and sends a test. Moved out of the bell in WP-09b, unchanged.
+// What opens from the old navbar's bell (src/components/notify/NotificationBell.tsx) and from the frame's
+// account item (src/features/site): the list of notifications, newest first, with what was new
+// highlighted, a kind muted from an item with "Cofnij" to undo it, and the Discord view, which chooses
+// which kinds also come as a DM, says why DMs don't arrive when Discord refuses them, and sends a test.
+// Moved out of the bell in WP-09b, unchanged; loaded when it is about to open (index.ts).
 
-import React, { useCallback, useEffect, useState } from 'react';
-import type { User } from 'firebase/auth';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { BellOff, ChevronLeft } from 'lucide-react';
@@ -16,18 +14,8 @@ import { useTournament } from '@/context/TournamentContext';
 import { Switch } from '@/components/ui/switch';
 import { C, ink } from '@/components/stats-lab/kit';
 import { count } from '@/lib/plural';
-import { NOTIFY_ORDER, NOTIFY_TYPES, type InboxItem, type NotifyType } from '@/lib/notify-types';
-
-export interface Inbox {
-  items: InboxItem[];
-  unread: number;
-  /** Types the person turned off: no bell item, no DM */
-  muted: Record<NotifyType, boolean>;
-  discord: { linked: boolean; problem: string | null; on: Record<NotifyType, boolean> };
-  test?: 'sent' | 'blocked' | 'failed' | 'off';
-}
-
-const POLL_MS = 90_000;
+import { NOTIFY_ORDER, NOTIFY_TYPES, type NotifyType } from '@/lib/notify-types';
+import type { InboxState } from './use-inbox';
 
 function DiscordMark({ className }: { className?: string }) {
   return (
@@ -50,78 +38,6 @@ function ago(iso: string): string {
   if (h < 24) return `${count(h, 'godzinę', 'godziny', 'godzin')} temu`;
   if (h < 48) return 'wczoraj';
   return new Date(iso).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
-}
-
-export interface InboxState {
-  /** The inbox as the server last gave it; null until the first answer, or for a guest. */
-  box: Inbox | null;
-  unread: number;
-  /** Opening: marks everything read (or reads it again) and gives the items that were new. */
-  opened: () => Set<string>;
-  setOff: (type: NotifyType, off: boolean) => Promise<void>;
-  toggle: (type: NotifyType, on: boolean) => Promise<void>;
-  test: () => Promise<void>;
-}
-
-/** The signed-in account's inbox, polled while the tab is visible; null-like for a guest. */
-export function useInbox(user: User | null): InboxState {
-  const [box, setBox] = useState<Inbox | null>(null);
-
-  const call = useCallback(async (method: 'GET' | 'POST' | 'PUT', body?: object): Promise<Inbox> => {
-    const token = await user!.getIdToken();
-    const r = await fetch('/api/inbox', { method, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || 'Coś poszło nie tak');
-    return j;
-  }, [user]);
-
-  // Poll while the tab is visible. A newer item than the last poll's is announced to the rest of
-  // the page (the card game refreshes its challenges on a 'duel' one). The bell no longer listens to
-  // Firestore: the shell of every page reads no database in the browser (WP-08).
-  useEffect(() => {
-    if (!user) { setBox(null); return; }
-    let stop = false;
-    let newest: string | null | undefined;
-    const load = () => {
-      if (document.visibilityState !== 'visible') return;
-      call('GET').then(b => {
-        if (stop) return;
-        setBox(b);
-        const top = b.items[0];
-        if (newest !== undefined && top && top.id !== newest) {
-          window.dispatchEvent(new CustomEvent('inbox:new', { detail: { type: top.type, href: top.href } }));
-        }
-        newest = top?.id ?? null;
-      }).catch(() => {});
-    };
-    load();
-    const t = setInterval(load, POLL_MS);
-    document.addEventListener('visibilitychange', load);
-    return () => { stop = true; clearInterval(t); document.removeEventListener('visibilitychange', load); };
-  }, [user, call]);
-
-  const opened = () => {
-    const unread = box?.items.filter(i => !i.read).map(i => i.id) ?? [];
-    if (box?.unread) call('POST', { read: 'all' }).then(setBox).catch(() => {});
-    else if (user) call('GET').then(setBox).catch(() => {});
-    return new Set(unread);
-  };
-  const toggle = async (t: NotifyType, on: boolean) => {
-    if (!box) return;
-    setBox({ ...box, discord: { ...box.discord, on: { ...box.discord.on, [t]: on } } });
-    setBox(await call('PUT', { discord: { [t]: on } }));
-  };
-  const setOff = async (t: NotifyType, off: boolean) => {
-    if (!box) return;
-    setBox({ ...box, muted: { ...box.muted, [t]: off } });
-    setBox(await call('POST', { mute: t, ...(off ? {} : { on: true }) }));
-  };
-  const test = async () => {
-    const b = await call('POST', { test: true });
-    setBox(b);
-    if (b.test === 'failed' || b.test === 'off') throw new Error('Nie udało się wysłać wiadomości. Spróbuj później.');
-  };
-  return { box, unread: box?.unread ?? 0, opened, setOff, toggle, test };
 }
 
 interface ViewProps {

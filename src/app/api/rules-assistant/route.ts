@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ensureAdminInitialized, getAdminAuth, getAdminDb } from '@/lib/admin';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkRateLimit } from '@/platform/http';
 import { consumeRulesAssistantQuota, type QuotaDenial } from '@/lib/rules-assistant-quota';
 import { numberRules, sortRuleSections, type NumberedRule, type RuleSection } from '@/lib/rules-numbering';
 import {
@@ -49,9 +49,8 @@ async function loadRulebook(tournamentId: string): Promise<{ name: string; rules
 }
 
 /**
- * Sign-in is required: limits are per account. IP-based limits don't work here — requests
- * via dota2inhouse.pl arrive through the community site's Vercel rewrite, so the client IP
- * we see is Vercel's and every anonymous visitor would share one bucket.
+ * Sign-in is required: every question costs money, and limits per account are the ones a caller
+ * cannot get around by changing their address.
  */
 async function getCallerUid(request: NextRequest): Promise<string | null> {
   const authHeader = request.headers.get('Authorization');
@@ -91,12 +90,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Zaloguj się, aby zadać pytanie.', reason: 'signin_required' }, { status: 401 });
   }
 
-  // Cheap per-instance burst guard before touching Firestore (keyed by uid — the IP part is shared via Vercel)
-  const burst = checkRateLimit(request, `rules-assistant:${uid}`, {
+  // A burst of questions stops here, before the rulebook is read and the daily allowance is charged
+  const burst = await checkRateLimit(request, {
+    name: 'rules-assistant-burst',
     limit: 4,
     windowMs: 20 * 1000,
     message: 'Za dużo pytań naraz. Odczekaj chwilę.',
-  });
+  }, { user: uid });
   if (burst) return burst;
 
   try {

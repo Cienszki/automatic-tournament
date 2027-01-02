@@ -1,7 +1,9 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { getRewrittenUrl, unstable_getResponseFromNextConfig } from 'next/experimental/testing/server';
-import { legacyFallbackRewrites, platformRewrites, readRoutingConfig, routingHeaders, type RoutingConfig } from './index';
+// @ts-expect-error -- Next's own copy, which it matches every `source` with, has no types.
+import { pathToRegexp as toRegexp } from 'next/dist/compiled/path-to-regexp';
+import { legacyFallbackRewrites, oddAddressRedirects, platformRewrites, readRoutingConfig, routingHeaders, PLATFORM_PAGES, type RoutingConfig } from './index';
 
 const OLD = 'https://old.example';
 const on = (env: Record<string, string> = {}) => readRoutingConfig({ PLATFORM_ROUTING: 'on', ...env });
@@ -241,5 +243,59 @@ describe('readRoutingConfig', () => {
   it('refuses settings that would forward to the wrong place', () => {
     expect(() => on({ LEGACY_ORIGIN: 'ftp://old.example' })).toThrow(/LEGACY_ORIGIN/);
     expect(() => on({ LEGACY_SLUGS: 'pdl, a b' })).toThrow(/LEGACY_SLUGS/);
+  });
+});
+
+// Next finds a page by the address as it came, and stores the answer under the address worked out:
+// `/pdl-s2/teams/..` is a team called "..", and its 404 would be stored as the page `/pdl-s2`.
+describe('an address that Next would store as another one', () => {
+  const regexOf = (source: string) => (toRegexp as (source: string) => RegExp)(source);
+  const redirects = oddAddressRedirects().map((r) => regexOf(r.source));
+  const rewrites = (config: RoutingConfig) => [...platformRewrites(config), ...legacyFallbackRewrites(config)].map((r) => ({ source: regexOf(r.source), destination: r.destination }));
+  const leaves = (path: string) => redirects.some((r) => r.test(path));
+  /** Every address on the way through the rewrites of this app, one after another as Next applies them, without the redirects before them. */
+  const steps = (path: string, config: RoutingConfig) => {
+    const seen = [path];
+    for (const { source, destination } of rewrites(config)) {
+      const match = source.exec(seen.at(-1)!);
+      if (!match) continue;
+      if (!destination.startsWith('/')) break;
+      seen.push(destination.replace(':path', match[1]));
+    }
+    return seen;
+  };
+  /** As a browser works an address out, which Next does too: `%2e` is a dot. Encoded separators count as well: on Windows a stored page is a file, and `%5c` leads out of its folder. */
+  const hasDots = (path: string) => path.split(/[/\\]|%2f|%5c/i).some((part) => /^(?:\.|%2e){1,2}$/i.test(part));
+  /** What a careless step that takes the suffixes off, one after another, would leave. */
+  const stripped = (path: string): string[] => [path, ...[/\.rsc$/, /\.prefetch\.rsc$/].filter((r) => r.test(path)).flatMap((r) => stripped(path.replace(r, '')))];
+
+  const DOTS = ['.', '..', '%2e', '%2E%2e', '.%2e', '%2e.'];
+  const SUFFIXES = ['', '.rsc', '.prefetch.rsc', '.rsc.rsc', '.rsc.prefetch.rsc', '.prefetch.rsc.rsc', '.prefetch.prefetch.rsc', '.%72sc', '%2ersc', '.%70refetch.rsc', '.prefetch%2ersc', '.json', '.json.rsc', '.segments/_tree.segment.rsc'];
+  const PLACES = ['/@', '/pdl-s2/@', '/pdl-s2/teams/@', '/x/teams/@', '/pdl-s2/@/teams', '/pdl-s2/teams/@/players/x.rsc', '/pdl-s2/teams/x%2f@', '/pdl-s2/teams/x%5C@', '/pdl-s2/teams/x%5c@%5c..', '/pdl-s2/teams/x%2F@%2Fy.rsc', '/api/v1/@'];
+  const forms = PLACES.flatMap((place) => DOTS.flatMap((dots) => SUFFIXES.map((suffix) => place.replace('@', dots + suffix))));
+
+  it('goes to the front page, in every form with a dot segment or one that a stripped suffix would leave', () => {
+    expect(forms.length).toBeGreaterThan(900);
+    // One dot with an encoded or a foreign ending is a name, like `.well-known`; no step makes it a dot segment (below).
+    const odd = forms.filter((f) => stripped(f).some(hasDots));
+    expect(odd.length).toBeGreaterThan(300);
+    expect(odd.filter((f) => !leaves(f))).toEqual([]);
+    for (const path of ['/seed-grupy/teams/...rsc', '/x/teams/%2e%2e.prefetch.rsc', '/x/teams/...rsc.prefetch.rsc', '/pdl/teams/..rsc', '/x/%252e%252e/teams', '/x/teams/a%255c..%255cb']) expect(leaves(path), path).toBe(true);
+  });
+
+  it('is never made by a rewrite, were the redirects not there', () => {
+    for (const config of [local, forwarding, on({ LEGACY_SLUGS: 'pdl' })]) expect(forms.filter((f) => !hasDots(f)).filter((f) => steps(f, config).some(hasDots))).toEqual([]);
+  });
+
+  it('is a file or a page beside the tournaments spelled with an encoded letter, which would be stored as it', () => {
+    for (const path of ['/icon%2Epng', '/%69con.png', '/robots%2etxt', '/sitemap%2Exml.rsc', '/%63reator', '/%35%30%30', '/%5Fnot-found', '/%2e%2ewell']) expect(leaves(path), path).toBe(true);
+  });
+
+  it('leaves every real address alone, those of a client navigation too', () => {
+    const real = [...PLATFORM_PAGES.map((page) => `/pdl-s2${page.replace(/\[[A-Za-z]+\]/g, 'bociarnia-2_x')}`), '/', '/pdl-s2/teams/2f2hIwdITgZW7UjwmGQY', '/pdl-s2/teams/a%20b', '/pdl-s2/teams/%62ociarnia',
+      '/pdl-s2/schedule/2026-06-22', '/pdl-s2/rules/2.7.2', '/pdl-s2/(.)matches/x', '/.well-known/assetlinks.json', '/pdl-s2/teams/%2ea', '/icon.png', '/robots.txt', '/fonts/geist/Geist-Variable-latin.woff2', '/_next/static/chunks/app/%5BtournamentSlug%5D/page-1.js',
+      '/_next/static/chunks/app/%5BtournamentSlug%5D/(site)/%40sheet/(.)matches/page.js', '/za%C5%BC%C3%B3%C5%82%C4%87', '/api/v1/stats/section'];
+    for (const path of real) for (const suffix of ['', '.rsc', '.prefetch.rsc']) expect(leaves(`${path === '/' && suffix ? '/index' : path}${suffix}`), path + suffix).toBe(false);
+    for (const path of real.filter((p) => !p.includes('.'))) expect(steps(`${path === '/' ? '/index' : path}.rsc`, local).at(-1), path).toBe(path === '/' ? '/index' : path);
   });
 });

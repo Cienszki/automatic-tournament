@@ -7,14 +7,16 @@
 
 import { LogIn } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useContext, useState } from 'react';
+import dynamic from 'next/dynamic';
+import React, { useContext, useEffect, useId, useRef, useState } from 'react';
 import { useInbox } from '@/features/accounts';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useAuth } from '@/context/AuthContext';
 import { AccountContent, Avatar, Count, InboxContext } from './AccountMenus';
-import { useFrame } from './frame-context';
 import { closeLayers } from './layers';
 import { PhoneSheet } from './PhoneSheet';
+
+const loadPopover = () => import('./AccountPopover').then((m) => m.AccountPopover);
+const AccountPopover = dynamic(loadPopover, { ssr: false });
 
 /** Polls the inbox once for the whole frame. */
 export function AccountProvider({ children }: { children: React.ReactNode }) {
@@ -41,38 +43,39 @@ function useLabel(): string {
 /** The rail's: its slot is the same before the visitor is known. */
 export function AccountItem() {
   const t = useTranslations('site');
-  const { user, loading } = useAuth();
-  const { data } = useFrame();
+  const { user, loading, prepareSignIn } = useAuth();
   const label = useLabel();
   const unread = useUnread();
-  const [open, setOpen] = useState(false);
-  const [view, setView] = useState<'menu' | 'inbox'>('menu');
-  const onOpen = (o: boolean) => { setOpen(o); if (!o) setView('menu'); };
+  const button = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  /** Null until it is opened for the first time, when what opens is mounted to stay. */
+  const [open, setOpen] = useState<boolean | null>(null);
+  // For a guest also Google's window: Safari opens it only from the click itself, so nothing may be left to load by then.
+  const warm = () => { void loadPopover(); if (!user) prepareSignIn(); };
   if (loading) return <span aria-hidden className="site-row site-account" data-rail-row="account"><span className="site-slot" data-rail-icon="account" /></span>;
   return (
-    <Popover open={open} onOpenChange={onOpen}>
-      <PopoverTrigger asChild>
-        <button type="button" aria-label={label} className="site-row site-account" data-rail-row="account">
-          <span className="site-slot" data-rail-icon="account">
-            {user ? <span className="site-glyph site-ring-avatar"><Avatar /><Count n={unread} /></span>
-              : <span className="site-glyph site-ring"><LogIn className="h-5 w-5" aria-hidden /></span>}
-          </span>
-          {!user && <b className="site-word" aria-hidden>{t('account.signIn')}</b>}
-        </button>
-      </PopoverTrigger>
-      <PopoverContent side="right" align="end" sideOffset={10} data-light={data.light ? '' : undefined}
-        className={`site-pop ${view === 'inbox' ? 'w-[400px]' : 'w-[300px]'} max-w-[calc(100vw-16px)] p-0 overflow-hidden`}>
-        <AccountContent close={() => onOpen(false)} onView={setView} />
-      </PopoverContent>
-    </Popover>
+    <>
+      <button ref={button} type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={!!open} aria-controls={id} data-state={open ? 'open' : 'closed'}
+        onPointerEnter={warm} onFocus={warm} onClick={() => setOpen(!open)} className="site-row site-account" data-rail-row="account">
+        <span className="site-slot" data-rail-icon="account">
+          {user ? <span className="site-glyph site-ring-avatar"><Avatar /><Count n={unread} /></span>
+            : <span className="site-glyph site-ring"><LogIn className="h-5 w-5" aria-hidden /></span>}
+        </span>
+        {!user && <b className="site-word" aria-hidden>{t('account.signIn')}</b>}
+      </button>
+      {open !== null && <AccountPopover button={button} id={id} open={open} onOpen={setOpen} />}
+    </>
   );
 }
 
 /** The phone's, in the head of the sheet of places: a target that opens `AccountSheet` over it. */
 export function PhoneAccount({ open, onOpen }: { open: boolean; onOpen: () => void }) {
-  const { user, loading } = useAuth();
+  const { user, loading, prepareSignIn } = useAuth();
   const label = useLabel();
   const unread = useUnread();
+  // Google's window again: no finger hovers, so it is got ready as the sheet this stands in opens.
+  const guest = !user && !loading;
+  useEffect(() => { if (guest) prepareSignIn(); }, [guest, prepareSignIn]);
   if (loading) return <span aria-hidden className="site-sheet-account" />;
   return (
     <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open} onClick={onOpen} className="site-sheet-account">

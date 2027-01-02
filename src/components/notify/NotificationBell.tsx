@@ -1,16 +1,18 @@
 'use client';
 
-// The bell in the old navbar: the account's notifications. Opening it marks everything read (what
-// was new stays highlighted until it closes). Its polling and its panel are the account's inbox
-// (src/features/accounts, `useInbox` and `InboxPanel`), which the new frame's account item uses too.
+// The bell in the old navbar: the account's notifications (src/features/accounts, whose inbox the new frame
+// uses too). Opening it marks everything read; what was new stays highlighted until it closes.
 
+import dynamic from 'next/dynamic';
 import React, { useState } from 'react';
 import { Bell } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { NavLogin } from '@/components/auth/NavLogin';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { C } from '@/components/stats-lab/kit';
-import { InboxPanel, useInbox } from '@/features/accounts';
+import { loadInboxPanel, useInbox } from '@/features/accounts';
+
+const InboxPanel = dynamic(loadInboxPanel, { ssr: false });
 
 export function NotificationBell({ color }: { color?: string }) {
   const { user, loading } = useAuth();
@@ -21,23 +23,21 @@ export function NotificationBell({ color }: { color?: string }) {
 
   const onOpen = (o: boolean) => {
     setOpen(o);
-    if (!o) { setFresh(new Set()); return; }
-    setFresh(inbox.opened());
+    setFresh(o ? inbox.opened() : new Set());
   };
 
   // Visitors get the way in instead
   if (!user) return loading ? null : <NavLogin color={color} />;
-  const unread = inbox.unread;
 
   return (
     <Popover open={open} onOpenChange={onOpen}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={unread ? `Powiadomienia: ${unread} nowych` : 'Powiadomienia'}
+        <button type="button" aria-label={inbox.unread ? `Powiadomienia: ${inbox.unread} nowych` : 'Powiadomienia'}
           className="relative self-stretch px-3 flex items-center hover:opacity-80 transition-opacity" style={{ color }}>
           <Bell className="h-4 w-4" />
-          {unread > 0 && (
+          {inbox.unread > 0 && (
             <span className="absolute top-1/2 left-1/2 -translate-y-[calc(50%+9px)] translate-x-[2px] min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold leading-4 text-center text-white" style={{ background: C.primary }}>
-              {unread > 9 ? '9+' : unread}
+              {inbox.unread > 9 ? '9+' : inbox.unread}
             </span>
           )}
         </button>

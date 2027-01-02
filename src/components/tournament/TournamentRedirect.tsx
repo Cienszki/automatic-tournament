@@ -31,7 +31,7 @@ export function TournamentRedirect() {
   const { tournament, tournamentSlug } = useTournament();
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()!;
 
   const target = tournament?.redirectToSlug?.trim() || null;
   const isAdminRoute = pathname?.includes('/admin') ?? false;

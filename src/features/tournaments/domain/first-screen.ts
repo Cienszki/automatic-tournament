@@ -20,8 +20,10 @@ export interface FirstScreen {
   preconnect: { href: string; cors: boolean }[];
 }
 
-/** The weights the first screen uses: running text and names in the navbar, and the page's title. */
-const TEXT_WEIGHTS = [400, 500];
+// The weights that text in the first screen of every place uses: running text, and the page's title.
+// 500 is not among them (measured on every place of every tournament, WP-11); a page that starts with
+// another weight asks for it itself (`textFonts`).
+const TEXT_WEIGHTS = [400];
 const TITLE_WEIGHTS = [900];
 
 const MIME: Readonly<Record<string, string>> = { woff2: 'font/woff2', woff: 'font/woff', otf: 'font/otf', ttf: 'font/ttf' };

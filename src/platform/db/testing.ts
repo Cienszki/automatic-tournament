@@ -17,8 +17,11 @@ import path from 'path';
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
+import { drizzle as drizzleServer } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
 import * as schema from './schema';
-import { MIGRATIONS_FOLDER } from './migrations';
+import { migrateDatabase, MIGRATIONS_FOLDER } from './migrations';
+import { scriptPoolOptions } from './pool-options';
 import type { Db } from './types';
 
 export interface TestDb {
@@ -79,4 +82,23 @@ export function realPostgresUrl(): string | null {
     throw new Error(`TEST_DATABASE_URL must point at a local PostgreSQL, not ${host}`);
   }
   return url;
+}
+
+/** A new, migrated database on the real server with several connections, for what only happens between them. `close` drops it. */
+export async function createServerDb(url: string, connections: number): Promise<{ db: Db; close: () => Promise<void> }> {
+  const name = `test_${randomBytes(6).toString('hex')}`;
+  const admin = postgres(url, scriptPoolOptions());
+  await admin.unsafe(`create database ${name}`);
+  const target = new URL(url);
+  target.pathname = `/${name}`;
+  await migrateDatabase(target.toString());
+  const client = postgres(target.toString(), scriptPoolOptions({ max: connections }));
+  return {
+    db: drizzleServer(client, { schema }),
+    close: async () => {
+      await client.end();
+      await admin.unsafe(`drop database ${name} with (force)`);
+      await admin.end();
+    },
+  };
 }

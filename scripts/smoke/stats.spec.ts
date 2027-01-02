@@ -22,6 +22,8 @@ function watch(page: Page) {
   return seen;
 }
 
+const aheadOf = (html: string) => [...html.matchAll(/<link[^>]*rel="preload"[^>]*as="image"[^>]*>/g)].map(([link]) => link).filter((link) => link.includes('renders'));
+
 let here: string[] = [];
 test.beforeAll(async ({ request }) => {
   if (!BASE) throw new Error('Set SHELL_BASE_URL to the app, for example http://localhost:3108');
@@ -86,6 +88,52 @@ test('a choice is in the address, stays after a reload, and Back leaves the page
   await page.waitForLoadState('networkidle');
   expect(page.url()).toBe(url);
   await expect(page.locator('main').getByRole('button', { name: 'Mid', exact: true }).first()).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('without what the pages share, a move here ends in a message and a way on, not in asking without end', async ({ page }) => {
+  test.skip(!here.length, 'no tournament with games in this database');
+  let asked = 0;
+  await page.route('**/api/v1/stats/section**', (route) => { asked += 1; return route.fulfill({ status: 500, body: '' }); });
+  await page.goto(`${BASE}/${here[0]}/rules`);
+  await page.waitForLoadState('networkidle');
+  // The rail is in the page on a phone too, where CSS hides it.
+  await page.locator(`.site-rail a[href="/${here[0]}/stats"]`).first().dispatchEvent('click');
+  await expect(page.getByRole('heading', { name: 'Nie udało się wczytać statystyk' })).toBeVisible();
+  await page.waitForTimeout(1_000);
+  expect(asked).toBe(2);
+  // The page's own HTML has it all, so loading it whole helps where the address fails.
+  await page.getByRole('button', { name: 'Spróbuj ponownie' }).click();
+  await expect(page.locator('.site-page .site-ftab[aria-current="page"]')).toHaveCount(2);
+  expect(asked).toBe(2);
+});
+
+// Hidden pictures are fetched like any other unless they are lazy: Przegląd's five stripes, which only a
+// computer shows, were 220 kB at the head of a phone's line and held the page back by over a second.
+test('the five stripes are asked for ahead by computers only, and by Przegląd by nobody', async ({ request }) => {
+  for (const slug of here) {
+    const html = await (await request.get(`${BASE}/${slug}/stats/team-of-the-week`)).text();
+    const ahead = aheadOf(html);
+    expect(ahead.length, slug).toBeGreaterThan(0);
+    // The stripes' turn comes forty seconds after the page opens; the phone's list has a form of its own.
+    expect(aheadOf(await (await request.get(`${BASE}/${slug}/stats`)).text()), slug).toEqual([]);
+    expect(ahead.filter((link) => !link.includes('media="(min-width: ')), `${slug}: fetched ahead by a phone too`).toEqual([]);
+    const wide = [...html.matchAll(/<img[^>]*>(?=<canvas class="hf-film")/g)].map(([img]) => img);
+    expect(wide.length, slug).toBeGreaterThan(0);
+    expect(wide.filter((img) => !img.includes('loading="lazy"')), `${slug}: fetched where it is hidden`).toEqual([]);
+  }
+});
+
+// The page's form goes by its own column, the pictures asked for ahead by the window: the rail, the gutters and the scrollbar apart.
+test('Drużyna kolejki asks for its pictures ahead exactly where its stripes stand', async ({ page }) => {
+  test.skip(!here.length, 'no tournament with games in this database');
+  await page.goto(`${BASE}/${here[0]}/stats/team-of-the-week`);
+  await expect(page.locator('.fives-slim, .fives').filter({ visible: true })).toHaveCount(1);
+  const media = await page.locator('link[rel="preload"][as="image"][media*="min-width"]').first().getAttribute('media');
+  for (const width of [1023, 1060, 1071, 1072, 1143, 1154, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const asked = await page.evaluate((query) => window.matchMedia(query).matches, media!);
+    await expect(page.locator(asked ? '.fives' : '.fives-slim'), `${width} px`).toBeVisible();
+  }
 });
 
 test('preparation goes from two teams to the text for Discord', async ({ page }) => {

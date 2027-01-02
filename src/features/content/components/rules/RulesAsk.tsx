@@ -19,7 +19,8 @@ interface Props { book: RulebookSection[]; examples: ExampleQuestion[]; discord:
 
 function SignIn({ question, onChange }: { question: string; onChange: () => void }) {
   const t = useTranslations('rulesPage.ask');
-  const { signInWithDiscord, signInGoogleDirect, discordLogin } = useAuth();
+  const { signInWithDiscord, signInGoogleDirect, discordLogin, prepareSignIn } = useAuth();
+  useEffect(prepareSignIn, [prepareSignIn]);
   return (
     <div className="rl-wait ct-in">
       <p className="rl-q">{question}</p>

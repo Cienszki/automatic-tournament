@@ -16,7 +16,7 @@ const HOLD = 450;
 /** The same before it is known that the film will play. */
 const HOLD_UNKNOWN = 80;
 
-interface Props { source: ImageSource; film: string | null; main: boolean; bottom: number; vars: CSSProperties; host: RefObject<HTMLElement | null>; lazy: boolean }
+interface Props { source: ImageSource; film: string | null; main: boolean; bottom: number; vars: CSSProperties; host: RefObject<HTMLElement | null>; lazy: boolean; /** Its picture is here. */ onHere?: () => void }
 
 /** The hero comes when its picture is here; the main one waits a moment longer for its film. */
 function useEntrance(ready: boolean, moving: boolean, mayMove: boolean): [entered: boolean, isFresh: () => boolean, enter: () => void] {
@@ -32,7 +32,7 @@ function useEntrance(ready: boolean, moving: boolean, mayMove: boolean): [entere
   return [entered, useCallback(() => !inside.current, []), enter];
 }
 
-export function HeroBody({ source, film, main, bottom, vars, host, lazy }: Props) {
+export function HeroBody({ source, film, main, bottom, vars, host, lazy, onHere }: Props) {
   const body = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const shadow = useRef<HTMLCanvasElement>(null);
@@ -59,6 +59,9 @@ export function HeroBody({ source, film, main, bottom, vars, host, lazy }: Props
     if (shadow.current?.offsetWidth) drawShadow(shadow.current, img, img.naturalWidth, img.naturalHeight);
     if (ghost.current?.offsetWidth) drawSoftCopy(ghost.current, img, img.naturalWidth, img.naturalHeight, 4);
   }, [ready]);
+  const here = useRef(onHere);
+  useEffect(() => { here.current = onHere; });
+  useEffect(() => { if (ready) here.current?.(); }, [ready]);
   // The film starts with the picture; one that is still leaving is let go first.
   useEffect(() => {
     const img = picture();

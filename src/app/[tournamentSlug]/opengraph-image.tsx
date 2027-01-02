@@ -1,9 +1,8 @@
 // The preview image every page of a tournament shows when its link is shared (ADR-08), made once
 // per tournament on first request and cached like a page until the tournament's data changes.
 
-import { notFound } from 'next/navigation';
 import { TOURNAMENT_IMAGE_SIZE, logoData, tournamentImage } from '@/features/tournaments/components/tournament-image';
-import { loadShell } from './load-shell';
+import { countMissing, loadShell } from './load-shell';
 
 export const size = TOURNAMENT_IMAGE_SIZE;
 export const contentType = 'image/png';
@@ -17,7 +16,12 @@ export function generateStaticParams(): { tournamentSlug: string }[] {
 type Props = { params: Promise<{ tournamentSlug: string }> };
 
 export default async function OpenGraphImage({ params }: Props) {
-  const shell = await loadShell((await params).tournamentSlug);
-  if (!shell) notFound();
+  const { tournamentSlug } = await params;
+  const shell = await loadShell(tournamentSlug);
+  if (!shell) {
+    await countMissing();
+    // With a word in it: Next does not store the empty answer of `notFound()` here, and would make and count it each time.
+    return new Response('Not found', { status: 404 });
+  }
   return tournamentImage(shell.name, shell.theme, await logoData(shell.theme.logos.main));
 }
