@@ -82,12 +82,20 @@ export class Requests {
 
 async function openPage(context: BrowserContext, base: string): Promise<{ page: Page; cdp: CDPSession; requests: Requests }> {
   const page = await context.newPage();
-  // A new page's pointer is in the corner at 0,0, where the link to Start is, and a browser may or may not
-  // tell the page so: a link that is pointed at fetches its page.
-  const size = page.viewportSize();
-  if (size) await page.mouse.move(size.width - 2, size.height - 2);
   const cdp = await context.newCDPSession(page);
   return { page, cdp, requests: await Requests.listen(cdp, new URL(base).origin) };
+}
+
+/**
+ * Opens a page with a pointer that points at nothing. A new page's pointer may be taken to be in the corner,
+ * where the link to Start is, and a link that is pointed at fetches its page. It is moved before the page's
+ * script runs: what is set before the navigation does not reach the new document.
+ */
+async function open(page: Page, address: string, device: Device): Promise<void> {
+  await page.goto(address, { waitUntil: 'commit', timeout: 60_000 });
+  const { width, height } = page.viewportSize() ?? { width: 2, height: 2 };
+  if (device === 'computer') await page.mouse.move(width - 2, height - 2);
+  await page.waitForLoadState('load', { timeout: 60_000 });
 }
 
 /** A first view: nothing in the browser's cache, no throttling (counts and bytes do not depend on speed). */
@@ -95,7 +103,7 @@ export async function coldView(browser: Browser, base: string, path: string, dev
   const context = await openContext(browser, device);
   try {
     const { page, requests } = await openPage(context, base);
-    await page.goto(`${base}${path}`, { waitUntil: 'load', timeout: 60_000 });
+    await open(page, `${base}${path}`, device);
     await requests.settled();
     return requests.cost();
   } finally {
@@ -126,7 +134,7 @@ export async function visit(browser: Browser, base: string, paths: readonly stri
   const context = await openContext(browser, device);
   try {
     const { page, requests } = await openPage(context, base);
-    await page.goto(`${base}${paths[0]}`, { waitUntil: 'load', timeout: 60_000 });
+    await open(page, `${base}${paths[0]}`, device);
     await requests.settled();
     const costs: Cost[] = [];
     for (const path of paths.slice(1)) {
