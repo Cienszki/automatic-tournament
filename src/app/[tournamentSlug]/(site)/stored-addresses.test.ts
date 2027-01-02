@@ -34,6 +34,17 @@ describe('the addresses Next stores', () => {
     for (const [file, counts] of [['layout.tsx', 'return noTournament('], ['opengraph-image.tsx', 'await countNoTournament(']]) expect(readFileSync(join(APP, '[tournamentSlug]', file), 'utf8')).toContain(counts);
   });
 
+  // `/icon%2Epng` is a tournament's address to Next and the picture's to its store. One word is guarded
+  // (`oddAddressRedirects`, platform/routing); a deeper address is not, so nothing may stand beside a name there.
+  it('have nothing with a name of its own beside a name, below the tournament’s', () => {
+    const places = files.filter((f) => /[\\/](page|route|opengraph-image)\.tsx?$/.test(f)).map((f) => relative(APP, f).replaceAll('\\', '/').replace(/\/(page|route)\.tsx?$/, '').replace(/\.tsx?$/, ''))
+      .filter((f) => f.startsWith('[tournamentSlug]/')).map((f) => f.split('/').filter((part) => !/^(\(\w+\)|@\w+)$/.test(part)));
+    const beside = places.flatMap((place) => place.flatMap((part, i) => (i > 0 && part.startsWith('[')
+      ? places.filter((other) => other.length > i && other.slice(0, i).join('/') === place.slice(0, i).join('/') && !other[i].startsWith('[')).map((other) => `${place.join('/')} beside ${other.join('/')}`) : [])));
+    expect(places.length).toBeGreaterThan(30);
+    expect(beside).toEqual([]);
+  });
+
   it('count every name nobody has', () => {
     const named = open.map((f) => f.slice('[tournamentSlug]/'.length)).filter((f) => f.includes('['));
     expect(named.sort()).toEqual(Object.keys(NAMED).sort());

@@ -82,14 +82,15 @@ test('a 404 under a made-up tournament is made once, its preview image too', asy
   }
 });
 
-test('an address with a dot segment cannot put a 404 in the place of a page', async ({ request }) => {
+test('an address spelled to look like another cannot put a 404 in its place', async ({ request }) => {
   // As it is on the line: a browser, fetch and Playwright work the segment out before they ask.
   const raw = (path: string) => new Promise<number>((resolve, reject) => {
     const { hostname, port, protocol } = new URL(BASE);
     (protocol === 'https:' ? https : http).get({ hostname, port, path }, (res) => { res.resume(); resolve(res.statusCode ?? 0); }).on('error', reject);
   });
-  for (const path of [`/${FIRST}/teams/..`, `/${FIRST}/teams/%2e%2e`, `/${FIRST}/x/%2e%2e/teams`]) expect([307, 308, 400], path).toContain(await raw(path));
-  for (const path of [`/${FIRST}?noredirect=1`, `/${FIRST}/teams`]) expect((await request.get(`${BASE}${path}`)).status(), path).toBe(200);
+  const odd = ['..', '%2e%2e', '...rsc', '%2e%2e.prefetch.rsc', '...rsc.prefetch.rsc', '..rsc', 'x%2f..', 'x%5c..%5c..'].map((end) => `/${FIRST}/teams/${end}`);
+  for (const path of [...odd, `/${FIRST}/x/%2e%2e/teams`, '/icon%2Epng', '/robots%2Etxt']) expect([307, 308, 400], path).toContain(await raw(path));
+  for (const path of [`/${FIRST}?noredirect=1`, `/${FIRST}/teams`, '/icon.png', '/robots.txt']) expect((await request.get(`${BASE}${path}`)).status(), path).toBe(200);
 });
 
 test('the preview image answers with a PNG', async ({ request }) => {

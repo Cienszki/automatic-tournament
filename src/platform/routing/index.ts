@@ -4,9 +4,9 @@
 // list of moved tournament pages. Does not own custom domains (WP-26), or the .rsc fix with the
 // routing off and the closed /api/admin prefix, which are in src/middleware.ts.
 // Entry points: readRoutingConfig, platformRewrites, legacyFallbackRewrites, routingHeaders and
-// dotSegmentRedirects, for next.config.mjs.
+// oddAddressRedirects, for next.config.mjs; withoutRscSuffix, for the middleware.
 
 export {
-  dotSegmentRedirects, legacyFallbackRewrites, platformRewrites, readRoutingConfig, routingHeaders, NOT_SLUGS, PAGES_BESIDE, PLATFORM_PAGES,
+  legacyFallbackRewrites, oddAddressRedirects, platformRewrites, readRoutingConfig, routingHeaders, withoutRscSuffix, NOT_SLUGS, PAGES_BESIDE, PLATFORM_PAGES,
   type RoutingConfig,
 } from './rules.mjs';

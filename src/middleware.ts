@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { oldHomeRedirect, oldIdRedirect } from '@/features/site';
-import { NOT_SLUGS, PAGES_BESIDE } from '@/platform/routing';
+import { NOT_SLUGS, PAGES_BESIDE, withoutRscSuffix } from '@/platform/routing';
 
 // dota2inhouse.pl is the community site on Vercel; paths it doesn't own reach
 // us through its fallback rewrite. Vercel's Next.js routing first turns every
@@ -8,8 +8,7 @@ import { NOT_SLUGS, PAGES_BESIDE } from '@/platform/routing';
 // and the rewrite forwards that path unchanged — so we'd render the tournament
 // slug "pdl-s2.rsc" (or 404 on `/pdl-s2/teams.rsc`) and in-app navigation
 // breaks until a hard refresh. Our own server never adds the suffix (Next only
-// strips it in Vercel's minimal mode), so strip it here before routing.
-const RSC_SUFFIX = /(\.prefetch)?\.rsc$/;
+// strips it in Vercel's minimal mode), so strip it here before routing (`withoutRscSuffix`).
 
 // The admin API lives at /api/manage/* and checks the caller on every route.
 // Anything still under the old /api/admin prefix (one-off debug and migration
@@ -76,8 +75,11 @@ export function middleware(request: NextRequest) {
   // With the routing on, the config rewrites strip the suffix: under `next start` a middleware
   // rewrite next to them falls through to the fallback rewrite (docs/overhaul/spikes/WP-06.md).
   if (ROUTING_ON) return NextResponse.next();
+  const path = withoutRscSuffix(pathname);
+  // Dots in place of a name: an address the redirects send away, were they not there.
+  if (path === null) return new NextResponse(null, { status: 404 });
   const url = request.nextUrl.clone();
-  url.pathname = url.pathname.replace(RSC_SUFFIX, '') || '/';
+  url.pathname = path;
   return NextResponse.rewrite(url);
 }
 

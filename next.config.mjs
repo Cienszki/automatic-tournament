@@ -6,7 +6,7 @@ import {
   resolveAssetOrigin, resolveServerActionHosts, resolveUploadPatterns,
 } from './src/platform/origins/config.mjs';
 import {
-  dotSegmentRedirects, legacyFallbackRewrites, platformRewrites, readRoutingConfig, routingHeaders,
+  legacyFallbackRewrites, oddAddressRedirects, platformRewrites, readRoutingConfig, routingHeaders,
 } from './src/platform/routing/rules.mjs';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
@@ -184,7 +184,7 @@ const buildConfig = (phase) => {
     },
     async redirects() {
         return [
-            ...dotSegmentRedirects(),
+            ...oddAddressRedirects(),
             // Creator shorthand
             { source: '/create', destination: '/creator', permanent: false },
             { source: '/create/new', destination: '/creator/new', permanent: false },

@@ -136,7 +136,8 @@ function forwardedPath(config) {
  *      query. That is old-site tournaments, pages not moved yet, the old /api/ routes. A client
  *      navigation keeps its `.rsc` suffix, which the old site strips.
  *   2. The `.rsc` suffix off every path left, as src/middleware.ts does with routing off. A moved
- *      page is then served by src/app/[tournamentSlug] at its own address.
+ *      page is then served by src/app/[tournamentSlug] at its own address. Not where it would leave
+ *      a dot segment (`oddAddressRedirects` below).
  * @param {RoutingConfig} config
  * @returns {Rewrite[]}
  */
@@ -150,8 +151,8 @@ export function platformRewrites(config) {
     : [];
   return [
     ...forward,
-    { source: '/:path(.+)\\.prefetch\\.rsc', destination: '/:path' },
-    { source: '/:path(.+)\\.rsc', destination: '/:path' },
+    { source: `/:path(${notDotsBefore('\\.prefetch\\.rsc')}.+)\\.prefetch\\.rsc`, destination: '/:path' },
+    { source: `/:path(${notDotsBefore('\\.rsc')}.+)\\.rsc`, destination: '/:path' },
   ];
 }
 
@@ -166,14 +167,44 @@ export function legacyFallbackRewrites(config) {
   return [{ source: '/:path*', destination: `${config.legacyOrigin}/:path*` }];
 }
 
+// -- Addresses that Next would store as another one -------------------------------------------------
+//
+// Next 15.5 finds a page by the address as it came and stores the answer under the address worked out as a
+// browser does it: letters decoded, `..` followed, and `%2e` is a dot. `/pdl-s2/teams/..` is a team called
+// "..", whose 404 was stored as `/pdl-s2`, for everyone; `/icon%2epng` a tournament, stored as `/icon.png`.
+// Nothing here relies on a list of endings: an ending starts with a dot, so what is left when one is taken
+// off can only be a dot segment where the segment was `.` or began with two dots. Those go, all of them.
+
+/** A dot, and what parts one segment from the next, also encoded, once or more often: a proxy may decode once. */
+const DOT = '(?:\\.|%(?:25)*2[eE])';
+const SEPARATOR = '(?:/|\\\\|%(?:25)*(?:2[fF]|5[cC]))';
+/** A letter, a digit, or one of `-._~` written as `%xx`. No browser writes them so, and no link of ours. */
+const ENCODED_PLAIN = '%(?:2[dDeE]|3[0-9]|[46][1-9a-fA-F]|[57][0-9aA]|5[fF]|7[eE])';
+
 /**
- * An address with a `.` or `..` in it, as it is or as `%2e`: browsers never send one, they work it out
- * first. Next 15.5 matches it as it came, to no page, and stores that 404 under the address worked out:
- * `/pdl-s2/teams/..` would put a 404 in the place of the tournament's Start, for everyone.
+ * To the front page, before any rewrite: an address with a segment that is a dot or begins with two, and an
+ * address of one word with an encoded plain letter (only there does a page with a parameter, the
+ * tournament's, stand beside files and pages with a name).
  * @returns {{ source: string, destination: string, permanent: boolean }[]}
  */
-export function dotSegmentRedirects() {
-  return [{ source: '/:path((?:.*/)?(?:\\.|%2[eE]){1,2}(?:/.*)?)', destination: '/', permanent: false }];
+export function oddAddressRedirects() {
+  return [`(?:.*${SEPARATOR})?${DOT}(?:${DOT}.*|${SEPARATOR}.*)?`, `[^/]*${ENCODED_PLAIN}[^/]*`]
+    .map((odd) => ({ source: `/:path(${odd})`, destination: '/', permanent: false }));
+}
+
+/** "Not one whose last segment is only dots before the suffix": taking it off would make a dot segment. */
+const notDotsBefore = (/** @type {string} */ suffix) => `(?!(?:.*${SEPARATOR})?${DOT}{1,2}${suffix}$)`;
+const DOTS_AT_THE_END = new RegExp(`(?:^|${SEPARATOR})${DOT}{1,2}$`);
+
+/**
+ * An address without the suffix of a client navigation, for src/middleware.ts; null where a dot segment
+ * would be left. The redirects have sent those away already; this keeps the middleware safe without them.
+ * @param {string} pathname
+ * @returns {string | null}
+ */
+export function withoutRscSuffix(pathname) {
+  const path = pathname.replace(/(\.prefetch)?\.rsc$/, '') || '/';
+  return path !== pathname && DOTS_AT_THE_END.test(path) ? null : path;
 }
 
 /**

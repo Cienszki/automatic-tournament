@@ -41,6 +41,16 @@ describe('middleware, as before WP-06 (routing off)', () => {
     expect((await servedAt(path)).url).toBe(`${BASE}${served}`);
   });
 
+  // The redirects of next.config.mjs send these away before the middleware; it must not make one by itself.
+  it('answers 404 itself where the suffix hides a dot segment, and never rewrites to one', async () => {
+    for (const path of ['/pdl-s2/teams/...rsc', '/x/teams/%2e%2e.prefetch.rsc', '/pdl/teams/..rsc', '/x/teams/.%2E.rsc', '/pdl-s2/teams/x%5c...rsc', '/pdl-s2/teams/x%2f%2e.rsc']) {
+      const { res } = await servedAt(path);
+      expect([res.status, getRewrittenUrl(res)], path).toEqual([404, null]);
+    }
+    // Two suffixes: only the last one goes, and what is left is a name.
+    expect((await servedAt('/x/teams/...rsc.prefetch.rsc')).url).toBe(`${BASE}/x/teams/...rsc`);
+  });
+
   it('answers 404 to the internal platform address, which needs no database', async () => {
     for (const path of ['/platform', '/platform/pdl-s2/teams', '/platform/pdl-s2/teams.rsc']) {
       expect((await servedAt(path)).res.status, path).toBe(404);
